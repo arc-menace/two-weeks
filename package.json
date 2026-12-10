@@ -28,6 +28,7 @@
         "notices": "tsx scripts/generate-notices.ts",
         "style-rules": "tsx scripts/style-rules.ts",
         "cli": "tsx src/cli/index.ts",
+        "extension:install": "tsx scripts/install-firefox-host.ts",
         "verify": "tsx scripts/verify.ts",
         "test": "vitest run --config config/vitest.config.mts",
         "test:smoke": "vitest run --config config/vitest.config.mts --mode smoke",

@@ -77,6 +77,8 @@ Where things live and why. Only the non-obvious parts; file header comments cove
   `TWOWEEKS_USER_DATA` points it at a test server and stops it starting the app. The app honors it too: userData,
   the database and the default resume folder all go inside it, so its instance lock is its own. A dev CLI reaches
   the demo profile only; a named profile needs `TWOWEEKS_USER_DATA` and an app already running there.
+- `extension/firefox/` — the browser extension, plain scripts with no build; it reaches the app through
+  `two-weeks native-host` (`src/cli/nativeHost.ts`). See `extension.md`.
 - `src/main/ai/` — `prompts/` holds the prompt text, see its README.
   - `provider.ts` — the provider interface; `providers/` the registry and providers.
   - `claudeCli.ts` — the Claude CLI wrapper.

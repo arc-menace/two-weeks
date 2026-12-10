@@ -24,7 +24,8 @@ them, so the renderer still can't send a path. They refuse a relative path (the 
 the caller's), and the CLI resolves one against its own folder first. Adding a folder refuses one that isn't
 there, which a dialog can't pick, and writing a PDF refuses to replace a file unless asked, as the save
 dialog asks first. `docs render` writes the file in main, rather than sending PDF bytes
-back through JSON as `readRenderedPdf` would.
+back through JSON as `readRenderedPdf` would. `jobListing:parsePage` is socket-only for another
+reason: only the browser extension has a page to send (extension.md).
 
 **`params.ts` lists each model's fields a second time, on purpose** (sc-516). `object<T>` needs a check for
 every key of `T`, and each shared field piece `satisfies Fields<…>` its model, so a field added to or dropped

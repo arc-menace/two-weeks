@@ -1169,8 +1169,8 @@ export const apiChannels = {
 } as const satisfies Record<string, keyof IpcContract>
 
 /**
- * Channels only the CLI socket serves (sc-448): each takes a path on this machine, which
- * the window only ever gets from a dialog, and runs what that dialog's channel runs.
+ * Channels only the CLI socket serves. Most take a path on this machine (sc-448), which
+ * the window only ever gets from a dialog, and run what that dialog's channel runs.
  * The renderer never sees them, so main still takes no path from it (docs/cli.md).
  */
 export type SocketContract = {
@@ -1189,6 +1189,8 @@ export type SocketContract = {
         kind: DocumentKind,
         filePath: string,
     ) => Promise<string>
+    /** `jobListing:parseUrl` for a page the caller already has: the browser extension's open tab (docs/extension.md). */
+    'jobListing:parsePage': (url: string, html: string) => Promise<ParsedListing>
 }
 
 /** Main -> renderer pushes: channel -> payload. */

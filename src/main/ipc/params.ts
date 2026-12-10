@@ -1410,6 +1410,10 @@ export const SOCKET_PARAMS: {
         ['kind', documentKind],
         ['filePath', str],
     ],
+    'jobListing:parsePage': [
+        ['url', str],
+        ['html', str],
+    ],
 }
 
 /** Throws an AppError naming the channel and the first argument that doesn't fit its signature. */

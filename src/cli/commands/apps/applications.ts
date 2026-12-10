@@ -179,6 +179,8 @@ export async function addApp(
     app: Connection,
     options: {
         url?: string
+        /** The page at `url` as the caller's browser has it, read instead of requesting it. */
+        page?: string
         title?: string
         company?: string
         location?: string
@@ -203,8 +205,10 @@ export async function addApp(
     if (options.url) {
         try {
             parsed =
-                (await app.call('jobListing:parseUrl', randomUUID(), options.url)) ??
-                EMPTY_PARSED_LISTING
+                options.page !== undefined
+                    ? await app.call('jobListing:parsePage', options.url, options.page)
+                    : ((await app.call('jobListing:parseUrl', randomUUID(), options.url)) ??
+                      EMPTY_PARSED_LISTING)
         } catch (err) {
             if (!options.title || !(err instanceof CliError) || err.kind !== 'app') throw err
             pageError = err.message
