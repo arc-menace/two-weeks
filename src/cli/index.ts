@@ -4,6 +4,7 @@ import type { AppFlavor } from '../rpc/paths'
 import { SHIPPED_VERSION } from './build'
 import { connect, peekLastExit } from './connection'
 import { serveMcp } from './mcp'
+import { serveNativeHost } from './nativeHost'
 import { DATA_COMMANDS, runCli } from './run'
 import { sourceNotice } from './sourceNotice'
 import { reserveStdin } from './spec'
@@ -53,6 +54,10 @@ void runCli(process.argv.slice(2), {
             notice: mcpNotice,
         }
         return serveMcp(deps, process.stdin, process.stdout)
+    },
+    serveNativeHost: () => {
+        reserveStdin()
+        return serveNativeHost({ flavor, connect }, process.stdin, process.stdout)
     },
 }).then((code) => {
     // exitCode rather than exit(), so stdout finishes flushing when piped.

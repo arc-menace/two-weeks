@@ -14,7 +14,7 @@ import { EMPTY_PARSED_LISTING, type ParsedListing } from '../../shared/listingIm
 import { AppError } from '../handlers/shared'
 import { RateLimitedError } from '../http'
 import { track } from '../telemetry/telemetry'
-import { createFetcher, type Fetcher } from './fetcher'
+import { createFetcher, MAX_HTML_BYTES, type Fetcher } from './fetcher'
 import { fromDescription, fromPage } from './heuristics'
 import { fromJsonLd } from './jsonLd'
 import { seniorityFromTitle } from './normalize'
@@ -30,6 +30,7 @@ import type { ListingSource } from './sources/source'
 import { workable } from './sources/workable'
 import { workday } from './sources/workday'
 import { htmlToMarkdown } from './toMarkdown'
+import { trimListingHtml } from './trimListingHtml'
 
 const REQUEST_TIMEOUT_MS = 10_000
 
@@ -162,15 +163,66 @@ async function parseUrl(
         return controller.signal.aborted ? null : listing
     } catch (err) {
         if (controller.signal.aborted) return null
-        if (err instanceof AppError) throw err
-        if (err instanceof DOMException && err.name === 'TimeoutError')
-            throw new AppError('errors.listing.parseListing.timedOut')
-        if (isNetworkError(err)) throw new AppError('errors.listing.parseListing.unreachable')
-        console.error('[listing] could not read a page:', err, url.href)
-        throw new AppError('errors.listing.parseListing.unreadable')
+        throw readFailure(url, err)
     } finally {
         if (inFlight.get(requestId) === controller) inFlight.delete(requestId)
     }
+}
+
+// In a signed-in browser these boards' pages are their app around the listing (lists,
+// menus, offers), so the page alone reads as junk and a failed read fails instead.
+const APP_PAGES: ListingSource[] = [jobright, linkedin]
+
+/**
+ * Reads the listing a browser has open (the extension's tab). A board with a source is
+ * read as a pasted url is: its API or signed-out page is what the source knows, and a
+ * signed-in page often lacks it. Any other site is read from the page sent, with no
+ * request, and so is a board whose own read fails unless its page is its app.
+ */
+export async function readSentPage(
+    url: URL,
+    html: string,
+    fetcher: Fetcher,
+    now: Date,
+): Promise<ParsedListing> {
+    const source = SOURCES.find((s) => s.matches(url))
+    if (source) {
+        try {
+            return await readListing(url, fetcher, now)
+        } catch (err) {
+            if (APP_PAGES.includes(source)) throw err
+            console.warn('[listing] read only the sent page for', url.href, err)
+        }
+    }
+    // Cut in characters, near enough to the fetcher's byte cap for the same reason.
+    const page = trimListingHtml(html.slice(0, MAX_HTML_BYTES), url.href)
+    return finish([fromJsonLd(page.structuredData, page.url), fromPage(page, now)])
+}
+
+export async function ParseListingPage(rawUrl: string, html: string): Promise<ParsedListing> {
+    const url = toSiteUrl(rawUrl)
+    if (!url) throw new AppError('errors.listing.parseListing.notWebAddress')
+    // Saves come in a row from one board, so a rate limit is waited out once rather than failing the save.
+    const fetcher = createFetcher(new AbortController().signal, {
+        timeoutMs: REQUEST_TIMEOUT_MS,
+        onRateLimit: 'wait',
+        retries: 1,
+    })
+    try {
+        return await readSentPage(url, html, fetcher, new Date())
+    } catch (err) {
+        throw readFailure(url, err)
+    }
+}
+
+/** A failed read as the AppError to show for it. */
+function readFailure(url: URL, err: unknown): AppError {
+    if (err instanceof AppError) return err
+    if (err instanceof DOMException && err.name === 'TimeoutError')
+        return new AppError('errors.listing.parseListing.timedOut')
+    if (isNetworkError(err)) return new AppError('errors.listing.parseListing.unreachable')
+    console.error('[listing] could not read a page:', err, url.href)
+    return new AppError('errors.listing.parseListing.unreadable')
 }
 
 /** What fetch throws when the request or its body fails, as opposed to a

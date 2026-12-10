@@ -103,7 +103,7 @@ function skills(job: Obj): JobListingSkill[] | null {
 }
 
 // `sameAs` often lists the employer's profiles too, which aren't its site.
-const PROFILE_HOST =
+export const PROFILE_HOST =
     /(^|\.)(linkedin|twitter|x|facebook|instagram|crunchbase|glassdoor|wikipedia|youtube)\.(com|org)$/i
 
 /** The employer's own site: `url`, else the first `sameAs` that isn't a profile. */
