@@ -1,15 +1,14 @@
 // Registers this checkout's CLI as the Firefox extension's native messaging host, so the
-// extension in extension/firefox/ can reach the dev app: `npm run extension:install`
+// extension in extension/web/ can reach the dev app: `npm run extension:firefox`
 // (`-- --remove` undoes it). See docs/extension.md.
 import { execFileSync } from 'node:child_process'
 import { chmodSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { EXTENSION_ID, NATIVE_HOST_NAME } from '../src/cli/nativeHost'
 import { DEMO_PROFILE, devProfileDir } from '../src/rpc/paths'
+import { nativeHostCommand, nativeHostScript, REPO } from './native-host-command'
 
-const REPO = fileURLToPath(new URL('..', import.meta.url))
 const WINDOWS = process.platform === 'win32'
 const REGISTRY_KEY = `HKCU\\Software\\Mozilla\\NativeMessagingHosts\\${NATIVE_HOST_NAME}`
 
@@ -27,12 +26,9 @@ function manifestPath() {
 }
 
 function install() {
-    const tsx = path.join(REPO, 'node_modules/tsx/dist/cli.mjs')
-    const entry = path.join(REPO, 'src/cli/index.ts')
-    const command = `"${process.execPath}" "${tsx}" "${entry}" native-host`
     mkdirSync(hostDir, { recursive: true })
     // Without `@echo off` cmd would print the command into the message stream.
-    writeFileSync(wrapper, WINDOWS ? `@echo off\r\n${command}\r\n` : `#!/bin/sh\nexec ${command}\n`)
+    writeFileSync(wrapper, WINDOWS ? `@echo off\r\n${nativeHostCommand()}\r\n` : nativeHostScript())
     if (!WINDOWS) chmodSync(wrapper, 0o755)
 
     const manifest = manifestPath()
@@ -56,7 +52,7 @@ function install() {
     }
     console.log(`Registered ${NATIVE_HOST_NAME} for Firefox: ${manifest}`)
     console.log(
-        `Now load ${path.join(REPO, 'extension/firefox/manifest.json')} from about:debugging > This Firefox > Load Temporary Add-on.`,
+        `Now load ${path.join(REPO, 'extension/web/manifest.json')} from about:debugging > This Firefox > Load Temporary Add-on.`,
     )
 }
 

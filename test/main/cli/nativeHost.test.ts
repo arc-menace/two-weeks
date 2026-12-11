@@ -190,7 +190,7 @@ it('opens the window', async () => {
 })
 
 describe("the extension's own copies of the host's names", () => {
-    const extension = path.join(__dirname, '../../../extension/firefox')
+    const extension = path.join(__dirname, '../../../extension/web')
 
     it('has the id the host manifest allows', () => {
         const manifest = JSON.parse(
@@ -204,5 +204,21 @@ describe("the extension's own copies of the host's names", () => {
     it('asks for the host by its name', () => {
         const background = readFileSync(path.join(extension, 'background.js'), 'utf8')
         expect(background).toContain(`const HOST = '${NATIVE_HOST_NAME}'`)
+    })
+})
+
+describe("the Safari build's names, repeated in its Swift", () => {
+    const read = (file: string) => readFileSync(path.join(__dirname, '../../..', file), 'utf8')
+    const setup = read('scripts/install-extension-safari.ts')
+    const named = (name: string) => new RegExp(`const ${name} = '([^']+)'`).exec(setup)?.[1]
+
+    it('opens the settings of the extension the setup builds', () => {
+        const app = read('extension/safari/App/main.swift')
+        expect(app).toContain(`let extensionId = "${named('APP_ID')}.extension"`)
+    })
+
+    it('runs the host script the setup writes', () => {
+        const handler = read('extension/safari/Extension/SafariWebExtensionHandler.swift')
+        expect(handler).toContain(`let hostScript = "${named('HOST_SCRIPT')}"`)
     })
 })

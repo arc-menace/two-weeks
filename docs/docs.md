@@ -17,7 +17,7 @@ Structure, decisions and known gaps, one file per area. Record why, not what the
 - `rendering.md` — pandoc and typst, the render service, the look, the markdown conventions
 - `resume-page.md` — the editor UI: navigator, document tabs, Monaco, the preview
 - `cli.md` — the `two-weeks` command and headless mode
-- `extension.md` — the Firefox extension prototype: trying it, native messaging, how a sent page is read
+- `extension.md` — the Firefox and Safari extension prototype: trying it, native messaging, how a sent page is read
 - `build.md` — the site and how it deploys, icons, dependencies, licensing, updates, releases, the GitHub
   repository's settings (rulesets, environments)
 - `telemetry.md` — crash reports and usage events: consent, the scrubber, the vendors and their keys
