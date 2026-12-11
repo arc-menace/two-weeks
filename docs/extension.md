@@ -1,17 +1,30 @@
 # Browser extension
 
-A Firefox toolbar button that saves the job listing in the open tab as an application (sc-748). A
-prototype: dev only, loaded as a temporary add-on. `extension/firefox/` is the extension,
-`src/cli/nativeHost.ts` what it talks to, `readSentPage` (`src/main/listing/parseListing.ts`) the read.
+A Firefox and Safari toolbar button that saves the job listing in the open tab as an application
+(sc-748, Safari sc-749). A prototype: dev only. `extension/web/` is the extension both browsers load,
+`extension/safari/` the Swift Safari wraps it in, `src/cli/nativeHost.ts` what both talk to,
+`readSentPage` (`src/main/listing/parseListing.ts`) the read.
 
 ## Trying it
 
-1. `npm run extension:install` registers this checkout's CLI as the extension's native messaging host
-   (`-- --remove` undoes it). Run it again after moving the checkout or changing node versions: the
-   wrapper it writes holds both paths.
+Each setup script has `-- --remove` to undo it. Run it again after moving the checkout or changing
+node versions: the host script it writes holds both paths.
+
+Firefox:
+
+1. `npm run extension:firefox` registers this checkout's CLI as the extension's native messaging host.
 2. In Firefox, `about:debugging` > This Firefox > Load Temporary Add-on, and pick
-   `extension/firefox/manifest.json`. It stays until Firefox closes.
-3. Open a job listing and click the two weeks button.
+   `extension/web/manifest.json`. It stays until Firefox closes.
+
+Safari (macOS, needs Xcode's command line tools):
+
+1. `npm run extension:safari` builds `profiles/demo/safari/two weeks for Safari.app`, writes the host
+   script and opens the app, which registers the extension. Run it again after changing
+   `extension/web/` or `extension/safari/`.
+2. In Safari, turn on Develop > Allow Unsigned Extensions (it turns off each time Safari quits), then
+   the extension in Settings > Extensions.
+
+Then open a job listing and click the two weeks button.
 
 The host reaches the dev profile of the checkout it was installed from (cli.md), and Save starts that
 app headless when it isn't running.
@@ -46,6 +59,24 @@ row), so the popup can sit on "Saving…" for the hold, at most a minute.
 application form is sent. `trimListingHtml` drops all of those anyway; doing it first keeps the
 message small and the form answers in the browser.
 
+**Safari's handler runs the same host through `NSUserUnixTask`** (sc-749). Safari has no native
+messaging manifest: `sendNativeMessage` goes to the app extension inside a containing app, which
+must be sandboxed, so it can't reach the dev profile's socket or start the app itself. A sandboxed
+process may run scripts from its `~/Library/Application Scripts/<bundle id>/` folder outside the
+sandbox, and only another process can write there, so the setup script puts the host script there and
+the handler starts it once per message. The read and save logic stays in `nativeHost.ts` for both
+browsers. Sandbox exceptions for the repo and the node binary were the other option; they'd still
+leave a started app inside the sandbox.
+
+**The Safari app is built by the setup script with `swiftc`, not an Xcode project.** Two small Swift
+files and two Info.plists the script writes; a `.xcodeproj` would be a large generated file to keep
+in step for no gain while this is dev only. It's signed to run locally, which is why Safari needs
+Allow Unsigned Extensions. The script copies `extension/web/` in, drops Firefox's
+`browser_specific_settings`, and draws the SVG icon as PNGs (`qlmanage`), which Safari wants.
+
+**One web extension for both browsers.** Safari runs `browser.*` and the same MV3 manifest, so the
+popup only names the browser in its messages, by user agent.
+
 **`activeTab`, not host permissions.** The extension can read a tab only after the user clicks its
 button there, so it asks for no site access at install and can't read pages in the background.
 
@@ -58,14 +89,20 @@ popup isn't a reason to.
 search. A board that puts the job in a changing query parameter reads as not saved.
 
 **Plain scripts, no build.** Five small files Firefox loads as they are, so trying a change is a
-reload in `about:debugging`. Its text is English in the files, outside the message catalog. Its
+reload in `about:debugging` (Safari needs `npm run extension:safari` again). Its text is English in the files, outside the message catalog. Its
 icon is the app's logo on a light tile, so it shows on a dark toolbar; not one of the vendored icons.
 
 ## Known gaps
 
-- Dev only. A packaged app has to register the host itself, which needs the packaged CLI (sc-235).
+- Dev only. A packaged app has to register the host itself, which needs the packaged CLI (sc-235);
+  for Safari it would also ship the containing app and write its Application Scripts host.
 - Not signed or listed on addons.mozilla.org, so it can only be loaded temporarily. No Chrome build;
-  the manifest and `browser.*` calls are Firefox's.
+  the manifest and `browser.*` calls are Firefox's and Safari's.
+- The Safari build is signed to run locally, so Allow Unsigned Extensions has to be turned on again
+  each time Safari starts.
+- Safari hasn't been tried by hand yet: that Safari loads the build, the handler's `NSUserUnixTask`
+  run from the sandbox, and how long Safari waits on a handler during a cold app start or a rate-limit
+  wait. The handler's framing is checked against the real host only by hand.
 - Save writes at once. There is no review of what was read, no job search picker and no AI read.
 - What LinkedIn shows only to signed-in users (workplace type) still isn't read: its signed-in
   page has no JSON-LD and scrambled class names, so the listing comes from the guest page.
@@ -80,5 +117,5 @@ icon is the app's logo on a light tile, so it shows on a dark toolbar; not one o
   reads as a page with no listing.
 - A page with no title at all fails with the CLI's wording, "No job title found on the page. Give one
   with --title."
-- Nothing tests the extension's own scripts; `nativeHost.test.ts` covers the host and pins the names
-  the two sides share.
+- Nothing tests the extension's own scripts or the Swift handler; `nativeHost.test.ts` covers the
+  host and pins the names the two sides share.

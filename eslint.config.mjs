@@ -110,6 +110,8 @@ export default tseslint.config(
             '.claude/worktrees/**',
             '.stryker-tmp/**',
             'reports/**',
+            // Dev data, and builds made from the repo's own files (the Safari extension).
+            'profiles/**',
             // The site is its own package (VitePress) and is checked by its own build.
             'site/**',
         ],

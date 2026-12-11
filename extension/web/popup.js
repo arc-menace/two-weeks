@@ -8,6 +8,9 @@ const saveButton = document.getElementById('save')
 const appliedButton = document.getElementById('save-applied')
 const openButton = document.getElementById('open')
 
+// One popup for both browsers; Safari's user agent names Safari, Firefox's doesn't.
+const BROWSER = navigator.userAgent.includes('Firefox') ? 'Firefox' : 'Safari'
+
 const named = ({ title, company }) => (company ? `${title} — ${company}` : title)
 
 function say(text, isError = false) {
@@ -17,12 +20,17 @@ function say(text, isError = false) {
 
 function sayFailure({ kind, message }) {
     if (kind === 'notWebPage') return say("This tab isn't a web page.")
-    if (kind === 'page') return say("Firefox doesn't let extensions read this page.", true)
+    if (kind === 'page') return say(`${BROWSER} doesn't let extensions read this page.`, true)
     if (kind === 'noHost')
         return say(
-            `Couldn't reach two weeks. Set up the connection with "npm run extension:install", then restart Firefox. (${message})`,
+            BROWSER === 'Firefox'
+                ? `Couldn't reach two weeks. Set up the connection with "npm run extension:firefox", then restart Firefox. (${message})`
+                : // Safari's handler finds the host afresh for each message, so no restart is needed.
+                  `Couldn't reach two weeks. Set up the connection with "npm run extension:safari". (${message})`,
             true,
         )
+    // Safari's handler only: the host started but gave no reply.
+    if (kind === 'noAnswer') return say(`two weeks didn't answer. (${message})`, true)
     if (kind === 'extension')
         return say(`Something went wrong in the extension. (${message})`, true)
     return say(message, true)

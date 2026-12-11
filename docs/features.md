@@ -4668,7 +4668,9 @@ it starting the app. Messages about the app starting go to stderr; a command's o
 ## Browser extension
 
 A prototype (sc-748), dev only: Firefox, loaded as a temporary add-on after `npm run
-extension:install` (`docs/extension.md`). Its button is "Save to two weeks".
+extension:firefox`, and Safari, after `npm run extension:safari` (sc-749) (`docs/extension.md`). Its
+button is "Save to two weeks". The popup is the same in both browsers; "<browser>" is "Firefox" or
+"Safari". Safari hasn't been tried by hand yet (`docs/extension.md`).
 
 - EXT-1 (sc-748): On a web page, the popup shows the tab's title and "Save" and "Save as applied".
   With the app running and the page not saved it reads "Save this listing to your current job
@@ -4688,11 +4690,12 @@ extension:install` (`docs/extension.md`). Its button is "Save to two weeks".
 - EXT-5 (sc-748): After a save, "Open two weeks" replaces the save buttons; it opens the app's window
   and closes the popup.
 - EXT-6 (sc-748): On a tab that isn't http or https the popup reads "This tab isn't a web page."
-  with no buttons. On a page Firefox protects, a save fails with "Firefox doesn't let extensions
-  read this page.".
+  with no buttons. On a page the browser protects, a save fails with "<browser> doesn't let
+  extensions read this page." (sc-749 for the browser's name).
 - EXT-7 (sc-748): With the host not set up the popup reads "Couldn't reach two weeks. Set up the
-  connection with "npm run extension:install", then restart Firefox." followed by Firefox's own error
-  in parentheses.
+  connection with "npm run extension:firefox", then restart Firefox." followed by Firefox's own error
+  in parentheses. In Safari (sc-749) it reads "Couldn't reach two weeks. Set up the connection with
+  "npm run extension:safari"." followed by the error in parentheses.
 - EXT-8 (sc-748): Nothing typed into a form on the page is sent to the app: inputs, text areas and
   selects are left out of the page.
 - EXT-9 (sc-748): A LinkedIn or Jobright listing that can't be read isn't saved, and the popup
@@ -4703,6 +4706,11 @@ extension:install` (`docs/extension.md`). Its button is "Save to two weeks".
   both buttons disabled, then shows that save's result.
 - EXT-12 (sc-748): A popup that can't reach the extension's background script reads "Something went
   wrong in the extension." followed by the error in parentheses.
+- EXT-13 (sc-749): In Safari, when the host starts but stops without answering, the popup reads "two
+  weeks didn't answer." followed by the reason in parentheses.
+- EXT-14 (sc-749): Opening "two weeks for Safari" shows "Turn on two weeks in Safari" while the
+  extension is off, and "two weeks is on in Safari" once it's on, with "Open Safari Settings" (opens
+  the extension's page in Safari's settings) and "Close". Either button quits the app.
 
 ## Background behavior
 
