@@ -41,6 +41,8 @@ responsible for every line you submit: read it, test it, and be ready to explain
 - Keep each pull request to one change. Unrelated cleanups go in their own.
 - Describe what changed and why, and how you tested it. Screenshots help for UI changes.
 - CI must pass, and the CLA must be signed (below).
+- Pull requests are squash-merged: the title and description become the commit on `main`, so write them to
+  be read there.
 
 ## Contributor License Agreement
 

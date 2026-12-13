@@ -8,7 +8,7 @@
   copy the app's tokens. Dark mode follows the OS and works without JS; the header's toggle overrides it (below). Root ESLint ignores `site/`, Prettier covers it, and `.github/workflows/site.yml` builds it when it
   changes and daily (for the SEC ticker mirror). `robots.txt` is static in `public/`; `llms.txt` and
   `.well-known/security.txt` are written at `buildEnd` (`.vitepress/siteTexts.ts`): llms.txt from the guide's
-  `nav.ts` so it can't drift, security.txt because RFC 9116's `Expires` must be renewed, a year past each build. Nothing deploys it yet: GitHub Pages isn't set up. VitePress ships `404.html` with an empty body, so `transformHtml` puts the rendered page back.
+  `nav.ts` so it can't drift, security.txt because RFC 9116's `Expires` must be renewed, a year past each build. "Changing and deploying the site" below covers how it goes live. VitePress ships `404.html` with an empty body, so `transformHtml` puts the rendered page back.
   The download page links to `releases/latest/download/<name>`, so each release must also upload its installers
   under these fixed names (the table is `site/.vitepress/theme/download/installers.ts`): `two-weeks-mac-universal.dmg`,
   `two-weeks-win-x64-Setup.exe`, `two-weeks-linux-amd64.deb`, `two-weeks-linux-x86_64.rpm`. Renaming one breaks
@@ -29,6 +29,34 @@
   goes to GitHub's latest release, as the site has no changelog page.
   `releases/latest` (the API call and the `/download/` links) skips releases marked pre-release, so a beta
   tagged that way never reaches the download page.
+
+### Changing and deploying the site
+
+To change it: branch, edit under `site/` (pages are the `.md` files, the guide is `site/guide/`, components and
+styles are `.vitepress/theme/`), and check it with `npm run dev` in `site/` or `npm run verify -- --site` from
+the root. Open a PR: `site.yml` tests and builds it there, and deploys nothing. Merging to `main` deploys, live in
+about a minute. There is no staging copy; `npm run preview` in `site/` serves the built site locally.
+
+**`site.yml` deploys from `main` only**, with `actions/deploy-pages` (Pages' source is "GitHub Actions", so
+there is no `gh-pages` branch and no `CNAME` file; the domain is a repo setting). It deploys on:
+- a push to `main` that touches the site's inputs (the workflow's `paths`; `SITE_INPUTS` in `scripts/verify.ts`
+  lists the same ones, less the workflow file);
+- a published release, so the download page picks up the new version, sizes and checksums. That run is on the
+  release's tag but checks out `main`: the tag's site can be older;
+- the daily schedule (the SEC ticker mirror) and "Run workflow" in the Actions tab, for a redeploy by hand.
+
+A change to anything else the site reads at build time, such as the root `LICENSE` or `package.json`, deploys
+with the next of those, or by hand. To roll back, revert the commit on `main`; re-running an old run's
+deploy job also works while its artifact lasts.
+
+**The `github-pages` environment allows `main` and `v*` tags**, the second for the release-triggered run.
+Deploys share one concurrency group and are never cancelled midway.
+
+**Domain**: `two-weeks.net` is the Pages custom domain, and `www` redirects to it. DNS, at the registrar:
+apex `A` records `185.199.108.153`, `.109.153`, `.110.153`, `.111.153`, `AAAA` `2606:50c0:8000::153`,
+`8001::153`, `8002::153`, `8003::153`, and `www` as a `CNAME` to `arc-menace.github.io`. The domain is also
+verified on the GitHub account (Settings, Pages, "Verified domains"), which stops another account claiming
+it if the repo's Pages is ever off. "Enforce HTTPS" is on in the repo's Pages settings.
 
 **The site counts visits with Umami Cloud** (cookieless, so no consent banner). The tracker is only in the
 build when `UMAMI_WEBSITE_ID` in `.vitepress/config.ts` is set, and `data-domains` keeps a local preview
@@ -265,8 +293,8 @@ libsql), which GPLv2-only can't take. A paid tier stays possible through the CLA
 **The CLA is a license with a right to relicense, not an assignment** (sc-137). Contributors keeping copyright
 puts off fewer of them, and the relicense right is all a paid tier or app-store build needs. `CLA.md` adapts the
 Apache ICLA; CLA Assistant Lite (`.github/workflows/cla.yml`) records signatures on the `cla-signatures` branch,
-kept off `main` so its commits never meet branch protection. The status it posts blocks a merge only once it is
-a required check on `main`.
+kept off `main` so its commits never meet branch protection. Its `cla` check is required on `main`
+("Repository settings" below).
 
 **`src/shared/openResume/` is OpenResume's parser, copied in** (sc-368). AGPL-3.0, so it fits under ours;
 its notice is in `THIRD_PARTY_NOTICES.txt` and its README names the upstream commit and every change.
@@ -351,6 +379,14 @@ in the URL already versions them. The files the updaters read keep Forge's names
 **Signing is on only where its secrets are set**, read from the environment by `config/forge.config.ts`. A
 local `npm run make`, a fork, or a run before the secrets exist builds unsigned.
 
+**The secrets are in the `release` environment, not the repository**, and that environment allows only `main`
+and `v*` tags. A workflow on any other branch can't read them, and a dry run from another branch stops at the
+gate; a dry run from `main` is signed, which tests signing without a release. Set one with
+`gh secret set <NAME> --env release` (it prompts, so the value stays out of shell history), the certificate
+with `[Convert]::ToBase64String([IO.File]::ReadAllBytes('<file>.p12')) | gh secret set MAC_CERTIFICATE_P12 --env release`,
+and a variable with `gh variable set <NAME> --body <value>`. The Azure client secret expires (two years at
+most) and the Developer ID certificate after five; a signing failure on an unchanged workflow is likely one of them.
+
 - macOS: `osxSign` with the Developer ID Application certificate, imported into a keychain made for the job,
   then `osxNotarize` with an Apple ID and an app-specific password. Secrets: `MAC_CERTIFICATE_P12` (the
   exported `.p12`, base64), `MAC_CERTIFICATE_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`,
@@ -367,3 +403,30 @@ into one fat binary) and adds the x64 twin of every prebuilt native package npm 
 (`@libsql/darwin-*`, `@napi-rs/canvas-darwin-*`). Both twins then sit in both slices, identical, which the
 merge only allows for files `osxUniversal.x64ArchFiles` names. A new production dependency with per-arch
 prebuilt binaries needs adding in both places.
+
+## Repository settings
+
+Set on GitHub, not in the repo, so this is the record. `gh api repos/arc-menace/two-weeks/rulesets` lists the
+rulesets, and Settings, Rules shows them.
+
+**`main` takes changes by PR, squash-merged, with the `check` (CI) and `cla` checks green.** No approval is
+required, so the owner merges their own PRs. No force push, no deletion, linear history. The required checks
+are matched by job name: renaming the `check` job in `ci.yml` or the `cla` job in `cla.yml` leaves every PR
+waiting on a check that never reports, until the `main` ruleset names the new one. `site.yml`'s build is not
+required, since a check that only runs for some paths would block every PR it skips.
+
+**The repository admin role bypasses both rulesets**, which today is the owner alone. A direct push to `main`
+still works for them and still runs CI; it is for a fix that can't wait on a PR, not the normal path.
+
+**Only an admin can create, move or delete a `v*` tag** (the "release tags" ruleset): such a tag starts a
+signed release build.
+
+**Squash is the only merge method** and merged branches are deleted. The squash commit takes the PR's title
+and description, so those are what `main`'s history reads.
+
+**Environments**: `release` holds the signing secrets ("Releases" above) and `github-pages` is the site's
+deploy target ("Site" above); both run only from `main` and `v*` tags.
+
+**Also on**: private vulnerability reporting (what `SECURITY.md` points to), secret scanning with push
+protection, and Dependabot alerts and security updates. The default `GITHUB_TOKEN` is read-only; each workflow
+asks for what it needs.
