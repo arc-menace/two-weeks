@@ -424,6 +424,12 @@ signed release build.
 **Squash is the only merge method** and merged branches are deleted. The squash commit takes the PR's title
 and description, so those are what `main`'s history reads.
 
+**An Actions policy allows `pull_request_target` for `cla.yml` alone** (Settings, Actions, Policies). GitHub
+blocks that event on public repositories by default, since it runs with write access on a fork's PR, and
+without the policy the CLA workflow fails at startup and its required check never reports. The policy names the
+events that workflow may run on, so a new trigger in `cla.yml` needs adding there too. Any other workflow that
+wants `pull_request_target` stays blocked, on purpose.
+
 **Environments**: `release` holds the signing secrets ("Releases" above) and `github-pages` is the site's
 deploy target ("Site" above); both run only from `main` and `v*` tags.
 
