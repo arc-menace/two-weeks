@@ -1,0 +1,52 @@
+{
+  "offset": 0,
+  "limit": 3,
+  "totalFound": 5075,
+  "content": [
+    {
+      "id": "744000156094999",
+      "name": "Janitor (conserje)",
+      "department": {},
+      "function": {
+        "id": "other",
+        "label": "Other"
+      },
+      "location": {
+        "city": "Mexicali",
+        "country": "mx",
+        "remote": false,
+        "fullLocation": "Mexicali, BAJA CALIFORNIA, Mexico"
+      }
+    },
+    {
+      "id": "744000156094099",
+      "name": "Resident Engineer",
+      "department": {},
+      "function": {
+        "id": "engineering",
+        "label": "Engineering"
+      },
+      "location": {
+        "city": "Guadalajara",
+        "country": "mx",
+        "remote": false,
+        "fullLocation": "Guadalajara, Jal., Mexico"
+      }
+    },
+    {
+      "id": "744000156089709",
+      "name": "SAP Cutover Manager",
+      "department": {},
+      "function": {
+        "id": "consulting",
+        "label": "Consulting"
+      },
+      "location": {
+        "city": "Guadalajara",
+        "country": "mx",
+        "remote": false,
+        "fullLocation": "Guadalajara, Jal., Mexico"
+      }
+    }
+  ]
+}

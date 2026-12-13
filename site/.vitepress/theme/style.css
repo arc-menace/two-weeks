@@ -1,0 +1,735 @@
+/* The accent and neutrals are the app's: src/index.css (@theme and [data-theme='dark']).
+   Each color is light-dark(light, dark), so it is written once and follows
+   color-scheme: the OS's, unless the header's toggle has set data-theme (themeChoice.ts). */
+:root {
+    color-scheme: light dark;
+
+    /* Light is the app's primary (brand-500), which holds white at 5.2:1. */
+    --accent: light-dark(#007b67, #00a389);
+    /* A button's fill: white on it in light, ink on it in dark (5.3:1). */
+    --button: var(--accent);
+    /* A hovered button: darker on the light page (the app's brand-600), lighter on the dark one. */
+    --button-hover: light-dark(#026756, #1fb89b);
+    --on-accent: light-dark(#ffffff, #04211c);
+    /* Link text: the app's brand-600, its usual teal text, in light. */
+    --link: light-dark(#026756, #22bfa1);
+    --accent-soft: light-dark(#e7f6f1, #12332d);
+
+    /* What AI wears: the brand's own color. Its robot icon and label mark it, not a hue. */
+    --ai: var(--link);
+    --ai-soft: var(--accent-soft);
+    --ai-line: light-dark(#a4d9ca, #2b5d52);
+    /* The app's --color-danger and --color-warning. */
+    --danger: light-dark(#c0453a, #e2685c);
+    --warning: light-dark(#a8630a, #e0a43a);
+    /* Behind a company's initials, the same in both themes. */
+    --monogram: #4b3aa8;
+
+    --bg: light-dark(#ffffff, #111516);
+    /* The AI band. */
+    --tint: light-dark(#f2f8f6, #151c1b);
+    --surface: light-dark(#f3f5f4, #1b2021);
+    --card: light-dark(#ffffff, #1d2324);
+    --line: light-dark(#e1e5e3, #333c3a);
+    --ink: light-dark(#14201d, #eef1ef);
+    --ink-soft: light-dark(#55615e, #a9b2af);
+    /* The lightest text: still 4.5:1 on the page, the bands and the cards. */
+    --ink-faint: light-dark(#66716e, #8f9996);
+    /* The AI switch's track. Each is 3:1 against the page and against its white knob. */
+    --switch-off: #7a8582;
+    --switch-on: var(--accent);
+
+    --shadow:
+        0 1px 2px light-dark(rgb(20 32 29 / 0.06), rgb(0 0 0 / 0.3)),
+        0 8px 24px -6px light-dark(rgb(20 32 29 / 0.12), rgb(0 0 0 / 0.5));
+    --shadow-lift:
+        0 2px 4px light-dark(rgb(20 32 29 / 0.06), rgb(0 0 0 / 0.3)),
+        0 18px 40px -10px light-dark(rgb(20 32 29 / 0.2), rgb(0 0 0 / 0.6));
+
+    /* Figtree is bundled with the site (theme/index.ts), so no font host is contacted. */
+    --font:
+        'Figtree Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial,
+        sans-serif;
+    /* The built UI pieces use the app's typeface, the system stack. */
+    --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    --gutter: 1.25rem;
+    --max-width: 70rem;
+    --radius: 10px;
+    --radius-lg: 12px;
+}
+
+:root[data-theme='light'] {
+    color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+    color-scheme: dark;
+}
+
+@media (min-width: 48rem) {
+    :root {
+        --gutter: 2rem;
+    }
+}
+
+/* In a layer, so any rule outside it wins over the reset however it is written. */
+@layer reset {
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+    /* Anchored sections stop below the sticky header. */
+    scroll-padding-top: 5rem;
+    /* Room for the scrollbar on every page, so going between a short page (Setup) and a long one
+       (Docs) doesn't shift the layout where the scrollbar takes space (Chrome, Edge, Firefox on Windows). */
+    scrollbar-gutter: stable;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* VitePress mounts into #app; the footer sits at the bottom on short pages. */
+#app {
+    display: flex;
+    flex-direction: column;
+    /* dvh, so a phone's address bar sliding away doesn't leave the footer short of the edge. */
+    min-height: 100dvh;
+}
+
+a {
+    color: var(--link);
+    text-underline-offset: 0.15em;
+}
+
+img,
+svg {
+    max-width: 100%;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+}
+
+:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+}
+
+/* A heading or <main> that focus.ts moved focus to isn't a control, so it draws no ring. */
+[tabindex='-1']:focus-visible {
+    outline: none;
+}
+
+.container {
+    width: 100%;
+    max-width: var(--max-width);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+}
+
+/* Text for screen readers only. Something focused inside it shows, so it can hold a link. */
+.visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+}
+
+.skip-link {
+    position: absolute;
+    z-index: 30;
+    inset-inline-start: var(--gutter);
+    top: -3rem;
+    padding: 0.5rem 0.75rem;
+    background: var(--bg);
+    border-radius: var(--radius);
+}
+
+.skip-link:focus {
+    top: 0.5rem;
+}
+
+.button {
+    display: inline-block;
+    padding: 0.45rem 1rem;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--button);
+    color: var(--on-accent);
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.button:not([disabled]):hover {
+    background: var(--button-hover);
+}
+
+/* Forced colors drop the fill, leaving bare text; a border keeps it a button. */
+@media (forced-colors: active) {
+    .button {
+        border: 1px solid ButtonText;
+    }
+}
+
+.button-large {
+    padding: 0.8rem 1.6rem;
+    font-size: 1.0625rem;
+    text-align: center;
+}
+
+.button[disabled] {
+    opacity: 0.6;
+    cursor: default;
+}
+
+/* A vendored Font Awesome icon, inlined by home/FaIcon.vue; sized by the text around it. */
+.fa {
+    display: inline-flex;
+    flex: none;
+    width: 1em;
+    height: 1em;
+}
+
+.fa svg {
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+}
+
+/* A piece of the app drawn in HTML (home/pieces/, demo/CompanyProfileCard.vue): the app's card
+   and typeface. Each component adds its own padding, size and shadow. */
+.piece {
+    border: 1px solid var(--line);
+    /* The app's --radius-card. */
+    border-radius: var(--radius);
+    background: var(--card);
+    font-family: var(--font-ui);
+}
+
+/* An invented company's mark (home/logos/), the app's rounded logo square. Each use sets its size. */
+.logo-mark {
+    display: block;
+    flex: none;
+    border-radius: 8px;
+}
+
+/* The area the pieces sit in; no panel behind them, so the cards sit on the page itself. */
+.stage {
+    min-width: 0;
+    padding: clamp(1rem, 4vw, 2.25rem);
+}
+
+/* A section's text beside its stage: the company lookup and the listing reader, so they read as a
+   pair. Top-aligned, so a result taller than the sample doesn't push the form down the page. */
+.split {
+    display: grid;
+    /* minmax(0, …): a bare fr track grows to its content's min width, so the listing's unwrapped
+       link overflowed a phone and a longer button label widened the columns. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+}
+
+/* Side by side, the card spans both rows and the extra height goes to the second, so an AI box
+   sits right under the text instead of under the card. */
+@media (min-width: 60rem) {
+    .split {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+        grid-template-rows: auto 1fr;
+        gap: 0 4rem;
+    }
+
+    /* No top padding, so the card's top lines up with the heading's. */
+    .split > .stage {
+        grid-row: 1 / 3;
+        grid-column: 2;
+        padding-top: 0;
+    }
+
+    .split > .ai-slot {
+        grid-column: 1;
+    }
+}
+
+/* Stacked, the grid's gap already spaces it from the card. `div` outranks AiSlot's scoped margin. */
+@media (max-width: 59.99rem) {
+    .split > div.ai-slot {
+        margin-top: 0;
+    }
+}
+
+/* A one-line field with its button in the corner: the lookup's live one and the listing's drawn one. */
+.inline-field {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.35rem 0.35rem 0.9rem;
+    /* Darker than --line: a field's edge has to be 3:1 against the page to be found. */
+    border: 1.5px solid var(--ink-faint);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: var(--ink-faint);
+    box-shadow: var(--shadow);
+}
+
+/* Nested in the field's corner, so its own is tighter. */
+.inline-field .button {
+    border-radius: 6px;
+}
+
+/* Status colors, from the app's palette (STATUS_COLORS in src/shared/applicationStatus.ts).
+   Each holds a white icon at 4.5:1. */
+.tone-gray {
+    --tone: #5c6663;
+}
+
+.tone-green {
+    --tone: #00883a;
+}
+
+.tone-blue {
+    --tone: #2b72e5;
+}
+
+.tone-amber {
+    --tone: #a8630a;
+}
+
+.tone-purple {
+    --tone: #8757f1;
+}
+
+/* Motion is opted into where it is declared, never switched off page-wide: color and opacity
+   fades stay for someone who asked for less motion, and only movement goes. */
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
+}
+
+/* Header */
+
+/* Sticky at every width, so it has to stay one row: see the phone rules under .header-nav. */
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+}
+
+.header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.7rem;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--ink);
+    font-size: 1.1875rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+}
+
+.logo {
+    display: inline-flex;
+    width: 2.25rem;
+}
+
+/* For the logo and the toggle's icon, shown in one theme only. `display` can't take light-dark(),
+   so dark is spelled twice: the OS's unless the toggle chose light, and the toggle's own choice. */
+.only-dark {
+    display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .only-light {
+        display: none;
+    }
+
+    :root:not([data-theme='light']) .only-dark {
+        display: inline-flex;
+    }
+}
+
+:root[data-theme='dark'] .only-light {
+    display: none;
+}
+
+:root[data-theme='dark'] .only-dark {
+    display: inline-flex;
+}
+
+.theme-toggle,
+.menu-button {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--ink-soft);
+    cursor: pointer;
+}
+
+/* Block-level, so the moon's block wrapper has no text line to seat it on (it rode high); flex, so
+   the svg inside isn't on one either (as block, it sat low). */
+.theme-toggle .fa,
+.menu-button .fa {
+    display: flex;
+}
+
+.theme-toggle:hover,
+.menu-button:hover,
+.menu-button:has(+ .site-menu:popover-open) {
+    background: var(--surface);
+    color: var(--ink);
+}
+
+.header-nav {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+.header-nav a:not(.button) {
+    color: var(--ink-soft);
+    text-decoration: none;
+}
+
+.header-nav a:not(.button):hover,
+.header-nav a[aria-current]:not(.button) {
+    color: var(--ink);
+}
+
+/* The current page is underlined too: a darker gray alone isn't a mark everyone can see. */
+.header-nav a[aria-current]:not(.button) {
+    text-decoration: underline 2px var(--link);
+    text-underline-offset: 0.4em;
+}
+
+/* Faded, not removed, so the links beside it don't shift; hidden also takes it out of tab order. */
+.header-download {
+    transition:
+        opacity 0.2s ease,
+        visibility 0s;
+}
+
+.header-download.away {
+    visibility: hidden;
+    opacity: 0;
+    transition:
+        opacity 0.2s ease,
+        visibility 0s 0.2s;
+}
+
+/* The phone's menu. In the top layer, so it is placed against the viewport: under the header bar,
+   at its inline end. */
+.site-menu {
+    inset: auto;
+    /* The header bar's height: its padding around the 2.25rem logo and buttons. */
+    inset-block-start: 3.75rem;
+    inset-inline-end: var(--gutter);
+    min-inline-size: 12rem;
+    margin: 0;
+    padding: 0.4rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--ink);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.16);
+}
+
+.site-menu:popover-open {
+    display: flex;
+    flex-direction: column;
+}
+
+.header-nav .site-menu a,
+.site-menu .theme-toggle.labelled {
+    display: flex;
+    align-items: center;
+    width: auto;
+    height: auto;
+    padding: 0.65rem 0.75rem;
+    border-radius: calc(var(--radius) - 4px);
+    color: var(--ink);
+    font: inherit;
+    text-align: start;
+}
+
+.header-nav .site-menu a:hover,
+.site-menu .theme-toggle.labelled:hover {
+    background: var(--surface);
+}
+
+/* Inline beside its label, where the bar's icon-only toggle has it block-level. */
+.site-menu .theme-toggle.labelled .fa {
+    display: inline-flex;
+    margin-inline-end: 0.6rem;
+    vertical-align: -0.125em;
+}
+
+/* A phone's row holds the logo, Download and the menu. The text links and the theme toggle don't
+   fit beside them, and a second row would cover too much of the screen once sticky. */
+.menu-button {
+    display: none;
+}
+
+@media (max-width: 40rem) {
+    .header-nav {
+        gap: 0.5rem;
+    }
+
+    .header-nav .wide-only {
+        display: none;
+    }
+
+    .menu-button {
+        display: grid;
+    }
+}
+
+/* Past the phone width there is no menu button, so a menu left open on a resize goes too. */
+@media (min-width: 40.0625rem) {
+    .site-menu:popover-open {
+        display: none;
+    }
+}
+
+/* The narrowest phones keep the mark and drop the name. */
+@media (max-width: 21rem) {
+    .brand-name {
+        display: none;
+    }
+}
+
+/* Main */
+
+.main {
+    flex: 1;
+    padding-block: 2.5rem 4rem;
+}
+
+/* The home page's sections set their own width, so their bands can run edge to edge. */
+.main-home {
+    flex: 1;
+    overflow-x: clip;
+}
+
+.prose {
+    max-width: 42rem;
+    overflow-wrap: break-word;
+}
+
+.prose :is(h1, h2, h3) {
+    text-wrap: balance;
+}
+
+.prose :is(p, li, blockquote) {
+    text-wrap: pretty;
+}
+
+.prose h1 {
+    margin: 0 0 1rem;
+    font-size: 2.25rem;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+}
+
+.prose h2 {
+    margin: 2.5rem 0 0.75rem;
+    font-size: 1.5rem;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+}
+
+.prose h3 {
+    margin: 2rem 0 0.5rem;
+    font-size: 1.1875rem;
+}
+
+.prose p,
+.prose ul,
+.prose ol {
+    margin: 0 0 1rem;
+}
+
+.prose li + li {
+    margin-top: 0.25rem;
+}
+
+.prose code {
+    font-family: var(--mono);
+    font-size: 0.9em;
+    padding: 0.1em 0.3em;
+    border-radius: 4px;
+    background: var(--surface);
+}
+
+.prose pre {
+    overflow-x: auto;
+    padding: 1rem;
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.prose pre code {
+    padding: 0;
+    background: none;
+}
+
+.prose blockquote {
+    margin: 0 0 1rem;
+    padding-inline-start: 1rem;
+    border-inline-start: 3px solid var(--line);
+    color: var(--ink-soft);
+}
+
+/* A wide table scrolls inside its wrapper (written by `markdown.config` in config.ts), so the
+   page never scrolls sideways on a phone and the table keeps its own display and semantics. */
+.prose .table-scroll {
+    max-width: 100%;
+    margin: 0 0 1rem;
+    overflow-x: auto;
+}
+
+.prose table {
+    border-collapse: collapse;
+}
+
+.prose :is(th, td) {
+    padding: 0.375rem 0.75rem;
+    border: 1px solid var(--line);
+    text-align: start;
+    vertical-align: top;
+}
+
+.prose th {
+    background: var(--surface);
+}
+
+/* Fenced blocks come with the default theme's copy button and language label, which this theme
+   doesn't use. Shiki writes both themes' colors as variables; pick as every other color is. */
+.prose [class*='language-'] > .copy,
+.prose [class*='language-'] > .lang {
+    display: none;
+}
+
+.prose .shiki span {
+    color: light-dark(var(--shiki-light), var(--shiki-dark));
+}
+
+/* VitePress adds a hidden "#" anchor to each heading. */
+.prose .header-anchor {
+    display: none;
+}
+
+/* Footer */
+
+.site-footer {
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+    font-size: 0.9375rem;
+}
+
+/* Links on the left, the copyright in the bottom right; it drops under them once they wrap. */
+.footer-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    padding-block: 1.5rem;
+}
+
+.copyright {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0 0 0 auto;
+    color: var(--ink-faint);
+    font-size: 0.875rem;
+}
+
+/* About the text's cap height, so it reads as part of the line rather than a second brand mark. */
+.copyright .logo {
+    width: 1.25rem;
+}
+
+.footer-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+}
+
+.footer-nav a {
+    color: var(--ink-soft);
+}
+
+.footer-nav a:hover {
+    color: var(--ink);
+}
+
+/* Touch */
+
+/* A finger needs 44px. The pointer's sizes stay as they are. */
+@media (pointer: coarse) {
+    .theme-toggle,
+    .menu-button {
+        width: 2.75rem;
+        height: 2.75rem;
+    }
+
+    /* The bar grows with the larger buttons. */
+    .site-menu {
+        inset-block-start: 4.25rem;
+    }
+
+    .header-nav a {
+        display: inline-block;
+        padding-block: 0.6rem;
+    }
+
+    .footer-nav {
+        row-gap: 0;
+    }
+
+    .footer-nav a {
+        display: inline-block;
+        padding-block: 0.625rem;
+    }
+}

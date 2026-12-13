@@ -1,0 +1,62 @@
+// The shared clock: one value for everyone, ticking while anyone uses it and
+// catching up when the window regains focus.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { effectScope } from 'vue'
+import { useNow } from '../../../src/composables/now'
+
+const START = new Date(2026, 9, 14, 23, 59)
+
+beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(START)
+})
+
+afterEach(() => {
+    vi.useRealTimers()
+})
+
+function use() {
+    const scope = effectScope()
+    const now = scope.run(useNow)!
+    return { now, stop: () => scope.stop() }
+}
+
+describe('useNow', () => {
+    it('reads the time when first used', () => {
+        const { now, stop } = use()
+        expect(now.value).toEqual(START)
+        stop()
+    })
+
+    it('ticks past midnight within a minute', () => {
+        const { now, stop } = use()
+        vi.advanceTimersByTime(60_000)
+        expect(now.value.getDate()).toBe(15)
+        stop()
+    })
+
+    it('catches up on window focus', () => {
+        const { now, stop } = use()
+        vi.setSystemTime(new Date(2026, 9, 15, 9))
+        window.dispatchEvent(new Event('focus'))
+        expect(now.value.getHours()).toBe(9)
+        stop()
+    })
+
+    it('gives every user the same value', () => {
+        const a = use()
+        const b = use()
+        vi.advanceTimersByTime(60_000)
+        expect(a.now.value).toBe(b.now.value)
+        a.stop()
+        b.stop()
+    })
+
+    it('stops ticking once nobody uses it', () => {
+        const { now, stop } = use()
+        stop()
+        const before = now.value
+        vi.advanceTimersByTime(120_000)
+        expect(now.value).toBe(before)
+    })
+})

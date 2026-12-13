@@ -1,0 +1,201 @@
+name: Release
+
+# A `v<version>` tag builds the installers on each OS and collects them in a draft GitHub release, which
+# goes live only when published by hand (docs/build.md, "Releases"). Run by hand it is a dry run: the same
+# builds, kept as workflow artifacts, and no release.
+on:
+    push:
+        tags: ['v*']
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: release-${{ github.ref }}
+    cancel-in-progress: false
+
+jobs:
+    build:
+        name: Build (${{ matrix.name }})
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - name: windows
+                      os: windows-latest
+                    # arm64; 26 for the Xcode that compiles assets/app-icon/icon.icon
+                    - name: macos
+                      os: macos-26
+                    - name: linux
+                      os: ubuntu-latest
+        runs-on: ${{ matrix.os }}
+        defaults:
+            run:
+                shell: bash
+        env:
+            # Signing is skipped wherever its secrets are missing (a fork, or before they are set), and the
+            # build comes out unsigned. `secrets` can't be read in a step's `if`, so these stand in for it.
+            HAS_MAC_SIGNING: ${{ secrets.MAC_CERTIFICATE_P12 != '' }}
+            HAS_WINDOWS_SIGNING: ${{ secrets.AZURE_CLIENT_SECRET != '' }}
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+            - name: Install
+              run: npm ci
+
+            # The app reports package.json's version, and Squirrel and the updater compare against it
+            - name: Check the tag is this version
+              if: github.ref_type == 'tag'
+              run: |
+                  version="v$(node -p "require('./package.json').version")"
+                  if [ "$version" != "$GITHUB_REF_NAME" ]; then
+                      echo "::error::Tag $GITHUB_REF_NAME does not match package.json's $version"
+                      exit 1
+                  fi
+
+            - name: Fetch pandoc and typst
+              if: matrix.name != 'macos'
+              run: npm run tools:fetch
+            - name: Fetch pandoc and typst for both arches
+              if: matrix.name == 'macos'
+              run: |
+                  npm run tools:fetch -- --platform darwin --arch arm64
+                  npm run tools:fetch -- --platform darwin --arch x64
+
+            # npm installed only this machine's prebuilt native packages; the universal build's x64 slice
+            # needs its own. Any package named *-darwin-arm64 or */darwin-arm64 gets its x64 twin, same version.
+            - name: Add the x64 native packages
+              if: matrix.name == 'macos'
+              run: |
+                  for dir in node_modules/@libsql/darwin-arm64 node_modules/@napi-rs/*-darwin-arm64; do
+                      [ -d "$dir" ] || continue
+                      name="$(node -p "require('./$dir/package.json').name")"
+                      version="$(node -p "require('./$dir/package.json').version")"
+                      twin="${name%arm64}x64"
+                      tarball="$(npm pack "$twin@$version" --pack-destination "$RUNNER_TEMP" | tail -1)"
+                      mkdir -p "node_modules/$twin"
+                      tar -xzf "$RUNNER_TEMP/$tarball" -C "node_modules/$twin" --strip-components=1
+                      echo "added $twin@$version"
+                  done
+
+            - name: Install rpmbuild
+              if: matrix.name == 'linux'
+              run: sudo apt-get update && sudo apt-get install -y rpm
+
+            # The Developer ID goes into a keychain that exists only for this job
+            - name: Import the macOS certificate
+              if: matrix.name == 'macos' && env.HAS_MAC_SIGNING == 'true'
+              env:
+                  MAC_CERTIFICATE_P12: ${{ secrets.MAC_CERTIFICATE_P12 }}
+                  MAC_CERTIFICATE_PASSWORD: ${{ secrets.MAC_CERTIFICATE_PASSWORD }}
+              run: |
+                  keychain="$RUNNER_TEMP/signing.keychain-db"
+                  password="$(openssl rand -hex 16)"
+                  echo "$MAC_CERTIFICATE_P12" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
+                  security create-keychain -p "$password" "$keychain"
+                  security set-keychain-settings -lut 21600 "$keychain"
+                  security unlock-keychain -p "$password" "$keychain"
+                  security import "$RUNNER_TEMP/certificate.p12" -P "$MAC_CERTIFICATE_PASSWORD" \
+                      -A -t cert -f pkcs12 -k "$keychain"
+                  security set-key-partition-list -S apple-tool:,apple: -k "$password" "$keychain" >/dev/null
+                  security list-keychain -d user -s "$keychain"
+                  rm "$RUNNER_TEMP/certificate.p12"
+
+            # Azure Trusted Signing: signtool loads Microsoft's dlib, which signs through the account the
+            # metadata file names. config/forge.config.ts reads the three paths.
+            - name: Set up Windows signing
+              if: matrix.name == 'windows' && env.HAS_WINDOWS_SIGNING == 'true'
+              shell: pwsh
+              env:
+                  ENDPOINT: ${{ vars.AZURE_SIGNING_ENDPOINT }}
+                  ACCOUNT: ${{ vars.AZURE_SIGNING_ACCOUNT }}
+                  PROFILE: ${{ vars.AZURE_SIGNING_PROFILE }}
+              run: |
+                  nuget install Microsoft.Trusted.Signing.Client -Version 1.0.95 -ExcludeVersion -OutputDirectory $env:RUNNER_TEMP
+                  $dlib = Join-Path $env:RUNNER_TEMP 'Microsoft.Trusted.Signing.Client\bin\x64\Azure.CodeSigning.Dlib.dll'
+                  if (-not (Test-Path $dlib)) { throw "No dlib at $dlib" }
+                  $metadata = Join-Path $env:RUNNER_TEMP 'signing-metadata.json'
+                  @{ Endpoint = $env:ENDPOINT; CodeSigningAccountName = $env:ACCOUNT; CertificateProfileName = $env:PROFILE } |
+                      ConvertTo-Json | Set-Content -Encoding utf8 $metadata
+                  # The newest SDK's signtool; the one @electron/windows-sign bundles predates /dlib
+                  $signtool = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe' |
+                      Sort-Object { [version]$_.Directory.Parent.Name } | Select-Object -Last 1
+                  if (-not $signtool) { throw 'No signtool.exe in the Windows SDK' }
+                  "AZURE_CODE_SIGNING_DLIB=$dlib" >> $env:GITHUB_ENV
+                  "AZURE_METADATA_JSON=$metadata" >> $env:GITHUB_ENV
+                  "SIGNTOOL_PATH=$($signtool.FullName)" >> $env:GITHUB_ENV
+
+            - name: Make
+              env:
+                  APPLE_ID: ${{ matrix.name == 'macos' && secrets.APPLE_ID || '' }}
+                  APPLE_APP_SPECIFIC_PASSWORD: ${{ matrix.name == 'macos' && secrets.APPLE_APP_SPECIFIC_PASSWORD || '' }}
+                  APPLE_TEAM_ID: ${{ matrix.name == 'macos' && secrets.APPLE_TEAM_ID || '' }}
+                  AZURE_TENANT_ID: ${{ matrix.name == 'windows' && secrets.AZURE_TENANT_ID || '' }}
+                  AZURE_CLIENT_ID: ${{ matrix.name == 'windows' && secrets.AZURE_CLIENT_ID || '' }}
+                  AZURE_CLIENT_SECRET: ${{ matrix.name == 'windows' && secrets.AZURE_CLIENT_SECRET || '' }}
+              run: npm run make ${{ matrix.name == 'macos' && '-- --arch universal' || '' }}
+
+            # The download page links to these exact names (site/.vitepress/theme/download/installers.ts), so
+            # each installer is uploaded under its fixed name. What the updaters read keeps Forge's name:
+            # Squirrel's RELEASES and .nupkg, and the macOS zip. A missing file fails the copy, and the job.
+            - name: Collect the release files
+              run: |
+                  mkdir release
+                  case "${{ matrix.name }}" in
+                      windows)
+                          cp out/make/squirrel.windows/x64/*Setup.exe release/two-weeks-win-x64-Setup.exe
+                          cp out/make/squirrel.windows/x64/RELEASES out/make/squirrel.windows/x64/*.nupkg release/
+                          ;;
+                      macos)
+                          cp out/make/*.dmg release/two-weeks-mac-universal.dmg
+                          cp out/make/zip/darwin/universal/*.zip release/
+                          ;;
+                      linux)
+                          cp out/make/deb/x64/*.deb release/two-weeks-linux-amd64.deb
+                          cp out/make/rpm/x64/*.rpm release/two-weeks-linux-x86_64.rpm
+                          ;;
+                  esac
+                  ls -l release
+
+            - name: Check the macOS signature
+              if: matrix.name == 'macos' && env.HAS_MAC_SIGNING == 'true'
+              run: |
+                  app="$(find out -maxdepth 2 -name '*.app' | head -1)"
+                  codesign --verify --deep --strict --verbose=2 "$app"
+                  spctl --assess --type execute --verbose "$app"
+
+            - uses: actions/upload-artifact@v7
+              with:
+                  name: release-${{ matrix.name }}
+                  path: release/
+                  if-no-files-found: error
+                  retention-days: 7
+
+    release:
+        name: Draft the release
+        if: github.ref_type == 'tag'
+        needs: build
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        steps:
+            - uses: actions/download-artifact@v8
+              with:
+                  path: release
+                  pattern: release-*
+                  merge-multiple: true
+            # A draft: update.electronjs.org and the download page see it only once it is published
+            - name: Create the draft release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  gh release create "$GITHUB_REF_NAME" release/* \
+                      --repo "$GITHUB_REPOSITORY" \
+                      --draft \
+                      --verify-tag \
+                      --title "$GITHUB_REF_NAME" \
+                      --generate-notes

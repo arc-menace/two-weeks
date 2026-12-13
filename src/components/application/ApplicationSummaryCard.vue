@@ -1,0 +1,217 @@
+<template>
+    <!-- The border is always there, transparent until opened, so opening doesn't
+         shift the layout. Click opens it as the preview tab; Ctrl/middle-click,
+         double-click or a drag opens it pinned. Taken here, not on the title's stretched
+         button, since the timeline's positioned parts sit above that. Isolated, so
+         the star's z-index stays inside the card and pinned headers cover it. -->
+    <div
+        class="tw-card-link bg-card rounded-card shadow-card isolate w-full overflow-hidden text-start"
+        draggable="true"
+        :style="{ border: `2px solid ${borderColor}` }"
+        @click="(e: MouseEvent) => emit('select', applicationTracker.id, e.ctrlKey || e.metaKey)"
+        @dblclick="emit('select', applicationTracker.id, true)"
+        @mousedown.middle.prevent
+        @auxclick.middle="emit('select', applicationTracker.id, true)"
+        @dragstart="startTabDrag($event, applicationTracker.id)"
+        @dragend="endDrag"
+    >
+        <div class="flex flex-col gap-3 p-4">
+            <!-- Identity: what the job is, and how much the user wants it. -->
+            <div class="flex items-start gap-3">
+                <!-- Beside the text rather than inline, so it's big enough to recognise at a glance. -->
+                <CompanyLogo v-if="company" :company="company" :size="40" />
+                <div class="min-w-0 flex-1">
+                    <!-- The title on the heading, not the button, so it isn't read again as the button's description. -->
+                    <component
+                        :is="`h${headingLevel}`"
+                        class="trim-cap-top text-base leading-snug font-semibold"
+                        :title="jobTitle"
+                    >
+                        <!-- overflow-clip rather than truncate: hidden would cut off ascenders poking above the trimmed top. -->
+                        <button
+                            :id="titleId"
+                            type="button"
+                            class="tw-card-target block w-full overflow-clip text-ellipsis whitespace-nowrap [overflow-clip-margin:0.25em]"
+                            :aria-labelledby="`${titleId} ${companyLineId}`"
+                            @keydown.enter.prevent="onKey"
+                            @keydown.space.prevent="onKey"
+                        >
+                            {{ jobTitle }}
+                        </button>
+                    </component>
+                    <p :id="companyLineId" class="mt-0.5 flex items-center text-sm text-ink-soft">
+                        <!-- One message with the company in a slot, so "via" stays inside its sentence. -->
+                        <i18n-t
+                            scope="global"
+                            :keypath="
+                                hirerName
+                                    ? 'application.summaryCard.companyViaHirer'
+                                    : 'application.summaryCard.company'
+                            "
+                            tag="span"
+                            class="truncate"
+                        >
+                            <template #company>
+                                <span v-if="companyName">{{ companyName }}</span>
+                                <span v-else class="italic">{{
+                                    $t('application.summaryCard.unknownCompany')
+                                }}</span>
+                            </template>
+                            <template #hirer>{{ hirerName }}</template>
+                        </i18n-t>
+                    </p>
+                    <!-- The pay the application is summarised by: offer, then listing. -->
+                    <p v-if="pay" class="mt-1 truncate text-sm">
+                        <span v-if="pay.base">{{ pay.base }}</span>
+                        <span v-if="pay.base && pay.total" class="text-ink-soft"> · </span>
+                        <span v-if="pay.total" class="text-ink-soft">{{ pay.total }}</span>
+                        <span v-if="pay.tag" class="ms-1.5 text-xs text-ink-soft">
+                            {{ pay.tag }}
+                        </span>
+                    </p>
+                    <!-- Counts, then the weighted score in the details pane's colors. -->
+                    <p v-if="proCon" class="mt-1 text-sm">
+                        <span class="text-ink-soft">
+                            {{
+                                $t(
+                                    'application.summaryCard.pros',
+                                    { count: formatNumber(proCon.pros) },
+                                    proCon.pros,
+                                )
+                            }}
+                            ·
+                            {{
+                                $t(
+                                    'application.summaryCard.cons',
+                                    { count: formatNumber(proCon.cons) },
+                                    proCon.cons,
+                                )
+                            }}
+                            ·
+                        </span>
+                        <span
+                            class="font-semibold"
+                            :class="
+                                proCon.score > 0
+                                    ? 'text-brand-600'
+                                    : proCon.score < 0
+                                      ? 'text-danger'
+                                      : 'text-ink-soft'
+                            "
+                            >{{
+                                $t('application.summaryCard.score', {
+                                    score: signedScore(proCon.score),
+                                })
+                            }}</span
+                        >
+                    </p>
+                </div>
+                <!-- Above the title's stretched button, so it's clicked and reached on its own. -->
+                <FavoriteToggle :tracker="applicationTracker" class="relative z-10 -mt-1 -me-1" />
+            </div>
+
+            <!-- Where the application stands, under the text it belongs to.
+                 Inert here: the card's own job is to select, and a click that
+                 sometimes selects and sometimes completes a step would be a
+                 coin toss. Completing happens on the details page. -->
+            <ApplicationTimelineSummary
+                v-if="applicationTracker.statuses.length"
+                :statuses="applicationTracker.statuses"
+                :auto-complete="userStore.autoCompleteStatuses"
+                :now="now"
+            />
+        </div>
+    </div>
+</template>
+
+<script setup lang="ts">
+// One application, in the applications page's stack and on its company's page.
+// Read-only and derived entirely from the tracker it is handed, so the card and
+// the details page cannot end up disagreeing about what they show.
+import { computed, useId } from 'vue'
+
+import ApplicationTimelineSummary from './ApplicationTimelineSummary.vue'
+import CompanyLogo from '../company/CompanyLogo.vue'
+import FavoriteToggle from './FavoriteToggle.vue'
+import { endDrag, startTabDrag } from '../../composables/tabDrag'
+import { formatNumber, t, type MessageKey } from '../../i18n'
+import {
+    payHeadline,
+    summaryCompensation,
+    type CompensationSource,
+} from '../../shared/compensation'
+import { proConCounts, proConScore, signedScore } from '../../shared/prosCons'
+import { useUserStore } from '../../store/user'
+import { useApplicationStore } from '../../store/applications'
+import { useCompanyStore } from '../../store/companies'
+import { useTabStore } from '../../store/tabs'
+import type { ApplicationTracker } from '../../models'
+
+const props = withDefaults(
+    defineProps<{
+        applicationTracker: ApplicationTracker
+        /** Shared down from the list so every card places "now" identically. */
+        now?: Date
+        /** Deeper when the cards sit under group headings, so each group's cards nest under it. */
+        headingLevel?: 3 | 4
+    }>(),
+    { now: undefined, headingLevel: 3 },
+)
+
+const emit = defineEmits<{ select: [trackerId: string, pin: boolean] }>()
+
+const userStore = useUserStore()
+const applicationStore = useApplicationStore()
+const companyStore = useCompanyStore()
+const tabStore = useTabStore()
+
+const titleId = useId()
+const companyLineId = useId()
+
+// On keydown, as a native click from Ctrl+Enter isn't reliable; Ctrl/Cmd held pins it.
+function onKey(e: KeyboardEvent) {
+    emit('select', props.applicationTracker.id, e.ctrlKey || e.metaKey)
+}
+
+/** Solid for the focused tab, faint for any other open one. */
+const borderColor = computed(() => {
+    const id = props.applicationTracker.id
+    if (tabStore.focusedApplicationTrackerId === id) return 'var(--color-brand-500)'
+    if (tabStore.openApplicationTrackerIds.has(id))
+        return 'color-mix(in srgb, var(--color-brand-500) 35%, transparent)'
+    return 'transparent'
+})
+
+const listing = computed(() => props.applicationTracker.jobListing)
+
+const jobTitle = computed(
+    () => listing.value.jobTitle.trim() || t('application.summaryCard.untitled'),
+)
+const company = computed(() => companyStore.companyOf(listing.value.company))
+const companyName = computed(() => listing.value.company?.name.trim() ?? '')
+const hirerName = computed(() => listing.value.hirer?.name.trim() ?? '')
+
+const proCon = computed(() => {
+    const entries = applicationStore.prosConsOf(props.applicationTracker, props.now ?? new Date())
+    if (!entries.length) return null
+    return { ...proConCounts(entries), score: proConScore(entries) }
+})
+
+const PAY_TAGS: Record<CompensationSource, MessageKey | null> = {
+    offer: 'application.summaryCard.offerTag',
+    listing: null,
+}
+
+const pay = computed(() => {
+    const summary = summaryCompensation(
+        props.applicationTracker,
+        userStore.autoCompleteStatuses,
+        props.now ?? new Date(),
+    )
+    if (!summary) return null
+    const { base, total } = payHeadline(summary.compensation)
+    if (!base && !total) return null
+    const tag = PAY_TAGS[summary.source]
+    return { base, total, tag: tag && t(tag) }
+})
+</script>

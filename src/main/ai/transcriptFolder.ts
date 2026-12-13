@@ -1,0 +1,103 @@
+// A folder of JSON transcripts, one file per id, for the interview and the chats.
+// Files, not the database: they are bulky text the app only reads whole.
+import { readdir, readFile, rm, stat } from 'node:fs/promises'
+import path from 'node:path'
+import { nowIso } from '../../db/clock'
+import { writeAtomic } from '../atomicWrite'
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+export class TranscriptFolder<T extends { updatedAt: string }> {
+    private folder: string | null = null
+    // Writes to one file run in order, so an older snapshot never lands last.
+    private queues = new Map<string, Promise<void>>()
+
+    /** `parse` turns a file's JSON into a transcript, or null for one it can't use. */
+    constructor(
+        private name: string,
+        private isId: (id: string) => boolean,
+        private parse: (raw: unknown) => T | null,
+    ) {}
+
+    init(dir: string) {
+        this.folder = dir
+    }
+
+    private dir() {
+        if (!this.folder) throw new Error(`The ${this.name} folder has not been set`)
+        return this.folder
+    }
+
+    private fileOf(id: string) {
+        return path.join(this.dir(), `${id}.json`)
+    }
+
+    private queued(id: string, run: () => Promise<void>) {
+        const next = (this.queues.get(id) ?? Promise.resolve()).then(run, run)
+        this.queues.set(id, next)
+        void next
+            .finally(() => this.queues.get(id) === next && this.queues.delete(id))
+            .catch(() => {})
+        return next
+    }
+
+    /** Resolves once every write and delete queued so far has finished. */
+    async settled() {
+        await Promise.allSettled([...this.queues.values()])
+    }
+
+    write(id: string, transcript: T) {
+        const snapshot = JSON.stringify({ ...transcript, updatedAt: nowIso() })
+        return this.queued(id, () => writeAtomic(this.fileOf(id), snapshot, { makeFolder: true }))
+    }
+
+    async read(id: string): Promise<T | null> {
+        if (!this.isId(id)) return null
+        await this.queues.get(id)
+        try {
+            return this.parse(JSON.parse(await readFile(this.fileOf(id), 'utf8')))
+        } catch {
+            return null
+        }
+    }
+
+    private async ids() {
+        // A file whose first write is still queued isn't in the folder yet.
+        await this.settled()
+        try {
+            const names = await readdir(this.dir())
+            return names.filter((n) => n.endsWith('.json')).map((n) => n.slice(0, -'.json'.length))
+        } catch {
+            return []
+        }
+    }
+
+    /** Every readable transcript; unreadable files are skipped, not deleted. */
+    async all(): Promise<T[]> {
+        const read = await Promise.all((await this.ids()).map((id) => this.read(id)))
+        return read.filter((t) => t !== null)
+    }
+
+    delete(id: string) {
+        if (!this.isId(id)) return Promise.resolve()
+        return this.queued(id, () => rm(this.fileOf(id), { force: true }))
+    }
+
+    /** Deletes transcripts not written to in `days` days, except `keep`. Returns how many went. */
+    async purge(days: number, keep: ReadonlySet<string> = new Set(), now = Date.now()) {
+        const cutoff = now - days * DAY_MS
+        let count = 0
+        for (const id of await this.ids()) {
+            if (keep.has(id)) continue
+            const transcript = await this.read(id)
+            // Unreadable files go by their modified time instead.
+            const updated = transcript
+                ? Date.parse(transcript.updatedAt)
+                : (await stat(this.fileOf(id)).catch(() => null))?.mtimeMs
+            if (updated === undefined || Number.isNaN(updated) || updated >= cutoff) continue
+            await rm(this.fileOf(id), { force: true })
+            count++
+        }
+        return count
+    }
+}

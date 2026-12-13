@@ -1,0 +1,5393 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "id": "35dcbdd5-c6c7-4a5e-9b64-f2452d8f1ea2",
+  "prevIds": [
+    "00000000-0000-0000-0000-000000000000"
+  ],
+  "ddl": [
+    {
+      "name": "user_table",
+      "entityType": "tables"
+    },
+    {
+      "name": "deviceSettings_table",
+      "entityType": "tables"
+    },
+    {
+      "name": "company_table",
+      "entityType": "tables"
+    },
+    {
+      "name": "companyLocation_table",
+      "entityType": "tables"
+    },
+    {
+      "name": "jobListing_table",
+      "entityType": "tables"
+    },
+    {
+      "name": "jobSearch_table",
+      "entityType": "tables"
+    },
+    {
+      "name": "applicationTracker_table",
+      "entityType": "tables"
+    },
+    {
+      "name": "applicationTrackerStatus_table",
+      "entityType": "tables"
+    },
+    {
+      "name": "applicationStatusOption_table",
+      "entityType": "tables"
+    },
+    {
+      "name": "compensation_table",
+      "entityType": "tables"
+    },
+    {
+      "name": "compensationItem_table",
+      "entityType": "tables"
+    },
+    {
+      "name": "workExperience_table",
+      "entityType": "tables"
+    },
+    {
+      "name": "journalEntry_table",
+      "entityType": "tables"
+    },
+    {
+      "name": "journalTag_table",
+      "entityType": "tables"
+    },
+    {
+      "name": "contact_table",
+      "entityType": "tables"
+    },
+    {
+      "name": "workExperienceReference_table",
+      "entityType": "tables"
+    },
+    {
+      "name": "applicationProCon_table",
+      "entityType": "tables"
+    },
+    {
+      "name": "applicationQuestion_table",
+      "entityType": "tables"
+    },
+    {
+      "name": "applicationDocument_table",
+      "entityType": "tables"
+    },
+    {
+      "name": "applicationContact_table",
+      "entityType": "tables"
+    },
+    {
+      "name": "proConRule_table",
+      "entityType": "tables"
+    },
+    {
+      "name": "skill_table",
+      "entityType": "tables"
+    },
+    {
+      "name": "education_table",
+      "entityType": "tables"
+    },
+    {
+      "name": "certification_table",
+      "entityType": "tables"
+    },
+    {
+      "name": "award_table",
+      "entityType": "tables"
+    },
+    {
+      "name": "navigatorFolder_table",
+      "entityType": "tables"
+    },
+    {
+      "name": "jobSearchActivity_table",
+      "entityType": "tables"
+    },
+    {
+      "table": "user_table",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "user_table",
+      "name": "objectCreated",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "user_table",
+      "name": "objectUpdated",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "user_table",
+      "name": "version",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "''",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "user_table",
+      "name": "firstName",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "user_table",
+      "name": "lastName",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "user_table",
+      "name": "email",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "user_table",
+      "name": "phone",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "user_table",
+      "name": "location",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "user_table",
+      "name": "homeAddress",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "user_table",
+      "name": "links",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "'[]'",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "user_table",
+      "name": "journalNotes",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "user_table",
+      "name": "acceptedTosTimeStamp",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "user_table",
+      "name": "onboardingCompletedAt",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "user_table",
+      "name": "ghostedAfterDays",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": "30",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "user_table",
+      "name": "applicationGoalCount",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": "10",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "user_table",
+      "name": "applicationGoalPeriod",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "'day'",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "user_table",
+      "name": "targetAnnualPay",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "user_table",
+      "name": "currency",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "user_table",
+      "name": "autoCompleteStatuses",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "true",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "user_table",
+      "name": "saveEditsWithoutAsking",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "false",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "user_table",
+      "name": "exportLicensedFonts",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "false",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "user_table",
+      "name": "hiddenProfileLinks",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "'[]'",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "user_table",
+      "name": "calendarTarget",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "'ics'",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "user_table",
+      "name": "calendarCustomLink",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "user_table",
+      "name": "resumeValidation",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "'{}'",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "user_table",
+      "name": "aiPrompts",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "'{}'",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "objectCreated",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "objectUpdated",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "telemetryEnabled",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "false",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "updateChecksEnabled",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "true",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "aiFeaturesEnabled",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "false",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "aiWebSearchEnabled",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "false",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "aiProvider",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "'claude'",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "aiModel",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "aiEffort",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "'low'",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "listingAiModel",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "researchAiModel",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "researchAiEffort",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "'low'",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "interviewAiModel",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "interviewAiEffort",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "'low'",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "resumeAiModel",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "resumeAiEffort",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "'medium'",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "resumeAiReview",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "true",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "localAiUrl",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "localAiContextTokens",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "32768",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "localAiStallMinutes",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "3",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "theme",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "activeJobSearchId",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "keyboardShortcuts",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "'{}'",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "resumeFolder",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "otherResumeFolders",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "'[]'",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "company_table",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "company_table",
+      "name": "objectCreated",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "company_table",
+      "name": "objectUpdated",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "company_table",
+      "name": "version",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "''",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "company_table",
+      "name": "objectDeleted",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "company_table",
+      "name": "name",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "company_table",
+      "name": "url",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "company_table",
+      "name": "description",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "company_table",
+      "name": "reviewsUrl",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "company_table",
+      "name": "reviewsRating",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "company_table",
+      "name": "reviewsCheckedAt",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "company_table",
+      "name": "logoFileName",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "company_table",
+      "name": "logoSource",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "company_table",
+      "name": "logoFetchedAt",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "company_table",
+      "name": "logoLookupFailed",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "false",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "company_table",
+      "name": "logoLookupBlocked",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "false",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "company_table",
+      "name": "profile",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "company_table",
+      "name": "profileFetchedAt",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "company_table",
+      "name": "research",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "company_table",
+      "name": "researchedAt",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "company_table",
+      "name": "deletion",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "companyLocation_table",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "companyLocation_table",
+      "name": "objectCreated",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "companyLocation_table",
+      "name": "objectUpdated",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "companyLocation_table",
+      "name": "version",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "''",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "companyLocation_table",
+      "name": "objectDeleted",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "companyLocation_table",
+      "name": "companyId",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "companyLocation_table",
+      "name": "label",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "companyLocation_table",
+      "name": "address",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "companyLocation_table",
+      "name": "commuteMinutes",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "companyLocation_table",
+      "name": "commuteMiles",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "objectCreated",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "objectUpdated",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "version",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "''",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "objectDeleted",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "jobTitle",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "companyId",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "hirerId",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "description",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "jobListingUrl",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "datePosted",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "employmentType",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "engagementType",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "contractLengthMonths",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "workplaceType",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "onsiteDaysPerWeek",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "location",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "companyLocationId",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "travelPercent",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "seniority",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "skills",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "'[]'",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "compensationId",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobSearch_table",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobSearch_table",
+      "name": "objectCreated",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobSearch_table",
+      "name": "objectUpdated",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobSearch_table",
+      "name": "version",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "''",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobSearch_table",
+      "name": "objectDeleted",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobSearch_table",
+      "name": "name",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "'Job search'",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobSearch_table",
+      "name": "icon",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobSearch_table",
+      "name": "startDate",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobSearch_table",
+      "name": "endDate",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationTracker_table",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationTracker_table",
+      "name": "objectCreated",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationTracker_table",
+      "name": "objectUpdated",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationTracker_table",
+      "name": "version",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "''",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationTracker_table",
+      "name": "objectDeleted",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationTracker_table",
+      "name": "jobSearchId",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationTracker_table",
+      "name": "jobListingId",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationTracker_table",
+      "name": "folderId",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationTracker_table",
+      "name": "favorite",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "false",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationTracker_table",
+      "name": "notes",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationTracker_table",
+      "name": "celebratedAt",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationTrackerStatus_table",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationTrackerStatus_table",
+      "name": "objectCreated",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationTrackerStatus_table",
+      "name": "objectUpdated",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationTrackerStatus_table",
+      "name": "version",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "''",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationTrackerStatus_table",
+      "name": "objectDeleted",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationTrackerStatus_table",
+      "name": "status",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationTrackerStatus_table",
+      "name": "title",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationTrackerStatus_table",
+      "name": "eventDate",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationTrackerStatus_table",
+      "name": "eventHasTime",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "false",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationTrackerStatus_table",
+      "name": "eventDateSetAt",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationTrackerStatus_table",
+      "name": "durationMinutes",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationTrackerStatus_table",
+      "name": "location",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationTrackerStatus_table",
+      "name": "contactMethod",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationTrackerStatus_table",
+      "name": "position",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "'a0'",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationTrackerStatus_table",
+      "name": "completed",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationTrackerStatus_table",
+      "name": "icon",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationTrackerStatus_table",
+      "name": "color",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationTrackerStatus_table",
+      "name": "kind",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationTrackerStatus_table",
+      "name": "applicationTrackerId",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationTrackerStatus_table",
+      "name": "compensationId",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationTrackerStatus_table",
+      "name": "compensationFromCompany",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "true",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationStatusOption_table",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationStatusOption_table",
+      "name": "objectCreated",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationStatusOption_table",
+      "name": "objectUpdated",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationStatusOption_table",
+      "name": "version",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "''",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationStatusOption_table",
+      "name": "objectDeleted",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationStatusOption_table",
+      "name": "status",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationStatusOption_table",
+      "name": "icon",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationStatusOption_table",
+      "name": "color",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationStatusOption_table",
+      "name": "kind",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationStatusOption_table",
+      "name": "sortOrder",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "'a0'",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensation_table",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensation_table",
+      "name": "objectCreated",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensation_table",
+      "name": "objectUpdated",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensation_table",
+      "name": "version",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "''",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensation_table",
+      "name": "objectDeleted",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensation_table",
+      "name": "currency",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensation_table",
+      "name": "hoursPerWeek",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensation_table",
+      "name": "notes",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensation_table",
+      "name": "annualOverrideMin",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensation_table",
+      "name": "annualOverrideMax",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensation_table",
+      "name": "estimatedAnnualMin",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensation_table",
+      "name": "estimatedAnnualMax",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensation_table",
+      "name": "removedFrom",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensationItem_table",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensationItem_table",
+      "name": "objectCreated",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensationItem_table",
+      "name": "objectUpdated",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensationItem_table",
+      "name": "version",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "''",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensationItem_table",
+      "name": "objectDeleted",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensationItem_table",
+      "name": "compensationId",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensationItem_table",
+      "name": "category",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensationItem_table",
+      "name": "kind",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensationItem_table",
+      "name": "label",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensationItem_table",
+      "name": "amountMin",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensationItem_table",
+      "name": "amountMax",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensationItem_table",
+      "name": "period",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensationItem_table",
+      "name": "percentMin",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensationItem_table",
+      "name": "percentMax",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensationItem_table",
+      "name": "percentOf",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensationItem_table",
+      "name": "quantity",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensationItem_table",
+      "name": "quantityUnit",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensationItem_table",
+      "name": "isGuaranteed",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "true",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensationItem_table",
+      "name": "details",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensationItem_table",
+      "name": "notes",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "compensationItem_table",
+      "name": "sortOrder",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "'a0'",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "workExperience_table",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "workExperience_table",
+      "name": "objectCreated",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "workExperience_table",
+      "name": "objectUpdated",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "workExperience_table",
+      "name": "version",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "''",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "workExperience_table",
+      "name": "objectDeleted",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "workExperience_table",
+      "name": "companyId",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "workExperience_table",
+      "name": "title",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "workExperience_table",
+      "name": "description",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "workExperience_table",
+      "name": "startMonth",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "workExperience_table",
+      "name": "endMonth",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "journalEntry_table",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "journalEntry_table",
+      "name": "objectCreated",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "journalEntry_table",
+      "name": "objectUpdated",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "journalEntry_table",
+      "name": "version",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "''",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "journalEntry_table",
+      "name": "objectDeleted",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "journalEntry_table",
+      "name": "workExperienceId",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "journalEntry_table",
+      "name": "type",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "journalEntry_table",
+      "name": "title",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "journalEntry_table",
+      "name": "description",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "journalEntry_table",
+      "name": "startMonth",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "journalEntry_table",
+      "name": "endMonth",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "journalEntry_table",
+      "name": "keyMetrics",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "'[]'",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "journalEntry_table",
+      "name": "position",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "'a0'",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "journalTag_table",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "journalTag_table",
+      "name": "objectCreated",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "journalTag_table",
+      "name": "objectUpdated",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "journalTag_table",
+      "name": "version",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "''",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "journalTag_table",
+      "name": "objectDeleted",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "journalTag_table",
+      "name": "workExperienceId",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "journalTag_table",
+      "name": "journalEntryId",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "journalTag_table",
+      "name": "educationId",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "journalTag_table",
+      "name": "certificationId",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "journalTag_table",
+      "name": "awardId",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "journalTag_table",
+      "name": "name",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "journalTag_table",
+      "name": "sortOrder",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "'a0'",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "contact_table",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "contact_table",
+      "name": "objectCreated",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "contact_table",
+      "name": "objectUpdated",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "contact_table",
+      "name": "version",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "''",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "contact_table",
+      "name": "objectDeleted",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "contact_table",
+      "name": "firstName",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "contact_table",
+      "name": "lastName",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "contact_table",
+      "name": "email",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "contact_table",
+      "name": "phone",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "contact_table",
+      "name": "profileUrl",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "contact_table",
+      "name": "notes",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "contact_table",
+      "name": "jobTitle",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "contact_table",
+      "name": "companyId",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "contact_table",
+      "name": "preferredContactMethod",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "contact_table",
+      "name": "agreedToBeReference",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "false",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "contact_table",
+      "name": "photoFileName",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "workExperienceReference_table",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "workExperienceReference_table",
+      "name": "objectCreated",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "workExperienceReference_table",
+      "name": "objectUpdated",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "workExperienceReference_table",
+      "name": "version",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "''",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "workExperienceReference_table",
+      "name": "objectDeleted",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "workExperienceReference_table",
+      "name": "workExperienceId",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "workExperienceReference_table",
+      "name": "contactId",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "workExperienceReference_table",
+      "name": "relationship",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationProCon_table",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationProCon_table",
+      "name": "objectCreated",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationProCon_table",
+      "name": "objectUpdated",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationProCon_table",
+      "name": "version",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "''",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationProCon_table",
+      "name": "objectDeleted",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationProCon_table",
+      "name": "applicationTrackerId",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationProCon_table",
+      "name": "side",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationProCon_table",
+      "name": "title",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationProCon_table",
+      "name": "notes",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationProCon_table",
+      "name": "weight",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationQuestion_table",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationQuestion_table",
+      "name": "objectCreated",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationQuestion_table",
+      "name": "objectUpdated",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationQuestion_table",
+      "name": "version",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "''",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationQuestion_table",
+      "name": "objectDeleted",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationQuestion_table",
+      "name": "applicationTrackerId",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationQuestion_table",
+      "name": "question",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationQuestion_table",
+      "name": "answer",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "''",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationQuestion_table",
+      "name": "characterLimit",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationQuestion_table",
+      "name": "blockOverLimit",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "false",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationDocument_table",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationDocument_table",
+      "name": "objectCreated",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationDocument_table",
+      "name": "objectUpdated",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationDocument_table",
+      "name": "version",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "''",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationDocument_table",
+      "name": "objectDeleted",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationDocument_table",
+      "name": "applicationTrackerId",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationDocument_table",
+      "name": "kind",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationDocument_table",
+      "name": "fileName",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationDocument_table",
+      "name": "fileHash",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationDocument_table",
+      "name": "documentId",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationDocument_table",
+      "name": "sentAt",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationDocument_table",
+      "name": "sentCommit",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationDocument_table",
+      "name": "sentPath",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationDocument_table",
+      "name": "sentFolder",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationContact_table",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationContact_table",
+      "name": "objectCreated",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationContact_table",
+      "name": "objectUpdated",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationContact_table",
+      "name": "version",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "''",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationContact_table",
+      "name": "objectDeleted",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationContact_table",
+      "name": "applicationTrackerId",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationContact_table",
+      "name": "contactId",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "applicationContact_table",
+      "name": "role",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "proConRule_table",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "proConRule_table",
+      "name": "objectCreated",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "proConRule_table",
+      "name": "objectUpdated",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "proConRule_table",
+      "name": "version",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "''",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "proConRule_table",
+      "name": "objectDeleted",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "proConRule_table",
+      "name": "side",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "proConRule_table",
+      "name": "title",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "proConRule_table",
+      "name": "weight",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "proConRule_table",
+      "name": "condition",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "skill_table",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "skill_table",
+      "name": "objectCreated",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "skill_table",
+      "name": "objectUpdated",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "skill_table",
+      "name": "version",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "''",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "skill_table",
+      "name": "objectDeleted",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "skill_table",
+      "name": "name",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "skill_table",
+      "name": "yearsOfExperience",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "skill_table",
+      "name": "note",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "education_table",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "education_table",
+      "name": "objectCreated",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "education_table",
+      "name": "objectUpdated",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "education_table",
+      "name": "version",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "''",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "education_table",
+      "name": "objectDeleted",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "education_table",
+      "name": "school",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "education_table",
+      "name": "degree",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "education_table",
+      "name": "fieldOfStudy",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "education_table",
+      "name": "gpa",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "education_table",
+      "name": "description",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "education_table",
+      "name": "startMonth",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "education_table",
+      "name": "endMonth",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "education_table",
+      "name": "graduated",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "true",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "certification_table",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "certification_table",
+      "name": "objectCreated",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "certification_table",
+      "name": "objectUpdated",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "certification_table",
+      "name": "version",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "''",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "certification_table",
+      "name": "objectDeleted",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "certification_table",
+      "name": "name",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "certification_table",
+      "name": "issuer",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "certification_table",
+      "name": "credentialId",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "certification_table",
+      "name": "url",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "certification_table",
+      "name": "description",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "certification_table",
+      "name": "issuedMonth",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "certification_table",
+      "name": "expiresMonth",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "award_table",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "award_table",
+      "name": "objectCreated",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "award_table",
+      "name": "objectUpdated",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "award_table",
+      "name": "version",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "''",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "award_table",
+      "name": "objectDeleted",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "award_table",
+      "name": "workExperienceId",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "award_table",
+      "name": "name",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "award_table",
+      "name": "issuer",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "award_table",
+      "name": "description",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "award_table",
+      "name": "receivedMonth",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "navigatorFolder_table",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "navigatorFolder_table",
+      "name": "objectCreated",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "navigatorFolder_table",
+      "name": "objectUpdated",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "navigatorFolder_table",
+      "name": "version",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "''",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "navigatorFolder_table",
+      "name": "objectDeleted",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "navigatorFolder_table",
+      "name": "section",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "navigatorFolder_table",
+      "name": "jobSearchId",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "navigatorFolder_table",
+      "name": "parentId",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "navigatorFolder_table",
+      "name": "name",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "navigatorFolder_table",
+      "name": "color",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "navigatorFolder_table",
+      "name": "documents",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "'[]'",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobSearchActivity_table",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobSearchActivity_table",
+      "name": "objectCreated",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobSearchActivity_table",
+      "name": "objectUpdated",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobSearchActivity_table",
+      "name": "version",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "''",
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobSearchActivity_table",
+      "name": "objectDeleted",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobSearchActivity_table",
+      "name": "jobSearchId",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobSearchActivity_table",
+      "name": "kind",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobSearchActivity_table",
+      "name": "name",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobSearchActivity_table",
+      "name": "eventDate",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobSearchActivity_table",
+      "name": "location",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobSearchActivity_table",
+      "name": "contact",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobSearchActivity_table",
+      "name": "contactMethod",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "jobSearchActivity_table",
+      "name": "notes",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "deviceSettings_activeJobSearchId_idx",
+      "columns": [
+        {
+          "value": "activeJobSearchId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "companyLocation_table",
+      "name": "companyLocation_companyId_idx",
+      "columns": [
+        {
+          "value": "companyId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "jobListing_companyId_idx",
+      "columns": [
+        {
+          "value": "companyId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "jobListing_hirerId_idx",
+      "columns": [
+        {
+          "value": "hirerId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "jobListing_companyLocationId_idx",
+      "columns": [
+        {
+          "value": "companyLocationId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "jobListing_compensationId_idx",
+      "columns": [
+        {
+          "value": "compensationId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "jobListing_compensationId_unq",
+      "columns": [
+        {
+          "value": "compensationId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": true,
+      "where": "\"jobListing_table\".\"compensationId\" is not null and \"jobListing_table\".\"objectDeleted\" is null",
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "applicationTracker_table",
+      "name": "applicationTracker_jobSearchId_idx",
+      "columns": [
+        {
+          "value": "jobSearchId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "applicationTracker_table",
+      "name": "applicationTracker_folderId_idx",
+      "columns": [
+        {
+          "value": "folderId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "applicationTracker_table",
+      "name": "applicationTracker_jobListingId_idx",
+      "columns": [
+        {
+          "value": "jobListingId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "applicationTracker_table",
+      "name": "applicationTracker_jobListingId_unq",
+      "columns": [
+        {
+          "value": "jobListingId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": true,
+      "where": "\"applicationTracker_table\".\"objectDeleted\" is null",
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "applicationTrackerStatus_table",
+      "name": "applicationTrackerStatus_applicationTrackerId_idx",
+      "columns": [
+        {
+          "value": "applicationTrackerId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "applicationTrackerStatus_table",
+      "name": "applicationTrackerStatus_compensationId_idx",
+      "columns": [
+        {
+          "value": "compensationId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "applicationTrackerStatus_table",
+      "name": "applicationTrackerStatus_compensationId_unq",
+      "columns": [
+        {
+          "value": "compensationId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": true,
+      "where": "\"applicationTrackerStatus_table\".\"compensationId\" is not null and \"applicationTrackerStatus_table\".\"objectDeleted\" is null",
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "compensationItem_table",
+      "name": "compensationItem_compensationId_idx",
+      "columns": [
+        {
+          "value": "compensationId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "workExperience_table",
+      "name": "workExperience_companyId_idx",
+      "columns": [
+        {
+          "value": "companyId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "journalEntry_table",
+      "name": "journalEntry_workExperienceId_idx",
+      "columns": [
+        {
+          "value": "workExperienceId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "journalTag_table",
+      "name": "journalTag_workExperienceId_idx",
+      "columns": [
+        {
+          "value": "workExperienceId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "journalTag_table",
+      "name": "journalTag_journalEntryId_idx",
+      "columns": [
+        {
+          "value": "journalEntryId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "journalTag_table",
+      "name": "journalTag_educationId_idx",
+      "columns": [
+        {
+          "value": "educationId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "journalTag_table",
+      "name": "journalTag_certificationId_idx",
+      "columns": [
+        {
+          "value": "certificationId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "journalTag_table",
+      "name": "journalTag_awardId_idx",
+      "columns": [
+        {
+          "value": "awardId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "journalTag_table",
+      "name": "journalTag_owner_name_unq",
+      "columns": [
+        {
+          "value": "coalesce(\"workExperienceId\", \"journalEntryId\", \"educationId\", \"certificationId\", \"awardId\")",
+          "isExpression": true
+        },
+        {
+          "value": "lower(\"name\")",
+          "isExpression": true
+        }
+      ],
+      "isUnique": true,
+      "where": "\"journalTag_table\".\"objectDeleted\" is null",
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "contact_table",
+      "name": "contact_companyId_idx",
+      "columns": [
+        {
+          "value": "companyId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "workExperienceReference_table",
+      "name": "workExperienceReference_workExperienceId_idx",
+      "columns": [
+        {
+          "value": "workExperienceId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "workExperienceReference_table",
+      "name": "workExperienceReference_contactId_idx",
+      "columns": [
+        {
+          "value": "contactId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "workExperienceReference_table",
+      "name": "workExperienceReference_pair_unq",
+      "columns": [
+        {
+          "value": "workExperienceId",
+          "isExpression": false
+        },
+        {
+          "value": "contactId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": true,
+      "where": "\"workExperienceReference_table\".\"objectDeleted\" is null",
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "applicationProCon_table",
+      "name": "applicationProCon_applicationTrackerId_idx",
+      "columns": [
+        {
+          "value": "applicationTrackerId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "applicationQuestion_table",
+      "name": "applicationQuestion_applicationTrackerId_idx",
+      "columns": [
+        {
+          "value": "applicationTrackerId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "applicationDocument_table",
+      "name": "applicationDocument_applicationTrackerId_idx",
+      "columns": [
+        {
+          "value": "applicationTrackerId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "applicationDocument_table",
+      "name": "applicationDocument_file_unq",
+      "columns": [
+        {
+          "value": "applicationTrackerId",
+          "isExpression": false
+        },
+        {
+          "value": "fileHash",
+          "isExpression": false
+        }
+      ],
+      "isUnique": true,
+      "where": "\"applicationDocument_table\".\"objectDeleted\" is null and \"applicationDocument_table\".\"fileHash\" is not null",
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "applicationDocument_table",
+      "name": "applicationDocument_document_unq",
+      "columns": [
+        {
+          "value": "applicationTrackerId",
+          "isExpression": false
+        },
+        {
+          "value": "documentId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": true,
+      "where": "\"applicationDocument_table\".\"objectDeleted\" is null and \"applicationDocument_table\".\"documentId\" is not null",
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "applicationContact_table",
+      "name": "applicationContact_applicationTrackerId_idx",
+      "columns": [
+        {
+          "value": "applicationTrackerId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "applicationContact_table",
+      "name": "applicationContact_contactId_idx",
+      "columns": [
+        {
+          "value": "contactId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "applicationContact_table",
+      "name": "applicationContact_pair_unq",
+      "columns": [
+        {
+          "value": "applicationTrackerId",
+          "isExpression": false
+        },
+        {
+          "value": "contactId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": true,
+      "where": "\"applicationContact_table\".\"objectDeleted\" is null",
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "skill_table",
+      "name": "skill_name_unq",
+      "columns": [
+        {
+          "value": "lower(\"name\")",
+          "isExpression": true
+        }
+      ],
+      "isUnique": true,
+      "where": "\"skill_table\".\"objectDeleted\" is null",
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "award_table",
+      "name": "award_workExperienceId_idx",
+      "columns": [
+        {
+          "value": "workExperienceId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "navigatorFolder_table",
+      "name": "navigatorFolder_jobSearchId_idx",
+      "columns": [
+        {
+          "value": "jobSearchId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "navigatorFolder_table",
+      "name": "navigatorFolder_parentId_idx",
+      "columns": [
+        {
+          "value": "parentId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "jobSearchActivity_table",
+      "name": "jobSearchActivity_jobSearchId_idx",
+      "columns": [
+        {
+          "value": "jobSearchId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "fk_deviceSettings_table_activeJobSearchId_jobSearch_table_id_fk",
+      "columns": [
+        "activeJobSearchId"
+      ],
+      "tableTo": "jobSearch_table",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "companyLocation_table",
+      "name": "fk_companyLocation_table_companyId_company_table_id_fk",
+      "columns": [
+        "companyId"
+      ],
+      "tableTo": "company_table",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "fk_jobListing_table_companyId_company_table_id_fk",
+      "columns": [
+        "companyId"
+      ],
+      "tableTo": "company_table",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "fk_jobListing_table_hirerId_company_table_id_fk",
+      "columns": [
+        "hirerId"
+      ],
+      "tableTo": "company_table",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "fk_jobListing_table_companyLocationId_companyLocation_table_id_fk",
+      "columns": [
+        "companyLocationId"
+      ],
+      "tableTo": "companyLocation_table",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "fk_jobListing_table_compensationId_compensation_table_id_fk",
+      "columns": [
+        "compensationId"
+      ],
+      "tableTo": "compensation_table",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "applicationTracker_table",
+      "name": "fk_applicationTracker_table_jobSearchId_jobSearch_table_id_fk",
+      "columns": [
+        "jobSearchId"
+      ],
+      "tableTo": "jobSearch_table",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "applicationTracker_table",
+      "name": "fk_applicationTracker_table_jobListingId_jobListing_table_id_fk",
+      "columns": [
+        "jobListingId"
+      ],
+      "tableTo": "jobListing_table",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "applicationTracker_table",
+      "name": "fk_applicationTracker_table_folderId_navigatorFolder_table_id_fk",
+      "columns": [
+        "folderId"
+      ],
+      "tableTo": "navigatorFolder_table",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "applicationTrackerStatus_table",
+      "name": "fk_applicationTrackerStatus_table_applicationTrackerId_applicationTracker_table_id_fk",
+      "columns": [
+        "applicationTrackerId"
+      ],
+      "tableTo": "applicationTracker_table",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "applicationTrackerStatus_table",
+      "name": "fk_applicationTrackerStatus_table_compensationId_compensation_table_id_fk",
+      "columns": [
+        "compensationId"
+      ],
+      "tableTo": "compensation_table",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "compensationItem_table",
+      "name": "fk_compensationItem_table_compensationId_compensation_table_id_fk",
+      "columns": [
+        "compensationId"
+      ],
+      "tableTo": "compensation_table",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "workExperience_table",
+      "name": "fk_workExperience_table_companyId_company_table_id_fk",
+      "columns": [
+        "companyId"
+      ],
+      "tableTo": "company_table",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "journalEntry_table",
+      "name": "fk_journalEntry_table_workExperienceId_workExperience_table_id_fk",
+      "columns": [
+        "workExperienceId"
+      ],
+      "tableTo": "workExperience_table",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "journalTag_table",
+      "name": "fk_journalTag_table_workExperienceId_workExperience_table_id_fk",
+      "columns": [
+        "workExperienceId"
+      ],
+      "tableTo": "workExperience_table",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "journalTag_table",
+      "name": "fk_journalTag_table_journalEntryId_journalEntry_table_id_fk",
+      "columns": [
+        "journalEntryId"
+      ],
+      "tableTo": "journalEntry_table",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "journalTag_table",
+      "name": "fk_journalTag_table_educationId_education_table_id_fk",
+      "columns": [
+        "educationId"
+      ],
+      "tableTo": "education_table",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "journalTag_table",
+      "name": "fk_journalTag_table_certificationId_certification_table_id_fk",
+      "columns": [
+        "certificationId"
+      ],
+      "tableTo": "certification_table",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "journalTag_table",
+      "name": "fk_journalTag_table_awardId_award_table_id_fk",
+      "columns": [
+        "awardId"
+      ],
+      "tableTo": "award_table",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "contact_table",
+      "name": "fk_contact_table_companyId_company_table_id_fk",
+      "columns": [
+        "companyId"
+      ],
+      "tableTo": "company_table",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "workExperienceReference_table",
+      "name": "fk_workExperienceReference_table_workExperienceId_workExperience_table_id_fk",
+      "columns": [
+        "workExperienceId"
+      ],
+      "tableTo": "workExperience_table",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "workExperienceReference_table",
+      "name": "fk_workExperienceReference_table_contactId_contact_table_id_fk",
+      "columns": [
+        "contactId"
+      ],
+      "tableTo": "contact_table",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "applicationProCon_table",
+      "name": "fk_applicationProCon_table_applicationTrackerId_applicationTracker_table_id_fk",
+      "columns": [
+        "applicationTrackerId"
+      ],
+      "tableTo": "applicationTracker_table",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "applicationQuestion_table",
+      "name": "fk_applicationQuestion_table_applicationTrackerId_applicationTracker_table_id_fk",
+      "columns": [
+        "applicationTrackerId"
+      ],
+      "tableTo": "applicationTracker_table",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "applicationDocument_table",
+      "name": "fk_applicationDocument_table_applicationTrackerId_applicationTracker_table_id_fk",
+      "columns": [
+        "applicationTrackerId"
+      ],
+      "tableTo": "applicationTracker_table",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "applicationContact_table",
+      "name": "fk_applicationContact_table_applicationTrackerId_applicationTracker_table_id_fk",
+      "columns": [
+        "applicationTrackerId"
+      ],
+      "tableTo": "applicationTracker_table",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "applicationContact_table",
+      "name": "fk_applicationContact_table_contactId_contact_table_id_fk",
+      "columns": [
+        "contactId"
+      ],
+      "tableTo": "contact_table",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "award_table",
+      "name": "fk_award_table_workExperienceId_workExperience_table_id_fk",
+      "columns": [
+        "workExperienceId"
+      ],
+      "tableTo": "workExperience_table",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "navigatorFolder_table",
+      "name": "fk_navigatorFolder_table_jobSearchId_jobSearch_table_id_fk",
+      "columns": [
+        "jobSearchId"
+      ],
+      "tableTo": "jobSearch_table",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "navigatorFolder_table",
+      "name": "fk_navigatorFolder_table_parentId_navigatorFolder_table_id_fk",
+      "columns": [
+        "parentId"
+      ],
+      "tableTo": "navigatorFolder_table",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "jobSearchActivity_table",
+      "name": "fk_jobSearchActivity_table_jobSearchId_jobSearch_table_id_fk",
+      "columns": [
+        "jobSearchId"
+      ],
+      "tableTo": "jobSearch_table",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "user_table",
+      "name": "user_table_pk",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "deviceSettings_table_pk",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "company_table",
+      "name": "company_table_pk",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "companyLocation_table",
+      "name": "companyLocation_table_pk",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "jobListing_table_pk",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "jobSearch_table",
+      "name": "jobSearch_table_pk",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "applicationTracker_table",
+      "name": "applicationTracker_table_pk",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "applicationTrackerStatus_table",
+      "name": "applicationTrackerStatus_table_pk",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "applicationStatusOption_table",
+      "name": "applicationStatusOption_table_pk",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "compensation_table",
+      "name": "compensation_table_pk",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "compensationItem_table",
+      "name": "compensationItem_table_pk",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "workExperience_table",
+      "name": "workExperience_table_pk",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "journalEntry_table",
+      "name": "journalEntry_table_pk",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "journalTag_table",
+      "name": "journalTag_table_pk",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "contact_table",
+      "name": "contact_table_pk",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "workExperienceReference_table",
+      "name": "workExperienceReference_table_pk",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "applicationProCon_table",
+      "name": "applicationProCon_table_pk",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "applicationQuestion_table",
+      "name": "applicationQuestion_table_pk",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "applicationDocument_table",
+      "name": "applicationDocument_table_pk",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "applicationContact_table",
+      "name": "applicationContact_table_pk",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "proConRule_table",
+      "name": "proConRule_table_pk",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "skill_table",
+      "name": "skill_table_pk",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "education_table",
+      "name": "education_table_pk",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "certification_table",
+      "name": "certification_table_pk",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "award_table",
+      "name": "award_table_pk",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "navigatorFolder_table",
+      "name": "navigatorFolder_table_pk",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "jobSearchActivity_table",
+      "name": "jobSearchActivity_table_pk",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "user_table",
+      "name": "user_table_singleton",
+      "value": "\"id\" = 'singleton'",
+      "entityType": "checks"
+    },
+    {
+      "table": "user_table",
+      "name": "user_applicationGoalPeriod",
+      "value": "\"applicationGoalPeriod\" in ('day', 'week', 'month')",
+      "entityType": "checks"
+    },
+    {
+      "table": "user_table",
+      "name": "user_calendarTarget",
+      "value": "\"calendarTarget\" in ('ics', 'google', 'outlook', 'office365', 'custom')",
+      "entityType": "checks"
+    },
+    {
+      "table": "user_table",
+      "name": "user_links",
+      "value": "json_valid(\"links\")",
+      "entityType": "checks"
+    },
+    {
+      "table": "user_table",
+      "name": "user_hiddenProfileLinks",
+      "value": "json_valid(\"hiddenProfileLinks\")",
+      "entityType": "checks"
+    },
+    {
+      "table": "user_table",
+      "name": "user_resumeValidation",
+      "value": "json_valid(\"resumeValidation\")",
+      "entityType": "checks"
+    },
+    {
+      "table": "user_table",
+      "name": "user_aiPrompts",
+      "value": "json_valid(\"aiPrompts\")",
+      "entityType": "checks"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "deviceSettings_table_singleton",
+      "value": "\"id\" = 'singleton'",
+      "entityType": "checks"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "deviceSettings_aiEffort",
+      "value": "\"aiEffort\" in ('low', 'medium', 'high', 'max')",
+      "entityType": "checks"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "deviceSettings_researchAiEffort",
+      "value": "\"researchAiEffort\" in ('low', 'medium', 'high', 'max')",
+      "entityType": "checks"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "deviceSettings_interviewAiEffort",
+      "value": "\"interviewAiEffort\" in ('low', 'medium', 'high', 'max')",
+      "entityType": "checks"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "deviceSettings_resumeAiEffort",
+      "value": "\"resumeAiEffort\" in ('low', 'medium', 'high', 'max')",
+      "entityType": "checks"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "deviceSettings_localAiContextTokens",
+      "value": "\"localAiContextTokens\" between 32768 and 1048576 and \"localAiContextTokens\" % 1024 = 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "deviceSettings_localAiStallMinutes",
+      "value": "\"localAiStallMinutes\" between 1 and 30",
+      "entityType": "checks"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "deviceSettings_theme",
+      "value": "\"theme\" is null or \"theme\" in ('light', 'dark')",
+      "entityType": "checks"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "deviceSettings_keyboardShortcuts",
+      "value": "json_valid(\"keyboardShortcuts\")",
+      "entityType": "checks"
+    },
+    {
+      "table": "deviceSettings_table",
+      "name": "deviceSettings_otherResumeFolders",
+      "value": "json_valid(\"otherResumeFolders\")",
+      "entityType": "checks"
+    },
+    {
+      "table": "company_table",
+      "name": "company_logoSource",
+      "value": "\"logoSource\" is null or \"logoSource\" in ('site', 'user')",
+      "entityType": "checks"
+    },
+    {
+      "table": "company_table",
+      "name": "company_reviewsRating",
+      "value": "\"reviewsRating\" between 10 and 50",
+      "entityType": "checks"
+    },
+    {
+      "table": "company_table",
+      "name": "company_profile",
+      "value": "\"profile\" is null or json_valid(\"profile\")",
+      "entityType": "checks"
+    },
+    {
+      "table": "company_table",
+      "name": "company_research",
+      "value": "\"research\" is null or json_valid(\"research\")",
+      "entityType": "checks"
+    },
+    {
+      "table": "company_table",
+      "name": "company_deletion",
+      "value": "\"deletion\" is null or json_valid(\"deletion\")",
+      "entityType": "checks"
+    },
+    {
+      "table": "companyLocation_table",
+      "name": "companyLocation_commuteMinutes",
+      "value": "\"commuteMinutes\" between 0 and 600",
+      "entityType": "checks"
+    },
+    {
+      "table": "companyLocation_table",
+      "name": "companyLocation_commuteMiles",
+      "value": "\"commuteMiles\" between 0 and 1000",
+      "entityType": "checks"
+    },
+    {
+      "table": "jobListing_table",
+      "name": "jobListing_skills",
+      "value": "json_valid(\"skills\")",
+      "entityType": "checks"
+    },
+    {
+      "table": "applicationTrackerStatus_table",
+      "name": "applicationTrackerStatus_payKind",
+      "value": "\"compensationId\" is null or (\"kind\" is not null and \"kind\" in ('offer', 'counter', 'accepted'))",
+      "entityType": "checks"
+    },
+    {
+      "table": "applicationTrackerStatus_table",
+      "name": "applicationTrackerStatus_kind",
+      "value": "\"kind\" is null or \"kind\" in ('saved', 'applied', 'interview', 'offer', 'counter', 'followUp', 'accepted', 'rejected', 'withdrawn', 'ghosted')",
+      "entityType": "checks"
+    },
+    {
+      "table": "applicationTrackerStatus_table",
+      "name": "applicationTrackerStatus_contactMethod",
+      "value": "\"contactMethod\" in ('inPerson', 'phone', 'email', 'mail', 'online')",
+      "entityType": "checks"
+    },
+    {
+      "table": "applicationStatusOption_table",
+      "name": "applicationStatusOption_kind",
+      "value": "\"kind\" is null or \"kind\" in ('saved', 'applied', 'interview', 'offer', 'counter', 'followUp', 'accepted', 'rejected', 'withdrawn', 'ghosted')",
+      "entityType": "checks"
+    },
+    {
+      "table": "compensation_table",
+      "name": "compensation_removedFrom",
+      "value": "\"removedFrom\" is null or json_valid(\"removedFrom\")",
+      "entityType": "checks"
+    },
+    {
+      "table": "compensationItem_table",
+      "name": "compensationItem_category",
+      "value": "\"category\" in ('pay', 'benefit')",
+      "entityType": "checks"
+    },
+    {
+      "table": "compensationItem_table",
+      "name": "compensationItem_details",
+      "value": "\"details\" is null or json_valid(\"details\")",
+      "entityType": "checks"
+    },
+    {
+      "table": "journalEntry_table",
+      "name": "journalEntry_keyMetrics",
+      "value": "json_valid(\"keyMetrics\")",
+      "entityType": "checks"
+    },
+    {
+      "table": "journalTag_table",
+      "name": "journalTag_one_owner",
+      "value": "(\"workExperienceId\" is not null) + (\"journalEntryId\" is not null) + (\"educationId\" is not null) + (\"certificationId\" is not null) + (\"awardId\" is not null) = 1",
+      "entityType": "checks"
+    },
+    {
+      "table": "applicationProCon_table",
+      "name": "applicationProCon_side",
+      "value": "\"side\" in ('pro', 'con')",
+      "entityType": "checks"
+    },
+    {
+      "table": "applicationProCon_table",
+      "name": "applicationProCon_weight",
+      "value": "\"weight\" between 1 and 5",
+      "entityType": "checks"
+    },
+    {
+      "table": "applicationQuestion_table",
+      "name": "applicationQuestion_characterLimit",
+      "value": "\"characterLimit\" is null or (\"characterLimit\" between 1 and 50000 and \"characterLimit\" = cast(\"characterLimit\" as integer))",
+      "entityType": "checks"
+    },
+    {
+      "table": "applicationDocument_table",
+      "name": "applicationDocument_kind",
+      "value": "\"kind\" in ('resume', 'cover-letter')",
+      "entityType": "checks"
+    },
+    {
+      "table": "applicationDocument_table",
+      "name": "applicationDocument_target",
+      "value": "(\"fileName\" is null) <> (\"documentId\" is null)",
+      "entityType": "checks"
+    },
+    {
+      "table": "applicationDocument_table",
+      "name": "applicationDocument_file_hash",
+      "value": "(\"fileName\" is null) = (\"fileHash\" is null)",
+      "entityType": "checks"
+    },
+    {
+      "table": "proConRule_table",
+      "name": "proConRule_side",
+      "value": "\"side\" in ('pro', 'con')",
+      "entityType": "checks"
+    },
+    {
+      "table": "proConRule_table",
+      "name": "proConRule_weight",
+      "value": "\"weight\" between 1 and 5",
+      "entityType": "checks"
+    },
+    {
+      "table": "proConRule_table",
+      "name": "proConRule_condition",
+      "value": "json_valid(\"condition\")",
+      "entityType": "checks"
+    },
+    {
+      "table": "skill_table",
+      "name": "skill_yearsOfExperience",
+      "value": "\"yearsOfExperience\" between 0 and 50",
+      "entityType": "checks"
+    },
+    {
+      "table": "navigatorFolder_table",
+      "name": "navigatorFolder_section",
+      "value": "\"section\" in ('applications', 'other')",
+      "entityType": "checks"
+    },
+    {
+      "table": "navigatorFolder_table",
+      "name": "navigatorFolder_jobSearchId",
+      "value": "(\"section\" = 'applications') = (\"jobSearchId\" is not null)",
+      "entityType": "checks"
+    },
+    {
+      "table": "navigatorFolder_table",
+      "name": "navigatorFolder_name",
+      "value": "length(\"name\") between 1 and 100",
+      "entityType": "checks"
+    },
+    {
+      "table": "navigatorFolder_table",
+      "name": "navigatorFolder_documents",
+      "value": "json_valid(\"documents\")",
+      "entityType": "checks"
+    },
+    {
+      "table": "navigatorFolder_table",
+      "name": "navigatorFolder_color",
+      "value": "\"color\" is null or (length(\"color\") = 7 and \"color\" glob '#[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]')",
+      "entityType": "checks"
+    },
+    {
+      "table": "jobSearchActivity_table",
+      "name": "jobSearchActivity_kind",
+      "value": "\"kind\" in ('jobBoard', 'jobFair', 'networking', 'referral', 'workshop', 'reemploymentService', 'skillsDevelopment', 'other')",
+      "entityType": "checks"
+    },
+    {
+      "table": "jobSearchActivity_table",
+      "name": "jobSearchActivity_contactMethod",
+      "value": "\"contactMethod\" in ('inPerson', 'phone', 'email', 'mail', 'online')",
+      "entityType": "checks"
+    }
+  ],
+  "renames": []
+}

@@ -1,0 +1,44 @@
+{
+  "jobs": [
+    {
+      "id": "34413f8d-26bf-4bbc-8ade-eb309a0e2245",
+      "title": " Security Engineer, Cloud",
+      "department": "Engineering",
+      "team": "Backend",
+      "location": "New York, NY (HQ)",
+      "isListed": true,
+      "isRemote": true,
+      "workplaceType": "Hybrid"
+    },
+    {
+      "id": "f564dcf9-9390-4a3f-896f-8047a5086040",
+      "title": "Mobile Engineer, Android",
+      "department": "Engineering",
+      "team": "Mobile",
+      "location": "New York, NY (HQ)",
+      "isListed": true,
+      "isRemote": true,
+      "workplaceType": "Hybrid"
+    },
+    {
+      "id": "4e64ab86-4e30-403b-b1b9-41dc052570ce",
+      "title": "Software Engineer, Frontend",
+      "department": "Engineering",
+      "team": "Frontend",
+      "location": "New York, NY (HQ)",
+      "isListed": true,
+      "isRemote": true,
+      "workplaceType": "Hybrid"
+    },
+    {
+      "id": "4745807e-82f4-4b1a-857c-dc8dadc73076",
+      "title": "Credit Risk Associate",
+      "department": "Risk",
+      "team": "Risk",
+      "location": "New York, NY (HQ)",
+      "isListed": true,
+      "isRemote": true,
+      "workplaceType": "Hybrid"
+    }
+  ]
+}

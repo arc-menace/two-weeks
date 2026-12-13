@@ -1,0 +1,35 @@
+{
+  "absolute_url": "https://job-boards.greenhouse.io/anthropic/jobs/4461450008",
+  "internal_job_id": 4147866008,
+  "location": {
+    "name": "New York City, NY; San Francisco, CA | New York City, NY"
+  },
+  "metadata": [
+    {
+      "id": 4036944008,
+      "name": "Location Type",
+      "value": "On-Site",
+      "value_type": "single_select"
+    }
+  ],
+  "id": 4461450008,
+  "updated_at": "2026-08-21T21:32:54-04:00",
+  "requisition_id": "3356",
+  "title": "Account Executive, AI Native",
+  "pay_input_ranges": [
+    {
+      "min_cents": 22280000,
+      "max_cents": 29000000,
+      "currency_type": "USD",
+      "title": "Annual Salary:",
+      "blurb": "<p>The annual compensation range for this role is listed below.</p>"
+    }
+  ],
+  "company_name": "Anthropic",
+  "first_published": "2024-12-20T13:53:38-05:00",
+  "language": "en",
+  "application_deadline": null,
+  "content": "&lt;h2&gt;About the role&lt;/h2&gt;&lt;p&gt;You will own a book of AI-native accounts.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Close deals&lt;/li&gt;&lt;/ul&gt;",
+  "include_ai_disclaimer": null,
+  "ai_opt_out_request_url": null
+}

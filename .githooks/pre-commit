@@ -1,0 +1,7 @@
+#!/bin/sh
+# Keeps unformatted files out of commits, which CI's format check would fail. See docs/testing.md.
+if ! command -v node >/dev/null 2>&1; then
+    echo "pre-commit: node not on PATH, skipped formatting" >&2
+    exit 0
+fi
+exec node scripts/format-staged.mjs

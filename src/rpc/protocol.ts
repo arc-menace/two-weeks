@@ -1,0 +1,82 @@
+// The CLI socket's wire format: one JSON object per line, each way. Shared by
+// the server in main and the CLI client.
+import { StringDecoder } from 'node:string_decoder'
+
+/** Methods the app answers itself, beside the data channels. */
+export const APP_METHODS = ['app:status', 'app:showWindow', 'app:quit'] as const
+export type AppMethod = (typeof APP_METHODS)[number]
+
+export type AppStatus = {
+    pid: number
+    packaged: boolean
+    /** No window open. */
+    headless: boolean
+    /** Started with --headless, so it idles out and closing the window keeps it running. */
+    launchedByCli: boolean
+    startedAt: Date
+    idleMinutes: number
+    dbFile: string
+}
+
+export type RpcRequest = { id: number; token: string; method: string; params: unknown[] }
+
+/** `app` errors are the handlers' own messages (AppError), safe to show as-is. `rateLimited` is
+ *  one too, from a site that answered 429, apart so a script can wait `retryAfterMs` and retry. */
+export type RpcErrorKind =
+    'app' | 'rateLimited' | 'internal' | 'auth' | 'unknownMethod' | 'badRequest'
+/** With `rateLimited`: the site, and how long it asked us to wait. */
+export type RateLimitDetails = { host?: string; retryAfterMs?: number }
+export type RpcError = { kind: RpcErrorKind; message: string } & RateLimitDetails
+export type RpcResponse = { id: number; result: unknown } | { id: number; error: RpcError }
+
+/** A line over this is refused rather than buffered without end. */
+export const MAX_LINE_BYTES = 32 * 1024 * 1024
+
+// JSON would turn a Date into a bare string the other side can't tell from text.
+const DATE_TAG = '$date'
+
+export function encode(message: unknown): string {
+    return (
+        JSON.stringify(message, function (this: Record<string, unknown>, key, value: unknown) {
+            const raw = this[key]
+            return raw instanceof Date ? { [DATE_TAG]: raw.toISOString() } : value
+        }) + '\n'
+    )
+}
+
+export function decode(line: string): unknown {
+    return JSON.parse(line, (_key, value: unknown) => {
+        if (value && typeof value === 'object' && !Array.isArray(value)) {
+            const keys = Object.keys(value)
+            const tagged = (value as Record<string, unknown>)[DATE_TAG]
+            if (keys.length === 1 && typeof tagged === 'string') {
+                const date = new Date(tagged)
+                if (!Number.isNaN(date.getTime())) return date
+            }
+        }
+        return value
+    })
+}
+
+/** Splits a stream into lines. Throws once a line passes MAX_LINE_BYTES. The
+ *  decoder holds back a character split across chunks. */
+export function lineSplitter(onLine: (line: string) => void) {
+    const decoder = new StringDecoder('utf8')
+    let buffered = ''
+    let bufferedBytes = 0
+    return (chunk: Buffer | string) => {
+        const text = typeof chunk === 'string' ? chunk : decoder.write(chunk)
+        buffered += text
+        let newline = buffered.indexOf('\n')
+        // Only the tail is measured again after a newline, so a long line costs one pass.
+        if (newline === -1) bufferedBytes += Buffer.byteLength(text)
+        while (newline !== -1) {
+            const line = buffered.slice(0, newline)
+            buffered = buffered.slice(newline + 1)
+            if (line.trim()) onLine(line)
+            newline = buffered.indexOf('\n')
+            if (newline === -1) bufferedBytes = Buffer.byteLength(buffered)
+        }
+        if (bufferedBytes > MAX_LINE_BYTES) throw new Error('message too large')
+    }
+}

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+    <defs>
+        <clipPath id="cross">
+            <path d="M27 14h10v13h13v10H37v13H27V37H14V27h13z"/>
+        </clipPath>
+    </defs>
+    <rect width="64" height="64" fill="#0f4c8a"/>
+    <g clip-path="url(#cross)">
+        <rect width="64" height="64" fill="#fff"/>
+        <path d="M0 33c6-3 10-3 16 0s10 3 16 0 10-3 16 0 10 3 16 0v31H0z" fill="#5fc6d9"/>
+    </g>
+    <path d="M0 33c6-3 10-3 16 0s10 3 16 0 10-3 16 0 10 3 16 0" fill="none" stroke="#0f4c8a" stroke-width="2"/>
+</svg>

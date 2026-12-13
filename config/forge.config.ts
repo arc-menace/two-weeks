@@ -1,0 +1,164 @@
+import type { ForgeConfig } from '@electron-forge/shared-types'
+import { MakerSquirrel } from '@electron-forge/maker-squirrel'
+import { MakerZIP } from '@electron-forge/maker-zip'
+import { MakerDMG } from '@electron-forge/maker-dmg'
+import { MakerDeb } from '@electron-forge/maker-deb'
+import { MakerRpm } from '@electron-forge/maker-rpm'
+import { VitePlugin } from '@electron-forge/plugin-vite'
+import { AutoUnpackNativesPlugin } from '@electron-forge/plugin-auto-unpack-natives'
+import { FusesPlugin } from '@electron-forge/plugin-fuses'
+import { FuseV1Options, FuseVersion } from '@electron/fuses'
+import { cpSync, existsSync, mkdirSync } from 'node:fs'
+import path from 'node:path'
+import { patchDevAppIcon } from '../scripts/dev-app-icon'
+import { DMG_ICON_SIZE, DMG_ICONS, DMG_WINDOW } from '../scripts/dmg-layout'
+import { writeNpmNotices } from '../scripts/generate-notices'
+
+// MakerRpm only checks that the `rpmbuild` binary is on PATH, but building an rpm also
+// needs a populated RPM database. Arch ships rpmbuild without one, so the maker always
+// fails with "cannot open Packages database in /var/lib/rpm". Skip it where it can't work.
+const canBuildRpm = existsSync('/var/lib/rpm')
+
+// Signing is on only where these are set, which is the release workflow (docs/build.md, "Releases"), so
+// a local make stays unsigned. The secrets themselves never reach this file: codesign finds the Developer
+// ID in the keychain, and signtool's Azure dlib reads AZURE_TENANT_ID, AZURE_CLIENT_ID and AZURE_CLIENT_SECRET.
+const { APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID } = process.env
+const osxNotarize =
+    APPLE_ID && APPLE_APP_SPECIFIC_PASSWORD && APPLE_TEAM_ID
+        ? { appleId: APPLE_ID, appleIdPassword: APPLE_APP_SPECIFIC_PASSWORD, teamId: APPLE_TEAM_ID }
+        : undefined
+const { AZURE_CODE_SIGNING_DLIB, AZURE_METADATA_JSON, SIGNTOOL_PATH } = process.env
+// Azure Trusted Signing: the dlib sends each digest to the service, so no certificate file exists.
+// One object for packager (the app's own files) and Squirrel (Setup.exe and Update.exe).
+const windowsSign =
+    AZURE_CODE_SIGNING_DLIB && AZURE_METADATA_JSON
+        ? {
+              ...(SIGNTOOL_PATH ? { signToolPath: SIGNTOOL_PATH } : {}),
+              signWithParams: `/v /dlib "${AZURE_CODE_SIGNING_DLIB}" /dmdf "${AZURE_METADATA_JSON}"`,
+              timestampServer: 'http://timestamp.acs.microsoft.com',
+              // The service takes SHA-256 only. packager and Squirrel each load their own copy of the
+              // HASHES enum, so no one type fits both.
+              hashes: ['sha256'] as never[],
+          }
+        : undefined
+
+const config: ForgeConfig = {
+    packagerConfig: {
+        asar: true,
+        // Migrations, agent prompts, typst templates, the license and notices are read from disk at runtime,
+        // so keep them out of the asar. npm-notices.txt comes from the generateAssets hook below, and
+        // vendor/ goes in through the packageAfterCopy hook.
+        // icon.png is the Linux window icon (see windowIcon() in src/main.ts).
+        extraResource: [
+            './drizzle',
+            './prompts',
+            './typst-templates',
+            './LICENSE',
+            './THIRD_PARTY_NOTICES.txt',
+            './.generated/npm-notices.txt',
+            './assets/app-icon/icon.png',
+        ],
+        // From `npm run generate-icons`. No extension: packager adds .icns or .ico.
+        icon: './assets/app-icon/icon',
+        ...(osxNotarize ? { osxSign: {}, osxNotarize } : {}),
+        ...(windowsSign ? { windowsSign } : {}),
+        // A universal build has both arches' prebuilt native packages in each slice (the release workflow
+        // installs the x64 ones), identical on both sides, so they are kept as they are instead of merged.
+        osxUniversal: { x64ArchFiles: '**/node_modules/{@libsql,@napi-rs}/*darwin*/*.node' },
+        // The Vite plugin otherwise ignores everything but `/.vite`, which drops
+        // node_modules entirely. vite.main.config.mts externalizes the runtime deps
+        // (@libsql/client has native bindings and cannot be bundled), so they have to
+        // exist on disk or the main process throws MODULE_NOT_FOUND before it opens a
+        // window. Packager prunes devDependencies from what we keep here.
+        ignore: (file: string) => {
+            if (!file) return false
+            return !(
+                file.startsWith('/.vite') ||
+                file.startsWith('/node_modules') ||
+                file === '/package.json'
+            )
+        },
+    },
+    rebuildConfig: {},
+    hooks: {
+        generateAssets: async () => writeNpmNotices(),
+        preStart: async () => patchDevAppIcon(),
+        // Only the target's pandoc and typst ship, from vendor/<platform>-<arch>/ (see
+        // scripts/fetch-tools.ts) to resources/vendor/. buildPath is resources/app.
+        // Copies just the two binaries, so the versions.json stamp and strays stay behind.
+        packageAfterCopy: async (_config, buildPath, _electronVersion, platform, arch) => {
+            const target = `${platform}-${arch}`
+            const binaries = ['pandoc', 'typst'].map((tool) =>
+                platform === 'win32' ? `${tool}.exe` : tool,
+            )
+            const missing = binaries.filter(
+                (exe) => !existsSync(path.resolve('vendor', target, exe)),
+            )
+            if (missing.length) {
+                throw new Error(
+                    `vendor/${target} has no ${missing.join(' or ')}. Run: npm run tools:fetch -- --platform ${platform} --arch ${arch}`,
+                )
+            }
+            const to = path.join(buildPath, '..', 'vendor')
+            mkdirSync(to, { recursive: true })
+            for (const exe of binaries)
+                cpSync(path.resolve('vendor', target, exe), path.join(to, exe))
+        },
+    },
+    makers: [
+        new MakerSquirrel({
+            setupIcon: './assets/app-icon/icon.ico',
+            ...(windowsSign ? { windowsSign } : {}),
+        }),
+        new MakerZIP({}, ['darwin']),
+        new MakerDMG({
+            icon: './assets/app-icon/icon.icns',
+            // From `npm run generate-icons`; the arrow on it lines up with these positions.
+            background: './assets/dmg/background.png',
+            iconSize: DMG_ICON_SIZE,
+            contents: (opts) => [
+                { x: DMG_ICONS.appX, y: DMG_ICONS.y, type: 'file', path: opts.appPath },
+                { x: DMG_ICONS.applicationsX, y: DMG_ICONS.y, type: 'link', path: '/Applications' },
+            ],
+            additionalDMGOptions: { window: { size: DMG_WINDOW } },
+        }),
+        new MakerDeb({ options: { icon: './assets/app-icon/icon.png' } }),
+        ...(canBuildRpm ? [new MakerRpm({ options: { icon: './assets/app-icon/icon.png' } })] : []),
+    ],
+    plugins: [
+        // Unpacks @libsql/* native bindings from the asar.
+        new AutoUnpackNativesPlugin({}),
+        new VitePlugin({
+            build: [
+                {
+                    entry: 'src/main.ts',
+                    config: 'config/vite.main.config.mts',
+                    target: 'main',
+                },
+                {
+                    entry: 'src/preload.ts',
+                    config: 'config/vite.preload.config.mts',
+                    target: 'preload',
+                },
+            ],
+            renderer: [
+                {
+                    name: 'main_window',
+                    config: 'config/vite.renderer.config.mts',
+                },
+            ],
+        }),
+        // Locks down Electron features at package time, before code signing
+        new FusesPlugin({
+            version: FuseVersion.V1,
+            [FuseV1Options.RunAsNode]: false,
+            [FuseV1Options.EnableCookieEncryption]: true,
+            [FuseV1Options.EnableNodeOptionsEnvironmentVariable]: false,
+            [FuseV1Options.EnableNodeCliInspectArguments]: false,
+            [FuseV1Options.EnableEmbeddedAsarIntegrityValidation]: true,
+            [FuseV1Options.OnlyLoadAppFromAsar]: true,
+        }),
+    ],
+}
+
+export default config

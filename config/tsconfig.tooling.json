@@ -1,0 +1,15 @@
+{
+    // Build/test configs, apart from node so typed lint never loads their plugins' types (see docs/structure.md).
+    "extends": "./tsconfig.node.json",
+    "compilerOptions": {
+        "tsBuildInfoFile": "../node_modules/.tmp/tsconfig.tooling.tsbuildinfo"
+    },
+    // The scripts are here because forge.config.ts imports them, and a composite project must list its imports.
+    "include": [
+        "./*.ts",
+        "./*.mts",
+        "../scripts/dev-app-icon.ts",
+        "../scripts/dmg-layout.ts",
+        "../scripts/generate-notices.ts"
+    ]
+}

@@ -1,0 +1,31 @@
+# Line endings are decided here, not by each machine's core.autocrlf. The repo
+# already stores LF; this pins the working tree to LF too, so a file reads the
+# same on every checkout and tooling never sees a mixed-ending source file.
+* text=auto eol=lf
+
+# The two exceptions: shell scripts break with CRLF, Windows batch files break
+# without it.
+*.sh    text eol=lf
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+
+# Never line-ending-convert or text-diff these.
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.ico   binary
+*.icns  binary
+*.pdf   binary
+*.woff  binary
+*.woff2 binary
+*.ttf   binary
+*.db    binary
+
+# Machine-written; collapsed in review. migration.sql is deliberately NOT here —
+# generated SQL has to be read before it is committed (see docs/data.md).
+drizzle/**/snapshot.json  linguist-generated=true
+package-lock.json         linguist-generated=true
+
+# Import fixtures are tested byte for byte, CRLF included.
+test/main/import/fixtures/**/*.csv  binary

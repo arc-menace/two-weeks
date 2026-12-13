@@ -1,0 +1,32 @@
+{
+  "offers": [
+    {
+      "id": 2783543,
+      "title": "Head of Product",
+      "department": "Product",
+      "location": "Amsterdam, Noord-Holland, Netherlands",
+      "remote": false
+    },
+    {
+      "id": 2781634,
+      "title": "(Senior) Product Owner",
+      "department": "Product",
+      "location": "Amsterdam, Noord-Holland, Netherlands",
+      "remote": false
+    },
+    {
+      "id": 2780064,
+      "title": "Transaction Review Lead",
+      "department": "Growth",
+      "location": "Amsterdam, Noord-Holland, Netherlands",
+      "remote": false
+    },
+    {
+      "id": 2774877,
+      "title": "Technical Website Intern",
+      "department": null,
+      "location": "Amsterdam, Noord-Holland, Netherlands",
+      "remote": false
+    }
+  ]
+}

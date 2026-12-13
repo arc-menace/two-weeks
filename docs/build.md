@@ -1,0 +1,369 @@
+# Build and release
+
+## Site
+
+- `site/` — the public site (two-weeks.net), VitePress with its own `package.json` and lockfile; run
+  `npm run dev|build|preview` inside it (or the `site` entry in `.claude/launch.json`). The theme in
+  `.vitepress/theme/` doesn't extend VitePress's default theme, so none of its docs chrome or scripts ship (the guide's sidebar is the theme's own, below). Colors
+  copy the app's tokens. Dark mode follows the OS and works without JS; the header's toggle overrides it (below). Root ESLint ignores `site/`, Prettier covers it, and `.github/workflows/site.yml` builds it when it
+  changes and daily (for the SEC ticker mirror). `robots.txt` is static in `public/`; `llms.txt` and
+  `.well-known/security.txt` are written at `buildEnd` (`.vitepress/siteTexts.ts`): llms.txt from the guide's
+  `nav.ts` so it can't drift, security.txt because RFC 9116's `Expires` must be renewed, a year past each build. Nothing deploys it yet: GitHub Pages isn't set up. VitePress ships `404.html` with an empty body, so `transformHtml` puts the rendered page back.
+  The download page links to `releases/latest/download/<name>`, so each release must also upload its installers
+  under these fixed names (the table is `site/.vitepress/theme/download/installers.ts`): `two-weeks-mac-universal.dmg`,
+  `two-weeks-win-x64-Setup.exe`, `two-weeks-linux-amd64.deb`, `two-weeks-linux-x86_64.rpm`. Renaming one breaks
+  its download link. Version, size and SHA-256 come from `release.data.ts` at build time; if that fetch fails the
+  build still passes and only the version line is hidden. OS detection runs in `onMounted`, never in the
+  prerender, so the static page is the full list.
+  `site/privacy.md` builds the data file's paths from the root `productName` (`theme/dataPaths.data.ts`, sc-549), so
+  a rename carries over. It lists every request the app makes, from a read of the code. A change that adds or
+  widens one updates that page too. `site/license.md` embeds the root `LICENSE` and quotes the onboarding
+  terms, so keep both in step with `TermsAndTelemetryAgreement.vue`.
+  On a phone (any platform without an installer) the download page offers the page's link instead: the
+  share sheet where the browser has one, else copy, plus a `mailto:` with no recipient, and the address
+  in text for when neither works.
+  The header's phone row holds only the logo, Download and a menu button; Docs, GitHub and the theme
+  toggle move into the menu, a native `popover`, so it opens and closes before the page hydrates. Four
+  items don't fit one row at 375px, and a second row would cover too much once sticky.
+  The download page's loader uses `theme/github.ts`, which never runs in the browser; its "Release notes" link
+  goes to GitHub's latest release, as the site has no changelog page.
+  `releases/latest` (the API call and the `/download/` links) skips releases marked pre-release, so a beta
+  tagged that way never reaches the download page.
+
+**The site counts visits with Umami Cloud** (cookieless, so no consent banner). The tracker is only in the
+build when `UMAMI_WEBSITE_ID` in `.vitepress/config.ts` is set, and `data-domains` keeps a local preview
+or a fork from reporting. Page views need no code: the tracker hooks `pushState`, so VitePress's in-page
+navigation counts, and the guide's pages are its Pages report. Events:
+- A click on an element with `data-umami-event` is sent by the tracker itself: `download` (platform,
+  file, `from` detected button or full list, `detected` OS, version), `download-cta` (`from` header or
+  hero, the buttons that lead to /download) and `download-link-sent` (`method` share, copy or email, on
+  a phone; counted on the click, so a closed share sheet still counts).
+- `theme/analytics.ts` sends the rest through `track()`, a no-op wherever the tracker isn't loaded:
+  `outbound-link` (one capture listener for every off-site link, guide markdown included; it skips links
+  with their own event and drops the query, which can hold what a visitor typed), `ai-switch`,
+  `theme-toggle`, `company-lookup` (outcome and source count only: privacy.md promises the site gets
+  nothing about the company) and `not-found` (the path, for broken inbound links).
+- A new event is listed on `site/privacy.md` under "This website".
+
+**The user guide is `site/guide/`, markdown in its own layout** (`theme/guide/`, sc-567, sc-574), reached
+from "Docs" in the header and footer. `theme/guide/nav.ts` is the one list of pages: the sidebar, the
+previous and next links and the index page (`GuideIndex.vue`) are drawn from it, and `test/guideNav.test.ts`
+fails when it and the folder differ.
+- The sidebar shows from 60rem and "On this page" from 76rem, both inside the header's 70rem container so the
+  tree lines up with the logo. Below those widths each is a `<details>` menu above the page. Both lists are
+  rendered twice and CSS shows one: a closed `<details>` can't be opened by a media query. The only script
+  closes the menus on navigation, since VitePress swaps pages in place. The text column is capped at 40rem,
+  what is left at 76rem, so it doesn't narrow as the window widens.
+- A markdown table is wrapped in a focusable `region` (`markdown.config`), on every page, since it scrolls
+  sideways on a phone.
+- "On this page" is the page's h2s from `markdown.headers` in the config, so it is in the static page; the
+  default theme reads them from the DOM in the browser.
+
+**A guide page is a walkthrough first and a reference last.** A reader comes to do something, so a page
+opens with the tasks in the order a first-time user meets them: when and why, the steps, what they see
+after. The rules a reader needs to predict the app (how a goal is counted, what ghosting does) and how the
+app gets and sends data (the profile lookup's sources, what an AI prompt holds) sit in a closing
+`## How it works`, one h3 per question, and the walkthrough links down to them. Inline, the same rules made
+a page read as a spec sheet. A page still leaves out layout, field-by-field lists, empty states, error
+text, disabled conditions and limits; `features.md` is the exhaustive list.
+- The "Walkthroughs" group (`first-application`, `tailored-resume`, `interview-to-offer`,
+  `work-search-log`) follows one task across several parts of the app, with numbered h2s. These pages
+  restate the area pages and link to them for the rules, so they have no "How it works" and cite no IDs. A
+  change to an area page's task also checks the walkthroughs that link to it.
+- An area page (one per part of the app) cites the `features.md` IDs each section still documents in a
+  comment under its heading, `<!-- covers HOME-8, SET-12..14 -->`, where a range is one prefix and
+  inclusive, so most IDs are cited nowhere. Nothing checks the citations yet (sc-569), so a change to a
+  cited behavior updates the page by hand.
+- A term is never a bolded bullet followed by its definition: that list shape is what a spec sheet looks
+  like. Use a paragraph, a plain bullet, an h3 or, under "How it works", a table.
+- Anchors are linked from other pages and nothing but the build's dead-link check covers them, and that
+  checks pages only. Renaming a heading means grepping `site/guide/` for its slug.
+
+A guide page leaves out ticket-tagged behaviors, developer features and the CLI while it is dev only
+(sc-235). UI text with a placeholder is written `&lt;name&gt;` outside a code span: Vue compiles the page,
+and a bare `<name>` is an unclosed tag that fails the build. The guide says "event" for a timeline entry (the
+UI's word, where `features.md` says "step") and "dialog" for any modal.
+`guide/companies.md` and `guide/ai.md` restate what `privacy.md` says each lookup and AI feature sends, which
+`features.md` has no IDs for: a change to a request updates all three. `guide/resume-styling.md` restates the
+app's own Resume guide (`src/assets/resume-guide.md`: the style
+contract, declared settings, advanced styles, render limits), so a change to one goes in both. Its typst
+examples were compiled with the vendored typst; recompile any that change.
+
+**The home page shows UI pieces drawn in HTML, not screenshots** (`theme/home/pieces/`). Full-window captures
+read as empty and couldn't change with the AI switch. They are hand-kept, so they can drift from the app:
+check them when a card, timeline or company page changes look. Their data is invented, with the marketing
+seed's company names and no tech roles, since the audience is job seekers in general. Icons are the app's
+vendored set, imported `?raw`. Company logos are invented SVGs (`theme/home/logos/`), never real brands: a
+real logo beside invented pay and statuses reads as that company's endorsement.
+
+**The "AI features" switch on the home page mirrors the app's setting** (`theme/home/aiMode.ts`). One ref
+drives every switch and every AI piece (`AiSlot.vue`), on in the prerender and restored from `localStorage`
+once mounted: on, so a visitor sees the hero's AI interview without first finding the switch below it. An AI piece must show only what ships with AI on: a new AI feature gets a slot, a removed one
+loses it. The only switch is in the AI band, so nothing above it may change height with the switch, or it
+moves under the pointer: the hero's interview chat is always laid out and only faded, and text in the band
+that differs by state shares one grid cell. Below the band an `AiSlot` is removed entirely while off
+(`v-show`), like the app, which shows no AI buttons with AI off; the page below reflows, which the switch
+can't feel. The slots have no switch of their own, since off they aren't there to hold one. The interview
+over the journal shares a cell with the journal card: a piece that only changed its border read the same on
+and off.
+
+**The header's Download button hides while the hero's is on screen** (`theme/heroDownload.ts`), so the home
+page never shows two. It starts hidden in the prerender, since the page opens at the top, and fades rather
+than unmounting so the header's links don't shift.
+
+**The home page avoids stock landing-page furniture**: no eyebrow label over a heading that already says it,
+no icon-tile card grids or checkmarked feature lists, no pill buttons, hover glow or blurred header (the
+checks inside a drawn piece are the app's, and the hero's two promises, "No account" and "No subscription",
+were kept by choice). Corners follow the app's `--radius-card`.
+
+**The company lookup on the home page runs the app's own sources in the browser** (`theme/demo/`), so its
+matching can't drift from the app's. `appLookup.ts` swaps `src/main/company/request.ts` for
+`demo/browserRequest.ts` at build time and every other source is bundled unchanged, which is why only the
+files `structure.md` names may import node or a package. `tldts` is deduped to `site/`'s copy:
+`src/shared/companyHost.ts` imports it from outside `site/`, where the site's CI installs nothing. A local
+build finds the root's copy and can't catch a missing one, so a new package goes in `APP_SOURCE_PACKAGES`
+and `site/package.json`.
+
+- `demo/lookup.ts` restates `profile.ts`'s order rather than sharing it, since a page can't do all of it. The
+  company's site is never read (CORS), so the job board is only the checked Greenhouse guess, and names are
+  the domain's and Wikidata's label (which the app doesn't pass to the guess). Its logo is an `<img>` at
+  `/apple-touch-icon.png`, then `/favicon.ico`: an image loads cross-origin where HTML can't be read, so the
+  manifest and declared icons the app prefers are out of reach. Still the company's site only, never a
+  logo API (`companies.md`). DNS is Cloudflare's
+  DNS-over-HTTPS, and a failure is an `error` where the app's resolver reads `none`. SEC is one request a
+  lookup from the visitor's browser, with none of the app's queue, pause or `minGapMs`; its table is the
+  site's mirror, which a local build may lack. `enabled` in `config/v1/sources.json` is obeyed.
+- The lookup is imported on first use, and `shouldPreload` in `config.ts` turns its chunk away, keeping `tldts`
+  out of the first load. VitePress then emits it as `rel="prefetch"`, fetched in idle time; that was accepted
+  over stripping the tag from the HTML, which broke silently on a markup change (sc-546).
+- `site` in `.claude/launch.json` is `vitepress preview`, which serves a stale file list after a rebuild until
+  restarted; `site-dev` is `vitepress dev`.
+
+**The theme toggle sets `data-theme` on `<html>`, and every color is one `light-dark()` value**
+(`theme/style.css`, `ThemeToggle.vue`). `color-scheme` picks the side: the OS's by default, the toggle's once
+chosen. VitePress's own `appearance` works by a `.dark` class its script adds, which leaves a visitor without
+JS in light and needs every dark value written a second time. The choice is in `localStorage` and applied by
+an inline head script (`themeChoice.ts`), so a stored theme doesn't flash. `display` can't take
+`light-dark()`, so the logo and the toggle's icon use `.only-light`/`.only-dark`. The `theme-color` metas
+still follow the OS. AI has no color of its own: `--ai*` alias the accent, and a robot icon marks it.
+The toggle stores a choice only when it differs from the OS: toggling back to what the OS shows removes
+it, so nothing stays pinned against the OS's next change. A stored choice the OS later comes to match is
+kept. Other tabs follow through the `storage` event. `<meta name="color-scheme">` is narrowed to the
+choice too, but only so the canvas is the right color before the stylesheet arrives: CSS reads
+`data-theme`, because VitePress re-creates head tags from the config on navigation and would reset a
+meta that CSS depended on. Both of the button's names are in the markup and CSS hides one, like its icons.
+
+**The site follows Google's modern-web-guidance** (github.com/GoogleChrome/modern-web-guidance); check a
+new control or pattern against it. What that means here:
+
+- The AI switch is a real `<input type="checkbox" switch>` in a `<label>`, drawn by its siblings and
+  styled from `:has(:checked)`. `role="switch"` stands in for the guide's polyfill where `switch` isn't
+  supported: the polyfill restyles the input, which is hidden here.
+- Motion is opted into inside `prefers-reduced-motion: no-preference` where it is declared. No page-wide
+  rule shortens every animation: color and opacity fades stay, movement goes, the lookup's spinner slows.
+  Nothing blinks or moves for more than five seconds without a control to stop it.
+- Text is 4.5:1 and a control's edge 3:1 against every background it sits on, in both themes, with the AI
+  switch on and off (`--ink-faint`, `--switch-off`/`--switch-on`, the field border). So nothing with text
+  is dimmed by `opacity`: the AI list dims a step in ink instead. In light the teals are the app's brand
+  ramp (sc-189), so the UI pieces match it; dark keeps the site's own brighter accent under dark ink.
+  Code blocks use Shiki's `github-light-high-contrast`, as `github-light` has tokens near 3:1.
+- Focus follows navigation (`theme/focus.ts`): VitePress swaps pages and scrolls to anchors without moving
+  focus, so the skip link left focus on itself. A page change focuses its `h1`, an anchor link its target;
+  the first load moves nothing, so the skip link stays first.
+- A drawn UI piece is a `role="figure"` named "Example …", so its invented data isn't read as the page's
+  own. The listing demo announces when a click on Read finishes, not when it plays on scroll.
+- State is never color alone: the current page is underlined, the switch says On or Off.
+- Controls are 44px under `pointer: coarse`, by padding or a larger hit area, not a larger look.
+- Lists with their markers styled away carry `role="list"` (Safari drops the semantics otherwise), and a
+  box that scrolls sideways is a focusable, named `region`.
+- Fluid font sizes add a `rem` part to the `vw`, so they still grow with the reader's text size.
+
+Left out on purpose: speculation rules and cross-document view transitions (VitePress routes in the page
+after the first load, where neither applies); a menu button for the phone header (the footer has those
+links); `<meta name="text-scale">` (at a phone's 200% text size the header row and the drawn pieces
+overflow, so opting in would break what the browser's own text sizing leaves alone); `font-size-adjust`
+(the font is preloaded instead).
+
+**Figtree is bundled from `@fontsource-variable/figtree`**, so the site still asks no third party for
+anything on load. The UI pieces keep the system stack, as the app does.
+
+## Icons
+
+**Every icon size is rendered from the SVG, never downscaled from a big PNG** (sc-129). resvg at each size keeps
+16px crisp. At 32px and under, a `logo-small-dark.svg` in `src/assets/logo/` is used if present; otherwise
+the logo's viewBox is cropped to a square around the artwork, so the wide mark fills the width.
+
+**Desktop and site install icons put the dark-theme logo at 80% on a `#0E1112` square.** None of those formats
+can switch with the system theme (Squirrel ICO, Linux, pre-26 `.icns`, the web manifest), and light ink on
+transparent vanished on light taskbars. 80% keeps the logo inside the maskable safe zone, so one image serves
+as both, so the manifest's maskable entry reuses `icon-512.png`. `icon.svg` carries both logos and switches
+on `prefers-color-scheme`; `favicon.ico` is its fallback, still unplated. The `.icns` plate is Apple's 824px
+rounded rect on a 1024 canvas instead, since pre-26 macOS shows it unmasked. The Windows `.ico` is unmasked
+too, so it gets 20% rounded corners and the logo cropped to its artwork at 60% of the width at every size: the
+full-bleed square with the logo near its edges looked cramped in the taskbar. Plate and logo offsets snap to
+whole pixels so small sizes stay sharp.
+
+**Output is committed, so it has to be reproducible.** resvg is pinned exactly and loads no fonts. The ICO is
+packed by the script (PNG entries) because ImageMagick writes timestamps. `iconutil` makes the ICNS and only
+exists on macOS; elsewhere that step is skipped and the committed `icon.icns` stays.
+
+**Linux is the one platform where the window takes its icon from code.** `windowIcon()` in `main/app/paths.ts` points at
+`icon.png`, which ships via `extraResource`. Windows dev is the exception: it runs the stock `electron.exe`, so
+`windowIcon()` points it at `icon.ico`, which also sets the taskbar icon.
+
+**macOS 26 uses `assets/app-icon/icon.icon` (Icon Composer), older macOS the `.icns`.** Packager finds the `.icon`
+next to the extensionless path and compiles it with `actool`, which needs full Xcode 26+ selected, not the
+Command Line Tools (`xcode-select -s /Applications/Xcode.app/Contents/Developer`, or `DEVELOPER_DIR`).
+
+**Dev patches the `.icon` into `node_modules/electron/dist/Electron.app`** (`scripts/dev-app-icon.ts`, Forge's
+`preStart` hook). Dev runs that stock bundle, and `app.dock.setIcon()` only takes a flat image, so this is the
+only way the Dock shows the real icon and its appearances. A stamp of the `.icon`'s hash skips the compile
+when nothing changed; reinstalling Electron undoes the patch and the next start redoes it. That bundle is only
+ad-hoc signed with no sealed resources, so the edit doesn't break a signature. Without Xcode it warns once,
+stamps the failure and the Dock keeps Electron's icon; the selected Xcode is part of the hash, so switching
+it retries.
+
+**The Dev page's icon gallery fetches the files from the dev server at runtime** rather than importing them, so
+none of them end up in the packaged bundle. It unpacks ICO and ICNS entries itself, since Chromium shows only
+one size of an ICO and can't show an ICNS at all.
+
+**The DMG window's background comes from the same script** (`assets/dmg/background.png` and its `@2x`, which
+appdmg picks up for Retina). Finder draws the app and Applications icons over it, so the arrow only lines up
+because the script and `MakerDMG` both read `scripts/dmg-layout.ts`: move icons there, not in either file. No
+"drag to Applications" text, since resvg loads no fonts. The background is light, so Finder's labels may be
+hard to read when the Mac is in dark mode; check both when it changes. Only builds on macOS (appdmg drives
+Finder through AppleScript, so the first make may ask for Automation permission). Build it with plain
+`npm run make`: `electron-forge make --targets @electron-forge/maker-dmg` makes a fresh maker without this
+config, so the DMG gets Electron's stock background.
+
+## Dependencies
+
+**drizzle-orm and drizzle-kit are pinned exactly** (sc-179). Drizzle publishes commit-tagged builds like
+`1.0.0-rc.5-5935859`, which a caret range treats as newer than `rc.5`, so `^` drifts onto branch builds.
+
+**electron takes a caret range, not an exact pin** (sc-179). An exact pin missed four high security patches.
+Caret stays within the major. Electron supports only the latest three majors, so the major needs bumping
+about every 8 weeks. Electron 45 needs macOS 13+ and ships no 32-bit Windows or Linux armv7l builds.
+
+**Monaco vendors its own DOMPurify** (`esm/vs/base/browser/dompurify/`) and doesn't load the npm copy that
+`npm audit` flags under it. Only a Monaco release updates what it runs. The `monaco-editor > dompurify`
+override only quiets audit: the 3.4.x advisories are `SAFE_FOR_TEMPLATES` bypasses, and Monaco never sets it.
+
+**`overrides` force patched transitive deps** that their parents' ranges hold back: tar 8 under node-gyp (it
+still ships CommonJS), and glob 14 and minimatch 11 in place of glob 10/13 and minimatch 9/10 (same named
+exports). glob 7 can't be lifted that way, since its default export is a different API.
+
+**Accepted audit leftovers**, all from forge makers already at their latest version: glob 7 under
+electron-winstaller, electron-installer-common and rimraf 2 (squirrel, deb, rpm), and image-size under appdmg
+(dmg). They only run while packaging, on our own files. Recheck when the makers update.
+
+## Licensing
+
+**AGPL-3.0-or-later.** It has to be a v3: some production deps are Apache-2.0 (`detect-libc` under
+libsql), which GPLv2-only can't take. A paid tier stays possible through the CLA (sc-137).
+
+**The CLA is a license with a right to relicense, not an assignment** (sc-137). Contributors keeping copyright
+puts off fewer of them, and the relicense right is all a paid tier or app-store build needs. `CLA.md` adapts the
+Apache ICLA; CLA Assistant Lite (`.github/workflows/cla.yml`) records signatures on the `cla-signatures` branch,
+kept off `main` so its commits never meet branch protection. The status it posts blocks a merge only once it is
+a required check on `main`.
+
+**`src/shared/openResume/` is OpenResume's parser, copied in** (sc-368). AGPL-3.0, so it fits under ours;
+its notice is in `THIRD_PARTY_NOTICES.txt` and its README names the upstream commit and every change.
+
+**`mammoth` reads .docx for the resume import** (sc-327). BSD-2-Clause, with permissive deps (jszip taken under
+MIT); main only, so its notices come from the generated npm list.
+
+**Onboarding asks users to accept the terms, not the license.** AGPL section 9 says running the program
+needs no acceptance, so the license is shown as information and `acceptedTosTimeStamp` dates the terms
+only. Settings → About shows that date, the bundled `LICENSE` and a source link to the `v<version>` tag,
+which assumes releases are tagged that way.
+
+**npm notices are generated, not committed.** `scripts/generate-notices.ts` walks the production
+dependency tree as installed (so only this platform's optional native packages), plus `electron`,
+`tailwindcss` and `vite` without their deps, since their code ends up in the build. Forge's
+`generateAssets` hook writes `.generated/npm-notices.txt` on every start and package; About shows it after
+`THIRD_PARTY_NOTICES.txt`. A new dev dependency whose code reaches the renderer bundle belongs in its
+`SHALLOW` list.
+
+## Updates
+
+The app side is `main/update/` (electron-free, tested) and `main/app/autoUpdate.ts`; the release side
+is "Releases" below.
+
+**Windows installs updates itself; macOS and Linux only link to the release** (`updateModeFor` in
+`shared/appUpdate.ts`). A `.deb` or `.rpm` can't replace itself, and Squirrel.Mac refuses an unsigned
+app. Once the macOS builds are signed and notarized, add `darwin` to `INSTALLS`: the same code serves
+its feed, from the `.zip` the maker already builds.
+
+**Squirrel's feed is update.electronjs.org, not a server of ours.** It reads the repo's GitHub releases,
+so it needs a public repo, and each release must upload the Squirrel `RELEASES` file and `.nupkg` files
+beside `Setup.exe` (and, for macOS, a zip whose name has `darwin` or `mac` and the arch). It calls
+`autoUpdater` directly rather than `update-electron-app`, since that package brings its own dialogs and
+the app shows the state itself.
+
+**The notify path reads `releases/latest`, which skips drafts and pre-releases**, so a beta tag is
+never offered to a stable install, and a tag that isn't a semver version is never offered at all.
+
+**Only a check the user starts shows progress or failure.** A timed check that fails keeps what the last
+one found, so going offline doesn't take the sidebar's "Update available" away. Timed checks are a device
+setting, on by default (`updateChecksEnabled`): unlike telemetry they send nothing about the user, and
+an install that never updates is worse for them.
+
+**The first run after a Squirrel install skips the startup check**: Squirrel still holds its lock then,
+and the check fails.
+
+**One check runs at a time, and Squirrel gets 60 seconds to answer.** A click during a timed check joins
+it. Squirrel answers only by event, so a check it never answers would spin the button and block every
+later one; the limit stops at "found one", since a download can take as long as it takes. A download
+that errors always shows as failed, even from a timed check, or "Downloading" would hold off every
+later check.
+
+**The dev tools' "Update state" is set in main, not faked in the renderer** (`setPreview` in the updater),
+so the sidebar and About show the same state through the same push, a page reload keeps it, and the
+real state carries on underneath. While one is set, check and install do nothing.
+
+## Releases
+
+`.github/workflows/release.yml` (sc-134, sc-133, sc-247). To cut one: set `version` in `package.json`
+(`npm version <v> --no-git-tag-version`), land it on `main`, then tag that commit `v<version>` and push the
+tag. The workflow builds on a Windows, a macOS and a Linux runner and collects the files in a draft GitHub
+release. Install from the draft, then publish it by hand. Run from the Actions tab instead (`workflow_dispatch`),
+it is a dry run: the same builds as workflow artifacts, and no release.
+
+**The release is a draft because nothing sees a draft.** update.electronjs.org, the app's `releases/latest`
+check and the site's download page all skip it, so a bad build costs a deleted draft, not an update pushed to
+every install. Nothing smoke-tests the packaged build in CI yet; installing from the draft is that test.
+
+**Betas are published as normal releases, not GitHub pre-releases** (`1.0.0-beta.N`). Everything above skips a
+pre-release too, so a beta marked as one would never update and never reach the download page. Once 1.0.0 is
+out, a later beta must be marked pre-release, or stable installs are offered it.
+Squirrel.Windows orders versions as NuGet's SemVer 1: electron-winstaller packs `1.0.0-beta.1` as
+`1.0.0-beta1` and the label is compared as text, so `beta10` sorts below `beta2`. Keep a beta series under 10.
+
+**The tag must equal `package.json`'s version**, and the build fails first if it doesn't: the app reports that
+version, and both updaters compare a release's tag against it.
+
+**Installers are uploaded under fixed names only**, the ones `installers.ts` links to ("Site" above); the tag
+in the URL already versions them. The files the updaters read keep Forge's names: Squirrel's `RELEASES` and
+`.nupkg`, and the macOS `.zip` for when `darwin` joins `INSTALLS`.
+
+**Signing is on only where its secrets are set**, read from the environment by `config/forge.config.ts`. A
+local `npm run make`, a fork, or a run before the secrets exist builds unsigned.
+
+- macOS: `osxSign` with the Developer ID Application certificate, imported into a keychain made for the job,
+  then `osxNotarize` with an Apple ID and an app-specific password. Secrets: `MAC_CERTIFICATE_P12` (the
+  exported `.p12`, base64), `MAC_CERTIFICATE_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`,
+  `APPLE_TEAM_ID`.
+- Windows: Azure Trusted Signing through `windowsSign`, on packager (the app's files) and on Squirrel
+  (`Setup.exe`, `Update.exe`). signtool loads Microsoft's dlib, which signs as an app registration holding the
+  "Trusted Signing Certificate Profile Signer" role. Secrets: `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`,
+  `AZURE_CLIENT_SECRET`. Repository variables: `AZURE_SIGNING_ENDPOINT` (the account's region URL, such as
+  `https://eus.codesigning.azure.net`), `AZURE_SIGNING_ACCOUNT`, `AZURE_SIGNING_PROFILE`.
+
+**The macOS build is universal, made on an arm64 runner.** Packager builds an x64 and an arm64 app and
+`@electron/universal` merges them, so the job fetches pandoc and typst for both (the merge joins each pair
+into one fat binary) and adds the x64 twin of every prebuilt native package npm installed for arm64
+(`@libsql/darwin-*`, `@napi-rs/canvas-darwin-*`). Both twins then sit in both slices, identical, which the
+merge only allows for files `osxUniversal.x64ArchFiles` names. A new production dependency with per-arch
+prebuilt binaries needs adding in both places.

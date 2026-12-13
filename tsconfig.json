@@ -1,0 +1,14 @@
+{
+    // Solution-style root config: it owns no files itself. The real settings live
+    // in the two configs below, split along the process boundary — main/preload
+    // are Node and must not see DOM globals, the renderer is a browser and must
+    // not see Node builtins. Both enable strict. The build configs get a third,
+    // tooling, with node's settings. Editors use this file to route each source
+    // file to the right project.
+    "files": [],
+    "references": [
+        { "path": "./config/tsconfig.node.json" },
+        { "path": "./config/tsconfig.web.json" },
+        { "path": "./config/tsconfig.tooling.json" }
+    ]
+}

@@ -1,0 +1,50 @@
+name: CI
+
+on:
+    pull_request:
+    push:
+        branches: [main, dev]
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ci-${{ github.event.pull_request.number || github.ref }}
+    # A newer push to a PR supersedes the old run; on main/dev every commit gets its own complete check
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+    check:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+            - name: Install
+              run: npm ci
+            # verify's checks with no step of their own here: migration drift, features.md ids, one table per schema file
+            - name: Repo checks
+              run: npm run verify -- --ci
+            - name: Typecheck
+              run: npm run typecheck
+            - name: Lint
+              run: npm run lint
+            - name: Format check
+              run: npm run format:check
+            # Keyed on the script, which pins each tool's version and checksum
+            - name: Cache pandoc and typst
+              uses: actions/cache@v6
+              with:
+                  path: vendor
+                  key: render-tools-${{ runner.os }}-${{ hashFiles('scripts/fetch-tools.ts') }}
+            - name: Fetch pandoc and typst
+              run: npm run tools:fetch
+            - name: Test
+              if: github.event_name != 'push' || github.ref != 'refs/heads/main'
+              run: npm test
+            # The same tests with the coverage floors; on main only, since coverage nearly doubles the run
+            - name: Test with coverage
+              if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+              run: npm run test:coverage

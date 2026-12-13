@@ -1,0 +1,59 @@
+{
+    // Main process, preload and scripts; build configs are in tsconfig.tooling.json. Node environment:
+    // filesystem and electron are available, `document` and `window` are not.
+    "compilerOptions": {
+        "composite": true,
+        "noEmit": true,
+        "tsBuildInfoFile": "../node_modules/.tmp/tsconfig.node.tsbuildinfo",
+
+        "target": "ES2023",
+        "module": "ESNext",
+        "moduleResolution": "bundler",
+        // No "DOM" here. That is the point of the split.
+        "lib": ["ES2023"],
+        "types": ["node"],
+
+        "strict": true,
+        // Not implied by `strict`. Drizzle's .returning() types as T[], so
+        // `const [row] = ...` silently produced a non-optional `row` that was
+        // undefined whenever a query matched nothing. This makes that visible.
+        "noUncheckedIndexedAccess": true,
+        "isolatedModules": true,
+        // src/models exports nothing but types. A plain `import { User }` from a
+        // component therefore compiled to an import of a module with no runtime
+        // exports; it only worked because esbuild happened to elide it once the
+        // binding turned out to be type-only. This makes the elision explicit
+        // instead of load-bearing: an import that is really a type has to say so,
+        // and esbuild then erases it by rule rather than by inference.
+        "verbatimModuleSyntax": true,
+        "esModuleInterop": true,
+        "skipLibCheck": true,
+        "resolveJsonModule": true,
+        "sourceMap": true
+    },
+    "include": [
+        "../src/main.ts",
+        "../src/preload.ts",
+        "../src/forge.env.d.ts",
+        "../src/main/**/*.ts",
+        "../src/rpc/**/*.ts",
+        "../src/cli/**/*.ts",
+        "../src/db/**/*.ts",
+        "../src/models/**/*.ts",
+        "../src/shared/**/*.ts",
+        "../src/i18n/**/*.json",
+        "../src/i18n/index.ts",
+        "../src/i18n/messages.ts",
+        "../src/i18n/locale.ts",
+        "../src/i18n/translate.ts",
+        "../src/i18n/format.ts",
+        "../src/i18n/wire.ts",
+        // Form rules the CLI shares with the renderer; they import only models and shared.
+        "../src/drafts/**/*.ts",
+        "../scripts/**/*.ts",
+        // Hooks run before npm ci, as node runs them: .mts, since package.json has no "type": "module"
+        "../scripts/**/*.mts",
+        "../test/main/**/*.ts",
+        "../test/shared/**/*.ts"
+    ]
+}

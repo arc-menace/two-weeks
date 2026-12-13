@@ -1,0 +1,29 @@
+{
+    "version": "0.0.1",
+    "configurations": [
+        {
+            "name": "renderer-web",
+            "runtimeExecutable": "npx",
+            "runtimeArgs": [
+                "vite",
+                "--config",
+                "config/vite.renderer.config.mts",
+                "--port",
+                "5199"
+            ],
+            "port": 5199
+        },
+        {
+            "name": "site",
+            "runtimeExecutable": "npm",
+            "runtimeArgs": ["--prefix", "site", "run", "preview", "--", "--port", "4173"],
+            "port": 4173
+        },
+        {
+            "name": "site-dev",
+            "runtimeExecutable": "npm",
+            "runtimeArgs": ["--prefix", "site", "run", "dev", "--", "--port", "4174"],
+            "port": 4174
+        }
+    ]
+}

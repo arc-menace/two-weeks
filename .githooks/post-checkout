@@ -1,0 +1,12 @@
+#!/bin/sh
+# Copies the main checkout's vendor/ into a new worktree. See docs/testing.md.
+# Only a fresh checkout (worktree add, clone) has a null previous HEAD; a switch or rebase stops here, in sh.
+case "$1" in '' | *[!0]*) exit 0 ;; esac
+# Found next to this hook, not in the new checkout: core.hooksPath may point at the main checkout's
+# .githooks, and the new checkout may be a branch without the script.
+script="$(dirname "$0")/../scripts/worktree-vendor.mts"
+if ! command -v node >/dev/null 2>&1 || [ ! -f "$script" ]; then
+    exit 0
+fi
+node "$script" || echo "post-checkout: vendor/ copy failed; run npm run tools:fetch" >&2
+exit 0

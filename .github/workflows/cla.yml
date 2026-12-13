@@ -1,0 +1,42 @@
+name: CLA
+
+on:
+    # pull_request_target so the check can comment and commit signatures on PRs from forks
+    pull_request_target:
+        types: [opened, synchronize, closed]
+    issue_comment:
+        types: [created]
+
+permissions:
+    actions: write
+    contents: write
+    pull-requests: write
+    statuses: write
+
+jobs:
+    cla:
+        # Comments only matter on PRs, and only the sign sentence or a recheck
+        if: >-
+            github.event_name == 'pull_request_target' ||
+            (github.event.issue.pull_request &&
+            (github.event.comment.body == 'recheck' ||
+            github.event.comment.body == 'I have read the two weeks CLA and I hereby sign it'))
+        runs-on: ubuntu-latest
+        steps:
+            # Pinned to the v2.6.1 commit: this job runs with write access on fork PRs
+            - uses: contributor-assistant/github-action@ca4a40a7d1004f18d9960b404b97e5f30a505a08
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              with:
+                  path-to-document: ${{ github.server_url }}/${{ github.repository }}/blob/main/CLA.md
+                  path-to-signatures: signatures/cla.json
+                  # Own branch so signature commits never need to get past main's protection
+                  branch: cla-signatures
+                  allowlist: arc-menace,*[bot]
+                  custom-pr-sign-comment: I have read the two weeks CLA and I hereby sign it
+                  custom-notsigned-prcomment: >-
+                      Thanks for the pull request! Before it can be merged, please read the
+                      [Contributor License Agreement](${{ github.server_url }}/${{ github.repository }}/blob/main/CLA.md)
+                      (CONTRIBUTING.md explains why there is one) and sign it by posting the comment below.
+                  custom-allsigned-prcomment: All contributors have signed the CLA. Thank you!
+                  signed-commit-message: 'Record CLA signature from $contributorName (PR #$pullRequestNo)'

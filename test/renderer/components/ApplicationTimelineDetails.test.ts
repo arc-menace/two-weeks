@@ -1,0 +1,472 @@
+// The timeline's selected-step panel and editor: which steps may carry pay
+// (TL-24, TL-25) and an applied step's "Resume sent" (TL-26, TL-27), which is
+// saved as the document link's sent mark rather than on the step.
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, type PropType } from 'vue'
+import ApplicationTimelineDetails from '../../../src/components/application/ApplicationTimelineDetails.vue'
+import TimelineRail from '../../../src/components/application/TimelineRail.vue'
+import StatusPayForm from '../../../src/components/application/StatusPayForm.vue'
+import StatusEventEditor from '../../../src/components/application/StatusEventEditor.vue'
+import type { StatusDraft } from '../../../src/drafts/statusDraft'
+import { useApplicationStore } from '../../../src/store/applications'
+import type {
+    ApplicationDocument,
+    ApplicationTracker,
+    ApplicationTrackerStatus,
+} from '../../../src/models'
+import type { DocumentEntry } from '../../../src/shared/documents'
+import type { StatusKind } from '../../../src/shared/applicationStatus'
+import { useSettingsStore } from '../../../src/store/settings'
+import { fakeApi, type FakeApi } from '../helpers/api'
+import {
+    buildApplicationDocument,
+    buildApplicationStatusOption,
+    buildApplicationTracker,
+    buildApplicationTrackerStatus,
+} from '../helpers/models'
+import { usePiniaPerTest } from '../helpers/pinia'
+import { seedApplicationTrackers } from '../helpers/applications'
+
+usePiniaPerTest()
+
+const STUBS = {
+    TimelineRail: true,
+    TimelineMarker: true,
+    EarlierEventsPopover: true,
+    ConfirmDialog: true,
+    ConfirmButton: true,
+    CompensationEditor: true,
+    IconPicker: true,
+    ColorSwatches: true,
+}
+
+function entry(overrides: Partial<DocumentEntry>): DocumentEntry {
+    return {
+        path: 'Resume',
+        name: 'Resume',
+        type: 'document',
+        id: null,
+        kind: 'resume',
+        template: null,
+        templateName: null,
+        modified: new Date(2026, 0, 1),
+        ...overrides,
+    }
+}
+
+let api: FakeApi
+let wrapper: VueWrapper
+let tracker: ApplicationTracker
+
+/** Mounts with the step selected, as nothing is on open (TL-2). */
+async function mountTimeline(
+    kind: StatusKind | null,
+    documents: ApplicationDocument[] = [],
+    eventDate: Date | null = null,
+) {
+    const step = buildApplicationTrackerStatus({ id: 'step', kind, completed: false, eventDate })
+    tracker = buildApplicationTracker({ id: 'tracker', statuses: [step], documents })
+    seedApplicationTrackers([tracker])
+    api.updateApplicationTrackerStatus.mockImplementation((u) =>
+        Promise.resolve({ ...step, ...u, compensation: null } as ApplicationTrackerStatus),
+    )
+    wrapper = mount(ApplicationTimelineDetails, {
+        props: { trackerId: 'tracker', statuses: [step], now: new Date() },
+        global: { stubs: STUBS },
+    })
+    wrapper.findComponent(TimelineRail).vm.$emit('select', 'step')
+    await flushPromises()
+}
+
+beforeEach(() => {
+    api = fakeApi()
+    api.resolveApplicationDocuments.mockResolvedValue([])
+    api.indexDocuments.mockResolvedValue([])
+    api.getApplicationTracker.mockImplementation(() => Promise.resolve(tracker))
+    api.setApplicationDocumentSent.mockImplementation((id, sent) =>
+        Promise.resolve(buildApplicationDocument({ id, sentAt: sent ? new Date() : null })),
+    )
+})
+
+afterEach(() => {
+    wrapper.unmount()
+})
+
+const button = (label: string) => wrapper.findAll('button').find((b) => b.text() === label)
+
+async function openEditor() {
+    await button('Edit')!.trigger('click')
+    await flushPromises()
+}
+
+/** The resume field's options, in order. */
+async function resumeOptions() {
+    await wrapper.find('#status-event-resume').trigger('focus')
+    return wrapper.findAll('#status-event-resume-list [role="option"]')
+}
+
+async function pickResume(label: string) {
+    const option = (await resumeOptions()).find((o) => o.text().startsWith(label))
+    if (!option) throw new Error(`no ${label} resume`)
+    await option.trigger('mousedown')
+}
+
+async function save() {
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+}
+
+describe('selection', () => {
+    it('starts with no step selected', () => {
+        const step = buildApplicationTrackerStatus({ id: 'step', completed: false })
+        seedApplicationTrackers([buildApplicationTracker({ id: 'tracker', statuses: [step] })])
+        wrapper = mount(ApplicationTimelineDetails, {
+            props: { trackerId: 'tracker', statuses: [step], now: new Date() },
+            global: { stubs: STUBS },
+        })
+
+        expect(wrapper.findComponent(TimelineRail).props('selectedId')).toBeNull()
+        expect(wrapper.find('.tw-panel').exists()).toBe(false)
+        expect(wrapper.text()).not.toContain('No events yet.')
+    })
+})
+
+describe('the editor (TL-47)', () => {
+    it('puts the heading and buttons above the fields, then Status, then Date beside Time', async () => {
+        await mountTimeline(null)
+        await openEditor()
+
+        const [header, grid] = [...wrapper.find('form').element.children]
+        expect(header.querySelector('h3')!.textContent).toBe('Edit event')
+        expect(header.contains(button('Save')!.element)).toBe(true)
+        expect(header.contains(button('Cancel')!.element)).toBe(true)
+
+        const cells = [...grid.children]
+        expect(cells[0].querySelector('#status-event-status')).not.toBeNull()
+        expect(cells[1].querySelector('#status-event-date')).not.toBeNull()
+        expect(cells[2].querySelector('#status-event-time')).not.toBeNull()
+    })
+})
+
+describe('a Saved step (TL-44)', () => {
+    it('has no happened toggle or calendar button', async () => {
+        await mountTimeline('saved', [], new Date(2026, 0, 1))
+        expect(button('Mark as not happened')).toBeUndefined()
+        expect(button('Mark as happened')).toBeUndefined()
+        expect(wrapper.findComponent({ name: 'AddToCalendarButton' }).exists()).toBe(false)
+        expect(button('Edit')).toBeDefined()
+    })
+
+    it('keeps both on other steps', async () => {
+        await mountTimeline('applied', [], new Date(2026, 0, 1))
+        expect(button('Mark as happened')).toBeDefined()
+        expect(wrapper.findComponent({ name: 'AddToCalendarButton' }).exists()).toBe(true)
+    })
+})
+
+describe('a new event after Saved (TL-45)', () => {
+    const APPLIED = {
+        status: 'Sent it',
+        kind: 'applied',
+        icon: 'paper-plane',
+        color: '#00883a',
+    } as const
+
+    async function openAdd(kind: StatusKind | null, steps = 1) {
+        useSettingsStore().applicationStatusOptions = [
+            buildApplicationStatusOption({ status: 'Interview', kind: 'interview' }),
+            buildApplicationStatusOption(APPLIED),
+        ]
+        const statuses = Array.from({ length: steps }, (_, i) =>
+            buildApplicationTrackerStatus({ id: `s${i}`, kind, completed: true }),
+        )
+        tracker = buildApplicationTracker({ id: 'tracker', statuses })
+        seedApplicationTrackers([tracker])
+        wrapper = mount(ApplicationTimelineDetails, {
+            props: { trackerId: 'tracker', statuses, now: new Date() },
+            global: { stubs: STUBS },
+        })
+        wrapper.findComponent(TimelineRail).vm.$emit('add')
+        await flushPromises()
+    }
+
+    const draft = () => wrapper.findComponent(StatusEventEditor).props('modelValue') as StatusDraft
+    const dirty = () => (wrapper.vm as unknown as { dirty: boolean }).dirty
+
+    it('starts on the first Applied status, untouched', async () => {
+        await openAdd('saved')
+        expect(draft()).toMatchObject(APPLIED)
+        expect(dirty()).toBe(false)
+    })
+
+    it.each([
+        ['an only step of another kind', 'interview', 1],
+        ['Saved with another step', 'saved', 2],
+    ] as const)('starts blank after %s', async (_, kind, steps) => {
+        await openAdd(kind, steps)
+        expect(draft().status).toBe('')
+    })
+})
+
+describe('pay on a step', () => {
+    it.each(['offer', 'counter', 'accepted'] as const)(
+        'can be attached to a %s step',
+        async (kind) => {
+            await mountTimeline(kind)
+            expect(button('Attach pay')).toBeDefined()
+        },
+    )
+
+    it.each(['applied', 'interview', null] as const)(
+        'is not offered on a %s step',
+        async (kind) => {
+            await mountTimeline(kind)
+            expect(button('Attach pay')).toBeUndefined()
+        },
+    )
+
+    it('starts a counter step with "This is my counter" on, and an offer with it off', async () => {
+        await mountTimeline('counter')
+        await button('Attach pay')!.trigger('click')
+        expect(wrapper.find('[role="switch"]').attributes('aria-checked')).toBe('true')
+        wrapper.unmount()
+
+        await mountTimeline('offer')
+        await button('Attach pay')!.trigger('click')
+        expect(wrapper.find('[role="switch"]').attributes('aria-checked')).toBe('false')
+    })
+})
+
+describe('resume sent', () => {
+    it('shows only while the step counts as applied', async () => {
+        await mountTimeline('interview')
+        await openEditor()
+        expect(wrapper.find('#status-event-resume').exists()).toBe(false)
+        wrapper.unmount()
+
+        await mountTimeline('applied')
+        await openEditor()
+        expect(wrapper.find('#status-event-resume').exists()).toBe(true)
+    })
+
+    it('lists linked resumes first, then folder resumes newest first, leaving out templates and linked ones', async () => {
+        const linked = buildApplicationDocument({ id: 'link', documentId: 'linked-doc' })
+        const letter = buildApplicationDocument({ kind: 'cover-letter', fileName: 'letter.pdf' })
+        api.resolveApplicationDocuments.mockResolvedValue([
+            { id: 'link', name: 'Tailored', path: 'jobs/Acme/Resume' },
+        ])
+        api.indexDocuments.mockResolvedValue([
+            entry({ path: 'Old', modified: new Date(2025, 0, 1) }),
+            entry({ path: 'New', modified: new Date(2026, 5, 1) }),
+            entry({ path: 'jobs/Acme/Resume', id: 'linked-doc' }),
+            entry({ path: 'Classic Resume', template: 'default' }),
+            entry({ path: 'Letter', kind: 'cover-letter' }),
+        ])
+        await mountTimeline('applied', [linked, letter])
+        await openEditor()
+
+        const labels = (await resumeOptions()).map((o) => o.text())
+        expect(labels).toEqual(['TailoredLinked', 'New', 'Old'])
+    })
+
+    it('links a folder resume and marks it sent on save', async () => {
+        api.indexDocuments.mockResolvedValue([entry({ path: 'General' })])
+        api.linkApplicationDocument.mockResolvedValue('new-link')
+        await mountTimeline('applied')
+        await openEditor()
+        await pickResume('General')
+        await save()
+
+        expect(api.linkApplicationDocument).toHaveBeenCalledWith({
+            applicationTrackerId: 'tracker',
+            kind: 'resume',
+            path: 'General',
+        })
+        expect(api.setApplicationDocumentSent).toHaveBeenCalledWith('new-link', true)
+    })
+
+    it('opens on the resume last marked sent and unmarks it when another is picked', async () => {
+        const sent = buildApplicationDocument({ id: 'sent', sentAt: new Date(2026, 1, 1) })
+        const other = buildApplicationDocument({ id: 'other', fileName: 'other.pdf' })
+        api.resolveApplicationDocuments.mockResolvedValue([
+            { id: 'sent', name: 'resume.pdf', path: 'resume.pdf' },
+            { id: 'other', name: 'other.pdf', path: 'other.pdf' },
+        ])
+        await mountTimeline('applied', [sent, other])
+        await openEditor()
+        expect(wrapper.find('#status-event-resume').text()).toBe('resume.pdf')
+
+        await wrapper.find('#status-event-resume').trigger('click')
+        await pickResume('other.pdf')
+        await save()
+
+        expect(api.setApplicationDocumentSent.mock.calls).toEqual([
+            ['other', true],
+            ['sent', false],
+        ])
+    })
+
+    it('leaves the sent marks alone when the field is untouched', async () => {
+        const sent = buildApplicationDocument({ id: 'sent', sentAt: new Date(2026, 1, 1) })
+        await mountTimeline('applied', [sent])
+        await openEditor()
+        await save()
+
+        expect(api.updateApplicationTrackerStatus).toHaveBeenCalled()
+        expect(api.setApplicationDocumentSent).not.toHaveBeenCalled()
+    })
+})
+
+describe('resume sent on a new step', () => {
+    const sent = () => buildApplicationDocument({ id: 'sent', sentAt: new Date(2026, 1, 1) })
+
+    async function addAppliedStep() {
+        useSettingsStore().applicationStatusOptions = [
+            buildApplicationStatusOption({ status: 'Applied', kind: 'applied' }),
+        ]
+        api.createApplicationTrackerStatus.mockResolvedValue('new')
+        wrapper.findComponent(TimelineRail).vm.$emit('add')
+        await flushPromises()
+        await wrapper.find('#status-event-status').trigger('focus')
+        const option = wrapper
+            .findAll('#status-event-status-list [role="option"]')
+            .find((o) => o.text() === 'Applied')
+        await option!.trigger('mousedown')
+    }
+
+    it('opens on the resume already sent and leaves its mark alone when untouched', async () => {
+        api.resolveApplicationDocuments.mockResolvedValue([
+            { id: 'sent', name: 'resume.pdf', path: 'resume.pdf' },
+        ])
+        await mountTimeline('interview', [sent()])
+        await addAppliedStep()
+        await flushPromises()
+        expect(wrapper.find('#status-event-resume').text()).toBe('resume.pdf')
+        await save()
+
+        expect(api.createApplicationTrackerStatus).toHaveBeenCalled()
+        expect(api.setApplicationDocumentSent).not.toHaveBeenCalled()
+    })
+
+    it('only unmarks when the field is cleared', async () => {
+        api.resolveApplicationDocuments.mockResolvedValue([
+            { id: 'sent', name: 'resume.pdf', path: 'resume.pdf' },
+        ])
+        await mountTimeline('interview', [sent()])
+        await addAppliedStep()
+        await flushPromises()
+        await wrapper.find('[aria-label="Clear Resume sent (optional)"]').trigger('click')
+        await save()
+
+        expect(api.setApplicationDocumentSent.mock.calls).toEqual([['sent', false]])
+        expect(api.linkApplicationDocument).not.toHaveBeenCalled()
+    })
+})
+
+describe('losing the open step', () => {
+    const LOST = 'This event was removed, so your changes to it were not saved.'
+
+    it.each([
+        ['pay form', 'Attach pay'],
+        ['event form', 'Edit'],
+    ])('closes the %s, shows why and unlocks the rail', async (_, open) => {
+        await mountTimeline('offer')
+        await button(open)!.trigger('click')
+        await flushPromises()
+        expect(wrapper.findComponent(TimelineRail).props('locked')).toBe(true)
+
+        await wrapper.setProps({ statuses: [] })
+        await flushPromises()
+
+        expect(wrapper.findComponent(TimelineRail).props('locked')).toBe(false)
+        expect(wrapper.find('form').exists()).toBe(false)
+        expect(wrapper.text()).toContain(LOST)
+    })
+
+    it('leaves no step selected when others remain', async () => {
+        await mountTimeline('offer')
+        await button('Attach pay')!.trigger('click')
+        const other = buildApplicationTrackerStatus({ id: 'other', completed: false })
+
+        await wrapper.setProps({ statuses: [other] })
+        await flushPromises()
+
+        expect(wrapper.findComponent(TimelineRail).props('selectedId')).toBeNull()
+        expect(wrapper.text()).toContain(LOST)
+    })
+
+    it('keeps the message when a pay save finishes after the step is lost', async () => {
+        await mountTimeline('offer')
+        let finish!: () => void
+        vi.spyOn(useApplicationStore(), 'setApplicationTrackerStatusPay').mockReturnValue(
+            new Promise((r) => (finish = () => r(undefined))),
+        )
+        await button('Attach pay')!.trigger('click')
+        wrapper.findComponent(StatusPayForm).vm.$emit('save', null, true)
+        await wrapper.setProps({ statuses: [] })
+        await flushPromises()
+        finish()
+        await flushPromises()
+
+        expect(wrapper.text()).toContain(LOST)
+    })
+})
+
+describe('offering the earlier steps (sc-555)', () => {
+    const shown = vi.fn()
+    // Exposes show() as the real popover does.
+    const EarlierStub = defineComponent({
+        props: { earlier: { type: Array as PropType<ApplicationTrackerStatus[]>, required: true } },
+        setup(_props, { expose }) {
+            expose({ show: shown, hide: () => undefined })
+            return () => null
+        },
+    })
+    const offered = () =>
+        wrapper
+            .findComponent(EarlierStub)
+            .props('earlier')
+            .map((s: ApplicationTrackerStatus) => s.id)
+
+    async function mountTwo(firstDone: boolean) {
+        const first = buildApplicationTrackerStatus({
+            id: 'first',
+            completed: firstDone,
+            eventDate: new Date(2026, 0, 1),
+        })
+        const step = buildApplicationTrackerStatus({
+            id: 'step',
+            completed: false,
+            eventDate: new Date(2026, 0, 5),
+        })
+        tracker = buildApplicationTracker({ id: 'tracker', statuses: [first, step] })
+        seedApplicationTrackers([tracker])
+        api.updateApplicationTrackerStatus.mockImplementation((u) =>
+            Promise.resolve({ ...step, ...u, compensation: null } as ApplicationTrackerStatus),
+        )
+        wrapper = mount(ApplicationTimelineDetails, {
+            props: { trackerId: 'tracker', statuses: [first, step], now: new Date(2026, 0, 3) },
+            global: { stubs: { ...STUBS, EarlierEventsPopover: EarlierStub } },
+        })
+        wrapper.findComponent(TimelineRail).vm.$emit('select', 'step')
+        await flushPromises()
+    }
+
+    beforeEach(() => shown.mockClear())
+
+    it('opens the popup with the earlier steps not yet done once a step is marked happened', async () => {
+        await mountTwo(false)
+        await button('Mark as happened')!.trigger('click')
+        await flushPromises()
+        expect(shown).toHaveBeenCalledOnce()
+        expect(offered()).toEqual(['first'])
+    })
+
+    it('stays shut when every earlier step is done', async () => {
+        await mountTwo(true)
+        await button('Mark as happened')!.trigger('click')
+        await flushPromises()
+        expect(shown).not.toHaveBeenCalled()
+    })
+})

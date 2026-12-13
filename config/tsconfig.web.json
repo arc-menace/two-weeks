@@ -1,0 +1,54 @@
+{
+    // Renderer: Vue components, the Pinia store, and the window.api declaration.
+    // Browser environment — no Node builtins, no electron.
+    "compilerOptions": {
+        "composite": true,
+        "noEmit": true,
+        "tsBuildInfoFile": "../node_modules/.tmp/tsconfig.web.tsbuildinfo",
+
+        "target": "ESNext",
+        "module": "ESNext",
+        "moduleResolution": "bundler",
+        "lib": ["ESNext", "DOM", "DOM.Iterable"],
+        // Explicit list, not empty: keeps @types/node from leaking in and making
+        // `fs`, `process`, and friends look available in a component. vite/client
+        // is browser-only — it declares `*.css`, asset imports, and import.meta.env.
+        "types": ["vite/client"],
+
+        "strict": true,
+        "isolatedModules": true,
+        // src/models exports nothing but types. A plain `import { User }` from a
+        // component therefore compiled to an import of a module with no runtime
+        // exports; it only worked because esbuild happened to elide it once the
+        // binding turned out to be type-only. This makes the elision explicit
+        // instead of load-bearing: an import that is really a type has to say so,
+        // and esbuild then erases it by rule rather than by inference.
+        "verbatimModuleSyntax": true,
+        "esModuleInterop": true,
+        "skipLibCheck": true,
+        "resolveJsonModule": true,
+        "sourceMap": true
+    },
+    "include": [
+        "../src/router.ts",
+        "../src/renderer.ts",
+        "../src/api.ts",
+        "../src/scrollbars.ts",
+        "../src/App.vue",
+        "../src/store/**/*.ts",
+        "../src/composables/**/*.ts",
+        "../src/drafts/**/*.ts",
+        "../src/models/**/*.ts",
+        "../src/shared/**/*.ts",
+        "../src/i18n/**/*.ts",
+        "../src/i18n/**/*.json",
+        "../src/global.d.ts",
+        "../src/shims-vue.d.ts",
+        "../src/components/**/*.vue",
+        "../src/components/**/*.ts",
+        "../src/pages/**/*.vue",
+        "../src/pages/**/*.ts",
+        "../test/renderer/**/*.ts",
+        "../dev/harness/**/*.ts"
+    ]
+}

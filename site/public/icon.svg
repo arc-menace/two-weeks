@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <style>.dark { display: none } @media (prefers-color-scheme: dark) { .light { display: none } .dark { display: inline } }</style>
+  <g class="light"><rect id="logo-square" x="7" y="33" width="34" height="34" rx="4" fill="#0E1112" />
+  <rect id="logo-pivot" x="51" y="33" width="34" height="34" rx="4" fill="#007B67" transform="rotate(45 68 50)" /></g>
+  <g class="dark"><rect id="dark-logo-square" x="7" y="33" width="34" height="34" rx="4" fill="#F5F7F7" />
+  <rect id="dark-logo-pivot" x="51" y="33" width="34" height="34" rx="4" fill="#1FD6B4" transform="rotate(45 68 50)" /></g>
+</svg>

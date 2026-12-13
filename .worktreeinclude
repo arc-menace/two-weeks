@@ -1,0 +1,2 @@
+# Gitignored paths Claude Code copies from the main checkout into each worktree it creates (docs/testing.md)
+vendor/

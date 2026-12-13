@@ -1,0 +1,54 @@
+[
+  {
+    "id": "6ed76ce8-4156-4b60-b120-403538bd66cd",
+    "text": "Administrative Business Partner",
+    "categories": {
+      "commitment": "Full-time",
+      "location": "Singapore, Singapore",
+      "team": "Administrative",
+      "allLocations": [
+        "Singapore, Singapore"
+      ]
+    },
+    "workplaceType": "hybrid"
+  },
+  {
+    "id": "ac978161-6f46-4f6b-ad9e-a258e642751c",
+    "text": "Administrative Business Partner",
+    "categories": {
+      "commitment": "Full-time",
+      "location": "London, United Kingdom",
+      "team": "Administrative",
+      "allLocations": [
+        "London, United Kingdom"
+      ]
+    },
+    "workplaceType": "hybrid"
+  },
+  {
+    "id": "a237973c-cb29-41fe-9c80-416e6f42e087",
+    "text": "Administrative Business Partner - ShipOS",
+    "categories": {
+      "commitment": "Full-time",
+      "location": "Washington, D.C.",
+      "team": "Administrative",
+      "allLocations": [
+        "Washington, D.C."
+      ]
+    },
+    "workplaceType": "hybrid"
+  },
+  {
+    "id": "a5f93bb6-4f13-4451-80a4-f63090830269",
+    "text": "Administrative Business Partner - ShipOS",
+    "categories": {
+      "commitment": "Full-time",
+      "location": "New York, NY",
+      "team": "Administrative",
+      "allLocations": [
+        "New York, NY"
+      ]
+    },
+    "workplaceType": "hybrid"
+  }
+]

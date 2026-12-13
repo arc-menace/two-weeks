@@ -1,0 +1,22 @@
+import { describe, expect, it } from 'vitest'
+import { downloadLink } from '../.vitepress/theme/download/sendLink'
+
+describe('the link a phone sends to a computer', () => {
+    it('is the download page on the same site, whatever page it was made on', () => {
+        const link = downloadLink('https://two-weeks.net')
+        expect(link.url).toBe('https://two-weeks.net/download')
+        expect(link.shown).toBe('two-weeks.net/download')
+    })
+
+    it('keeps a local preview on its own host and port', () => {
+        expect(downloadLink('http://localhost:5173').shown).toBe('localhost:5173/download')
+    })
+
+    it('fills in an email with no recipient, carrying the link in its body', () => {
+        const mail = new URL(downloadLink('https://two-weeks.net').mailto)
+        expect(mail.protocol).toBe('mailto:')
+        expect(mail.pathname).toBe('')
+        expect(mail.searchParams.get('subject')).toBe('Download two weeks')
+        expect(mail.searchParams.get('body')).toContain('https://two-weeks.net/download')
+    })
+})

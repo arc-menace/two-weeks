@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <title>two weeks</title>
+        <!-- First paint, before any bundle loads. Without this the document is
+             Chromium's default white for the moment between the window
+             appearing and index.css arriving, which reads as a flash against
+             the themed window background main.ts sets. preload.ts stamps
+             data-theme from the user's saved choice; the media query covers
+             the case where it hasn't (or can't) run yet. -->
+        <style>
+            :root {
+                color-scheme: light;
+                background: #f0f0f0;
+            }
+            @media (prefers-color-scheme: dark) {
+                :root:not([data-theme='light']) {
+                    color-scheme: dark;
+                    background: #14181a;
+                }
+            }
+            :root[data-theme='dark'] {
+                color-scheme: dark;
+                background: #14181a;
+            }
+        </style>
+    </head>
+    <body>
+        <div id="app"></div>
+        <script type="module" src="/src/renderer.js"></script>
+    </body>
+</html>

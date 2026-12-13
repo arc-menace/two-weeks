@@ -1,0 +1,7 @@
+{
+    "sources": {
+        "sec": { "enabled": true },
+        "gleif": { "enabled": true },
+        "wikidata": { "enabled": true }
+    }
+}

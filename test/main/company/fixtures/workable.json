@@ -1,0 +1,41 @@
+{
+  "name": "Hugging Face",
+  "jobs": [
+    {
+      "title": "Open-Source Machine Learning Engineer - EMEA Remote",
+      "shortcode": "81B46579FE",
+      "department": "Open Source",
+      "city": "Paris",
+      "state": "Île-de-France",
+      "country": "France",
+      "telecommuting": true
+    },
+    {
+      "title": "Open-Source Machine Learning Engineer - US Remote",
+      "shortcode": "19A136F8E2",
+      "department": "Open Source",
+      "city": "New York",
+      "state": "New York",
+      "country": "United States",
+      "telecommuting": true
+    },
+    {
+      "title": "Senior Machine Learning Engineer, Voice Agents - EMEA Remote",
+      "shortcode": "9E2A4C02C7",
+      "department": "Science",
+      "city": "Paris",
+      "state": "Île-de-France",
+      "country": "France",
+      "telecommuting": true
+    },
+    {
+      "title": "Senior Open-Source Python Engineer, ML Developer Tools - EMEA Remote",
+      "shortcode": "DB4D7C0EC8",
+      "department": "Product",
+      "city": "",
+      "state": "",
+      "country": "France",
+      "telecommuting": true
+    }
+  ]
+}
