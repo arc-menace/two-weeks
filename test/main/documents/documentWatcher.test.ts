@@ -316,8 +316,10 @@ describe('rescanning what events name (sc-523)', () => {
             stub.fire('loose.md')
             await vi.advanceTimersByTimeAsync(DEBOUNCE_MS)
             // The first scan ends by holding the unpaired removal for another debounce. Polled by hand,
-            // since vi.waitFor advances fake timers and would run the held scan too.
-            for (let i = 0; i < 200 && vi.getTimerCount() === 0; i++)
+            // since vi.waitFor advances fake timers and would run the held scan too. Bounded by the
+            // clock, not a count of turns: a loaded CI disk outlasts any fixed number of them (sc-753).
+            const deadline = Date.now() + 5000
+            while (vi.getTimerCount() === 0 && Date.now() < deadline)
                 await new Promise((r) => setImmediate(r))
             expect(vi.getTimerCount()).toBe(1)
             stub.fire('jobs/loose.md')

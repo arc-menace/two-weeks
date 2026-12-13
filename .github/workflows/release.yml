@@ -30,6 +30,9 @@ jobs:
                     - name: linux
                       os: ubuntu-latest
         runs-on: ${{ matrix.os }}
+        # Holds the signing secrets, and only main and v* tags may use it, so a dry run from any other
+        # branch stops here instead of building
+        environment: release
         defaults:
             run:
                 shell: bash

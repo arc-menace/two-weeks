@@ -17,7 +17,8 @@ Structure, decisions and known gaps, one file per area. Record why, not what the
 - `rendering.md` — pandoc and typst, the render service, the look, the markdown conventions
 - `resume-page.md` — the editor UI: navigator, document tabs, Monaco, the preview
 - `cli.md` — the `two-weeks` command and headless mode
-- `build.md` — the site, icons, dependencies, licensing, updates, releases
+- `build.md` — the site and how it deploys, icons, dependencies, licensing, updates, releases, the GitHub
+  repository's settings (rulesets, environments)
 - `telemetry.md` — crash reports and usage events: consent, the scrubber, the vendors and their keys
 - `features.md` — every user-facing behavior, the reference for UI tests
 - `manual-testing.md` — test flows that walk every feature and component, with manual and automated status per flow
