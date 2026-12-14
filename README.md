@@ -48,7 +48,7 @@ When run from source, a database made by one commit may not open in a later one.
 
 ## Run from source
 
-Requires **Node 24+**.
+Requires **Node 24.15+**.
 
 ```bash
 npm install
