@@ -377,7 +377,8 @@ when upstream fixes the path.
 
 **A failed Windows signature says nothing by default**, so the Make step sets `DEBUG` for packager's signing and a
 step prints `electron-windows-sign.log`, the only place Squirrel's signing helper reports signtool's error.
-Windows signing has not passed in CI yet (sc-133).
+`signWithParams` is an array because Squirrel signs through @electron/windows-sign 1.x, which keeps the quotes
+when it splits a string, where packager's 2.x strips them.
 
 **The tag must equal `package.json`'s version**, and the build fails first if it doesn't: the app reports that
 version, and both updaters compare a release's tag against it.
