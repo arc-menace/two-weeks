@@ -14,7 +14,7 @@ a few things help a pull request land.
 
 ## Setting up
 
-[README.md](README.md#run-from-source) covers running from source. In short: Node 24+, `npm install`,
+[README.md](README.md#run-from-source) covers running from source. In short: Node 24.15+, `npm install`,
 `npm run tools:fetch`, `npm start`. A named dev profile (`npm start work`) keeps your test data apart from the
 seeded demo database.
 

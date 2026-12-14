@@ -22,11 +22,11 @@ const canBuildRpm = existsSync('/var/lib/rpm')
 // electron-installer-redhat's spec copies `usr/*` relative to rpmbuild's working directory. That was
 // BUILD/, where it stages the files, until rpm 4.20 moved the working directory a level down, so the
 // copy finds nothing. Same template with the path spelled out, which works on either side of that change.
-function rpmSpecTemplate(): string {
-    const template = readFileSync(
-        path.resolve('node_modules/electron-installer-redhat/resources/spec.ejs'),
-        'utf8',
-    )
+// This runs for every forge command, so a missing optional package is left for the maker to report.
+function rpmSpecTemplate(): string | undefined {
+    const from = path.resolve('node_modules/electron-installer-redhat/resources/spec.ejs')
+    if (!existsSync(from)) return undefined
+    const template = readFileSync(from, 'utf8')
     const fixed = template.replace(' usr/* ', ' %{_topdir}/BUILD/usr/* ')
     if (fixed === template)
         throw new Error("electron-installer-redhat's spec no longer copies usr/*")

@@ -53,7 +53,7 @@ jobs:
             # here instead of after the minutes signing and notarizing take.
             - name: Check the dmg maker installed
               if: matrix.name == 'macos'
-              run: node -e "require.resolve('appdmg')"
+              run: node -e "require('appdmg')"
 
             # The app reports package.json's version, and Squirrel and the updater compare against it
             - name: Check the tag is this version
@@ -148,6 +148,16 @@ jobs:
                   AZURE_CLIENT_ID: ${{ matrix.name == 'windows' && secrets.AZURE_CLIENT_ID || '' }}
                   AZURE_CLIENT_SECRET: ${{ matrix.name == 'windows' && secrets.AZURE_CLIENT_SECRET || '' }}
               run: npm run make ${{ matrix.name == 'macos' && '-- --arch universal' || '' }}
+
+            # Squirrel signs through a helper exe that writes signtool's error to this file and nowhere else
+            - name: Show the Windows signing log
+              if: failure() && matrix.name == 'windows'
+              shell: pwsh
+              run: |
+                  Get-ChildItem -Path $env:GITHUB_WORKSPACE, $env:RUNNER_TEMP, $env:LOCALAPPDATA, $env:TEMP `
+                      -Filter electron-windows-sign.log -Recurse -ErrorAction SilentlyContinue |
+                      Where-Object { $_.FullName -notmatch '\\node_modules\\' } |
+                      ForEach-Object { "== $($_.FullName)"; Get-Content $_.FullName -Tail 200 }
 
             # The download page links to these exact names (site/.vitepress/theme/download/installers.ts), so
             # each installer is uploaded under its fixed name. What the updaters read keeps Forge's name:

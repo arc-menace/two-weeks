@@ -277,10 +277,10 @@ about every 8 weeks. Electron 45 needs macOS 13+ and ships no 32-bit Windows or 
 `npm audit` flags under it. Only a Monaco release updates what it runs. The `monaco-editor > dompurify`
 override only quiets audit: the 3.4.x advisories are `SAFE_FOR_TEMPLATES` bypasses, and Monaco never sets it.
 
-**`overrides` force patched transitive deps** that their parents' ranges hold back: tar 8, node-gyp 13 under
-@electron/rebuild (node-gyp 12 can't unpack Node's headers with tar 8, which npm hides by dropping the optional
-`appdmg` whose native deps then fail to build, so the dmg maker has nothing to load), and glob 14 and minimatch 11 in place of glob 10/13 and minimatch 9/10 (same named
-exports). glob 7 can't be lifted that way, since its default export is a different API.
+**`overrides` force patched transitive deps** that their parents' ranges hold back: tar 8, node-gyp 13 (12 can't
+unpack Node's headers with tar 8; npm then drops the optional `appdmg`, whose native deps fail to build, without a
+word, and the dmg maker has nothing to load), and glob 14 and minimatch 11 in place of glob 10/13 and minimatch
+9/10 (same named exports). glob 7 can't be lifted that way, since its default export is a different API.
 
 **Accepted audit leftovers**, all from forge makers already at their latest version: glob 7 under
 electron-winstaller, electron-installer-common and rimraf 2 (squirrel, deb, rpm), and image-size under appdmg
@@ -369,6 +369,15 @@ pre-release too, so a beta marked as one would never update and never reach the 
 out, a later beta must be marked pre-release, or stable installs are offered it.
 Squirrel.Windows orders versions as NuGet's SemVer 1: electron-winstaller packs `1.0.0-beta.1` as
 `1.0.0-beta1` and the label is compared as text, so `beta10` sorts below `beta2`. Keep a beta series under 10.
+
+**The rpm spec is electron-installer-redhat's with one path changed** (`rpmSpecTemplate` in
+`config/forge.config.ts`): its `cp usr/*` assumes rpmbuild's working directory from before rpm 4.20, and its latest
+release (4.0.0) still does. Patched at build time, not copied into the repo, so the rest tracks upstream; drop it
+when upstream fixes the path.
+
+**A failed Windows signature says nothing by default**, so the Make step sets `DEBUG` for packager's signing and a
+step prints `electron-windows-sign.log`, the only place Squirrel's signing helper reports signtool's error.
+Windows signing has not passed in CI yet (sc-133).
 
 **The tag must equal `package.json`'s version**, and the build fails first if it doesn't: the app reports that
 version, and both updaters compare a release's tag against it.
