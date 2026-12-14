@@ -51,7 +51,15 @@ const windowsSign =
     AZURE_CODE_SIGNING_DLIB && AZURE_METADATA_JSON
         ? {
               ...(SIGNTOOL_PATH ? { signToolPath: SIGNTOOL_PATH } : {}),
-              signWithParams: `/v /dlib "${AZURE_CODE_SIGNING_DLIB}" /dmdf "${AZURE_METADATA_JSON}"`,
+              // An array, not one string: Squirrel's older @electron/windows-sign (1.x) splits a string
+              // but keeps the quotes around a path, and signtool then finds no dlib and no certificate
+              signWithParams: [
+                  '/v',
+                  '/dlib',
+                  AZURE_CODE_SIGNING_DLIB,
+                  '/dmdf',
+                  AZURE_METADATA_JSON,
+              ],
               timestampServer: 'http://timestamp.acs.microsoft.com',
               // The service takes SHA-256 only. packager and Squirrel each load their own copy of the
               // HASHES enum, so no one type fits both.
