@@ -277,8 +277,9 @@ about every 8 weeks. Electron 45 needs macOS 13+ and ships no 32-bit Windows or 
 `npm audit` flags under it. Only a Monaco release updates what it runs. The `monaco-editor > dompurify`
 override only quiets audit: the 3.4.x advisories are `SAFE_FOR_TEMPLATES` bypasses, and Monaco never sets it.
 
-**`overrides` force patched transitive deps** that their parents' ranges hold back: tar 8 under node-gyp (it
-still ships CommonJS), and glob 14 and minimatch 11 in place of glob 10/13 and minimatch 9/10 (same named
+**`overrides` force patched transitive deps** that their parents' ranges hold back: tar 8, node-gyp 13 under
+@electron/rebuild (node-gyp 12 can't unpack Node's headers with tar 8, which npm hides by dropping the optional
+`appdmg` whose native deps then fail to build, so the dmg maker has nothing to load), and glob 14 and minimatch 11 in place of glob 10/13 and minimatch 9/10 (same named
 exports). glob 7 can't be lifted that way, since its default export is a different API.
 
 **Accepted audit leftovers**, all from forge makers already at their latest version: glob 7 under

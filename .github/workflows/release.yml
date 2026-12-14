@@ -49,6 +49,11 @@ jobs:
                   cache: npm
             - name: Install
               run: npm ci
+            # appdmg is optional, so npm drops it without a word when its native deps fail to build. Caught
+            # here instead of after the minutes signing and notarizing take.
+            - name: Check the dmg maker installed
+              if: matrix.name == 'macos'
+              run: node -e "require.resolve('appdmg')"
 
             # The app reports package.json's version, and Squirrel and the updater compare against it
             - name: Check the tag is this version

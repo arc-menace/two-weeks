@@ -16,6 +16,9 @@ jobs:
             - run: ls node_modules/appdmg node_modules/fs-xattr node_modules/macos-alias || true
             - run: npm install --no-save --foreground-scripts --loglevel verbose appdmg@0.6.6 2>&1 | tail -150
             - run: node -e "require('appdmg'); console.log('appdmg loads')"
+            - run: npm run tools:fetch
+            - run: npm run make
+            - run: ls -lR out/make
     linux:
         runs-on: ubuntu-latest
         steps:
