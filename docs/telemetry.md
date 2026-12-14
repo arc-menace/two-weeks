@@ -41,7 +41,8 @@ Crash reports and usage events, both opt-in (`deviceSettings.telemetryEnabled`).
 
 - `TWOWEEKS_CRASH_KEY` (a Sentry DSN) and `TWOWEEKS_USAGE_KEY` (an Aptabase app key, `A-EU-...`) are baked in by
   `config/vite.main.config.mts` when set at build time, so a release build must have them. Unset, nothing is
-  sent. Both are public by design: they only allow sending, so anyone can spam them; the free plans stop at their
+  sent. The release workflow reads them from repository variables of the same names (`gh variable set <NAME>`)
+  and fails a tagged build missing either; they are variables because nothing about them is secret. Both are public by design: they only allow sending, so anyone can spam them; the free plans stop at their
   cap rather than bill, and the fix is rotating the key in a release.
 - Sentry: org `two-weeks` in the EU (Germany) region, project `two-weeks` (Electron), with "Prevent Storing of IP
   Addresses" on, "Data Scrubber" left on, and the key limited to 200 events an hour. It still stores a country

@@ -65,6 +65,21 @@ jobs:
                       exit 1
                   fi
 
+            # Unset, the build sends no crashes or usage and nothing else says so (docs/telemetry.md). A dry
+            # run may go without; a release may not.
+            - name: Check the telemetry keys are set
+              if: github.ref_type == 'tag'
+              env:
+                  TWOWEEKS_CRASH_KEY: ${{ vars.TWOWEEKS_CRASH_KEY }}
+                  TWOWEEKS_USAGE_KEY: ${{ vars.TWOWEEKS_USAGE_KEY }}
+              run: |
+                  for name in TWOWEEKS_CRASH_KEY TWOWEEKS_USAGE_KEY; do
+                      if [ -z "${!name}" ]; then
+                          echo "::error::Repository variable $name is not set"
+                          exit 1
+                      fi
+                  done
+
             - name: Fetch pandoc and typst
               if: matrix.name != 'macos'
               run: npm run tools:fetch
@@ -141,6 +156,9 @@ jobs:
               env:
                   # Without it a failed signtool run reports only that it failed
                   DEBUG: electron-windows-sign,electron-windows-installer:*
+                  # Variables, not secrets: both only allow sending and ship inside every installer
+                  TWOWEEKS_CRASH_KEY: ${{ vars.TWOWEEKS_CRASH_KEY }}
+                  TWOWEEKS_USAGE_KEY: ${{ vars.TWOWEEKS_USAGE_KEY }}
                   APPLE_ID: ${{ matrix.name == 'macos' && secrets.APPLE_ID || '' }}
                   APPLE_APP_SPECIFIC_PASSWORD: ${{ matrix.name == 'macos' && secrets.APPLE_APP_SPECIFIC_PASSWORD || '' }}
                   APPLE_TEAM_ID: ${{ matrix.name == 'macos' && secrets.APPLE_TEAM_ID || '' }}
