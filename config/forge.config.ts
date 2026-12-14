@@ -3,12 +3,12 @@ import { MakerSquirrel } from '@electron-forge/maker-squirrel'
 import { MakerZIP } from '@electron-forge/maker-zip'
 import { MakerDMG } from '@electron-forge/maker-dmg'
 import { MakerDeb } from '@electron-forge/maker-deb'
-import { MakerRpm } from '@electron-forge/maker-rpm'
+import { MakerRpm, type MakerRpmConfig } from '@electron-forge/maker-rpm'
 import { VitePlugin } from '@electron-forge/plugin-vite'
 import { AutoUnpackNativesPlugin } from '@electron-forge/plugin-auto-unpack-natives'
 import { FusesPlugin } from '@electron-forge/plugin-fuses'
 import { FuseV1Options, FuseVersion } from '@electron/fuses'
-import { cpSync, existsSync, mkdirSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { patchDevAppIcon } from '../scripts/dev-app-icon'
 import { DMG_ICON_SIZE, DMG_ICONS, DMG_WINDOW } from '../scripts/dmg-layout'
@@ -18,6 +18,23 @@ import { writeNpmNotices } from '../scripts/generate-notices'
 // needs a populated RPM database. Arch ships rpmbuild without one, so the maker always
 // fails with "cannot open Packages database in /var/lib/rpm". Skip it where it can't work.
 const canBuildRpm = existsSync('/var/lib/rpm')
+
+// electron-installer-redhat's spec copies `usr/*` relative to rpmbuild's working directory. That was
+// BUILD/, where it stages the files, until rpm 4.20 moved the working directory a level down, so the
+// copy finds nothing. Same template with the path spelled out, which works on either side of that change.
+function rpmSpecTemplate(): string {
+    const template = readFileSync(
+        path.resolve('node_modules/electron-installer-redhat/resources/spec.ejs'),
+        'utf8',
+    )
+    const fixed = template.replace(' usr/* ', ' %{_topdir}/BUILD/usr/* ')
+    if (fixed === template)
+        throw new Error("electron-installer-redhat's spec no longer copies usr/*")
+    const to = path.resolve('.generated/rpm-spec.ejs')
+    mkdirSync(path.dirname(to), { recursive: true })
+    writeFileSync(to, fixed)
+    return to
+}
 
 // Signing is on only where these are set, which is the release workflow (docs/build.md, "Releases"), so
 // a local make stays unsigned. The secrets themselves never reach this file: codesign finds the Developer
@@ -123,7 +140,17 @@ const config: ForgeConfig = {
             additionalDMGOptions: { window: { size: DMG_WINDOW } },
         }),
         new MakerDeb({ options: { icon: './assets/app-icon/icon.png' } }),
-        ...(canBuildRpm ? [new MakerRpm({ options: { icon: './assets/app-icon/icon.png' } })] : []),
+        ...(canBuildRpm
+            ? [
+                  new MakerRpm({
+                      // specTemplate reaches electron-installer-redhat, but the maker's types leave it out
+                      options: {
+                          icon: './assets/app-icon/icon.png',
+                          specTemplate: rpmSpecTemplate(),
+                      } as MakerRpmConfig['options'],
+                  }),
+              ]
+            : []),
     ],
     plugins: [
         // Unpacks @libsql/* native bindings from the asar.

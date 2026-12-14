@@ -1,0 +1,31 @@
+name: Debug release (temporary)
+on: pull_request
+permissions:
+    contents: read
+jobs:
+    mac:
+        runs-on: macos-26
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+            - run: node -v; npm -v; python3 --version; xcodebuild -version
+            - run: npm ci
+            - run: npm ls appdmg fs-xattr macos-alias ds-store || true
+            - run: ls node_modules/appdmg node_modules/fs-xattr node_modules/macos-alias || true
+            - run: npm install --no-save --foreground-scripts --loglevel verbose appdmg@0.6.6 2>&1 | tail -150
+            - run: node -e "require('appdmg'); console.log('appdmg loads')"
+    linux:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+            - run: npm ci
+            - run: npm run tools:fetch
+            - run: sudo apt-get update && sudo apt-get install -y rpm && rpmbuild --version
+            - run: npm run make
+            - run: ls -lR out/make

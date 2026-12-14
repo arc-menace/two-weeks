@@ -134,6 +134,8 @@ jobs:
 
             - name: Make
               env:
+                  # Without it a failed signtool run reports only that it failed
+                  DEBUG: electron-windows-sign,electron-windows-installer:*
                   APPLE_ID: ${{ matrix.name == 'macos' && secrets.APPLE_ID || '' }}
                   APPLE_APP_SPECIFIC_PASSWORD: ${{ matrix.name == 'macos' && secrets.APPLE_APP_SPECIFIC_PASSWORD || '' }}
                   APPLE_TEAM_ID: ${{ matrix.name == 'macos' && secrets.APPLE_TEAM_ID || '' }}
