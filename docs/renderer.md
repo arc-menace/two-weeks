@@ -65,7 +65,8 @@ which `iconColorOn` gives an ink icon in light mode when it is light.
 `--radius-sm/md/xl` hold Vuetify's values, which its classes drew over Tailwind's, until sc-130 settles the scale.
 
 **Scrollbars stay native.** No custom-drawn bars, so macOS's "Show scroll bars" and "Increase contrast"
-settings still apply. Card lists keep `pe-bar-gap` between the cards and their bar. Overlay bars (macOS unless set
+settings still apply. Card lists keep `pe-bar-gap` between the cards and their bar, and the onboarding card
+pads both sides with it so its bar sits midway between the content and the card's border. Overlay bars (macOS unless set
 to Always) take no width and draw over that padding, so `scrollbars.ts` sets `data-scrollbars` and the gap grows
 by a fixed bar width; the real width can't be measured. Other scroll boxes keep plain padding and let the bar
 float over it. The thumb has its own `--color-scrollbar` token, fainter than `ink-faint`, since a thumb needs only 3:1.

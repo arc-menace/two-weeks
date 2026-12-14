@@ -29,15 +29,17 @@
                 <!-- overflow-x-hidden: overflow-y:auto forces overflow-x to auto too, and
                      the step transition's 12px slide would otherwise flash a
                      horizontal scrollbar on every step change.
-                     -mx-2 px-2 borrows two of the card's padding pixels back as
-                     inner padding, so a focused field's ring has room inside the
-                     clip instead of being sheared off at both edges.
+                     -mx-5 stops the scroller a page-gap short of the card border,
+                     and px-bar-gap puts the same gap between the bar and the
+                     content (plus an overlay bar's width), so the bar sits evenly
+                     between them; that padding also leaves a focused field's ring
+                     room inside the clip.
                      scrollbar-gutter reserves the scrollbar's width whether or not
                      it is showing. Without it, a validation message tipping the
                      step into overflow narrows the content, re-wraps a paragraph,
                      and shoves everything below it down a line. -->
                 <div
-                    class="-mx-2 min-h-0 flex-1 overflow-x-hidden overflow-y-auto pe-[10px] ps-2 [scrollbar-gutter:stable_both-edges]"
+                    class="-mx-5 min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-bar-gap [scrollbar-gutter:stable_both-edges]"
                 >
                     <Transition
                         :name="direction === 'back' ? 'step-back' : 'step-next'"
