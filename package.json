@@ -1,7 +1,7 @@
 {
     "name": "two-weeks",
     "productName": "two-weeks",
-    "version": "1.0.0-beta.1",
+    "version": "1.0.0-beta.2",
     "description": "A local-first desktop app for running a job search",
     "main": ".vite/build/main.cjs",
     "private": true,
