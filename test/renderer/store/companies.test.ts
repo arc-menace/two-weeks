@@ -87,7 +87,7 @@ describe('createCompany', () => {
 
         await useCompanyStore().createCompany(input)
 
-        expect(api.createCompany).toHaveBeenCalledExactlyOnceWith(input)
+        expect(api.createCompany).toHaveBeenCalledExactlyOnceWith(input, undefined)
     })
 
     it('keeps the list and skips the refetch when the create fails', async () => {

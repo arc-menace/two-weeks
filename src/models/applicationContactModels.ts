@@ -14,6 +14,8 @@ export interface NewApplicationContact {
     applicationTrackerId: string
     contactId: string
     role: string | null
+    /** Usage only, never saved: set by the add flow that just made the contact, which main can't tell. */
+    createdContact?: boolean
 }
 
 /** Only the role is editable; re-pointing a link is a remove and an add. */

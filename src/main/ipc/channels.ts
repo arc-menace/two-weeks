@@ -351,7 +351,6 @@ export type WindowChannel =
     | 'dev:setUpdatePreview'
     | 'spellcheck:addWord'
     | 'telemetry:captureError'
-    | 'telemetry:track'
 
 export type DataChannel = Exclude<keyof IpcContract, WindowChannel>
 

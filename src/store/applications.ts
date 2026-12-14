@@ -776,13 +776,18 @@ export const useApplicationStore = defineStore('applications', {
         },
 
         /** Marks a link sent, keeping the document's current version (sc-259); false clears it. */
-        async setApplicationDocumentSent(trackerId: string, id: string, sent: boolean) {
-            const updated = await window.api.setApplicationDocumentSent(id, sent)
+        async setApplicationDocumentSent(
+            trackerId: string,
+            id: string,
+            sent: boolean,
+            from?: 'applied_step',
+        ) {
+            const updated = await window.api.setApplicationDocumentSent(id, sent, from)
             putChild(this.$state, trackerId, 'documentIds', updated)
             return updated
         },
 
-        /** Marks `pick` sent, linking a folder document first, then unmarks `replacing`. */
+        /** The Applied step's pick: marks `pick` sent, linking a folder document first, then unmarks `replacing`. */
         async setResumeSent(
             trackerId: string,
             pick: ResumeSentPick | null,
@@ -798,7 +803,7 @@ export const useApplicationStore = defineStore('applications', {
                               kind: 'resume',
                               path: pick.path,
                           })
-                await this.setApplicationDocumentSent(trackerId, linkId, true)
+                await this.setApplicationDocumentSent(trackerId, linkId, true, 'applied_step')
             }
             // After the new mark, so a failure never leaves neither marked.
             if (replacing?.type === 'link')

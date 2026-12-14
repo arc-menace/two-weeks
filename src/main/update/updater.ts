@@ -7,6 +7,7 @@ import {
     type UpdatePreview,
     type UpdateState,
 } from '../../shared/appUpdate'
+import { track } from '../telemetry/telemetry'
 
 export type InstallEvent =
     | { kind: 'available' }
@@ -62,6 +63,11 @@ export function createUpdater(options: UpdaterOptions) {
         state = next
         if (!preview) options.onState(next)
     }
+    // A timed check that finds nothing says nothing worth counting.
+    const report = (result: 'available' | 'upToDate' | 'failed') => {
+        if (!inFlight || (!shown && result === 'upToDate')) return
+        track('update checked', { source: shown ? 'manual' : 'auto', result })
+    }
     const settle = () => {
         inFlight = false
         shown = false
@@ -69,6 +75,7 @@ export function createUpdater(options: UpdaterOptions) {
     }
     const failed = (err: unknown) => {
         console.warn('[update] check failed:', err)
+        report('failed')
         // A failed download always shows, or "Downloading" would hold off every later check.
         if (shown || state.kind === 'downloading') set({ kind: 'failed' })
         settle()
@@ -78,6 +85,8 @@ export function createUpdater(options: UpdaterOptions) {
 
     driver?.onEvent((event) => {
         if (event.kind === 'error') return failed(event.error)
+        if (event.kind !== 'downloaded')
+            report(event.kind === 'available' ? 'available' : 'upToDate')
         settle()
         if (event.kind === 'available') set({ kind: 'downloading' })
         else if (event.kind === 'notAvailable') set({ kind: 'upToDate' })
@@ -112,9 +121,11 @@ export function createUpdater(options: UpdaterOptions) {
         }
         try {
             const latest = await options.latestRelease()
+            const found = latest && isNewerVersion(latest.version, options.version)
+            report(found ? 'available' : 'upToDate')
             settle()
             set(
-                latest && isNewerVersion(latest.version, options.version)
+                found
                     ? { kind: 'available', version: latest.version, url: latest.url }
                     : { kind: 'upToDate' },
             )

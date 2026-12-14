@@ -49,6 +49,7 @@ import type { StyleSchema } from '../../shared/styleSettings'
 import { DocumentFolderPath, ReadDocument } from './documentFiles'
 import { GetResumeFolder, UserFontFolders } from './documentRoots'
 import { CreateTemplateDocument } from './documentTemplates'
+import { track } from '../telemetry/telemetry'
 
 const MAX_ZIP_BYTES = 20 * 1024 * 1024
 const MAX_TOTAL_BYTES = 40 * 1024 * 1024
@@ -260,6 +261,7 @@ export async function ExportDocumentAs(
     const target = await pickSavePath(`${relative.split('/').pop()}.zip`)
     if (!target) return false
     await writeFile(target, bytes)
+    track('document exported', { format: 'package', route: 'save-dialog' })
     return true
 }
 
@@ -432,6 +434,20 @@ const staged = new Map<string, Staged>()
 
 /** Reads, checks and stages a package, and renders its preview. Installs nothing. */
 export async function OpenDocumentPackage(zipPath: string): Promise<DocumentImport> {
+    return refusalsTracked(() => openPackage(zipPath))
+}
+
+/** A package refused at open or at install is the same failed import to the user. */
+async function refusalsTracked<T>(job: () => Promise<T>) {
+    try {
+        return await job()
+    } catch (err) {
+        if (err instanceof AppError) track('template imported', { result: 'refused' })
+        throw err
+    }
+}
+
+async function openPackage(zipPath: string): Promise<DocumentImport> {
     const info = await stat(zipPath).catch(() => null)
     if (!info?.isFile()) throw new AppError('errors.documents.documentPackages.unreadable')
     if (info.size > MAX_ZIP_BYTES)
@@ -501,6 +517,12 @@ export async function DiscardDocumentImport(token: string) {
  * folder. Its fonts go in `.fonts/`, numbered past a different file by the same name.
  */
 export async function InstallDocumentPackage(token: string) {
+    const doc = await refusalsTracked(() => installPackage(token))
+    track('template imported', { result: 'installed' })
+    return doc
+}
+
+async function installPackage(token: string) {
     const found = typeof token === 'string' ? staged.get(token) : undefined
     if (!found) throw new AppError('errors.documents.documentPackages.expired')
     const resumeFolder = await GetResumeFolder()

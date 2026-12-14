@@ -39,7 +39,7 @@ async function mountForm(
             doc: {
                 path: 'jobs/Acme/Resume',
                 model: doc,
-                replace: (text: string) => replaceChanged(doc, text),
+                replaceFromForm: (text: string) => replaceChanged(doc, text),
             },
             look,
             api,

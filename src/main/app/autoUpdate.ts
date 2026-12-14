@@ -9,6 +9,7 @@ import {
 } from '../../shared/appUpdate'
 import { fetchLatestRelease } from '../update/latestRelease'
 import { createUpdater, type InstallDriver, type Updater } from '../update/updater'
+import { track } from '../telemetry/telemetry'
 import { emit } from './window'
 
 let updater: Updater | null = null
@@ -58,6 +59,10 @@ export async function CheckForUpdates(): Promise<void> {
 }
 
 export function InstallUpdate(): Promise<void> {
+    // Counted only when a real download is ready; the updater ignores the call otherwise.
+    if (updater && !updater.preview() && updater.state().kind === 'ready') {
+        track('update installed', {})
+    }
     updater?.install()
     return Promise.resolve()
 }

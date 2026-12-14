@@ -87,7 +87,7 @@ import {
 } from '../app/autoUpdate'
 import { emit, openLogWindow } from '../app/window'
 import { GetLogs } from '../logging/logStore'
-import { captureErrorParts, captureException, trackUnchecked } from '../telemetry/telemetry'
+import { captureErrorParts, captureException } from '../telemetry/telemetry'
 import { applyCpuThrottle, getDevThrottle, replyDelay, setDevThrottle } from '../app/devThrottle'
 
 // Registers a handler that only ever rejects the renderer's invoke() promise
@@ -465,10 +465,6 @@ export function registerIpc(getWindow: () => BrowserWindow | null) {
 
     wrap('telemetry:captureError', (error, origin) => {
         captureErrorParts(error, origin)
-        return Promise.resolve()
-    })
-    wrap('telemetry:track', (name, props) => {
-        trackUnchecked(name, props)
         return Promise.resolve()
     })
 

@@ -27,6 +27,7 @@ import { onDataChanges } from '../../../src/db/changes'
 import type { DataChanges } from '../../../src/shared/dataChanges'
 import { setupTestDb, testDir } from '../helpers/db'
 import { makeCompany } from '../helpers/factories'
+import { recordUsage } from '../helpers/usage'
 
 setupTestDb()
 
@@ -351,5 +352,23 @@ describe('activity', () => {
         await call('company:getAll')
         await call('company:getAll', [], 'wrong')
         expect(hooks.onActivity).toHaveBeenCalledOnce()
+    })
+})
+
+describe('usage', () => {
+    it("sends 'cli used' once a launch per channel group and client, only for a call that worked", async () => {
+        const usage = recordUsage()
+        const { send } = await client()
+        const ask = (method: string, extra: object = {}) =>
+            send(encode({ id: 1, token: token(), method, params: [], ...extra }))
+        await ask('company:getAll')
+        await ask('company:getAll')
+        await ask('company:getAll', { client: 'mcp' })
+        await ask('app:status')
+        await ask('applicationTracker:setFavorite', { params: ['no-such-id', true] })
+        expect(usage.named('cli used')).toEqual([
+            { group: 'company', origin: 'cli' },
+            { group: 'company', origin: 'mcp' },
+        ])
     })
 })

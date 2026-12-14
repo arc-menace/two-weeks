@@ -27,6 +27,7 @@ import {
 } from '../../../src/main/render/renderDocument'
 import { parseFrontMatter } from '../../../src/shared/documents'
 import { setupTestDb, testDir } from '../helpers/db'
+import { recordUsage } from '../helpers/usage'
 import { makeUser } from '../helpers/factories'
 import { EULA, fakeFont } from '../helpers/fonts'
 
@@ -653,6 +654,49 @@ describe('export', () => {
         expect((await readdir(path.join(folder, '.fonts'))).sort()).toEqual([
             'MineSerif-OFL.txt',
             'MineSerif-Regular.ttf',
+        ])
+    })
+})
+
+describe('usage events', () => {
+    const imported = (usage: ReturnType<typeof recordUsage>) =>
+        usage.named('template imported').map((props) => props.result)
+
+    it('counts an install, and the template it makes as a new document of its kind', async () => {
+        await pack(validPackage)
+        const usage = recordUsage()
+        await InstallDocumentPackage((await OpenDocumentPackage(zipFile)).token)
+        expect(imported(usage)).toEqual(['installed'])
+        expect(usage.named('document created')).toEqual([
+            { kind: 'resume', source: 'template', origin: 'app' },
+        ])
+    })
+
+    it('counts a package refused at open or at install as refused, still throwing', async () => {
+        await writeFile(zipFile, 'not a zip')
+        const usage = recordUsage()
+        await expect(OpenDocumentPackage(zipFile)).rejects.toThrow("That file isn't a zip")
+        await expect(InstallDocumentPackage('gone')).rejects.toThrow('That import has expired')
+        expect(imported(usage)).toEqual(['refused', 'refused'])
+    })
+
+    it('counts nothing for an import the user discards', async () => {
+        await pack(validPackage)
+        const usage = recordUsage()
+        await DiscardDocumentImport((await OpenDocumentPackage(zipFile)).token)
+        expect(imported(usage)).toEqual([])
+    })
+
+    it('counts a package saved from the dialog, and nothing for a cancel', async () => {
+        await tree(folder, {
+            'Look/document.md': '---\nid: l-1\nkind: resume\n---\n',
+            'Look/pandoc-template.typ': '$body$\n',
+        })
+        const usage = recordUsage()
+        await ExportDocumentAs('Look', false, () => Promise.resolve(null))
+        await ExportDocumentAs('Look', false, () => Promise.resolve(zipFile))
+        expect(usage.named('document exported')).toEqual([
+            { format: 'package', route: 'save-dialog', origin: 'app' },
         ])
     })
 })

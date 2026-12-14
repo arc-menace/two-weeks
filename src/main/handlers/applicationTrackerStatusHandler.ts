@@ -47,6 +47,7 @@ import {
 } from './compensationHandler'
 import { GetUser } from './userHandler'
 import { nowDate, nowIso } from '../../db/clock'
+import { track } from '../telemetry/telemetry'
 
 type Queryable = Tx | ReturnType<typeof getDb>
 
@@ -187,7 +188,9 @@ export async function GetApplicationTrackerStatus(id: string) {
 }
 
 export async function CreateApplicationTrackerStatus(input: NewApplicationTrackerStatus) {
-    return writeTransaction((tx) => insertStatus(tx, input))
+    const id = await writeTransaction((tx) => insertStatus(tx, input))
+    track('step added', { kind: input.kind ?? 'other', source: 'user' })
+    return id
 }
 
 async function insertStatus(tx: Tx, input: NewApplicationTrackerStatus) {
@@ -229,7 +232,12 @@ async function insertStatus(tx: Tx, input: NewApplicationTrackerStatus) {
 // Only placement and MoveApplicationTrackerStatus set `position`.
 export async function UpdateApplicationTrackerStatus(input: ApplicationTrackerStatusUpdate) {
     assertValid(input)
-    return writeTransaction((tx) => updateStatusIn(tx, input))
+    const { step, before } = await writeTransaction((tx) => updateStatusWith(tx, input))
+    // Null is no choice yet, so marking such a step done counts too.
+    if (step.completed === true && before.completed !== true) {
+        track('step completed', { kind: step.kind ?? 'other' })
+    }
+    return step
 }
 
 /** The payload's `compensationId` is ignored: see saveWithPay. */
@@ -237,8 +245,9 @@ export async function SaveApplicationTrackerStatusWithPay(
     input: ApplicationTrackerStatusUpdate,
     pay: PayWrite,
 ): Promise<PaySaved<ApplicationTrackerStatus>> {
-    return writeTransaction((tx) =>
-        saveWithPay(
+    const { saved, hadPay } = await writeTransaction(async (tx) => {
+        const hadPay = !!(await readStatus(tx, input.id))?.compensation
+        const saved = await saveWithPay(
             tx,
             { table: schema.applicationTrackerStatusTable, id: input.id },
             pay,
@@ -248,8 +257,15 @@ export async function SaveApplicationTrackerStatusWithPay(
                 assertValid(next)
                 return updateStatusIn(tx, next)
             },
-        ),
-    )
+        )
+        return { saved, hadPay }
+    })
+    const { kind } = saved.owner
+    // Only onto a step that had none, so editing an offer's pay isn't another attach.
+    if (pay && !hadPay && (kind === 'offer' || kind === 'counter' || kind === 'accepted')) {
+        track('step pay attached', { kind })
+    }
+    return saved
 }
 
 /** Points a step at a live package through its own update, refusing one that holds other pay
@@ -277,6 +293,11 @@ export async function relinkStepPayIn(
 }
 
 async function updateStatusIn(tx: Tx, input: ApplicationTrackerStatusUpdate) {
+    return (await updateStatusWith(tx, input)).step
+}
+
+/** The written step, and the row as it was, for what the write changed. */
+async function updateStatusWith(tx: Tx, input: ApplicationTrackerStatusUpdate) {
     const { compensationId } = input
     const stored = await readRow(tx, input.id)
     await assertCompensationLinkable(tx, compensationId, input.id)
@@ -308,7 +329,7 @@ async function updateStatusIn(tx: Tx, input: ApplicationTrackerStatusUpdate) {
             input.eventDate,
         )
     }
-    return readBack(tx, input.id)
+    return { step: await readBack(tx, input.id), before: stored }
 }
 
 /**
@@ -519,7 +540,9 @@ export async function GhostQuietApplications(now: Date = nowDate()) {
                 })
                 return true
             })
-            if (wrote) ghosted.push(candidate.id)
+            if (!wrote) continue
+            ghosted.push(candidate.id)
+            track('step added', { kind: GHOSTED_STATUS.kind, source: 'auto' })
         } catch (err) {
             console.error(`[ghosting] could not ghost ${candidate.id}:`, err)
         }

@@ -491,6 +491,7 @@ function startOn(path: string | null) {
                         name: APPLICATION_DOCUMENT_NAMES.resume,
                         // The default resume template is the master the chat and claim check read.
                         sourcePath: null,
+                        via: 'tailor',
                     })
                     return file.path
                 },

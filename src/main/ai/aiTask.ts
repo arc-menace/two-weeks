@@ -17,6 +17,8 @@ import { aiPromptTask, type AiPromptTaskId } from '../../shared/aiPrompts'
 import { taskEffort, taskModelId } from '../../shared/aiTaskSettings'
 import type { User } from '../../models'
 import type { Message } from '../../i18n'
+import { usageProvider } from '../telemetry/events'
+import { track } from '../telemetry/telemetry'
 
 /** What a task needs beyond its model and thinking level, which are in AI_TASK_SETTINGS. */
 type TaskSettings = {
@@ -133,6 +135,16 @@ export async function prepareAiTask(
         start: async (handlers) => {
             const signIn = (message: string | null) =>
                 message !== null && provider.isSignInError?.(message) ? true : undefined
+            const usage = { task: id, provider: usageProvider(provider.id) }
+            // Once a session, so a chat's later failed turns or the exit after one aren't counted
+            // again. Company research starts one per company, so its sessions aren't a user's
+            // click; it has `company research ended` instead.
+            let failedSent = !!settings.appInitiated
+            const failed = (reason: 'signed-out' | 'stalled' | 'canary-dropped' | 'other') => {
+                if (failedSent) return
+                failedSent = true
+                track('ai session failed', { ...usage, reason })
+            }
             let session: TrackedAiSession | null = null
             session = await startAiSession(
                 provider,
@@ -155,21 +167,29 @@ export async function prepareAiTask(
                                 ? { key: 'errors.ai.canary.dropped' }
                                 : null
                         const fixable = end.isError && !end.stalled && signIn(end.message)
+                        // The same order as `error` above.
+                        if (end.stalled) failed('stalled')
+                        else if (end.isError) failed(fixable ? 'signed-out' : 'other')
+                        else if (end.noCanary) failed('canary-dropped')
                         handlers.onTurnEnd({ ...end, error, ...(fixable && { signIn: true }) })
                         // A model that dropped the canary has lost its instructions, so nothing carries on here.
                         if (end.noCanary) session?.stop()
                     },
                     // A login that expired can kill the CLI rather than fail a turn, so it's worded the same.
-                    onExit: (error, worded) =>
+                    onExit: (error, worded) => {
+                        // A null error is an exit that was asked for, not a failure.
+                        if (error !== null) failed(signIn(error) ? 'signed-out' : 'other')
                         handlers.onExit(
                             error === null
                                 ? null
                                 : provider.describeError(error, settings.retry, worded),
                             signIn(error),
-                        ),
+                        )
+                    },
                 },
                 stallMs,
             )
+            if (!settings.appInitiated) track('ai session started', usage)
             return session
         },
     }

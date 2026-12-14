@@ -24,6 +24,7 @@ import {
     type Tx,
 } from './shared'
 import { nowIso } from '../../db/clock'
+import { track } from '../telemetry/telemetry'
 
 const table = schema.skillTable
 
@@ -104,11 +105,13 @@ export async function GetSkill(id: string) {
     return row ? mapSkill(row) : null
 }
 
-export async function CreateSkill(input: NewSkill) {
+export async function CreateSkill(input: NewSkill, imported?: true) {
     const values = columns(input)
-    return writeTransaction(async (tx) => {
+    const id = await writeTransaction(async (tx) => {
         return (await writeSkillRow(tx, values)).id
     })
+    if (!imported) track('journal item added', { section: 'skill' })
+    return id
 }
 
 function writeSkillRow(tx: Tx, values: ReturnType<typeof columns>) {

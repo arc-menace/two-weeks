@@ -51,6 +51,7 @@ import {
     lookOf,
 } from './documentFiles'
 import { IndexDocuments, listRoots } from './documentListing'
+import { track } from '../telemetry/telemetry'
 import { DocumentRoot, GetResumeFolder, resolveRelative } from './documentRoots'
 import { documentStore, own } from './documentStoreState'
 
@@ -119,6 +120,8 @@ export async function NewFromTemplate(source: string, toFolder: string, name: st
     )
     const { folder, inside } = await DocumentRoot(file.path)
     noteHistory(folder, [inside], { text: `Created ${inside} from ${doc.path}` }) // sc-155
+    const fromTemplate = !!parseFrontMatter(doc.content).template
+    track('document created', { kind: file.kind, source: fromTemplate ? 'template' : 'copy' })
     return file
 }
 
@@ -177,13 +180,18 @@ export async function SetTemplate(relative: string, role: TemplateRole) {
             ['template', null],
             ['template-name', null],
         ])
+        track('template changed', { action: 'remove', kind: doc.kind })
         return
     }
     await editFrontMatter(doc.path, [['template', role === 'default' ? 'default' : 'true']])
-    if (role !== 'default') return
-    for (const other of templatesOf(await IndexDocuments(), doc.kind))
-        if (other.path !== doc.path && other.template === 'default')
-            await editFrontMatter(other.path, [['template', 'true']])
+    if (role === 'default')
+        for (const other of templatesOf(await IndexDocuments(), doc.kind))
+            if (other.path !== doc.path && other.template === 'default')
+                await editFrontMatter(other.path, [['template', 'true']])
+    track('template changed', {
+        action: role === 'default' ? 'make-default' : 'make',
+        kind: doc.kind,
+    })
 }
 
 /** A new document at the top of the folder, under `name` or the next free one. */
@@ -204,7 +212,9 @@ async function writeStarter(kind: DocumentKind, role: TemplateRole, look: Starte
 export async function CreateStarter(kind: DocumentKind) {
     checkKind(kind)
     const first = !templatesOf(await IndexDocuments(), kind).length
-    return writeStarter(kind, first ? 'default' : 'template', DEFAULT_LOOK)
+    const doc = await writeStarter(kind, first ? 'default' : 'template', DEFAULT_LOOK)
+    track('document created', { kind, source: 'starter' })
+    return doc
 }
 
 /**
@@ -221,7 +231,7 @@ export async function CreateTemplateDocument(
     if (front.error)
         throw new AppError('errors.documents.documentStore.brokenSettings', { error: front.error })
     const first = !templatesOf(await IndexDocuments(), front.kind).length
-    return createAtTop(checkName(name), {
+    const doc = await createAtTop(checkName(name), {
         markdown: (id) => {
             const withId = withFrontMatterKey(markdown, 'id', id) ?? markdown
             return withFrontMatterKey(withId, 'template', first ? 'default' : 'true') ?? withId
@@ -234,6 +244,9 @@ export async function CreateTemplateDocument(
             }
         },
     })
+    // A shared package installs as a template, so it counts with those made from one.
+    track('document created', { kind: doc.kind, source: 'template' })
+    return doc
 }
 
 /**
@@ -288,6 +301,7 @@ export async function ReplaceDocumentStyle(relative: string, source: string) {
         })
         const inside = toRelative(segments)
         noteHistory(folder, [inside], { text: `Replaced the style of ${inside} from ${from.path}` }) // sc-155
+        track('style replaced', { kind: doc.kind })
         return await ReadDocumentStyle(doc.path)
     } catch (err) {
         throw fsError(err, 'replaceStyle', doc.path)

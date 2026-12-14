@@ -3138,7 +3138,7 @@
     },
     "shared": {
         "telemetry": {
-            "description": "Crash reports go to Sentry, and which job sites your listings come from goes to Aptabase. Nothing that identifies you, and none of your notes, contacts or resumes."
+            "description": "Crash reports go to Sentry, and which features you use and which job sites your listings come from go to Aptabase. Nothing that identifies you, and none of your notes, contacts or resumes."
         },
         "applicationImport": {
             "fields": {

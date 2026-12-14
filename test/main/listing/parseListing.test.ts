@@ -9,6 +9,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { AddressInfo } from 'node:net'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CancelParseListingUrl, ParseListingUrl } from '../../../src/main/listing/parseListing'
+import { recordUsage } from '../helpers/usage'
 
 type Handler = (req: IncomingMessage, res: ServerResponse) => void
 
@@ -255,5 +256,46 @@ describe('cancelling', () => {
         await ParseListingUrl(requestId, site.origin)
         await expect(CancelParseListingUrl(requestId)).resolves.toBeUndefined()
         await expect(CancelParseListingUrl('never-used')).resolves.toBeUndefined()
+    })
+})
+
+describe('usage (sc-750)', () => {
+    const status =
+        (code: number): Handler =>
+        (_req, res) => {
+            res.writeHead(code, { 'content-type': 'text/html' })
+            res.end('<h1>No</h1>')
+        }
+
+    it('counts a read that worked', async () => {
+        const usage = recordUsage()
+        const site = await serve({ '/': page('<h1>Engineer</h1>') })
+        await ParseListingUrl(id(), site.origin)
+        expect(usage.named('listing read')).toEqual([
+            { with: 'parser', result: 'ok', origin: 'app' },
+        ])
+    })
+
+    it.each([
+        [429, 'rate_limited'],
+        [404, 'failed'],
+        [500, 'failed'],
+    ])('counts a %i as %s', async (code, result) => {
+        const usage = recordUsage()
+        const site = await serve({ '/': status(code) })
+        await expect(ParseListingUrl(id(), site.origin)).rejects.toThrow()
+        expect(usage.named('listing read')).toEqual([{ with: 'parser', result, origin: 'app' }])
+    })
+
+    it('counts nothing for a cancelled read', async () => {
+        const usage = recordUsage()
+        const route = hang()
+        const site = await serve({ '/': route.handler })
+        const requestId = id()
+        const pending = ParseListingUrl(requestId, site.origin)
+        await route.seen
+        await CancelParseListingUrl(requestId)
+        await pending
+        expect(usage.named('listing read')).toEqual([])
     })
 })

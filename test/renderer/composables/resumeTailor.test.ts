@@ -190,6 +190,7 @@ describe('the steps', () => {
         await t.answer()
         await t.checked()
         expect(t.check.check.run).toHaveBeenCalledTimes(1)
+        expect(t.check.check.run).toHaveBeenCalledWith('tailor')
     })
 
     it('locks the document while it is written and measured, not while claims are checked', async () => {

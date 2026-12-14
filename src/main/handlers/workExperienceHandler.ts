@@ -35,6 +35,7 @@ import {
     type Tx,
 } from './shared'
 import { nowIso } from '../../db/clock'
+import { track } from '../telemetry/telemetry'
 
 /** Validated and enumerated, never spread: see docs/data.md on untrusted payloads. */
 async function experienceValues(tx: Tx, input: NewWorkExperience) {
@@ -143,17 +144,22 @@ async function insertEntries(
     return ids
 }
 
-export async function CreateWorkExperience(input: NewWorkExperience) {
-    return writeTransaction((tx) => insertWorkExperience(tx, input))
+export async function CreateWorkExperience(input: NewWorkExperience, imported?: true) {
+    const id = await writeTransaction((tx) => insertWorkExperience(tx, input))
+    if (!imported) track('journal item added', { section: 'experience' })
+    return id
 }
 
 /** The new-job Save: if any entry is refused, nothing is written. */
 export async function CreateWorkExperienceWithEntries(input: NewWorkExperienceWithEntries) {
-    return writeTransaction(async (tx) => {
+    const experience = await writeTransaction(async (tx) => {
         const id = await insertWorkExperience(tx, input)
         await insertEntries(tx, id, input.entries)
         return hydratedWorkExperience(tx, id)
     })
+    track('journal item added', { section: 'experience' })
+    for (const _ of experience.entries) track('journal item added', { section: 'highlight' })
+    return experience
 }
 
 export async function UpdateWorkExperience(input: WorkExperienceUpdate) {

@@ -1,5 +1,6 @@
 // The updater's rules (sc-134): what each check finds in notify and install mode, that only a
-// check the user asked for shows progress and failure, when the timer runs, and the dev preview.
+// check the user asked for shows progress and failure, when the timer runs, the dev preview,
+// and which checks it counts (sc-750).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { UPDATE_PREVIEWS, type UpdateState } from '../../../src/shared/appUpdate'
 import {
@@ -11,6 +12,8 @@ import {
     type LatestRelease,
     type UpdaterOptions,
 } from '../../../src/main/update/updater'
+import { initTelemetry } from '../../../src/main/telemetry/telemetry'
+import { recordUsage } from '../helpers/usage'
 
 const RELEASE = { version: '1.1.0', url: 'https://github.com/o/r/releases/tag/v1.1.0' }
 
@@ -281,5 +284,75 @@ describe("the dev tools' preview", () => {
         await updater.check()
         expect(driver.install).not.toHaveBeenCalled()
         expect(driver.check).toHaveBeenCalledOnce()
+    })
+})
+
+describe('usage events', () => {
+    afterEach(() => initTelemetry({ crash: null, usage: null }))
+
+    it('sends what a check the user asked for found', async () => {
+        const usage = recordUsage()
+        await notifier(() => Promise.resolve(RELEASE)).check()
+        await notifier(() => Promise.resolve(null)).check()
+        await notifier(() => Promise.reject(new Error('offline'))).check()
+        expect(usage.named('update checked')).toEqual([
+            { source: 'manual', result: 'available', origin: 'app' },
+            { source: 'manual', result: 'upToDate', origin: 'app' },
+            { source: 'manual', result: 'failed', origin: 'app' },
+        ])
+    })
+
+    it('sends a timed check that found one or failed, but not one that found nothing', async () => {
+        vi.useFakeTimers()
+        const usage = recordUsage()
+        const latest = vi.fn<LatestRelease>().mockResolvedValueOnce(null)
+        latest.mockRejectedValueOnce(new Error('offline')).mockResolvedValue(RELEASE)
+        notifier(latest).setAutomatic(true)
+        await vi.advanceTimersByTimeAsync(FIRST_CHECK_MS + 2 * CHECK_INTERVAL_MS)
+        expect(latest).toHaveBeenCalledTimes(3)
+        expect(usage.named('update checked')).toEqual([
+            { source: 'auto', result: 'failed', origin: 'app' },
+            { source: 'auto', result: 'available', origin: 'app' },
+        ])
+    })
+
+    it("sends Squirrel's answer once, not the download that follows", async () => {
+        const usage = recordUsage()
+        const { updater, emit } = installer()
+        await updater.check()
+        emit({ kind: 'available' })
+        emit({ kind: 'error', error: new Error('download cut off') })
+        await updater.check()
+        emit({ kind: 'notAvailable' })
+        await updater.check()
+        emit({ kind: 'error', error: new Error('feed down') })
+        expect(usage.named('update checked').map((p) => p.result)).toEqual([
+            'available',
+            'upToDate',
+            'failed',
+        ])
+    })
+
+    it('sends a check Squirrel never answers as failed', async () => {
+        vi.useFakeTimers()
+        const usage = recordUsage()
+        await installer().updater.check()
+        await vi.advanceTimersByTimeAsync(CHECK_TIMEOUT_MS)
+        expect(usage.named('update checked')).toEqual([
+            { source: 'manual', result: 'failed', origin: 'app' },
+        ])
+    })
+
+    it('sends a timed check the user joined as manual', async () => {
+        vi.useFakeTimers()
+        const usage = recordUsage()
+        const { updater, emit } = installer()
+        updater.setAutomatic(true)
+        await vi.advanceTimersByTimeAsync(FIRST_CHECK_MS)
+        await updater.check()
+        emit({ kind: 'notAvailable' })
+        expect(usage.named('update checked')).toEqual([
+            { source: 'manual', result: 'upToDate', origin: 'app' },
+        ])
     })
 })

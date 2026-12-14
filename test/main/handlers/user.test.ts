@@ -16,7 +16,8 @@ import { shortcutsPatch } from '../../../src/shared/shortcuts'
 import { firstKeys } from '../../../src/shared/orderKey'
 import * as schema from '../../../src/db/schema'
 import { setupTestDb, writableDb } from '../helpers/db'
-import { initTelemetry, track } from '../../../src/main/telemetry/telemetry'
+import { initTelemetry, setTelemetryConsent, track } from '../../../src/main/telemetry/telemetry'
+import { recordUsage } from '../helpers/usage'
 import { isoDaysFromNow, makeJobSearch, makeUser, rawRow, versionOf } from '../helpers/factories'
 
 setupTestDb()
@@ -378,9 +379,9 @@ describe('UpdateDeviceSettings', () => {
         initTelemetry({ crash: null, usage })
         await createSingletonRows()
         await UpdateDeviceSettings({ telemetryEnabled: true })
-        track('listing added', { board: 'lever.co' })
+        track('pro or con added', { side: 'pro' })
         await UpdateDeviceSettings({ telemetryEnabled: false })
-        track('listing added', { board: 'lever.co' })
+        track('pro or con added', { side: 'pro' })
         expect(usage.send).toHaveBeenCalledOnce()
     })
 
@@ -763,5 +764,106 @@ describe('a patch', () => {
         await createSingletonRows()
         expect((await UpdateDeviceSettings({ aiModel: 'opus' })).aiModel).toBe('opus')
         await expect(UpdateDeviceSettings({ aiModel: 'gpt-4' })).rejects.toThrow('Unknown model.')
+    })
+})
+
+describe('usage events', () => {
+    // Consent saved on, as UpdateDeviceSettings sets it from the row.
+    const later = {
+        telemetryEnabled: true,
+        onboardingCompletedAt: new Date('2026-09-01T12:00:00.000Z').toISOString(),
+    }
+
+    it('sends one setting changed per tracked setting the save moved, with its value as sent', async () => {
+        await makeUser({ ...later, theme: 'light', aiProvider: 'claude', aiFeaturesEnabled: true })
+        const usage = recordUsage()
+        await UpdateDeviceSettings({
+            theme: null,
+            aiProvider: 'codex',
+            aiFeaturesEnabled: false,
+            updateChecksEnabled: false,
+            localAiStallMinutes: 5,
+        })
+        await UpdateUser({
+            autoCompleteStatuses: false,
+            saveEditsWithoutAsking: true,
+            applicationGoalCount: 8,
+            ghostedAfterDays: 31,
+            firstName: 'Ada',
+        })
+        expect(usage.named('setting changed')).toEqual([
+            { setting: 'ai-features', value: 'off', during: 'later', origin: 'app' },
+            { setting: 'ai-provider', value: 'codex', during: 'later', origin: 'app' },
+            { setting: 'theme', value: 'system', during: 'later', origin: 'app' },
+            { setting: 'auto-update', value: 'off', during: 'later', origin: 'app' },
+            { setting: 'auto-complete', value: 'off', during: 'later', origin: 'app' },
+            { setting: 'autosave', value: 'on', during: 'later', origin: 'app' },
+            { setting: 'goal', value: '6-10', during: 'later', origin: 'app' },
+            { setting: 'ghosting', value: '31+', during: 'later', origin: 'app' },
+        ])
+    })
+
+    it('sends nothing for a save that leaves the tracked settings as they were', async () => {
+        await makeUser({ ...later, theme: 'dark', autoCompleteStatuses: true })
+        const usage = recordUsage()
+        await UpdateDeviceSettings({ theme: 'dark', telemetryEnabled: true })
+        await UpdateUser({ autoCompleteStatuses: true, firstName: 'Ada' })
+        expect(usage.sent()).toEqual([])
+    })
+
+    it('sends a cleared goal as none and cleared ghosting as off', async () => {
+        await makeUser({ ...later, applicationGoalCount: 3, ghostedAfterDays: 10 })
+        const usage = recordUsage()
+        await UpdateUser({ applicationGoalCount: null, ghostedAfterDays: null })
+        expect(usage.named('setting changed').map((p) => [p.setting, p.value])).toEqual([
+            ['goal', 'none'],
+            ['ghosting', 'off'],
+        ])
+    })
+
+    it('counts a change made before or in the save that finishes onboarding as onboarding', async () => {
+        await makeUser({
+            telemetryEnabled: true,
+            onboardingCompletedAt: null,
+            aiFeaturesEnabled: true,
+        })
+        const usage = recordUsage()
+        await UpdateDeviceSettings({ theme: 'dark' })
+        await UpdateUser({ autoCompleteStatuses: false, onboardingCompletedAt: new Date() })
+        await UpdateUser({ saveEditsWithoutAsking: true })
+        expect(usage.named('setting changed').map((p) => [p.setting, p.during])).toEqual([
+            ['theme', 'onboarding'],
+            ['auto-complete', 'onboarding'],
+            ['autosave', 'later'],
+        ])
+    })
+
+    it('sends onboarding finished once, with whether AI is on', async () => {
+        await makeUser({
+            telemetryEnabled: true,
+            onboardingCompletedAt: null,
+            aiFeaturesEnabled: false,
+        })
+        const usage = recordUsage()
+        await UpdateUser({ onboardingCompletedAt: new Date() })
+        await UpdateUser({ onboardingCompletedAt: new Date() })
+        expect(usage.named('onboarding finished')).toEqual([{ ai: 'off', origin: 'app' }])
+    })
+
+    it('counts a provider picked in the save that turns telemetry on', async () => {
+        await makeUser({ ...later, telemetryEnabled: false, aiProvider: 'claude' })
+        const usage = recordUsage()
+        setTelemetryConsent(false)
+        await UpdateDeviceSettings({ telemetryEnabled: true, aiProvider: 'codex' })
+        expect(usage.named('setting changed')).toEqual([
+            { setting: 'ai-provider', value: 'codex', during: 'later', origin: 'app' },
+        ])
+    })
+
+    it('sends nothing for a save that fails', async () => {
+        await makeUser(later)
+        const usage = recordUsage()
+        await expect(UpdateDeviceSettings({ theme: 'dark', aiModel: 'gpt-4' })).rejects.toThrow()
+        expect(usage.sent()).toEqual([])
     })
 })

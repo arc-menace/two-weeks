@@ -30,6 +30,8 @@ import { urlKey } from '../../shared/externalLink'
 import { importTable, rewrittenRows } from './table'
 import { REWRITE_MAPPING } from '../ai/importReply'
 import type { PayPeriod } from '../listing/pay'
+import { bucket, USAGE_EVENTS, yesNo } from '../telemetry/events'
+import { track } from '../telemetry/telemetry'
 
 /** What a timeline step copies from its option. */
 type Step = Pick<ApplicationStatusOption, 'status' | 'icon' | 'color' | 'kind'>
@@ -343,5 +345,14 @@ export async function CommitImport(
     }
     // The rows are written, so a second commit of the same token would duplicate them.
     await CloseImport(token)
+    const count = bucket(result.created, USAGE_EVENTS['applications imported'].count)
+    if (count) {
+        track('applications imported', {
+            count,
+            failed: result.failed.length ? 'some' : 'none',
+            ai_rewrite: yesNo(choices.rewritten),
+            read_listings: yesNo(choices.readListings),
+        })
+    }
     return result
 }

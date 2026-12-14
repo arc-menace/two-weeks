@@ -1,6 +1,6 @@
 import { writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { tm } from '../../../src/i18n'
 import * as XLSX from 'xlsx'
 import { GetAllApplicationStatusOptions } from '../../../src/main/handlers/applicationStatusOptionHandler'
@@ -12,6 +12,7 @@ import { OpenImportBytes, OpenImportFile } from '../../../src/main/import/table'
 import { headerNames, MAX_IMPORT_BYTES } from '../../../src/shared/applicationImport'
 import { openImport } from './openImport'
 import { compareStatuses } from '../../../src/shared/applicationStatus'
+import { initTelemetry } from '../../../src/main/telemetry/telemetry'
 import { setupTestDb, testDir } from '../helpers/db'
 import {
     makeApplicationStatusOption,
@@ -20,6 +21,7 @@ import {
     makeJobListing,
     makeJobSearch,
 } from '../helpers/factories'
+import { recordUsage } from '../helpers/usage'
 
 setupTestDb()
 
@@ -552,5 +554,52 @@ describe('bad rows', () => {
             CommitImport(token, { ...choices, mapping: { jobTitle: 0, company: 9 } }, []),
         ).rejects.toThrow('is not a column')
         expect(await trackers()).toHaveLength(0)
+    })
+})
+
+describe('applications imported usage', () => {
+    afterEach(() => initTelemetry({ crash: null, usage: null }))
+
+    const titles = (count: number): Rows => [
+        ['Title'],
+        ...Array.from({ length: count }, (_, i) => [`Role ${i}`]),
+    ]
+
+    it.each([
+        [1, '1-5'],
+        [6, '6-20'],
+        [21, '21-100'],
+    ])('reports %i rows written as %s, with no listing added for each', async (count, range) => {
+        const search = await makeJobSearch()
+        const { token, choices } = await open(await csvFile(titles(count)), search.id)
+        const usage = recordUsage()
+        await CommitImport(token, choices, [])
+        expect(usage.named('applications imported')).toEqual([
+            { count: range, failed: 'none', ai_rewrite: 'no', read_listings: 'no', origin: 'app' },
+        ])
+        expect(usage.named('listing added')).toEqual([])
+    })
+
+    it('says whether some rows failed and the listing reads were used', async () => {
+        const search = await makeJobSearch()
+        const file = await csvFile([
+            ['Title', 'Company'],
+            ['A', null],
+            [null, 'Initech'],
+        ])
+        const { token, choices } = await open(file, search.id)
+        const usage = recordUsage()
+        await CommitImport(token, { ...choices, readListings: true }, [])
+        expect(usage.named('applications imported')).toEqual([
+            { count: '1-5', failed: 'some', ai_rewrite: 'no', read_listings: 'yes', origin: 'app' },
+        ])
+    })
+
+    it('reports nothing when no row was written', async () => {
+        const search = await makeJobSearch()
+        const { token, choices } = await open(await csvFile(titles(1)), search.id)
+        const usage = recordUsage()
+        await CommitImport(token, choices, [2])
+        expect(usage.named('applications imported')).toEqual([])
     })
 })

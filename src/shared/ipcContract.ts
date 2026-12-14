@@ -117,7 +117,7 @@ import type { ResumeBuildInput, ResumeBuildResult } from './resumeBuild'
 import type { DocumentKey } from './navigatorFolders'
 import type { QuestionChatEvent, QuestionChatStartOptions, QuestionChatTurn } from './questionChat'
 import type { ResumeFile, ResumeImportProposal } from './resumeImport'
-import type { ClaimAnswer, ClaimAnswerResult, ClaimCheckResult } from './claimCheck'
+import type { ClaimAnswer, ClaimAnswerResult, ClaimCheckFrom, ClaimCheckResult } from './claimCheck'
 import type {
     ImportChoices,
     ImportFile,
@@ -158,6 +158,9 @@ import type { Message } from '../i18n'
 import type { ValidationResult } from './resumeValidation'
 import type { UpdatePreview, UpdateState } from './appUpdate'
 
+/** Usage only: set by the journal's resume import, whose saves aren't counted as adds (sc-750). */
+type Imported = true
+
 export type IpcContract = {
     //User
     'user:get': () => Promise<User>
@@ -170,7 +173,7 @@ export type IpcContract = {
     //Company
     'company:getAll': () => Promise<Company[]>
     'company:get': (id: string) => Promise<Company | null>
-    'company:create': (input: NewCompany) => Promise<string>
+    'company:create': (input: NewCompany, imported?: Imported) => Promise<string>
     'company:update': (input: CompanyUpdate) => Promise<Company>
     /** `moveTo` first moves its listings to that company. Null when the company is missing. */
     'company:delete': (id: string, moveTo?: string | null) => Promise<CompanyDeletion | null>
@@ -356,8 +359,15 @@ export type IpcContract = {
     'applicationDocument:resolve': (
         applicationTrackerId: string,
     ) => Promise<ApplicationDocumentTarget[]>
-    /** Marks a link sent now, committing a document's history and keeping that commit (sc-259); false clears it. */
-    'applicationDocument:setSent': (id: string, sent: boolean) => Promise<ApplicationDocument>
+    /**
+     * Marks a link sent now, committing a document's history and keeping that commit (sc-259); false clears it.
+     * `from` is for usage only: the Applied step marks its resume sent through this same call.
+     */
+    'applicationDocument:setSent': (
+        id: string,
+        sent: boolean,
+        from?: 'applied_step',
+    ) => Promise<ApplicationDocument>
     /** Renders the version a document link was sent as. */
     'applicationDocument:renderSent': (id: string) => Promise<RenderResult>
 
@@ -378,7 +388,7 @@ export type IpcContract = {
     //Skill — the user's years with a skill, read by journal tags and listing skills by name
     'skill:getAll': () => Promise<Skill[]>
     'skill:get': (id: string) => Promise<Skill | null>
-    'skill:create': (input: NewSkill) => Promise<string>
+    'skill:create': (input: NewSkill, imported?: Imported) => Promise<string>
     'skill:update': (input: SkillUpdate) => Promise<Skill>
     'skill:delete': (id: string) => Promise<boolean>
     'skill:restore': (id: string) => Promise<boolean>
@@ -400,7 +410,7 @@ export type IpcContract = {
     //Work Experience — reads hydrate company, entries, and references with their contacts
     'workExperience:getAll': () => Promise<WorkExperience[]>
     'workExperience:get': (id: string) => Promise<WorkExperience | null>
-    'workExperience:create': (input: NewWorkExperience) => Promise<string>
+    'workExperience:create': (input: NewWorkExperience, imported?: Imported) => Promise<string>
     /** A new job's Save, entries included, in one transaction. */
     'workExperience:createWithEntries': (
         input: NewWorkExperienceWithEntries,
@@ -414,13 +424,13 @@ export type IpcContract = {
     //Education and Certification — journal sections with no relations
     'education:getAll': () => Promise<Education[]>
     'education:get': (id: string) => Promise<Education | null>
-    'education:create': (input: NewEducation) => Promise<string>
+    'education:create': (input: NewEducation, imported?: Imported) => Promise<string>
     'education:update': (input: EducationUpdate) => Promise<Education>
     'education:delete': (id: string) => Promise<boolean>
     'education:restore': (id: string) => Promise<boolean>
     'certification:getAll': () => Promise<Certification[]>
     'certification:get': (id: string) => Promise<Certification | null>
-    'certification:create': (input: NewCertification) => Promise<string>
+    'certification:create': (input: NewCertification, imported?: Imported) => Promise<string>
     'certification:update': (input: CertificationUpdate) => Promise<Certification>
     'certification:delete': (id: string) => Promise<boolean>
     'certification:restore': (id: string) => Promise<boolean>
@@ -428,7 +438,7 @@ export type IpcContract = {
     //Award — may point at the job it came from
     'award:getAll': () => Promise<Award[]>
     'award:get': (id: string) => Promise<Award | null>
-    'award:create': (input: NewAward) => Promise<string>
+    'award:create': (input: NewAward, imported?: Imported) => Promise<string>
     'award:update': (input: AwardUpdate) => Promise<Award>
     'award:delete': (id: string) => Promise<boolean>
     'award:restore': (id: string) => Promise<boolean>
@@ -437,7 +447,7 @@ export type IpcContract = {
     'journalEntry:get': (id: string) => Promise<JournalEntry | null>
     /** Live entries with no work experience: side projects, volunteering and the like. */
     'journalEntry:getStandalone': () => Promise<JournalEntry[]>
-    'journalEntry:create': (input: NewJournalEntry) => Promise<string>
+    'journalEntry:create': (input: NewJournalEntry, imported?: Imported) => Promise<string>
     'journalEntry:update': (input: JournalEntryUpdate) => Promise<JournalEntry>
     'journalEntry:delete': (id: string) => Promise<boolean>
     'journalEntry:restore': (id: string) => Promise<boolean>
@@ -495,7 +505,12 @@ export type IpcContract = {
     /** A document's `document.md`. */
     'documents:read': (path: string) => Promise<DocumentFile>
     /** Atomic. Adds an `id` to the front matter when there is none. */
-    'documents:write': (path: string, content: string) => Promise<DocumentFile>
+    'documents:write': (
+        path: string,
+        content: string,
+        /** Usage only: the save holds Style form edits, which main can't tell from typing. */
+        from?: 'style-form',
+    ) => Promise<DocumentFile>
     /** A new document folder with the default look; refuses an existing one. */
     'documents:create': (path: string, kind: DocumentKind) => Promise<DocumentFile>
     /** Like create, but with the given content (keeping its id). For a document deleted while open. */
@@ -653,6 +668,7 @@ export type IpcContract = {
     'claimCheck:check': (
         requestId: string,
         request: { path: string; text: string },
+        from?: ClaimCheckFrom,
     ) => Promise<ClaimCheckResult | null>
     'claimCheck:answer': (
         requestId: string,
@@ -763,8 +779,6 @@ export type IpcContract = {
     'dev:setUpdatePreview': (preview: UpdatePreview | null) => Promise<void>
     /** A renderer error for main to scrub and report; dropped without the user's consent. */
     'telemetry:captureError': (error: ErrorParts, origin: RendererCrashOrigin) => Promise<void>
-    /** A usage event from the renderer; main drops unknown names and undeclared fields. */
-    'telemetry:track': (name: string, props: Record<string, unknown>) => Promise<void>
     /** Electron's custom dictionary (the OS one on macOS). Checks run in preload, see shared/spellcheck.ts. */
     'spellcheck:addWord': (word: string) => Promise<void>
 }
@@ -1136,7 +1150,6 @@ export const apiChannels = {
     setUpdatePreview: 'dev:setUpdatePreview',
     addSpellcheckWord: 'spellcheck:addWord',
     captureRendererError: 'telemetry:captureError',
-    trackUsage: 'telemetry:track',
 } as const satisfies Record<string, keyof IpcContract>
 
 /**

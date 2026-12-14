@@ -17,7 +17,11 @@ import {
     siteUrl,
 } from '../listing/normalize'
 import { basePackage, payFromNumbers } from '../listing/pay'
-import { ParseListingUrlWithAi, type ListingAiReader } from '../listing/parseListing'
+import {
+    ParseListingUrlWithAi,
+    trackListingRead,
+    type ListingAiReader,
+} from '../listing/parseListing'
 import { isValidOnsiteDays, isValidTravelPercent } from '../../shared/jobListing'
 import { isValidSkillYears, normalizeListingSkills } from '../../shared/skills'
 import type { ParsedListing } from '../../shared/listingImport'
@@ -197,5 +201,8 @@ export function listingAiReader(task: AiTask, signal: AbortSignal): ListingAiRea
 export async function ParseListingUrlUsingAi(requestId: string, rawUrl: string) {
     // Before the fetch, so a read that can't use AI costs no page load.
     const task = await prepareAiTask('listing-parse')
-    return ParseListingUrlWithAi(requestId, rawUrl, (signal) => listingAiReader(task, signal))
+    return trackListingRead(
+        'ai',
+        ParseListingUrlWithAi(requestId, rawUrl, (signal) => listingAiReader(task, signal)),
+    )
 }

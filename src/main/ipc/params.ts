@@ -96,7 +96,7 @@ import { JOB_SEARCH_ACTIVITY_KINDS } from '../../shared/jobSearchActivity'
 import { CALENDAR_TARGETS } from '../../shared/calendar'
 import type { SocialNetwork } from '../../shared/companyProfile'
 import type { CompanyResearchSave } from '../../shared/companyResearch'
-import type { ClaimAnswer } from '../../shared/claimCheck'
+import { CLAIM_CHECK_FROM, type ClaimAnswer } from '../../shared/claimCheck'
 import { CPU_LEVELS, DATA_LEVELS, NETWORK_LEVELS, type DevThrottle } from '../../shared/devThrottle'
 import { UPDATE_PREVIEW_IDS } from '../../shared/appUpdate'
 import { DOCUMENT_KINDS, STYLE_FILE, TEMPLATE_FILE } from '../../shared/documents'
@@ -152,6 +152,7 @@ const nullableNumber = nullable(num)
 const nullableDate = nullable(date)
 const tags = array(str)
 const id: Param<string> = ['id', str]
+const imported: Param<true | undefined> = ['imported', optional(oneOf(true))]
 
 const documentKey = handlerChecked<DocumentKey>((v, p) =>
     typeof v === 'string' && (v.startsWith('id:') || v.startsWith('path:'))
@@ -658,7 +659,7 @@ export const PARAMS: { [K in keyof IpcContract]: ParamChecks<Parameters<IpcContr
 
     'company:getAll': [],
     'company:get': [id],
-    'company:create': [['input', object<NewCompany>(newCompany)]],
+    'company:create': [['input', object<NewCompany>(newCompany)], imported],
     'company:update': [['input', object<CompanyUpdate>({ ...newCompany, id: str })]],
     'company:delete': [id, ['moveTo', optional(nullableText)]],
     'company:restore': [id, ['deletion', optional(nullable(companyDeletion))]],
@@ -892,6 +893,7 @@ export const PARAMS: { [K in keyof IpcContract]: ParamChecks<Parameters<IpcContr
                 applicationTrackerId: str,
                 contactId: str,
                 role: nullableText,
+                createdContact: optional(bool),
             }),
         ],
     ],
@@ -919,6 +921,7 @@ export const PARAMS: { [K in keyof IpcContract]: ParamChecks<Parameters<IpcContr
                 kind: documentKind,
                 name: str,
                 sourcePath: nullableText,
+                via: optional(oneOf('tailor')),
             }),
         ],
     ],
@@ -941,7 +944,7 @@ export const PARAMS: { [K in keyof IpcContract]: ParamChecks<Parameters<IpcContr
     'applicationDocument:delete': [id],
     'applicationDocument:restore': [id],
     'applicationDocument:resolve': [['applicationTrackerId', str]],
-    'applicationDocument:setSent': [id, ['sent', bool]],
+    'applicationDocument:setSent': [id, ['sent', bool], ['from', optional(oneOf('applied_step'))]],
     'applicationDocument:renderSent': [id],
 
     'proConRule:getAll': [],
@@ -964,7 +967,7 @@ export const PARAMS: { [K in keyof IpcContract]: ParamChecks<Parameters<IpcContr
 
     'skill:getAll': [],
     'skill:get': [id],
-    'skill:create': [['input', object<NewSkill>(newSkill)]],
+    'skill:create': [['input', object<NewSkill>(newSkill)], imported],
     'skill:update': [['input', object<NewSkill & { id: string }>({ ...newSkill, id: str })]],
     'skill:delete': [id],
     'skill:restore': [id],
@@ -982,7 +985,7 @@ export const PARAMS: { [K in keyof IpcContract]: ParamChecks<Parameters<IpcContr
 
     'workExperience:getAll': [],
     'workExperience:get': [id],
-    'workExperience:create': [['input', object<NewWorkExperience>(newWorkExperience)]],
+    'workExperience:create': [['input', object<NewWorkExperience>(newWorkExperience)], imported],
     'workExperience:createWithEntries': [
         [
             'input',
@@ -1004,7 +1007,7 @@ export const PARAMS: { [K in keyof IpcContract]: ParamChecks<Parameters<IpcContr
 
     'education:getAll': [],
     'education:get': [id],
-    'education:create': [['input', object<NewEducation>(newEducation)]],
+    'education:create': [['input', object<NewEducation>(newEducation)], imported],
     'education:update': [
         ['input', object<NewEducation & { id: string }>({ ...newEducation, id: str })],
     ],
@@ -1012,7 +1015,7 @@ export const PARAMS: { [K in keyof IpcContract]: ParamChecks<Parameters<IpcContr
     'education:restore': [id],
     'certification:getAll': [],
     'certification:get': [id],
-    'certification:create': [['input', object<NewCertification>(newCertification)]],
+    'certification:create': [['input', object<NewCertification>(newCertification)], imported],
     'certification:update': [
         ['input', object<NewCertification & { id: string }>({ ...newCertification, id: str })],
     ],
@@ -1021,14 +1024,14 @@ export const PARAMS: { [K in keyof IpcContract]: ParamChecks<Parameters<IpcContr
 
     'award:getAll': [],
     'award:get': [id],
-    'award:create': [['input', object<NewAward>(newAward)]],
+    'award:create': [['input', object<NewAward>(newAward)], imported],
     'award:update': [['input', object<NewAward & { id: string }>({ ...newAward, id: str })]],
     'award:delete': [id],
     'award:restore': [id],
 
     'journalEntry:get': [id],
     'journalEntry:getStandalone': [],
-    'journalEntry:create': [['input', object<NewJournalEntry>(newJournalEntry)]],
+    'journalEntry:create': [['input', object<NewJournalEntry>(newJournalEntry)], imported],
     'journalEntry:update': [
         ['input', object<NewJournalEntry & { id: string }>({ ...newJournalEntry, id: str })],
     ],
@@ -1079,6 +1082,7 @@ export const PARAMS: { [K in keyof IpcContract]: ParamChecks<Parameters<IpcContr
     'documents:write': [
         ['path', str],
         ['content', str],
+        ['from', optional(oneOf('style-form'))],
     ],
     'documents:create': [
         ['path', str],
@@ -1233,6 +1237,7 @@ export const PARAMS: { [K in keyof IpcContract]: ParamChecks<Parameters<IpcContr
     'claimCheck:check': [
         ['requestId', str],
         ['request', object<{ path: string; text: string }>({ path: str, text: str })],
+        ['from', optional(oneOf(...CLAIM_CHECK_FROM))],
     ],
     'claimCheck:answer': [
         ['requestId', str],
@@ -1376,10 +1381,6 @@ export const PARAMS: { [K in keyof IpcContract]: ParamChecks<Parameters<IpcContr
     'telemetry:captureError': [
         ['error', object<ErrorParts>({ name: str, message: str, stack: nullable(str) })],
         ['origin', oneOf(...RENDERER_CRASH_ORIGINS)],
-    ],
-    'telemetry:track': [
-        ['name', str],
-        ['props', anyObject],
     ],
 }
 

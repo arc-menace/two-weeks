@@ -8,6 +8,7 @@ import {
     type DeviceSettings,
     type DeviceSettingsPatch,
     type DeviceSettingsValues,
+    type User,
     type UserPatch,
     type UserValues,
 } from '../../models'
@@ -38,7 +39,14 @@ import {
 import { isValidCurrency } from '../../shared/compensation'
 import { customLinkProblem, isCalendarTarget } from '../../shared/calendar'
 import { nowIso } from '../../db/clock'
-import { setTelemetryConsent } from '../telemetry/telemetry'
+import { readForUsage, setTelemetryConsent, track } from '../telemetry/telemetry'
+import {
+    bucket,
+    GHOSTING_RANGE,
+    GOAL_RANGE,
+    usageProvider,
+    type UsageProps,
+} from '../telemetry/events'
 import { isPlainObject } from '../../shared/sameValue'
 import {
     DEFAULT_LOCAL_AI_URL,
@@ -133,6 +141,73 @@ function valuesOf<Row extends object, P extends object>(
     return Object.fromEntries(
         entries.map(([key, value]) => [key, key in sound ? next[key] : value]),
     ) as Partial<Row>
+}
+
+type SettingEvent = UsageProps<'setting changed'>
+/** A tracked setting: its column, and its value as sent. */
+type TrackedSetting<Row> = {
+    setting: SettingEvent['setting']
+    column: keyof Row
+    value: (row: Row) => SettingEvent['value']
+}
+const onOff = (on: boolean) => (on ? 'on' : 'off')
+
+const DEVICE_SETTINGS: TrackedSetting<DeviceSettings>[] = [
+    {
+        setting: 'ai-features',
+        column: 'aiFeaturesEnabled',
+        value: (d) => onOff(d.aiFeaturesEnabled),
+    },
+    { setting: 'ai-provider', column: 'aiProvider', value: (d) => usageProvider(d.aiProvider) },
+    { setting: 'theme', column: 'theme', value: (d) => d.theme ?? 'system' },
+    {
+        setting: 'auto-update',
+        column: 'updateChecksEnabled',
+        value: (d) => onOff(d.updateChecksEnabled),
+    },
+]
+
+const USER_SETTINGS: TrackedSetting<User>[] = [
+    {
+        setting: 'auto-complete',
+        column: 'autoCompleteStatuses',
+        value: (u) => onOff(u.autoCompleteStatuses),
+    },
+    {
+        setting: 'autosave',
+        column: 'saveEditsWithoutAsking',
+        value: (u) => onOff(u.saveEditsWithoutAsking),
+    },
+    {
+        setting: 'goal',
+        column: 'applicationGoalCount',
+        value: (u) =>
+            u.applicationGoalCount === null
+                ? 'none'
+                : (bucket(u.applicationGoalCount, GOAL_RANGE) ?? 'none'),
+    },
+    {
+        setting: 'ghosting',
+        column: 'ghostedAfterDays',
+        value: (u) =>
+            u.ghostedAfterDays === null
+                ? 'off'
+                : (bucket(u.ghostedAfterDays, GHOSTING_RANGE) ?? 'off'),
+    },
+]
+
+/** One event per tracked setting the save moved, by column, so a move within one range counts. */
+function trackSettingChanges<Row>(
+    before: Row,
+    after: Row,
+    settings: TrackedSetting<Row>[],
+    during: SettingEvent['during'],
+) {
+    for (const { setting, column, value } of settings) {
+        if (before[column] !== after[column]) {
+            track('setting changed', { setting, value: value(after), during })
+        }
+    }
 }
 
 const keep = <T>(value: T) => value
@@ -286,7 +361,7 @@ export async function createSingletonRows() {
 }
 
 export async function UpdateUser(patch: UserPatch) {
-    return writeTransaction(async (tx) => {
+    const { before, after } = await writeTransaction(async (tx) => {
         const [current] = await tx
             .select()
             .from(schema.userTable)
@@ -303,8 +378,16 @@ export async function UpdateUser(patch: UserPatch) {
 
         if (!row) throw notFound('user', schema.USER_ID)
 
-        return mapUser(row)
+        return { before: mapUser(current), after: mapUser(row) }
     })
+    // A setting picked in the save that finishes onboarding was picked during it.
+    const onboarding = before.onboardingCompletedAt === null
+    trackSettingChanges(before, after, USER_SETTINGS, onboarding ? 'onboarding' : 'later')
+    if (onboarding && after.onboardingCompletedAt !== null) {
+        const device = await readForUsage(GetDeviceSettings)
+        if (device) track('onboarding finished', { ai: onOff(device.aiFeaturesEnabled) })
+    }
+    return after
 }
 
 /** Never null, as GetUser. */
@@ -321,7 +404,7 @@ export async function GetDeviceSettings() {
 
 /** The resume folders aren't written here: only the `documents:*Folder` channels move them. */
 export async function UpdateDeviceSettings(patch: DeviceSettingsPatch) {
-    const saved = await writeTransaction(async (tx) => {
+    const { current, saved } = await writeTransaction(async (tx) => {
         const [row] = await tx
             .select()
             .from(schema.deviceSettingsTable)
@@ -346,9 +429,14 @@ export async function UpdateDeviceSettings(patch: DeviceSettingsPatch) {
 
         if (!updated) throw notFound('deviceSettings', schema.DEVICE_SETTINGS_ID)
 
-        return mapDeviceSettings(updated)
+        return { current, saved: mapDeviceSettings(updated) }
     })
     // After the commit, so a failed save doesn't change what's sent; revoking stops the next send.
     setTelemetryConsent(saved.telemetryEnabled)
+    const user = await readForUsage(GetUser)
+    if (user) {
+        const during = user.onboardingCompletedAt === null ? 'onboarding' : 'later'
+        trackSettingChanges(current, saved, DEVICE_SETTINGS, during)
+    }
     return saved
 }

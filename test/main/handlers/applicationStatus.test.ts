@@ -1,7 +1,7 @@
 // Timeline steps (applicationTrackerStatus) and the presets they are picked
 // from (applicationStatusOption). Both validate icon and color the same way.
 import { sql } from 'drizzle-orm'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import {
     CreateApplicationStatusOption,
     DeleteApplicationStatusOption,
@@ -17,9 +17,13 @@ import {
     GetApplicationTrackerStatusesForTracker,
     SetApplicationTrackerStatusesCompleted,
     MoveApplicationTrackerStatus,
+    SaveApplicationTrackerStatusWithPay,
     UpdateApplicationTrackerStatus,
 } from '../../../src/main/handlers/applicationTrackerStatusHandler'
 import { AppError } from '../../../src/main/handlers/shared'
+import { initTelemetry } from '../../../src/main/telemetry/telemetry'
+import type { NewApplicationTrackerStatus } from '../../../src/models'
+import { recordUsage } from '../helpers/usage'
 import {
     compareStatuses,
     DEFAULT_STATUS_OPTIONS,
@@ -308,6 +312,86 @@ describe('SetApplicationTrackerStatusesCompleted', () => {
             SetApplicationTrackerStatusesCompleted([live.id, gone.id], true),
         ).rejects.toThrow(AppError)
         expect((await GetApplicationTrackerStatus(live.id))?.completed).toBe(false)
+    })
+})
+
+describe('step usage events', () => {
+    afterEach(() => initTelemetry({ crash: null, usage: null }))
+
+    const step = async (overrides: Partial<NewApplicationTrackerStatus> = {}) =>
+        CreateApplicationTrackerStatus({
+            applicationTrackerId: (await makeApplicationTracker()).id,
+            status: 'Interview',
+            title: null,
+            eventDate: null,
+            eventHasTime: false,
+            durationMinutes: null,
+            location: null,
+            contactMethod: null,
+            completed: null,
+            icon: null,
+            color: null,
+            kind: 'interview',
+            compensationId: null,
+            ...overrides,
+        })
+
+    it('reports a step the user adds by its kind, and one of no kind as other', async () => {
+        const usage = recordUsage()
+        await step()
+        await step({ status: 'Coffee chat', kind: null })
+        expect(usage.named('step added')).toEqual([
+            { kind: 'interview', source: 'user', origin: 'app' },
+            { kind: 'other', source: 'user', origin: 'app' },
+        ])
+    })
+
+    it.each([
+        ['not yet chosen', null],
+        ['not happened', false],
+    ])('reports completing a step that was %s', async (_label, completed) => {
+        const usage = recordUsage()
+        const row = await makeApplicationTrackerStatus({ kind: 'interview', completed })
+        const status = (await GetApplicationTrackerStatus(row.id))!
+        await UpdateApplicationTrackerStatus({ ...statusUpdateOf(status), completed: true })
+        expect(usage.named('step completed')).toEqual([{ kind: 'interview', origin: 'app' }])
+    })
+
+    it('reports no completion for a step already done, or one marked not happened', async () => {
+        const usage = recordUsage()
+        const done = await GetApplicationTrackerStatus(
+            (await makeApplicationTrackerStatus({ completed: true })).id,
+        )
+        await UpdateApplicationTrackerStatus({ ...statusUpdateOf(done!), title: 'Renamed' })
+        await UpdateApplicationTrackerStatus({ ...statusUpdateOf(done!), completed: false })
+        expect(usage.named('step completed')).toEqual([])
+    })
+
+    const pay = {
+        currency: 'USD',
+        hoursPerWeek: null,
+        notes: null,
+        annualOverrideMin: null,
+        annualOverrideMax: null,
+        items: [],
+    }
+
+    it('reports pay attached to a step that had none, by its kind', async () => {
+        const usage = recordUsage()
+        const row = await makeApplicationTrackerStatus({ status: 'Counter', kind: 'counter' })
+        const status = (await GetApplicationTrackerStatus(row.id))!
+        await SaveApplicationTrackerStatusWithPay(statusUpdateOf(status), pay)
+        expect(usage.named('step pay attached')).toEqual([{ kind: 'counter', origin: 'app' }])
+    })
+
+    it("reports no attach for editing a step's pay or removing it", async () => {
+        const row = await makeApplicationTrackerStatus({ status: 'Offer', kind: 'offer' })
+        const status = (await GetApplicationTrackerStatus(row.id))!
+        await SaveApplicationTrackerStatusWithPay(statusUpdateOf(status), pay)
+        const usage = recordUsage()
+        await SaveApplicationTrackerStatusWithPay(statusUpdateOf(status), { ...pay, notes: 'x' })
+        await SaveApplicationTrackerStatusWithPay(statusUpdateOf(status), null)
+        expect(usage.named('step pay attached')).toEqual([])
     })
 })
 

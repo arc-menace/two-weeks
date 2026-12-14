@@ -19,6 +19,7 @@ import {
     SavePdfAs,
     StartPdfDrag,
     SweepPdfExports,
+    WritePdf,
 } from '../../../src/main/documents/pdfExport'
 import type { PickSavePath } from '../../../src/main/handlers/shared'
 import { DeleteApplicationTracker } from '../../../src/main/handlers/applicationTrackerHandler'
@@ -29,6 +30,7 @@ import {
 } from '../../../src/main/handlers/applicationDocumentHandler'
 import { initRenderService, stopAllRenders } from '../../../src/main/render/renderDocument'
 import { setupTestDb, testDir } from '../helpers/db'
+import { recordUsage } from '../helpers/usage'
 import {
     isoDaysFromNow,
     makeApplicationTracker,
@@ -302,5 +304,45 @@ describe('marking a document sent', () => {
 
         expect(result.ok).toBe(true)
         expect((await renderedSources()).at(-1)).toBe(doc('As sent'))
+    })
+})
+
+describe('usage events', () => {
+    const exported = (usage: ReturnType<typeof recordUsage>) =>
+        usage.named('document exported').map(({ format, route }) => `${format} ${route}`)
+
+    it('counts a PDF saved from the dialog, and nothing for a cancel', async () => {
+        const folder = path.join(testDir(), 'Out')
+        await mkdir(folder, { recursive: true })
+        const usage = recordUsage()
+        await SavePdfAs('Resume', null, () => Promise.resolve(null))
+        await SavePdfAs('Resume', null, (start) =>
+            Promise.resolve(path.join(folder, path.basename(start))),
+        )
+        expect(exported(usage)).toEqual(['pdf save-dialog'])
+    })
+
+    it('counts the first drag of the launch only', async () => {
+        const usage = recordUsage()
+        await StartPdfDrag('Resume', null, vi.fn())
+        await StartPdfDrag('Resume', null, vi.fn())
+        expect(exported(usage)).toEqual(['pdf drag'])
+    })
+
+    it('counts nothing for a drag that fails to start', async () => {
+        const usage = recordUsage()
+        const refuse = () => {
+            throw new Error('no window')
+        }
+        await expect(StartPdfDrag('Resume', null, refuse)).rejects.toThrow()
+        expect(exported(usage)).toEqual([])
+    })
+
+    it("counts the CLI's write as the cli route", async () => {
+        const folder = path.join(testDir(), 'Cli out')
+        await mkdir(folder, { recursive: true })
+        const usage = recordUsage()
+        await WritePdf('Resume', null, folder)
+        expect(exported(usage)).toEqual(['pdf cli'])
     })
 })

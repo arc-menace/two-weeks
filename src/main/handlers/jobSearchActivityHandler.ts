@@ -17,6 +17,7 @@ import {
     restoreOwned,
     updateNotDeletedOrThrow,
 } from './shared'
+import { track } from '../telemetry/telemetry'
 
 const table = schema.jobSearchActivityTable
 
@@ -55,7 +56,7 @@ export async function GetAllJobSearchActivities() {
 
 export async function CreateJobSearchActivity(input: NewJobSearchActivity) {
     const values = columns(input)
-    return writeTransaction(async (tx) => {
+    const id = await writeTransaction(async (tx) => {
         await assertLive(tx, schema.jobSearchTable, input.jobSearchId, 'jobSearch')
         const [row] = await tx
             .insert(table)
@@ -64,6 +65,8 @@ export async function CreateJobSearchActivity(input: NewJobSearchActivity) {
         if (!row) throw new Error('jobSearchActivity insert returned no row')
         return row.id
     })
+    track('activity logged', { type: values.kind })
+    return id
 }
 
 /** The search is not an update field: an activity stays in the search it was logged in. */

@@ -127,7 +127,7 @@ import AppButton from '../ui/AppButton.vue'
 
 const props = withDefaults(
     defineProps<{
-        doc: Pick<OpenDocument, 'path' | 'model' | 'replace'>
+        doc: Pick<OpenDocument, 'path' | 'model' | 'replaceFromForm'>
         look: Pick<OpenStyle, 'name' | 'model' | 'dirty'>
         api?: Pick<
             Window['api'],
@@ -313,7 +313,7 @@ function write(setting: StyleSetting, value: string) {
         writeError.value = t('resume.styleForm.notOneLine', { key: setting.key })
         return
     }
-    props.doc.replace(next)
+    props.doc.replaceFromForm(next)
 }
 
 /** Copying a font in can take a moment for a big family; the pickers wait. */
@@ -381,7 +381,7 @@ function reset() {
         writeError.value = t('resume.styleForm.fixSettings')
         return
     }
-    props.doc.replace(next)
+    props.doc.replaceFromForm(next)
 }
 
 // The Style tab's header shows the reset, as it belongs to the whole form (sc-416).

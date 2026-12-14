@@ -120,6 +120,30 @@ describe('saving', () => {
     })
 })
 
+describe('Style form edits, for usage (sc-750)', () => {
+    it('tells the next save it holds Style form edits, and the one after it not', async () => {
+        const doc = await openDoc()
+        doc.replaceFromForm(CONTENT.replace('kind: resume', 'kind: resume\npaper: a4'))
+        await documents.save('master.md')
+        type(doc.model, 'typed')
+        await documents.save('master.md')
+
+        expect(api.writeDocument.mock.calls.map((call) => call[2])).toEqual([
+            'style-form',
+            undefined,
+        ])
+    })
+
+    it('says nothing for a form edit that changed no text', async () => {
+        const doc = await openDoc()
+        doc.replaceFromForm(CONTENT)
+        type(doc.model, 'typed')
+        await documents.save('master.md')
+
+        expect(api.writeDocument.mock.calls.map((call) => call[2])).toEqual([undefined])
+    })
+})
+
 describe('onSaved (sc-401)', () => {
     const onSaved = vi.fn<(path: string) => void>()
 

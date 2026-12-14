@@ -68,6 +68,8 @@ import {
 import { aiPromptTask } from '../../shared/aiPrompts'
 import { monthOf } from '../../shared/journal'
 import { nowDate, nowIso } from '../../db/clock'
+import { bucket, INTERVIEW_ANSWERS } from '../telemetry/events'
+import { track } from '../telemetry/telemetry'
 
 const KINDS: Record<InterviewKind, InterviewKindSpec<InterviewSubject>> = {
     job: JOB_INTERVIEW,
@@ -640,6 +642,7 @@ export async function FinishInterview(transcriptId: unknown, itemId: unknown) {
             state: 'done',
             target: { ...transcript.target, id: itemId },
         })
+        trackInterviewEnded(transcript, 'saved')
     }
 }
 
@@ -647,7 +650,18 @@ export async function FinishInterview(transcriptId: unknown, itemId: unknown) {
 export async function DeleteInterview(transcriptId: unknown) {
     if (!isTranscriptId(transcriptId)) return
     for (const live of liveFor(transcriptId)) live.close()
+    const transcript = await readTranscript(transcriptId)
     await deleteTranscript(transcriptId)
+    if (transcript) trackInterviewEnded(transcript, 'discarded')
+}
+
+function trackInterviewEnded(transcript: InterviewTranscript, outcome: 'saved' | 'discarded') {
+    const answers = transcript.messages.filter((m) => m.role === 'user').length
+    track('interview ended', {
+        kind: transcript.target.kind,
+        outcome,
+        answers: bucket(answers, INTERVIEW_ANSWERS) ?? '0',
+    })
 }
 
 /** Deletes transcripts idle for 30 days, except running ones. Returns how many went. */

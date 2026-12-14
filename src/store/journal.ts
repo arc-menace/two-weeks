@@ -213,8 +213,8 @@ export const useJournalStore = defineStore('journal', {
         },
 
         /** A skill from the Skills section, not tied to any tag. */
-        async createSkill(input: NewSkill, record = recordUndo) {
-            const id = await window.api.createSkill(input)
+        async createSkill(input: NewSkill, record = recordUndo, imported?: true) {
+            const id = await window.api.createSkill(input, imported)
             this.skills = await window.api.getAllSkills()
             recordCreate(
                 record,
@@ -251,8 +251,8 @@ export const useJournalStore = defineStore('journal', {
             if (experience) this.claimEntries(experience.entries, id)
         },
 
-        async createWorkExperience(input: NewWorkExperience, record = recordUndo) {
-            const id = await window.api.createWorkExperience(input)
+        async createWorkExperience(input: NewWorkExperience, record = recordUndo, imported?: true) {
+            const id = await window.api.createWorkExperience(input, imported)
             await this.refreshWorkExperience(id)
             recordCreate(
                 record,
@@ -398,8 +398,8 @@ export const useJournalStore = defineStore('journal', {
             else await this.loadStandaloneEntries()
         },
 
-        async createJournalEntry(input: NewJournalEntry, record = recordUndo) {
-            const id = await window.api.createJournalEntry(input)
+        async createJournalEntry(input: NewJournalEntry, record = recordUndo, imported?: true) {
+            const id = await window.api.createJournalEntry(input, imported)
             await Promise.all([
                 this.refreshEntryOwner(input.workExperienceId),
                 this.loadJournalEntryTypes(),
@@ -449,8 +449,8 @@ export const useJournalStore = defineStore('journal', {
             return true
         },
 
-        async createEducation(input: NewEducation, record = recordUndo) {
-            const id = await window.api.createEducation(input)
+        async createEducation(input: NewEducation, record = recordUndo, imported?: true) {
+            const id = await window.api.createEducation(input, imported)
             this.education = await window.api.getAllEducation()
             recordCreate(
                 record,
@@ -485,8 +485,8 @@ export const useJournalStore = defineStore('journal', {
             return true
         },
 
-        async createCertification(input: NewCertification, record = recordUndo) {
-            const id = await window.api.createCertification(input)
+        async createCertification(input: NewCertification, record = recordUndo, imported?: true) {
+            const id = await window.api.createCertification(input, imported)
             this.certifications = await window.api.getAllCertifications()
             recordCreate(
                 record,
@@ -521,8 +521,8 @@ export const useJournalStore = defineStore('journal', {
             return true
         },
 
-        async createAward(input: NewAward, record = recordUndo) {
-            const id = await window.api.createAward(input)
+        async createAward(input: NewAward, record = recordUndo, imported?: true) {
+            const id = await window.api.createAward(input, imported)
             this.awards = await window.api.getAllAwards()
             recordCreate(
                 record,

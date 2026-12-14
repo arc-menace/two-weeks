@@ -43,6 +43,8 @@ import {
     type CompanyResearchSave,
 } from '../../shared/companyResearch'
 import { nowDate, nowIso } from '../../db/clock'
+import { track } from '../telemetry/telemetry'
+import { yesNo } from '../telemetry/events'
 
 export async function GetAllCompanies() {
     return selectAllNotDeleted(getDb(), schema.companyTable, mapCompany)
@@ -77,8 +79,11 @@ function rating(value: number | null) {
     return value
 }
 
-export async function CreateCompany(input: NewCompany) {
-    return writeTransaction((tx) => insertCompany(tx, input))
+// Tracked here, not in insertCompany, so a company made inside another save isn't counted as added.
+export async function CreateCompany(input: NewCompany, imported?: true) {
+    const id = await writeTransaction((tx) => insertCompany(tx, input))
+    if (!imported) track('company added', { has_website: yesNo(optionalText(input.url, 'url')) })
+    return id
 }
 
 async function insertCompany(tx: Tx, input: NewCompany) {
@@ -210,7 +215,8 @@ export async function DeleteCompany(
 ): Promise<CompanyDeletion | null> {
     if (moveTo === id) throw new AppError('errors.data.companyHandler.moveToSameCompany')
     const movedAt = nowIso()
-    return writeTransaction(async (tx) => {
+    let applications: 'none' | 'moved' | 'left' = 'none'
+    const result = await writeTransaction(async (tx) => {
         if (!(await selectByIdNotDeleted(tx, schema.companyTable, id, mapCompany))) return null
         const deletion: CompanyDeletion = {
             movedTo: moveTo,
@@ -244,6 +250,10 @@ export async function DeleteCompany(
                     .where(eq(listings.hirerId, id))
                     .returning({ id: listings.id })
             ).map((r) => r.id)
+            if (deletion.companyListingIds.length || deletion.hirerListingIds.length)
+                applications = 'moved'
+        } else if (await hasLiveListings(tx, id)) {
+            applications = 'left'
         }
         await deleteOwnedIn(tx, schema.companyTable, id)
         if (moveTo !== null)
@@ -253,6 +263,24 @@ export async function DeleteCompany(
                 .where(eq(schema.companyTable.id, id))
         return deletion
     })
+    if (result) track('company deleted', { applications })
+    return result
+}
+
+/** Whether a live listing names the company, as its company or its agency. */
+async function hasLiveListings(tx: Tx, id: string) {
+    const listings = schema.jobListingTable
+    const [row] = await tx
+        .select({ id: listings.id })
+        .from(listings)
+        .where(
+            and(
+                or(eq(listings.companyId, id), eq(listings.hirerId, id)),
+                isNull(listings.objectDeleted),
+            ),
+        )
+        .limit(1)
+    return row !== undefined
 }
 
 function storedDeletion(json: string | null): CompanyDeletion | null {
@@ -439,7 +467,7 @@ export async function DraftCompanyLogoFromSite(id: string): Promise<CompanyLogoF
     const { bytes, blocked } = await lookUpSiteIcon(company.url)
     const checked = bytes && checkImage(bytes, MAX_SCRAPED_IMAGE_BYTES)
     if (!checked || !checked.ok) return { draft: null, blocked }
-    return { draft: holdLogoDraft(id, bytes, checked.ext, 'site') }
+    return { draft: holdLogoDraft(id, bytes, checked.ext, 'site', 'lookup') }
 }
 
 /**
@@ -451,17 +479,21 @@ export async function DraftCompanyLogoFromFile(
     id: string,
     sourcePath: string,
 ): Promise<CompanyLogoDraft> {
-    return DraftCompanyLogoFromBytes(id, await readFile(sourcePath))
+    return draftUserLogo(id, await readFile(sourcePath), 'file')
 }
 
-export async function DraftCompanyLogoFromBytes(
+export function DraftCompanyLogoFromBytes(
     id: string,
     bytes: Uint8Array,
 ): Promise<CompanyLogoDraft> {
+    return draftUserLogo(id, bytes, 'dropped')
+}
+
+async function draftUserLogo(id: string, bytes: Uint8Array, via: 'file' | 'dropped') {
     await getCompanyOrThrow(id)
     const checked = checkImage(bytes, MAX_PICKED_IMAGE_BYTES)
     if (!checked.ok) throw problemError(pickFailureMessage(checked, 'logo'))
-    return holdLogoDraft(id, bytes, checked.ext, 'user')
+    return holdLogoDraft(id, bytes, checked.ext, 'user', via)
 }
 
 /** Done in the Logo modal: writes the draft it shows as the company's logo. */
@@ -479,6 +511,7 @@ export async function SaveCompanyLogo(id: string, token: string): Promise<Compan
         logoLookupBlocked: false,
     })
     dropLogoDraft(token)
+    track('company logo set', { source: draft.via })
     return saved
 }
 
@@ -510,10 +543,12 @@ export async function ResolveCompanyProfile(id: string): Promise<Company> {
 /** Removes the logo and the cached file. Recorded as the user's choice, so the
  *  launch lookup leaves it alone; "Find logo" still looks again. */
 export async function ClearCompanyLogo(id: string): Promise<Company> {
-    return writeLogoColumns(id, {
+    const company = await writeLogoColumns(id, {
         logoFileName: null,
         logoSource: 'user',
         logoFetchedAt: null,
         logoLookupFailed: false,
     })
+    track('company logo set', { source: 'removed' })
+    return company
 }

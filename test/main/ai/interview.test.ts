@@ -32,6 +32,7 @@ import {
     type InterviewStartOptions,
 } from '../../../src/shared/ai'
 import { useFakeClock, useRealClock } from '../helpers/clock'
+import { recordUsage } from '../helpers/usage'
 import { setupTestDb } from '../helpers/db'
 import {
     isoDaysFromNow,
@@ -1461,5 +1462,47 @@ describe('the dev trace', () => {
             { kind: 'hidden', text: GOOD_BLOCK },
             { kind: 'shown', text: ' First question?' },
         ])
+    })
+})
+
+describe('usage (sc-750)', () => {
+    /** An idle interview the user has answered `count` times. */
+    async function withAnswers(count: number) {
+        const run = await idle()
+        for (let i = 0; i < count; i++) {
+            await send(ID, `answer ${i}`)
+            run.reply('Next question?')
+        }
+        await transcriptsSettled()
+        return run
+    }
+
+    it('counts a saved interview by its kind', async () => {
+        const usage = recordUsage()
+        await withAnswers(1)
+        await FinishInterview(ID, (await makeWorkExperience()).id)
+        expect(usage.named('interview ended')).toEqual([
+            { kind: 'job', outcome: 'saved', answers: '1-3', origin: 'app' },
+        ])
+    })
+
+    it.each([
+        [0, '0'],
+        [3, '1-3'],
+        [4, '4-10'],
+        [11, '11+'],
+    ])('counts a discarded interview with %i answers as %s', async (count, answers) => {
+        const usage = recordUsage()
+        await withAnswers(count)
+        await DeleteInterview(ID)
+        expect(usage.named('interview ended')).toEqual([
+            { kind: 'job', outcome: 'discarded', answers, origin: 'app' },
+        ])
+    })
+
+    it('counts nothing for an interview that was never there', async () => {
+        const usage = recordUsage()
+        await DeleteInterview(ID)
+        expect(usage.named('interview ended')).toEqual([])
     })
 })

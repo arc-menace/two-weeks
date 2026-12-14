@@ -6,7 +6,9 @@ import {
     initTelemetry,
     setTelemetryConsent,
     track,
-    trackUnchecked,
+    readForUsage,
+    trackOnce,
+    withUsageOrigin,
     type CrashAdapter,
     type TelemetryEnv,
     type UsageAdapter,
@@ -28,7 +30,7 @@ beforeEach(() => {
 describe('consent', () => {
     it('sends nothing before consent is given', () => {
         captureException(new Error('boom'), 'main')
-        track('listing added', { board: 'lever.co' })
+        track('pro or con added', { side: 'pro' })
         expect(crash.send).not.toHaveBeenCalled()
         expect(usage.send).not.toHaveBeenCalled()
     })
@@ -36,10 +38,10 @@ describe('consent', () => {
     it('sends once given, and stops at once when revoked', () => {
         setTelemetryConsent(true)
         captureException(new Error('first'), 'main')
-        track('listing added', { board: 'lever.co' })
+        track('pro or con added', { side: 'pro' })
         setTelemetryConsent(false)
         captureException(new Error('second'), 'main')
-        track('listing added', { board: 'lever.co' })
+        track('pro or con added', { side: 'pro' })
         expect(crash.send).toHaveBeenCalledOnce()
         expect(usage.send).toHaveBeenCalledOnce()
     })
@@ -47,7 +49,7 @@ describe('consent', () => {
     it('starts off again when re-initialized', () => {
         setTelemetryConsent(true)
         initTelemetry({ crash, usage })
-        track('listing added', { board: 'lever.co' })
+        track('pro or con added', { side: 'pro' })
         expect(usage.send).not.toHaveBeenCalled()
     })
 })
@@ -102,14 +104,52 @@ describe('crash reports', () => {
 describe('usage events', () => {
     beforeEach(() => setTelemetryConsent(true))
 
-    it('hands the adapter only the declared fields', () => {
-        trackUnchecked('listing added', { board: 'lever.co', company: 'Acme' })
-        expect(usage.send).toHaveBeenCalledWith('listing added', { board: 'lever.co' })
+    it('hands the adapter only the declared fields, marked as from the app', () => {
+        const props = { side: 'pro', text: 'Remote' } as unknown as { side: 'pro' }
+        track('pro or con added', props)
+        expect(usage.send).toHaveBeenCalledWith('pro or con added', { side: 'pro', origin: 'app' })
     })
 
-    it('drops an event nobody declared', () => {
-        trackUnchecked('company viewed', { name: 'Acme' })
-        expect(usage.send).not.toHaveBeenCalled()
+    it('marks an event fired inside a CLI or MCP request with its origin', async () => {
+        await withUsageOrigin('mcp', async () => {
+            await Promise.resolve()
+            track('pro or con added', { side: 'con' })
+        })
+        withUsageOrigin('cli', () => track('pro or con added', { side: 'pro' }))
+        track('pro or con added', { side: 'pro' })
+        expect(usage.send.mock.calls.map(([, props]) => props.origin)).toEqual([
+            'mcp',
+            'cli',
+            'app',
+        ])
+    })
+
+    it('sends a once-per-launch event the first time its key is seen', () => {
+        trackOnce('drag', 'document exported', { format: 'pdf', route: 'drag' })
+        trackOnce('drag', 'document exported', { format: 'pdf', route: 'drag' })
+        expect(usage.send).toHaveBeenCalledOnce()
+        initTelemetry({ crash, usage })
+        setTelemetryConsent(true)
+        trackOnce('drag', 'document exported', { format: 'pdf', route: 'drag' })
+        expect(usage.send).toHaveBeenCalledTimes(2)
+    })
+
+    it('reads for usage only with consent, and turns a failed read into null', async () => {
+        const read = vi.fn(() => Promise.resolve('kind'))
+        vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+        expect(await readForUsage(() => Promise.reject(new Error('gone')))).toBeNull()
+        expect(await readForUsage(read)).toBe('kind')
+        setTelemetryConsent(false)
+        expect(await readForUsage(read)).toBeNull()
+        expect(read).toHaveBeenCalledOnce()
+    })
+
+    it('does not spend a once-per-launch key while consent is off', () => {
+        setTelemetryConsent(false)
+        trackOnce('drag', 'document exported', { format: 'pdf', route: 'drag' })
+        setTelemetryConsent(true)
+        trackOnce('drag', 'document exported', { format: 'pdf', route: 'drag' })
+        expect(usage.send).toHaveBeenCalledOnce()
     })
 })
 
@@ -187,15 +227,14 @@ describe('the Aptabase adapter', () => {
         const { fetch, bodies } = recordingFetch()
         initTelemetry({ crash: null, usage: createUsageAdapter('A-EU-1234567890', ENV, fetch) })
         setTelemetryConsent(true)
-        track('listing added', { board: 'greenhouse.io' })
-        trackUnchecked('listing added', { board: 'lever.co', company: 'Acme Rockets' })
+        track('pro or con added', { side: 'pro' })
+        track('pro or con added', { side: 'con' })
         await vi.waitFor(() => expect(bodies).toHaveLength(2))
-        expect(bodies[1]).not.toContain('Acme')
 
         const [first, second] = bodies.map(parse)
         expect(first).toMatchObject({
-            eventName: 'listing added',
-            props: { board: 'greenhouse.io' },
+            eventName: 'pro or con added',
+            props: { side: 'pro', origin: 'app' },
             systemProps: { isDebug: false, osName: 'macOS', appVersion: '1.2.3' },
         })
         expect(Object.keys(first ?? {}).sort()).toEqual(

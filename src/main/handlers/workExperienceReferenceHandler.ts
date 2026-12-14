@@ -15,11 +15,12 @@ import {
     restoreDeleted,
 } from './shared'
 import { nowIso } from '../../db/clock'
+import { track } from '../telemetry/telemetry'
 
 /** Re-adding a removed reference revives its old link, since the pair names the id. */
 export async function CreateWorkExperienceReference(input: NewWorkExperienceReference) {
     const table = schema.workExperienceReferenceTable
-    return writeTransaction(async (tx) => {
+    const id = await writeTransaction(async (tx) => {
         await assertLive(tx, schema.workExperienceTable, input.workExperienceId, 'workExperience')
         await assertLive(tx, schema.contactTable, input.contactId, 'contact')
 
@@ -36,6 +37,8 @@ export async function CreateWorkExperienceReference(input: NewWorkExperienceRefe
         )
         return row.id
     })
+    track('journal item added', { section: 'reference' })
+    return id
 }
 
 export async function UpdateWorkExperienceReference(input: WorkExperienceReferenceUpdate) {

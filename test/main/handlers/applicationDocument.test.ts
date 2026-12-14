@@ -16,6 +16,7 @@ import {
     ReadApplicationPdf,
     ResolveApplicationDocuments,
     RestoreApplicationDocument,
+    SetApplicationDocumentSent,
     SweepAttachments,
 } from '../../../src/main/handlers/applicationDocumentHandler'
 import {
@@ -27,7 +28,9 @@ import { AppError } from '../../../src/main/handlers/shared'
 import { MAX_PDF_BYTES, parseFrontMatter } from '../../../src/shared/documents'
 import { APPLICATION_DOCUMENT_NAMES } from '../../../src/shared/documentStarters'
 import { setupTestDb, testDir, writableDb } from '../helpers/db'
+import { recordUsage } from '../helpers/usage'
 import {
+    makeApplicationDocument,
     makeApplicationTracker,
     makeCompany,
     makeJobListing,
@@ -687,5 +690,100 @@ describe('sweeping attached copies', () => {
         expect(existsSync(await ApplicationFilePath(live))).toBe(true)
         await RestoreApplicationDocument(deleted)
         expect(existsSync(await ApplicationFilePath(deleted))).toBe(true)
+    })
+})
+
+describe('usage events', () => {
+    it('counts a picked folder document as linked by pick, with its kind', async () => {
+        const tracker = await makeApplicationTracker()
+        await putDoc('Letter', '---\nid: doc-1\nkind: cover-letter\n---\n')
+        const usage = recordUsage()
+        await LinkApplicationDocument({
+            applicationTrackerId: tracker.id,
+            kind: 'cover-letter',
+            path: 'Letter',
+        })
+        expect(usage.sent()).toEqual([
+            {
+                name: 'document linked',
+                props: { kind: 'cover-letter', how: 'pick', origin: 'app' },
+            },
+        ])
+    })
+
+    it('counts a document made for an application as created there and linked as new', async () => {
+        await putDoc('Template', '---\nid: t-1\nkind: resume\ntemplate: default\n---\n')
+        const tracker = await makeApplicationTracker()
+        const usage = recordUsage()
+        await CreateApplicationDocument({
+            applicationTrackerId: tracker.id,
+            kind: 'resume',
+            name: 'Resume',
+            sourcePath: null,
+        })
+        expect(usage.sent()).toEqual([
+            {
+                name: 'document created',
+                props: { kind: 'resume', source: 'application', origin: 'app' },
+            },
+            { name: 'document linked', props: { kind: 'resume', how: 'new', origin: 'app' } },
+        ])
+    })
+
+    it('counts a document "Tailor with AI" made for an application as linked by tailoring', async () => {
+        await putDoc('Template', '---\nid: t-1\nkind: resume\ntemplate: default\n---\n')
+        const tracker = await makeApplicationTracker()
+        const usage = recordUsage()
+        await CreateApplicationDocument({
+            applicationTrackerId: tracker.id,
+            kind: 'resume',
+            name: 'Resume',
+            sourcePath: null,
+            via: 'tailor',
+        })
+        expect(usage.named('document linked')).toEqual([
+            { kind: 'resume', how: 'tailor_ai', origin: 'app' },
+        ])
+    })
+
+    it('counts an attached file as created by attaching and linked by attach', async () => {
+        const tracker = await makeApplicationTracker()
+        const file = await outsideFile('Jane Doe resume.pdf')
+        const usage = recordUsage()
+        await LinkApplicationFile(tracker.id, 'resume', file)
+        expect(usage.sent()).toEqual([
+            {
+                name: 'document created',
+                props: { kind: 'resume', source: 'attached', origin: 'app' },
+            },
+            { name: 'document linked', props: { kind: 'resume', how: 'attach', origin: 'app' } },
+        ])
+    })
+
+    it('counts nothing for a link that is refused', async () => {
+        const file = await outsideFile()
+        const usage = recordUsage()
+        const gone = '9b2e6d10-4c3a-4f7e-9a8b-1c2d3e4f5a6b'
+        await expect(LinkApplicationFile(gone, 'resume', file)).rejects.toThrow(AppError)
+        expect(usage.sent()).toEqual([])
+    })
+
+    it('counts marking sent, not clearing it', async () => {
+        const link = await makeApplicationDocument({ kind: 'cover-letter' })
+        const usage = recordUsage()
+        await SetApplicationDocumentSent(link.id, true)
+        await SetApplicationDocumentSent(link.id, false)
+        expect(usage.named('document marked sent')).toEqual([
+            { kind: 'cover-letter', source: 'link', origin: 'app' },
+        ])
+    })
+
+    it("counts the Applied step's mark by its source", async () => {
+        const link = await makeApplicationDocument({ kind: 'resume' })
+        const usage = recordUsage()
+        await SetApplicationDocumentSent(link.id, true, 'applied_step')
+        expect(usage.named('document marked sent')).toEqual([
+            { kind: 'resume', source: 'applied_step', origin: 'app' },
+        ])
     })
 })

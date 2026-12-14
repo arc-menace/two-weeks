@@ -1,7 +1,9 @@
 // The .ics main writes for "Add to calendar" (sc-390), built from the database by step id.
 import { mkdir, readdir, readFile, rm } from 'node:fs/promises'
 import path from 'node:path'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { initTelemetry } from '../../../src/main/telemetry/telemetry'
+import { recordUsage } from '../helpers/usage'
 import {
     CalendarFileForStatus,
     CalendarFileForStatuses,
@@ -324,5 +326,53 @@ describe('OpenCalendarFile and SaveCalendarFile', () => {
         const step = await dated()
         await expect(SaveCalendarFile([step.id], cancel)).resolves.toBeNull()
         expect(await readdir(downloads)).toEqual([])
+    })
+
+    describe('usage events', () => {
+        afterEach(() => initTelemetry({ crash: null, usage: null }))
+        const saveTo: PickSavePath = () => Promise.resolve(path.join(testDir(), 'picked.ics'))
+
+        it('reports whether a step opened in the calendar app or was saved, and not a cancel', async () => {
+            const usage = recordUsage()
+            const step = await dated()
+            await OpenCalendarFile(step.id, () => Promise.resolve(true), cancel)
+            await OpenCalendarFile(step.id, () => Promise.resolve(false), saveTo)
+            await OpenCalendarFile(step.id, () => Promise.resolve(false), cancel)
+            expect(usage.named('calendar added')).toEqual([
+                { result: 'opened', origin: 'app' },
+                { result: 'saved', origin: 'app' },
+            ])
+        })
+
+        it.each([
+            [1, '1'],
+            [2, '2-5'],
+            [5, '2-5'],
+            [6, '6-20'],
+            [21, '21+'],
+        ])('reports %i exported events as %s', async (count, range) => {
+            const usage = recordUsage()
+            const tracker = await makeApplicationTracker()
+            const steps = await Promise.all(
+                Array.from({ length: count }, () =>
+                    makeApplicationTrackerStatus({
+                        applicationTrackerId: tracker.id,
+                        eventDate: '2026-11-17T00:00:00.000Z',
+                    }),
+                ),
+            )
+            await SaveCalendarFile(
+                steps.map((s) => s.id),
+                saveTo,
+            )
+            expect(usage.named('events exported')).toEqual([{ count: range, origin: 'app' }])
+        })
+
+        it('reports no export when the save is cancelled', async () => {
+            const usage = recordUsage()
+            const step = await dated()
+            await SaveCalendarFile([step.id], cancel)
+            expect(usage.named('events exported')).toEqual([])
+        })
     })
 })

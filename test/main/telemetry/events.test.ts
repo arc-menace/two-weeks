@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { isUsageEvent, listingBoard, scrubProps } from '../../../src/main/telemetry/events'
+import {
+    bucket,
+    listingBoard,
+    PROVIDER,
+    scrubProps,
+    USAGE_EVENTS,
+    usageProvider,
+} from '../../../src/main/telemetry/events'
+import { aiProviders } from '../../../src/main/ai/providers'
 
 describe('listingBoard', () => {
     it.each([
@@ -21,21 +29,28 @@ describe('listingBoard', () => {
 })
 
 describe('scrubProps', () => {
-    it('sends only the declared fields, of the declared kind', () => {
+    it('sends only the declared fields', () => {
         expect(
             scrubProps('listing added', {
                 board: 'greenhouse.io',
+                start: 'saved',
+                has_pay: 'no',
+                has_company: 'yes',
                 jobTitle: 'Rocket Engineer',
                 company: 'Acme',
             }),
-        ).toEqual({ board: 'greenhouse.io' })
+        ).toEqual({ board: 'greenhouse.io', start: 'saved', has_pay: 'no', has_company: 'yes' })
     })
 
     it('drops a declared field that is not text', () => {
         expect(scrubProps('listing added', { board: { company: 'Acme' } })).toEqual({})
     })
 
-    it('scrubs and caps declared text', () => {
+    it("drops a value outside its field's enum", () => {
+        expect(scrubProps('pro or con added', { side: 'Remote work' })).toEqual({})
+    })
+
+    it('scrubs and caps free text', () => {
         const { board } = scrubProps('listing added', {
             board: `https://acme.com/jobs ${'x'.repeat(200)}`,
         })
@@ -44,10 +59,38 @@ describe('scrubProps', () => {
     })
 })
 
-describe('isUsageEvent', () => {
-    it('knows only the declared events', () => {
-        expect(isUsageEvent('listing added')).toBe(true)
-        expect(isUsageEvent('toString')).toBe(false)
-        expect(isUsageEvent('company viewed')).toBe(false)
+describe('USAGE_EVENTS', () => {
+    it('declares each field with values that are short enums, never origin (track sets it)', () => {
+        for (const fields of Object.values(USAGE_EVENTS)) {
+            expect(fields).not.toHaveProperty('origin')
+            for (const spec of Object.values<readonly string[] | 'text'>(fields)) {
+                if (spec === 'text') continue
+                expect(spec.length).toBeGreaterThan(0)
+                for (const value of spec) expect(value).toMatch(/^[\w+-]{1,30}$/)
+            }
+        }
+    })
+
+    it('names every registered AI provider', () => {
+        for (const provider of aiProviders()) expect(PROVIDER).toContain(provider.id)
+        expect(usageProvider('stand-in')).toBe('other')
+    })
+})
+
+describe('bucket', () => {
+    it.each([
+        [0, null],
+        [1, '1'],
+        [2, '2-5'],
+        [5, '2-5'],
+        [6, '6-20'],
+        [21, '21+'],
+        [5000, '21+'],
+    ])('%i is %s', (n, label) => {
+        expect(bucket(n, ['1', '2-5', '6-20', '21+'])).toBe(label)
+    })
+
+    it('starts at zero when the first label does', () => {
+        expect(bucket(0, ['0', '1-3', '4-10', '11+'])).toBe('0')
     })
 })

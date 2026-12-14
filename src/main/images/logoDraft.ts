@@ -10,9 +10,18 @@ import { imageDataUrl } from './imageStore'
 const HOLD_MS = 30 * 60_000
 const MAX_HELD = 4
 
+/** How the modal got it, for the usage event; `source` only tells the site from the user. */
+export type LogoDraftVia = 'lookup' | 'file' | 'dropped'
+
 const held = new Map<
     string,
-    { companyId: string; bytes: Uint8Array; source: CompanyLogoSource; at: number }
+    {
+        companyId: string
+        bytes: Uint8Array
+        source: CompanyLogoSource
+        via: LogoDraftVia
+        at: number
+    }
 >()
 
 /** Keeps checked image bytes and returns the token and data URL the modal shows. */
@@ -21,9 +30,10 @@ export function holdLogoDraft(
     bytes: Uint8Array,
     ext: ImageExtension,
     source: CompanyLogoSource,
+    via: LogoDraftVia,
 ): CompanyLogoDraft {
     const token = randomUUID()
-    held.set(token, { companyId, bytes, source, at: Date.now() })
+    held.set(token, { companyId, bytes, source, via, at: Date.now() })
     // Oldest first, so the one just set survives.
     for (const old of held.keys()) {
         if (held.size <= MAX_HELD) break

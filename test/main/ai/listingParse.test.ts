@@ -25,6 +25,7 @@ import { basePackage } from '../../../src/main/listing/pay'
 import { EMPTY_PARSED_LISTING, type ParsedListing } from '../../../src/shared/listingImport'
 import { setupTestDb } from '../helpers/db'
 import { makeSkill, makeUser, makeWorkExperience, tagRow } from '../helpers/factories'
+import { recordUsage } from '../helpers/usage'
 
 const FIXTURE = fileURLToPath(new URL('./fixtures/fakeClaude.mjs', import.meta.url))
 const PROMPTS = fileURLToPath(new URL('../../../prompts', import.meta.url))
@@ -307,6 +308,52 @@ describe('ParseListingUrlUsingAi', () => {
         await expect(ParseListingUrlUsingAi('id', PAGE.url)).rejects.toThrow(
             'AI features are turned off.',
         )
+    })
+})
+
+describe('usage (sc-750)', () => {
+    const answer = (response: () => Response) =>
+        vi.stubGlobal('fetch', () => Promise.resolve(response()))
+    const listingPage = () =>
+        new Response('<html><body><h1>Staff Engineer</h1></body></html>', {
+            headers: { 'content-type': 'text/html' },
+        })
+
+    beforeEach(async () => {
+        await makeUser({ aiFeaturesEnabled: true })
+    })
+
+    afterEach(() => {
+        vi.unstubAllGlobals()
+    })
+
+    it('counts a read that worked', async () => {
+        const usage = recordUsage()
+        await scenario([reply(block({ jobTitle: 'Staff Engineer' }))])
+        answer(listingPage)
+        await ParseListingUrlUsingAi('req-ok', PAGE.url)
+        expect(usage.named('listing read')).toEqual([{ with: 'ai', result: 'ok', origin: 'app' }])
+    })
+
+    it('counts a read the model failed as failed', async () => {
+        const usage = recordUsage()
+        fake.claude = null
+        answer(listingPage)
+        await expect(ParseListingUrlUsingAi('req-fail', PAGE.url)).rejects.toThrow()
+        expect(usage.named('listing read')).toEqual([
+            { with: 'ai', result: 'failed', origin: 'app' },
+        ])
+    })
+
+    it('counts a site limiting requests as rate_limited', async () => {
+        const usage = recordUsage()
+        answer(() => new Response('', { status: 429, headers: { 'retry-after': '1' } }))
+        await expect(ParseListingUrlUsingAi('req-limited', PAGE.url)).rejects.toThrow(
+            'is limiting requests',
+        )
+        expect(usage.named('listing read')).toEqual([
+            { with: 'ai', result: 'rate_limited', origin: 'app' },
+        ])
     })
 })
 

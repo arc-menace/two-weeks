@@ -122,8 +122,8 @@ export const useCompanyStore = defineStore('companies', {
 
         /** Pass `noUndo` from inside a form, whose draft would be left pointing at a
          *  deleted company. */
-        async createCompany(input: NewCompany, record = recordUndo) {
-            const id = await window.api.createCompany(input)
+        async createCompany(input: NewCompany, record = recordUndo, imported?: true) {
+            const id = await window.api.createCompany(input, imported)
             await this.loadCompanies()
             recordCreate(
                 record,

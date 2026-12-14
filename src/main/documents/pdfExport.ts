@@ -18,6 +18,7 @@ import { GetUser } from '../handlers/userHandler'
 import { renderCacheKey, RenderSaved } from '../render/renderDocument'
 import { pathSegments, toRelative } from './documentPaths'
 import { ReadDocument } from './documentFiles'
+import { track, trackOnce } from '../telemetry/telemetry'
 
 const COPY_MAX_AGE_MS = 24 * 60 * 60_000
 
@@ -94,6 +95,8 @@ export async function StartPdfDrag(
     let file = prepared.get(toRelative(pathSegments(relative)))
     if (!file || !existsSync(file)) file = (await PrepareDragPdf(relative, trackerId)).file
     start(file)
+    // Each drag says nothing new after the first, and one can start on every press.
+    trackOnce('pdf drag', 'document exported', { format: 'pdf', route: 'drag' })
 }
 
 /** Deletes drag copies older than a day; one being dragged now is minutes old. */
@@ -135,6 +138,7 @@ export async function SavePdfAs(
     const target = await pickSavePath(path.join(folder, name))
     if (!target) return null
     await copyFile(pdfPath, target)
+    track('document exported', { format: 'pdf', route: 'save-dialog' })
     await rememberExportFolder(path.dirname(target))
     return path.basename(target)
 }
@@ -160,6 +164,7 @@ export async function WritePdf(
     if (existing?.isDirectory() || (existing && !replace))
         throw new AppError('errors.documents.pdfExport.exists', { file })
     await copyFile(pdfPath, file)
+    track('document exported', { format: 'pdf', route: 'cli' })
     return file
 }
 

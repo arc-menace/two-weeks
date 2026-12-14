@@ -67,6 +67,7 @@ import type {
     NewWorkExperience,
 } from '../../../src/models'
 import { useFakeClock } from '../helpers/clock'
+import { recordUsage } from '../helpers/usage'
 import { setupTestDb, writableDb } from '../helpers/db'
 import {
     isoDaysFromNow,
@@ -1202,5 +1203,94 @@ describe('journal tags (sc-334)', () => {
         const job = await GetWorkExperience(created.id)
         expect(job?.tags).toEqual(['Go'])
         expect(job?.entries[0]?.tags).toEqual(['Kafka'])
+    })
+})
+
+describe('journal item added (usage event)', () => {
+    const sections = (usage: ReturnType<typeof recordUsage>) =>
+        usage.named('journal item added').map((p) => p.section)
+
+    it('names the section each create adds to', async () => {
+        const experience = await makeWorkExperience()
+        const contact = await makeContact()
+        const usage = recordUsage()
+
+        await CreateWorkExperience(newExperience())
+        await CreateJournalEntry(newEntry({ workExperienceId: experience.id }))
+        await CreateJournalEntry(newEntry({ workExperienceId: null }))
+        await CreateEducation(newEducation())
+        await CreateCertification(newCertification())
+        await CreateAward({
+            workExperienceId: null,
+            name: 'MVP',
+            issuer: null,
+            description: null,
+            receivedMonth: null,
+            tags: [],
+        })
+        await CreateSkill({ name: 'Rust', yearsOfExperience: null, note: null })
+        await CreateWorkExperienceReference({
+            workExperienceId: experience.id,
+            contactId: contact.id,
+            relationship: null,
+        })
+
+        expect(sections(usage)).toEqual([
+            'experience',
+            'highlight',
+            'outside_work',
+            'education',
+            'certification',
+            'award',
+            'skill',
+            'reference',
+        ])
+        expect(usage.named('journal item added')[0]).toEqual({
+            section: 'experience',
+            origin: 'app',
+        })
+    })
+
+    it('counts a new job saved with its highlights as the job and each highlight', async () => {
+        const usage = recordUsage()
+        await CreateWorkExperienceWithEntries({
+            ...newExperience(),
+            entries: [ownEntry('One'), ownEntry('Two')],
+        })
+        expect(sections(usage)).toEqual(['experience', 'highlight', 'highlight'])
+    })
+
+    it("counts none of a resume import's creates, which the import's AI session covers", async () => {
+        const experience = await makeWorkExperience()
+        const usage = recordUsage()
+
+        await CreateWorkExperience(newExperience(), true)
+        await CreateJournalEntry(newEntry({ workExperienceId: experience.id }), true)
+        await CreateJournalEntry(newEntry({ workExperienceId: null }), true)
+        await CreateEducation(newEducation(), true)
+        await CreateCertification(newCertification(), true)
+        await CreateAward(
+            {
+                workExperienceId: null,
+                name: 'MVP',
+                issuer: null,
+                description: null,
+                receivedMonth: null,
+                tags: [],
+            },
+            true,
+        )
+        await CreateSkill({ name: 'Rust', yearsOfExperience: null, note: null }, true)
+
+        expect(sections(usage)).toEqual([])
+    })
+
+    it('sends nothing for a create that is refused', async () => {
+        const usage = recordUsage()
+        await expect(CreateWorkExperience(newExperience({ title: ' ' }))).rejects.toThrow(AppError)
+        await expect(
+            CreateWorkExperienceWithEntries({ ...newExperience(), entries: [ownEntry('')] }),
+        ).rejects.toThrow(AppError)
+        expect(sections(usage)).toEqual([])
     })
 })

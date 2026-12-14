@@ -9,7 +9,7 @@ import { recordUndo, undoBatch, type RecordUndo } from './undo'
 import { entryChangesFromInterview, entryFromDraft, type EntryChange } from '../drafts/journalDraft'
 import type { JournalEntryUpdate, NewJournalEntry } from '../models'
 import type { AiUsage } from '../shared/ai'
-import type { ClaimJournalChange, FlaggedClaim } from '../shared/claimCheck'
+import type { ClaimCheckFrom, ClaimJournalChange, FlaggedClaim } from '../shared/claimCheck'
 import { useJournalStore } from '../store/journal'
 import { formatNumber, t } from '../i18n'
 import { labelMap } from '../shared/labels'
@@ -120,10 +120,10 @@ export function createClaimCheck({
         }
     }
 
-    async function run() {
+    async function run(from: ClaimCheckFrom = 'button') {
         if (busy.value) return
         const doc = read()
-        const result = await request('checking', (id) => api.checkClaims(id, doc))
+        const result = await request('checking', (id) => api.checkClaims(id, doc, from))
         if (!result) return
         claims.value = result.claims.map((c) => ({ ...c, answer: '' }))
         checked.value = result.checked

@@ -1,6 +1,6 @@
 // What a job search write accepts. Create and update share one validator, so
 // each rule runs through both paths. Delete keeps the last search (SET-27).
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import * as schema from '../../../src/db/schema'
 import {
     CreateJobSearch,
@@ -12,8 +12,15 @@ import { AppError } from '../../../src/main/handlers/shared'
 import { tm } from '../../../src/i18n'
 import type { NewJobSearch } from '../../../src/models'
 import { LAST_JOB_SEARCH_ERROR, MAX_JOB_SEARCH_NAME_LENGTH } from '../../../src/shared/jobSearch'
+import { initTelemetry } from '../../../src/main/telemetry/telemetry'
 import { setupTestDb } from '../helpers/db'
-import { makeJobSearch, rawRow } from '../helpers/factories'
+import {
+    makeApplicationTracker,
+    makeApplicationTrackerStatus,
+    makeJobSearch,
+    rawRow,
+} from '../helpers/factories'
+import { recordUsage } from '../helpers/usage'
 
 setupTestDb()
 
@@ -136,6 +143,66 @@ it('an update of a missing id rejects as a missing jobSearch', async () => {
     await expect(UpdateJobSearch({ ...existing!, id })).rejects.toThrow(
         new AppError('errors.data.shared.notFound.jobSearch', { id }),
     )
+})
+
+describe('finishing a search', () => {
+    afterEach(() => initTelemetry({ crash: null, usage: null }))
+
+    /** Ends a fresh search `days` after its start. */
+    async function finish(days: number, overrides: Parameters<typeof makeJobSearch>[0] = {}) {
+        const start = new Date(2026, 0, 1)
+        const search = await GetJobSearch(
+            (await makeJobSearch({ startDate: start.toISOString(), ...overrides })).id,
+        )
+        const endDate = new Date(2026, 0, 1 + days)
+        return UpdateJobSearch({ ...search!, endDate })
+    }
+
+    it.each([
+        [0, '0-30'],
+        [30, '0-30'],
+        [31, '31-90'],
+        [91, '91-180'],
+        [180, '91-180'],
+        [181, '181+'],
+        [200, '181+'],
+    ])('reports a search ended %i days after its start as %s', async (days, range) => {
+        const usage = recordUsage()
+        await finish(days)
+        expect(usage.named('job search finished')).toEqual([
+            { days: range, accepted_offer: 'no', origin: 'app' },
+        ])
+    })
+
+    it('says whether any live application in it has an accepted step', async () => {
+        const accepted = await makeJobSearch()
+        const tracker = await makeApplicationTracker({ jobSearchId: accepted.id })
+        await makeApplicationTrackerStatus({ applicationTrackerId: tracker.id, kind: 'accepted' })
+        const deleted = await makeJobSearch()
+        const gone = await makeApplicationTracker({
+            jobSearchId: deleted.id,
+            objectDeleted: new Date().toISOString(),
+        })
+        await makeApplicationTrackerStatus({ applicationTrackerId: gone.id, kind: 'accepted' })
+        const usage = recordUsage()
+        for (const { id } of [accepted, deleted]) {
+            const search = await GetJobSearch(id)
+            await UpdateJobSearch({ ...search!, endDate: new Date() })
+        }
+        expect(usage.named('job search finished').map((e) => e.accepted_offer)).toEqual([
+            'yes',
+            'no',
+        ])
+    })
+
+    it('reports only an end date being set, not one changed or cleared', async () => {
+        const search = await finish(10)
+        const usage = recordUsage()
+        const moved = await UpdateJobSearch({ ...search, endDate: new Date(2026, 0, 20) })
+        await UpdateJobSearch({ ...moved, endDate: null })
+        await UpdateJobSearch({ ...moved, name: 'Renamed', endDate: null })
+        expect(usage.named('job search finished')).toEqual([])
+    })
 })
 
 describe('DeleteJobSearch', () => {

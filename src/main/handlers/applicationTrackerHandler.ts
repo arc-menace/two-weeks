@@ -2,14 +2,26 @@ import { and, eq, inArray, isNotNull, sql } from 'drizzle-orm'
 import { getDb, writeTransaction } from '../../db'
 import { notDeleted, NOT_DELETED } from '../../db/filters'
 import * as schema from '../../db/schema'
-import { mapApplicationTracker, mapTrackerParts, stepsUpdatedOf } from '../../db/mappers'
+import {
+    mapApplicationTracker,
+    mapApplicationTrackerStatus,
+    mapTrackerParts,
+    parseDate,
+    stepsUpdatedOf,
+} from '../../db/mappers'
 import { applicationTrackerWith, trackerPartsWith } from './hydration'
-import { assertLive, deleteOwned, notFound, restoreDeleted, AppError, type Tx } from './shared'
+import { assertLive, deleteOwnedIn, notFound, restoreDeleted, AppError, type Tx } from './shared'
 import { insertCompensation } from './compensationHandler'
 import { insertJobListing } from './jobListingHandler'
 import { linkedCompanyId } from './companyHandler'
-import { APPLIED_STATUS, SAVED_STATUS } from '../../shared/applicationStatus'
-import { isAfterToday, startOfDay } from '../../shared/applicationStats'
+import {
+    APPLIED_STATUS,
+    currentStatus,
+    SAVED_STATUS,
+    sameDay,
+    type StatusKind,
+} from '../../shared/applicationStatus'
+import { DAY_MS, isAfterToday, startOfDay } from '../../shared/applicationStats'
 import { firstKeys } from '../../shared/orderKey'
 import type {
     ApplicationStatusOption,
@@ -20,8 +32,8 @@ import type {
     TrackerParts,
 } from '../../models'
 import { nowDate, nowIso } from '../../db/clock'
-import { listingBoard } from '../telemetry/events'
-import { track } from '../telemetry/telemetry'
+import { listingBoard, yesNo } from '../telemetry/events'
+import { readForUsage, track } from '../telemetry/telemetry'
 
 export async function GetAllApplicationTrackers() {
     const rows = await getDb().query.applicationTrackerTable.findMany({
@@ -94,7 +106,12 @@ export async function GetApplicationTrackerParts(asked: TrackerPartIds): Promise
  *  tracker never leaves its listing, the listing's pay or a new company behind. */
 export async function CreateApplication(input: NewApplication) {
     const id = await writeTransaction(async (tx) => (await insertApplication(tx, input)).id)
-    track('listing added', { board: listingBoard(input.jobListing.jobListingUrl) })
+    track('listing added', {
+        board: listingBoard(input.jobListing.jobListingUrl),
+        start: input.applied ? 'applied' : 'saved',
+        has_pay: yesNo(input.compensation ?? input.jobListing.compensationId),
+        has_company: yesNo(input.jobListing.companyId ?? input.newCompany),
+    })
     return id
 }
 
@@ -229,6 +246,12 @@ export async function SetApplicationTrackerFavorite(id: string, favorite: boolea
             .returning({ id: schema.applicationTrackerTable.id }),
     )
     if (updated.length === 0) throw notFound('applicationTracker', id)
+    if (favorite) {
+        const kind = await readForUsage(async () =>
+            currentStepKind(getDb(), id, await autoCompleteSetting()),
+        )
+        if (kind) track('application favorited', { kind })
+    }
 }
 
 /** Only the first call writes, so the stamp is when it first showed. */
@@ -255,7 +278,51 @@ export async function MarkApplicationTrackerCelebrated(id: string) {
 
 // Owns its statuses, its listing and its contact links; not the contacts.
 export async function DeleteApplicationTracker(id: string) {
-    return deleteOwned(schema.applicationTrackerTable, id)
+    const autoComplete = (await readForUsage(autoCompleteSetting)) ?? true
+    const deleted = await writeTransaction(async (tx) => {
+        // Read first: the cascade takes the steps the stage comes from.
+        const [tracker] = await tx
+            .select({ objectCreated: schema.applicationTrackerTable.objectCreated })
+            .from(schema.applicationTrackerTable)
+            .where(eq(schema.applicationTrackerTable.id, id))
+        const stage = await currentStepKind(tx, id, autoComplete)
+        if (!(await deleteOwnedIn(tx, schema.applicationTrackerTable, id))) return null
+        return { created: tracker ? parseDate(tracker.objectCreated) : nowDate(), stage }
+    })
+    if (!deleted) return false
+    const age = trackerAge(deleted.created, nowDate())
+    track('application deleted', { age, stage: deleted.stage })
+    return true
+}
+
+/** How long an application lived: by calendar day, then by days. */
+function trackerAge(created: Date, now: Date) {
+    if (sameDay(created, now)) return 'same_day'
+    const days = (now.getTime() - created.getTime()) / DAY_MS
+    if (days <= 7) return 'week'
+    return days <= 31 ? 'month' : 'older'
+}
+
+/** The column's default when the row is missing, so a usage read never fails the write it follows. */
+async function autoCompleteSetting() {
+    const [row] = await getDb()
+        .select({ autoComplete: schema.userTable.autoCompleteStatuses })
+        .from(schema.userTable)
+        .where(eq(schema.userTable.id, schema.USER_ID))
+    return row?.autoComplete ?? true
+}
+
+/** The current step's kind for usage events: `other` for a step of no kind, or none done yet. */
+async function currentStepKind(
+    db: Tx | ReturnType<typeof getDb>,
+    applicationTrackerId: string,
+    autoComplete: boolean,
+): Promise<StatusKind | 'other'> {
+    const rows = await db.query.applicationTrackerStatusTable.findMany({
+        where: { applicationTrackerId, ...NOT_DELETED },
+    })
+    const current = currentStatus(rows.map(mapApplicationTrackerStatus), autoComplete, nowDate())
+    return current?.kind ?? 'other'
 }
 
 /** Leaves out the links to contacts deleted since, as RestoreWorkExperience does. */
