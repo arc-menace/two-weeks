@@ -361,7 +361,13 @@ button {
 
 .logo {
     display: inline-flex;
+    flex: none;
     width: 2.25rem;
+}
+
+/* The svg has a viewBox and no size of its own, which WebKit lays out at zero width in a flex box. */
+.logo svg {
+    width: 100%;
 }
 
 /* For the logo and the toggle's icon, shown in one theme only. `display` can't take light-dark(),
