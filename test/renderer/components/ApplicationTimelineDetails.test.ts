@@ -270,7 +270,7 @@ describe('resume sent', () => {
         expect(labels).toEqual(['TailoredLinked', 'New', 'Old'])
     })
 
-    it('links a folder resume and marks it sent on save', async () => {
+    it('links a folder resume and marks it sent on save, as the Applied step', async () => {
         api.indexDocuments.mockResolvedValue([entry({ path: 'General' })])
         api.linkApplicationDocument.mockResolvedValue('new-link')
         await mountTimeline('applied')
@@ -283,7 +283,11 @@ describe('resume sent', () => {
             kind: 'resume',
             path: 'General',
         })
-        expect(api.setApplicationDocumentSent).toHaveBeenCalledWith('new-link', true)
+        expect(api.setApplicationDocumentSent).toHaveBeenCalledWith(
+            'new-link',
+            true,
+            'applied_step',
+        )
     })
 
     it('opens on the resume last marked sent and unmarks it when another is picked', async () => {
@@ -302,8 +306,8 @@ describe('resume sent', () => {
         await save()
 
         expect(api.setApplicationDocumentSent.mock.calls).toEqual([
-            ['other', true],
-            ['sent', false],
+            ['other', true, 'applied_step'],
+            ['sent', false, undefined],
         ])
     })
 
@@ -359,7 +363,7 @@ describe('resume sent on a new step', () => {
         await wrapper.find('[aria-label="Clear Resume sent (optional)"]').trigger('click')
         await save()
 
-        expect(api.setApplicationDocumentSent.mock.calls).toEqual([['sent', false]])
+        expect(api.setApplicationDocumentSent.mock.calls).toEqual([['sent', false, undefined]])
         expect(api.linkApplicationDocument).not.toHaveBeenCalled()
     })
 })

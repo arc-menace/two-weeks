@@ -8,6 +8,7 @@ import { AnswerClaimQuestions, CheckClaims, StopClaimCheck } from '../../../src/
 import { MAX_CLAIM_DOCUMENT_CHARS } from '../../../src/shared/claimCheck'
 import * as schema from '../../../src/db/schema'
 import { setupTestDb, writableDb } from '../helpers/db'
+import { recordUsage } from '../helpers/usage'
 import { makeJournalEntry, makeUser, makeWorkExperience } from '../helpers/factories'
 import { useFakeProvider } from './fakeProvider'
 
@@ -91,6 +92,46 @@ describe('CheckClaims', () => {
     ])('refuses %s', async (_case, text, message) => {
         await expect(CheckClaims('c1', { path: 'r.md', text })).rejects.toThrow(message)
         expect(ai.starts).toBe(0)
+    })
+})
+
+describe('the usage event', () => {
+    it('counts a finished check from the button, with how many it flagged', async () => {
+        ai.script.push(() => FLAGGED)
+        const usage = recordUsage()
+        await CheckClaims('c1', { path: 'resume.md', text: DOCUMENT })
+        expect(usage.named('claim check run')).toEqual([
+            { outcome: 'done', flagged: '1-2', from: 'button', origin: 'app' },
+        ])
+    })
+
+    it('says when "Tailor with AI" ran it, and counts none flagged as 0', async () => {
+        ai.script.push(() => '<claims>{"checked":2,"flagged":[]}</claims>')
+        const usage = recordUsage()
+        await CheckClaims('c1', { path: 'resume.md', text: DOCUMENT }, 'tailor')
+        expect(usage.named('claim check run')).toEqual([
+            { outcome: 'done', flagged: '0', from: 'tailor', origin: 'app' },
+        ])
+    })
+
+    it('counts a stopped check as stopped, its flagged count unknown', async () => {
+        ai.script.push(() => null)
+        const usage = recordUsage()
+        const checking = CheckClaims('c1', { path: 'resume.md', text: DOCUMENT })
+        await waitForSession()
+        await StopClaimCheck('c1')
+        await checking
+        expect(usage.named('claim check run')).toEqual([
+            { outcome: 'stopped', from: 'button', flagged: 'unknown', origin: 'app' },
+        ])
+    })
+
+    it('counts a refused check as failed', async () => {
+        const usage = recordUsage()
+        await expect(CheckClaims('c1', { path: 'r.md', text: ' ' }, 'tailor')).rejects.toThrow()
+        expect(usage.named('claim check run')).toEqual([
+            { outcome: 'failed', from: 'tailor', flagged: 'unknown', origin: 'app' },
+        ])
     })
 })
 

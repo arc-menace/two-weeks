@@ -18,7 +18,16 @@ export type AppStatus = {
     dbFile: string
 }
 
-export type RpcRequest = { id: number; token: string; method: string; params: unknown[] }
+/** Which client sent it, for usage events; a request without one is the CLI's. */
+export type RpcClient = 'cli' | 'mcp'
+
+export type RpcRequest = {
+    id: number
+    token: string
+    method: string
+    params: unknown[]
+    client?: RpcClient
+}
 
 /** `app` errors are the handlers' own messages (AppError), safe to show as-is. `rateLimited` is
  *  one too, from a site that answered 429, apart so a script can wait `retryAfterMs` and retry. */

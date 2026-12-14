@@ -23,6 +23,7 @@ import {
 import type { RenderResult } from '../../shared/render'
 import { DOCUMENT_LOCALE } from '../../i18n'
 import { AppError } from '../handlers/shared'
+import { track } from '../telemetry/telemetry'
 import { RenderFolder } from '../render/renderDocument'
 import { isDocumentFolder } from './documentFolder'
 import { pathSegments, toRelative } from './documentPaths'
@@ -154,6 +155,7 @@ export async function RestoreDocumentVersion(relative: string, oid: string, vers
     const doc = await writeDocumentFiles(current.path, restored, false, removed)
     const { inside } = await DocumentRoot(doc.path)
     noteHistory(folder, [inside], { text: `Restored ${inside} to ${when}` })
+    track('document restored', { from: 'version' })
     // The write happened; a failed commit keeps the note for the next try.
     await commitHistorySoon(folder)
     return doc
@@ -178,6 +180,7 @@ export async function RestoreDeletedDocument(relative: string, oid: string) {
     const files = await filesAt(folder, oid, inside)
     const doc = await writeDocumentFiles(relative, files, true)
     noteHistory(folder, [inside], { text: `Restored ${inside}` })
+    track('document restored', { from: 'deleted' })
     await commitHistorySoon(folder)
     return doc
 }

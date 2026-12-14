@@ -15,12 +15,15 @@ import { companyProfileForPrompt } from '../../shared/companyProfile'
 import {
     companyFacts,
     RESEARCH_FACT_LABELS,
+    type CompanyResearchProposal,
     type CompanyResearchSave,
     type ResearchJob,
     type ResearchJobOutcome,
 } from '../../shared/companyResearch'
 import { formatRating } from '../../shared/companyRating'
 import { nowIso } from '../../db/clock'
+import { track } from '../telemetry/telemetry'
+import { bucket } from '../telemetry/events'
 
 const PROMPT_DIR = 'company-research'
 /** Searching and reading pages takes a while; past this the run is a failure. */
@@ -29,7 +32,8 @@ const MAX_BATCH = 200
 
 export type ResearchEmitter = (jobs: ResearchJob[]) => void
 
-type Job = ResearchJob & { controller: AbortController }
+/** `batch` is how many were queued together, for telemetry; memory only, so it isn't saved. */
+type Job = ResearchJob & { controller: AbortController; batch: number }
 
 const jobs: Job[] = []
 let emit: ResearchEmitter = () => {}
@@ -39,7 +43,13 @@ let restoring: Promise<void> = Promise.resolve()
 // Bumped on shutdown, so a restore still loading knows the app is quitting.
 let generation = 0
 
-const publicJob = ({ controller: _controller, ...job }: Job): ResearchJob => job
+const publicJob = ({ controller: _controller, batch: _batch, ...job }: Job): ResearchJob => job
+
+const BATCH = ['1', '2-5', '6+'] as const
+
+function trackEnded(job: Job, outcome: 'ready' | 'failed' | 'cancelled') {
+    track('company research ended', { outcome, batch: bucket(job.batch, BATCH) ?? '1' })
+}
 
 function changed() {
     const list = jobs.map(publicJob)
@@ -70,6 +80,7 @@ async function restore() {
 }
 
 async function restoreSaved(at: number) {
+    const requeued: Job[] = []
     for (const saved of await readResearchJobs()) {
         if (jobs.some((j) => j.companyId === saved.companyId)) continue
         const company = await GetCompany(saved.companyId)
@@ -77,14 +88,23 @@ async function restoreSaved(at: number) {
         if (generation !== at) return
         // A company deleted since has nothing to research or save to.
         if (!company) continue
-        const job = { ...saved, companyName: company.name, controller: new AbortController() }
+        const job = {
+            ...saved,
+            companyName: company.name,
+            controller: new AbortController(),
+            batch: 1,
+        }
         // A run cut off by the quit left nothing behind, and the user asked for it, so it runs again.
         if (job.state === 'running' || job.state === 'queued') {
-            jobs.push({ ...job, state: 'queued', model: null, effort: null, usage: null })
+            const queued: Job = { ...job, state: 'queued', model: null, effort: null, usage: null }
+            requeued.push(queued)
+            jobs.push(queued)
         } else {
             jobs.push(job)
         }
     }
+    // The batches they came in aren't saved, so the ones queued again count as one.
+    for (const job of requeued) job.batch = requeued.length
     if (generation !== at) return
     changed()
     void pump()
@@ -104,13 +124,14 @@ export async function ResearchCompanies(companyIds: unknown, onChange: ResearchE
     await restoring
     emit = onChange
 
+    const batch: Job[] = []
     for (const id of new Set(companyIds)) {
         const existing = jobs.findIndex((j) => j.companyId === id)
         if (existing !== -1 && ['queued', 'running'].includes(jobs[existing]!.state)) continue
         const company = await GetCompany(id)
         if (!company) continue
         if (existing !== -1) jobs.splice(existing, 1)
-        jobs.push({
+        const job: Job = {
             id: randomUUID(),
             companyId: id,
             companyName: company.name,
@@ -119,8 +140,12 @@ export async function ResearchCompanies(companyIds: unknown, onChange: ResearchE
             effort: null,
             usage: null,
             controller: new AbortController(),
-        })
+            batch: 1,
+        }
+        batch.push(job)
+        jobs.push(job)
     }
+    for (const job of batch) job.batch = batch.length
     changed()
     void pump()
 }
@@ -129,9 +154,12 @@ export async function ResearchCompanies(companyIds: unknown, onChange: ResearchE
 export function RemoveResearchJob(jobId: string): Promise<void> {
     const at = jobs.findIndex((j) => j.id === jobId)
     if (at !== -1) {
-        const [job] = jobs.splice(at, 1)
-        job!.controller.abort()
+        const job = jobs.splice(at, 1)[0]!
+        job.controller.abort()
         changed()
+        if (job.state === 'queued' || job.state === 'running') trackEnded(job, 'cancelled')
+        else if (job.state === 'ready')
+            track('company research reviewed', { result: 'discarded', kept: 'none' })
     }
     return Promise.resolve()
 }
@@ -154,9 +182,24 @@ export function FinishResearchForCompany(companyId: string) {
 
 /** Saves the accepted facts, then drops the company's ready job; a failed save keeps it to retry. */
 export async function SaveResearch(companyId: string, save: CompanyResearchSave) {
+    const job = jobs.find((j) => j.companyId === companyId && j.state === 'ready')
     const company = await SaveCompanyResearch(companyId, save)
     FinishResearchForCompany(companyId)
+    if (job?.state === 'ready') {
+        track('company research reviewed', { result: 'saved', kept: keptOf(job.proposal, save) })
+    }
     return company
+}
+
+/** How much of the proposal the save kept, counting each field, each fact and the notes. */
+function keptOf(proposal: CompanyResearchProposal, save: CompanyResearchSave) {
+    const items = (p: { fields?: unknown; facts?: unknown; notes?: unknown }) =>
+        (Array.isArray(p.fields) ? p.fields.length : 0) +
+        (Array.isArray(p.facts) ? p.facts.length : 0) +
+        (typeof p.notes === 'string' && p.notes.trim() ? 1 : 0)
+    const kept = items(save)
+    if (kept === 0) return 'none'
+    return kept >= items(proposal) ? 'all' : 'some'
 }
 
 /**
@@ -174,8 +217,10 @@ async function pump() {
     running = true
     moveJob(job, { state: 'running' })
     changed()
+    let outcome: 'ready' | 'failed' = 'failed'
     try {
         moveJob(job, { state: 'ready', proposal: await research(job) })
+        outcome = 'ready'
     } catch (err) {
         moveJob(job, {
             state: 'failed',
@@ -190,8 +235,11 @@ async function pump() {
     } finally {
         running = false
     }
-    // A cancelled job is already gone from the list.
-    if (!job.controller.signal.aborted) changed()
+    // A cancelled job is already gone from the list, and counted as cancelled when it went.
+    if (!job.controller.signal.aborted) {
+        changed()
+        trackEnded(job, outcome)
+    }
     void pump()
 }
 

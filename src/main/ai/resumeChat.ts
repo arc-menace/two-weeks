@@ -31,7 +31,7 @@ import {
 } from './resumeChatChecks'
 import { documentValidationSettings } from '../../shared/resumeValidation'
 import { historyText, journalText, listingText } from './chatContext'
-import { takeResumeBuild } from './resumeBuild'
+import { takeResumeBuild, trackResumeBuild, type BuildJob } from './resumeBuild'
 import { ChatLog, chatKeyOf } from './chatTranscripts'
 import { AppError } from '../handlers/shared'
 import type { Message } from '../../i18n'
@@ -122,6 +122,9 @@ class Chat extends AiConversation<ChatReply> {
     /** The latest post-edit check, kept so a test or a caller can wait for it rather than guess. */
     checked: Promise<void> = Promise.resolve()
 
+    /** The document's page count as the last check rendered it, for the build's usage event. */
+    private pages: number | null = null
+
     constructor(
         readonly id: string,
         /** The document's path in the resume folder, for the check's render. */
@@ -133,8 +136,17 @@ class Chat extends AiConversation<ChatReply> {
         private style: ResumeChatStyle | null,
         /** What the user saw, saved under the document's id. */
         private log: ChatLog,
+        /** A "New resume with AI" build whose first reply hasn't ended; null for any other chat. */
+        private build: BuildJob | null = null,
     ) {
         super()
+    }
+
+    /** Reports the build once, when its first reply ends or the session goes first. */
+    endBuild(outcome: 'done' | 'stopped' | 'failed') {
+        if (this.build === null) return
+        trackResumeBuild(outcome, this.build, this.pages)
+        this.build = null
     }
 
     /**
@@ -294,11 +306,12 @@ class Chat extends AiConversation<ChatReply> {
         if (end.noCanary) {
             // Nothing of the reply reached the filters; edits from earlier in it stay. The
             // session ends, and the next message carries the chat on in a fresh one.
+            this.endBuild('failed')
             return this.emit({ type: 'error', message: { key: 'errors.ai.resumeChat.noCanary' } })
         }
         if (end.error !== null) {
             this.emit({ type: 'error', message: end.error, ...(end.signIn && { signIn: true }) })
-            return this.finishTurn()
+            return this.finishTurn('failed')
         }
         if (!reply.turnErrors.length) return this.checkThenFinish(reply)
         const errors = reply.turnErrors.map((e) => e.error).join(' ')
@@ -311,7 +324,7 @@ class Chat extends AiConversation<ChatReply> {
             type: 'error',
             message: { key: 'errors.ai.resumeChat.editsFailed', params: { errors } },
         })
-        this.finishTurn()
+        this.finishTurn('failed')
     }
 
     /**
@@ -358,6 +371,7 @@ class Chat extends AiConversation<ChatReply> {
         const reporting: DraftRenderer = async (path, draft) => {
             const result = await render(path, draft)
             if (draft === after && result?.ok && result.pages !== null && this.reply === reply) {
+                this.pages = result.pages
                 this.emit({ type: 'checked', pages: result.pages })
             }
             return result
@@ -431,13 +445,16 @@ class Chat extends AiConversation<ChatReply> {
         ].join('\n\n')
     }
 
-    private finishTurn() {
+    /** `outcome` is for a build's usage event: a reply whose problems the check left is still done. */
+    private finishTurn(outcome: 'done' | 'failed' = 'done') {
+        this.endBuild(outcome)
         const usage = this.endReply()
         this.log.save()
         this.emit({ type: 'turnEnd', ...(usage && { usage }) })
     }
 
     protected onExit(error: Message | null, signIn?: true) {
+        this.endBuild(error ? 'failed' : 'stopped')
         this.log.save()
         this.log.close()
         if (error) this.emit({ type: 'error', message: error, ...(signIn && { signIn }) })
@@ -544,7 +561,29 @@ export async function StartResumeChat(
     options: ResumeChatStartOptions,
     emit: ResumeChatEmitter,
 ): Promise<ChatStarted> {
-    await chats.start(sessionId, async () => {
+    // Filled in by the start, so a build its failure takes with it is still reported.
+    const started: Started = {}
+    try {
+        await startChat(sessionId, options, emit, started)
+    } catch (err) {
+        if (started.chat) started.chat.endBuild('failed')
+        else if (started.build) trackResumeBuild('failed', started.build, null)
+        throw err
+    }
+    // A stop while it was starting: no session opened, so no reply or exit reports the build.
+    if (started.chat?.phaseName === 'opening') started.chat.endBuild('stopped')
+    return { liveChats: liveUserChats() }
+}
+
+type Started = { build?: BuildJob; chat?: Chat }
+
+function startChat(
+    sessionId: string,
+    options: ResumeChatStartOptions,
+    emit: ResumeChatEmitter,
+    started: Started,
+) {
+    return chats.start(sessionId, async () => {
         const turn = turnOf(options)
         const path = typeof options.path === 'string' ? options.path.slice(0, 1000) : ''
         const history = historyText(options.history)
@@ -554,6 +593,7 @@ export async function StartResumeChat(
         const documentId = parseFrontMatter(turn.text).id
         // A document "New resume with AI" just made: its first turn builds it (sc-297).
         const build = await takeResumeBuild(documentId)
+        if (build) started.build = build.job
         const [opening, historyPrompt, journal, master, listing] = await Promise.all([
             readPrompt(PROMPT_DIR, 'opening.md'),
             history ? readPrompt(PROMPT_DIR, 'history.md') : null,
@@ -595,7 +635,16 @@ export async function StartResumeChat(
         const key = chatKeyOf(parseFrontMatter(turn.text).id)
         // A carried-on chat's history already holds its undo notes, so the first message adds none.
         const log = new ChatLog('resume', key, options.history)
-        const chat = new Chat(sessionId, path, emit, turn.text, turn.style ?? null, log)
+        const chat = new Chat(
+            sessionId,
+            path,
+            emit,
+            turn.text,
+            turn.style ?? null,
+            log,
+            build?.job ?? null,
+        )
+        started.chat = chat
         return {
             conversation: chat,
             key,
@@ -606,7 +655,6 @@ export async function StartResumeChat(
                 }),
         }
     })
-    return { liveChats: liveUserChats() }
 }
 
 export async function SendResumeChatMessage(sessionId: string, raw: ResumeChatTurn): Promise<void> {

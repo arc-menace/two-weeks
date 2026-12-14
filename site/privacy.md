@@ -145,10 +145,16 @@ When it's on:
   you're on macOS, Windows or Linux. Before it leaves your computer, two weeks removes from the message
   anything in quotes, web and email addresses, file paths in your home folder and record ids, and keeps
   only its own files in the list of where it happened. Memory dumps of a crashed process are never sent.
-- **Usage events** go to [Aptabase](https://aptabase.com), stored in the EU. There is one today: when
-  you add an application, the website its listing link is on, by domain only (`greenhouse.io`,
-  `acme.com`), never the rest of the link. It tells us which job sites are worth reading listings from.
-  Each event also carries the app version and the name of your operating system.
+- **Usage events** go to [Aptabase](https://aptabase.com), stored in the EU. An event says that you
+  used a feature, such as adding an application, a timeline step, a company or a journal item,
+  exporting a document, changing a setting or running an AI tool, with a few fixed choices about it:
+  the kind of step or document, whether it worked, counts as ranges ("2-5") rather than exact numbers,
+  and whether it came from the app, the `two-weeks` command or an AI agent using it. AI events also
+  say which AI provider you use (Claude Code, Codex, Antigravity, GitHub Copilot or a local model),
+  never the model's messages. The one piece of text sent is when you add an application: the
+  website its listing link is on, by domain only (`greenhouse.io`, `acme.com`), never the rest of the
+  link. It tells us which job sites are worth reading listings from. Each event also carries the app
+  version and the name of your operating system.
 
 Neither carries an id. There is no account, install or device id, and nothing saved on your computer
 ties one report to another. Your notes, contacts, resumes, job titles and company names are never

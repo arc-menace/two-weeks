@@ -26,6 +26,7 @@ import {
 import { AppError } from '../../../src/main/handlers/shared'
 import { setupTestDb } from '../helpers/db'
 import { makeUser } from '../helpers/factories'
+import { recordUsage } from '../helpers/usage'
 import { useFakeProvider } from './fakeProvider'
 
 setupTestDb()
@@ -261,6 +262,13 @@ describe('the AI switch', () => {
         await expect(prepareAiTask(id)).rejects.toMatchObject(OFF)
         expect(ai.starts).toBe(0)
     })
+
+    it('counts no session for a refused task (sc-750)', async () => {
+        const usage = recordUsage()
+        await makeUser({ aiFeaturesEnabled: false })
+        await expect(prepareAiTask('resume-chat')).rejects.toMatchObject(OFF)
+        expect(usage.sent()).toEqual([])
+    })
 })
 
 describe('the web search switch', () => {
@@ -475,6 +483,95 @@ describe('how a turn ends', () => {
         expect(cli.stopped).toBe(true)
         // The feature words its error before it hears the session is gone.
         expect(order).toEqual(['turnEnd', 'exit'])
+    })
+})
+
+describe('usage (sc-750)', () => {
+    beforeEach(async () => {
+        await makeUser({ aiFeaturesEnabled: true, aiWebSearchEnabled: true })
+    })
+
+    it.each(TASKS.filter((id) => id !== 'company-research'))(
+        '%s counts its session once it has started',
+        async (id) => {
+            const usage = recordUsage()
+            await started(id)
+            expect(usage.named('ai session started')).toEqual([
+                { task: id, provider: 'claude', origin: 'app' },
+            ])
+        },
+    )
+
+    it('counts no session the app starts on its own, nor its failures', async () => {
+        const usage = recordUsage()
+        const { cli } = await started('company-research')
+        cli.fail('overloaded')
+        expect(usage.named('ai session started')).toEqual([])
+        expect(usage.named('ai session failed')).toEqual([])
+    })
+
+    const failed = (reason: string) => ({
+        task: 'resume-chat',
+        provider: 'claude',
+        reason,
+        origin: 'app',
+    })
+
+    it.each([
+        ['signed-out', 'Please run /login'],
+        ['other', 'overloaded'],
+    ])('counts a failed turn as %s, without its message', async (reason, message) => {
+        const usage = recordUsage()
+        const { cli } = await started('resume-chat')
+        cli.fail(message)
+        expect(usage.named('ai session failed')).toEqual([failed(reason)])
+    })
+
+    it.each([
+        ['signed-out', 'Please run /login'],
+        ['other', 'The CLI crashed.'],
+    ])('counts a CLI death as %s', async (reason, error) => {
+        const usage = recordUsage()
+        const { cli } = await started('resume-chat')
+        cli.exit(error)
+        expect(usage.named('ai session failed')).toEqual([failed(reason)])
+    })
+
+    it('counts a session that fails a turn and then dies once, as its first failure', async () => {
+        const usage = recordUsage()
+        const { cli } = await started('resume-chat')
+        cli.fail('overloaded')
+        cli.fail('overloaded')
+        cli.exit('Please run /login')
+        expect(usage.named('ai session failed')).toEqual([failed('other')])
+    })
+
+    it('counts a stalled turn as stalled', async () => {
+        const usage = recordUsage()
+        const session = await (await prepareAiTask('resume-chat')).start(listen().handlers)
+        vi.useFakeTimers()
+        try {
+            session.send('hello')
+            vi.advanceTimersByTime(AI_STALL_TIMEOUT_MS)
+        } finally {
+            vi.useRealTimers()
+        }
+        expect(usage.named('ai session failed')).toEqual([failed('stalled')])
+    })
+
+    it('counts a dropped canary as canary-dropped, and not the stop that follows', async () => {
+        const usage = recordUsage()
+        const { cli } = await started('resume-chat')
+        cli.reply('Sure thing!', { canary: false })
+        expect(usage.named('ai session failed')).toEqual([failed('canary-dropped')])
+    })
+
+    it('counts no failure for a turn that went fine or an exit that was asked for', async () => {
+        const usage = recordUsage()
+        const { cli } = await started('resume-chat')
+        cli.reply('Hello.')
+        cli.stop()
+        expect(usage.named('ai session failed')).toEqual([])
     })
 })
 

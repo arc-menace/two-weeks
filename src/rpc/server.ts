@@ -17,6 +17,7 @@ import { checkParams } from '../main/ipc/params'
 import { AppError } from '../main/handlers/shared'
 import { RateLimitedError } from '../main/http'
 import { asOutsideWriter } from '../main/documents/folderWatchers'
+import { trackOnce, usageOrigin, withUsageOrigin } from '../main/telemetry/telemetry'
 import {
     APP_METHODS,
     decode,
@@ -111,8 +112,9 @@ export async function startRpcServer(userData: string, hooks: RpcHooks): Promise
         const { method, params } = request
         if (!isAppMethod(method) && !isDataChannel(method) && !isSocketChannel(method))
             throw new RpcFailure('unknownMethod', `unknown method ${method}`)
+        const client = request.client === 'mcp' ? 'mcp' : 'cli'
         try {
-            return await run(method, params)
+            return await withUsageOrigin(client, () => run(method, params))
         } catch (err) {
             const safe = safeError(method, err)
             if (safe instanceof RateLimitedError) {
@@ -140,7 +142,11 @@ export async function startRpcServer(userData: string, hooks: RpcHooks): Promise
         const handler = (
             isSocketChannel(method) ? socketHandlers[method] : dataHandlers[method]
         ) as (...args: unknown[]) => Promise<unknown>
-        return { result: await asOutsideWriter(() => handler(...params)) }
+        const result = await asOutsideWriter(() => handler(...params))
+        // After it answers, like every other event: a call that failed isn't counted as use.
+        const group = method.slice(0, method.indexOf(':'))
+        trackOnce(`cli used|${usageOrigin()}|${group}`, 'cli used', { group })
+        return { result }
     }
 
     async function respond(socket: net.Socket, line: string) {

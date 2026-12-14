@@ -26,11 +26,14 @@ import { getImageDir } from '../../../src/main/images/imageStore'
 import { PreviewCompanyLogo } from '../../../src/main/images/logoPreview'
 import { lookUpSiteIcon } from '../../../src/main/images/siteIcon'
 import { AppError } from '../../../src/main/handlers/shared'
+import { CreateWorkExperience } from '../../../src/main/handlers/workExperienceHandler'
 import { setupTestDb, testDir } from '../helpers/db'
+import { recordUsage } from '../helpers/usage'
 import {
     buildCompanyProfile,
     isoDaysFromNow,
     makeCompany,
+    makeJobListing,
     PNG_BYTES,
     rawRow,
 } from '../helpers/factories'
@@ -799,5 +802,121 @@ describe('SaveCompanyResearch', () => {
         await expect(
             SaveCompanyResearch(company.id, { fields: [], facts: [], notes: 'x' }),
         ).rejects.toThrow(AppError)
+    })
+})
+
+describe('usage events', () => {
+    const input = {
+        name: 'Initech',
+        url: null,
+        description: null,
+        reviewsUrl: null,
+        reviewsRating: null,
+    }
+
+    describe('company added', () => {
+        it('says whether the company was given a website', async () => {
+            const usage = recordUsage()
+            await CreateCompany({ ...input, url: 'initech.example' })
+            await CreateCompany({ ...input, url: '  ' })
+            expect(usage.named('company added')).toEqual([
+                { has_website: 'yes', origin: 'app' },
+                { has_website: 'no', origin: 'app' },
+            ])
+        })
+
+        it('is not sent for a company a resume import made', async () => {
+            const usage = recordUsage()
+            await CreateCompany(input, true)
+            expect(usage.named('company added')).toEqual([])
+        })
+
+        it('is not sent for a company made inside another save', async () => {
+            const usage = recordUsage()
+            await CreateWorkExperience({
+                companyId: null,
+                newCompany: input,
+                title: 'Engineer',
+                description: null,
+                startMonth: null,
+                endMonth: null,
+                tags: [],
+            })
+            expect(usage.named('company added')).toEqual([])
+        })
+    })
+
+    describe('company deleted', () => {
+        it('says none when no listing names the company', async () => {
+            const company = await makeCompany()
+            const usage = recordUsage()
+            await DeleteCompany(company.id)
+            expect(usage.named('company deleted')).toEqual([
+                { applications: 'none', origin: 'app' },
+            ])
+        })
+
+        it('says left when its listings stay without it', async () => {
+            const company = await makeCompany()
+            await makeJobListing({ hirerId: company.id })
+            const usage = recordUsage()
+            await DeleteCompany(company.id)
+            expect(usage.named('company deleted')).toEqual([
+                { applications: 'left', origin: 'app' },
+            ])
+        })
+
+        it('says moved when its listings go to another company', async () => {
+            const [from, to] = [await makeCompany(), await makeCompany()]
+            await makeJobListing({ companyId: from.id })
+            const usage = recordUsage()
+            await DeleteCompany(from.id, to.id)
+            expect(usage.named('company deleted')).toEqual([
+                { applications: 'moved', origin: 'app' },
+            ])
+        })
+
+        it('says none when moving a company with no listings, and nothing for one already gone', async () => {
+            const [from, to] = [await makeCompany(), await makeCompany()]
+            const gone = await makeCompany({ objectDeleted: isoDaysFromNow(-1) })
+            const usage = recordUsage()
+            await DeleteCompany(from.id, to.id)
+            await DeleteCompany(gone.id)
+            expect(usage.named('company deleted')).toEqual([
+                { applications: 'none', origin: 'app' },
+            ])
+        })
+    })
+
+    describe('company logo set', () => {
+        it('says lookup for a site logo, file for a chosen image, dropped for a dropped one, removed for a clear', async () => {
+            const company = await makeCompany()
+            fetchIcon.mockResolvedValue(PNG_BYTES)
+            const usage = recordUsage()
+
+            const found = await DraftCompanyLogoFromSite(company.id)
+            await SaveCompanyLogo(company.id, found.draft!.token)
+            const picked = await DraftCompanyLogoFromFile(company.id, await pickable('p.png'))
+            await SaveCompanyLogo(company.id, picked.token)
+            const dropped = await DraftCompanyLogoFromBytes(company.id, PNG_BYTES)
+            await SaveCompanyLogo(company.id, dropped.token)
+            await ClearCompanyLogo(company.id)
+
+            expect(usage.named('company logo set')).toEqual([
+                { source: 'lookup', origin: 'app' },
+                { source: 'file', origin: 'app' },
+                { source: 'dropped', origin: 'app' },
+                { source: 'removed', origin: 'app' },
+            ])
+        })
+
+        it('is not sent for the automatic lookup or a save that fails', async () => {
+            const company = await makeCompany()
+            fetchIcon.mockResolvedValue(PNG_BYTES)
+            const usage = recordUsage()
+            await ResolveCompanyLogo(company.id)
+            await expect(SaveCompanyLogo(company.id, 'no-such-token')).rejects.toThrow(AppError)
+            expect(usage.named('company logo set')).toEqual([])
+        })
     })
 })

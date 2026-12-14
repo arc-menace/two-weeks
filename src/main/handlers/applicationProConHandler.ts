@@ -13,6 +13,7 @@ import {
     updateNotDeletedOrThrow,
 } from './shared'
 import { nowIso } from '../../db/clock'
+import { track } from '../telemetry/telemetry'
 
 function columns(input: Pick<ApplicationProCon, 'side' | 'title' | 'notes' | 'weight'>) {
     if (!PRO_CON_SIDES.includes(input.side))
@@ -30,7 +31,7 @@ function columns(input: Pick<ApplicationProCon, 'side' | 'title' | 'notes' | 'we
 
 export async function CreateApplicationProCon(input: NewApplicationProCon) {
     const values = columns(input)
-    return writeTransaction(async (tx) => {
+    const id = await writeTransaction(async (tx) => {
         await assertLive(
             tx,
             schema.applicationTrackerTable,
@@ -44,6 +45,8 @@ export async function CreateApplicationProCon(input: NewApplicationProCon) {
         if (!row) throw new Error('applicationProCon insert returned no row')
         return row.id
     })
+    track('pro or con added', { side: values.side })
+    return id
 }
 
 // The tracker is not re-pointed: an item stays on the application it was written on.

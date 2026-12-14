@@ -143,6 +143,19 @@ describe('the schema', () => {
 })
 
 describe('tools/call', () => {
+    it('marks its connection as the MCP server, so the app can tell an agent from a person', async () => {
+        const own = { close, client: 'cli' } as unknown as Connection
+        const connect = vi.fn(() => Promise.resolve({ connection: own, started: null }))
+        const handle = createMcpHandler({
+            flavor: 'dev',
+            connect,
+            commands: COMMANDS,
+            version: '1',
+        })
+        await handle(call('things_rename', { name_or_id: 'New' }))
+        expect(own.client).toBe('mcp')
+    })
+
     it('refuses a malformed call without connecting', async () => {
         const { connect, handle } = setup(COMMANDS)
         const answer = await handle(call('things_tag', { id: 'one' }))

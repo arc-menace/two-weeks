@@ -45,6 +45,10 @@ export type OpenDocument = FileBuffer & {
     outOfDate: boolean
     /** The AI's edits waiting for review (sc-291): the preview renders them instead of the buffer. */
     previewText: string | null
+    /** The Style form edited it since the last save, which that save tells main for usage (sc-750). */
+    styleFormEdited: boolean
+    /** `replace`, for the Style form. */
+    replaceFromForm(text: string): boolean
 }
 
 export const FRONT_MATTER_MARKERS = 'front-matter'
@@ -115,6 +119,12 @@ export function useOpenDocuments(
                     render: null as RenderResult | null,
                     outOfDate: true,
                     previewText: null as string | null,
+                    styleFormEdited: false,
+                    replaceFromForm(this: FileBuffer & { styleFormEdited: boolean }, text: string) {
+                        const edited = this.replace(text)
+                        if (edited) this.styleFormEdited = true
+                        return edited
+                    },
                 }),
             )
             const doc = find(path)!
@@ -193,7 +203,11 @@ export function useOpenDocuments(
         // A clean buffer skips the write, which leaves nothing new to list.
         let wrote = false
         const write = async (text: string) => {
-            const file = await api.writeDocument(doc.path, text)
+            const fromForm = doc.styleFormEdited
+            const file = fromForm
+                ? await api.writeDocument(doc.path, text, 'style-form')
+                : await api.writeDocument(doc.path, text)
+            if (fromForm) doc.styleFormEdited = false
             wrote = true
             return file
         }

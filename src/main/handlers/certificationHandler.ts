@@ -15,6 +15,7 @@ import {
     type Queryable,
 } from './shared'
 import { nowIso } from '../../db/clock'
+import { track } from '../telemetry/telemetry'
 
 const table = schema.certificationTable
 
@@ -59,15 +60,17 @@ export async function GetCertification(id: string) {
     return readCertification(getDb(), id)
 }
 
-export async function CreateCertification(input: NewCertification) {
+export async function CreateCertification(input: NewCertification, imported?: true) {
     const values = certificationValues(input)
     const tags = requireTags(input.tags)
-    return writeTransaction(async (tx) => {
+    const id = await writeTransaction(async (tx) => {
         const [row] = await tx.insert(table).values(values).returning()
         if (!row) throw new Error('certification insert returned no row')
         await writeTags(tx, 'certificationId', row.id, tags)
         return row.id
     })
+    if (!imported) track('journal item added', { section: 'certification' })
+    return id
 }
 
 export async function UpdateCertification(input: CertificationUpdate) {

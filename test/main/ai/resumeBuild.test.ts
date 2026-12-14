@@ -7,7 +7,12 @@ import { fileURLToPath } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { initPrompts } from '../../../src/main/ai/prompts'
 import { CreateResumeBuild, resetResumeBuilds } from '../../../src/main/ai/resumeBuild'
-import { StartResumeChat, setDraftRenderer } from '../../../src/main/ai/resumeChat'
+import {
+    StartResumeChat,
+    StopResumeChat,
+    findResumeChat,
+    setDraftRenderer,
+} from '../../../src/main/ai/resumeChat'
 import { renderDraft } from '../../../src/main/ai/resumeChatChecks'
 import { shutdownAi } from '../../../src/main/ai/aiTask'
 import {
@@ -22,6 +27,7 @@ import { parseFrontMatter } from '../../../src/shared/documents'
 import type { ResumeBuildInput } from '../../../src/shared/resumeBuild'
 import { DEFAULT_VALIDATION_SETTINGS, MAX_PAGES_KEY } from '../../../src/shared/resumeValidation'
 import { setupTestDb, testDir } from '../helpers/db'
+import { recordUsage } from '../helpers/usage'
 import {
     makeApplicationTracker,
     makeCompany,
@@ -64,14 +70,15 @@ afterEach(() => {
 })
 
 /** Starts the new document's chat with the message the build returned; the model's first message. */
-async function firstTurn(input: Partial<ResumeBuildInput> = {}) {
+async function firstTurn(input: Partial<ResumeBuildInput> = {}, extra = '') {
     const { file, message } = await CreateResumeBuild({ ...INPUT, ...input })
+    const sessionId = crypto.randomUUID()
     await StartResumeChat(
-        crypto.randomUUID(),
-        { path: file.path, trackerId: null, history: [], message, text: file.content },
+        sessionId,
+        { path: file.path, trackerId: null, history: [], message, text: file.content + extra },
         () => {},
     )
-    return { file, message, sent: ai.last.sent[0]! }
+    return { file, message, sessionId, sent: ai.last.sent[0]! }
 }
 
 describe('making the document', () => {
@@ -256,5 +263,124 @@ describe("the form's page limit", () => {
             () => {},
         )
         expect(ai.last.sent[0]).toContain('the PDF must be at most 3 pages')
+    })
+})
+
+describe('usage events', () => {
+    beforeEach(async () => {
+        await CreateStarter('resume')
+    })
+
+    it('counts the document as made by an AI build', async () => {
+        const usage = recordUsage()
+        await CreateResumeBuild(INPUT)
+        expect(usage.sent()).toEqual([
+            {
+                name: 'document created',
+                props: { kind: 'resume', source: 'ai-build', origin: 'app' },
+            },
+        ])
+    })
+
+    it("counts one built for an application as linked by AI tailoring, not as the application's own", async () => {
+        const tracker = await makeApplicationTracker()
+        const usage = recordUsage()
+        await CreateResumeBuild({ ...INPUT, applicationTrackerId: tracker.id })
+        expect(usage.sent()).toEqual([
+            {
+                name: 'document created',
+                props: { kind: 'resume', source: 'ai-build', origin: 'app' },
+            },
+            {
+                name: 'document linked',
+                props: { kind: 'resume', how: 'tailor_ai', origin: 'app' },
+            },
+        ])
+    })
+
+    it("counts a build done when its first reply ends, with the built resume's pages", async () => {
+        setDraftRenderer(() => Promise.resolve({ ok: true, pages: 4, bytes: 1000 }))
+        const usage = recordUsage()
+        const { file } = await firstTurn({}, '\n- Old line\n')
+        ai.last.reply(
+            '<edit>\n<find>\n- Old line\n</find>\n<replace>\n- New line\n</replace>\n</edit>',
+        )
+        await findResumeChat(file.id!)?.checked
+        expect(usage.named('ai resume build')).toEqual([
+            { outcome: 'done', job: 'none', pages: '3+', origin: 'app' },
+        ])
+    })
+
+    it('leaves pages out when nothing rendered the result', async () => {
+        const usage = recordUsage()
+        await firstTurn()
+        ai.last.reply('Built.')
+        expect(usage.named('ai resume build')).toEqual([
+            { outcome: 'done', job: 'none', pages: 'unknown', origin: 'app' },
+        ])
+    })
+
+    it('says where the job description came from', async () => {
+        const tracker = await makeApplicationTracker()
+        const jobs = []
+        for (const input of [
+            { jobDescription: 'Run k8s.' },
+            { applicationTrackerId: tracker.id },
+            { jobDescription: 'Run k8s.', applicationTrackerId: tracker.id },
+        ]) {
+            const usage = recordUsage()
+            await firstTurn(input)
+            ai.last.reply('Built.')
+            jobs.push(usage.named('ai resume build')[0]?.job)
+        }
+        expect(jobs).toEqual(['pasted', 'application', 'pasted'])
+    })
+
+    it('counts a first reply that errors as failed', async () => {
+        const usage = recordUsage()
+        await firstTurn()
+        ai.last.fail('overloaded')
+        expect(usage.named('ai resume build')).toEqual([
+            { outcome: 'failed', job: 'none', pages: 'unknown', origin: 'app' },
+        ])
+    })
+
+    it('counts a build stopped during its first reply as stopped', async () => {
+        const usage = recordUsage()
+        const { sessionId } = await firstTurn()
+        await StopResumeChat(sessionId)
+        expect(usage.named('ai resume build')).toEqual([
+            { outcome: 'stopped', job: 'none', pages: 'unknown', origin: 'app' },
+        ])
+    })
+
+    it('counts a build whose chat never started as failed', async () => {
+        const { file, message } = await CreateResumeBuild(INPUT)
+        ai.startError = new Error('spawn failed')
+        const usage = recordUsage()
+        await expect(
+            StartResumeChat(
+                crypto.randomUUID(),
+                { path: file.path, trackerId: null, history: [], message, text: file.content },
+                () => {},
+            ),
+        ).rejects.toThrow()
+        expect(usage.named('ai resume build')).toEqual([
+            { outcome: 'failed', job: 'none', pages: 'unknown', origin: 'app' },
+        ])
+    })
+
+    it('counts only the first reply, and no ordinary chat', async () => {
+        const usage = recordUsage()
+        const { sessionId, file } = await firstTurn()
+        ai.last.reply('Built.')
+        await StopResumeChat(sessionId)
+        await StartResumeChat(
+            crypto.randomUUID(),
+            { path: file.path, trackerId: null, history: [], message: 'Hi', text: file.content },
+            () => {},
+        )
+        ai.last.reply('Hello.')
+        expect(usage.named('ai resume build')).toHaveLength(1)
     })
 })

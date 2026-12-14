@@ -39,4 +39,6 @@ export interface NewApplicationDocument {
     name: string
     /** A resume-folder document to copy, or null for the default template of `kind`. */
     sourcePath: string | null
+    /** Usage only, never saved: "Tailor with AI" makes its resume through this same call. */
+    via?: 'tailor'
 }

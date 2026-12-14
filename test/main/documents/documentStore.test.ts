@@ -61,6 +61,7 @@ import { saveResumeFolders, WatchResumeFolder } from '../../../src/main/document
 import { AppError } from '../../../src/main/handlers/shared'
 import { MAX_DOCUMENT_BYTES, MAX_PDF_BYTES, parseFrontMatter } from '../../../src/shared/documents'
 import { setupTestDb, testDir } from '../helpers/db'
+import { recordUsage } from '../helpers/usage'
 import { makeUser } from '../helpers/factories'
 
 setupTestDb()
@@ -1132,5 +1133,78 @@ describe('trashing a folder left empty', () => {
     it('is false for a folder that is already gone', async () => {
         await mkdir(root, { recursive: true })
         expect(await TrashFolderIfEmpty('jobs/Gone')).toBe(false)
+    })
+})
+
+describe('usage events', () => {
+    const letter = (role: string | null = null) =>
+        `---\nid: c-1\nkind: cover-letter\n${role ? `template: ${role}\n` : ''}---\n\nDear\n`
+
+    it('counts a copy of a template as made from a template, and of anything else as a copy', async () => {
+        await doc('T', letter('true'))
+        await doc('Plain', '---\nid: r-1\nkind: resume\n---\n')
+        const usage = recordUsage()
+        await NewFromTemplate('T', 'jobs', 'One')
+        await NewFromTemplate('Plain', 'jobs', 'Two')
+        expect(usage.named('document created')).toEqual([
+            { kind: 'cover-letter', source: 'template', origin: 'app' },
+            { kind: 'resume', source: 'copy', origin: 'app' },
+        ])
+    })
+
+    it('counts a new starter, with its kind', async () => {
+        const usage = recordUsage()
+        await CreateStarter('cover-letter')
+        expect(usage.named('document created')).toEqual([
+            { kind: 'cover-letter', source: 'starter', origin: 'app' },
+        ])
+    })
+
+    it('names each template change by what it did', async () => {
+        await doc('C', letter())
+        const usage = recordUsage()
+        await SetTemplate('C', 'template')
+        await SetTemplate('C', 'default')
+        await SetTemplate('C', null)
+        expect(usage.named('template changed')).toEqual([
+            { action: 'make', kind: 'cover-letter', origin: 'app' },
+            { action: 'make-default', kind: 'cover-letter', origin: 'app' },
+            { action: 'remove', kind: 'cover-letter', origin: 'app' },
+        ])
+    })
+
+    it('counts a replaced style, and nothing for a refused one', async () => {
+        await CreateDocument('R', 'resume')
+        await CreateDocument('Sans', 'resume')
+        await CreateDocument('C', 'cover-letter')
+        const usage = recordUsage()
+        await ReplaceDocumentStyle('R', 'Sans')
+        await expect(ReplaceDocumentStyle('R', 'C')).rejects.toThrow(AppError)
+        expect(usage.named('style replaced')).toEqual([{ kind: 'resume', origin: 'app' }])
+    })
+
+    it("counts the style file editor's first save of the launch only", async () => {
+        await CreateDocument('L', 'cover-letter')
+        await CreateDocument('R', 'resume')
+        const usage = recordUsage()
+        await WriteDocumentStyle('L', '// one\n')
+        await WriteDocumentStyle('R', '// two\n')
+        expect(usage.named('style editor used')).toEqual([
+            { mode: 'file', kind: 'cover-letter', origin: 'app' },
+        ])
+    })
+
+    it("counts the Style form's first save of the launch apart from the file editor's", async () => {
+        await CreateDocument('L', 'cover-letter')
+        await CreateDocument('R', 'resume')
+        const usage = recordUsage()
+        await WriteDocument('R', '---\nkind: resume\n---\n')
+        await WriteDocument('R', '---\nkind: resume\npaper: a4\n---\n', 'style-form')
+        await WriteDocument('L', '---\nkind: cover-letter\npaper: a4\n---\n', 'style-form')
+        await WriteDocumentStyle('L', '// one\n')
+        expect(usage.named('style editor used')).toEqual([
+            { mode: 'form', kind: 'resume', origin: 'app' },
+            { mode: 'file', kind: 'cover-letter', origin: 'app' },
+        ])
     })
 })

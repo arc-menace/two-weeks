@@ -12,12 +12,15 @@ import { fillPrompt, readPrompt } from './prompts'
 import { masterResume } from './resumeChat'
 import { AppError } from '../handlers/shared'
 import { nowIso } from '../../db/clock'
+import { USAGE_EVENTS, bucket } from '../telemetry/events'
+import { track } from '../telemetry/telemetry'
 import {
     MAX_CLAIM_ANSWER_CHARS,
     MAX_CLAIM_ANSWERS,
     MAX_CLAIM_DOCUMENT_CHARS,
     type ClaimAnswer,
     type ClaimAnswerResult,
+    type ClaimCheckFrom,
     type ClaimCheckResult,
 } from '../../shared/claimCheck'
 
@@ -133,8 +136,28 @@ async function stoppable<T>(
     }
 }
 
-export function CheckClaims(requestId: string, request: ClaimCheckRequest) {
-    return stoppable(requestId, (signal) => checkClaims(request, signal))
+/** `from` says whether "Tailor with AI" ran it or the user's button did, for its usage event. */
+export async function CheckClaims(
+    requestId: string,
+    request: ClaimCheckRequest,
+    from: ClaimCheckFrom = 'button',
+) {
+    let result: ClaimCheckResult | null
+    try {
+        result = await stoppable(requestId, (signal) => checkClaims(request, signal))
+    } catch (err) {
+        track('claim check run', { outcome: 'failed', from, flagged: 'unknown' })
+        throw err
+    }
+    const flagged = result
+        ? bucket(result.claims.length, USAGE_EVENTS['claim check run'].flagged)
+        : null
+    track('claim check run', {
+        outcome: result ? 'done' : 'stopped',
+        from,
+        flagged: flagged ?? 'unknown',
+    })
+    return result
 }
 
 export function AnswerClaimQuestions(requestId: string, request: ClaimAnswerRequest) {

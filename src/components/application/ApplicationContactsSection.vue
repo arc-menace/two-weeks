@@ -203,7 +203,7 @@ const {
     cancel,
     submitAdd,
     submitEdit,
-} = useListEditor<{ contactId: string | null; role: string }, string>({
+} = useListEditor<{ contactId: string | null; createdId: string | null; role: string }, string>({
     editDraftOf: (id) => {
         const link = props.tracker.contacts.find((c) => c.id === id)
         return link ? (link.role ?? '') : null
@@ -236,7 +236,7 @@ const contactItems = computed(() =>
 )
 
 function startAdding() {
-    openAdd({ contactId: null, role: '' })
+    openAdd({ contactId: null, createdId: null, role: '' })
 }
 
 // Made at the listing's company, since that's where a recruiter or interviewer usually works.
@@ -248,6 +248,8 @@ async function createContact(name: string) {
             { ...contactFromName(name), companyId: props.tracker.jobListing.company?.id ?? null },
             noUndo,
         )
+        // Usage counts people made here; picking someone else afterwards isn't one.
+        draft.createdId = draft.contactId
     })
 }
 
@@ -259,6 +261,7 @@ async function add() {
             applicationTrackerId: props.tracker.id,
             contactId,
             role: draft.role.trim() || null,
+            createdContact: contactId === draft.createdId,
         }),
     )
 }

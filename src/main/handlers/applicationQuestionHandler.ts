@@ -18,6 +18,8 @@ import {
     updateNotDeletedOrThrow,
 } from './shared'
 import { nowIso } from '../../db/clock'
+import { yesNo } from '../telemetry/events'
+import { track } from '../telemetry/telemetry'
 
 type QuestionFields = Pick<
     ApplicationQuestion,
@@ -59,7 +61,7 @@ export async function GetApplicationQuestion(id: string) {
 
 export async function CreateApplicationQuestion(input: NewApplicationQuestion) {
     const values = columns(input)
-    return writeTransaction(async (tx) => {
+    const id = await writeTransaction(async (tx) => {
         await assertLive(
             tx,
             schema.applicationTrackerTable,
@@ -73,6 +75,8 @@ export async function CreateApplicationQuestion(input: NewApplicationQuestion) {
         if (!row) throw new Error('applicationQuestion insert returned no row')
         return row.id
     })
+    track('question added', { answered: yesNo(values.answer.trim()) })
+    return id
 }
 
 // The tracker is not re-pointed: a question stays on the application it was asked on.

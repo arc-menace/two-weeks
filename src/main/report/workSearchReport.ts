@@ -22,6 +22,8 @@ import { applicationTrackerWith } from '../handlers/hydration'
 import { AppError, problemError, type PickSavePath } from '../handlers/shared'
 import { GetUser } from '../handlers/userHandler'
 import { compileTypst } from '../render/renderDocument'
+import { bucket, USAGE_EVENTS } from '../telemetry/events'
+import { track } from '../telemetry/telemetry'
 
 type WorkSearchReportOptions = {
     /** typst-templates/, for `report/work-search.typ`. */
@@ -121,6 +123,7 @@ export async function WorkSearchReportFor(
     const claimant = [user.firstName, user.lastName].filter(Boolean).join(' ') || null
     return {
         count: activity.total,
+        weeks: activity.weeks.length,
         report: buildWorkSearchReport(activity, {
             range,
             claimant,
@@ -142,7 +145,7 @@ export async function SaveWorkSearchReport(
     pickSavePath: PickSavePath,
 ) {
     const { templateFolder, workFolder, downloadsFolder } = getOptions()
-    const { count, report } = await WorkSearchReportFor(jobSearchId, range)
+    const { count, weeks, report } = await WorkSearchReportFor(jobSearchId, range)
     await mkdir(workFolder, { recursive: true })
     const folder = await mkdtemp(path.join(workFolder, 'report-'))
     try {
@@ -159,6 +162,11 @@ export async function SaveWorkSearchReport(
         )
         if (!target) return null
         await copyFile(pdf, target)
+        const fields = USAGE_EVENTS['work report saved']
+        track('work report saved', {
+            activities: bucket(count, fields.activities) ?? '0',
+            weeks: bucket(weeks, fields.weeks) ?? '1',
+        })
         return count
     } finally {
         // The folder holds the user's contacts and employers, so it never outlives the save.

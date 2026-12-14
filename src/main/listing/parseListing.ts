@@ -12,6 +12,8 @@ import { hasOnsiteDays } from '../../shared/jobListing'
 import { toSiteUrl } from '../../shared/externalLink'
 import { EMPTY_PARSED_LISTING, type ParsedListing } from '../../shared/listingImport'
 import { AppError } from '../handlers/shared'
+import { RateLimitedError } from '../http'
+import { track } from '../telemetry/telemetry'
 import { createFetcher, type Fetcher } from './fetcher'
 import { fromDescription, fromPage } from './heuristics'
 import { fromJsonLd } from './jsonLd'
@@ -97,7 +99,23 @@ const inFlight = new Map<string, AbortController>()
 
 /** Resolves null when cancelled; anything else that goes wrong is an AppError. */
 export function ParseListingUrl(requestId: string, rawUrl: string): Promise<ParsedListing | null> {
-    return parseUrl(requestId, rawUrl)
+    return trackListingRead('parser', parseUrl(requestId, rawUrl))
+}
+
+/** Counts a read once it settles; a cancelled one says nothing about the board, so it isn't counted. */
+export async function trackListingRead(
+    via: 'parser' | 'ai',
+    read: Promise<ParsedListing | null>,
+): Promise<ParsedListing | null> {
+    try {
+        const listing = await read
+        if (listing) track('listing read', { with: via, result: 'ok' })
+        return listing
+    } catch (err) {
+        const result = err instanceof RateLimitedError ? 'rate_limited' : 'failed'
+        track('listing read', { with: via, result })
+        throw err
+    }
 }
 
 /** Shares ParseListingUrl's request ids, so CancelParseListingUrl stops either. */

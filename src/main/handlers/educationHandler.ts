@@ -16,6 +16,7 @@ import {
     type Queryable,
 } from './shared'
 import { nowIso } from '../../db/clock'
+import { track } from '../telemetry/telemetry'
 
 const table = schema.educationTable
 
@@ -59,15 +60,17 @@ export async function GetEducation(id: string) {
     return readEducation(getDb(), id)
 }
 
-export async function CreateEducation(input: NewEducation) {
+export async function CreateEducation(input: NewEducation, imported?: true) {
     const values = educationValues(input)
     const tags = requireTags(input.tags)
-    return writeTransaction(async (tx) => {
+    const id = await writeTransaction(async (tx) => {
         const [row] = await tx.insert(table).values(values).returning()
         if (!row) throw new Error('education insert returned no row')
         await writeTags(tx, 'educationId', row.id, tags)
         return row.id
     })
+    if (!imported) track('journal item added', { section: 'education' })
+    return id
 }
 
 export async function UpdateEducation(input: EducationUpdate) {

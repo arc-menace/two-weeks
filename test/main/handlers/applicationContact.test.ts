@@ -1,6 +1,6 @@
 // The people on an application. Delete and restore across contacts and
 // trackers are in cascade.test.ts and restore.test.ts.
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
     CreateApplicationContact,
     DeleteApplicationContact,
@@ -16,6 +16,7 @@ import { applicationContactId } from '../../../src/db/naturalIds'
 import { GetContact } from '../../../src/main/handlers/contactHandler'
 import { AppError } from '../../../src/main/handlers/shared'
 import { useFakeClock } from '../helpers/clock'
+import { initTelemetry } from '../../../src/main/telemetry/telemetry'
 import { setupTestDb } from '../helpers/db'
 import {
     isoDaysFromNow,
@@ -23,6 +24,7 @@ import {
     makeApplicationTracker,
     makeContact,
 } from '../helpers/factories'
+import { recordUsage } from '../helpers/usage'
 
 setupTestDb()
 
@@ -229,6 +231,45 @@ describe('reading a tracker', () => {
         expect(read?.contacts).toEqual([])
         expect(logged).toEqual([
             `[db] application contact ${link.id} names deleted contact ${contact.id}`,
+        ])
+    })
+})
+
+describe('person linked usage', () => {
+    afterEach(() => initTelemetry({ crash: null, usage: null }))
+
+    async function link(role: string | null, createdContact?: boolean) {
+        await CreateApplicationContact({
+            applicationTrackerId: (await makeApplicationTracker()).id,
+            contactId: (await makeContact()).id,
+            role,
+            createdContact,
+        })
+    }
+
+    it.each([
+        [' Recruiter ', 'recruiter'],
+        ['hiring manager', 'hiring-manager'],
+        ['INTERVIEWER', 'interviewer'],
+        ['referrer', 'referrer'],
+        ['Hiring lead', 'other'],
+        [null, 'none'],
+        ['   ', 'none'],
+    ])('reports the role %j as %s, never its text', async (role, sent) => {
+        const usage = recordUsage()
+        await link(role)
+        expect(usage.named('person linked').map((e) => e.role)).toEqual([sent])
+    })
+
+    it('reports a new contact only when the caller says the add made it', async () => {
+        const usage = recordUsage()
+        await link(null, true)
+        await link(null, false)
+        await link(null)
+        expect(usage.named('person linked').map((e) => e.created_contact)).toEqual([
+            'yes',
+            'no',
+            'no',
         ])
     })
 })

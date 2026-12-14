@@ -26,6 +26,10 @@ export type ClaimCheckResult = {
     usage: AiUsage | null
 }
 
+/** What started a check: the panel's button, or "Tailor with AI" as its last step. */
+export const CLAIM_CHECK_FROM = ['button', 'tailor'] as const
+export type ClaimCheckFrom = (typeof CLAIM_CHECK_FROM)[number]
+
 /** One question the user answered. */
 export type ClaimAnswer = { quote: string; question: string; answer: string }
 

@@ -10,6 +10,8 @@ import { buildIcs, buildIcsCalendar, calendarEventFor, icsFileName } from '../..
 import { GetApplicationTracker } from './applicationTrackerHandler'
 import { AppError, type PickSavePath } from './shared'
 import { nowDate } from '../../db/clock'
+import { bucket, COUNT } from '../telemetry/events'
+import { track } from '../telemetry/telemetry'
 
 type CalendarFileOptions = {
     /** Each step's .ics goes in a folder of its own here, for the calendar app to open. */
@@ -45,14 +47,22 @@ export async function OpenCalendarFile(
     await mkdir(folder, { recursive: true })
     const file = path.join(folder, fileName)
     await writeFile(file, text)
-    if (await open(file)) return 'opened'
-    return (await saveIcs(text, fileName, pickSavePath)) ? 'saved' : null
+    if (await open(file)) {
+        track('calendar added', { result: 'opened' })
+        return 'opened'
+    }
+    if (!(await saveIcs(text, fileName, pickSavePath))) return null
+    track('calendar added', { result: 'saved' })
+    return 'saved'
 }
 
 /** Always a save dialog: a many-event file is usually imported elsewhere, and opening one can make a new calendar. */
 export async function SaveCalendarFile(statusIds: string[], pickSavePath: PickSavePath) {
     const { count, text } = await CalendarFileForStatuses(statusIds)
-    return (await saveIcs(text, 'two weeks events.ics', pickSavePath)) ? count : null
+    if (!(await saveIcs(text, 'two weeks events.ics', pickSavePath))) return null
+    const range = bucket(count, COUNT)
+    if (range) track('events exported', { count: range })
+    return count
 }
 
 /** False when the dialog is cancelled. */

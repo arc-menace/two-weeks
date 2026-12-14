@@ -1,6 +1,6 @@
 // An application's form questions (sc-429). Soft delete, restore and payload
 // columns are covered for every entity in lifecycle.test.ts.
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import {
     CreateApplicationQuestion,
     DeleteApplicationQuestion,
@@ -15,12 +15,14 @@ import {
 import { AppError } from '../../../src/main/handlers/shared'
 import type { ApplicationQuestion } from '../../../src/models'
 import { MAX_ANSWER_LENGTH, MAX_QUESTION_LENGTH } from '../../../src/shared/applicationQuestion'
+import { initTelemetry } from '../../../src/main/telemetry/telemetry'
 import { setupTestDb } from '../helpers/db'
 import {
     isoDaysFromNow,
     makeApplicationQuestion,
     makeApplicationTracker,
 } from '../helpers/factories'
+import { recordUsage } from '../helpers/usage'
 
 setupTestDb()
 
@@ -170,5 +172,26 @@ describe('GetApplicationQuestion', () => {
         await DeleteApplicationQuestion(row.id)
         await RestoreApplicationQuestion(row.id)
         expect(await GetApplicationQuestion(row.id)).not.toBeNull()
+    })
+})
+
+describe('question added usage', () => {
+    afterEach(() => initTelemetry({ crash: null, usage: null }))
+
+    it('reports whether the question came with an answer, and not the text of either', async () => {
+        const usage = recordUsage()
+        const { id: applicationTrackerId } = await makeApplicationTracker()
+        await CreateApplicationQuestion({
+            applicationTrackerId,
+            question: 'Why us?',
+            answer: 'Yes.',
+        })
+        await CreateApplicationQuestion({ applicationTrackerId, question: 'Why?', answer: '  ' })
+        await CreateApplicationQuestion({ applicationTrackerId, question: 'When?' })
+        expect(usage.named('question added')).toEqual([
+            { answered: 'yes', origin: 'app' },
+            { answered: 'no', origin: 'app' },
+            { answered: 'no', origin: 'app' },
+        ])
     })
 })

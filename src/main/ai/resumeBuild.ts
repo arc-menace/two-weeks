@@ -15,14 +15,20 @@ import {
 } from '../../shared/resumeBuild'
 import { MAX_PAGES_KEY, isValidPageLimit } from '../../shared/resumeValidation'
 import { CopyDocumentInto, DefaultTemplatePath } from '../documents/documentTemplates'
-import { CreateApplicationDocument } from '../handlers/applicationDocumentHandler'
+import { copyIntoApplication } from '../handlers/applicationDocumentHandler'
 import { GetApplicationTracker } from '../handlers/applicationTrackerHandler'
 import { AppError } from '../handlers/shared'
 import type { MessageKey } from '../../i18n'
+import { USAGE_EVENTS, bucket, type UsageProps } from '../telemetry/events'
+import { track } from '../telemetry/telemetry'
 import { journalText, listingText } from './chatContext'
 import { fillPrompt, readPrompt } from './prompts'
 
 type Build = Omit<ResumeBuildInput, 'name' | 'sourcePath'> & { source: string }
+
+type BuildUsage = UsageProps<'ai resume build'>
+/** Where the build's job description came from, for its usage event. */
+export type BuildJob = BuildUsage['job']
 
 /** Builds whose chat hasn't started, by document id. */
 const pending = new Map<string, Build>()
@@ -75,7 +81,7 @@ export async function CreateResumeBuild(raw: ResumeBuildInput): Promise<ResumeBu
     const tracker = trackerId ? await GetApplicationTracker(trackerId) : null
     if (trackerId && !tracker) throw new AppError('errors.ai.resumeBuild.applicationGone')
     const file = tracker
-        ? await CreateApplicationDocument(
+        ? await copyIntoApplication(
               {
                   applicationTrackerId: tracker.id,
                   kind: 'resume',
@@ -85,6 +91,9 @@ export async function CreateResumeBuild(raw: ResumeBuildInput): Promise<ResumeBu
               withLimit,
           )
         : await CopyDocumentInto(source, 'resume', DEFAULT_COPY_FOLDER, input.name, withLimit)
+    track('document created', { kind: 'resume', source: 'ai-build' })
+    // The build aims the new resume at the application's job, so its link counts as AI tailoring.
+    if (tracker) track('document linked', { kind: 'resume', how: 'tailor_ai' })
     pending.set(file.id!, {
         targetRole: input.targetRole,
         maxPages: input.maxPages,
@@ -98,7 +107,7 @@ export async function CreateResumeBuild(raw: ResumeBuildInput): Promise<ResumeBu
 }
 
 /** The answers' parts of the chat's first turn: the journal, the listing and the build's instructions. */
-export type BuildTurn = { journal: string; listing: string | null; prompt: string }
+export type BuildTurn = { journal: string; listing: string | null; prompt: string; job: BuildJob }
 
 /**
  * The build waiting on the document, for the first turn of its chat; null when there is
@@ -117,6 +126,7 @@ export async function takeResumeBuild(documentId: string | null): Promise<BuildT
     return {
         journal,
         listing,
+        job: build.jobDescription ? 'pasted' : build.applicationTrackerId ? 'application' : 'none',
         prompt: fillPrompt(template, {
             source: build.source,
             targetRole:
@@ -137,6 +147,19 @@ async function listingOf(build: Build) {
     if (!build.applicationTrackerId) return null
     const tracker = await GetApplicationTracker(build.applicationTrackerId)
     return tracker ? listingText(tracker.jobListing) : null
+}
+
+/**
+ * How a build's first chat turn ended. `pages` is the built resume's, when the check after
+ * its edits rendered it; otherwise `unknown` rather than a guess.
+ */
+export function trackResumeBuild(
+    outcome: BuildUsage['outcome'],
+    job: BuildJob,
+    pages: number | null,
+) {
+    const range = pages === null ? null : bucket(pages, USAGE_EVENTS['ai resume build'].pages)
+    track('ai resume build', { outcome, job, pages: range ?? 'unknown' })
 }
 
 /** For tests: forgets every build. */

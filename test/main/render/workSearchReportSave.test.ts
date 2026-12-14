@@ -14,6 +14,7 @@ import {
 } from '../../../src/main/report/workSearchReport'
 import { addDays, startOfDay } from '../../../src/shared/applicationStats'
 import { workSearchReportFileName } from '../../../src/shared/workSearchReport'
+import { initTelemetry } from '../../../src/main/telemetry/telemetry'
 import { useFakeClock } from '../helpers/clock'
 import { setupTestDb, testDir } from '../helpers/db'
 import {
@@ -26,6 +27,7 @@ import {
     makeJobSearch,
     makeUser,
 } from '../helpers/factories'
+import { recordUsage } from '../helpers/usage'
 import { exe, haveTools, TEMPLATES } from './templatesHarness'
 
 setupTestDb()
@@ -137,6 +139,35 @@ describe('saving the report', () => {
         expect(args.filter((a) => a.startsWith('--font-path='))).toEqual([
             `--font-path=${path.join(TEMPLATES, 'fonts')}`,
         ])
+    })
+
+    describe('usage events', () => {
+        afterEach(() => initTelemetry({ crash: null, usage: null }))
+
+        it('reports how many activities and benefit weeks a saved report covers', async () => {
+            await applied(3)
+            await applied(10)
+            const usage = recordUsage()
+            const target = path.join(testDir(), 'picked.pdf')
+            // Sunday through Wednesday is one benefit week; the four weeks back touch five.
+            await SaveWorkSearchReport(
+                searchId,
+                { from: addDays(TODAY, -3), to: TODAY },
+                saveTo(target),
+            )
+            await SaveWorkSearchReport(searchId, RANGE, saveTo(target))
+            expect(usage.named('work report saved')).toEqual([
+                { activities: '1-5', weeks: '1', origin: 'app' },
+                { activities: '1-5', weeks: '5+', origin: 'app' },
+            ])
+        })
+
+        it('reports nothing when the dialog is cancelled', async () => {
+            await applied(3)
+            const usage = recordUsage()
+            await SaveWorkSearchReport(searchId, RANGE, cancel)
+            expect(usage.named('work report saved')).toEqual([])
+        })
     })
 
     it('writes nothing and answers null when the dialog is cancelled', async () => {

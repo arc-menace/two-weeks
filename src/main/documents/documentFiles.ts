@@ -20,6 +20,7 @@ import {
 } from '../../shared/documents'
 import { writeAtomic } from '../atomicWrite'
 import { AppError } from '../handlers/shared'
+import { readForUsage, trackOnce } from '../telemetry/telemetry'
 import { documentLook, MAX_TEMPLATE_BYTES, TemplateError } from '../render/documentTemplate'
 import { documentFile, entryAt, isDocumentFolder } from './documentFolder'
 import { checkName, pathSegments, toRelative } from './documentPaths'
@@ -80,7 +81,7 @@ export async function ReadPdf(relative: string): Promise<Uint8Array> {
  * Saves `document.md`, or recreates the document if it was removed: a folder
  * that is gone comes back with the default look. A file with no id gets one.
  */
-export async function WriteDocument(relative: string, content: string) {
+export async function WriteDocument(relative: string, content: string, from?: 'style-form') {
     checkContent(content)
     const { folder, mount, segments, full, label, absolute } = await resolveRelative(relative)
     try {
@@ -95,7 +96,13 @@ export async function WriteDocument(relative: string, content: string) {
             await writeAtomic(documentFile(absolute), text)
             if (!there) await withDefaultLook(absolute, text)
         })
-        return await readDocument(full, absolute)
+        const file = await readDocument(full, absolute)
+        if (from === 'style-form')
+            trackOnce('style editor used|form', 'style editor used', {
+                mode: 'form',
+                kind: file.kind,
+            })
+        return file
     } catch (err) {
         throw fsError(err, 'save', label)
     }
@@ -373,12 +380,18 @@ export async function WriteDocumentStyle(relative: string, content: string) {
     if (Buffer.byteLength(content, 'utf8') > MAX_TEMPLATE_BYTES)
         throw new AppError('errors.documents.documentStore.styleTooLarge')
     const { folder, segments, label, look } = await lookOf(relative)
+    let saved: DocumentStyle
     try {
         await own(folder, [segments], () => writeAtomic(look.file, content))
-        return await readStyle(label, look)
+        saved = await readStyle(label, look)
     } catch (err) {
         throw fsError(err, 'save', `${label}/${look.name}`)
     }
+    // Only the file editor saves here; the Style form's edits are front matter, saved by WriteDocument.
+    const doc = await readForUsage(() => ReadDocument(relative))
+    if (doc)
+        trackOnce('style editor used|file', 'style editor used', { mode: 'file', kind: doc.kind })
+    return saved
 }
 
 /** A document closed: its changes go into history now rather than after the quiet spell (sc-155). */

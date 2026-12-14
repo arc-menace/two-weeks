@@ -5,7 +5,8 @@ Crash reports and usage events, both opt-in (`deviceSettings.telemetryEnabled`).
 ## Data flow
 
 - **One choke point.** `telemetry.ts` checks consent and scrubs every payload before an adapter sees it. Renderer
-  errors and events come to it over IPC rather than from a renderer SDK, so no second path can skip either step.
+  errors come to it over IPC rather than from a renderer SDK, so no second path can skip either step. Usage
+  events have no renderer path at all (sc-750): each fires in a main handler.
 - **Consent is checked at send time and nothing queues**, so revoking stops the next send and nothing from before
   an opt-in ever leaves. Every `UpdateDeviceSettings` sets it after its commit, so a failed save changes nothing.
   It's per device, like the AI provider: consent on one laptop says nothing about another, and sync never sends
@@ -16,11 +17,42 @@ Crash reports and usage events, both opt-in (`deviceSettings.telemetryEnabled`).
 - **The scrubber removes what it can name**: quoted text, URLs, emails, absolute paths (to the end of the line,
   since folder names hold spaces and can name a company) and uuids. Stack frames keep only app files. An unquoted
   company name in a bug's message would still leave; that's the residual risk.
-- **Usage fields are an allowlist** (`events.ts`), so a field added at a call site can't leave unless declared.
+- **Usage fields and their values are an allowlist** (`events.ts`), so a field or value added at a call site
+  can't leave unless declared; `track` is typed against it and `scrubProps` drops anything else at runtime.
   `listing added` sends the link's registrable domain: an employer's own careers site goes as its domain rather
   than `employer-site`, since it names a company but nothing links it to the person. Only `CreateApplication`
   sends it; an import doesn't.
 - Per-launch caps keep a loop that throws every frame from flooding the vendor.
+
+## Usage events (sc-750)
+
+Which features get used, not a log of every click. The list is `USAGE_EVENTS`; what isn't on it is left out on
+purpose: page views, navigation, search terms, every save and autosave, per-message AI events, token counts,
+model names, shortcuts, undo, automatic lookups, provider polling, the guided tour, sorts and filters, accepting
+AI edits, and `app launched` (Aptabase already counts daily users, versions and OSes).
+
+- **Handlers only, after the commit.** The app and the CLI share each hook, and a save that rolls back sends
+  nothing. A feature with no main handler (the tour, list sorts, the renderer-driven tailor run) isn't tracked.
+- **`origin` is set by `track`, not call sites.** The socket server runs each request inside
+  `withUsageOrigin` (an `AsyncLocalStorage`), from the request's `client` field: the MCP server marks its
+  connection `mcp`, the CLI's is `cli`. Anything outside a request is `app`. CLI and MCP aren't suppressed;
+  revisit if volume nears the free plan's 20k a month.
+- **`cli used` is per channel group** (`company` from `company:create`), once per group and client a launch.
+  The server sees channels, not command words, and a group needs no list kept in step with the CLI's.
+- **Kinds are the app's own ids** (`counter`, `followUp`, `jobBoard`), not friendlier names: a mapping table
+  would be one more list to keep in step with `STATUS_KINDS`. A step with no kind is `other`.
+- **`setting changed` replaces per-setting events**, with `during: onboarding|later` from
+  `user.onboardingCompletedAt`, so no caller passes it. Numbers (goal, ghosting days) go as ranges.
+- **Counts are ranges** (`2-5`), labelled by their low end so `bucket` reads the bounds from the labels.
+- **`provider` is on every AI event**, so unused providers show; the privacy page names them.
+- **`ai session started` is one event for every AI feature**, so pages don't each add a "started" event.
+  Company research skips it (`appInitiated`, one session per company) and has `company research ended`.
+- **Usage-only flags come from the renderer where main can't tell cases apart**: a contact made in the add
+  flow (`createdContact`), "Tailor with AI"'s resume (`via: 'tailor'`), the Applied step's sent mark, a save
+  holding Style form edits. Each is optional and absent means the plain case, so the CLI is unchanged.
+- **The journal's resume import counts as its `ai session started`, not as adds.** Its creates pass
+  `imported`, and those handlers send no `journal item added` or `company added`.
+- **Every `step added` kind is tracked**, the busiest event, a few per application. Revisit with volume.
 
 ## Decisions
 
@@ -31,6 +63,8 @@ Crash reports and usage events, both opt-in (`deviceSettings.telemetryEnabled`).
 - **Plain HTTP, no vendor SDKs.** `@sentry/electron` brings its own global handlers, breadcrumbs (console lines)
   and release-health sessions; the Aptabase SDK keeps an hour-long session and sends OS version and locale. Each
   is a path around the scrubber.
+- **Copy that names what's sent** changes with `USAGE_EVENTS`: `shared.telemetry.description` in
+  `src/i18n/en.json` (ONB-2) and `site/privacy.md`.
 - **No minidumps.** Native crash dumps hold raw process memory, where listing and note text can sit, and can't be
   scrubbed. A dead process is reported as its kind, reason and exit code only.
 - **Swapping a vendor is one adapter file** (`crashAdapter.ts` or `usageAdapter.ts`); the build keys are named
@@ -64,3 +98,8 @@ the issue, copies or saves it, so it needs no consent. It still holds to the sam
   them instead, and the user attaches it.
 - It files against `REPO_URL`, like the Star link, so it follows the public repo; until that repo exists the
   link 404s.
+
+## Known gaps
+
+- Undo and redo replay through the same channels as the action, so they send its event again (undoing an
+  add sends `application deleted`), though the list leaves them out (sc-752).

@@ -178,7 +178,7 @@ describe('work experiences', () => {
         const id = await journalStore.createWorkExperience(input)
 
         expect(id).toBe(created.id)
-        expect(api.createWorkExperience).toHaveBeenCalledExactlyOnceWith(input)
+        expect(api.createWorkExperience).toHaveBeenCalledExactlyOnceWith(input, undefined)
         expect(api.getWorkExperience).toHaveBeenCalledExactlyOnceWith(created.id)
         expect(titles(journalStore.workExperiences)).toEqual(['Held', 'Created'])
     })
@@ -349,7 +349,7 @@ describe('journal entries', () => {
         const id = await journalStore.createJournalEntry(input)
 
         expect(id).toBe(entry.id)
-        expect(api.createJournalEntry).toHaveBeenCalledExactlyOnceWith(input)
+        expect(api.createJournalEntry).toHaveBeenCalledExactlyOnceWith(input, undefined)
         expect(journalStore.workExperiences[0].entries).toEqual([entry])
         expect(journalStore.journalEntryTypes).toEqual(['project', 'kudos'])
     })
@@ -866,7 +866,7 @@ describe('education and certifications', () => {
             ...input
         } = created
         expect(await journalStore.createEducation(input)).toBe(created.id)
-        expect(api.createEducation).toHaveBeenCalledExactlyOnceWith(input)
+        expect(api.createEducation).toHaveBeenCalledExactlyOnceWith(input, undefined)
         expect(journalStore.education).toEqual([created])
     })
 
@@ -907,7 +907,7 @@ describe('education and certifications', () => {
             ...input
         } = created
         expect(await journalStore.createCertification(input)).toBe(created.id)
-        expect(api.createCertification).toHaveBeenCalledExactlyOnceWith(input)
+        expect(api.createCertification).toHaveBeenCalledExactlyOnceWith(input, undefined)
         expect(journalStore.certifications).toEqual([created])
     })
 

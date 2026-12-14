@@ -12,6 +12,7 @@ import {
 } from '../../../src/main/ai/signIn'
 import { shutdownAi } from '../../../src/main/ai/aiTask'
 import { FakeProvider } from './fakeProvider'
+import { recordUsage } from '../helpers/usage'
 
 type ManualSignIn = AiSignIn & {
     codes: string[]
@@ -181,5 +182,58 @@ describe('codes', () => {
         await StartAiSignIn(provider.id)
         await expect(SendAiSignInCode(provider.id, '   ')).rejects.toThrow('Paste the code first.')
         expect(run(0).codes).toEqual([])
+    })
+})
+
+describe('usage (sc-750)', () => {
+    const outcomes = (usage: ReturnType<typeof recordUsage>) =>
+        usage.named('ai sign in').map((props) => props.outcome)
+
+    it('counts a sign-in that finished as success, for its provider', async () => {
+        const usage = recordUsage()
+        await StartAiSignIn(provider.id)
+        run(0).succeed()
+        await FinishAiSignIn(provider.id)
+        expect(usage.named('ai sign in')).toEqual([
+            { provider: 'claude', outcome: 'success', origin: 'app' },
+        ])
+    })
+
+    it('counts a sign-in that failed as failed, without its reason', async () => {
+        const usage = recordUsage()
+        await StartAiSignIn(provider.id)
+        run(0).fail('Login failed: network down')
+        await expect(FinishAiSignIn(provider.id)).rejects.toThrow()
+        expect(usage.named('ai sign in')).toEqual([
+            { provider: 'claude', outcome: 'failed', origin: 'app' },
+        ])
+    })
+
+    it('counts a cancel once, as cancelled rather than failed', async () => {
+        const usage = recordUsage()
+        await StartAiSignIn(provider.id)
+        const finished = FinishAiSignIn(provider.id)
+        await CancelAiSignIn(provider.id)
+        await CancelAiSignIn(provider.id)
+        await expect(finished).rejects.toThrow()
+        expect(outcomes(usage)).toEqual(['cancelled'])
+    })
+
+    it('counts no cancel once the sign-in has finished', async () => {
+        const usage = recordUsage()
+        await StartAiSignIn(provider.id)
+        run(0).succeed()
+        await FinishAiSignIn(provider.id)
+        await CancelAiSignIn(provider.id)
+        expect(outcomes(usage)).toEqual(['success'])
+    })
+
+    it('counts nothing for a sign-in a quit stopped', async () => {
+        const usage = recordUsage()
+        await StartAiSignIn(provider.id)
+        const finished = FinishAiSignIn(provider.id)
+        shutdownAi()
+        await expect(finished).rejects.toThrow()
+        expect(outcomes(usage)).toEqual([])
     })
 })

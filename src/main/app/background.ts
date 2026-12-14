@@ -11,6 +11,8 @@ import { vacuum } from '../../db'
 import { purgeDeleted, PURGE_AFTER_DAYS } from '../../db/purge'
 import { awardTable, educationTable, workExperienceTable } from '../../db/schema'
 import { deleteTranscriptsFor } from '../ai/interviewTranscripts'
+import { bucket, USAGE_EVENTS } from '../telemetry/events'
+import { trackOnce } from '../telemetry/telemetry'
 
 /** Hourly, so an application ghosts within an hour of midnight on its day. */
 const GHOST_SWEEP_MS = 60 * 60 * 1000
@@ -20,8 +22,11 @@ const GHOST_SWEEP_MS = 60 * 60 * 1000
 async function sweepGhosts() {
     try {
         const ghosted = await GhostQuietApplications()
-        if (ghosted.length === 0) return
+        const count = bucket(ghosted.length, USAGE_EVENTS['ghosted by sweep'].count)
+        if (!count) return
         console.log(`[ghosting] marked ${ghosted.length} application(s) ghosted`)
+        // Once a launch, so an app left open doesn't send one per hourly sweep.
+        trackOnce('ghost sweep', 'ghosted by sweep', { count })
     } catch (err) {
         console.error('[ghosting] sweep failed:', err)
     }

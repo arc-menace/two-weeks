@@ -5,10 +5,14 @@ import { onAiShutdown } from './aiTask'
 import { aiProviderById } from './providers'
 import { AppError } from '../handlers/shared'
 import type { AiSignInStart } from '../../shared/ai'
+import { usageProvider } from '../telemetry/events'
+import { track } from '../telemetry/telemetry'
 
 const running = new Map<string, AiSignIn>()
 // Bumped by every start, cancel and quit, so a start still finding the CLI knows it was overtaken.
 const generations = new Map<string, number>()
+// Providers whose sign-in the user hasn't finished or cancelled, so each counts once as either.
+const pending = new Set<string>()
 
 function nextGeneration(providerId: string): number {
     const generation = (generations.get(providerId) ?? 0) + 1
@@ -29,6 +33,7 @@ export async function StartAiSignIn(providerId: string): Promise<AiSignInStart> 
         throw new AppError('errors.ai.signIn.notSupported', { provider: provider.label })
     }
     running.get(providerId)?.cancel()
+    pending.add(providerId)
     const generation = nextGeneration(providerId)
     const signIn = await provider.signIn()
     // A later start, a cancel or a quit came while this one was finding the CLI.
@@ -45,9 +50,18 @@ export async function StartAiSignIn(providerId: string): Promise<AiSignInStart> 
 /** Resolves once signed in; throws with the CLI's reason when the sign-in fails. */
 export async function FinishAiSignIn(providerId: string): Promise<void> {
     const signIn = signInFor(providerId)
+    const generation = generations.get(providerId)
+    const provider = usageProvider(providerId)
     try {
         await signIn.done
+        pending.delete(providerId)
+        track('ai sign in', { provider, outcome: 'success' })
     } catch (err) {
+        // A cancel, quit or later start ended it, which counts as that, not a failure.
+        if (generations.get(providerId) === generation) {
+            pending.delete(providerId)
+            track('ai sign in', { provider, outcome: 'failed' })
+        }
         // Already worded by the app
         if (err instanceof AppError) throw err
         const reason = (err as Error).message.replace(/^Login failed:\s*/i, '')
@@ -66,6 +80,9 @@ export function SendAiSignInCode(providerId: string, code: string): Promise<void
 export function CancelAiSignIn(providerId: string): Promise<void> {
     nextGeneration(providerId)
     running.get(providerId)?.cancel()
+    if (pending.delete(providerId)) {
+        track('ai sign in', { provider: usageProvider(providerId), outcome: 'cancelled' })
+    }
     return Promise.resolve()
 }
 
@@ -73,4 +90,5 @@ export function CancelAiSignIn(providerId: string): Promise<void> {
 onAiShutdown(() => {
     for (const providerId of generations.keys()) nextGeneration(providerId)
     for (const signIn of running.values()) signIn.cancel()
+    pending.clear()
 })

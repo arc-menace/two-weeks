@@ -502,6 +502,9 @@ const awardInput = (a: Award): AwardUpdate => ({
     tags: [...a.tags],
 })
 
+// Usage leaves the import's adds out; `ai session started` with task resume-import counts the import.
+const IMPORTED = true
+
 /** Writes each checked row on its own, so one failure doesn't stop the rest. */
 export async function saveResumeImport(review: ResumeReview): Promise<ResumeImportResult> {
     const userStore = useUserStore()
@@ -609,6 +612,7 @@ export async function saveResumeImport(review: ResumeReview): Promise<ResumeImpo
                 (await companyStore.createCompany(
                     { name, url: null, description: null, reviewsUrl: null, reviewsRating: null },
                     record,
+                    IMPORTED,
                 ))
             companies.set(name.toLowerCase(), id)
             return id
@@ -632,6 +636,7 @@ export async function saveResumeImport(review: ResumeReview): Promise<ResumeImpo
                         tags: [...h.tags],
                     },
                     record,
+                    IMPORTED,
                 ),
             )
         }
@@ -653,6 +658,7 @@ export async function saveResumeImport(review: ResumeReview): Promise<ResumeImpo
                         tags: [...job.tags],
                     },
                     record,
+                    IMPORTED,
                 )
             })
             // A failed duplicate still has the journal's own job for its awards.
@@ -703,7 +709,7 @@ export async function saveResumeImport(review: ResumeReview): Promise<ResumeImpo
         for (const { item, checked } of review.education) {
             if (!checked) continue
             await attempt(quoted(item.school), () =>
-                journalStore.createEducation({ ...item, tags: [...item.tags] }, record),
+                journalStore.createEducation({ ...item, tags: [...item.tags] }, record, IMPORTED),
             )
         }
         for (const r of review.educationUpdates) {
@@ -720,7 +726,11 @@ export async function saveResumeImport(review: ResumeReview): Promise<ResumeImpo
         for (const { item, checked } of review.certifications) {
             if (!checked) continue
             await attempt(quoted(item.name), () =>
-                journalStore.createCertification({ ...item, tags: [...item.tags] }, record),
+                journalStore.createCertification(
+                    { ...item, tags: [...item.tags] },
+                    record,
+                    IMPORTED,
+                ),
             )
         }
         for (const r of review.certificationUpdates) {
@@ -746,6 +756,7 @@ export async function saveResumeImport(review: ResumeReview): Promise<ResumeImpo
                         tags: [...item.tags],
                     },
                     record,
+                    IMPORTED,
                 ),
             )
         }
@@ -766,6 +777,7 @@ export async function saveResumeImport(review: ResumeReview): Promise<ResumeImpo
                 journalStore.createSkill(
                     { name: item.name, yearsOfExperience: item.years, note: null },
                     record,
+                    IMPORTED,
                 ),
             )
         }

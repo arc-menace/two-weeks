@@ -537,15 +537,45 @@ describe('saveResumeImport', () => {
             }),
         )
         await save(r)
-        expect(api.createWorkExperience).toHaveBeenCalledWith({
-            companyId: null,
-            title: 'Engineer',
-            description: null,
-            startMonth: '2020-01',
-            endMonth: '2022-01',
-            tags: ['Go'],
-        })
+        expect(api.createWorkExperience).toHaveBeenCalledWith(
+            {
+                companyId: null,
+                title: 'Engineer',
+                description: null,
+                startMonth: '2020-01',
+                endMonth: '2022-01',
+                tags: ['Go'],
+            },
+            true,
+        )
         expect(api.createJournalEntry.mock.calls[0][0].workExperienceId).toBe('job-1')
+    })
+
+    it("marks every create as imported, so usage doesn't count the import's rows as adds", async () => {
+        const r = review(
+            proposal({
+                experiences: [job({ companyName: 'Initech', highlights: [highlight('H')] })],
+                highlights: [highlight('Outside')],
+                education: [education('CU')],
+                certifications: [certification('CKA')],
+                awards: [award('MVP')],
+                skills: [{ name: 'Go', years: 4 }],
+            }),
+        )
+        await save(r)
+        const creates = [
+            api.createCompany,
+            api.createWorkExperience,
+            api.createJournalEntry,
+            api.createEducation,
+            api.createCertification,
+            api.createAward,
+            api.createSkill,
+        ]
+        for (const create of creates) expect(create).toHaveBeenCalled()
+        expect(creates.flatMap((create) => create.mock.calls.map((call) => call[1]))).toEqual(
+            Array(8).fill(true),
+        )
     })
 
     it('saves no highlights of an unchecked job', async () => {
@@ -614,11 +644,10 @@ describe('saveResumeImport', () => {
         )
         const result = await save(r)
         expect(result).toEqual({ saved: 2, failures: ['"Bad": school is too long'] })
-        expect(api.createSkill).toHaveBeenCalledWith({
-            name: 'Go',
-            yearsOfExperience: 4,
-            note: null,
-        })
+        expect(api.createSkill).toHaveBeenCalledWith(
+            { name: 'Go', yearsOfExperience: 4, note: null },
+            true,
+        )
     })
 
     it('fills checked profile fields and links, and replaces the notes with the merged ones', async () => {

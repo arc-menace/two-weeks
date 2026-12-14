@@ -14,11 +14,33 @@ import {
     restoreDeleted,
 } from './shared'
 import { nowIso } from '../../db/clock'
+import { t, type MessageKey } from '../../i18n'
+import { yesNo, type UsageProps } from '../telemetry/events'
+import { track } from '../telemetry/telemetry'
+
+type Role = UsageProps<'person linked'>['role']
+
+// The suggestions the role field offers, which save as their translated text: a role saved
+// under another UI language reads as `other`.
+const ROLE_SUGGESTIONS: [Role, MessageKey][] = [
+    ['recruiter', 'application.contactsSection.roles.recruiter'],
+    ['hiring-manager', 'application.contactsSection.roles.hiringManager'],
+    ['interviewer', 'application.contactsSection.roles.interviewer'],
+    ['referrer', 'application.contactsSection.roles.referrer'],
+]
+
+/** A picked suggestion by name; anything typed is only `other`, so no free text leaves. */
+function roleUsage(role: string | null): Role {
+    const text = role?.trim().toLowerCase()
+    if (!text) return 'none'
+    const match = ROLE_SUGGESTIONS.find(([, key]) => t(key).trim().toLowerCase() === text)
+    return match?.[0] ?? 'other'
+}
 
 /** Re-adding a removed person revives their old link, since the pair names the id. */
 export async function CreateApplicationContact(input: NewApplicationContact) {
     const table = schema.applicationContactTable
-    return writeTransaction(async (tx) => {
+    const id = await writeTransaction(async (tx) => {
         await assertLive(
             tx,
             schema.applicationTrackerTable,
@@ -40,6 +62,11 @@ export async function CreateApplicationContact(input: NewApplicationContact) {
         )
         return row.id
     })
+    track('person linked', {
+        created_contact: yesNo(input.createdContact),
+        role: roleUsage(input.role),
+    })
+    return id
 }
 
 export async function UpdateApplicationContact(input: ApplicationContactUpdate) {

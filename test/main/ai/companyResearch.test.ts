@@ -26,6 +26,7 @@ import {
     makeUser,
     setUser,
 } from '../helpers/factories'
+import { recordUsage } from '../helpers/usage'
 import { useFakeProvider } from './fakeProvider'
 import { tm } from '../../../src/i18n'
 
@@ -498,5 +499,96 @@ describe('restarting', () => {
         await restoring
         await started(2)
         expect(await states()).toEqual(['A:running'])
+    })
+})
+
+describe('usage events', () => {
+    it('counts each finished run as ready or failed, with the size of the batch it came in', async () => {
+        const usage = recordUsage()
+        const a = await makeCompany({ name: 'A' })
+        const b = await makeCompany({ name: 'B' })
+        await ResearchCompanies([a.id, b.id], emit)
+        await started(1)
+        ai.last.fail('overloaded')
+        await started(2)
+        ai.last.reply(ANSWER)
+        await vi.waitFor(async () => expect(await states()).toEqual(['A:failed', 'B:ready']))
+
+        expect(usage.named('company research ended')).toEqual([
+            { outcome: 'failed', batch: '2-5', origin: 'app' },
+            { outcome: 'ready', batch: '2-5', origin: 'app' },
+        ])
+    })
+
+    it('counts a queued or running job removed as cancelled, once', async () => {
+        const usage = recordUsage()
+        const a = await makeCompany({ name: 'A' })
+        const b = await makeCompany({ name: 'B' })
+        await ResearchCompanies([a.id, b.id], emit)
+        await started(1)
+        const [running, queued] = await GetResearchJobs()
+        await RemoveResearchJob(queued!.id)
+        await RemoveResearchJob(running!.id)
+        await researchJobsSettled()
+
+        expect(usage.named('company research ended')).toEqual([
+            { outcome: 'cancelled', batch: '2-5', origin: 'app' },
+            { outcome: 'cancelled', batch: '2-5', origin: 'app' },
+        ])
+    })
+
+    it('counts a company queued alone as a batch of one', async () => {
+        const usage = recordUsage()
+        const company = await makeCompany({ name: 'A' })
+        await ResearchCompanies([company.id], emit)
+        await started(1)
+        ai.last.reply(ANSWER)
+        await vi.waitFor(() => expect(usage.named('company research ended')).toHaveLength(1))
+        expect(usage.named('company research ended')[0]).toMatchObject({ batch: '1' })
+    })
+
+    describe('reviewing a proposal of one fact and notes', () => {
+        async function ready() {
+            const company = await makeCompany({ name: 'A' })
+            await ResearchCompanies([company.id], emit)
+            await started(1)
+            ai.last.reply(ANSWER)
+            await vi.waitFor(async () => expect(await states()).toEqual(['A:ready']))
+            return company
+        }
+        const fact = { label: 'Funding' as const, value: 'Series B', source: NEWS }
+
+        it.each([
+            ['all', [fact], '- Raised a Series B'],
+            ['some', [], '- Raised a Series B'],
+            ['none', [], null],
+        ])('a save keeping %s of it', async (kept, facts, notes) => {
+            const company = await ready()
+            const usage = recordUsage()
+            await SaveResearch(company.id, { fields: [], facts, notes })
+            expect(usage.named('company research reviewed')).toEqual([
+                { result: 'saved', kept, origin: 'app' },
+            ])
+        })
+
+        it('sends nothing for a save that fails', async () => {
+            const company = await ready()
+            const usage = recordUsage()
+            const bad = { field: 'url', value: 'javascript:alert(1)', current: null, reason: '' }
+            await expect(
+                SaveResearch(company.id, { fields: [bad as never], facts: [], notes: null }),
+            ).rejects.toThrow(AppError)
+            expect(usage.named('company research reviewed')).toEqual([])
+        })
+
+        it('counts a dismissal as discarded, keeping nothing', async () => {
+            await ready()
+            const usage = recordUsage()
+            await RemoveResearchJob((await GetResearchJobs())[0]!.id)
+            expect(usage.named('company research reviewed')).toEqual([
+                { result: 'discarded', kept: 'none', origin: 'app' },
+            ])
+            expect(usage.named('company research ended')).toEqual([])
+        })
     })
 })

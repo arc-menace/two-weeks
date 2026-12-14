@@ -221,6 +221,7 @@ describe('Education', () => {
         await flushPromises()
         expect(api.createEducation).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({ school: 'MIT', fieldOfStudy: 'Physics' }),
+            undefined,
         )
         expect(api.finishInterview).toHaveBeenCalledExactlyOnceWith(transcriptId(), 'edu-new')
     })

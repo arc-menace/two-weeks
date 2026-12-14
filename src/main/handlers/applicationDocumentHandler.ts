@@ -39,6 +39,7 @@ import {
     writeAttachment,
 } from '../documents/attachments'
 import { RenderHistoryVersion, SnapshotVersion } from '../documents/documentVersions'
+import { track } from '../telemetry/telemetry'
 import { GetApplicationTracker } from './applicationTrackerHandler'
 import {
     AppError,
@@ -108,16 +109,28 @@ async function insert(trackerId: string, kind: DocumentKind, target: Target, id?
 export async function LinkApplicationDocument(input: NewApplicationDocumentLink) {
     const kind = checkKind(input.kind)
     const doc = await EnsureDocumentId(input.path)
-    return insert(input.applicationTrackerId, kind, { documentId: doc.id! })
+    const id = await insert(input.applicationTrackerId, kind, { documentId: doc.id! })
+    track('document linked', { kind, how: 'pick' })
+    return id
 }
 
 /**
  * Copies the default template of `kind`, or `sourcePath`, into the application's folder
  * under `jobs/` and links it. A cover letter takes the company, job title and
- * today's date into its front matter. `edit` changes the copy's text after that, as
- * `CopyDocumentInto`'s does; main's callers only, since IPC can't send a function.
+ * today's date into its front matter.
  */
-export async function CreateApplicationDocument(
+export async function CreateApplicationDocument(input: NewApplicationDocument) {
+    const file = await copyIntoApplication(input)
+    track('document created', { kind: file.kind, source: 'application' })
+    track('document linked', { kind: file.kind, how: input.via === 'tailor' ? 'tailor_ai' : 'new' })
+    return file
+}
+
+/**
+ * CreateApplicationDocument without its usage events, for a feature that sends its own.
+ * `edit` changes the copy's text after the prefill, as `CopyDocumentInto`'s does.
+ */
+export async function copyIntoApplication(
     input: NewApplicationDocument,
     edit?: (content: string) => string | null,
 ) {
@@ -160,11 +173,14 @@ export async function LinkApplicationFile(trackerId: string, kind: DocumentKind,
     const id = randomUUID()
     await writeAttachment(id, fileName, bytes)
     try {
-        return await insert(trackerId, checked, { fileName, fileHash: hash }, id)
+        await insert(trackerId, checked, { fileName, fileHash: hash }, id)
     } catch (err) {
         await deleteAttachment(id).catch(() => {})
         throw err
     }
+    track('document created', { kind: checked, source: 'attached' })
+    track('document linked', { kind: checked, how: 'attach' })
+    return id
 }
 
 /** Unlinks; the user's file stays where it is, and an attached copy stays for a restore. */
@@ -287,7 +303,7 @@ async function liveRow(id: string) {
  * the folder's history and keeps that commit, so what was sent can be opened
  * after later edits. A file link only gets the date.
  */
-export async function SetApplicationDocumentSent(id: string, sent: boolean) {
+export async function SetApplicationDocumentSent(id: string, sent: boolean, from?: 'applied_step') {
     if (typeof sent !== 'boolean')
         throw new AppError('errors.data.applicationDocumentHandler.sentNotBoolean')
     const row = await liveRow(id)
@@ -304,7 +320,7 @@ export async function SetApplicationDocumentSent(id: string, sent: boolean) {
         version = { sentCommit: oid, sentPath: inside, sentFolder: folder }
     }
     const now = nowIso()
-    return writeTransaction((tx) =>
+    const updated = await writeTransaction((tx) =>
         updateNotDeletedOrThrow(
             tx,
             table,
@@ -314,6 +330,8 @@ export async function SetApplicationDocumentSent(id: string, sent: boolean) {
             mapApplicationDocument,
         ),
     )
+    if (sent) track('document marked sent', { kind: updated.kind, source: from ?? 'link' })
+    return updated
 }
 
 /** Renders the version a document link was sent as, read from the history. */

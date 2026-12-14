@@ -163,9 +163,9 @@ slide in the direction of travel.
   started", with the theme toggle on the opposite side in place of Back.
 - ONB-2: Terms. Next is disabled until "I accept the terms" is checked. "Read the terms" expands the
   terms and a license summary. A "Share anonymous usage data" switch is optional, on by default, and
-  reads "Crash reports go to Sentry, and which job sites your listings come from goes to Aptabase.
-  Nothing that identifies you, and none of your notes, contacts or resumes. You can turn it off in
-  Settings."
+  reads "Crash reports go to Sentry, and which features you use and which job sites your listings come
+  from go to Aptabase. Nothing that identifies you, and none of your notes, contacts or resumes. You can
+  turn it off in Settings." (sc-750)
 - ONB-3: Leaving the terms step saves acceptance right away (before Finish). Re-running onboarding
   keeps the original acceptance date and shows the usage data switch as last saved.
 - ONB-5: First job search: "I started looking on" date (required, today or earlier; a future date
@@ -3380,8 +3380,9 @@ All controls write immediately unless they have their own Save.
   turning it off stops them at once. Off by default. Errors from before it was turned on are never
   sent.
 - SET-82: With it on, adding an application sends "listing added" with the domain of the listing's
-  link (`acme.greenhouse.io/jobs/1` sends `greenhouse.io`), `none` without one. Nothing else about the
-  listing is sent. A spreadsheet import sends nothing.
+  link (`acme.greenhouse.io/jobs/1` sends `greenhouse.io`), `none` without one, whether it starts saved
+  or applied, and whether it has pay and a company (sc-750). Nothing else about the listing is sent. A
+  spreadsheet import sends one "applications imported" instead, with the count as a range (sc-750).
 - SET-83: A settings change shows at once, before it has saved; one that fails to save goes back to
   the value before it, even when another change was made before it failed.
 - SET-84: Changing one setting leaves every other as it is, including one changed meanwhile by the
@@ -3469,6 +3470,14 @@ All controls write immediately unless they have their own Save.
   after launch and every 6 hours after (the first run after a Windows install waits the 6 hours). Off,
   nothing is checked until "Check for updates" is clicked. A timed check shows nothing while it runs,
   and one that fails keeps what the last check found.
+- SET-102: With "Share anonymous usage data" on, each action in `USAGE_EVENTS`
+  (`src/main/telemetry/events.ts`) sends its event once its save has committed; a save that fails or
+  is cancelled sends nothing. Events that report an outcome (an AI session, a sign-in, a listing
+  read, a claim check, company research, a template import) send a failure or cancel as their
+  outcome value instead. Every field is one of the event's fixed values, never text the user typed
+  (sc-750).
+- SET-103: Every usage event carries `origin`: `cli` when it came from the `two-weeks` command, `mcp`
+  from its MCP server, `app` otherwise (sc-750).
 
 ## Keyboard shortcuts
 

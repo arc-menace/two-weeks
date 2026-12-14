@@ -19,6 +19,7 @@ import {
     type Tx,
 } from './shared'
 import { nowIso } from '../../db/clock'
+import { track } from '../telemetry/telemetry'
 import { keyBetween } from '../../shared/orderKey'
 
 async function entryValues(tx: Tx, input: NewJournalEntry) {
@@ -120,8 +121,12 @@ export async function updateJournalEntry(tx: Tx, input: JournalEntryUpdate) {
     return afterWrite(await readJournalEntry(tx, id), 'journalEntry', id)
 }
 
-export async function CreateJournalEntry(input: NewJournalEntry) {
-    return writeTransaction((tx) => insertJournalEntry(tx, input))
+export async function CreateJournalEntry(input: NewJournalEntry, imported?: true) {
+    const id = await writeTransaction((tx) => insertJournalEntry(tx, input))
+    // An entry under no job is the journal's outside-work section.
+    const section = input.workExperienceId === null ? 'outside_work' : 'highlight'
+    if (!imported) track('journal item added', { section })
+    return id
 }
 
 export async function UpdateJournalEntry(input: JournalEntryUpdate) {

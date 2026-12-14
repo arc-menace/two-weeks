@@ -87,7 +87,7 @@ describe('the sent mark', () => {
         await mountWith(buildApplicationDocument({ id: 'link', ...SENT }))
         await byLabel('Mark as sent again').trigger('click')
         await flushPromises()
-        expect(api.setApplicationDocumentSent).toHaveBeenCalledWith('link', true)
+        expect(api.setApplicationDocumentSent).toHaveBeenCalledWith('link', true, undefined)
     })
 
     it('clears the mark, leaving no date and "Mark as sent"', async () => {
@@ -95,7 +95,7 @@ describe('the sent mark', () => {
         expect(wrapper.text()).toContain('Sent Nov 2, 2026')
         await textButton('Clear sent')!.trigger('click')
         await flushPromises()
-        expect(api.setApplicationDocumentSent).toHaveBeenCalledWith('link', false)
+        expect(api.setApplicationDocumentSent).toHaveBeenCalledWith('link', false, undefined)
         expect(wrapper.text()).not.toContain('Sent Nov 2, 2026')
         expect(byLabel('Mark as sent').exists()).toBe(true)
         expect(textButton('Clear sent')).toBeUndefined()
@@ -106,7 +106,7 @@ describe('the sent mark', () => {
         await byLabel('Mark as sent').trigger('click')
         await flushPromises()
         expect(ask).not.toHaveBeenCalled()
-        expect(api.setApplicationDocumentSent).toHaveBeenCalledWith('link', true)
+        expect(api.setApplicationDocumentSent).toHaveBeenCalledWith('link', true, undefined)
     })
 
     it.each([
@@ -150,7 +150,7 @@ describe('Tailor with AI (sc-293)', () => {
         useDeviceSettingsStore().settings = buildDeviceSettings({ aiFeaturesEnabled: true })
     })
 
-    it('copies the master for an application with no resume, then tailors the copy', async () => {
+    it('copies the master for an application with no resume, says tailoring made it, then tailors the copy', async () => {
         api.createApplicationDocument.mockResolvedValue({
             path: 'jobs/Acme - Engineer/Resume',
             content: '',
@@ -172,6 +172,7 @@ describe('Tailor with AI (sc-293)', () => {
             kind: 'resume',
             name: 'Resume',
             sourcePath: null,
+            via: 'tailor',
         })
         expect(push).toHaveBeenCalledWith({
             path: '/resumes',

@@ -29,6 +29,7 @@ import {
 } from '../../../src/main/documents/documentVersions'
 import { initHistory, stopHistory } from '../../../src/main/documents/history'
 import { setupTestDb, testDir } from '../helpers/db'
+import { recordUsage } from '../helpers/usage'
 import { makeUser } from '../helpers/factories'
 
 setupTestDb()
@@ -361,5 +362,30 @@ describe('another resume folder (sc-372)', () => {
         expect(await readFile(path.join(archive, 'Old/document.md'), 'utf8')).toBe(
             '---\nid: o1\n---\n# Old\n',
         )
+    })
+})
+
+describe('usage events', () => {
+    it('counts a restore by where it came from: an old version or a deleted document', async () => {
+        const [first] = await DocumentVersions('jobs/Acme')
+        await WriteDocument('jobs/Acme', '---\nid: a1\n---\n# Acme 2\n')
+        await DeleteDocument('Master')
+        const [deleted] = await ListDeletedDocuments()
+        const usage = recordUsage()
+        await RestoreDocumentVersion('jobs/Acme', first!.oid, first!.path)
+        await RestoreDeletedDocument('Master', deleted!.oid)
+        expect(usage.named('document restored')).toEqual([
+            { from: 'version', origin: 'app' },
+            { from: 'deleted', origin: 'app' },
+        ])
+    })
+
+    it('counts nothing for a restore that is refused', async () => {
+        const [first] = await DocumentVersions('jobs/Acme')
+        await WriteDocument('jobs/Acme', '---\nid: a1\n---\n# Acme 2\n')
+        failNextCommit()
+        const usage = recordUsage()
+        await expect(RestoreDocumentVersion('jobs/Acme', first!.oid, first!.path)).rejects.toThrow()
+        expect(usage.named('document restored')).toEqual([])
     })
 })

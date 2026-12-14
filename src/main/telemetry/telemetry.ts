@@ -1,11 +1,12 @@
 // One choke point for consent and scrubbing, so no caller or adapter can send around them (docs/telemetry.md).
+import { AsyncLocalStorage } from 'node:async_hooks'
 import { errorParts, type ErrorParts } from '../../shared/telemetry'
 import { crashReportOf, type CrashOrigin, type CrashReport } from './scrub'
 import {
-    isUsageEvent,
     scrubProps,
     type SentProps,
     type UsageEventName,
+    type UsageOrigin,
     type UsageProps,
 } from './events'
 import { createCrashAdapter } from './crashAdapter'
@@ -49,6 +50,9 @@ let usageAdapter: UsageAdapter | null = null
 let crashesSent = 0
 let eventsSent = 0
 const seenCrashes = new Set<string>()
+const sentOnce = new Set<string>()
+// The socket server sets it for a request; anything else (the window, a timer it started) is the app.
+const requestOrigin = new AsyncLocalStorage<UsageOrigin>()
 
 /** One adapter per half whose key the build has; a missing key leaves that half off. */
 export function telemetryAdapters(keys: TelemetryKeys, env: TelemetryEnv): TelemetryAdapters {
@@ -68,6 +72,7 @@ export function initTelemetry(adapters: TelemetryAdapters) {
     crashesSent = 0
     eventsSent = 0
     seenCrashes.clear()
+    sentOnce.clear()
 }
 
 /** From the device settings row, at startup and on every save. Off stops the next send. */
@@ -113,16 +118,41 @@ export function captureProcessGone(kind: string, reason: string, exitCode: numbe
     )
 }
 
-export function track<E extends UsageEventName>(name: E, props: UsageProps<E>) {
-    trackUnchecked(name, props)
+/** Runs `fn` as a CLI or MCP request, so the events it fires say so. */
+export function withUsageOrigin<T>(origin: UsageOrigin, fn: () => T): T {
+    return requestOrigin.run(origin, fn)
 }
 
-/** For an event named over IPC; unknown names are dropped. */
-export function trackUnchecked(name: string, props: Record<string, unknown>) {
+export const usageOrigin = (): UsageOrigin => requestOrigin.getStore() ?? 'app'
+
+/** Call after the write commits: an event for a save that rolled back would count what didn't happen. */
+export function track<E extends UsageEventName>(name: E, props: UsageProps<E>) {
     const adapter = usageAdapter
-    if (!consent || !adapter || eventsSent >= MAX_EVENTS || !isUsageEvent(name)) return
+    if (!consent || !adapter || eventsSent >= MAX_EVENTS) return
     eventsSent++
-    deliver(() => adapter.send(name, scrubProps(name, props)), 'usage event')
+    const sent = { ...scrubProps(name, props), origin: usageOrigin() }
+    deliver(() => adapter.send(name, sent), 'usage event')
+}
+
+/**
+ * A read only a usage event needs. Null without consent, so nothing is read for nothing, and
+ * null when it fails: the write it follows has landed and mustn't be reported as failed.
+ */
+export async function readForUsage<T>(read: () => Promise<T>): Promise<T | null> {
+    if (!consent || !usageAdapter) return null
+    try {
+        return await read()
+    } catch (err) {
+        console.warn('[telemetry] usage read failed:', err instanceof Error ? err.message : err)
+        return null
+    }
+}
+
+/** For what repeats without saying more each time (a drag, a style edit): the first per `key` a launch. */
+export function trackOnce<E extends UsageEventName>(key: string, name: E, props: UsageProps<E>) {
+    if (!consent || sentOnce.has(key)) return
+    sentOnce.add(key)
+    track(name, props)
 }
 
 // Fire and forget: a vendor that's down must never fail what the user was doing.

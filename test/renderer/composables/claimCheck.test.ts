@@ -89,10 +89,11 @@ async function checked(claims: FlaggedClaim[] = [claim()]) {
 describe('run', () => {
     it('sends the document and shows what was flagged, marking the lines', async () => {
         await checked()
-        expect(api.checkClaims).toHaveBeenCalledWith(expect.any(String), {
-            path: 'jobs/Acme/Resume',
-            text: DOC,
-        })
+        expect(api.checkClaims).toHaveBeenCalledWith(
+            expect.any(String),
+            { path: 'jobs/Acme/Resume', text: DOC },
+            'button',
+        )
         expect(check.claims.value).toEqual([{ ...claim(), answer: '' }])
         expect(check.checked.value).toBe(5)
         expect(check.busy.value).toBeNull()

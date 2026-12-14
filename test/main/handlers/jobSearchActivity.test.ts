@@ -1,6 +1,6 @@
 // Work search activity that belongs to no application (sc-499). Soft delete, version and payload
 // columns are covered for every entity in lifecycle.test.ts.
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { DeleteJobSearch, RestoreJobSearch } from '../../../src/main/handlers/jobSearchHandler'
 import {
     CreateJobSearchActivity,
@@ -11,8 +11,10 @@ import {
 } from '../../../src/main/handlers/jobSearchActivityHandler'
 import { AppError } from '../../../src/main/handlers/shared'
 import type { JobSearchActivity, NewJobSearchActivity } from '../../../src/models'
+import { initTelemetry } from '../../../src/main/telemetry/telemetry'
 import { setupTestDb } from '../helpers/db'
 import { makeJobSearch } from '../helpers/factories'
+import { recordUsage } from '../helpers/usage'
 
 setupTestDb()
 
@@ -156,5 +158,25 @@ describe('delete and restore', () => {
         await DeleteJobSearchActivity(id)
         await DeleteJobSearch(input.jobSearchId)
         await expect(RestoreJobSearchActivity(id)).rejects.toThrow(AppError)
+    })
+})
+
+describe('activity logged usage', () => {
+    afterEach(() => initTelemetry({ crash: null, usage: null }))
+
+    it('reports the kind of activity, and none of what was typed', async () => {
+        const usage = recordUsage()
+        await CreateJobSearchActivity(await newActivity())
+        await CreateJobSearchActivity(await newActivity({ kind: 'workshop' }))
+        expect(usage.named('activity logged')).toEqual([
+            { type: 'jobFair', origin: 'app' },
+            { type: 'workshop', origin: 'app' },
+        ])
+    })
+
+    it('reports nothing for an activity refused', async () => {
+        const usage = recordUsage()
+        await expect(CreateJobSearchActivity(await newActivity({ name: '' }))).rejects.toThrow()
+        expect(usage.sent()).toEqual([])
     })
 })

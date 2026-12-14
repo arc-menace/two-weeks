@@ -17,6 +17,7 @@ import {
     type Tx,
 } from './shared'
 import { nowIso } from '../../db/clock'
+import { track } from '../telemetry/telemetry'
 
 const table = schema.awardTable
 
@@ -57,8 +58,8 @@ export async function GetAward(id: string) {
     return readAward(getDb(), id)
 }
 
-export async function CreateAward(input: NewAward) {
-    return writeTransaction(async (tx) => {
+export async function CreateAward(input: NewAward, imported?: true) {
+    const id = await writeTransaction(async (tx) => {
         const values = await awardValues(tx, input)
         const tags = requireTags(input.tags)
         const [row] = await tx.insert(table).values(values).returning()
@@ -66,6 +67,8 @@ export async function CreateAward(input: NewAward) {
         await writeTags(tx, 'awardId', row.id, tags)
         return row.id
     })
+    if (!imported) track('journal item added', { section: 'award' })
+    return id
 }
 
 export async function UpdateAward(input: AwardUpdate) {

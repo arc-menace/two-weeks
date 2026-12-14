@@ -22,6 +22,7 @@ import {
     SAVED_STATUS,
 } from '../../../src/shared/applicationStatus'
 import { setupTestDb } from '../helpers/db'
+import { recordUsage } from '../helpers/usage'
 import { initTelemetry, setTelemetryConsent } from '../../../src/main/telemetry/telemetry'
 import {
     isoDaysFromNow,
@@ -149,7 +150,50 @@ describe('CreateApplication', () => {
         })
         expect(usage.send).toHaveBeenCalledExactlyOnceWith('listing added', {
             board: 'greenhouse.io',
+            start: 'saved',
+            has_pay: 'no',
+            has_company: 'no',
+            origin: 'app',
         })
+    })
+
+    it('reports an applied start, pay given and a company, as yes or no only', async () => {
+        const usage = recordUsage()
+        const search = await makeJobSearch()
+        await CreateApplication({
+            jobSearchId: search.id,
+            jobListing: listing,
+            newCompany,
+            applied: { eventDate: null },
+            compensation: {
+                currency: 'USD',
+                hoursPerWeek: null,
+                notes: null,
+                annualOverrideMin: null,
+                annualOverrideMax: null,
+                items: [],
+            },
+        })
+        const company = await makeCompany()
+        await CreateApplication({
+            jobSearchId: search.id,
+            jobListing: { ...listing, companyId: company.id },
+        })
+        expect(usage.named('listing added')).toEqual([
+            { board: 'none', start: 'applied', has_pay: 'yes', has_company: 'yes', origin: 'app' },
+            { board: 'none', start: 'saved', has_pay: 'no', has_company: 'yes', origin: 'app' },
+        ])
+    })
+
+    it('sends no step added for its own starting steps', async () => {
+        const usage = recordUsage()
+        const search = await makeJobSearch()
+        await CreateApplication({
+            jobSearchId: search.id,
+            jobListing: listing,
+            applied: { eventDate: null },
+        })
+        expect(usage.named('step added')).toEqual([])
     })
 
     it('starts the timeline with a happened "Saved" step, dated now', async () => {
@@ -583,6 +627,73 @@ describe('SetApplicationTrackerFavorite', () => {
     it('refuses a deleted tracker', async () => {
         const { id } = await makeApplicationTracker({ objectDeleted: isoDaysFromNow(-1) })
         await expect(SetApplicationTrackerFavorite(id, true)).rejects.toThrow(AppError)
+    })
+
+    it("reports starring by the current step's kind, and not unstarring", async () => {
+        const usage = recordUsage()
+        const { id } = await makeApplicationTracker()
+        await makeApplicationTrackerStatus({ applicationTrackerId: id, completed: true })
+        await makeApplicationTrackerStatus({
+            applicationTrackerId: id,
+            kind: 'interview',
+            completed: false,
+        })
+        await SetApplicationTrackerFavorite(id, true)
+        await SetApplicationTrackerFavorite(id, false)
+        expect(usage.named('application favorited')).toEqual([{ kind: 'applied', origin: 'app' }])
+    })
+
+    it('reports a current step of no kind, or none done, as other', async () => {
+        const usage = recordUsage()
+        const coffee = await makeApplicationTracker()
+        await makeApplicationTrackerStatus({
+            applicationTrackerId: coffee.id,
+            status: 'Coffee chat',
+            kind: null,
+            completed: true,
+        })
+        const empty = await makeApplicationTracker()
+        await SetApplicationTrackerFavorite(coffee.id, true)
+        await SetApplicationTrackerFavorite(empty.id, true)
+        expect(usage.named('application favorited')).toEqual([
+            { kind: 'other', origin: 'app' },
+            { kind: 'other', origin: 'app' },
+        ])
+    })
+})
+
+describe('DeleteApplicationTracker usage', () => {
+    it.each([
+        ['same_day', 0],
+        ['week', -3],
+        ['month', -20],
+        ['older', -40],
+    ] as const)('reports an application made %s ago', async (age, days) => {
+        const usage = recordUsage()
+        const { id } = await makeApplicationTracker({ objectCreated: isoDaysFromNow(days) })
+        await DeleteApplicationTracker(id)
+        expect(usage.named('application deleted')).toEqual([{ age, stage: 'other', origin: 'app' }])
+    })
+
+    it('reports the stage it was at before the delete took its steps', async () => {
+        const usage = recordUsage()
+        const { id } = await makeApplicationTracker()
+        await makeApplicationTrackerStatus({
+            applicationTrackerId: id,
+            kind: 'offer',
+            completed: true,
+        })
+        await DeleteApplicationTracker(id)
+        expect(usage.named('application deleted')).toEqual([
+            { age: 'same_day', stage: 'offer', origin: 'app' },
+        ])
+    })
+
+    it('reports nothing when there was nothing live to delete', async () => {
+        const usage = recordUsage()
+        const { id } = await makeApplicationTracker({ objectDeleted: isoDaysFromNow(-1) })
+        expect(await DeleteApplicationTracker(id)).toBe(false)
+        expect(usage.named('application deleted')).toEqual([])
     })
 })
 

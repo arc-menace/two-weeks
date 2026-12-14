@@ -112,7 +112,7 @@ export function createResumeTailor({ chat, claimCheck, overLimit }: ResumeTailor
             }
 
             step.value = 'claims'
-            await claimCheck.run()
+            await claimCheck.run('tailor')
             if (signal.aborted) return 'stopped'
             return claimCheck.error.value ? 'failed' : 'done'
         } finally {

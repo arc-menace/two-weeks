@@ -1,8 +1,10 @@
 // The ghost sweep: which applications get a ghosted step written, and what it
 // looks like. The rule itself is covered in test/shared/ghosting.test.ts.
 import { eq } from 'drizzle-orm'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { writeTransaction } from '../../../src/db'
+import { initTelemetry } from '../../../src/main/telemetry/telemetry'
+import { recordUsage } from '../helpers/usage'
 import * as schema from '../../../src/db/schema'
 import {
     GetApplicationTrackerStatusesForTracker,
@@ -26,6 +28,8 @@ vi.mock('../../../src/db', async (importOriginal) => {
 const realWriteTransaction = vi.mocked(writeTransaction).getMockImplementation()!
 
 setupTestDb()
+// A failed assertion mustn't leave consent and a fake adapter on for later tests.
+afterEach(() => initTelemetry({ crash: null, usage: null }))
 
 const NOW = new Date(2026, 9, 14, 15)
 const iso = (month: number, day: number) => new Date(2026, month - 1, day).toISOString()
@@ -198,6 +202,23 @@ describe('GhostQuietApplications, per application', () => {
         expect(await ghostSteps(failed)).toEqual([])
         expect(await ghostSteps(ghosted[0]!)).toHaveLength(1)
         expect(error).toHaveBeenCalledOnce()
+        error.mockRestore()
+    })
+
+    it('reports each step it writes as added automatically, and none for one that failed', async () => {
+        await makeUser()
+        await quietTracker()
+        await quietTracker()
+        await quietTracker()
+        const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+        vi.mocked(writeTransaction).mockRejectedValueOnce(new Error('disk full'))
+        const usage = recordUsage()
+
+        await GhostQuietApplications(NOW)
+        expect(usage.named('step added')).toEqual([
+            { kind: 'ghosted', source: 'auto', origin: 'app' },
+            { kind: 'ghosted', source: 'auto', origin: 'app' },
+        ])
         error.mockRestore()
     })
 

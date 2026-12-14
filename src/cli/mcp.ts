@@ -136,6 +136,7 @@ export function createMcpHandler(deps: McpDeps) {
             checkArity(tool.command, args)
             const { connection, started } = await deps.connect(deps.flavor, true)
             appStarted = started
+            connection.client = 'mcp'
             try {
                 const output = await tool.command.run(connection, args, values)
                 return envelope({ ok: true, data: output.data, appStarted })

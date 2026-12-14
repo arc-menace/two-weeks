@@ -13,6 +13,7 @@ import {
     lineSplitter,
     type AppStatus,
     type RateLimitDetails,
+    type RpcClient,
     type RpcErrorKind,
     type RpcResponse,
 } from '../rpc/protocol'
@@ -68,6 +69,8 @@ const CLOSED: RpcResponse = {
 }
 
 export class Connection {
+    /** The MCP server sets `mcp`, so the app can tell an agent's calls from a person's. */
+    client: RpcClient = 'cli'
     private nextId = 1
     private closed = false
     private readonly pending = new Map<number, (response: RpcResponse) => void>()
@@ -102,7 +105,9 @@ export class Connection {
         const response = await new Promise<RpcResponse>((resolve) => {
             if (this.closed) return resolve(CLOSED)
             this.pending.set(id, resolve)
-            this.socket.write(encode({ id, token: this.token, method, params }))
+            this.socket.write(
+                encode({ id, token: this.token, method, params, client: this.client }),
+            )
         })
         if ('error' in response) {
             const { kind, message, host, retryAfterMs } = response.error

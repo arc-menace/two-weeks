@@ -115,6 +115,7 @@ describe('website', () => {
         await create()
         expect(api.createCompany).toHaveBeenCalledWith(
             expect.objectContaining({ name: 'Hooli', url: 'hooli.com' }),
+            undefined,
         )
         expect(api.cancelReadCompanySiteName).toHaveBeenCalled()
         expect(wrapper.emitted('chosen')).toEqual([['new-company']])
