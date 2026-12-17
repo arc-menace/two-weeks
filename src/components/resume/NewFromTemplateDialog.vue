@@ -68,16 +68,18 @@
                         :label="$t('resume.newFromTemplateDialog.makeTemplateFrom')"
                         :options="candidates"
                     />
-                    <AppButton
-                        variant="tonal"
-                        size="small"
-                        class="mb-1.5"
-                        :loading="busy === 'mark'"
-                        :disabled="!!busy || !markPath"
-                        @click="mark"
-                    >
-                        {{ $t('resume.newFromTemplateDialog.makeTemplate') }}
-                    </AppButton>
+                    <!-- The field's height, so the shorter button centers on its input, not its label. -->
+                    <span class="flex h-11 items-center">
+                        <AppButton
+                            variant="tonal"
+                            size="small"
+                            :loading="busy === 'mark'"
+                            :disabled="!!busy || !markPath"
+                            @click="mark"
+                        >
+                            {{ $t('resume.newFromTemplateDialog.makeTemplate') }}
+                        </AppButton>
+                    </span>
                 </div>
             </template>
 

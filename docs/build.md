@@ -320,10 +320,13 @@ dependency tree as installed (so only this platform's optional native packages),
 The app side is `main/update/` (electron-free, tested) and `main/app/autoUpdate.ts`; the release side
 is "Releases" below.
 
-**Windows installs updates itself; macOS and Linux only link to the release** (`updateModeFor` in
-`shared/appUpdate.ts`). A `.deb` or `.rpm` can't replace itself, and Squirrel.Mac refuses an unsigned
-app. Once the macOS builds are signed and notarized, add `darwin` to `INSTALLS`: the same code serves
-its feed, from the `.zip` the maker already builds.
+**Windows and macOS install updates themselves; Linux only links to the release** (`updateModeFor` in
+`shared/appUpdate.ts`). A `.deb` or `.rpm` can't replace itself. Squirrel.Mac refuses an unsigned app, so
+macOS joined once its builds were signed and notarized; a local unsigned `make` fails its update checks.
+A Mac copy outside Applications only notifies: Squirrel.Mac can't replace an app on the mounted DMG or one
+translocated from Downloads, and timed checks fail unseen, so it would never update and never say why.
+The macOS app is universal, and update.electronjs.org serves the `-universal` zip to both `darwin-x64` and
+`darwin-arm64`, so the feed URL keeps the running arch.
 
 **Squirrel's feed is update.electronjs.org, not a server of ours.** It reads the repo's GitHub releases,
 so it needs a public repo, and each release must upload the Squirrel `RELEASES` file and `.nupkg` files
@@ -385,7 +388,7 @@ version, and both updaters compare a release's tag against it.
 
 **Installers are uploaded under fixed names only**, the ones `installers.ts` links to ("Site" above); the tag
 in the URL already versions them. The files the updaters read keep Forge's names: Squirrel's `RELEASES` and
-`.nupkg`, and the macOS `.zip` for when `darwin` joins `INSTALLS`.
+`.nupkg`, and the macOS `.zip`, which must keep `darwin` and `universal` in its name for the feed to find it.
 
 **Signing is on only where its secrets are set**, read from the environment by `config/forge.config.ts`. A
 local `npm run make`, a fork, or a run before the secrets exist builds unsigned.

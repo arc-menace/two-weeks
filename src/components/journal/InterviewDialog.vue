@@ -120,17 +120,30 @@
                 </template>
             </div>
 
-            <div class="flex min-h-0 flex-1">
+            <!-- The split is a share, so it holds as the window resizes; the script keeps both panes usable. -->
+            <div ref="panes" class="flex min-h-0 flex-1 [overflow-wrap:anywhere]">
                 <InterviewDraftPanel
                     v-if="workingCopy"
                     v-model:editing="panelEditing"
-                    class="border-line w-1/2 flex-none border-y-0 border-s-0 border-e-[1px] border-solid"
+                    class="border-line flex-none border-y-0 border-s-0 border-e-[1px] border-solid"
+                    :style="{ width: panesWidth ? `${panelWidth}px` : '50%' }"
                     :kind="target.kind"
                     :working-copy="workingCopy"
                     :changed="changed"
                     :locked="status === 'replying'"
                     :reviewing="saved"
                     :submit-edit="interview.edit"
+                />
+                <!-- No width of its own: it straddles the panel's border. -->
+                <ResizeHandle
+                    v-if="workingCopy"
+                    v-model="panelWidth"
+                    :label="$t('journal.interviewDialog.resize')"
+                    grows="right"
+                    :min="paneMin"
+                    :max="panesWidth - paneMin"
+                    :default-size="Math.round(panesWidth / 2)"
+                    class="relative z-20 -mx-1 w-2"
                 />
                 <div class="relative flex min-w-0 flex-1 flex-col">
                     <button
@@ -256,7 +269,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 
 import InterviewDraftPanel from './InterviewDraftPanel.vue'
 import AiTraceToggle from '../dev/AiTraceToggle.vue'
@@ -266,6 +279,7 @@ import ChatMessages from '../ui/ChatMessages.vue'
 import AiModelsError from '../ui/AiModelsError.vue'
 import AiChatSignIn from '../ui/AiChatSignIn.vue'
 import LimitedModelNote from '../ui/LimitedModelNote.vue'
+import ResizeHandle from '../ui/ResizeHandle.vue'
 import SelectField from '../ui/SelectField.vue'
 import IconCheck from '../../assets/icons/check.svg?component'
 import IconCopy from '../../assets/icons/copy.svg?component'
@@ -516,6 +530,33 @@ watch(status, async (value) => {
 })
 
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
+
+const PANE_MIN_WIDTH = 320
+const panes = useTemplateRef<HTMLElement>('panes')
+const panesWidth = ref(0)
+const paneObserver = new ResizeObserver(([entry]) => (panesWidth.value = entry.contentRect.width))
+watch(panes, (el, before) => {
+    if (before) paneObserver.unobserve(before)
+    if (el) paneObserver.observe(el)
+})
+onBeforeUnmount(() => paneObserver.disconnect())
+/** The draft panel's share of the width. */
+const split = ref(0.5)
+// A dialog too narrow for both minimums splits evenly rather than overflowing.
+const paneMin = computed(() => Math.min(PANE_MIN_WIDTH, panesWidth.value / 2))
+// Clamped here, not only while dragging, so a narrower window can't push the chat out.
+const panelWidth = computed({
+    get: () =>
+        Math.round(
+            Math.min(
+                panesWidth.value - paneMin.value,
+                Math.max(paneMin.value, split.value * panesWidth.value),
+            ),
+        ),
+    set: (width: number) => {
+        if (panesWidth.value) split.value = width / panesWidth.value
+    },
+})
 
 function close() {
     dialog.value?.close()

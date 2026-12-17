@@ -34,7 +34,11 @@ function squirrelDriver(): InstallDriver {
 
 /** Once, at startup; `automatic` is the device setting. */
 export function startUpdates(automatic: boolean) {
-    const mode = updateModeFor(process.platform, app.isPackaged)
+    const mode = updateModeFor(
+        process.platform,
+        app.isPackaged,
+        process.platform !== 'darwin' || app.isInApplicationsFolder(),
+    )
     updater = createUpdater({
         mode,
         version: app.getVersion(),

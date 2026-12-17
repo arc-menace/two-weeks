@@ -1217,10 +1217,10 @@
                 "idle": "Not checked yet",
                 "checking": "Checking",
                 "upToDate": "Up to date",
-                "downloading": "Downloading (Windows)",
-                "ready": "Ready to install (Windows)",
+                "downloading": "Downloading (Windows, macOS)",
+                "ready": "Ready to install (Windows, macOS)",
                 "readyUnnamed": "Ready, version unknown",
-                "available": "Available (macOS, Linux)",
+                "available": "Available (Linux)",
                 "failed": "Check failed"
             }
         },
@@ -1757,6 +1757,7 @@
             "headingItem": "Interview: {item}",
             "headingOutsideWork": "Interview: Outside work",
             "headingUntitled": "Interview me",
+            "resize": "Resize the draft and the conversation",
             "intro": {
                 "job": "The AI asks about this job and its highlights and fills in the draft as you talk. You can correct it at any time.",
                 "outsideWork": "The AI goes over your highlights outside a job, asks about what is thin or missing, and fills in the draft as you talk. You can correct it at any time.",

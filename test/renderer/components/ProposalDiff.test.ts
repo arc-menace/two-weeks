@@ -10,15 +10,6 @@ usePiniaPerTest()
 
 // Monaco's theme service reads matchMedia when it starts.
 vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {} }))
-// The diff editor's automatic layout watches its size; jsdom has no layout to watch.
-vi.stubGlobal(
-    'ResizeObserver',
-    class {
-        observe() {}
-        unobserve() {}
-        disconnect() {}
-    },
-)
 const { monaco } = await import('../../../src/composables/monaco')
 const { default: ProposalDiff } = await import('../../../src/components/resume/ProposalDiff.vue')
 

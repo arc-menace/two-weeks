@@ -45,15 +45,6 @@ vi.mock('vue-router', () => ({ useRouter: () => ({ push: vi.fn() }) }))
 
 usePiniaPerTest()
 
-vi.stubGlobal(
-    'ResizeObserver',
-    class {
-        observe() {}
-        unobserve() {}
-        disconnect() {}
-    },
-)
-
 beforeAll(() => {
     // jsdom has no modal dialogs or element scrolling.
     HTMLElement.prototype.scrollTo = () => {}
