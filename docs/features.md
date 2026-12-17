@@ -1825,6 +1825,9 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   Thinking choice (JRN-AI-2, SET-94).
 - JRN-AI-40: The Outside work, education and award interviews are told the rest of the journal as in
   JRN-AI-12; the Outside work one leaves out the highlights outside a job, since they are its draft.
+- JRN-AI-41: The draft panel and the chat open at half the width each, split by a handle named
+  "Resize the draft and the conversation". Dragging it or its arrow keys resize them, neither below
+  320px; double-clicking it puts them back at half each. Long words in either wrap rather than widen it. (sc-754)
 
 ### Import from resume
 
