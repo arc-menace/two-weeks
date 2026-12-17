@@ -98,18 +98,21 @@
                 v-model="addDraft.relationship"
                 :label="$t('journal.referenceList.relationship')"
             />
-            <AppButton
-                variant="tonal"
-                size="small"
-                :loading="busy"
-                :disabled="!addDraft.contactId"
-                @click="add"
-            >
-                {{ $t('common.add') }}
-            </AppButton>
-            <AppButton variant="text" size="small" :disabled="busy" @click="cancel">
-                {{ $t('common.cancel') }}
-            </AppButton>
+            <!-- The fields' height, so the shorter buttons center on the inputs, not their labels. -->
+            <span class="flex h-11 items-center gap-3">
+                <AppButton
+                    variant="tonal"
+                    size="small"
+                    :loading="busy"
+                    :disabled="!addDraft.contactId"
+                    @click="add"
+                >
+                    {{ $t('common.add') }}
+                </AppButton>
+                <AppButton variant="text" size="small" :disabled="busy" @click="cancel">
+                    {{ $t('common.cancel') }}
+                </AppButton>
+            </span>
         </div>
         <AppButton
             v-else

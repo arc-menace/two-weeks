@@ -88,12 +88,20 @@
                             :placeholder="$t('application.contactsSection.rolePlaceholder')"
                             class="min-w-0 flex-1"
                         />
-                        <AppButton color="primary" size="small" :loading="busy" @click="saveRole">
-                            {{ $t('common.save') }}
-                        </AppButton>
-                        <AppButton variant="text" size="small" :disabled="busy" @click="cancel">
-                            {{ $t('common.cancel') }}
-                        </AppButton>
+                        <!-- The field's height, so the shorter buttons center on its input, not its label. -->
+                        <span class="flex h-11 items-center gap-2">
+                            <AppButton
+                                color="primary"
+                                size="small"
+                                :loading="busy"
+                                @click="saveRole"
+                            >
+                                {{ $t('common.save') }}
+                            </AppButton>
+                            <AppButton variant="text" size="small" :disabled="busy" @click="cancel">
+                                {{ $t('common.cancel') }}
+                            </AppButton>
+                        </span>
                     </div>
                 </li>
             </ul>
@@ -124,7 +132,8 @@
                     :placeholder="$t('application.contactsSection.rolePlaceholder')"
                     class="min-w-40 flex-1"
                 />
-                <span class="flex items-center gap-1">
+                <!-- The fields' height, so the shorter buttons center on the inputs, not their labels. -->
+                <span class="flex h-11 items-center gap-1">
                     <AppButton
                         color="primary"
                         size="small"
