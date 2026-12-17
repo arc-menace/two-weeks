@@ -10,10 +10,15 @@ describe('updateModeFor', () => {
         }
     })
 
-    it('installs on Windows and only notifies elsewhere', () => {
+    it('installs on Windows and macOS and only notifies on Linux', () => {
         expect(updateModeFor('win32', true)).toBe('install')
-        expect(updateModeFor('darwin', true)).toBe('notify')
+        expect(updateModeFor('darwin', true)).toBe('install')
         expect(updateModeFor('linux', true)).toBe('notify')
+    })
+
+    it('only notifies on macOS when the app is outside Applications, which Squirrel.Mac cannot update', () => {
+        expect(updateModeFor('darwin', true, false)).toBe('notify')
+        expect(updateModeFor('win32', true, false)).toBe('install')
     })
 })
 

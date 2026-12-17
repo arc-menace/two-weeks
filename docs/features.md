@@ -138,12 +138,12 @@ UI text is quoted as it appears on screen, with the app's curly quotes written a
 - NAV-18: "Save as zip" opens a save dialog starting in Downloads as "two weeks bug report.zip".
   The zip holds `diagnostics.txt`, `main.log` and, when there is one, `main.previous.log` (each
   log's last 10,000 lines). Saving shows "Bug report saved."; cancelling shows nothing.
-- NAV-19: Once an update has downloaded (Windows), "Restart to update" sits above "Report a bug", with
+- NAV-19: Once an update has downloaded (Windows, and macOS when the app is in Applications), "Restart to update" sits above "Report a bug", with
   "Quits two weeks and installs the update" as its tooltip; clicking it quits and installs the update.
-  On macOS and Linux, once a newer release is found, "Update available" sits there instead and opens
+  On Linux, or on macOS outside Applications, once a newer release is found, "Update available" sits there instead and opens
   the release's GitHub page in the browser; its tooltip reads "Version <version> is available. Opens its
   download page." Collapsed, each is an arrow icon named by its label. Neither shows while checking,
-  after a failed "Check for updates", or in a dev build.
+  after a failed "Check for updates", or in a dev build. (sc-757)
 
 ### History navigation
 
@@ -3467,8 +3467,9 @@ All controls write immediately unless they have their own Save.
   to install." when the name is unknown), "Version <version> is available." or "Couldn't check for
   updates. Check your connection and try again.". Beside it, "Check for updates" checks now (a spinner
   while checking, disabled while downloading); once ready it is "Restart to update", which quits and
-  installs; once available on macOS or Linux it is "Download", which opens the release page. A dev build
-  reads "Updates are checked in the installed app only." with no button or switch.
+  installs; once available on Linux, or on macOS outside Applications, it is "Download", which opens the
+  release page. A dev build
+  reads "Updates are checked in the installed app only." with no button or switch. (sc-757)
 - SET-98: "Check for updates automatically" (About, on by default, this device only) checks 30 seconds
   after launch and every 6 hours after (the first run after a Windows install waits the 6 hours). Off,
   nothing is checked until "Check for updates" is clicked. A timed check shows nothing while it runs,
@@ -4403,11 +4404,11 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   loading outline (APP-10) even if that page drew quickly before.
 - DEV-29: "Update state" on the Dev page and under App in the dev tools panel starts at "Real (what the
   app found)". Picking a state ("Dev build (never checks)", "Not checked yet", "Checking", "Up to date",
-  "Downloading (Windows)", "Ready to install (Windows)", "Ready, version unknown", "Available (macOS,
-  Linux)", "Check failed") shows it in the sidebar (NAV-19) and About (SET-97) at once, on any OS, with
+  "Downloading (Windows, macOS)", "Ready to install (Windows, macOS)", "Ready, version unknown",
+  "Available (Linux)", "Check failed") shows it in the sidebar (NAV-19) and About (SET-97) at once, on any OS, with
   9.9.9 as the version. While one is picked, "Check for updates" and "Restart to update" do nothing;
   "Real" shows the real state again. The pick survives a page reload, the two controls stay in step,
-  and it resets on restart.
+  and it resets on restart. (sc-757)
 
 ## Known gaps
 

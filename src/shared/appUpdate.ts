@@ -20,11 +20,20 @@ export type UpdateState =
     | { kind: 'available'; version: string; url: string }
     | { kind: 'failed' }
 
-/** Squirrel.Mac refuses an unsigned app, so macOS notifies until the builds are signed (sc-134). */
-const INSTALLS: readonly string[] = ['win32']
+/** Linux notifies: a .deb or .rpm can't replace itself. macOS installs from the signed universal zip. */
+const INSTALLS: readonly string[] = ['win32', 'darwin']
 
-export function updateModeFor(platform: string, packaged: boolean): UpdateMode {
+/**
+ * `inApplications` is macOS's: Squirrel.Mac can't replace an app on the mounted DMG or one
+ * translocated from Downloads, so there it only notifies rather than failing every check unseen.
+ */
+export function updateModeFor(
+    platform: string,
+    packaged: boolean,
+    inApplications = true,
+): UpdateMode {
     if (!packaged) return 'none'
+    if (platform === 'darwin' && !inApplications) return 'notify'
     return INSTALLS.includes(platform) ? 'install' : 'notify'
 }
 

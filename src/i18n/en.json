@@ -1217,10 +1217,10 @@
                 "idle": "Not checked yet",
                 "checking": "Checking",
                 "upToDate": "Up to date",
-                "downloading": "Downloading (Windows)",
-                "ready": "Ready to install (Windows)",
+                "downloading": "Downloading (Windows, macOS)",
+                "ready": "Ready to install (Windows, macOS)",
                 "readyUnnamed": "Ready, version unknown",
-                "available": "Available (macOS, Linux)",
+                "available": "Available (Linux)",
                 "failed": "Check failed"
             }
         },

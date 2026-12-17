@@ -33,7 +33,7 @@ Structure, decisions and known gaps, one file per area. Record why, not what the
 - `job-title` in a cover letter's front matter isn't rendered yet; it is there for the letter and the AI tools.
 - The release workflow (`build.md`, "Releases") has not yet run end to end: the universal macOS merge, both
   signing paths and whether `osxSign` covers the vendored pandoc and typst are unproven until its first runs.
-  Once macOS builds are notarized, add `darwin` to `INSTALLS` in `shared/appUpdate.ts`.
+  macOS installing its own update (`INSTALLS`) is unproven until a signed release updates to the next one.
 - A plain click on the title bar drag strip doesn't close open menus (sc-119): Chromium consumes it before the page or any `hookWindowMessage` sees it. Only dragging the window (`will-move`) closes them.
 - Page drafts (`ApplicationTrackerDetails`, `CompanyDetailsPage`) and the non-list sections with their own
   `run()` (Documents, Questions, Timeline, `ContactModal`, ...) keep hand-written busy flags instead of `useBusy`;
