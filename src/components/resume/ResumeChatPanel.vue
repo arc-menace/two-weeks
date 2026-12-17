@@ -218,16 +218,18 @@
             <label :for="inputId" class="sr-only">{{
                 $t('resume.resumeChatPanel.messageLabel')
             }}</label>
-            <ChatInput
-                :id="inputId"
-                v-model="draft"
-                compact
-                class="min-w-0 flex-1"
-                :placeholder="words.placeholder"
-                :maxlength="MAX_RESUME_CHAT_MESSAGE_LENGTH"
-                @send="submit"
-            />
-            <AppButton v-if="busy" variant="tonal" class="mb-0.5" @click="stop">
+            <!-- A column, so the box stretches: as a row item, field-sizing shrinks it to its text. -->
+            <div class="flex min-w-0 flex-1 flex-col">
+                <ChatInput
+                    :id="inputId"
+                    v-model="draft"
+                    compact
+                    :placeholder="words.placeholder"
+                    :maxlength="MAX_RESUME_CHAT_MESSAGE_LENGTH"
+                    @send="submit"
+                />
+            </div>
+            <AppButton v-if="busy" variant="tonal" @click="stop">
                 {{ $t('resume.resumeChatPanel.stop') }}
             </AppButton>
             <AppButton
@@ -235,7 +237,6 @@
                 variant="tonal"
                 color="ai"
                 type="submit"
-                class="mb-0.5"
                 :disabled="!draft.trim() || !!deviceStore.aiModelsError"
             >
                 {{ $t('resume.resumeChatPanel.send') }}
