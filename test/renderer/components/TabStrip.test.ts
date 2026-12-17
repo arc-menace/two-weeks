@@ -5,14 +5,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import TabStrip from '../../../src/components/ui/TabStrip.vue'
 
 // jsdom has none of the layout apis the strip measures and scrolls with.
-vi.stubGlobal(
-    'ResizeObserver',
-    class {
-        observe() {}
-        unobserve() {}
-        disconnect() {}
-    },
-)
 vi.stubGlobal('CSS', { escape: (value: string) => value })
 Element.prototype.scrollIntoView = () => {}
 

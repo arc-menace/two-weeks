@@ -147,5 +147,7 @@
   lacks, and drops the `popover` attribute while open, since jsdom won't focus inside one. `demoData.test.ts` runs the
   example search through Home's own week board, upcoming and totals rules on each weekday, since its dates are relative.
 - Component tests on a real Monaco model wrap it in `markRaw` (as `openDocuments` does), or the run hangs
-  without failing. Stub `matchMedia` before importing such components. A diff editor needs
-  `ResizeObserver` stubbed too; its diff then computes in jsdom (`ProposalDiff.test.ts`).
+  without failing. Stub `matchMedia` before importing such components. A diff editor's diff then computes in
+  jsdom (`ProposalDiff.test.ts`).
+- `helpers/domSetup.ts` gives every renderer test a `ResizeObserver` that never fires, so a component that watches
+  its size mounts without each test knowing; a test that drives resizes stubs its own (`TimelineRail.test.ts`).

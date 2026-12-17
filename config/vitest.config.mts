@@ -106,7 +106,10 @@ export default defineConfig(({ mode }) => {
                         name: 'renderer',
                         environment: 'jsdom',
                         // Mounts get the i18n plugin, and a missing message fails the test
-                        setupFiles: ['./test/renderer/helpers/i18nSetup.ts'],
+                        setupFiles: [
+                            './test/renderer/helpers/i18nSetup.ts',
+                            './test/renderer/helpers/domSetup.ts',
+                        ],
                         include: include(['test/renderer/**/*.test.ts']),
                         // Node 25+ has its own localStorage global that shadows jsdom's
                         execArgv: ['--no-experimental-webstorage'],

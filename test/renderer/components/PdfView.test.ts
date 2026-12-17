@@ -8,16 +8,6 @@ import PdfView from '../../../src/components/resume/PdfView.vue'
 const { getDocument } = vi.hoisted(() => ({ getDocument: vi.fn() }))
 vi.mock('../../../src/composables/pdf', () => ({ getDocument }))
 
-// jsdom has no ResizeObserver, which the view uses to redraw on resize
-vi.stubGlobal(
-    'ResizeObserver',
-    class {
-        observe() {}
-        unobserve() {}
-        disconnect() {}
-    },
-)
-
 const pdfError = (name: string, message: string) => Object.assign(new Error(message), { name })
 
 let wrapper: VueWrapper | null = null
