@@ -113,6 +113,7 @@ const NEW_COMPANY = {
     name: 'Fresh Co',
     url: null,
     description: null,
+    phone: null,
     reviewsUrl: null,
     reviewsRating: null,
 }

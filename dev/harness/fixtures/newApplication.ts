@@ -19,6 +19,7 @@ function company(id: string, name: string): Company {
         name,
         url: null,
         description: null,
+        phone: null,
         reviewsUrl: null,
         reviewsRating: null,
         reviewsCheckedAt: null,

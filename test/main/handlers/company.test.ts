@@ -174,6 +174,7 @@ describe('text fields', () => {
         name: 'Initech',
         url: null,
         description: null,
+        phone: null,
         reviewsUrl: null,
         reviewsRating: null,
     }
@@ -183,6 +184,7 @@ describe('text fields', () => {
             name: '  Initech ',
             url: ' https://initech.example ',
             description: '   ',
+            phone: '  ',
             reviewsUrl: '',
             reviewsRating: null,
         })
@@ -190,6 +192,7 @@ describe('text fields', () => {
         expect(company.name).toBe('Initech')
         expect(company.url).toBe('https://initech.example')
         expect(company.description).toBeNull()
+        expect(company.phone).toBeNull()
         expect(company.reviewsUrl).toBeNull()
     })
 
@@ -239,7 +242,7 @@ describe('text fields', () => {
 })
 
 describe('reviews', () => {
-    const input = { name: 'Initech', url: null, description: null, reviewsUrl: null }
+    const input = { name: 'Initech', url: null, description: null, phone: null, reviewsUrl: null }
 
     it('stores the reviews url and dates a rating given at create', async () => {
         const id = await CreateCompany({
@@ -700,6 +703,7 @@ describe('SaveCompanyResearch', () => {
     it('changes only the fields it was given', async () => {
         const company = await makeCompany({
             url: 'acme.example',
+            phone: '(303) 555-0100',
             reviewsUrl: 'glassdoor.com/old',
             reviewsRating: 38,
             reviewsCheckedAt: isoDaysFromNow(-30),
@@ -719,6 +723,7 @@ describe('SaveCompanyResearch', () => {
         })
         expect(saved).toMatchObject({
             url: 'acme.example',
+            phone: '(303) 555-0100',
             reviewsUrl: 'glassdoor.com/old',
             reviewsRating: 41,
         })
@@ -810,6 +815,7 @@ describe('usage events', () => {
         name: 'Initech',
         url: null,
         description: null,
+        phone: null,
         reviewsUrl: null,
         reviewsRating: null,
     }

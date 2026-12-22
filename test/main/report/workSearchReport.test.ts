@@ -55,7 +55,11 @@ describe('the report main reads for a job search', () => {
     it('builds a row from the step, its listing, the company, the office and the people', async () => {
         await makeUser({ firstName: 'Sam', lastName: 'Example' })
         const search = await makeJobSearch()
-        const acme = await makeCompany({ name: 'Acme', url: 'https://www.acme.example' })
+        const acme = await makeCompany({
+            name: 'Acme',
+            url: 'https://www.acme.example',
+            phone: '(303) 555-0100',
+        })
         const office = await makeCompanyLocation({
             companyId: acme.id,
             address: '1200 17th St, Denver, CO',
@@ -91,7 +95,7 @@ describe('the report main reads for a job search', () => {
                     activity: 'Application submitted',
                     details: [],
                     employer: 'Acme',
-                    employerLines: ['1200 17th St, Denver, CO'],
+                    employerLines: ['1200 17th St, Denver, CO', '(303) 555-0100'],
                     links: [
                         { text: 'acme.example', url: 'https://www.acme.example/' },
                         { text: 'boards.example/acme/1', url: 'https://boards.example/acme/1' },
@@ -187,7 +191,11 @@ describe('the report main reads for a job search', () => {
         it('names no deleted company, office or contact', async () => {
             await makeUser()
             const search = await makeJobSearch()
-            const company = await makeCompany({ name: 'Gone Corp', objectDeleted: DELETED })
+            const company = await makeCompany({
+                name: 'Gone Corp',
+                phone: '(303) 555-0100',
+                objectDeleted: DELETED,
+            })
             const office = await makeCompanyLocation({
                 address: '1 Gone St',
                 objectDeleted: DELETED,

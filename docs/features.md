@@ -388,8 +388,8 @@ slide in the direction of travel.
   "Counteroffer" or "Offer accepted" by the step's kind, or the step's status when it has no kind,
   with the step's title (else its status, when that says more than the kind) and its location,
   unless that is a link, under it. Employer is the listing's company (else its agency, else "Unknown employer") with "Through
-  <agency>", the listing's office address (else its location), the company's site and the listing's
-  link. Person contacted lists the application's people with their role (else job title), email and
+  <agency>", the listing's office address (else its location), the phone (CO-42) and site of the
+  company (else the agency) and the listing's link. Person contacted lists the application's people with their role (else job title), email and
   phone. How contacted is the step's own "How contacted" (TL-42) as "In person", "Phone", "Email",
   "Mail" or "Online"; unrecorded, it reads "Online" for an Applied step on a listing with a
   link or a step whose location is a link, and is blank otherwise. Result is where the application stands now: "Awaiting
@@ -1351,11 +1351,14 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   letters of the first two words, punctuation skipped.
 - CO-35: In dark mode every company logo (not monograms or contact photos) sits on an off-white
   rounded tile, inset from its edges.
-- CO-6: Form: Name, Website, Rating ("of 5"; 1.0 to 5.0 with at most one decimal, else "A
+- CO-6: Form: Name, Website, Phone (CO-42), Rating ("of 5"; 1.0 to 5.0 with at most one decimal, else "A
   rating from 1.0 to 5.0") with Reviews to its right, Notes. Save is disabled unless something
   changed, the name is filled and the rating is valid. Revert drops the edits. Save (primary), Revert
   and the delete button (trash, danger color) sit in a row beside the logo, under the name, their
   bottom level with the logo's, not under the form.
+- CO-42: Phone is the employer's own number, printed on the work search report (HOME-47). Leaving the
+  field or saving formats it as JRN-REF-12 does ("5551234567" becomes "(555) 123-4567"); cleared, the
+  company has none.
 - CO-7: Saving a new website looks up the logo and the profile automatically.
 - CO-8: Applications: every application at this company, as the company or as the agency, newest
   first. Grouped under each job search's name when there is more than one, current search first.
@@ -3962,7 +3965,7 @@ it starting the app. Messages about the app starting go to stderr; a command's o
 - CLI-96: A company argument is its name, matched as the Add modal matches one ("acme inc" finds
   "Acme"), or else its id or a unique prefix.
 - CLI-97: `companies show <company>` prints the name, the fields that are set out of id, website,
-  rating ("<n.n> of 5") and reviews, then "Applications" ("<id>  <title>  <status>  (<search>)",
+  phone, rating ("<n.n> of 5") and reviews, then "Applications" ("<id>  <title>  <status>  (<search>)",
   newest first), "Contacts" ("<id>  <name>  <job title>") and "Locations" ("<id>  <name or address>
   <address when named>  <time>, <distance> one way"), each "None yet." when empty, then "Profile"
   and "Notes".
@@ -3979,10 +3982,10 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   prints "<name> is already in your companies: <id>" (exit 1) and creates nothing.
 - CLI-102: `companies add` prints "Added <id>  <name>" and, with a website, looks the logo up as
   Create does.
-- CLI-103: `companies edit <company>` takes `--name`, `--website`, `--rating`, `--reviews <url>` and
-  `--notes <path|->` (markdown from a file, or stdin, trimmed); an empty value clears a field. It
+- CLI-103: `companies edit <company>` takes `--name`, `--website`, `--phone` (formatted as CO-42), `--rating`,
+  `--reviews <url>` and `--notes <path|->` (markdown from a file, or stdin, trimmed); an empty value clears a field. It
   prints "Updated <id>  <name>". With none of them it prints "Nothing to change. Give --name,
-  --website, --rating, --reviews or --notes." (exit 2). `--name ""` prints "name is required".
+  --website, --phone, --rating, --reviews or --notes." (exit 2). `--name ""` prints "name is required".
 - CLI-104: `companies edit --rating 3.8` saves 3.8 and dates "Checked" (CO-17); `--rating ""` clears
   it. A rating the form wouldn't take (6, "abc", 3.85) prints "--rating must be from 1.0 to 5.0"
   (exit 2).
@@ -4408,5 +4411,4 @@ when they land.
 - GAP-5: Not built: ATS score, job scraper.
 - GAP-9: The import's AI tools have no model picker of their own; they use the one saved from the
   work experience interview, or the provider's default.
-- GAP-11: The work search report (HOME-41): a company has no phone number to print, and a report
-  covers one job search.
+- GAP-11: The work search report (HOME-41) covers one job search.

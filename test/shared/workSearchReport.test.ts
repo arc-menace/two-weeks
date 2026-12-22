@@ -129,6 +129,7 @@ function logActivity(
 
 const NO_LOOKUPS: ReportLookups = {
     companyUrls: new Map(),
+    companyPhones: new Map(),
     addresses: new Map(),
     contacts: new Map(),
 }
@@ -469,6 +470,22 @@ describe('a row', () => {
         it("falls back to the listing's location when the office is gone", () => {
             const listing = { companyLocationId: 'office', location: ' Denver ' }
             expect(rowOf(listing).employerLines).toEqual(['Denver'])
+        })
+
+        it("gives the company's phone under its address", () => {
+            const companyPhones = new Map([['acme', '(303) 555-0100']])
+            expect(rowOf({ location: 'Denver' }, { companyPhones }).employerLines).toEqual([
+                'Denver',
+                '(303) 555-0100',
+            ])
+        })
+
+        it("gives the agency's phone only when the company is not known", () => {
+            const companyPhones = new Map([['apex', '(303) 555-0199']])
+            const lines = (company: CompanyRef | null) =>
+                rowOf({ company, hirer: APEX }, { companyPhones }).employerLines
+            expect(lines(null)).toEqual(['(303) 555-0199'])
+            expect(lines(ACME)).toEqual(['Through Apex Staffing'])
         })
 
         it("links the company's site, then the listing", () => {

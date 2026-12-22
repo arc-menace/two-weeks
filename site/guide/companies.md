@@ -47,10 +47,10 @@ Looking a company up means a few outside services are asked about it. See
 
 ## Keep your own notes and rating
 
-<!-- covers CO-6, CO-30 -->
+<!-- covers CO-6, CO-30, CO-42 -->
 
-The profile is the public picture. The rest of the company page is yours: the website, a rating from
-1.0 to 5.0, a link to a reviews page, and notes in markdown. Write down what you hear from people who work
+The profile is the public picture. The rest of the company page is yours: the website, a phone
+number, a rating from 1.0 to 5.0, a link to a reviews page, and notes in markdown. Write down what you hear from people who work
 there, or what you thought after an interview, and it is there the next time the company posts a
 job.
 

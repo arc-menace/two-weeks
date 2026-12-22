@@ -382,9 +382,9 @@ them after the per-page flows.
 - [ ] With the undated happened step → "1 step with no date is left out. Give it a date to include it." whatever the range.
 - [ ] "Save PDF" → save dialog "Save work search report", name "Work search report <yyyy-mm-dd> to <yyyy-mm-dd>.pdf", starting in Downloads; cancel → stays open; save → closes, header reads "Saved a report of N activities.". Reopen → note gone.
 - [ ] Open the PDF → landscape Letter, "Work Search Activity Report", "Claimant" with your name, "Period", "Summary" like "6 activities over 2 weeks: 3 applications submitted, 2 interviews, 1 follow-up" with logged types after ("2 job fairs"); weeks headed "Week of <Sunday> – <Saturday>", partial-week note, "No work search activities recorded for this week." for empty; footer "Generated <date> by two weeks from the claimant's own job search records." and "Page N of M".
-- [ ] Table columns "Date", "Activity", "Employer and contact details", "Person contacted", "How contacted", "Position sought", "Result so far"; rows oldest first; Activity/Employer/Person/How contacted/Result read as HOME-47; logged activity rows as HOME-52 (type, notes, name, place or link, no position or result).
+- [ ] Table columns "Date", "Activity", "Employer and contact details", "Person contacted", "How contacted", "Position sought", "Result so far"; rows oldest first; a company's Phone prints under its address; Activity/Employer/Person/How contacted/Result read as HOME-47; logged activity rows as HOME-52 (type, notes, name, place or link, no position or result).
 - [ ] Delete an application, a company and a contact used in the report, save again → none of them named.
-- [ ] Known gap to confirm still open (GAP-11): no company phone number printed; a report covers only one job search.
+- [ ] Known gap to confirm still open (GAP-11): a report covers only one job search.
 
 **Not automated:** PDF content and layout, file dialog, deleted-row exclusion end to end.
 
@@ -1194,11 +1194,12 @@ them after the per-page flows.
 ### T-CO-1: Company details form
 
 **Manual:** [ ] · **Automated UI:** None — none
-**Covers:** CO-1, CO-6, CO-17, CO-18, CO-20, CO-22, CO-30, CO-31, CO-39
+**Covers:** CO-1, CO-6, CO-17, CO-18, CO-20, CO-22, CO-30, CO-31, CO-39, CO-42
 
 - [ ] Open a company → "← Back", logo, then name with Save (primary), Revert and a red trash in a row under it, bottoms level with the logo; a thin line under the header; Save disabled.
 - [ ] Clear Name → Save disabled. Rating "5.5" or "4.25" → "A rating from 1.0 to 5.0", Save disabled; "4.2" → ok.
 - [ ] Type a website → "Open" beside it opens the browser before saving; text that isn't a url → no "Open". Same for Reviews.
+- [ ] Phone "5551234567", Tab out → "(555) 123-4567"; Save, reopen → kept. Clear and Save → empty.
 - [ ] Notes with text show rendered with "Edit"; Edit → textarea, "Preview" back. Revert → edits dropped, notes rendered.
 - [ ] Change rating and Save → "Checked <date>" under Rating; clear rating and Save → it goes.
 - [ ] Rename the company and Save → application cards, open tab tooltips, Home's week board and Applications search show the new name without restart.
@@ -2864,7 +2865,7 @@ says so.
 - [ ] Sidebar and Settings → there is no contacts page; contacts only via Journal references, application People and company pages (GAP-3).
 - [ ] Resumes → no "Tailor with AI", ATS score or job scraper (GAP-5).
 - [ ] Journal > import from resume → the import's AI tools have no model picker of their own; they use the interview's saved model or the provider default (GAP-9).
-- [ ] Work search report (T-HOME-6) → no company phone; one job search per report (GAP-11).
+- [ ] Work search report (T-HOME-6) → one job search per report (GAP-11).
 - [ ] If any of these now exist, move them out of "Known gaps" in features.md.
 
 ## CLI and headless
@@ -3097,7 +3098,7 @@ Keep the window open beside the shell where a step says "window".
 - [ ] `companies add --website https://www.rust-lang.org` → named from the site; "Added <id>  <name>"; logo appears on Companies.
 - [ ] `companies add --website https://acme-rockets.com` (unreadable) → "Acme Rockets"; `companies add --website http://127.0.0.1:9` → "No name found for that site. Give one with --name.".
 - [ ] `companies add --name stripe` → "Stripe is already in your companies: <id>" (exit 1); `--website https://stripe.com/about` → same; nothing created.
-- [ ] `two-weeks companies edit "Zyxw Corp"` → "Nothing to change. Give --name, --website, --rating, --reviews or --notes." (exit 2); `--name ""` → "name is required".
+- [ ] `two-weeks companies edit "Zyxw Corp"` → "Nothing to change. Give --name, --website, --phone, --rating, --reviews or --notes." (exit 2); `--name ""` → "name is required".
 - [ ] `--rating 3.8` → saved, window shows "Checked" today; `--rating 6`, `abc`, `3.85` → "--rating must be from 1.0 to 5.0" (exit 2); `--rating ""` clears.
 - [ ] `--reviews https://glassdoor.com/x`; `echo "# Notes" | two-weeks companies edit "Zyxw Corp" --notes -` → notes shown in the window.
 - [ ] `--website https://www.python.org` → "Updated <id>  Zyxw Corp" and "Looked up its logo and profile." (or just "logo"/"profile").

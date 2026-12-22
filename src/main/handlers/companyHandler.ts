@@ -68,6 +68,7 @@ function textValues(input: NewCompany) {
     return {
         name: requireText(input.name, 'name'),
         url: optionalText(input.url, 'url'),
+        phone: optionalText(input.phone, 'phone'),
         description: optionalText(input.description, 'description'),
         reviewsUrl: optionalText(input.reviewsUrl, 'reviewsUrl'),
     }
@@ -135,6 +136,7 @@ export async function SaveCompanyResearch(id: string, save: CompanyResearchSave)
             id,
             name: current.name,
             url: current.url,
+            phone: current.phone,
             description: appendNotes(current.description, normalizeNotes(save.notes)),
             reviewsUrl: current.reviewsUrl,
             reviewsRating: current.reviewsRating,

@@ -1,0 +1,1 @@
+ALTER TABLE `company_table` ADD `phone` text;

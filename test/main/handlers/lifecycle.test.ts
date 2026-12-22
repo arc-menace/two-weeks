@@ -214,6 +214,7 @@ const ENTITIES: Entity[] = [
             name: 'Initech',
             url: null,
             description: null,
+            phone: null,
             reviewsUrl: null,
             reviewsRating: null,
         }),

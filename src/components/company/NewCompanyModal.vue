@@ -206,6 +206,7 @@ async function submit() {
             name: trimmed,
             url: siteUrl.value,
             description: null,
+            phone: null,
             reviewsUrl: null,
             reviewsRating: null,
         })

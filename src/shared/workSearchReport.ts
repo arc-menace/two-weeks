@@ -259,6 +259,8 @@ const RESULT_LABELS: Record<StatusKind, string> = {
 export type ReportLookups = {
     /** Company id to its website. */
     companyUrls: ReadonlyMap<string, string | null>
+    /** Company id to its phone number. */
+    companyPhones: ReadonlyMap<string, string | null>
     /** Company location id to its address. */
     addresses: ReadonlyMap<string, string>
     contacts: ReadonlyMap<
@@ -348,6 +350,8 @@ function rowOf(
         listing.location?.trim()
     if (address) employerLines.push(address)
     const companyId = listing.company?.id ?? listing.hirer?.id
+    const phone = companyId && lookups.companyPhones.get(companyId)
+    if (phone) employerLines.push(phone)
     const links = [
         reportLink(companyId ? (lookups.companyUrls.get(companyId) ?? null) : null),
         reportLink(listing.jobListingUrl),

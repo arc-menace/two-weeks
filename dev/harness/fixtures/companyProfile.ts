@@ -166,6 +166,7 @@ export const company: Company = {
     name: 'Stripe',
     url: 'stripe.com',
     description: null,
+    phone: null,
     reviewsUrl: null,
     reviewsRating: null,
     reviewsCheckedAt: null,

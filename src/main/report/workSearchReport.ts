@@ -65,7 +65,7 @@ async function lookupsFor(trackers: ApplicationTracker[]): Promise<ReportLookups
     const [companies, locations, contacts] = await Promise.all([
         companyIds.length
             ? db
-                  .select({ id: company.id, url: company.url })
+                  .select({ id: company.id, url: company.url, phone: company.phone })
                   .from(company)
                   .where(and(inArray(company.id, companyIds), notDeleted(company)))
             : [],
@@ -91,6 +91,7 @@ async function lookupsFor(trackers: ApplicationTracker[]): Promise<ReportLookups
     ])
     return {
         companyUrls: new Map(companies.map((c) => [c.id, c.url])),
+        companyPhones: new Map(companies.map((c) => [c.id, c.phone])),
         addresses: new Map(locations.map((l) => [l.id, l.address])),
         contacts: new Map(contacts.map((c) => [c.id, c])),
     }

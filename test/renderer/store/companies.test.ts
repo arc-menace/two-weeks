@@ -66,6 +66,7 @@ describe('createCompany', () => {
             name: 'Initech',
             url: null,
             description: null,
+            phone: null,
             reviewsUrl: null,
             reviewsRating: null,
         })
@@ -81,6 +82,7 @@ describe('createCompany', () => {
             name: 'Initech',
             url: 'https://initech.example',
             description: 'TPS',
+            phone: null,
             reviewsUrl: null,
             reviewsRating: null,
         }
@@ -101,6 +103,7 @@ describe('createCompany', () => {
                 name: 'Acme',
                 url: null,
                 description: null,
+                phone: null,
                 reviewsUrl: null,
                 reviewsRating: null,
             }),
@@ -122,6 +125,7 @@ describe('createCompany', () => {
                 name: 'New',
                 url: null,
                 description: null,
+                phone: null,
                 reviewsUrl: null,
                 reviewsRating: null,
             }),

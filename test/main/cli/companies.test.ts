@@ -169,6 +169,7 @@ describe('what show prints', () => {
         const company = await makeCompany({
             name: 'Acme',
             url: null,
+            phone: '(303) 555-0100',
             reviewsRating: 38,
             reviewsUrl: 'https://reviews.example/acme',
             description: 'Remote first.',
@@ -178,6 +179,7 @@ describe('what show prints', () => {
                 'Acme',
                 '',
                 `id        ${company.id}`,
+                'phone     (303) 555-0100',
                 'rating    3.8 of 5',
                 'reviews   https://reviews.example/acme',
                 '',
@@ -238,6 +240,17 @@ describe('what add saves', () => {
 })
 
 describe('what edit saves', () => {
+    it('saves a phone formatted, keeps it through other edits, and clears it when empty', async () => {
+        const company = await makeCompany({ name: 'Acme' })
+        const phone = async () => (await app.call('company:get', company.id))?.phone
+        await editCompany(app, company.id, { phone: '3035550100' })
+        expect(await phone()).toBe('(303) 555-0100')
+        await editCompany(app, company.id, { rating: '3.8' })
+        expect(await phone()).toBe('(303) 555-0100')
+        await editCompany(app, company.id, { phone: '' })
+        expect(await phone()).toBeNull()
+    })
+
     it('reads a rating as the form does, dates it, and clears it', async () => {
         const company = await makeCompany({ name: 'Acme', url: null })
         const output = await editCompany(app, company.id, { rating: '3.8' })

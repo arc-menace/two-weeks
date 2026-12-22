@@ -25,6 +25,7 @@ function company(overrides: Partial<Company> = {}): Company {
         name: 'Acme',
         url: 'https://acme.com',
         description: null,
+        phone: null,
         reviewsUrl: null,
         reviewsRating: null,
         reviewsCheckedAt: null,

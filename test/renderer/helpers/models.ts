@@ -158,6 +158,7 @@ export function buildCompany(overrides: Partial<Company> = {}): Company {
         name: 'Acme Corp',
         url: 'https://acme.example',
         description: null,
+        phone: null,
         reviewsUrl: null,
         reviewsRating: null,
         reviewsCheckedAt: null,

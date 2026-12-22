@@ -62,6 +62,7 @@ export function buildDemoData(now: Date = new Date()): DemoData {
         name,
         url: `https://${slug}.example`,
         description,
+        phone: null,
         reviewsUrl: null,
         reviewsRating: null,
         reviewsCheckedAt: null,

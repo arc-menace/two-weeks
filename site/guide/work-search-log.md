@@ -34,7 +34,8 @@ contacted" to "In person", "Phone", "Email" or "Mail". Left alone, an applicatio
 a link is reported as online.
 
 The report also prints the employer's contact details and who you dealt with. If your agency asks
-for those, add the person under "People" on the application.
+for those, fill in "Phone" on the company's page and add the person under "People" on the
+application.
 
 ## 3. Log what isn't an application
 

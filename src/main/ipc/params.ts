@@ -177,6 +177,7 @@ const aiEffort = oneOf(...AI_EFFORTS)
 const newCompany = {
     name: str,
     url: nullableText,
+    phone: nullableText,
     description: nullableText,
     reviewsUrl: nullableText,
     reviewsRating: nullableNumber,

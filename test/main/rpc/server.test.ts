@@ -214,6 +214,7 @@ describe('errors', () => {
                 name: 'X',
                 url: null,
                 description: null,
+                phone: null,
                 reviewsUrl: null,
                 reviewsRating: null,
             },
@@ -246,7 +247,14 @@ describe('errors', () => {
 
     it('refuses params that do not fit the channel, naming the first that is wrong', async () => {
         const reply = await call('company:create', [
-            { name: 3, url: null, description: null, reviewsUrl: null, reviewsRating: null },
+            {
+                name: 3,
+                url: null,
+                description: null,
+                phone: null,
+                reviewsUrl: null,
+                reviewsRating: null,
+            },
         ])
         expect(errorOf(reply)).toEqual({
             kind: 'app',
@@ -281,6 +289,7 @@ describe('what changed', () => {
                     name: 'Initech',
                     url: null,
                     description: null,
+                    phone: null,
                     reviewsUrl: null,
                     reviewsRating: null,
                 },
@@ -304,6 +313,7 @@ describe('what changed', () => {
                 name: 'X',
                 url: null,
                 description: null,
+                phone: null,
                 reviewsUrl: null,
                 reviewsRating: null,
             },
