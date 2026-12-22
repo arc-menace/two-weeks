@@ -1295,6 +1295,7 @@
                 "icns": "macOS before 26 and the DMG.",
                 "square": "Square layer, with glass. actool composes the layers; only the Dock shows the result.",
                 "pivot": "Pivot layer, with glass.",
+                "tag": "Tag layer, in front of the other two.",
                 "favicon": "Favicon. Switches logo with prefers-color-scheme.",
                 "faviconFallback": "Favicon fallback for browsers without SVG.",
                 "appleTouch": "iOS home screen icon.",
@@ -1856,6 +1857,10 @@
     "layout": {
         "appLogo": {
             "wordmark": "two weeks"
+        },
+        "buildTag": {
+            "beta": "beta",
+            "dev": "dev"
         },
         "appSidebar": {
             "restartToUpdate": "Restart to update",

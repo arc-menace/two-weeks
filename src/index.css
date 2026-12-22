@@ -160,6 +160,12 @@ body {
     --color-ai-50: #e9f1ff;
     --color-ai-100: #d0e0fe;
     --color-ai-text: #1f5ace;
+    /* The build's tag, on the app icon and by the logo: fills under their `-on` text, the same in both
+       themes. Beta is a greener blue than `ai`, which means AI everywhere in the app. */
+    --color-beta: #0074c2;
+    --color-beta-on: #ffffff;
+    --color-dev: #e0a43a;
+    --color-dev-on: #1c2422;
     /* Bounds on a stored status color's OKLCH lightness (composables/statusColor.ts): none for
        shapes in light mode, and chip text darkened to hold 4.5:1 on its own tint. */
     --status-lift: 0;

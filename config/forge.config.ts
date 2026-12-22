@@ -13,6 +13,7 @@ import path from 'node:path'
 import { patchDevAppIcon } from '../scripts/dev-app-icon'
 import { DMG_ICON_SIZE, DMG_ICONS, DMG_WINDOW } from '../scripts/dmg-layout'
 import { writeNpmNotices } from '../scripts/generate-notices'
+import { appIconName, buildChannelFor } from '../src/shared/buildChannel'
 
 // MakerRpm only checks that the `rpmbuild` binary is on PATH, but building an rpm also
 // needs a populated RPM database. Arch ships rpmbuild without one, so the maker always
@@ -67,13 +68,20 @@ const windowsSign =
           }
         : undefined
 
+// From `npm run generate-icons`. Whatever is packaged is a beta or a stable build by its version, the same
+// rule the running app uses; dev's own icon comes from patchDevAppIcon and windowIcon().
+const { version } = JSON.parse(readFileSync(path.resolve('package.json'), 'utf8')) as {
+    version: string
+}
+const appIcon = `./assets/app-icon/${appIconName(buildChannelFor(version, true))}`
+
 const config: ForgeConfig = {
     packagerConfig: {
         asar: true,
         // Migrations, agent prompts, typst templates, the license and notices are read from disk at runtime,
         // so keep them out of the asar. npm-notices.txt comes from the generateAssets hook below, and
         // vendor/ goes in through the packageAfterCopy hook.
-        // icon.png is the Linux window icon (see windowIcon() in src/main.ts).
+        // The .png is the Linux window icon (see windowIcon() in src/main/app/paths.ts).
         extraResource: [
             './drizzle',
             './prompts',
@@ -81,10 +89,10 @@ const config: ForgeConfig = {
             './LICENSE',
             './THIRD_PARTY_NOTICES.txt',
             './.generated/npm-notices.txt',
-            './assets/app-icon/icon.png',
+            `${appIcon}.png`,
         ],
-        // From `npm run generate-icons`. No extension: packager adds .icns or .ico.
-        icon: './assets/app-icon/icon',
+        // No extension: packager adds .icns (and the .icon beside it) or .ico.
+        icon: appIcon,
         ...(osxNotarize ? { osxSign: {}, osxNotarize } : {}),
         ...(windowsSign ? { windowsSign } : {}),
         // A universal build has both arches' prebuilt native packages in each slice (the release workflow
@@ -132,12 +140,12 @@ const config: ForgeConfig = {
     },
     makers: [
         new MakerSquirrel({
-            setupIcon: './assets/app-icon/icon.ico',
+            setupIcon: `${appIcon}.ico`,
             ...(windowsSign ? { windowsSign } : {}),
         }),
         new MakerZIP({}, ['darwin']),
         new MakerDMG({
-            icon: './assets/app-icon/icon.icns',
+            icon: `${appIcon}.icns`,
             // From `npm run generate-icons`; the arrow on it lines up with these positions.
             background: './assets/dmg/background.png',
             iconSize: DMG_ICON_SIZE,
@@ -147,13 +155,13 @@ const config: ForgeConfig = {
             ],
             additionalDMGOptions: { window: { size: DMG_WINDOW } },
         }),
-        new MakerDeb({ options: { icon: './assets/app-icon/icon.png' } }),
+        new MakerDeb({ options: { icon: `${appIcon}.png` } }),
         ...(canBuildRpm
             ? [
                   new MakerRpm({
                       // specTemplate reaches electron-installer-redhat, but the maker's types leave it out
                       options: {
-                          icon: './assets/app-icon/icon.png',
+                          icon: `${appIcon}.png`,
                           specTemplate: rpmSpecTemplate(),
                       } as MakerRpmConfig['options'],
                   }),

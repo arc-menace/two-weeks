@@ -20,8 +20,8 @@
                  mark sits centered above its icon column even on routes
                  without a sidebar. On macOS the traffic lights own the left,
                  so it moves to the right corner, as far from the edge as the
-                 traffic lights sit from the left one, with room before the restart alert. -->
-            <div class="flex h-8 w-full shrink-0" :class="{ 'flex-row-reverse gap-3': isMac }">
+                 traffic lights sit from the left one. -->
+            <div class="flex h-8 w-full shrink-0 gap-2" :class="{ 'flex-row-reverse': isMac }">
                 <!-- Hidden, not removed, so the strip keeps its layout while the splash plays its own logo. -->
                 <div
                     class="flex flex-none items-center"
@@ -33,6 +33,10 @@
                     <LogoDark v-if="isDark" class="h-[24px] w-[24px]" aria-hidden="true" />
                     <LogoLight v-else class="h-[24px] w-[24px]" aria-hidden="true" />
                 </div>
+                <BuildTag
+                    class="self-center"
+                    :class="{ invisible: startup === 'loading' || startup === 'revealing' }"
+                />
                 <!-- Dev only; see main/app/restartWatch.ts. -->
                 <div
                     v-if="restartNeeded"
@@ -77,6 +81,7 @@ import { useAiTraceCollector } from './composables/aiTrace'
 import { useUserStore } from './store/user'
 import { useAppStore } from './store/app'
 import { prefetchPages, router } from './router'
+import BuildTag from './components/layout/BuildTag.vue'
 import SplashScreen from './components/layout/SplashScreen.vue'
 import LogoLight from './assets/logo/logo-light.svg?component'
 import LogoDark from './assets/logo/logo-dark.svg?component'

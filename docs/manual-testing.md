@@ -74,7 +74,7 @@ them after the per-page flows.
 ### T-SHELL-1: Launch, title strip and theme
 
 **Manual:** [ ] · **Automated UI:** Partial — ThemeSetting.test.ts
-**Covers:** APP-1, APP-4–6, APP-14
+**Covers:** APP-1, APP-4–6, APP-14, APP-19, APP-20
 **Setup:** Demo profile (`npm start`). For the last step, a second run with Windows' regional format changed.
 
 - [ ] Launch → splash plays the logo animation, holds the finished logo ~1 s, then the app shows; the title strip's logo is hidden until the splash is gone, then appears top left (top right on macOS).
@@ -85,8 +85,10 @@ them after the per-page flows.
 - [ ] With no theme saved (Settings "Theme" on "System"), flip the OS between light and dark → the app and the native window controls recolor each time.
 - [ ] Settings > "Theme" > "Dark", then flip the OS to light → app stays dark. Pick "System" → app follows the OS again.
 - [ ] Set Windows' regional format to English (United Kingdom), relaunch → dates read like "4 Mar 2026" (e.g. switcher menu dates, Home rows). Set it to a non-English language (e.g. German), relaunch → US style "Mar 4, 2026"; UI text stays English. Where a count of 1000+ shows (e.g. an import of a big sheet) it has a separator ("1,234 rows").
+- [ ] Dev build → the Dock or taskbar icon has an amber "DEV" band (macOS needs Xcode 26 for it) and an amber "dev" tag sits beside the title strip's logo once the splash is gone. (macOS) Full screen → the tag moves to the sidebar with the logo, under the mark when collapsed.
+- [ ] Packaged beta → a blue "BETA" band on the installer, the installed app and its Dock or taskbar icon, and a blue "beta" tag by the logo. Packaged stable version → the plain icon and no tag.
 
-**Not automated:** splash timing and progress bar, drag strip, drag-closes-menus, OS theme following and window-control recolor, locale formats.
+**Not automated:** the icon the OS shows, splash timing and progress bar, drag strip, drag-closes-menus, OS theme following and window-control recolor, locale formats.
 
 ### T-SHELL-2: Selects, popovers and external links
 

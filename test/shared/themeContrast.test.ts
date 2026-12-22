@@ -51,6 +51,11 @@ describe.each(['light', 'dark'] as const)('%s theme', (theme) => {
             expect(contrast(t['ai-on'], t[bg]), bg).toBeGreaterThanOrEqual(4.5)
     })
 
+    it("holds the build tag's word at 4.5:1 on its fill", () => {
+        expect(contrast(t['beta-on'], t.beta)).toBeGreaterThanOrEqual(4.5)
+        expect(contrast(t['dev-on'], t.dev)).toBeGreaterThanOrEqual(4.5)
+    })
+
     it.each(['paper', 'surface', 'card', 'raised', 'ai-50', 'ai-100'] as const)(
         'holds ai-text at 4.5:1 on %s',
         (bg) => {

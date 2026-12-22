@@ -8,13 +8,18 @@
         <!-- Stands in for the title strip's logo, which macOS full screen hides. Collapsed, the
              wordmark folds away and the mark centers on the icon column. The mark's solid square
              outweighs its tapering diamond, so a lone mark is nudged right to look centered. -->
-        <div v-if="fullScreen" class="flex h-8 w-full flex-none items-center justify-center">
+        <div
+            v-if="fullScreen"
+            class="flex min-h-8 w-full flex-none items-center justify-center"
+            :class="collapsed ? 'flex-col' : 'gap-2'"
+        >
             <AppLogo
                 :size="28"
                 :wordmark="!collapsed"
                 class="transition-transform duration-300"
                 :class="{ 'translate-x-px': collapsed }"
             />
+            <BuildTag />
         </div>
         <JobSearchMenu :collapsed="collapsed" />
         <SidebarGoal :collapsed="collapsed" />
@@ -178,6 +183,7 @@ import { attentionCount } from '../../shared/needsAttention'
 import { DEV_TOOLS_BINDING } from '../../shared/shortcuts'
 import { useCompanyStore } from '../../store/companies'
 import AppLogo from './AppLogo.vue'
+import BuildTag from './BuildTag.vue'
 import JobSearchMenu from './JobSearchMenu.vue'
 import SidebarGoal from './SidebarGoal.vue'
 import BugReportDialog from '../support/BugReportDialog.vue'

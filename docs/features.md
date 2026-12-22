@@ -92,6 +92,14 @@ UI text is quoted as it appears on screen, with the app's curly quotes written a
 - APP-18: In macOS full screen the sidebar's top shows the logo above the job search switcher,
   centered: the mark and "two weeks" when expanded, just the mark when collapsed. Leaving full screen
   moves it back to the title strip.
+- APP-19: The app icon (Dock, taskbar, window, installed app, installer) shows which build is running. A
+  packaged build with a pre-release version (1.0.0-beta.3) has a blue band reading "BETA" across the foot of
+  the icon, a dev build an amber one reading "DEV", and a stable build the plain icon. At 32 px and under
+  the Windows and older macOS icons show the band without the word.
+- APP-20: A tag beside the title strip's logo, in the icon band's colors, reads "beta" in a packaged
+  pre-release build and "dev" in a dev build. A stable build has none. Like the logo it is hidden until the
+  splash is gone. In macOS full screen it shows with the sidebar's logo (APP-18), under it when the
+  sidebar is collapsed.
 
 ### Sidebar
 
@@ -4285,7 +4293,7 @@ it starting the app. Messages about the app starting go to stderr; a command's o
 - DEV-1: While developer features are on (SET-34), the Dev page links to "Onboarding" and "Animation
   tester". While off, neither page opens and the Dev item is gone.
 - DEV-2: Dev builds only: The Dev page's "Icons" section shows each generated icon file, and each size inside
-  `icon.ico`, `icon.icns` and `favicon.ico`, with its path, pixel size, purpose and byte size below it.
+  the `.ico` and `.icns` files, with its path, pixel size, purpose and byte size below it.
   "Checker", "Light" and "Dark" switch the backdrop behind every icon. A file that fails to load shows
   "Couldn't load" in its card and the rest still show.
 - DEV-3: The Animation tester page, headed "Animation tester" with "Back" to the Dev page, has a "Splash

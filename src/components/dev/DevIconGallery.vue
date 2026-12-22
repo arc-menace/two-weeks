@@ -73,6 +73,7 @@
 // ICNS files are unpacked so each size inside them shows on its own.
 import { onMounted, ref, type CSSProperties } from 'vue'
 import { formatNumber, t, type MessageKey } from '../../i18n'
+import { appIconName } from '../../shared/buildChannel'
 
 interface IconItem {
     key: string
@@ -279,6 +280,10 @@ async function icnsEntries(path: string, detail: string): Promise<IconItem[]> {
     return items
 }
 
+const DESKTOP_ICONS = (['stable', 'beta', 'dev'] as const).map(
+    (channel) => `assets/app-icon/${appIconName(channel)}`,
+)
+
 // Keys, not text: this runs at import, before the locale is set.
 const GROUPS: { title: MessageKey; sources: Source[] }[] = [
     {
@@ -290,19 +295,11 @@ const GROUPS: { title: MessageKey; sources: Source[] }[] = [
     },
     {
         title: 'dev.iconGallery.groups.desktop',
-        sources: [
-            { path: 'assets/app-icon/icon.png', detail: 'dev.iconGallery.details.png' },
-            {
-                path: 'assets/app-icon/icon.ico',
-                detail: 'dev.iconGallery.details.ico',
-                kind: 'ico',
-            },
-            {
-                path: 'assets/app-icon/icon.icns',
-                detail: 'dev.iconGallery.details.icns',
-                kind: 'icns',
-            },
-        ],
+        sources: DESKTOP_ICONS.flatMap((icon): Source[] => [
+            { path: `${icon}.png`, detail: 'dev.iconGallery.details.png' },
+            { path: `${icon}.ico`, detail: 'dev.iconGallery.details.ico', kind: 'ico' },
+            { path: `${icon}.icns`, detail: 'dev.iconGallery.details.icns', kind: 'icns' },
+        ]),
     },
     {
         title: 'dev.iconGallery.groups.macos26',
@@ -314,6 +311,14 @@ const GROUPS: { title: MessageKey; sources: Source[] }[] = [
             {
                 path: 'assets/app-icon/icon.icon/Assets/pivot.svg',
                 detail: 'dev.iconGallery.details.pivot',
+            },
+            {
+                path: 'assets/app-icon/icon-beta.icon/Assets/tag.svg',
+                detail: 'dev.iconGallery.details.tag',
+            },
+            {
+                path: 'assets/app-icon/icon-dev.icon/Assets/tag.svg',
+                detail: 'dev.iconGallery.details.tag',
             },
         ],
     },

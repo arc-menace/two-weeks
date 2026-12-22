@@ -28,8 +28,8 @@ test/main/company/fixtures/
 # Fetched binaries
 vendor/
 
-# Icon Composer writes this one
-assets/app-icon/icon.icon/
+# Icon Composer writes this one, and generate-icons the tagged ones from it
+assets/app-icon/*.icon/
 
 # VitePress build cache
 site/.vitepress/cache/

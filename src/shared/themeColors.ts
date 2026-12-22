@@ -30,6 +30,10 @@ export const LIGHT_COLORS = {
     'ai-50': '#e9f1ff',
     'ai-100': '#d0e0fe',
     'ai-text': '#1f5ace',
+    beta: '#0074c2',
+    'beta-on': '#ffffff',
+    dev: '#e0a43a',
+    'dev-on': '#1c2422',
 } as const
 
 export type ThemeColor = keyof typeof LIGHT_COLORS
