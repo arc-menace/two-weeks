@@ -1,15 +1,25 @@
 // Builds the app and site icons and the mac DMG background from the SVG logos in src/assets/logo/. Run with
 // `npm run generate-icons` after changing a logo, and commit the output.
 // Every PNG is rendered from the SVG at its own size, never downscaled from a bigger one.
-// The output must be byte-for-byte reproducible: resvg is pinned and loads no fonts,
+// The output must be byte-for-byte reproducible: resvg is pinned and loads no installed fonts,
 // and the ICO is packed here because ImageMagick stamps dates into it.
-// The Icon Composer file (macOS 26) is made by hand and never touched.
+// The Icon Composer file (macOS 26) is made by hand and never touched; the beta and dev ones are it plus a tag.
 import { Resvg } from '@resvg/resvg-js'
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+    cpSync,
+    existsSync,
+    mkdirSync,
+    mkdtempSync,
+    readFileSync,
+    rmSync,
+    writeFileSync,
+} from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { appIconName, type BuildChannel } from '../src/shared/buildChannel'
+import { LIGHT_COLORS } from '../src/shared/themeColors'
 import { DMG_ICON_SIZE, DMG_ICONS, DMG_WINDOW } from './dmg-layout'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -34,6 +44,17 @@ const PLATE_LOGO_SCALE = 0.8
 // Windows ICO: corner radius and the share of the width the cropped logo fills.
 const WIN_RADIUS = 0.2
 const WIN_LOGO_SCALE = 0.6
+
+// The band across the foot of a beta or dev icon, below the logo, and its word's cap height, both as
+// shares of the plate. SMALL_MAX and under get the band alone: the word would be a smudge.
+const TAG_BAND = 0.25
+const TAG_CAP_HEIGHT = 0.125
+const TAG_FONT = path.join(ROOT, 'typst-templates/fonts/SourceSans3-Bold.ttf')
+type Tag = { word: string; fill: string; on: string }
+const TAGS: Record<Exclude<BuildChannel, 'stable'>, Tag> = {
+    beta: { word: 'BETA', fill: LIGHT_COLORS.beta, on: LIGHT_COLORS['beta-on'] },
+    dev: { word: 'DEV', fill: LIGHT_COLORS.dev, on: LIGHT_COLORS['dev-on'] },
+}
 
 const ICO_SIZES = [16, 20, 24, 32, 40, 48, 64, 128, 256]
 const FAVICON_SIZES = [16, 32, 48]
@@ -102,12 +123,46 @@ function memo(make: (size: number) => Buffer): (size: number) => Buffer {
 // The logo alone on transparent. Only favicon.ico uses it.
 const icon = memo((size) => render(iconLogoAt(size), size))
 
+// A word as outlines, since actool and the committed SVGs can't count on a font. Drawn in the Sans starter
+// resume's font, which the repo already ships.
+const outlines = new Map<string, { d: string; x: number; y: number; w: number; h: number }>()
+function outline(word: string) {
+    let found = outlines.get(word)
+    if (!found) {
+        const text = new Resvg(
+            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">` +
+                `<text x="0" y="150" font-size="100" letter-spacing="6">${word}</text></svg>`,
+            { font: { loadSystemFonts: false, fontFiles: [TAG_FONT] } },
+        )
+        const d = [...text.toString().matchAll(/ d="([^"]+)"/g)].map((m) => m[1]).join(' ')
+        const box = text.getBBox()
+        if (!d || !box) throw new Error(`No outlines for "${word}" from ${TAG_FONT}`)
+        found = { d, x: box.x, y: box.y, w: box.width, h: box.height }
+        outlines.set(word, found)
+    }
+    return found
+}
+
+// The tag across the foot of a square plate at (offset, offset). Its top edge snaps to a whole pixel.
+function tagBand(tag: Tag, offset: number, plate: number, withWord: boolean): string {
+    const height = Math.round(plate * TAG_BAND)
+    const top = offset + plate - height
+    const band = `<rect x="${offset}" y="${top}" width="${plate}" height="${height}" fill="${tag.fill}"/>`
+    if (!withWord) return band
+    const { d, x, y, w, h } = outline(tag.word)
+    const scale = (plate * TAG_CAP_HEIGHT) / h
+    const left = offset + (plate - w * scale) / 2 - x * scale
+    const up = top + (height - h * scale) / 2 - y * scale
+    return `${band}<path transform="translate(${left} ${up}) scale(${scale})" d="${d}" fill="${tag.on}"/>`
+}
+
 // The logo on a dark plate, readable on any background. Offsets snap to whole pixels so
 // edges don't blur at small sizes.
 function onPlate(
     size: number,
     margin: number,
     radius: number,
+    tag?: Tag,
     logoSvg = iconLogoAt(size),
     logoScale = PLATE_LOGO_SCALE,
 ): Buffer {
@@ -116,10 +171,16 @@ function onPlate(
     const inset = offset + Math.round((plate * (1 - logoScale)) / 2)
     const inner = size - 2 * inset
     const href = `data:image/svg+xml;base64,${Buffer.from(logoSvg).toString('base64')}`
+    const shape = `<rect x="${offset}" y="${offset}" width="${plate}" height="${plate}" rx="${size * radius}"`
     return render(
         `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}">` +
-            `<rect x="${offset}" y="${offset}" width="${plate}" height="${plate}" rx="${size * radius}" fill="${PLATE_COLOR}"/>` +
+            `${shape} fill="${PLATE_COLOR}"/>` +
             `<image href="${href}" x="${inset}" y="${inset}" width="${inner}" height="${inner}"/>` +
+            // Clipped to the plate, so the band takes its rounded corners
+            (tag
+                ? `<clipPath id="plate">${shape}/></clipPath>` +
+                  `<g clip-path="url(#plate)">${tagBand(tag, offset, plate, size > SMALL_MAX)}</g>`
+                : '') +
             `</svg>`,
         size,
     )
@@ -170,21 +231,23 @@ function dmgBackground(scale: number): Buffer {
     )
 }
 
-const plated = memo((size) => onPlate(size, 0, 0))
+const plated = (tag?: Tag) => memo((size) => onPlate(size, 0, 0, tag))
 // Pre-26 macOS shows the .icns unmasked, so it carries Apple's grid itself: an 824px
 // rounded rect on a 1024 canvas.
-const macPlated = memo((size) => onPlate(size, 100 / 1024, 185.4 / 1024))
+const macPlated = (tag?: Tag) => memo((size) => onPlate(size, 100 / 1024, 185.4 / 1024, tag))
 // Windows shows the ICO unmasked, so it brings its own rounded corners. The logo is cropped
 // at every size so the side padding is the same share whether the taskbar picks 24px or 256px.
-const winPlated = memo((size) =>
-    onPlate(
-        size,
-        0,
-        WIN_RADIUS,
-        size > SMALL_MAX ? cropped(logo(ICON_LOGO)) : iconLogoAt(size),
-        WIN_LOGO_SCALE,
-    ),
-)
+const winPlated = (tag?: Tag) =>
+    memo((size) =>
+        onPlate(
+            size,
+            0,
+            WIN_RADIUS,
+            tag,
+            size > SMALL_MAX ? cropped(logo(ICON_LOGO)) : iconLogoAt(size),
+            WIN_LOGO_SCALE,
+        ),
+    )
 
 // PNG-compressed entries, which every Windows since Vista reads at any size.
 function packIco(sizes: number[], image: (size: number) => Buffer): Buffer {
@@ -255,14 +318,14 @@ function write(file: string, data: string | Buffer) {
 }
 
 // iconutil only exists on macOS. Elsewhere the committed icon.icns stays as it is.
-function writeIcns(file: string) {
+function writeIcns(file: string, image: (size: number) => Buffer) {
     const tmp = mkdtempSync(path.join(os.tmpdir(), 'two-weeks-icons-'))
     try {
         const iconset = path.join(tmp, 'icon.iconset')
         mkdirSync(iconset)
         for (const size of ICNS_SIZES) {
-            writeFileSync(path.join(iconset, `icon_${size}x${size}.png`), macPlated(size))
-            writeFileSync(path.join(iconset, `icon_${size}x${size}@2x.png`), macPlated(size * 2))
+            writeFileSync(path.join(iconset, `icon_${size}x${size}.png`), image(size))
+            writeFileSync(path.join(iconset, `icon_${size}x${size}@2x.png`), image(size * 2))
         }
         const result = spawnSync('iconutil', ['-c', 'icns', '-o', file, iconset], {
             encoding: 'utf8',
@@ -282,19 +345,49 @@ function writeIcns(file: string) {
     }
 }
 
+// The hand-made Icon Composer icon with the tag as a group in front of the logo (the first group is the
+// front one). Flat, not glass, so the word keeps its contrast; macOS cuts the band to the icon's shape.
+function writeTaggedIconComposer(name: string, tag: Tag) {
+    const to = path.join(DESKTOP_DIR, `${name}.icon`)
+    rmSync(to, { recursive: true, force: true })
+    cpSync(path.join(DESKTOP_DIR, `${appIconName('stable')}.icon`), to, { recursive: true })
+    const file = path.join(to, 'icon.json')
+    const icon = JSON.parse(readFileSync(file, 'utf8')) as { groups: unknown[] }
+    icon.groups.unshift({
+        layers: [{ glass: false, 'image-name': 'tag.svg', name: 'tag' }],
+        shadow: { kind: 'none', opacity: 0 },
+        translucency: { enabled: false, value: 0 },
+    })
+    write(file, `${JSON.stringify(icon, null, 2)}\n`)
+    write(
+        path.join(to, 'Assets/tag.svg'),
+        `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">` +
+            `${tagBand(tag, 0, 1024, true)}</svg>\n`,
+    )
+}
+
+function writeDesktopIcons(channel: BuildChannel, tag?: Tag) {
+    const name = appIconName(channel)
+    write(path.join(DESKTOP_DIR, `${name}.ico`), packIco(ICO_SIZES, winPlated(tag)))
+    write(path.join(DESKTOP_DIR, `${name}.png`), plated(tag)(512))
+    writeIcns(path.join(DESKTOP_DIR, `${name}.icns`), macPlated(tag))
+    if (tag) writeTaggedIconComposer(name, tag)
+}
+
 if (!hasSmallLogo) console.log(`no ${SMALL_LOGO}, using ${ICON_LOGO} at every size`)
 
-write(path.join(DESKTOP_DIR, 'icon.ico'), packIco(ICO_SIZES, winPlated))
-write(path.join(DESKTOP_DIR, 'icon.png'), plated(512))
-writeIcns(path.join(DESKTOP_DIR, 'icon.icns'))
+writeDesktopIcons('stable')
+writeDesktopIcons('beta', TAGS.beta)
+writeDesktopIcons('dev', TAGS.dev)
 // appdmg picks up the @2x file next to the 1x one for Retina screens.
 write(path.join(DMG_DIR, 'background.png'), dmgBackground(1))
 write(path.join(DMG_DIR, 'background@2x.png'), dmgBackground(2))
 
 write(path.join(WEB_DIR, 'favicon.ico'), packIco(FAVICON_SIZES, icon))
 write(path.join(WEB_DIR, 'icon.svg'), themedSvg())
-write(path.join(WEB_DIR, 'apple-touch-icon.png'), plated(180))
-write(path.join(WEB_DIR, 'icon-192.png'), plated(192))
-write(path.join(WEB_DIR, 'icon-512.png'), plated(512))
+const webPlated = plated()
+write(path.join(WEB_DIR, 'apple-touch-icon.png'), webPlated(180))
+write(path.join(WEB_DIR, 'icon-192.png'), webPlated(192))
+write(path.join(WEB_DIR, 'icon-512.png'), webPlated(512))
 write(path.join(WEB_DIR, 'og.png'), ogImage())
 write(path.join(WEB_DIR, 'manifest.webmanifest'), `${JSON.stringify(manifest, null, 4)}\n`)

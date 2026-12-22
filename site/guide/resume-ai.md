@@ -126,8 +126,8 @@ still over, the chat says by how many characters.
 <!-- covers RES-181 -->
 
 "Some edits could not be applied." means the AI pointed at text the app couldn't find in the
-document. The edits that did apply stay. "The AI's reply was dropped" means the AI lost track of its
-instructions. Send another message to carry on.
+document. The edits that did apply stay. "The AI lost track, so
+its reply was dropped" means the reply didn't follow the app's instructions. Send another message to carry on.
 
 ### What a conversation keeps
 

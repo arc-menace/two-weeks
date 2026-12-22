@@ -99,8 +99,7 @@ describe('context size', () => {
 })
 
 describe('a server that is not Ollama', () => {
-    const NOTE =
-        "This server isn't Ollama, so this setting does nothing. Set the context length where the model is loaded, like LM Studio's load settings."
+    const NOTE = "Ollama only. Set this in your server's own settings."
 
     it('says the setting does nothing there and turns it off', async () => {
         await mountSettings(32_768, null)
@@ -110,7 +109,7 @@ describe('a server that is not Ollama', () => {
 
     it('leaves it on for Ollama', async () => {
         await mountSettings()
-        expect(wrapper.text()).toContain('Ollama only.')
+        expect(wrapper.text()).toContain('How much text the model can hold.')
         expect(wrapper.text()).not.toContain(NOTE)
         expect(contextSelect().props('disabled')).toBe(false)
     })

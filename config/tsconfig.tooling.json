@@ -4,12 +4,13 @@
     "compilerOptions": {
         "tsBuildInfoFile": "../node_modules/.tmp/tsconfig.tooling.tsbuildinfo"
     },
-    // The scripts are here because forge.config.ts imports them, and a composite project must list its imports.
+    // The scripts and src file are here because forge.config.ts imports them, and a composite project must list its imports.
     "include": [
         "./*.ts",
         "./*.mts",
         "../scripts/dev-app-icon.ts",
         "../scripts/dmg-layout.ts",
-        "../scripts/generate-notices.ts"
+        "../scripts/generate-notices.ts",
+        "../src/shared/buildChannel.ts"
     ]
 }

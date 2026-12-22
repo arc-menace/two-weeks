@@ -1,6 +1,6 @@
 // Dev runs the stock Electron.app from node_modules, which carries Electron's icon. This
-// compiles assets/app-icon/icon.icon the way @electron/packager does and puts the result in
-// that bundle, so the Dock shows the real icon with its dark and tinted appearances.
+// compiles assets/app-icon/icon-dev.icon the way @electron/packager does and puts the result in
+// that bundle, so the Dock shows the app's icon, tagged as dev, with its dark and tinted appearances.
 // Run by Forge's preStart hook. Reinstalling Electron undoes it; the next start redoes it.
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -20,9 +20,10 @@ import {
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { appIconName } from '../src/shared/buildChannel'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const ICON = path.join(ROOT, 'assets/app-icon/icon.icon')
+const ICON = path.join(ROOT, `assets/app-icon/${appIconName('dev')}.icon`)
 const ELECTRON_APP = path.join(ROOT, 'node_modules/electron/dist/Electron.app')
 // Part of the stamp, so changing them recompiles.
 const ACTOOL_FLAGS = [
@@ -111,7 +112,7 @@ export function patchDevAppIcon() {
         const now = new Date()
         utimesSync(ELECTRON_APP, now, now)
         writeFileSync(stamp, hash)
-        console.log('[dev icon] put icon.icon in the dev Electron.app')
+        console.log(`[dev icon] put ${path.basename(ICON)} in the dev Electron.app`)
     } finally {
         rmSync(tmp, { recursive: true, force: true })
     }

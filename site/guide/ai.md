@@ -146,7 +146,7 @@ Most failures say what to do. These three come up most:
 | :- | :- | :- |
 | A message that the provider isn't signed in | The provider's login is missing or has expired. | Sign in again as described above, then repeat what you were doing. |
 | "The AI sent nothing for 3 minutes" | The app stopped waiting for a reply that stalled. A chat or interview reply that keeps producing output is not cut off. | Send your message again. |
-| "The AI's reply was dropped" | Every reply has to start with a marker the app asks for, which you never see. A reply without it usually means the AI lost track of its instructions, often in a very long conversation, so the app shows none of it and makes none of its changes. | Try again. |
+| "The AI lost track, so its reply was dropped" | Every reply has to start with a marker the app asks for, which you never see. A reply without it usually means the AI lost track of its instructions, often in a very long conversation, so the app shows none of it and makes none of its changes. | Try again. |
 
 ## Delete old AI conversations
 

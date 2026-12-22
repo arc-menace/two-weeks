@@ -145,8 +145,7 @@ async function toReview() {
 describe('the file step', () => {
     it('names the provider and the formats, and holds Read until a file is read', async () => {
         await openDialog()
-        expect(text()).toContain('A .pdf, .docx, .txt or .md resume.')
-        expect(text()).toContain('From Pages or another app, export it as PDF or Word first.')
+        expect(text()).toContain('A .pdf, .docx, .txt or .md file. Its text goes to Claude Code')
         expect(button('Read resume').attributes('disabled')).toBeDefined()
         await click('Choose file…')
         expect(text()).toContain('Jane Doe.pdf · 25 characters')

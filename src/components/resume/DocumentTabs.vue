@@ -651,7 +651,6 @@ async function updateStyle(path: string, update: StyleUpdate) {
         const yes = await confirm.value?.ask({
             title: t('resume.documentTabs.updateStyleTitle'),
             message: t('resume.documentTabs.updateStyleMessage', {
-                name: path.split('/').pop() ?? path,
                 template: update.templateName,
             }),
             confirm: t('resume.documentTabs.updateStyle'),

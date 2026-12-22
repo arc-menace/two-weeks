@@ -75,7 +75,7 @@ describe('the list', () => {
     it('says what belongs here when there is nothing logged', () => {
         mountList()
         expect(text()).toContain(
-            'Job fairs, workshops, classes and resume postings count as work search too. Log them here to list them on your work search report.',
+            'Log job fairs, workshops and classes for your work search report.',
         )
     })
 

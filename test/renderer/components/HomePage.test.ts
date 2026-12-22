@@ -25,8 +25,7 @@ vi.mock('vue-router', () => ({ useRouter: () => ({ push }), onBeforeRouteLeave: 
 usePiniaPerTest()
 useHomeClock()
 
-const EMPTY_STATS =
-    'Activity, response rate, pay spread and skills show here once you have sent 5 applications.'
+const EMPTY_STATS = "Stats show here once you've sent 5 applications."
 
 // "Export events" and the work search report have their own suites; here each is only a button in a header.
 const EXPORT_STUBS = {

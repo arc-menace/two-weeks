@@ -3,6 +3,7 @@
 import { app } from 'electron'
 import path from 'node:path'
 import { userDataOverride } from '../../rpc/paths'
+import { appIconName, buildChannelFor } from '../../shared/buildChannel'
 import type { ServicePaths } from '../services'
 
 /** A folder shipped outside the asar via `extraResource` in config/forge.config.ts,
@@ -92,12 +93,13 @@ function resumeFolderName() {
 /** Linux windows don't take their icon from the package. macOS and Windows do,
  *  but Windows dev runs the stock electron.exe (macOS dev is patched by dev-app-icon). */
 export function windowIcon() {
+    const icon = appIconName(buildChannelFor(app.getVersion(), app.isPackaged))
     if (process.platform === 'win32' && !app.isPackaged)
-        return path.join(app.getAppPath(), 'assets', 'app-icon', 'icon.ico')
+        return path.join(app.getAppPath(), 'assets', 'app-icon', `${icon}.ico`)
     if (process.platform !== 'linux') return undefined
     return app.isPackaged
-        ? path.join(process.resourcesPath, 'icon.png')
-        : path.join(app.getAppPath(), 'assets', 'app-icon', 'icon.png')
+        ? path.join(process.resourcesPath, `${icon}.png`)
+        : path.join(app.getAppPath(), 'assets', 'app-icon', `${icon}.png`)
 }
 
 /** Cached images: company logos and contact photos. */

@@ -33,14 +33,15 @@ See [`docs/ai.md`](docs/ai.md).
 ### Privacy
 
 The app goes online only for specific features, such as fetching a listing from a link you paste or looking up
-a company. Crash reports and usage events are opt-in. [`site/privacy.md`](site/privacy.md) lists every request
-the app makes and what it sends.
+a company. Anonymous crash reports and usage events are on by default; you can turn them off during setup or in
+Settings. [`site/privacy.md`](site/privacy.md) lists every request the app makes and what it sends.
 
 ## Status
 
 Beta. Installers for Windows, macOS and Linux are on the [download page](https://two-weeks.net/download) and
-under [Releases](https://github.com/arc-menace/two-weeks/releases). On Windows the app updates itself; on
-macOS and Linux it tells you when a newer version is out and links to it.
+under [Releases](https://github.com/arc-menace/two-weeks/releases). On Windows, and on macOS when the app is in
+the Applications folder, it downloads updates itself and installs them when you restart. On Linux it tells you
+when a newer version is out and links to it.
 
 Bugs and ideas are welcome as [issues](https://github.com/arc-menace/two-weeks/issues).
 

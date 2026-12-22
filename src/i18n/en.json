@@ -384,7 +384,7 @@
         "resumeSentPicker": {
             "label": "Resume sent (optional)",
             "placeholder": "Search your resumes",
-            "hint": "Saving marks it sent, keeping the version you sent. Resumes linked to this application are listed first.",
+            "hint": "Saving marks it sent and keeps this version.",
             "missingDocument": "Missing document",
             "linked": "Linked"
         },
@@ -401,10 +401,10 @@
             "location": "Location (optional)",
             "locationPlaceholder": "An address or a meeting link",
             "contactMethod": "How contacted (optional)",
-            "contactMethodHint": "For the work search report. Left blank, an application to a listing with a link, or a step at a link, reads as Online.",
+            "contactMethodHint": "For the work search report. Left blank, steps with a link count as Online.",
             "title": "Title (optional)",
             "titlePlaceholder": "Same as the status",
-            "titleHint": "Shown here instead of the status name. The summary card always shows the status.",
+            "titleHint": "Shown here instead of the status.",
             "countsAs": "Counts as",
             "countsAsHint": "What the home page stats and ghosting read this step as.",
             "happened": "Happened?",
@@ -520,7 +520,7 @@
             "headerRow": "Header row",
             "firstDataRow": "Data starts at row",
             "importInto": "Import into",
-            "aiNotice": "AI help sends this sheet's contents to the model through your AI provider: the header and first {count} rows to suggest a mapping, or every row to rewrite messy data into fields.",
+            "aiNotice": "“Suggest mapping” sends the header and first {count} rows to your AI provider. “Rewrite rows with AI” sends every row.",
             "suggestMapping": "Suggest mapping",
             "rewriteWithAi": "Rewrite rows with AI",
             "suggested": "Suggested by AI. Check it before going on.",
@@ -891,7 +891,6 @@
         },
         "questionChat": {
             "wording": {
-                "intro": "Ask for an answer to this question, or a change to yours. The AI reads your journal, the job listing and what the app knows about the company, and writes the answer here, within the character limit when one is set.",
                 "placeholder": "Ask for an answer or a change — Enter to send, Shift+Enter for a new line",
                 "editing": "Writing the answer…",
                 "checking": "Counting characters…",
@@ -1058,11 +1057,11 @@
             "steps": {
                 "home": {
                     "title": "Home",
-                    "body": "This is the Home page. You can see your upcoming events, track job search activity outside the app, like a job fair, and get some metrics on your job search."
+                    "body": "Your upcoming events, stats, and other job search activity, like job fairs."
                 },
                 "applicationsAdd": {
                     "title": "Applications",
-                    "body": "This is the Applications page, where you save and track your applications to the jobs you find. Let's try adding one now: press Add."
+                    "body": "Track the jobs you apply to here. Try adding one: press Add."
                 },
                 "newApplicationUrl": {
                     "title": "Paste a link",
@@ -1075,11 +1074,11 @@
                 },
                 "addEvent": {
                     "title": "Add an event",
-                    "body": "Each application keeps a timeline of what has happened with it. This one is only saved so far. Once you apply, add an event to its timeline: press Add event."
+                    "body": "Each application has a timeline. Once you apply, add an event to it: press Add event."
                 },
                 "newEvent": {
                     "title": "From saved to applied",
-                    "body": "With only Saved on the timeline, the new event starts as Applied. Set the day you applied and save it, and the application moves from Saved to Applied."
+                    "body": "Set the day you applied and save. The application moves from Saved to Applied."
                 },
                 "companies": {
                     "title": "Companies",
@@ -1087,7 +1086,7 @@
                 },
                 "companyDetails": {
                     "title": "Company details",
-                    "body": "When a company has a website, two weeks collects what it can from the web, like the company's logo, description and even job listings, depending on what the company makes available."
+                    "body": "Add a company's website and two weeks looks up its logo, description and job listings, when it can find them."
                 },
                 "companyResearch": {
                     "title": "Research",
@@ -1095,7 +1094,7 @@
                 },
                 "documents": {
                     "title": "Documents",
-                    "body": "This is the Documents page, where you manage the resumes, cover letters and CVs you make for this job search. Make a template of a document, then customize a copy of it for each job listing. Change how it looks in its Style tab, or design a look of your own in Typst, the typesetting language that renders it."
+                    "body": "Your resumes and cover letters. Make a template, then customize a copy for each job listing."
                 },
                 "documentAiChat": {
                     "title": "AI chat",
@@ -1103,7 +1102,7 @@
                 },
                 "journal": {
                     "title": "Career Journal",
-                    "body": "Finally, this is your Career Journal, where you save the raw details your documents are built from. The more specific you are, the better your resumes can be tailored to a job listing. We recommend starting your job search here."
+                    "body": "The details your resumes are built from. The more specific you are, the better. This is a good place to start."
                 },
                 "journalInterview": {
                     "title": "Interview me",
@@ -1296,6 +1295,7 @@
                 "icns": "macOS before 26 and the DMG.",
                 "square": "Square layer, with glass. actool composes the layers; only the Dock shows the result.",
                 "pivot": "Pivot layer, with glass.",
+                "tag": "Tag layer, in front of the other two.",
                 "favicon": "Favicon. Switches logo with prefers-color-scheme.",
                 "faviconFallback": "Favicon fallback for browsers without SVG.",
                 "appleTouch": "iOS home screen icon.",
@@ -1424,7 +1424,7 @@
         "otherActivities": {
             "heading": "Other work search activity",
             "log": "Log activity",
-            "empty": "Job fairs, workshops, classes and resume postings count as work search too. Log them here to list them on your work search report.",
+            "empty": "Log job fairs, workshops and classes for your work search report.",
             "showFewer": "Show fewer",
             "showAll": "Show all {count}"
         },
@@ -1487,11 +1487,11 @@
         },
         "workSearchReportDialog": {
             "title": "Work search report",
-            "description": "Save a PDF log of this job search's activity, week by week, as proof of work search for an unemployment claim.",
+            "description": "A week-by-week PDF of your job search, for an unemployment claim.",
             "from": "From",
             "to": "To",
             "byWeek": "Activities by week",
-            "weeksNote": "Weeks run Sunday to Saturday. States differ on what counts and what to submit, so check your state's rules.",
+            "weeksNote": "Weeks run Sunday to Saturday. Check your state's rules on what counts.",
             "savePdf": "Save PDF",
             "pickBothDates": "Pick both dates.",
             "undated": "{count} step with no date is left out. Give it a date to include it. | {count} steps with no date are left out. Give them a date to include them.",
@@ -1519,7 +1519,7 @@
             "title": "Awards and recognition",
             "add": "Add award",
             "newHeading": "New award",
-            "empty": "No awards yet. Add awards, honors and recognition from work or outside it."
+            "empty": "No awards yet."
         },
         "certificationForm": {
             "name": "Name",
@@ -1546,7 +1546,7 @@
             "title": "Certifications",
             "add": "Add certification",
             "newHeading": "New certification",
-            "empty": "No certifications yet. Add certifications and licenses, current or expired."
+            "empty": "No certifications or licenses yet."
         },
         "educationForm": {
             "school": "School",
@@ -1576,7 +1576,7 @@
             "title": "Education",
             "add": "Add education",
             "newHeading": "New education",
-            "empty": "No education yet. Add degrees, programs and bootcamps."
+            "empty": "No education yet."
         },
         "journalEntryForm": {
             "type": "Type",
@@ -1610,7 +1610,7 @@
             "label": "Notes",
             "placeholder": "Anything else worth knowing: what you want next, what you'd rather not do again, side projects, volunteering.",
             "markdownHint": "Markdown supported.",
-            "empty": "Anything about you that doesn't fit a section above. Tailored resumes can draw on it too."
+            "empty": "Anything about you that doesn't fit another section."
         },
         "pendingEntryList": {
             "heading": "Highlights from the interview",
@@ -1632,7 +1632,7 @@
             "linkUrlPlaceholder": "linkedin.com/in/you",
             "removeLink": "Remove link {n}",
             "addLink": "Add link",
-            "empty": "Add your name, contact details and links. Tailored resumes use them for their header."
+            "empty": "Add your name, contact details and links for your resume header."
         },
         "referenceList": {
             "agreed": "Agreed to be a reference",
@@ -1675,7 +1675,7 @@
             "editNote": "Edit note",
             "deleteSkill": "Delete {name}",
             "deletePrompt": "Delete this skill?",
-            "empty": "No skills yet. Tag your jobs, highlights, education and certifications, or add a skill here.",
+            "empty": "No skills yet. Add one here, or tag your jobs and highlights.",
             "errors": {
                 "nameRequired": "Name the skill.",
                 "duplicate": "Already in your skills.",
@@ -1685,7 +1685,7 @@
         "standaloneEntriesSection": {
             "title": "Outside work",
             "add": "Add highlight",
-            "empty": "No highlights outside a job yet. Add side projects, volunteering, mentoring and anything else worth remembering."
+            "empty": "Nothing yet. Add side projects, volunteering or mentoring."
         },
         "workExperienceForm": {
             "title": "Title",
@@ -1715,7 +1715,7 @@
             "add": "Add experience",
             "newHeading": "New experience",
             "noCompany": "No company",
-            "empty": "No work experience yet. Add the jobs you have held, in as much detail as you like — it is the raw material for tailored resumes later.",
+            "empty": "No work experience yet. Add your jobs, in as much detail as you like.",
             "roles": "{count} role | {count} roles",
             "finishEditingFirst": "Finish editing the highlight first."
         },
@@ -1758,12 +1758,6 @@
             "headingOutsideWork": "Interview: Outside work",
             "headingUntitled": "Interview me",
             "resize": "Resize the draft and the conversation",
-            "intro": {
-                "job": "The AI asks about this job and its highlights and fills in the draft as you talk. You can correct it at any time.",
-                "outsideWork": "The AI goes over your highlights outside a job, asks about what is thin or missing, and fills in the draft as you talk. You can correct it at any time.",
-                "education": "The AI asks about this education and fills in the draft as you talk. You can correct it at any time.",
-                "award": "The AI asks about this award and fills in the draft as you talk. You can correct it at any time."
-            },
             "hideLabel": "Hide interview",
             "hideRunning": "Hide. The interview keeps running.",
             "hide": "Hide",
@@ -1789,8 +1783,7 @@
             "copyFailed": "Couldn't copy",
             "copyTranscript": "Copy transcript",
             "conversation": "Conversation",
-            "idleHint": "Answer in as much or as little detail as you like. Say \"skip\" to move on. It runs through {provider} on this computer, using your account there.",
-            "idleHintNoProvider": "Answer in as much or as little detail as you like. Say \"skip\" to move on. It runs through your AI provider on this computer, using your account there.",
+            "idleHint": "Answer in as much detail as you like, or say \"skip\" to move on.",
             "replyingLabel": "The AI is replying",
             "updatingDraft": "Updating the draft…",
             "thinkingStatus": "Thinking…",
@@ -1813,10 +1806,9 @@
         },
         "resumeImportDialog": {
             "title": "Import from resume",
-            "fileIntro": "A .pdf, .docx, .txt or .md resume. Its text goes to {provider} on this computer, using your account there, to sort into your journal. Nothing is saved until you review it.",
+            "fileIntro": "A .pdf, .docx, .txt or .md file. Its text goes to {provider}, and you review everything before it's saved.",
             "providerNotInstalled": "{provider} isn't installed on this computer. Pick another AI provider in Settings, then come back.",
-            "fileIntroNoProvider": "A .pdf, .docx, .txt or .md resume. Its text goes to your AI provider on this computer, using your account there, to sort into your journal. Nothing is saved until you review it.",
-            "exportFirst": "From Pages or another app, export it as PDF or Word first.",
+            "fileIntroNoProvider": "A .pdf, .docx, .txt or .md file. Its text goes to your AI provider, and you review everything before it's saved.",
             "chooseAnotherFile": "Choose another file…",
             "chooseFile": "Choose file…",
             "characters": "{count} character | {count} characters",
@@ -1829,7 +1821,7 @@
                 "max": "Max"
             },
             "reading": "Reading your resume… A long one can take a few minutes.",
-            "reviewIntro": "What the resume adds to your journal. Changes to what's already there show what they replace. Uncheck anything you don't want; you can edit everything on the Journal page afterwards.",
+            "reviewIntro": "Uncheck anything you don't want. You can edit it all later.",
             "dropped": "{count} item in the AI's reply couldn't be read and was left out. | {count} items in the AI's reply couldn't be read and were left out.",
             "nothingFound": "The AI found nothing new to add from this resume.",
             "profile": "Profile",
@@ -1865,6 +1857,10 @@
     "layout": {
         "appLogo": {
             "wordmark": "two weeks"
+        },
+        "buildTag": {
+            "beta": "beta",
+            "dev": "dev"
         },
         "appSidebar": {
             "restartToUpdate": "Restart to update",
@@ -2005,8 +2001,6 @@
         "aiFeaturesStep": {
             "title": "Turn on AI features?",
             "useAi": "Use AI features",
-            "aiOn": "AI features will be visible in the app",
-            "aiOff": "AI features will not appear in the app",
             "pickProvider": "Pick an AI provider",
             "looking": "Looking for AI tools on this computer…",
             "version": "Version {version}",
@@ -2194,7 +2188,7 @@
             "heading": "Home",
             "thisSearch": "This search so far",
             "workSearchReport": "Work search report",
-            "statsEmpty": "Activity, response rate, pay spread and skills show here once you have sent {count} application. | Activity, response rate, pay spread and skills show here once you have sent {count} applications.",
+            "statsEmpty": "Stats show here once you've sent {count} applications.",
             "totals": {
                 "applied": "{count} applied | {count} applied",
                 "interviews": "{count} interview | {count} interviews",
@@ -2233,7 +2227,7 @@
             "savedPdf": "Saved “{name}”.",
             "makeDocument": {
                 "title": "Make it a document?",
-                "message": "“{name}” isn't a document yet, so it can't be edited or rendered. Make document moves it into a folder of its own with the Classic style.",
+                "message": "This moves “{name}” into its own folder with the Classic style, so you can edit and render it.",
                 "confirm": "Make document"
             },
             "deleteDocument": {
@@ -2281,6 +2275,7 @@
             "ai": {
                 "lookingForTools": "Looking for AI tools on this computer…",
                 "provider": "AI provider",
+                "providerHint": "AI features run through this tool, using your account with it.",
                 "notInstalled": "{provider} isn't installed. Pick another.",
                 "version": "Version {version}",
                 "checkAgain": "Check again",
@@ -2288,7 +2283,7 @@
                 "listingModel": "Listing reader model",
                 "listingModelHint": "Used by \"Read with AI\".",
                 "webSearch": "Allow web search",
-                "webSearchHint": "Lets AI tasks like company research search the web. They're given only public details, such as a company's name and website, never your journal, resumes or applications.",
+                "webSearchHint": "For tasks like company research. They get only public details like a company's name, never your journal, resumes or applications.",
                 "webSearchUnproven": "{provider} can't be limited to only web tools the way Claude Code and Antigravity can.",
                 "research": "Company research",
                 "researchHint": "Used by \"Research with AI\".",
@@ -2520,7 +2515,7 @@
             "listingTooltipAt": "Job description at {company}",
             "listingTooltipForAt": "Job description for {jobTitle} at {company}",
             "updateStyleTitle": "Update the style?",
-            "updateStyleMessage": "The style of “{name}” was edited since you made it. Update style replaces it with the style of “{template}”; the edited one stays in its version history.",
+            "updateStyleMessage": "This replaces your edited style with the one from “{template}”. Yours stays in the version history.",
             "updateStyle": "Update style",
             "saveFailed": "Couldn't save: {error}",
             "detailsNeedFrontMatter": "Fix the settings block at the top of the document to insert your details."
@@ -2531,7 +2526,7 @@
         },
         "exportFontsDialog": {
             "title": "Licensed fonts",
-            "body": "This document uses {fonts}, which may only be licensed for this computer, so the export leaves it out. Anyone who imports it with that font installed gets it from their own computer. | This document uses {fonts}, which may only be licensed for this computer, so the export leaves them out. Anyone who imports it with those fonts installed gets them from their own computer.",
+            "body": "{fonts} may only be licensed for this computer, so it's left out. People who import this need the font installed. | {fonts} may only be licensed for this computer, so they're left out. People who import this need the fonts installed.",
             "include": "Include licensed fonts",
             "includeWarning": "Sharing licensed fonts may break their license agreement.",
             "export": "Export"
@@ -2613,7 +2608,7 @@
             },
             "unsavedEdits": "Unsaved edits to it aren't included.",
             "name": "Name",
-            "savedIn": "Saved in {folder}/. A number is added if the name is taken.",
+            "savedIn": "Saved in {folder}/.",
             "create": "Create",
             "untitledApplication": "Untitled application",
             "copyOption": "{application}: {name}",
@@ -2742,11 +2737,11 @@
             "restore": "Restore"
         },
         "resumeBuildBanner": {
-            "message": "New resume with AI: the chat below builds it from your journal. Save it to keep it, or discard it to delete the document."
+            "message": "Keep this new resume?"
         },
         "resumeBuildDialog": {
             "title": "New resume with AI",
-            "intro": "Makes a copy of the template, then the AI fills it from your journal in the document's chat.",
+            "intro": "The AI fills a copy of the template from your journal.",
             "looking": "Looking for templates…",
             "template": "Template",
             "otherResume": "Or start from another resume",
@@ -2768,7 +2763,7 @@
             "untitledApplication": "Untitled application",
             "useTemplate": "None, use the template",
             "name": "Name",
-            "savedIn": "Saved in {folder}/. A number is added if the name is taken.",
+            "savedIn": "Saved in {folder}/.",
             "build": "Build"
         },
         "resumeChatPanel": {
@@ -2780,24 +2775,21 @@
             "newChat": "New chat",
             "hide": "Hide the AI chat",
             "conversation": "Conversation",
-            "runsThrough": "It runs through {provider} on this computer, using your account there.",
-            "runsThroughUnknown": "It runs through your AI provider on this computer, using your account there.",
+            "newChatWith": "New chat with {provider}",
             "editsUndone": "Edits undone",
             "undo": "Undo changes",
             "acceptAll": "Accept all",
             "rejectAll": "Reject all",
-            "acceptAllTitle": "Put every edit from this reply that still applies in the document and its style",
-            "rejectAllTitle": "Leave the document and its style as they are",
             "review": {
                 "accepted": "Edits accepted",
                 "rejected": "Edits rejected",
                 "partly": "Some edits accepted"
             },
             "reviewEdits": "Review the AI's edits before they change the document",
-            "reviewEditsHint": "Edits show as a diff to accept or reject. Off, they go straight into the document, with Undo changes.",
+            "reviewEditsHint": "When off, edits go straight in, and you can undo them.",
             "replying": "The AI is replying",
             "thinking": "Thinking…",
-            "crowded": "You have {count} AI chat running. More than {max} at once uses more of your computer and your AI plan; closing a document's or question's tab ends its chat. | You have {count} AI chats running. More than {max} at once uses more of your computer and your AI plan; closing a document's or question's tab ends its chat.",
+            "crowded": "{count} AI chat is running, which uses more of your computer and AI plan. Close a tab to end its chat. | {count} AI chats are running, which uses more of your computer and AI plan. Close a tab to end its chat.",
             "messageLabel": "Message to the AI",
             "stop": "Stop",
             "send": "Send",
@@ -2818,8 +2810,6 @@
             "tailor": "Tailor Resume",
             "shorten": "Shorten to {count} page | Shorten to {count} pages",
             "wording": {
-                "intro": "Ask for a change to this document, or a question about it. The AI reads your journal, your master resume and the linked job listing, and edits the document and its style here.",
-                "folder": "It can also read the other documents in your resume folder, but changes only this one.",
                 "placeholder": "Ask for a change — Enter to send, Shift+Enter for a new line",
                 "editing": "Editing the document…",
                 "checking": "Checking the result…"
@@ -2909,7 +2899,7 @@
     },
     "settings": {
         "aboutSettings": {
-            "version": "two weeks {version}. Resumes render to PDF with the bundled pandoc and typst.",
+            "version": "two weeks {version}",
             "license": "Free software under the GNU Affero General Public License, version 3 or later.",
             "sourceCode": "Source code",
             "deviceId": "Device ID: {id}",
@@ -3117,7 +3107,7 @@
         },
         "localAi": {
             "title": "Local model server",
-            "hint": "Run models on this computer with Ollama, or a server like LM Studio that speaks the OpenAI API. Only addresses on this computer are allowed.",
+            "hint": "Ollama, or a server with an OpenAI-style API like LM Studio. It must be on this computer.",
             "url": "Server address",
             "connect": "Connect",
             "foundOllama": "Found Ollama {version}.",
@@ -3125,14 +3115,14 @@
             "notFound": "Nothing answers at {url}.",
             "getOllama": "Get Ollama",
             "context": "Context size",
-            "contextHint": "Ollama only. How much text the model can hold at once. A larger context needs more memory.",
-            "contextNotOllama": "This server isn't Ollama, so this setting does nothing. Set the context length where the model is loaded, like LM Studio's load settings.",
+            "contextHint": "How much text the model can hold. Larger sizes need more memory.",
+            "contextNotOllama": "Ollama only. Set this in your server's own settings.",
             "contextSize": "{size}K",
             "custom": "Custom",
             "customContext": "Custom context size",
             "k": "K",
             "stall": "Stop waiting after",
-            "stallHint": "How long a local model may send nothing before the app gives up on a reply. Raise it if a large model takes long to load.",
+            "stallHint": "Raise it if a large model is slow to load.",
             "minutes": "{n} minute | {n} minutes",
             "smallModels": "Small models may fail tasks that need a structured answer, like \"Read with AI\"."
         }
@@ -3475,7 +3465,7 @@
         },
         "resumeFolders": {
             "replaces": "{folder} includes all its subfolders, so it will be used instead of {folders}.",
-            "large": "It has more than {count} files. two weeks watches every file in a resume folder and keeps a history of its changes, so a folder this full can slow it down."
+            "large": "It has more than {count} files, which can slow two weeks down."
         },
         "resumeSnippets": {
             "section": "Section",
@@ -3828,13 +3818,13 @@
         },
         "bugReportDialog": {
             "title": "Report a bug",
-            "intro": "The GitHub issue carries only the app version and your system. Copying and the zip add recent log lines, with quoted text, links, emails and file paths taken out. Nothing is read from your job search.",
+            "intro": "Nothing is read from your job search. Logs have quoted text, links, emails and file paths taken out.",
             "openIssue": "Open a GitHub issue",
-            "issueHint": "Opens GitHub in your browser with these details filled in. Needs a GitHub account.",
+            "issueHint": "Fills in only the app version and your system. Needs a GitHub account.",
             "copy": "Copy diagnostics",
-            "copyHint": "Copies the details and recent log lines, to paste into an issue or an email.",
+            "copyHint": "Includes recent log lines, to paste into an issue or an email.",
             "save": "Save as zip",
-            "saveHint": "Saves the details and the full log as a zip, to attach to an issue.",
+            "saveHint": "Includes the full log, to attach to an issue.",
             "copied": "Diagnostics copied.",
             "copyFailed": "Couldn't copy. Save as zip instead.",
             "saved": "Bug report saved."
@@ -3965,7 +3955,7 @@
                 }
             },
             "canary": {
-                "dropped": "The AI's reply was dropped: it didn't start with the check line the app asks for, a sign the AI has lost track."
+                "dropped": "The AI lost track, so its reply was dropped."
             },
             "provider": {
                 "modelError": "The model returned an error.",
@@ -4057,7 +4047,7 @@
             },
             "aiTurns": {
                 "unreadable": "The AI's answer couldn't be read. {detail}",
-                "noCanary": "The AI's reply was dropped: it didn't start with the check line the app asks for, a sign the AI has lost track. Try again.",
+                "noCanary": "The AI lost track, so its reply was dropped. Try again.",
                 "timedOut": "The AI took too long to answer.",
                 "stoppedEarly": "{provider} stopped before answering."
             },
@@ -4070,7 +4060,7 @@
             "resumeChat": {
                 "invalidId": "Invalid chat id.",
                 "ended": "This chat has ended.",
-                "noCanary": "The AI's reply was dropped: it didn't start with the check line the app asks for, a sign the AI has lost track. Send a message to carry on in a new session.",
+                "noCanary": "The AI lost track, so its reply was dropped. Send a message to carry on in a new session.",
                 "editsFailed": "Some edits could not be applied. {errors}",
                 "problemsLeft": "The edits left problems. {problems}",
                 "messageEmpty": "The message is empty.",
@@ -4081,7 +4071,7 @@
             "questionChat": {
                 "invalidId": "Invalid chat id.",
                 "ended": "This chat has ended.",
-                "noCanary": "The AI's reply was dropped: it didn't start with the check line the app asks for, a sign the AI has lost track. Send a message to carry on in a new session.",
+                "noCanary": "The AI lost track, so its reply was dropped. Send a message to carry on in a new session.",
                 "answerNotSet": "The answer could not be set. {errors}",
                 "overLimit": "The answer is {count} characters, {over} over the limit of {limit}.",
                 "messageEmpty": "The message is empty.",
@@ -4094,8 +4084,8 @@
             "interview": {
                 "invalidId": "Invalid interview id.",
                 "ended": "This interview has ended.",
-                "noCanaryCarryOn": "The AI's reply was dropped: it didn't start with the check line the app asks for, a sign the AI has lost track. Answer to carry the interview on in a new session.",
-                "noCanaryStartOver": "The AI's reply was dropped: it didn't start with the check line the app asks for, a sign the AI has lost track. Start over to try again.",
+                "noCanaryCarryOn": "The AI lost track, so its reply was dropped. Answer to carry the interview on in a new session.",
+                "noCanaryStartOver": "The AI lost track, so its reply was dropped. Start over to try again.",
                 "changesFailed": "Some changes to the draft could not be applied. {errors}",
                 "editRefused": "{reason}",
                 "jobGone": "This job is no longer in your journal.",

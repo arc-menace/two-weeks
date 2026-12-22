@@ -125,7 +125,7 @@ Where things live and why. Only the non-obvious parts; file header comments cove
 
 - `assets/app-icon/` (desktop) and `site/public/` (favicon, touch icon, manifest, OG image) — generated from
   `src/assets/logo/` by `npm run generate-icons` (`scripts/generate-icons.ts`) and committed. Don't edit them
-  by hand. A hand-made Icon Composer `.icon` may sit beside them; the script never touches it.
+  by hand. The exception is `icon.icon`, made in Icon Composer: the script only copies it into the tagged beta and dev ones.
 - Logs: `main/logging/logStore.ts` tees main's `console.*` and the window's console messages (`window.ts`) into
   `main.log` (`logs/` in the repo in dev, beside `dev-headless.log`; the profile otherwise) and a buffer the log
   window reads. Not `main/logs/`: `.gitignore`'s `logs` rule would swallow it. The log window loads the same

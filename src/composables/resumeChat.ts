@@ -166,7 +166,6 @@ export type ResumeChatStyleAccess = {
 
 /** How a chat panel words its subject (sc-429); the resume chat's own when left out. */
 export type ChatWording = {
-    intro: string
     placeholder: string
     /** An undo button's title while the reply's edits can be taken back. */
     undoTitle: string
@@ -176,8 +175,6 @@ export type ChatWording = {
     checking: string
     /** What a reply's edit line says; the resume chat words it by what changed. */
     edited?: string
-    /** Added to the intro when the provider can read the resume folder (sc-290). */
-    folder?: string
 }
 
 /** A one-click message, such as "Tailor Resume". */

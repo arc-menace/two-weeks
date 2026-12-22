@@ -70,9 +70,7 @@ describe('the tool rows', () => {
 
     it('show the version line and each version', async () => {
         await mountAbout()
-        expect(wrapper.text()).toContain(
-            'two weeks 1.0.0. Resumes render to PDF with the bundled pandoc and typst.',
-        )
+        expect(wrapper.text()).toContain('two weeks 1.0.0')
         expect(rows()).toEqual(['pandoc 3.12.1', 'typst 0.15.1'])
     })
 

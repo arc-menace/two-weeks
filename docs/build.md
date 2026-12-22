@@ -231,19 +231,33 @@ too, so it gets 20% rounded corners and the logo cropped to its artwork at 60% o
 full-bleed square with the logo near its edges looked cramped in the taskbar. Plate and logo offsets snap to
 whole pixels so small sizes stay sharp.
 
-**Output is committed, so it has to be reproducible.** resvg is pinned exactly and loads no fonts. The ICO is
+**Output is committed, so it has to be reproducible.** resvg is pinned exactly and loads no installed fonts. The ICO is
 packed by the script (PNG entries) because ImageMagick writes timestamps. `iconutil` makes the ICNS and only
 exists on macOS; elsewhere that step is skipped and the committed `icon.icns` stays.
 
-**Linux is the one platform where the window takes its icon from code.** `windowIcon()` in `main/app/paths.ts` points at
-`icon.png`, which ships via `extraResource`. Windows dev is the exception: it runs the stock `electron.exe`, so
-`windowIcon()` points it at `icon.ico`, which also sets the taskbar icon.
+**Beta and dev builds carry a colored band on the icon, and stable the plain one.** `buildChannelFor` in
+`shared/buildChannel.ts` is the one rule: not packaged is dev, a pre-release version is beta. It reads the build
+that is running, not a setting or the update feed, so an update from a beta to a stable release brings the
+plain icon with it. The Forge config picks the icon files by it from `package.json`'s version, `windowIcon()` from the
+app's, and the tag by the logo (`BuildTag.vue`) from the same. The band is the shape that keeps the most color at 16px, where the
+word can't be read (it is left off at 32px and under), and it fits under the logo without moving or shrinking it;
+a pill, a corner ribbon and colored text under the logo all left a few pixels there, and the ribbon cut into the logo.
+Beta's blue is greener than cobalt, since the tag also shows in the app, where cobalt means AI. The words are
+outlined from the repo's own Source Sans 3 by the script.
 
-**macOS 26 uses `assets/app-icon/icon.icon` (Icon Composer), older macOS the `.icns`.** Packager finds the `.icon`
+**The tagged `.icon`s are generated from the hand-made one**: the script copies `icon.icon` and puts the band in
+front as its own layer, flat rather than glass so the word keeps its contrast. Rerun it after editing
+`icon.icon` in Icon Composer. That format is one vector for every size, so macOS 26 keeps the word at 16px too.
+
+**Linux is the one platform where the window takes its icon from code.** `windowIcon()` in `main/app/paths.ts` points at
+the build's `.png`, which ships via `extraResource`. Windows dev is the exception: it runs the stock `electron.exe`, so
+`windowIcon()` points it at `icon-dev.ico`, which also sets the taskbar icon.
+
+**macOS 26 uses the `.icon` in `assets/app-icon/` (Icon Composer), older macOS the `.icns`.** Packager finds the `.icon`
 next to the extensionless path and compiles it with `actool`, which needs full Xcode 26+ selected, not the
 Command Line Tools (`xcode-select -s /Applications/Xcode.app/Contents/Developer`, or `DEVELOPER_DIR`).
 
-**Dev patches the `.icon` into `node_modules/electron/dist/Electron.app`** (`scripts/dev-app-icon.ts`, Forge's
+**Dev patches `icon-dev.icon` into `node_modules/electron/dist/Electron.app`** (`scripts/dev-app-icon.ts`, Forge's
 `preStart` hook). Dev runs that stock bundle, and `app.dock.setIcon()` only takes a flat image, so this is the
 only way the Dock shows the real icon and its appearances. A stamp of the `.icon`'s hash skips the compile
 when nothing changed; reinstalling Electron undoes the patch and the next start redoes it. That bundle is only

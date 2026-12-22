@@ -100,7 +100,7 @@
                 v-if="!messages.length && !fullAiMessagesShown"
                 class="text-ink-soft m-auto max-w-md text-center text-sm"
             >
-                {{ words.intro }}{{ folderNote }} {{ runsThrough }}
+                {{ emptyText }}
             </p>
 
             <AiTraceView v-if="fullAiMessagesShown" :sessions="traced" />
@@ -127,7 +127,6 @@
                                     size="x-small"
                                     color="ai"
                                     :disabled="status === 'replying'"
-                                    :title="$t('resume.resumeChatPanel.acceptAllTitle')"
                                     @click="chat.acceptAll()"
                                 >
                                     {{ $t('resume.resumeChatPanel.acceptAll') }}
@@ -136,7 +135,6 @@
                                     variant="text"
                                     size="x-small"
                                     :disabled="status === 'replying'"
-                                    :title="$t('resume.resumeChatPanel.rejectAllTitle')"
                                     @click="chat.rejectAll()"
                                 >
                                     {{ $t('resume.resumeChatPanel.rejectAll') }}
@@ -198,14 +196,7 @@
             <AiChatSignIn v-if="signInNeeded" @signed-in="chat.stop()" />
             <p v-if="crowded !== null" class="text-warning m-0 text-sm" role="status">
                 {{
-                    $t(
-                        'resume.resumeChatPanel.crowded',
-                        {
-                            count: formatNumber(crowded),
-                            max: formatNumber(RECOMMENDED_LIVE_CHATS),
-                        },
-                        crowded,
-                    )
+                    $t('resume.resumeChatPanel.crowded', { count: formatNumber(crowded) }, crowded)
                 }}
             </p>
             <AiModelsError />
@@ -321,7 +312,8 @@ import {
 } from '../../composables/resumeLayout'
 import { formatNumber, t, type MessageKey } from '../../i18n'
 import { AI_EFFORTS, isAiEffort, type AiEffort } from '../../shared/ai'
-import { MAX_RESUME_CHAT_MESSAGE_LENGTH, RECOMMENDED_LIVE_CHATS } from '../../shared/resumeChat'
+import { MAX_RESUME_CHAT_MESSAGE_LENGTH } from '../../shared/resumeChat'
+import { LOCAL_AI_PROVIDER } from '../../shared/localAi'
 import type { DeviceSettingsPatch } from '../../models'
 import { useDeviceSettingsStore } from '../../store/deviceSettings'
 import AiTraceToggle from '../dev/AiTraceToggle.vue'
@@ -343,9 +335,6 @@ import { shortenMessage, type ResumeTailor } from '../../composables/resumeTailo
 
 // A function, since text translated at import would miss the locale set at startup.
 const resumeWording = (): ChatWording => ({
-    intro: t('resume.resumeChatPanel.wording.intro'),
-    // ChatWording's folder note is appended to the intro as is, so it carries its own space.
-    folder: ` ${t('resume.resumeChatPanel.wording.folder')}`,
     placeholder: t('resume.resumeChatPanel.wording.placeholder'),
     undoTitle: t('composables.resumeChat.wording.undoTitle'),
     changedTitle: t('composables.resumeChat.wording.changedTitle'),
@@ -398,11 +387,12 @@ const { traced, bubbles, growth: traceGrowth } = useChatTrace(sessionIds, messag
 const deviceStore = useDeviceSettingsStore()
 if (!deviceStore.aiProviders.length) void deviceStore.loadAiProviders()
 
-const runsThrough = computed(() => {
-    const provider = deviceStore.aiProvider?.label
-    return provider
-        ? t('resume.resumeChatPanel.runsThrough', { provider })
-        : t('resume.resumeChatPanel.runsThroughUnknown')
+const emptyText = computed(() => {
+    const provider = deviceStore.aiProvider
+    // "Local model" names no tool, so it doesn't read as who the chat is with.
+    return provider && provider.id !== LOCAL_AI_PROVIDER
+        ? t('resume.resumeChatPanel.newChatWith', { provider: provider.label })
+        : t('resume.resumeChatPanel.newChat')
 })
 
 // The settings dialog's pickers are this machine's resume chat settings: main reads them when a
@@ -463,9 +453,6 @@ const settingsText = computed(() =>
 const settings = useTemplateRef<HTMLDialogElement>('settings')
 
 const words = computed(() => props.wording ?? resumeWording())
-const folderNote = computed(() =>
-    deviceStore.aiProvider?.capabilities.folderTools ? (words.value.folder ?? '') : '',
-)
 
 function editedText(edit: ResumeChatEdit) {
     if (words.value.edited) return words.value.edited

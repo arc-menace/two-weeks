@@ -92,6 +92,14 @@ UI text is quoted as it appears on screen, with the app's curly quotes written a
 - APP-18: In macOS full screen the sidebar's top shows the logo above the job search switcher,
   centered: the mark and "two weeks" when expanded, just the mark when collapsed. Leaving full screen
   moves it back to the title strip.
+- APP-19: The app icon (Dock, taskbar, window, installed app, installer) shows which build is running. A
+  packaged build with a pre-release version (1.0.0-beta.3) has a blue band reading "BETA" across the foot of
+  the icon, a dev build an amber one reading "DEV", and a stable build the plain icon. At 32 px and under
+  the Windows and older macOS icons show the band without the word.
+- APP-20: A tag beside the title strip's logo, in the icon band's colors, reads "beta" in a packaged
+  pre-release build and "dev" in a dev build. A stable build has none. Like the logo it is hidden until the
+  splash is gone. In macOS full screen it shows with the sidebar's logo (APP-18), under it when the
+  sidebar is collapsed.
 
 ### Sidebar
 
@@ -174,8 +182,7 @@ slide in the direction of travel.
   week, month). Next is disabled with an invalid count while the switch is on.
 - ONB-7: "Mark quiet applications as ghosted" switch reveals "Mark as ghosted after" days (1 to 365,
   default 30) with 14, 30 and 60 day presets. Next is disabled with an invalid value while on.
-- ONB-8: AI features: "Use AI features" switch. The card reads "AI features will be visible in the
-  app" when on and "AI features will not appear in the app" when off. The button reads "Finish".
+- ONB-8: AI features: "Use AI features" switch, with nothing under it. The button reads "Finish".
 - ONB-9: Finish saves the user fields and creates a job search named "<Mon YYYY> search" from the
   start date, makes it current and goes to Home. If a job search already exists, Finish sets that
   one's start date and makes it current instead of creating another.
@@ -345,8 +352,8 @@ slide in the direction of travel.
   companies", singular for one: applications with an Applied-kind step dated today or earlier, or
   undated; applications with any Interview-kind step; with any Offer or Accepted-kind step; and
   distinct companies among the applied ones. Each counts applications, not steps.
-- HOME-39: With fewer than 5 applications sent, the section reads "Activity, response rate,
-  pay spread and skills show here once you have sent 5 applications." in place of its four cards.
+- HOME-39: With fewer than 5 applications sent, the section reads "Stats show here
+  once you've sent 5 applications." in place of its four cards.
 - HOME-41: "This search so far"'s header has a "Work search report" button at its right end
   whenever the active search has an application or a logged activity (HOME-49). It opens "Work search report", with "From" and
   "To" date fields reset on each open to the Sunday and Saturday of the week before this one.
@@ -391,12 +398,11 @@ slide in the direction of travel.
   step's status when it has no kind, or blank with no current step. It is the standing when the
   report is made, not at the end of the range.
 - HOME-48: The report never names a deleted application, step, company, office or contact.
-- HOME-49: "Other work search activity" lists the active search's logged activities, newest
-  first, each as its date ("Tue, Nov 10"), name and type. It shows the 5 newest with "Show all N"
-  under them when there are more, which toggles to "Show fewer". With none it reads "Job fairs,
-  workshops, classes and resume postings count as work search too. Log them here to list them on
-  your work search report." Logged activities don't show on the week board or count toward the goal
-  or stats.
+- HOME-49: "Other work search activity" lists the active search's logged activities, newest first, each
+  as its date ("Tue, Nov 10"), name and type. It shows the 5 newest with "Show all N" under them when
+  there are more, which toggles to "Show fewer". With none it reads "Log job fairs, workshops and
+  classes for your work search report." Logged activities don't show on the week board or count toward
+  the goal or stats.
 - HOME-50: The + button (labeled "Log activity") in the section's header opens "Log activity" with "Type" (Job
   board, the default, Job fair, Networking, Referral, Job search workshop, Reemployment service,
   Skills development, Other activity) and a line under it saying what the type covers, "Name"
@@ -1051,11 +1057,11 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   pay. Remove its pay first."
 - TL-25: The pay form of a Counteroffer step with no pay yet opens with "This is my counter" on.
 - TL-26: While the editor's step counts as Applied it shows "Resume sent (optional)" (placeholder
-  "Search your resumes", hint "Saving marks it sent, keeping the version you sent. Resumes linked to
-  this application are listed first."): the resumes linked to the application first (tagged
-  "Linked"; a resume folder link no document has reads "Missing document"), then the resume folder's other
-  resumes, newest first, templates left out. A failed read of the folder shows its error in place of
-  the hint. Adding or editing a step opens it on the linked resume most recently marked sent.
+  "Search your resumes", hint "Saving marks it sent and keeps this version."): the resumes linked to the
+  application first (tagged "Linked"; a resume folder link no document has reads "Missing document"),
+  then the resume folder's other resumes, newest first, templates left out. A failed read of the folder
+  shows its error in place of the hint. Adding or editing a step opens it on the linked resume most
+  recently marked sent.
 - TL-27: Saving with a different resume than the field opened on marks it sent (APPS-DOC-12), linking
   it to the application first when it wasn't, and unmarks the one it opened on. Clearing the field
   only unmarks. Leaving the field alone changes no marks. If marking fails the event is still saved
@@ -1068,10 +1074,10 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   start of its day.
 - TL-31: "Location (optional)" (placeholder "An address or a meeting link") is free text. Blank
   saves as none.
-- TL-42: "How contacted (optional)" offers "Not recorded" (the default), "In person",
-  "Phone", "Email", "Mail" and "Online", with "For the work search report. Left blank, an
-  application to a listing with a link, or a step at a link, reads as Online." under it. The work search report prints it
-  (HOME-47).
+- TL-42: "How contacted (optional)" offers "Not recorded" (the default), "In person", "Phone", "Email",
+  "Mail" and "Online", with "For the work search report. Left blank, steps with a link count as Online."
+  under it: an Applied step on a listing with a link, or a step at a link. The work search report prints
+  it (HOME-47).
 - TL-32: The selected step's panel shows its time range ("10:00 AM – 11:00 AM", one hour when no
   duration is set) after the date when it has a time, and its location under the title, as a link
   when it is a web address, with or without http:// or https:// ("zoom.us/j/123").
@@ -1455,7 +1461,7 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   collapses; collapse state survives leaving the page (not restarts). Collapsing a section keeps an edit
   open in it, unsaved, for when it expands. Each "Add ..." or "Edit profile"
   button expands its section.
-- JRN-2: Empty state: "No work experience yet. Add the jobs you have held, ...".
+- JRN-2: Empty state: "No work experience yet. Add your jobs, in as much detail as you like."
 - JRN-3: When the CLI changes an item while its edit form is open (profile, notes, a job, a highlight,
   education, a certification, an award, a skill's note, a reference's relationship), an untouched form
   follows the change. One with unsaved edits keeps them and shows "Changed outside the app. Save keeps
@@ -1483,8 +1489,8 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
 - JRN-PR-4: Saved, the card shows the full name, then email (a mailto link), phone and location, then
   each link labelled by its label or, with none, its site ("alexmorgan.example"). Links open in the
   browser. Cancel drops the edits.
-- JRN-PR-5: With nothing filled in it reads "Add your name, contact details and links. Tailored
-  resumes use them for their header."
+- JRN-PR-5: With nothing filled in it reads "Add your name, contact details and links for your
+  resume header."
 - JRN-PR-6: Saving the profile writes only the fields edited, so one changed meanwhile by the CLI
   (`journal profile`) keeps its new value.
 - JRN-PR-7: Save writes only the fields edited since "Edit profile" opened the form; a field changed
@@ -1547,14 +1553,12 @@ Highlights that belong to no job: side projects, volunteering, mentoring.
   expands the section. It is disabled while that form is open. Type starts as "project".
 - JRN-OW-2: Save and the entry's view, Edit and Delete work as JRN-EN-2 and JRN-EN-3. Entries list
   in the order they were added, as JRN-EN-4. Adding and deleting are undoable.
-- JRN-OW-3: Empty state: "No highlights outside a job yet. Add side projects, volunteering, mentoring
-  and anything else worth remembering."
+- JRN-OW-3: Empty state: "Nothing yet. Add side projects, volunteering or mentoring."
 - JRN-OW-4: Their tags show in Skills like any other journal tag, named by the highlight's title.
 - JRN-OW-5: With AI features on (SET-6), the section header shows "Interview me" ("Continue interview"
   once started, with "Discard interview" as in JRN-AI-10). The AI is given every highlight outside a
   job, asks about what is thin or missing and about work not recorded yet. The dialog reads "Interview:
-  Outside work", with "The AI goes over your highlights outside a job, asks about what is thin or
-  missing, and fills in the draft as you talk. You can correct it at any time." under it.
+  Outside work".
 - JRN-OW-6: Its draft panel, "Outside work", lists only highlights ("No highlights yet." without any),
   with "New", "Updated", "Remove" and "Keep highlight" as on a saved role (JRN-AI-27). There are no
   fields above them.
@@ -1577,11 +1581,10 @@ Highlights that belong to no job: side projects, volunteering, mentoring.
   ticked, then description and tags. Ordered like jobs: in progress first, then newest
   end. One left with no end month is not in progress; it sorts by its start.
 - JRN-ED-4: Edit swaps in the form. The trash button asks "Delete this education?"; deleting is
-  undoable. Empty state: "No education yet. Add degrees, programs and bootcamps."
+  undoable. Empty state: "No education yet."
 - JRN-ED-5: With AI features on, the "New education" card and each saved education show "Interview me"
   ("Continue interview" once started, with "Discard interview" as in JRN-AI-10). The dialog reads
-  "Interview: <school>" ("Interview me" with no school yet); on the new card it also reads "The AI asks
-  about this education and fills in the draft as you talk. You can correct it at any time."
+  "Interview: <school>" ("Interview me" with no school yet).
 - JRN-ED-6: Its draft panel, "Education", shows the education's own fields and no highlights; Edit
   opens the education form (JRN-ED-1) in the panel. "Save changes" is disabled with "The education
   needs a school first." while it has none.
@@ -1604,8 +1607,7 @@ Highlights that belong to no job: side projects, volunteering, mentoring.
   and a "View credential" link. Past its expiry month it reads "Expired Feb 2027" in place of "Expires". Newest issue first,
   undated last.
 - JRN-CE-4: Edit swaps in the form. The trash button asks "Delete this certification?"; deleting is
-  undoable. Empty state: "No certifications yet. Add certifications and licenses, current or
-  expired."
+  undoable. Empty state: "No certifications or licenses yet."
 
 ### Awards and recognition
 
@@ -1616,13 +1618,11 @@ Highlights that belong to no job: side projects, volunteering, mentoring.
 - JRN-AW-3: Each shows a trophy, name and giver, then "Mar 2024 · Title at Company", description and
   tags. Newest first, undated last. Deleting the role leaves the award, which then shows no role.
 - JRN-AW-4: Edit swaps in the form. The trash button asks "Delete this award?"; adding and deleting
-  are undoable. Empty state: "No awards yet. Add awards, honors and recognition from work or outside
-  it."
+  are undoable. Empty state: "No awards yet."
 - JRN-AW-5: Award tags show in Skills like any other journal tag.
 - JRN-AW-6: With AI features on, the "New award" card and each saved award show "Interview me"
   ("Continue interview" once started, with "Discard interview" as in JRN-AI-10). The dialog reads
-  "Interview: <name>" ("Interview me" with no name yet); on the new card it also reads "The AI asks
-  about this award and fills in the draft as you talk. You can correct it at any time."
+  "Interview: <name>" ("Interview me" with no name yet).
 - JRN-AW-7: Its draft panel, "Award", shows the award's name, issuer, received month, description and
   tags, and no highlights; Edit opens the award form there ("Name", "Given by", "Received",
   "Description", "Skills and tags") without "Work experience". "Save changes"
@@ -1635,8 +1635,7 @@ Highlights that belong to no job: side projects, volunteering, mentoring.
 
 - JRN-NO-1: "Edit notes" opens one markdown box in place with Save and Cancel; saved, it renders as
   markdown. Saving it blank clears it.
-- JRN-NO-2: Empty state: "Anything about you that doesn't fit a section above. Tailored resumes can
-  draw on it too."
+- JRN-NO-2: Empty state: "Anything about you that doesn't fit another section."
 - JRN-NO-3: Save with the notes untouched writes nothing, so notes changed while the box was open (an
   undo of a resume import) stay.
 
@@ -1655,8 +1654,7 @@ Highlights that belong to no job: side projects, volunteering, mentoring.
   ("Years must be a whole number from 0 to 50.").
 - JRN-SK-4: A skill tagged nowhere has a trash button ("Delete this skill?"). Adding and deleting are
   undoable. A tagged skill has no delete; it goes when its tags do, unless it has years.
-- JRN-SK-5: Empty state: "No skills yet. Tag your jobs, highlights, education and certifications, or add
-  a skill here."
+- JRN-SK-5: Empty state: "No skills yet. Add one here, or tag your jobs and highlights."
 - JRN-SK-6: Each skill's pencil ("Edit note") opens a one-line note box in place with Save and
   Cancel; Enter saves, Escape cancels. Up to 500 characters. Saving it blank removes the note. A note
   on a tag with no saved skill saves one.
@@ -1737,8 +1735,8 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
 - JRN-AI-12: The interview is also told the user's location, links, education, certifications,
   awards (marking those from the job being interviewed), journal notes (JRN-NO-1) and skill years and
   notes, so it doesn't ask for them; never their email or phone.
-- JRN-AI-13: Before it starts, the dialog says "It runs through <provider> on this computer, using
-  your account there." with the provider's label ("Claude Code", "Antigravity", "GitHub Copilot").
+- JRN-AI-13: Before it starts, the dialog says "Answer in as much detail as you like, or say "skip" to
+  move on." It doesn't name the provider; Settings does (SET-104).
 - JRN-AI-14: Each saved role shows "Interview me" ("Continue interview" once started, with "Discard
   interview" as in JRN-AI-10) next to Edit; hidden with AI features off. The AI is given the saved
   job and all its entries and asks about what is vague or missing.
@@ -1794,8 +1792,8 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   with no company), from the saved role or the form so far. With no title yet it reads "Interview me".
 - JRN-AI-32: A resumed interview carries on without greeting again.
 - JRN-AI-33: A reply without the 🐤 line (SET-65) changes nothing in the draft and ends the session with
-  "The AI's reply was dropped: it didn't start with the check line the app asks for, a sign the AI has lost
-  track. Answer to carry the interview on in a new session." in red, which then works as in JRN-AI-20. When
+  "The AI lost track, so its reply was dropped. Answer to carry the interview on in a new
+  session." in red, which then works as in JRN-AI-20. When
   it was the opening reply, the message ends "Start over to try again." instead.
 - JRN-AI-34: When the AI provider can't list its models (SET-72), the dialog shows "Couldn't list
   Antigravity's models." with "Try again" in place of Model and Thinking, and "Start interview" (or
@@ -1814,9 +1812,7 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   the AI replies, this happens when the reply ends. Until it is done, Send and "Save changes"
   wait. The AI is told as for a panel edit (JRN-AI-26), and a second fill keeps the picked company and
   creates none.
-- JRN-AI-37: Under the title, the dialog on a new experience reads "The AI asks about this job and
-  its highlights and fills in the draft as you talk. You can correct it at any time." On a saved
-  role the title stands alone.
+- JRN-AI-37: The dialog's title stands alone, on a new experience as on a saved role.
 - JRN-AI-38: Once the draft panel shows, the bar above the chat has one button to finish, "Save
   changes" (primary): it saves a saved role (JRN-AI-15) and fills a new experience's form (JRN-AI-6),
   shown while the interview runs and after it stops (JRN-AI-20), with the note on why it is disabled
@@ -1837,7 +1833,8 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   AI features off.
 - JRN-IMP-2: "Choose file…" opens a dialog in the resume folder for .pdf, .docx, .txt and .md files.
   Once read, the file name and its character count show, and the button reads "Choose another file…".
-  The dialog notes "From Pages or another app, export it as PDF or Word first."
+  The dialog reads "A .pdf, .docx, .txt or .md file. Its text goes to <provider>, and you review
+  everything before it's saved."
 - JRN-IMP-3: Another file type fails with "Choose a .pdf, .docx, .txt or .md file.", a file over 10 MB
   with "The file is over 10 MB.", one that won't parse with "The file couldn't be read as a PDF." ("a
   Word document", "text"), a PDF with no text with "No text could be read from that PDF. A scanned
@@ -2176,7 +2173,7 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   "None, use the template" then each as "<Company> - <Job title>: <folder name>"; picking one unpicks the
   template and "None, use the template" picks the default again. With no template that list is
   labelled "Start from" without "None". Then "Name" (default "<Company> - <Job title> - Resume" or "... - Cover Letter", RES-345) and "Saved in
-  jobs/<Company> - <Job title>/. A number is added if the name is taken.". With no template of that kind it
+  jobs/<Company> - <Job title>/."; a number is added when the name is taken. With no template of that kind it
   shows "There is no resume template. Create one on the Documents page." (or "cover
   letter") and the first other document is picked; with nothing to start from Create is disabled. Create is
   also disabled with no name.
@@ -2584,7 +2581,7 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
 - RES-164: "Export…" (RES-94) leaves out a `.fonts/` file whose own license text doesn't name an open
   license (OFL, Apache, GUST, Bitstream Vera, GPL or public domain), such as Calibri or Arial copied from
   this computer, or a font with no license text. Before such an export, "Licensed fonts" names those
-  families ("This document uses <families>, which may only be licensed for this computer…") with "Include
+  families ("<families> may only be licensed for this computer, so it's left out.…") with "Include
   licensed fonts" unchecked; checking it shows "Sharing licensed fonts may break their license agreement."
   and Export then packs them. The next such export starts with the box as it was left. Cancel saves
   nothing. An export with no licensed fonts asks nothing.
@@ -2619,8 +2616,8 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   own AI settings, separate from the interview's (JRN-AI-2): by default the provider's writing model
   (Opus for Claude Code) at "Medium thinking". Then the session's tokens once reported. A pick is
   saved to those settings and the next message runs with it, in a new session that is sent the conversation so far. The
-  gear is disabled while the AI replies. An empty chat shows "Ask for a change to this document,
-  or a question about it." and names the AI provider.
+  gear is disabled while the AI replies. An empty chat shows "New chat with <AI provider>"
+  ("New chat with Claude Code"), or "New chat" with a local model or no known provider.
 - RES-211: When the AI provider can't list its models (SET-72), the chat shows "Couldn't list
   Antigravity's models." with "Try again" under the conversation, and in the "AI chat settings" dialog in
   place of Model and Thinking. Send, Enter and the quick action ("Tailor Resume") don't send until "Try
@@ -2747,10 +2744,10 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   render, the AI is sent that, unseen, to fix, up to twice; problems that were there before the reply
   aren't sent. A fix-up that makes no edits ends the reply. Problems left after two fix-ups show in red
   as "The edits left problems." with each one.
-- RES-179: A reply without the 🐤 line (SET-65) makes no edits and shows "The AI's reply was dropped: it
-  didn't start with the check line the app asks for, a sign the AI has lost track. Send a message to carry on
-  in a new session." in red, and the session ends. Edits from earlier in that reply stay. The next message
-  carries the conversation on in a new session, as after "Stop".
+- RES-179: A reply without the 🐤 line (SET-65) makes no edits and shows "The AI lost track, so its reply
+  was dropped. Send a message to carry on in a new session." in red, and the session ends. Edits from
+  earlier in that reply stay. The next message carries the conversation on in a new session, as after
+  "Stop".
 - RES-180: An edit whose text differs from the document only in curly quotes, en or em dashes, or
   non-breaking spaces (the AI wrote them plain) still applies to that text in the document.
 - RES-181: When a reply's edits leave a heading line in the document more times than it was before,
@@ -2770,10 +2767,9 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   question is gone is dropped.
 - RES-184: With AI features on, a question tab has the wand button ("AI chat") and the AI chat under
   the question, opened, closed and sized with the markdown tabs' (RES-166, RES-167), with the resume
-  chat's model and thinking pickers (RES-168). An empty chat reads "Ask for an answer to this question,
-  or a change to yours." and names the provider; the message box reads "Ask for an answer or a change
-  — Enter to send, Shift+Enter for a new line". Each open question tab has its own chat, kept while
-  the tab is open.
+  chat's model and thinking pickers (RES-168). An empty chat reads as a document's does (RES-168);
+  the message box reads "Ask for an answer or a change — Enter to send, Shift+Enter for a new line".
+  Each open question tab has its own chat, kept while the tab is open.
 - RES-185: The AI gets the question, the character limit, the answer as it is in the box (unsaved
   edits included), the application's job listing, what the app knows about its company (and the agency
   that listed it, if any) and the journal. A change to the question, limit or answer between messages
@@ -2815,8 +2811,8 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   role", "Max pages" (the Settings page limit to start; anything but a whole number 1 to 20 shows
   "Enter a whole number, 1 to 20" and disables Build), "Job description" ("None", "Paste one", or an
   application of the active job search, the one it was opened from picked), "Experiences to include"
-  (a checkbox per work experience, all checked) and "Name" (RES-345), with "Saved in <folder>/. A
-  number is added if the name is taken." under it.
+  (a checkbox per work experience, all checked) and "Name" (RES-345), with "Saved in <folder>/." under it; a
+  number is added when the name is taken.
 - RES-345: A new application resume or cover letter is named "<Company> - <Job title> - Resume" (or
   "Cover Letter"), without the company or the job title when the listing has none, and "Resume" with
   no application. In "New resume with AI", "Name" and "Target role" (the listing's job title, empty
@@ -2834,21 +2830,17 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   copied template or resume had. So its page limit (RES-233), after a restart too, is the dialog's: the
   preview's page count color, the Page count check, what the AI chat is told and checks, "Shorten to N
   pages" (RES-234) and the Style form's "Page limit" (RES-232).
-- RES-237: A resume made by "New resume with AI…" shows "New resume with AI: the chat below builds it
-  from your journal. Save it to keep it, or discard it to delete the document." above its editor, with
+- RES-237: A resume made by "New resume with AI…" shows "Keep this new resume?" above its editor, with
   "Discard" (trash icon, danger color) and "Keep". Discard asks "Delete document?" as the
   panel's Delete does, and deletes it; Keep, or closing the document, hides the bar. The resume becomes
   the master with the panel's "Make template", then "Make default template".
 - RES-238: With Claude Code as the AI provider, the resume chat's AI can read the other documents in the
-  document's resume folder, and nothing outside it, but changes only the open document; the empty chat
-  adds "It can also read the other documents in your resume folder, but changes only this one." With
-  Antigravity it reads only what it is sent, and the empty chat doesn't say it can. The question chat
-  reads no files.
+  document's resume folder, and nothing outside it, but changes only the open document. With
+  Antigravity it reads only what it is sent. The question chat reads no files.
 - RES-239: Sending the first message of a document's or question's chat when three other AI chats
-  already have a session running (four or more in all) still sends it, and shows "You have <n> AI chats
-  running. More than 3 at once uses more of your computer and your AI plan; closing a document's or
-  question's tab ends its chat." under the conversation until the next message. A chat after "Stop"
-  has no session running.
+  already have a session running (four or more in all) still sends it, and shows "<n> AI chats are
+  running, which uses more of your computer and AI plan. Close a tab to end its chat." under the
+  conversation until the next message. A chat after "Stop" has no session running.
 - RES-240: Leaving the Documents page keeps every open document's and question's AI chat, and asks
   nothing about it. A reply in progress goes on; coming back to the page shows the conversation, with
   "Edited the document" and "Undo changes" as they were, and the reply when it has finished, with the
@@ -2860,10 +2852,10 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   question's answer written while away is saved as if typed. With AI features off, kept chats end.
   With review on (RES-351), edits made while away wait for review on return instead, as RES-360.
 - RES-351: The "AI chat settings" dialog (RES-168) has a "Review the AI's edits before they change the
-  document" switch under Thinking, with "Edits show as a diff to accept or reject. Off, they go straight
-  into the document, with Undo changes." under it. It is on by default, per machine, and applies from
-  the next message; edits already waiting for review stay there. Off, the chat works as RES-171,
-  RES-172 and RES-177. The question chat's dialog has no switch: it always writes the answer.
+  document" switch under Thinking, with "When off, edits go straight in, and you can undo them." under
+  it. It is on by default, per machine, and applies from the next message; edits already waiting for
+  review stay there. Off, the chat works as RES-171, RES-172 and RES-177. The question chat's dialog has
+  no switch: it always writes the answer.
 - RES-352: With review on, a reply's edits leave the editor as it is. While the AI replies the markdown
   tab keeps showing the editor, read-only as RES-171; once the reply ends it shows all of the reply's
   edits at once in place of the editor, as a diff against the editor's text: removed lines red, added
@@ -2875,14 +2867,13 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   (tooltip "Leave this part as it is"), disabled while the AI replies. Accept puts only that block in
   the editor and saves the file, as one step that Mod+Z in the editor takes back (leaving it unsaved); Reject drops it from the diff and leaves the
   editor. When no block is left, the diff closes and the editor shows.
-- RES-354: The reply with the waiting edits has "Accept all" (tooltip "Put every edit from this reply
-  that still applies in the document and its style") and "Reject all" (tooltip "Leave the document and
-  its style as they are"), and the bar has the same two buttons; both cover the document and its style,
-  and are disabled while the AI replies. Accept all puts every block in, one undo step per file, and saves each file it
-  changed (a file whose blocks were all on changed text, RES-357, stays as it was). Once
-  the review ends, the reply reads "Edits accepted", "Edits rejected" or "Some edits accepted". A review
-  that rejected anything adds the note "You rejected the AI's edits" (or "You rejected some of the AI's
-  edits"), and the AI is told with the next message, with the document as it then reads.
+- RES-354: The reply with the waiting edits has "Accept all" and "Reject all", and the bar has the same
+  two buttons; both cover the document and its style, and are disabled while the AI replies. Accept all
+  puts every block in, one undo step per file, and saves each file it changed (a file whose blocks were
+  all on changed text, RES-357, stays as it was). Once the review ends, the reply reads "Edits
+  accepted", "Edits rejected" or "Some edits accepted". A review that rejected anything adds the note
+  "You rejected the AI's edits" (or "You rejected some of the AI's edits"), and the AI is told with the
+  next message, with the document as it then reads.
 - RES-355: With review on, a style edit opens the document's Style tab, which shows the style's diff in
   place of the form and the file, with the same bar and buttons as RES-352 to RES-354 ("Edit the style"
   in place of "Edit the document", RES-359); its text is
@@ -3060,12 +3051,11 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   (saved, in the history or not) and the document's own look file isn't the template's new one, the
   RES-111 bar says "Its style has changed." with "Update style"; text and style changes each show their
   own line, and either alone shows the bar. A change to the document's own style alone shows nothing.
-- RES-268: "Update style" gives the document the template's look file as "Copy style" does
-  (RES-118), without touching `document.md`, and the bar reads again, so the style line goes. When the
-  document's own style was edited since it was made it first asks "Update the style?" ("The style of
-  “<name>” was edited since you made it. Update style replaces it with the style of “<template>”; the
-  edited one stays in its version history.") with "Update style"; Cancel changes nothing. It is disabled
-  while the style has unsaved edits ("Save your edits first").
+- RES-268: "Update style" gives the document the template's look file as "Copy style" does (RES-118),
+  without touching `document.md`, and the bar reads again, so the style line goes. When the document's
+  own style was edited since it was made it first asks "Update the style?" ("This replaces your edited
+  style with the one from “<template>”. Yours stays in the version history.") with "Update style";
+  Cancel changes nothing. It is disabled while the style has unsaved edits ("Save your edits first").
 - RES-320: Every tab of a document linked to an application leads with the application's company:
   "Acme · Resume", "Acme · Resume.pdf", "Acme · Resume style", "Acme · Resume history". Renaming the
   company renames the tabs. A linked PDF's tab reads "Acme · resume.pdf" and a sent version's
@@ -3176,7 +3166,7 @@ All controls write immediately unless they have their own Save.
   read say "That key can't be used in a shortcut."
 - SET-18: Mapping a key another action uses on the same page (or everywhere) warns "Saving removes it
   from "<action>"." (several read ""<a>", "<b>", and "<c>"") and saving unbinds those actions. Actions on different pages may share a key.
-- SET-19: About reads "two weeks <version>. Resumes render to PDF with the bundled pandoc and typst." with a
+- SET-19: About reads "two weeks <version>" with a
   row each for pandoc and typst showing its version, or "Can't run: <reason>" in red when the tool is missing
   or fails, or on both rows when the check itself fails. Rows read "Checking…" until the check answers, and
   the check reruns each time the page opens.
@@ -3299,10 +3289,8 @@ All controls write immediately unless they have their own Save.
   "Cancel". "Use folder" puts it in their place (as the primary when one of them was); Cancel changes
   nothing.
 - SET-57: Picking a folder with more than 500 files (not counting dot files and folders such as `.git`)
-  asks "Use a large folder?": "It has more than 500
-  files. two weeks watches every file in a resume folder and keeps a history of its changes, so a folder
-  this full can slow it down.", with "Use folder" and "Cancel". When it also holds listed folders, one
-  question carries both messages.
+  asks "Use a large folder?": "It has more than 500 files, which can slow two weeks down.", with "Use
+  folder" and "Cancel". When it also holds listed folders, one question carries both messages.
 - SET-58: A folder that holds two weeks' own data folder is refused with "<path> holds two weeks' own
   data, so it can't be a resume folder", and one inside it with "<path> is inside two weeks' own data
   folder, so it can't be a resume folder".
@@ -3331,8 +3319,7 @@ All controls write immediately unless they have their own Save.
   doesn't replace them.
 - SET-65: Every AI task's replies must start with 🐤. The 🐤 never shows. A reply without it is dropped, with
   none of its text shown and none of its changes made; "Read with AI", Company research, Import from resume
-  and the spreadsheet import's AI help then fail with "The AI's reply was dropped: it didn't start with the
-  check line the app asks for, a sign the AI has lost track. Try again."
+  and the spreadsheet import's AI help then fail with "The AI lost track, so its reply was dropped. Try again."
 - SET-66: With AI features on and the picked provider installed but not signed in, the AI group shows
   "<provider> isn't signed in" under "AI provider".
   - Claude Code: "AI features need it signed in to your account. Signing in opens your browser." with
@@ -3380,8 +3367,8 @@ All controls write immediately unless they have their own Save.
 - SET-80: Data's last row is "Share anonymous usage data", with the same switch and text as onboarding's
   (ONB-2) minus the last sentence. Either place's switch shows the other's choice.
 - SET-81: With "Share anonymous usage data" off, the app sends no crash report or usage event, and
-  turning it off stops them at once. Off by default. Errors from before it was turned on are never
-  sent.
+  turning it off stops them at once. Nothing is sent before onboarding's terms step is passed, whose
+  switch starts on (ONB-2). Errors from while it was off are never sent.
 - SET-82: With it on, adding an application sends "listing added" with the domain of the listing's
   link (`acme.greenhouse.io/jobs/1` sends `greenhouse.io`), `none` without one, whether it starts saved
   or applied, and whether it has pay and a company. Nothing else about the listing is sent. A
@@ -3420,21 +3407,20 @@ All controls write immediately unless they have their own Save.
 - SET-90: An address off this computer (anything but localhost, 127.x.x.x or [::1]) shows "Use a server on
   this computer, like http://localhost:11434." under the field and Connect saves nothing.
 - SET-91: With "Local model" as the provider, "Context size" (32K default, 64K, 128K, "Custom") sets how much
-  text Ollama is asked to hold on every request, with "Ollama only. How much text the model can hold at
-  once. A larger context needs more memory.", and "Stop waiting after" (1 to 30 minutes, 3 default) replaces
-  SET-74's 3 minutes for its replies, with "How long a local model may send nothing before the app gives up
-  on a reply. Raise it if a large model takes long to load." Below
+  text Ollama is asked to hold on every request, with "How much text the model can hold. Larger sizes need more
+  memory.", and "Stop waiting after" (1 to 30 minutes, 3 default) replaces
+  SET-74's 3 minutes for its replies, with "Raise it if a large model is slow to load." Below
   them: 'Small models may fail tasks that need a structured answer, like "Read with AI".'
 - SET-99: Picking "Custom" under "Context size" shows a field in K, filled with the saved size, and saves
   nothing until it changes. A whole number from 32 to 1024 saves as typed; anything else shows "Use a
   whole number of K from 32K to 1024K." under it and saves nothing. A saved size that isn't 32K, 64K or
   128K shows as "Custom" with its field.
 - SET-100: When the server at the saved address answers but isn't Ollama ("Found a server."), "Context
-  size" and its Custom field are disabled, with "This server isn't Ollama, so this setting does nothing.
-  Set the context length where the model is loaded, like LM Studio's load settings." under its hint.
+  size" and its Custom field are disabled, with "Ollama only. Set this in your server's own settings."
+  in place of its hint.
 - SET-101: With AI features on, "Allow web search" (off by default, this device only) has a switch and
-  "Lets AI tasks like company research search the web. They're given only public details, such as a
-  company's name and website, never your journal, resumes or applications." Off disables "Company
+  "For tasks like company research. They get only public details like a company's name, never your
+  journal, resumes or applications." Off disables "Company
   research" (SET-44) and hides the Companies page's Research tab (COMP-LIST-11) and "Research with AI" (CO-26), and
   a research job still queued fails, when its turn comes, with "Web search is turned off. Turn on "Allow web search" in
   Settings to use it." With Codex or GitHub Copilot, a warning under the hint reads "<provider> can't be
@@ -3481,6 +3467,8 @@ All controls write immediately unless they have their own Save.
   outcome value instead. Every field is one of the event's fixed values, never text the user typed.
 - SET-103: Every usage event carries `origin`: `cli` when it came from the `two-weeks` command, `mcp`
   from its MCP server, `app` otherwise.
+- SET-104: Under "AI provider" it reads "AI features run through this tool, using your account with it.",
+  except with "Local model", which has no account.
 
 ## Keyboard shortcuts
 
@@ -4305,7 +4293,7 @@ it starting the app. Messages about the app starting go to stderr; a command's o
 - DEV-1: While developer features are on (SET-34), the Dev page links to "Onboarding" and "Animation
   tester". While off, neither page opens and the Dev item is gone.
 - DEV-2: Dev builds only: The Dev page's "Icons" section shows each generated icon file, and each size inside
-  `icon.ico`, `icon.icns` and `favicon.ico`, with its path, pixel size, purpose and byte size below it.
+  the `.ico` and `.icns` files, with its path, pixel size, purpose and byte size below it.
   "Checker", "Light" and "Dark" switch the backdrop behind every icon. A file that fails to load shows
   "Couldn't load" in its card and the rest still show.
 - DEV-3: The Animation tester page, headed "Animation tester" with "Back" to the Dev page, has a "Splash

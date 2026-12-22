@@ -46,10 +46,11 @@
             <div class="min-w-0">
                 <h4 class="text-sm font-semibold">{{ $t('settings.localAi.context') }}</h4>
                 <p class="text-ink-soft mt-0.5 text-sm">
-                    {{ $t('settings.localAi.contextHint') }}
-                </p>
-                <p v-if="otherServer" class="text-ink-soft mt-1 text-sm">
-                    {{ $t('settings.localAi.contextNotOllama') }}
+                    {{
+                        otherServer
+                            ? $t('settings.localAi.contextNotOllama')
+                            : $t('settings.localAi.contextHint')
+                    }}
                 </p>
             </div>
             <div class="mt-1 flex flex-none flex-col items-end gap-2">
