@@ -29,7 +29,7 @@ function tryFocus(el: Element): boolean {
 }
 
 /** Focuses the row, or else its first control that takes focus. */
-function focusRow(row: Element): boolean {
+export function focusRow(row: Element): boolean {
     if (row.matches(FOCUSABLE)) return tryFocus(row)
     const own = (el: Element) => el.closest('[data-focus-row]') === row
     return [...row.querySelectorAll(FOCUSABLE)].filter(own).some(tryFocus)

@@ -3,6 +3,7 @@
          the tab when they don't all fit; the rows scroll, never the tab. Drops anywhere in it that
          no subfolder takes land at the top folder itself. -->
     <section
+        data-focus-list
         class="flex flex-col gap-0.5 rounded-md"
         :class="[collapsed ? 'flex-none' : 'min-h-0 flex-[0_1_auto]', { 'bg-brand-50': dropping }]"
         :style="collapsed ? undefined : { minHeight: `${MIN_OPEN_HEIGHT}px` }"
@@ -33,6 +34,7 @@
             </button>
             <button
                 v-if="addLabel"
+                data-focus-fallback
                 type="button"
                 class="text-ink-faint hover:text-ink flex h-6 w-6 flex-none cursor-pointer items-center justify-center rounded-full border-none bg-transparent disabled:cursor-default disabled:opacity-40"
                 :aria-label="addLabel"

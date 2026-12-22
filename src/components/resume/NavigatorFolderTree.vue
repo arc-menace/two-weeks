@@ -1,6 +1,7 @@
 <template>
     <template v-for="node in level.folders" :key="node.folder.id">
         <NavigatorFolderRow
+            :data-focus-row="node.folder.id"
             :name="node.folder.name"
             :color="node.folder.color"
             :count="node.count"

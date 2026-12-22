@@ -1,9 +1,10 @@
 <template>
-    <section class="flex flex-col gap-3">
+    <section ref="root" data-focus-list class="flex flex-col gap-3">
         <ul class="flex list-none flex-col gap-1 p-0">
             <li
                 v-for="search in searches"
                 :key="search.id"
+                :data-focus-row="search.id"
                 class="border-line flex flex-wrap items-center gap-3 rounded-lg border-[1px] border-solid px-3 py-2"
             >
                 <template v-if="editingId === search.id && editDraft">
@@ -104,7 +105,13 @@
         </div>
 
         <div class="flex items-center gap-2">
-            <AppButton v-if="!adding" variant="tonal" size="small" @click="startAdding">
+            <AppButton
+                v-if="!adding"
+                data-focus-fallback
+                variant="tonal"
+                size="small"
+                @click="startAdding"
+            >
                 <IconPlus class="me-1.5 h-3 w-3" aria-hidden="true" />
                 {{ $t('settings.jobSearchSettings.newSearch') }}
             </AppButton>
@@ -127,13 +134,14 @@
 // the current one, since that is where the user's next applications go. The
 // last search can't be deleted, so there is always one to add to; the handler
 // refuses it too, and the button says why it is off.
-import { computed, ref } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
 
 import JobSearchFields from './JobSearchFields.vue'
 import ChangedOutsideBar from '../ui/ChangedOutsideBar.vue'
 import ConfirmButton from '../ui/ConfirmButton.vue'
 import IconPlus from '../../assets/icons/plus.svg?component'
 import IconTrash from '../../assets/icons/trash.svg?component'
+import { removeRowById } from '../../composables/deleteFocus'
 import { formatJobSearchDates } from '../../composables/eventDate'
 import { iconComponent } from '../../composables/icons'
 import { useListEditor } from '../../composables/listEditor'
@@ -239,11 +247,15 @@ async function add() {
     })
 }
 
+const root = useTemplateRef<HTMLElement>('root')
+
 async function remove(search: JobSearch) {
     if (editingId.value === search.id) cancel()
-    await run(async () => {
-        if (await jobSearchStore.deleteJobSearch(search.id)) deleted.value = search
-    })
+    await removeRowById(root.value, search.id, () =>
+        run(async () => {
+            if (await jobSearchStore.deleteJobSearch(search.id)) deleted.value = search
+        }),
+    )
 }
 
 async function undoDelete() {

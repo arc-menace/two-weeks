@@ -2,13 +2,13 @@
 // a click on a loose markdown file emits. The page does the work.
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import DocumentNavigator from '../../../src/components/resume/DocumentNavigator.vue'
 import NavigatorMoveDialog from '../../../src/components/resume/NavigatorMoveDialog.vue'
 import NavigatorRowsSkeleton from '../../../src/components/resume/NavigatorRowsSkeleton.vue'
 import { useNavigatorView } from '../../../src/composables/documentNavigator'
 import { resetUndo, setUndoScope, undo } from '../../../src/composables/undo'
-import type { ApplicationDocument, NavigatorFolder } from '../../../src/models'
+import type { ApplicationDocument, ApplicationTracker, NavigatorFolder } from '../../../src/models'
 import { MAX_FOLDER_DEPTH } from '../../../src/shared/navigatorFolders'
 import { useNavigatorFolderStore } from '../../../src/store/navigatorFolders'
 import { fakeApi } from '../helpers/api'
@@ -316,9 +316,165 @@ describe('menu actions', () => {
         await choose('Acme resume', 'Delete')
         await choose('notes.md', 'Delete')
         expect(wrapper.emitted('delete')).toEqual([
-            [linked, true],
-            [loose, false],
+            [linked, true, expect.any(Function)],
+            [loose, false, expect.any(Function)],
         ])
+    })
+})
+
+// covers A11Y-32
+describe('focus after a delete (sc-736)', () => {
+    let entries: DocumentEntry[]
+    let links: ApplicationDocument[]
+    type SettleFocus = (removed: boolean) => Promise<unknown>
+    let declined: boolean
+
+    /** The navigator under a page that deletes and unlinks at once. */
+    function mountPage(laterLinks: ApplicationDocument[] = []) {
+        useJobSearchStore().jobSearches = [SEARCH]
+        const seed = () =>
+            seedApplicationTrackers(
+                ['tracker', 'later'].map((id) =>
+                    buildApplicationTracker({
+                        id,
+                        jobSearchId: SEARCH.id,
+                        jobListing: buildJobListing({ jobTitle: id }),
+                        documents: id === 'tracker' ? links : laterLinks,
+                    }),
+                ),
+            )
+        seed()
+        const shown = ref(entries)
+        const busy = ref(false)
+        wrapper = mount(
+            defineComponent(
+                () => () =>
+                    h(DocumentNavigator, {
+                        entries: shown.value,
+                        busy: busy.value,
+                        focusedPath: null,
+                        dirtyPaths: new Set<string>(),
+                        onDelete: (
+                            entry: DocumentEntry,
+                            _linked: boolean,
+                            settleFocus: SettleFocus,
+                        ) => {
+                            if (declined) {
+                                // As on the page: the rows are disabled while its dialog is up.
+                                busy.value = true
+                                void nextTick(() => {
+                                    busy.value = false
+                                    void settleFocus(false)
+                                })
+                                return
+                            }
+                            shown.value = shown.value.filter((e) => e.path !== entry.path)
+                            void settleFocus(true)
+                        },
+                        onUnlink: (
+                            _tracker: ApplicationTracker,
+                            link: ApplicationDocument,
+                            settleFocus: SettleFocus,
+                        ) => {
+                            links = links.filter((l) => l.id !== link.id)
+                            seed()
+                            void settleFocus(true)
+                        },
+                    }),
+            ),
+            { attachTo: document.body, global: { stubs: STUBS } },
+        )
+    }
+
+    const focusedText = () => document.activeElement?.textContent?.trim()
+    const focusedLabel = () => document.activeElement?.getAttribute('aria-label')
+
+    beforeEach(() => {
+        links = []
+        declined = false
+    })
+
+    it("focuses the next document, the one before, then the folder's + button", async () => {
+        entries = [entry('A'), entry('B'), entry('C')]
+        mountPage()
+        await choose('B', 'Delete')
+        expect(focusedText()).toBe('C')
+        await choose('C', 'Delete')
+        expect(focusedText()).toBe('A')
+        await choose('A', 'Delete')
+        expect(focusedLabel()).toBe('Add to Other documents')
+    })
+
+    it('puts focus back on a document whose delete was declined', async () => {
+        entries = [entry('A'), entry('B')]
+        declined = true
+        mountPage()
+        await choose('B', 'Delete')
+        expect(focusedText()).toBe('B')
+    })
+
+    // The page's links catch up from the push after a delete, but at once after an unlink.
+    it.each(['Delete', 'Unlink'])(
+        '%s goes to the next application when the filter hides the emptied one',
+        async (action) => {
+            useNavigatorView().onlyWithDocuments = true
+            entries = [entry('One', { id: 'one' }), entry('Two', { id: 'two' })]
+            links = [
+                buildApplicationDocument({ id: 'link-one', fileName: null, documentId: 'one' }),
+            ]
+            mountPage([
+                buildApplicationDocument({ id: 'link-two', fileName: null, documentId: 'two' }),
+            ])
+            await choose('One', action)
+            expect(focusedText()).toBe('later')
+        },
+    )
+
+    it('focuses the next template', async () => {
+        useNavigatorView().tab = 'templates'
+        entries = [entry('A', { template: 'default' }), entry('B', { template: 'template' })]
+        mountPage()
+        await choose('A', 'Delete')
+        expect(focusedText()).toContain('B')
+    })
+
+    it("stays among an application's documents, then goes to its own row", async () => {
+        entries = [entry('One', { id: 'one' }), entry('Two', { id: 'two' })]
+        links = ['one', 'two'].map((id) =>
+            buildApplicationDocument({ id: `link-${id}`, fileName: null, documentId: id }),
+        )
+        mountPage()
+        await choose('One', 'Unlink')
+        expect(focusedText()).toBe('Two')
+        await choose('Two', 'Delete')
+        expect(focusedText()).toBe('tracker')
+    })
+
+    it('focuses the next folder', async () => {
+        const api = fakeApi()
+        const folders = ['X', 'Y'].map((id): NavigatorFolder => ({
+            id,
+            objectCreated: new Date(),
+            objectUpdated: null,
+            objectDeleted: null,
+            section: 'other',
+            jobSearchId: null,
+            parentId: null,
+            name: id,
+            color: null,
+            documents: [],
+        }))
+        useNavigatorFolderStore().folders = folders
+        api.deleteNavigatorFolder.mockResolvedValue({
+            folderIds: [],
+            trackerIds: [],
+            documents: [],
+        })
+        api.getAllNavigatorFolders.mockResolvedValue([folders[1]])
+        entries = []
+        mountPage()
+        await choose('X', 'Delete')
+        expect(focusedText()).toMatch(/^Y/)
     })
 })
 

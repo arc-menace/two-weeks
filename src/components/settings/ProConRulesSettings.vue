@@ -1,9 +1,10 @@
 <template>
-    <section class="flex flex-col gap-3">
+    <section ref="root" data-focus-list class="flex flex-col gap-3">
         <ul class="flex list-none flex-col gap-1 p-0">
             <li
                 v-for="rule in settingsStore.proConRules"
                 :key="rule.id"
+                :data-focus-row="rule.id"
                 class="border-line rounded-lg border-[1px] border-solid px-3 py-2"
             >
                 <ChangedOutsideBar
@@ -74,7 +75,13 @@
         </div>
 
         <div class="flex items-center gap-2">
-            <AppButton v-if="!adding" variant="tonal" size="small" @click="startAdding">
+            <AppButton
+                v-if="!adding"
+                data-focus-fallback
+                variant="tonal"
+                size="small"
+                @click="startAdding"
+            >
                 <IconPlus class="me-1.5 h-3 w-3" aria-hidden="true" />
                 {{ $t('settings.proConRulesSettings.addRule') }}
             </AppButton>
@@ -84,9 +91,12 @@
 </template>
 
 <script setup lang="ts">
+import { useTemplateRef } from 'vue'
+
 import ProConRuleForm from './ProConRuleForm.vue'
 import ChangedOutsideBar from '../ui/ChangedOutsideBar.vue'
 import IconPlus from '../../assets/icons/plus.svg?component'
+import { removeRowById } from '../../composables/deleteFocus'
 import { useListEditor } from '../../composables/listEditor'
 import {
     newProConRuleDraft,
@@ -157,7 +167,9 @@ async function saveEdit() {
     })
 }
 
+const root = useTemplateRef<HTMLElement>('root')
+
 async function remove(id: string) {
-    await run(() => settingsStore.deleteProConRule(id))
+    await removeRowById(root.value, id, () => run(() => settingsStore.deleteProConRule(id)))
 }
 </script>

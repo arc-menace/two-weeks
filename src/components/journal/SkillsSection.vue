@@ -1,8 +1,9 @@
 <template>
-    <JournalSection id="skills" :title="$t('journal.skillsSection.title')">
+    <JournalSection id="skills" data-focus-list :title="$t('journal.skillsSection.title')">
         <template #actions>
             <AddButton
                 :label="$t('journal.skillsSection.add')"
+                data-focus-fallback
                 :disabled="adding"
                 @click="startAdding"
             />
@@ -51,10 +52,11 @@
                 />
             </div>
 
-            <ul v-if="skills.length" class="m-0 flex list-none flex-col p-0">
+            <ul v-if="skills.length" ref="list" class="m-0 flex list-none flex-col p-0">
                 <li
                     v-for="item in skills"
                     :key="skillKey(item.name)"
+                    :data-focus-row="skillKey(item.name)"
                     class="border-line flex flex-wrap items-center gap-3 border-x-0 border-t-0 border-b-[1px] border-solid py-2 last:border-b-0"
                 >
                     <SkillChip
@@ -126,7 +128,7 @@
                         :label="$t('journal.skillsSection.deleteSkill', { name: item.name })"
                         :prompt="$t('journal.skillsSection.deletePrompt')"
                         :confirm-label="$t('common.delete')"
-                        @confirm="remove(item.skill.id)"
+                        @confirm="remove(item.name, item.skill.id)"
                     >
                         <IconTrash class="h-3.5 w-3.5" aria-hidden="true" />
                     </ConfirmButton>
@@ -151,7 +153,7 @@
 // Every skill the journal names: skill rows (the user's years and note) merged
 // with tags by name. A skill only a row knows about can be deleted here; a tagged
 // one goes away when its tags do.
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, useTemplateRef } from 'vue'
 
 import JournalFormButtons from './JournalFormButtons.vue'
 import JournalSection from './JournalSection.vue'
@@ -162,6 +164,7 @@ import TextField from '../ui/TextField.vue'
 import IconPencil from '../../assets/icons/pencil.svg?component'
 import IconTrash from '../../assets/icons/trash.svg?component'
 import { formatList, formatNumber, t } from '../../i18n'
+import { removeRowById } from '../../composables/deleteFocus'
 import { ipcErrorMessage } from '../../composables/ipcError'
 import { useListEditor } from '../../composables/listEditor'
 import {
@@ -211,19 +214,24 @@ const {
 const listError = ref<string | null>(null)
 const shownListError = computed(() => listError.value ?? (adding.value ? null : error.value))
 
+/** True when the write succeeded. */
 async function writeList(write: () => Promise<unknown>) {
     listError.value = null
     try {
         await write()
+        return true
     } catch (err) {
         listError.value = ipcErrorMessage(err)
+        return false
     }
 }
 
 const setYears = (name: string, years: number | null) =>
     writeList(() => journalStore.setSkillYears(name, years))
 
-const remove = (id: string) => writeList(() => journalStore.deleteSkill(id))
+const list = useTemplateRef<HTMLElement>('list')
+const remove = (name: string, id: string) =>
+    removeRowById(list.value, skillKey(name), () => writeList(() => journalStore.deleteSkill(id)))
 
 async function editNote(item: JournalSkill) {
     startEditing(skillKey(item.name), item.skill?.note ?? '')

@@ -46,6 +46,7 @@
                             v-if="pendingEntries.length"
                             v-model="pendingEntries"
                             v-model:editing="editingEntry"
+                            empty-focus-id="experience-new-tags"
                         />
                     </WorkExperienceForm>
                     <InterviewDialog
