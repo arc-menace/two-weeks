@@ -287,7 +287,7 @@ const EXTRAS: { title: string; body: string; ai?: string }[] = [
             </p>
             <p class="also">
                 Every document runs validation to check things like page count as well as whether a
-                resume parser can read
+                resume parser can read it.
             </p>
         </div>
         <div class="stage">
