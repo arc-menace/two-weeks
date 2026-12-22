@@ -28,7 +28,7 @@ To back up your data, copy those. To remove it, delete them.
 ## When the app goes online
 
 Only for the features below. Each request the app makes itself names two weeks as the client;
-Windows' updater and the AI tools send their own. Apart from the AI
+the Windows and macOS updaters and the AI tools send their own. Apart from the AI
 features, which are off unless you turn them on, none of them include your notes, contacts, resumes
 or the status of your applications.
 
@@ -121,12 +121,13 @@ two weeks checks for a newer version 30 seconds after it starts and every 6 hour
 turn this off under Settings → About → "Check for updates automatically"; "Check for updates" there
 still checks when you click it.
 
-- **Windows:** the app asks update.electronjs.org (run by the Electron project) whether there is a
-  newer version, sending only the app's version, Windows and the processor type (such as x64). A
-  newer version downloads from GitHub Releases and installs when you restart.
-- **macOS and Linux:** the app asks GitHub's API (api.github.com) for the latest release, sending
-  nothing but the request itself and the app's version in its user agent. Nothing downloads: the app
-  shows a link to the release page.
+- **Windows, and macOS when the app is in the Applications folder:** the app asks
+  update.electronjs.org (run by the Electron project) whether there is a newer version, sending only
+  the app's version, the system (Windows or macOS) and the processor type (such as x64). A newer
+  version downloads from GitHub Releases and installs when you restart.
+- **Linux, and macOS when the app is anywhere else:** the app asks GitHub's API (api.github.com) for
+  the latest release, sending nothing but the request itself and the app's version in its user agent.
+  Nothing downloads: the app shows a link to the release page.
 
 Both services see your IP address, as any website does.
 
@@ -134,9 +135,9 @@ Both services see your IP address, as any website does.
 
 <!-- Must match shared.telemetry.description in src/i18n/en.json and docs/telemetry.md. -->
 
-Off unless you turn on "Share anonymous usage data", during setup or in Settings under Data. While it's
-off nothing is sent, and turning it off stops sending at once. Errors from before you turned it on are
-never sent.
+On by default. Setup shows the "Share anonymous usage data" switch beside the terms, and nothing is sent
+before you accept them. You can turn it off there, or at any time in Settings under Data. While it's off
+nothing is sent, and turning it off stops sending at once. Errors from while it was off are never sent.
 
 When it's on:
 

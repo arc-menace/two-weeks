@@ -16,7 +16,8 @@ The first time you open the app, it asks a few questions. Nothing asks for an ac
 or your email.
 
 1. On the welcome step, pick the light or dark theme if you like.
-2. Accept the terms. Sharing anonymous usage data is optional, and you can leave it off.
+2. Accept the terms. Sharing anonymous usage data is on by default. You can turn it off
+   here, or later in Settings.
 3. Enter the date you started looking for work. If you already know how many applications you want
    to send, set a goal here, such as 10 a week. You can also have the app mark applications that go
    quiet as ghosted.

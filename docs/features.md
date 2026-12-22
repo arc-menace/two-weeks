@@ -3367,8 +3367,8 @@ All controls write immediately unless they have their own Save.
 - SET-80: Data's last row is "Share anonymous usage data", with the same switch and text as onboarding's
   (ONB-2) minus the last sentence. Either place's switch shows the other's choice.
 - SET-81: With "Share anonymous usage data" off, the app sends no crash report or usage event, and
-  turning it off stops them at once. Off by default. Errors from before it was turned on are never
-  sent.
+  turning it off stops them at once. Nothing is sent before onboarding's terms step is passed, whose
+  switch starts on (ONB-2). Errors from while it was off are never sent.
 - SET-82: With it on, adding an application sends "listing added" with the domain of the listing's
   link (`acme.greenhouse.io/jobs/1` sends `greenhouse.io`), `none` without one, whether it starts saved
   or applied, and whether it has pay and a company. Nothing else about the listing is sent. A

@@ -1,14 +1,16 @@
 # Telemetry
 
-Crash reports and usage events, both opt-in (`deviceSettings.telemetryEnabled`). Code in `src/main/telemetry/`.
+Crash reports and usage events, both on by default and turned off by one switch
+(`deviceSettings.telemetryEnabled`). The column defaults to off and onboarding's switch starts on, so nothing
+is sent before the user has passed the terms step, where the switch is. Code in `src/main/telemetry/`.
 
 ## Data flow
 
 - **One choke point.** `telemetry.ts` checks consent and scrubs every payload before an adapter sees it. Renderer
   errors come to it over IPC rather than from a renderer SDK, so no second path can skip either step. Usage
   events have no renderer path at all (sc-750): each fires in a main handler.
-- **Consent is checked at send time and nothing queues**, so revoking stops the next send and nothing from before
-  an opt-in ever leaves. Every `UpdateDeviceSettings` sets it after its commit, so a failed save changes nothing.
+- **Consent is checked at send time and nothing queues**, so revoking stops the next send and nothing from while
+  it was off ever leaves. Every `UpdateDeviceSettings` sets it after its commit, so a failed save changes nothing.
   It's per device, like the AI provider: consent on one laptop says nothing about another, and sync never sends
   the row.
 - **IPC failures that aren't `AppError` are reported.** An `AppError` is a refusal the user sees (and its message

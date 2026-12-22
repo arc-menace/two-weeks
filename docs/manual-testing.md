@@ -2583,7 +2583,7 @@ says so.
 
 - [ ] "Data" > "Import applications" > "Import applications…" → the import dialog opens (APPS-IMP-1); Escape closes it.
 - [ ] "Old AI conversations" > "Delete old conversations" → popover "Delete AI conversations not touched in 30 days?" with "Delete"/"Cancel". Cancel → nothing. Delete → "Deleted 1 conversation." (or N); the old interview/chat is gone, newer ones and a running one stay. Again → "No conversations were older than 30 days."
-- [ ] Last row "Share anonymous usage data" with the onboarding text minus its last sentence; off by default. Turn it on, open onboarding from the Dev page → its switch shows on; turn it off there → Settings shows off.
+- [ ] Last row "Share anonymous usage data" with the onboarding text minus its last sentence; on unless it was turned off in onboarding. Turn it off and on again, open onboarding from the Dev page → its switch shows on; turn it off there → Settings shows off.
 - [ ] (needs a build with `TWOWEEKS_CRASH_KEY`/`TWOWEEKS_USAGE_KEY` and access to the Sentry/Aptabase projects) Off: provoke an error and add an application → nothing arrives. On: add an application with url `https://acme.greenhouse.io/jobs/1` → "listing added" with `greenhouse.io`; one without a url → `none`; a spreadsheet import → nothing. Errors from before turning it on never arrive. Turning it off stops sends at once.
 
 ### T-SET-16: Support, About and developer features
