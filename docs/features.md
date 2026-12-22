@@ -3469,6 +3469,25 @@ All controls write immediately unless they have their own Save.
   from its MCP server, `app` otherwise.
 - SET-104: Under "AI provider" it reads "AI features run through this tool, using your account with it.",
   except with "Local model", which has no account.
+- SET-105: Data > "Back up" > "Back up now…" opens a save dialog in Downloads, named "two weeks backup
+  <yyyy-mm-dd>.zip", and saves the database, images, attached files, interviews and AI chats, but not the
+  resume folders or their version history. Then "Backup saved."; a failure shows in red, and an older file it was to replace stays. (sc-141)
+- SET-106: Data > "Restore" > "Restore from file…" takes such a zip, or a `.db` copy from `backups` in the
+  data folder. It asks "Restore this backup?", naming the backup's date, with "Restore and restart" and
+  "Cancel". Yes saves the current data as `backups/before-restore-<time>.zip`, then restarts on the
+  backup's data and files; "Share anonymous usage data" stays as it is here. A `.db` holds no images or files,
+  which the question says, and any its data doesn't use are removed. A dev build quits without starting again. Keeping unsaved changes at the quit's prompt calls the restore off. (sc-141)
+- SET-107: Restore refuses a file that isn't a backup or is damaged ("That file isn't a two weeks backup, or
+  it's damaged.") and one from a newer version ("This backup is from a newer version of two weeks. Update
+  the app, then restore it.") or that can't be migrated ("This backup couldn't be updated for this version of
+  two weeks."), changing nothing. (sc-141)
+- SET-108: The first start of a version that changes the database's structure saves a copy first, as
+  `backups/two-weeks-<old version>-<time>.db` in the data folder. The newest 5 stay, and the newest 3
+  before-restore backups. (sc-141)
+- SET-109: When that change fails, the app doesn't open: "two weeks could not start" says the data was left as
+  it was, links the releases page and says where the backup is, with "Show backup" (opens its folder) and
+  "Quit". A restore that can't be put in place does the same with the backup of the replaced data, and the
+  next start tries again. (sc-141)
 
 ## Keyboard shortcuts
 

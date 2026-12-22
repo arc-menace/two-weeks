@@ -17,8 +17,9 @@ Where things live and why. Only the non-obvious parts; file header comments cove
   - `autoUpdate.ts` — Squirrel as the updater's install driver and the update channels' one updater; the rules are in `src/main/update/` (`docs/build.md`, Updates).
 - Startup, on ready: `createServices(servicePaths(), hooks)` → `seedIfEmpty` → `registerIpc` → window → `SweepImages`.
   - `createServices` (`src/main/services.ts`) is electron-free, so `test/main/services.test.ts` builds the same graph from a temp folder; electron calls and pushes come in as callbacks.
+  - It opens the database only after `applyPendingRestore`, which may replace the file, and migrates through `migrateWithBackup` (`src/main/backup/`, `docs/data.md`, Backups).
   - Other suites still init only the services they use, since many pass test-only options such as a fake render tool or a short watch debounce.
-  - A service's state goes in one object that a `create…` function builds and `createServices` installs and returns, not in module `let`s (sc-683): installing replaces all of it, so nothing from the last profile or test carries over piece by piece. History and the document store do this; other modules move when next touched.
+  - A service's state goes in one object that a `create…` function builds and `createServices` installs and returns, not in module `let`s (sc-683): installing replaces all of it, so nothing from the last profile or test carries over piece by piece. History, the document store and backups do this; other modules move when next touched.
   - `seedIfEmpty` runs in dev or with `TWOWEEKS_SEED=on`; `=marketing` seeds the marketing captures. Plain `npm start` is the seeded `profiles/demo/`; `npm start <name>` runs `=off` in `profiles/<name>/`.
 - `src/db/`:
   - `index.ts` — connection + migrator.
@@ -100,7 +101,7 @@ Where things live and why. Only the non-obvious parts; file header comments cove
   - `app.ts` — `initStore`/`reloadScopes`, which load all of them at once and assign only when every read succeeds.
   - `undoable.ts` — builds the create/delete undo entries.
   - Stores call each other inside actions, never at module top level, so their circular imports are safe.
-  - Data reads and writes go through a store. Components call `window.api` directly only for what no other view shares: window and push-event plumbing, opening or revealing a file in the OS, one-off status reads (version, notices, render tools, the resolved folder), streams owned by a composable (interview, listing parse, resume chat), a file main builds and saves through its own dialog (the .ics export, the work search report, the bug report zip), the bug report's diagnostics, and spellcheck.
+  - Data reads and writes go through a store. Components call `window.api` directly only for what no other view shares: window and push-event plumbing, opening or revealing a file in the OS, one-off status reads (version, notices, render tools, the resolved folder), streams owned by a composable (interview, listing parse, resume chat), a file main builds and saves through its own dialog (the .ics export, the work search report, the bug report zip, a backup and its restore), the bug report's diagnostics, and spellcheck.
 - `src/drafts/` — each form's editable shape and its conversions to and from the model (`statusDraft.ts`,
   `journalDraft.ts`, `compensationDraft.ts`, ...). Plain modules, no Vue, since `<script setup>` cannot export a
   type and the rules are tested without mounting the form. `src/composables/` holds the renderer logic that

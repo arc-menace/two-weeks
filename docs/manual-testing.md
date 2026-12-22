@@ -57,7 +57,7 @@ search this file for its ID to find the flow to rerun. Before a release, walk al
 | [Company page](#company-page) | 6 | 0 | 1 | 5 |
 | [Journal](#journal) | 24 | 0 | 13 | 11 |
 | [Resumes](#resumes) | 40 | 2 | 33 | 5 |
-| [Settings](#settings) | 16 | 0 | 6 | 10 |
+| [Settings](#settings) | 16 | 0 | 7 | 9 |
 | [Keyboard shortcuts](#keyboard-shortcuts) | 3 | 0 | 2 | 1 |
 | [Accessibility](#accessibility) | 3 | 0 | 2 | 1 |
 | [Undo and redo](#undo-and-redo) | 2 | 0 | 0 | 2 |
@@ -2575,13 +2575,18 @@ says so.
 - [ ] Start an interview reply and suspend the CLI (`kill -STOP <pid>`, Windows: Resource Monitor > Suspend process) for 3 minutes → "The AI sent nothing for 3 minutes, so the app stopped waiting for this reply. <Retry>."; resume the process → late text never shows; Send works again in the same session. Repeat the stall on the next reply → after that error the next message starts a new session.
 - [ ] (packaged build) Launch from Finder / desktop launcher with Claude Code installed via npm under Homebrew Node, nvm, fnm or Volta (macOS/Linux) or npm/pnpm global (Windows, also off the app's PATH) → "Claude Code" listed with its version in onboarding and Settings; AI tasks run without "The Claude CLI exited unexpectedly (code 127)".
 
-### T-SET-15: Data: import, old AI conversations, usage data
+### T-SET-15: Data: import, backup, old AI conversations, usage data
 
-**Manual:** [ ] · **Automated UI:** None — none
-**Covers:** SET-24, SET-47, SET-80–82
+**Manual:** [ ] · **Automated UI:** Partial — DataSettings.test.ts (backup and restore only)
+**Covers:** SET-24, SET-47, SET-80–82, SET-105–109
 **Setup:** some AI interviews / kept AI chats, one untouched for 30+ days (back-date the system clock or edit `updatedAt` in `npm run db:studio`).
 
 - [ ] "Data" > "Import applications" > "Import applications…" → the import dialog opens (APPS-IMP-1); Escape closes it.
+- [ ] "Back up now…" → save dialog in Downloads named "two weeks backup <date>.zip"; Cancel → nothing. Save → "Backup saved."
+- [ ] Delete an application and change a company logo, then "Restore from file…" with that zip → "Restore this backup?" names its date; Cancel → nothing. "Restore and restart" → a packaged build comes back by itself (start a dev build again); the application and logo are back, and `backups/` in the profile has a `before-restore-….zip`.
+- [ ] Again with unsaved edits in a resume tab, and keep them at the quit's prompt → the app stays open; quit and relaunch → nothing was restored.
+- [ ] Restore any other zip → "That file isn't a two weeks backup, or it's damaged."
+- [ ] Add a folder `drizzle/20990101000000_broken/` with a `migration.sql` of `ALTER TABLE missing ADD COLUMN x text` and start → "two weeks could not start" with the backup's path; "Show backup" shows it. Remove the folder → starts with everything there.
 - [ ] "Old AI conversations" > "Delete old conversations" → popover "Delete AI conversations not touched in 30 days?" with "Delete"/"Cancel". Cancel → nothing. Delete → "Deleted 1 conversation." (or N); the old interview/chat is gone, newer ones and a running one stay. Again → "No conversations were older than 30 days."
 - [ ] Last row "Share anonymous usage data" with the onboarding text minus its last sentence; on unless it was turned off in onboarding. Turn it off and on again, open onboarding from the Dev page → its switch shows on; turn it off there → Settings shows off.
 - [ ] (needs a build with `TWOWEEKS_CRASH_KEY`/`TWOWEEKS_USAGE_KEY` and access to the Sentry/Aptabase projects) Off: provoke an error and add an application → nothing arrives. On: add an application with url `https://acme.greenhouse.io/jobs/1` → "listing added" with `greenhouse.io`; one without a url → `none`; a spreadsheet import → nothing. Errors from before turning it on never arrive. Turning it off stops sends at once.

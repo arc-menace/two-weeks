@@ -40,6 +40,8 @@ const picked = vi.hoisted(() => ({
     SaveCalendarFile: vi.fn(),
     SaveWorkSearchReport: vi.fn(),
     SaveBugReport: vi.fn(),
+    SaveBackup: vi.fn(),
+    OpenBackup: vi.fn(),
 }))
 
 vi.mock('../../../src/main/documents/resumeFolders', async (original) => ({
@@ -79,6 +81,15 @@ vi.mock('../../../src/main/report/workSearchReport', async (original) => ({
 vi.mock('../../../src/main/bugReport', async (original) => ({
     ...(await original()),
     SaveBugReport: picked.SaveBugReport,
+}))
+
+vi.mock('../../../src/main/backup/backupFile', async (original) => ({
+    ...(await original()),
+    SaveBackup: picked.SaveBackup,
+}))
+vi.mock('../../../src/main/backup/restore', async (original) => ({
+    ...(await original()),
+    OpenBackup: picked.OpenBackup,
 }))
 
 import { registerIpc } from '../../../src/main/ipc/ipc'
@@ -189,6 +200,18 @@ const openPicks: [
         [PATH],
         null,
     ],
+    [
+        'backup:openFile',
+        () => invoke('backup:openFile'),
+        {
+            title: 'Choose a backup',
+            properties: ['openFile'],
+            filters: [{ name: 'Backups', extensions: ['zip', 'db'] }],
+        },
+        picked.OpenBackup,
+        [PATH],
+        null,
+    ],
 ]
 
 describe.each(openPicks)('%s', (_name, run, options, module, args, cancelled) => {
@@ -264,6 +287,12 @@ const savePicks: [string, () => Promise<unknown>, ReturnType<typeof vi.fn>, obje
         () => invoke('bugReport:save'),
         picked.SaveBugReport,
         { title: 'Save bug report', filters: [{ name: 'Zip archive', extensions: ['zip'] }] },
+    ],
+    [
+        'backup:save',
+        () => invoke('backup:save'),
+        picked.SaveBackup,
+        { title: 'Save backup', filters: [{ name: 'Zip archive', extensions: ['zip'] }] },
     ],
 ]
 

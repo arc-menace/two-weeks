@@ -15,6 +15,58 @@
         <section class="flex items-start justify-between gap-4">
             <div class="min-w-0">
                 <h3 class="text-base font-semibold">
+                    {{ $t('settings.dataSettings.backupTitle') }}
+                </h3>
+                <p class="text-ink-soft mt-0.5 text-sm">
+                    {{ $t('settings.dataSettings.backupHint') }}
+                </p>
+                <p v-if="backup.error.value" class="text-danger mt-1 text-sm" role="alert">
+                    {{ backup.error.value }}
+                </p>
+                <p v-else-if="backupSaved" class="text-ink-soft mt-1 text-sm" role="status">
+                    {{ $t('settings.dataSettings.backupSaved') }}
+                </p>
+            </div>
+            <AppButton
+                variant="text"
+                size="small"
+                class="shrink-0"
+                :loading="backup.busy.value"
+                :disabled="restore.busy.value"
+                @click="saveBackup"
+            >
+                {{ $t('settings.dataSettings.backupButton') }}
+            </AppButton>
+        </section>
+
+        <section class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+                <h3 class="text-base font-semibold">
+                    {{ $t('settings.dataSettings.restoreTitle') }}
+                </h3>
+                <p class="text-ink-soft mt-0.5 text-sm">
+                    {{ $t('settings.dataSettings.restoreHint') }}
+                </p>
+                <p v-if="restore.error.value" class="text-danger mt-1 text-sm" role="alert">
+                    {{ restore.error.value }}
+                </p>
+            </div>
+            <AppButton
+                variant="text"
+                size="small"
+                class="shrink-0"
+                :loading="restore.busy.value"
+                :disabled="backup.busy.value"
+                @click="restoreBackup"
+            >
+                {{ $t('settings.dataSettings.restoreButton') }}
+            </AppButton>
+            <ConfirmDialog ref="confirm" />
+        </section>
+
+        <section class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+                <h3 class="text-base font-semibold">
                     {{ $t('settings.dataSettings.purgeTitle') }}
                 </h3>
                 <p class="text-ink-soft mt-0.5 text-sm">
@@ -51,13 +103,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
 
 import ImportApplicationsModal from '../application/ImportApplicationsModal.vue'
 import ConfirmButton from '../ui/ConfirmButton.vue'
+import ConfirmDialog from '../ui/ConfirmDialog.vue'
+import { useBusy } from '../../composables/busy'
 import { ipcErrorMessage } from '../../composables/ipcError'
 import AppButton from '../ui/AppButton.vue'
-import { formatNumber, t } from '../../i18n'
+import { formatDate, formatNumber, t } from '../../i18n'
 import ToggleSwitch from '../ui/ToggleSwitch.vue'
 import { useDeviceSettingsStore } from '../../store/deviceSettings'
 
@@ -68,6 +122,36 @@ const telemetryEnabled = computed({
 })
 
 const importing = ref(false)
+
+const backup = useBusy()
+const backupSaved = ref(false)
+
+async function saveBackup() {
+    backupSaved.value = false
+    await backup.run(async () => {
+        backupSaved.value = await window.api.saveBackup()
+    })
+}
+
+const restore = useBusy()
+const confirm = useTemplateRef<InstanceType<typeof ConfirmDialog>>('confirm')
+
+async function restoreBackup() {
+    await restore.run(async () => {
+        const opened = await window.api.openBackup()
+        if (!opened) return
+        const date = formatDate(opened.createdAt, { dateStyle: 'long', timeStyle: 'short' })
+        const yes = await confirm.value?.ask({
+            title: t('settings.dataSettings.restoreConfirmTitle'),
+            message: opened.databaseOnly
+                ? t('settings.dataSettings.restoreConfirmDatabase', { date })
+                : t('settings.dataSettings.restoreConfirm', { date }),
+            confirm: t('settings.dataSettings.restoreConfirmButton'),
+            danger: true,
+        })
+        if (yes) await window.api.restoreBackup(opened.token)
+    })
+}
 
 const purging = ref(false)
 const purgeMessage = ref<string | null>(null)

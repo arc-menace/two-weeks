@@ -12,6 +12,8 @@ import {
 } from './rpc/paths'
 import { registerIpc } from './main/ipc/ipc'
 import { createServices } from './main/services'
+import { MigrationFailedError } from './main/backup/migrationBackup'
+import { cancelRestore, isRestoreReady, RestoreFailedError } from './main/backup/restore'
 import { stopAllRenders } from './main/render/renderDocument'
 import { shutdownAi } from './main/ai/aiTask'
 import { stopAllConversations } from './main/ai/aiConversation'
@@ -26,6 +28,7 @@ import { DiscardExampleDocuments } from './main/documents/tourExample'
 import { flushHistory, hasPendingHistory } from './main/documents/history'
 import { handleAssetRequest } from './main/images/assetProtocol'
 import { IMAGE_ASSET_SCHEME } from './shared/imageAsset'
+import { REPO_URL } from './shared/support'
 import { logFile, servicePaths } from './main/app/paths'
 import { createWindow, emit, getMainWindow, setThemeChoice } from './main/app/window'
 import {
@@ -149,10 +152,44 @@ function openWindow() {
             hideFromDockIfHeadless()
         },
         // Keeping unsaved work also stops any quit under way, which Electron doesn't announce.
-        onCloseCancelled: () => lifecycle.cancelQuit(),
+        onCloseCancelled: () => {
+            cancelRestore()
+            lifecycle.cancelQuit()
+        },
         // Quit is too late: packaged macOS outlives its window, and a reload or crash quits nothing (sc-227).
         onPageGone: stopAllConversations,
     })
+}
+
+function showStartFailed(err: unknown) {
+    const title = t('dialogs.startFailed.title')
+    const error = err instanceof Error ? err.message : String(err)
+    let backup: string
+    let detail: string
+    if (err instanceof MigrationFailedError) {
+        backup = err.backup
+        // The updater never starts here, so a fixed version has to be fetched by hand.
+        detail = t('dialogs.startFailed.updateFailed', {
+            error,
+            backup,
+            url: `${REPO_URL}/releases`,
+        })
+    } else if (err instanceof RestoreFailedError) {
+        backup = err.previous
+        detail = t('dialogs.startFailed.restoreFailed', { error, backup })
+    } else {
+        dialog.showErrorBox(title, t('dialogs.startFailed.detail', { error }))
+        return
+    }
+    const choice = dialog.showMessageBoxSync({
+        type: 'error',
+        message: title,
+        detail,
+        buttons: [t('dialogs.startFailed.showBackup'), t('dialogs.startFailed.quit')],
+        defaultId: 0,
+        cancelId: 1,
+    })
+    if (choice === 0) shell.showItemInFolder(backup)
 }
 
 /** Opens the window, or surfaces the one already open. */
@@ -236,12 +273,7 @@ async function bootstrap() {
         // unhandled, no window is ever created, and the app is a live process
         // with no UI and no message — fail loudly instead.
         console.error('[startup] failed:', err)
-        dialog.showErrorBox(
-            t('dialogs.startFailed.title'),
-            t('dialogs.startFailed.detail', {
-                error: err instanceof Error ? err.message : String(err),
-            }),
-        )
+        showStartFailed(err)
         app.exit(1)
         return
     }
@@ -340,6 +372,9 @@ app.on('will-quit', (event) => {
     const reason = lifecycle.finishQuit()
     if (reason === null) return
     recordExit(reason)
+    // Dev only quits: its Vite server goes with this process. Without --headless, since a window asked for it.
+    if (isRestoreReady() && app.isPackaged)
+        app.relaunch({ args: process.argv.slice(1).filter((arg) => arg !== '--headless') })
     const closing = closeDb().catch((err: unknown) =>
         console.warn('[quit] database not closed cleanly:', err),
     )

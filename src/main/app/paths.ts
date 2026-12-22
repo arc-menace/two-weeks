@@ -112,6 +112,21 @@ export function attachmentsDir() {
     return path.join(app.getPath('userData'), 'attachments')
 }
 
+/** Automatic copies of the database, from before a migration or a restore (sc-141). */
+export function backupsFolder() {
+    return path.join(app.getPath('userData'), 'backups')
+}
+
+/** A backup picked for a restore, unpacked until the next start puts it in place. */
+export function restoreFolder() {
+    return path.join(app.getPath('userData'), 'restore')
+}
+
+/** The app version that last opened the database, for naming its backups. */
+export function appVersionFile() {
+    return path.join(app.getPath('userData'), 'app-version')
+}
+
 /** AI interview transcripts, one file each (see interviewTranscripts.ts). Beside images, for the same reasons. */
 export function interviewsDir() {
     return path.join(app.getPath('userData'), 'interviews')
@@ -156,6 +171,9 @@ export function servicePaths(): ServicePaths {
         chatsDir: chatsDir(),
         researchJobsFile: researchJobsFile(),
         attachmentsDir: attachmentsDir(),
+        backupsFolder: backupsFolder(),
+        restoreFolder: restoreFolder(),
+        appVersionFile: appVersionFile(),
         licenseFile: licenseFile(),
         noticesFiles: noticesFiles(),
         renderToolsFolder: renderToolsFolder(),

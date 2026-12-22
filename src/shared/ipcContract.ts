@@ -132,6 +132,7 @@ import type {
 import type { ParsedListing } from './listingImport'
 import type { RenderedPdf, RenderResult, RenderToolsStatus } from './render'
 import type { BugReportDetails } from './bugReport'
+import type { OpenedBackup } from './backup'
 import type { AddedFont, RenamedFont, StyleFormOptions, StyleSchema } from './styleSettings'
 import type {
     DeletedDocument,
@@ -490,6 +491,14 @@ export type IpcContract = {
     'bugReport:details': () => Promise<BugReportDetails>
     /** Saves the report zip through a dialog; false when it is cancelled. */
     'bugReport:save': () => Promise<boolean>
+
+    //Backup (sc-141) — see docs/data.md, "Backups"
+    /** Saves everything the app stores as a zip through a dialog; false when it is cancelled. */
+    'backup:save': () => Promise<boolean>
+    /** Opens the file dialog, unpacks the pick and checks it; null when cancelled. Replaces nothing. */
+    'backup:openFile': () => Promise<OpenedBackup | null>
+    /** Backs up the current data, then quits so the next start puts the opened backup in its place. */
+    'backup:restore': (token: string) => Promise<void>
 
     //Documents — resumes and cover letters in the resume folders, each a folder of its
     //own (sc-316). Paths are relative to the primary folder and `/`-separated; another
@@ -1022,6 +1031,10 @@ export const apiChannels = {
     //Bug report
     getBugReportDetails: 'bugReport:details',
     saveBugReport: 'bugReport:save',
+    //Backup
+    saveBackup: 'backup:save',
+    openBackup: 'backup:openFile',
+    restoreBackup: 'backup:restore',
 
     //Documents
     listResumeFolders: 'documents:folders',

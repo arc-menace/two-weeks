@@ -2,7 +2,7 @@
 // passes the app's (main/app/paths.ts); a test passes a temp folder's.
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
-import { initDb, runMigrations } from '../db'
+import { initDb } from '../db'
 import { newestVersion, startClock } from '../db/startClock'
 import type { DocumentChange } from '../shared/documents'
 import { initAbout } from './about'
@@ -10,6 +10,9 @@ import { initTranscripts } from './ai/interviewTranscripts'
 import { initChatTranscripts } from './ai/chatTranscripts'
 import { initPrompts } from './ai/prompts'
 import { initResearchJobsFile } from './ai/researchJobsFile'
+import { createBackups, installBackups } from './backup/backupState'
+import { migrateWithBackup } from './backup/migrationBackup'
+import { applyPendingRestore } from './backup/restore'
 import { initSec } from './company/registries'
 import { initSourceSwitch } from './company/sourceSwitch'
 import { initDeviceId, readOrCreateDeviceId } from './device'
@@ -39,6 +42,12 @@ export type ServicePaths = {
     /** Company research's job list, kept across restarts. */
     researchJobsFile: string
     attachmentsDir: string
+    /** The automatic database copies (sc-141). */
+    backupsFolder: string
+    /** A picked backup, unpacked until the next start puts it in place. */
+    restoreFolder: string
+    /** Names the app version that last opened the database. */
+    appVersionFile: string
     licenseFile: string
     noticesFiles: string[]
     renderToolsFolder: string
@@ -73,8 +82,26 @@ export type ServiceOptions = {
 export async function createServices(paths: ServicePaths, options: ServiceOptions) {
     // A new profile's folder may not exist yet, and libsql won't make it.
     mkdirSync(path.dirname(paths.dbFile), { recursive: true })
+    const backups = createBackups({
+        version: options.version,
+        dbFile: paths.dbFile,
+        migrationsFolder: paths.migrationsFolder,
+        backupsFolder: paths.backupsFolder,
+        restoreFolder: paths.restoreFolder,
+        appVersionFile: paths.appVersionFile,
+        folders: {
+            images: paths.imageDir,
+            attachments: paths.attachmentsDir,
+            interviews: paths.interviewsDir,
+            chats: paths.chatsDir,
+        },
+        downloadsFolder: paths.downloadsFolder,
+    })
+    installBackups(backups)
+    // Before the database opens, since it may replace the file.
+    await applyPendingRestore()
     initDb(`file:${paths.dbFile}`)
-    await runMigrations(paths.migrationsFolder)
+    await migrateWithBackup()
     // After the migrations, so a damaged device file can take its id back from the newest stamp.
     const deviceId = await readOrCreateDeviceId(
         paths.deviceFile,
@@ -128,5 +155,5 @@ export async function createServices(paths: ServicePaths, options: ServiceOption
         workFolder: paths.reportsFolder,
         downloadsFolder: paths.downloadsFolder,
     })
-    return { history, documentStore }
+    return { backups, history, documentStore }
 }

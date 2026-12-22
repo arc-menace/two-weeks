@@ -1,6 +1,8 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { drizzle } from 'drizzle-orm/libsql'
 import { migrate } from 'drizzle-orm/libsql/migrator'
+import { readMigrationFiles } from 'drizzle-orm/migrator'
+import type { Client } from '@libsql/client'
 import { relations } from './relations'
 import { announceChanges, drainChanges, installChangeLog } from './changes'
 import type { DataChanges } from '../shared/dataChanges'
@@ -37,6 +39,30 @@ export async function runMigrations(migrationsFolder: string) {
     await migrate(fullDb(), { migrationsFolder })
     await installChangeLog(fullDb().$client)
 }
+
+/** Migrates a database file the app doesn't have open. */
+export async function migrateFile(file: string, migrationsFolder: string) {
+    const db = connect(`file:${file}`)
+    try {
+        await migrate(db, { migrationsFolder })
+    } finally {
+        db.$client.close()
+    }
+}
+
+/** The names of the migrations a database has had; empty for a new one. */
+export async function appliedMigrations(client: Pick<Client, 'execute'> = fullDb().$client) {
+    const { rows: tables } = await client.execute(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = '__drizzle_migrations'",
+    )
+    if (!tables.length) return []
+    const { rows } = await client.execute('SELECT name FROM __drizzle_migrations')
+    return rows.map((row) => row.name as string)
+}
+
+/** The names of the migrations this version of the app has. */
+export const knownMigrations = (migrationsFolder: string) =>
+    readMigrationFiles({ migrationsFolder }).map((migration) => migration.name)
 
 function fullDb(): Db {
     if (!_db) throw new Error('db not initialized — call initDb(url) first')
@@ -85,23 +111,51 @@ export function writeTransaction<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
 }
 
 /** On the write queue but outside a transaction, which VACUUM can't run in. */
-export function vacuum(): Promise<void> {
+function onWriteQueue(run: () => Promise<void>): Promise<void> {
     if (inWrite.getStore()) return Promise.reject(new Error('vacuum inside a writeTransaction'))
-    const run = writeQueue.then(async () => {
+    const done = writeQueue.then(run)
+    writeQueue = done.catch(() => undefined)
+    return done
+}
+
+export function vacuum(): Promise<void> {
+    return onWriteQueue(async () => {
         const client = getDb().$client
         await client.execute('VACUUM')
         // In WAL mode VACUUM writes every page through the WAL; truncate it so the file isn't held twice.
         const { rows } = await client.execute('PRAGMA wal_checkpoint(TRUNCATE)')
         if (rows[0]?.busy) console.warn('[db] WAL checkpoint after VACUUM was busy')
     })
-    writeQueue = run.catch(() => undefined)
-    return run
+}
+
+let releaseHeld: (() => void) | null = null
+
+/**
+ * Copies the open database, WAL included, to a new `file`. With `holdWrites`, every later write waits
+ * for releaseWrites(), so none is reported saved that the copy lacks.
+ */
+export function snapshotInto(file: string, { holdWrites = false } = {}): Promise<void> {
+    const copied = onWriteQueue(async () => {
+        await getDb().$client.execute({ sql: 'VACUUM INTO ?', args: [file] })
+    })
+    if (holdWrites)
+        writeQueue = copied.then(
+            () => new Promise<void>((resolve) => (releaseHeld = resolve)),
+            () => undefined,
+        )
+    return copied
+}
+
+export function releaseWrites() {
+    releaseHeld?.()
+    releaseHeld = null
 }
 
 /** Checkpoints before closing: libsql closes lazily, so a process exiting right after would leave the WAL. */
 export async function closeDb() {
     if (!_db) return
     const db = _db
+    releaseWrites()
     await writeQueue
     _db = null
     try {

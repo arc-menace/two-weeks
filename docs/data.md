@@ -331,6 +331,36 @@ a NOT NULL key (a live tracker's listing) is kept. Hard deletes announce nothing
 - The FK check on a hard delete can't use a partial index, so `applicationTracker.jobListingId` and both
   `compensationId` keys have a plain index beside their partial unique one (5s to 0.4s for 30k rows).
 
+## Backups
+
+`src/main/backup/` (sc-141). There is no sync to recover from, and a new version's migrations run on real data.
+
+- **A start with pending migrations copies the database first** (`migrateWithBackup`), with `VACUUM INTO`, since a
+  file copy would miss the WAL. If the copy fails the app doesn't start: migrating without one is the risk.
+  Images aren't in it, as no migration touches them. Its name needs the version that ran before, which nothing in
+  the database records, so `userData/app-version` does.
+- **Nothing is put back after a failed migration.** Drizzle runs every pending one in a single transaction, so the
+  database is still as it was, the last version still opens it, and retries copy the same good data, which is why
+  pruning can't push out the only good backup. A test pins this; if it stops holding, the failure must restore the copy.
+- **A manual backup is a zip** of a database snapshot, images, attachments, interviews and chats. Left out: the
+  resume folders and their history (the user's own files), `device.json` (a copied id would make two
+  installs one device) and `research-jobs.json` (work in progress).
+- **A restore happens at the next start**, before the database opens, because on Windows libsql holds the file until
+  the process ends. Picking a file only unpacks, checks and migrates it in `userData/restore/<token>`; migrating
+  there means a backup that can't be is refused while the app still works. The yes backs up the current data
+  and writes `restore/ready`, which the next start reads. Each part moves by a rename, so a start cut short
+  carries on at the next.
+- **Writes wait from that safety copy until the quit** (`snapshotInto`'s `holdWrites`), or an edit made while it is
+  zipped would report saved and be in neither place. A quit called off at the unsaved changes prompt removes
+  `ready` and lets them through. No safety copy, no restore: over the size cap there is no restore either.
+- **A restore keeps this install's usage data choice**, so an old backup can't turn sharing back on. The other
+  device settings come along, since most restores are on the same machine.
+- **A backup is too new when it has a migration this version doesn't**, not by comparing versions: that is what
+  makes it unreadable, and most releases change no schema.
+- fflate checks no CRCs, so the manifest carries its own, and it lists every file, so a missing one is caught too.
+- Writing streams, but restore reads the zip whole: fflate's streaming reader finds an entry's end by its signature, which
+  an attached .docx (itself a zip) contains. Hence the 1.9 GB cap, under Node's 2 GiB read limit.
+
 ## Migrations
 
 - Pre-release, deleting every migration and regenerating one baseline is fine. Regenerate rather than

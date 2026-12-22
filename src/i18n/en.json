@@ -31,7 +31,11 @@
         "windowLoadFailed": "two weeks could not load its window",
         "startFailed": {
             "title": "two weeks could not start",
-            "detail": "The database could not be prepared.\n\n{error}"
+            "detail": "The database could not be prepared.\n\n{error}",
+            "updateFailed": "Your data could not be updated for this version, so it was left as it was. A newer version may fix this: {url}\n\nA backup is at:\n{backup}\n\n{error}",
+            "restoreFailed": "The backup could not be put in place. Open two weeks again to retry.\n\nYour data from before the restore is at:\n{backup}\n\n{error}",
+            "showBackup": "Show backup",
+            "quit": "Quit"
         },
         "crashed": {
             "message": "two weeks stopped working.",
@@ -51,6 +55,8 @@
             "exportEvents": "Export events",
             "saveWorkSearchReport": "Save work search report",
             "saveBugReport": "Save bug report",
+            "saveBackup": "Save backup",
+            "openBackup": "Choose a backup",
             "importTemplate": "Import a template",
             "addFont": "Add a font",
             "exportDocument": "Export document",
@@ -68,7 +74,8 @@
             "fonts": "Fonts",
             "spreadsheets": "Spreadsheets",
             "resumes": "Resumes",
-            "zip": "Zip archive"
+            "zip": "Zip archive",
+            "backups": "Backups"
         },
         "logWindowTitle": "two weeks Logs"
     },
@@ -2953,6 +2960,17 @@
         "dataSettings": {
             "importTitle": "Import applications",
             "importButton": "Import applications…",
+            "backupTitle": "Back up",
+            "backupHint": "Saves everything except your resume folders, which you can copy yourself.",
+            "backupButton": "Back up now…",
+            "backupSaved": "Backup saved.",
+            "restoreTitle": "Restore",
+            "restoreHint": "Replaces what's here with a backup.",
+            "restoreButton": "Restore from file…",
+            "restoreConfirmTitle": "Restore this backup?",
+            "restoreConfirm": "Everything here goes back to how it was on {date}. The app backs up your current data first, then restarts.",
+            "restoreConfirmDatabase": "Your data goes back to how it was on {date}. This copy has no images or attached files, so ones added or removed since then may be missing. The app backs up your current data first, then restarts.",
+            "restoreConfirmButton": "Restore and restart",
             "purgeTitle": "Old AI conversations",
             "purgeHint": "Deletes AI interviews and AI chats untouched for 30 days, unfinished ones included.",
             "purgeButton": "Delete old conversations",
@@ -3942,6 +3960,19 @@
     "errors": {
         "common": {
             "channelFailed": "{channel} failed"
+        },
+        "backup": {
+            "backupFile": {
+                "saveFailed": "Couldn't save the backup to {file}.",
+                "tooLarge": "Your data is too large for one backup file (over 1.9 GB)."
+            },
+            "restore": {
+                "notABackup": "That file isn't a two weeks backup, or it's damaged.",
+                "newer": "This backup is from a newer version of two weeks. Update the app, then restore it.",
+                "migrationFailed": "This backup couldn't be updated for this version of two weeks.",
+                "readFailed": "Couldn't read that file.",
+                "closed": "The backup is no longer open. Choose it again."
+            }
         },
         "ai": {
             "aiTask": {
