@@ -27,7 +27,9 @@ every behavior.
 ### AI is optional
 
 AI features are off until you turn them on. The app has no model and no API of its own: it runs a CLI you have
-installed and signed in to yourself, currently Claude Code or Antigravity, and never touches its credentials.
+installed and signed in to yourself (Claude Code, Codex, GitHub Copilot or Antigravity) and never touches its
+credentials. It can also use a local model, through Ollama or another server on your computer that speaks
+OpenAI's API.
 See [`docs/ai.md`](docs/ai.md).
 
 ### Privacy
