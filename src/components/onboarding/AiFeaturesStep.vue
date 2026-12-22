@@ -1,19 +1,10 @@
 <template>
     <OnboardingStepShell :title="$t('onboarding.aiFeaturesStep.title')">
         <div class="border-line rounded-xl border-[1px] border-solid p-4">
-            <div class="flex items-start justify-between gap-4">
-                <div class="min-w-0">
-                    <p class="text-ink text-sm font-semibold">
-                        {{ $t('onboarding.aiFeaturesStep.useAi') }}
-                    </p>
-                    <p class="text-ink-soft mt-1 text-sm leading-relaxed">
-                        {{
-                            aiEnabled
-                                ? $t('onboarding.aiFeaturesStep.aiOn')
-                                : $t('onboarding.aiFeaturesStep.aiOff')
-                        }}
-                    </p>
-                </div>
+            <div class="flex items-center justify-between gap-4">
+                <p class="text-ink text-sm font-semibold">
+                    {{ $t('onboarding.aiFeaturesStep.useAi') }}
+                </p>
                 <ToggleSwitch v-model="aiEnabled" :label="$t('onboarding.aiFeaturesStep.useAi')" />
             </div>
         </div>

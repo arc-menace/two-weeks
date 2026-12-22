@@ -26,9 +26,6 @@
                                 : $t('journal.resumeImportDialog.fileIntroNoProvider')
                         }}
                     </p>
-                    <p class="text-ink-soft m-0 text-sm">
-                        {{ $t('journal.resumeImportDialog.exportFirst') }}
-                    </p>
                     <div class="flex items-center gap-3">
                         <AppButton
                             variant="tonal"

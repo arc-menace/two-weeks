@@ -38,7 +38,9 @@ describe('ExportFontsDialog', () => {
     it('names the fonts it leaves out, with the box off and no warning', async () => {
         void ask(['Arial', 'Calibri'], false)
         await wrapper.vm.$nextTick()
-        expect(wrapper.text()).toContain('This document uses Arial, Calibri')
+        expect(wrapper.text()).toContain(
+            "Arial, Calibri may only be licensed for this computer, so they're left out.",
+        )
         expect(wrapper.text()).toContain('Include licensed fonts')
         expect(checkbox().element.checked).toBe(false)
         expect(wrapper.text()).not.toContain(WARNING)

@@ -143,6 +143,13 @@
                                         <h3 class="text-base font-semibold">
                                             {{ $t('pages.settings.ai.provider') }}
                                         </h3>
+                                        <!-- A local model has no account. -->
+                                        <p
+                                            v-if="!localSelected"
+                                            class="text-ink-soft mt-0.5 text-sm"
+                                        >
+                                            {{ $t('pages.settings.ai.providerHint') }}
+                                        </p>
                                         <p class="text-ink-faint mt-0.5 text-xs">
                                             <!-- The local server's own section says whether it answers. -->
                                             <template

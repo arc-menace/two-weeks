@@ -172,8 +172,7 @@ describe('a pick that asks first', () => {
         expect(dialog().find('h2').text()).toBe('Use the folder that holds them?')
         expect(dialog().find('p').text()).toBe(
             '/mnt/sync includes all its subfolders, so it will be used instead of /mnt/sync/Resumes. ' +
-                'It has more than 500 files. two weeks watches every file in a resume folder and keeps a ' +
-                'history of its changes, so a folder this full can slow it down.',
+                'It has more than 500 files, which can slow two weeks down.',
         )
         await buttonIn(dialog(), 'Use folder')!.trigger('click')
         await flushPromises()

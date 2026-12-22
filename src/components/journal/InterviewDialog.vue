@@ -17,9 +17,6 @@
                     <h2 id="interview-title" class="truncate text-lg font-semibold">
                         {{ heading }}
                     </h2>
-                    <p v-if="!target.id" class="text-ink-soft mt-0.5 text-sm">
-                        {{ $t(`journal.interviewDialog.intro.${target.kind}`) }}
-                    </p>
                 </div>
                 <AiTraceToggle class="mt-0.5" />
                 <button
@@ -172,13 +169,7 @@
                             v-if="status === 'idle' && !fullAiMessagesShown"
                             class="text-ink-soft m-auto max-w-md text-center text-sm"
                         >
-                            {{
-                                providerLabel
-                                    ? $t('journal.interviewDialog.idleHint', {
-                                          provider: providerLabel,
-                                      })
-                                    : $t('journal.interviewDialog.idleHintNoProvider')
-                            }}
+                            {{ $t('journal.interviewDialog.idleHint') }}
                         </p>
 
                         <AiTraceView v-if="fullAiMessagesShown" :sessions="traced" />
@@ -336,9 +327,6 @@ const running = computed(() => status.value === 'replying' || status.value === '
 const canReply = computed(() => running.value || status.value === 'paused')
 
 if (!deviceStore.aiProviders.length) void deviceStore.loadAiProviders()
-
-// Null reads as "your AI provider", inside the hint's own sentence.
-const providerLabel = computed(() => deviceStore.aiProvider?.label ?? null)
 
 const {
     taskModel,

@@ -19,6 +19,7 @@ import {
     useResumeLayout,
 } from '../../../src/composables/resumeLayout'
 import type { ResumeChatEventBody } from '../../../src/shared/resumeChat'
+import { LOCAL_AI_PROVIDER } from '../../../src/shared/localAi'
 import { useDeviceSettingsStore } from '../../../src/store/deviceSettings'
 import { fakeApi, type FakeApi, savedDevicePatch } from '../helpers/api'
 import { buildAiProvider, buildDeviceSettings } from '../helpers/models'
@@ -133,26 +134,19 @@ async function editedExchange() {
 }
 
 describe('an empty chat', () => {
-    it('explains itself and names the provider', async () => {
+    it('names the provider', async () => {
         await mountPanel()
-        expect(wrapper.text()).toContain('Ask for a change to this document')
-        expect(wrapper.text()).toContain('It runs through Claude Code on this computer')
+        expect(wrapper.text()).toContain('New chat with Claude Code')
     })
 
-    it('says it can read the resume folder only when the provider can (sc-290)', async () => {
-        await mountPanel()
-        expect(wrapper.text()).toContain(
-            'It can also read the other documents in your resume folder',
-        )
-        wrapper.unmount()
+    it('names no provider for a local model', async () => {
         api.listAiProviders.mockResolvedValue([
-            buildAiProvider({
-                capabilities: { ...buildAiProvider().capabilities, folderTools: false },
-            }),
+            buildAiProvider({ id: LOCAL_AI_PROVIDER, label: 'Local model' }),
         ])
-        await useDeviceSettingsStore().loadAiProviders()
+        useDeviceSettingsStore().settings = buildDeviceSettings({ aiProvider: LOCAL_AI_PROVIDER })
         await mountPanel()
-        expect(wrapper.text()).not.toContain('resume folder')
+        expect(wrapper.text()).toContain('New chat')
+        expect(wrapper.text()).not.toContain('New chat with')
     })
 
     it("shows the model and thinking level from the user's settings as text", async () => {
@@ -243,7 +237,7 @@ describe('the live chat warning (sc-290)', () => {
         await mountPanel()
         await say('Tighten it.')
         expect(wrapper.get('[role="status"].text-warning').text()).toContain(
-            'You have 4 AI chats running. More than 3 at once',
+            '4 AI chats are running',
         )
         expect(box().attributes('disabled')).toBeUndefined()
     })
@@ -382,7 +376,7 @@ describe('a finished reply', () => {
         await editedExchange()
         await button('New chat')!.trigger('click')
         await flushPromises()
-        expect(wrapper.text()).toContain('Ask for a change to this document')
+        expect(wrapper.text()).toContain('New chat with Claude Code')
         expect(wrapper.text()).not.toContain('Done.')
     })
 })

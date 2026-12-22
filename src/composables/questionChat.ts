@@ -18,9 +18,6 @@ export type QuestionChatApi = Pick<
 
 // Getters, so the text is read in the UI's language when the panel renders, not at import
 export const QUESTION_CHAT_WORDING: ChatWording = {
-    get intro() {
-        return t('composables.questionChat.wording.intro')
-    },
     get placeholder() {
         return t('composables.questionChat.wording.placeholder')
     },

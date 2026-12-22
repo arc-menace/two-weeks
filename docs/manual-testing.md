@@ -204,7 +204,7 @@ them after the per-page flows.
 - [ ] Step 3 "I started looking on": set a future date → error and Next disabled; set today or earlier → enabled.
 - [ ] Turn on "Set an application goal" → count 10 and period (day/week/month) appear; type 0 or 1000 → Next disabled; set 5 / week.
 - [ ] Turn on "Mark quiet applications as ghosted" → "Mark as ghosted after" 30 with 14, 30 and 60 presets; type 0 or 366 → Next disabled; click 14.
-- [ ] Next → step 4 shows "Use AI features" off, card reads "AI features will not appear in the app", button reads "Finish". No step asked for name or email.
+- [ ] Next → step 4 shows "Use AI features" off, button reads "Finish". No step asked for name or email.
 - [ ] Finish → Home; switcher shows "<Mon YYYY> search" with the picked start date; goal shows 5/week. Settings shows the ghost days 14, usage data as chosen, and "Terms accepted on <date>.".
 - [ ] Press Alt+Left → does not return to onboarding.
 
@@ -214,7 +214,7 @@ them after the per-page flows.
 **Covers:** ONB-8, ONB-13–15, ONB-17, A11Y-5, DEV-4
 **Setup:** Fresh named profile (or Dev > "Onboarding" in demo). At least one supported AI CLI installed; for the sign-in card, one installed but signed out. Two installed providers for the provider-change step if possible.
 
-- [ ] Reach step 4, turn on "Use AI features" → "Looking for AI tools on this computer…", then "Pick an AI provider" with a card per installed tool and its version; the saved provider (or first installed) is preselected. Card reads "AI features will be visible in the app".
+- [ ] Reach step 4, turn on "Use AI features" → "Looking for AI tools on this computer…", then "Pick an AI provider" with a card per installed tool and its version; the saved provider (or first installed)  is preselected.
 - [ ] Tab to the provider cards → one Tab stop; arrows, Home, End move the check.
 - [ ] With the picked provider signed out → the sign-in card shows under the provider cards; Finish still enabled. Sign in there → tools are checked again.
 - [ ] Dev page (or Dev tools panel) "Pretend no AI tools are installed" on, turn AI off/on → "No supported AI tools found. Install one of these, then check again." over every supported provider, each linking to its install page, plus "Check again"; Finish disabled. "Check again" → still none. Turn the pretend switch off, "Check again" → providers show.
@@ -354,7 +354,7 @@ them after the per-page flows.
 **Covers:** HOME-49–51, HOME-53
 **Setup:** A search with no logged activities, then 6+.
 
-- [ ] With none → "Job fairs, workshops, classes and resume postings count as work search too. Log them here to list them on your work search report."
+- [ ] With none → "Log job fairs, workshops and classes for your work search report."
 - [ ] "Log activity" → "Log activity" dialog: "Type" "Job board" with a line saying what it covers (changes as you pick other types), "Name" with placeholder "Denver Tech Job Fair, Posted resume on Indeed", "Date" today, "How contacted (optional)", "Place or link (optional)", "Person or confirmation number (optional)", "Notes (optional)" with "Printed on the work search report: what you did or learned.". No delete button.
 - [ ] Clear Name and Date, Save → "Give it a name." then "Give it a date.". Escape → nothing saved. Cancel → same.
 - [ ] Log a "Job fair" → it lists as "Tue, Nov 10"-style date, name and type, newest first. Week board, goal and stats don't change.
@@ -392,7 +392,7 @@ them after the per-page flows.
 **Covers:** HOME-4–7, HOME-14–20, HOME-22, HOME-38, HOME-39
 **Setup:** A new search with fewer than 5 sent, then the demo's biggest search. Settings pay target and currency for HOME-15/16.
 
-- [ ] New search → caption "N applied · N interviews · N offers · N companies" (singular for one) and "Activity, response rate, pay spread and skills show here once you have sent 5 applications."
+- [ ] New search → caption "N applied · N interviews · N offers · N companies" (singular for one) and "Stats show here once you've sent 5 applications."
 - [ ] Demo search → four cards. Activity: 30d selected; summary "N applications in the last 30 days · X.X per day"; empty days are gaps. Click 5d, 10d → summary updates.
 - [ ] "All" on a span over 60 days → weekly bars labelled "Week of <date>"; summary "N applications all time".
 - [ ] Hover or Tab to a bar → its count and date. Y axis labels 0 and an even top.
@@ -608,7 +608,7 @@ them after the per-page flows.
 **Setup:** AI features on with a working provider; `messy/job-notes.csv`.
 
 - [ ] With AI features off → Columns shows no AI box. Turn on, reopen.
-- [ ] Choose the file, Next → box says the sheet goes to the model through your AI provider, with "Suggest mapping" and "Rewrite rows with AI".
+- [ ] Choose the file, Next → box says “Suggest mapping” sends the header and first 20 rows to your AI provider and “Rewrite rows with AI” sends every row, with a button for each.
 - [ ] "Suggest mapping" → selects fill and "Suggested by AI. Check it before going on." shows; selects still editable. Pick another header row on File → note gone.
 - [ ] Click "Suggest mapping" and press Next (or Back) before it answers → mapping unchanged, no note, no error.
 - [ ] "Rewrite rows with AI" → "AI rewrite" step appears after Columns: "Rewriting rows… N of N", progress bar, Stop; Next disabled with "Rewriting rows…".
@@ -1300,11 +1300,11 @@ covers AI off, signed out and a provider that can't list its models.
 **Setup:** fresh unseeded profile (`npm start jrn-empty`), onboarding finished without filling a name
 
 - [ ] Open Journal → heading "Journal" and sections in order Profile, Notes, Work Experience, "Outside work", Education, Certifications, "Awards and recognition", Skills.
-- [ ] Profile reads "Add your name, contact details and links. Tailored resumes use them for their header."
-- [ ] Notes reads "Anything about you that doesn't fit a section above. Tailored resumes can draw on it too."
-- [ ] Work Experience reads "No work experience yet. Add the jobs you have held, ..."
-- [ ] Outside work reads "No highlights outside a job yet. Add side projects, volunteering, mentoring and anything else worth remembering."
-- [ ] Education, Certifications and Awards show their empty texts (checked again in T-JRN-8/9/10); Skills reads "No skills yet. Tag your jobs, highlights, education and certifications, or add a skill here."
+- [ ] Profile reads "Add your name, contact details and links for your resume header."
+- [ ] Notes reads "Anything about you that doesn't fit another section."
+- [ ] Work Experience reads "No work experience yet. Add your jobs, in as much detail as you like."
+- [ ] Outside work reads "Nothing yet. Add side projects, volunteering or mentoring."
+- [ ] Education, Certifications and Awards show their empty texts (checked again in T-JRN-8/9/10); Skills reads "No skills yet. Add one here, or tag your jobs and highlights."
 - [ ] Collapse Education and Skills with their toggles → bodies hide, headers and "Add ..." buttons stay.
 - [ ] Go to Home and back → Education and Skills are still collapsed.
 - [ ] Click "Add education" while collapsed → section expands with the "New education" card; Cancel.
@@ -1338,7 +1338,7 @@ covers AI off, signed out and a provider that can't list its models.
 - [ ] Click "Edit notes" → one markdown box with Save and Cancel, button disabled while open.
 - [ ] Type "## Goals" and a "- item" list, Save → renders as a heading and a bullet list.
 - [ ] Edit, change the text, Cancel → previous notes unchanged.
-- [ ] Edit, clear the box, Save → empty text "Anything about you that doesn't fit a section above. ..." returns.
+- [ ] Edit, clear the box, Save → empty text "Anything about you that doesn't fit another section." returns.
 
 ### T-JRN-4: Add and edit a work experience
 
@@ -1418,7 +1418,7 @@ covers AI off, signed out and a provider that can't list its models.
 - [ ] One with a start and no end → "– Present" and sorts first; tick "Did not graduate" on it → no "Present", line ends "· Did not graduate", and it sorts by its start.
 - [ ] Order: in progress first, then newest end.
 - [ ] Edit swaps in the form. Trash → "Delete this education?", confirm; Mod+Z restores it.
-- [ ] Delete all → "No education yet. Add degrees, programs and bootcamps."
+- [ ] Delete all → "No education yet."
 
 ### T-JRN-9: Certifications
 
@@ -1431,14 +1431,14 @@ covers AI off, signed out and a provider that can't list its models.
 - [ ] Edit Expires to a past month → reads "Expired <month>".
 - [ ] Order: newest issue first, an undated one last.
 - [ ] Trash → "Delete this certification?", confirm; Mod+Z restores it.
-- [ ] Delete all → "No certifications yet. Add certifications and licenses, current or expired."
+- [ ] Delete all → "No certifications or licenses yet."
 
 ### T-JRN-10: Awards and recognition
 
 **Manual:** [ ] · **Automated UI:** None — none
 **Covers:** JRN-AW-1–5
 
-- [ ] Section empty in demo → "No awards yet. Add awards, honors and recognition from work or outside it."
+- [ ] Section empty in demo → "No awards yet."
 - [ ] "Add award" → "New award": Name, "Given by", Received, "Work experience" (None plus "Staff Software Engineer at Kestrel Labs", ...), Description, "Skills and tags".
 - [ ] No name → Save disabled.
 - [ ] Save "Employee of the Year", Acme, Mar 2024, a role, tag "Leadership" → trophy, name and giver, "Mar 2024 · <Title> at <Company>", tags.
@@ -1500,7 +1500,7 @@ covers AI off, signed out and a provider that can't list its models.
 
 - [ ] AI features off → no "Import from resume" in the header, no "Interview me" on the "New experience" card or any saved role.
 - [ ] AI features on → "Import from resume" in the header; "Interview me" on the new card and next to Edit on each role.
-- [ ] Click "Interview me" on a new card → dialog says "...It runs through Claude Code on this computer, using your account there."
+- [ ] Click "Interview me" on a new card → dialog says "Answer in as much detail as you like, or say "skip" to move on.", with nothing under the title.
 - [ ] Model lists Haiku, Sonnet (default), Opus; Thinking lists Low (default), Medium, High, Max; pick Haiku → Thinking hides.
 - [ ] Pick Opus / High, close, quit, relaunch, reopen → Opus / High kept.
 - [ ] Open "Import from resume" → same Model and Thinking as the interview; change to Sonnet / Medium there → the interview dialog shows Sonnet / Medium.
@@ -1599,7 +1599,7 @@ covers AI off, signed out and a provider that can't list its models.
 - [ ] Cancel on the "New experience" card → conversation deleted; reopening shows "Interview me".
 - [ ] In a terminal `claude /logout`, then Send → bubble removed, text back in the box, "Claude Code isn't signed in, or its login has expired. Sign in from Settings > AI, then ..." and the sign-in card under it.
 - [ ] "Sign in" → "Opening the sign-in page…" with Cancel, then the code box; finish → "Signed in to Claude Code."; next Send carries on in a new session.
-- [ ] (Best effort) Settings > AI > Prompts > "Work experience interview" notes "Never begin a reply with 🐤." → next reply shows "The AI's reply was dropped: ... Answer to carry the interview on in a new session." in red, draft unchanged; on the opening reply it ends "Start over to try again." Clear the notes.
+- [ ] (Best effort) Settings > AI > Prompts > "Work experience interview" notes "Never begin a reply with 🐤." → next reply shows "The AI lost track, so its reply was dropped. Answer to carry the interview on in a new session." in red, draft unchanged; on the opening reply it ends "Start over to try again." Clear the notes.
 - [ ] (Only if it happens) "Some changes to the draft could not be applied." with reasons; the other changes stay.
 
 ### T-JIMP-1: Import from resume: choosing and reading a file
@@ -1608,7 +1608,7 @@ covers AI off, signed out and a provider that can't list its models.
 **Covers:** JRN-IMP-1–5
 **Setup:** test files: a real resume .pdf and .docx, a .txt, an .rtf, a >10 MB file, a .txt renamed .pdf, a scanned (image-only) PDF, an empty .txt, a .txt over 60,000 characters
 
-- [ ] Click "Import from resume" → dialog "Import from resume" names the provider, notes "From Pages or another app, export it as PDF or Word first."; "Read resume" disabled.
+- [ ] Click "Import from resume" → dialog "Import from resume" reads "A .pdf, .docx, .txt or .md file. Its text goes to Claude Code, and you review everything before it's saved."; "Read resume" disabled.
 - [ ] "Choose file…" → OS dialog opens in the resume folder filtered to .pdf, .docx, .txt, .md; cancel → nothing changes.
 - [ ] Pick the .pdf → file name and "N characters" shown; button now "Choose another file…".
 - [ ] Pick each bad file (switch the dialog to all files for .rtf) → "Choose a .pdf, .docx, .txt or .md file.", "The file is over 10 MB.", "The file couldn't be read as a PDF.", "No text could be read from that PDF. ...", "That file is empty.", "That file is too long to be a resume (over 60,000 characters)."
@@ -1822,7 +1822,7 @@ covers AI off, signed out and a provider that can't list its models.
 **Setup:** demo profile; two applications with company and job title; AI features off.
 
 - [ ] Right-click an application row (or "Actions") → "New resume", "New cover letter", "Add question", "Attach resume…", "Attach cover letter…", "Job description".
-- [ ] "New resume" → "Start from" cards, default picked; no copy list yet; Name "Resume"; "Saved in jobs/<Company> - <Job title>/. A number is added if the name is taken."; clear Name → Create disabled.
+- [ ] "New resume" → "Start from" cards, default picked; no copy list yet; Name "Resume"; "Saved in jobs/<Company> - <Job title>/."; clear Name → Create disabled.
 - [ ] Create → document opens, listed under the app; folder `jobs/<Company> - <Job title>/Resume/`, `forkedFrom` set.
 - [ ] Repeat on the same app → "Resume 2". On an app with no company → folder is just the job title; a `/` in the title becomes a space.
 - [ ] On the second app, "New resume" → "Or copy another application's resume" with "None, use the template" and "<Company> - <Job title>: Resume"; picking it unpicks the template; "None, use the template" re-picks the default. Create the copy → it keeps the source's `forkedFrom`.
@@ -2178,7 +2178,7 @@ covers AI off, signed out and a provider that can't list its models.
 - [ ] "Mark as up to date" on a clean document → `forkedFrom` updated, comments kept, saved, bar gone until the template's text or style changes again; on a dirty one → not saved.
 - [ ] Edit only the template's `style.typ` and save; open the resume → bar with "Its style has changed." and "Update style", no "Review changes". Change text and style → both lines.
 - [ ] "Update style" → the template's style copied in, `document.md` untouched, the style line goes. With unsaved style edits → disabled ("Save your edits first").
-- [ ] Edit the resume's own style, then the template's style again, "Update style" → "Update the style?" ("The style of “<name>” was edited since you made it. Update style replaces it with the style of “<template>”; the edited one stays in its version history."); Cancel → nothing; "Update style" → replaced.
+- [ ] Edit the resume's own style, then the template's style again, "Update style" → "Update the style?" ("This replaces your edited style with the one from “<template>”. Yours stays in the version history."); Cancel → nothing; "Update style" → replaced.
 - [ ] Edit only the resume's own style → no bar.
 
 **Not automated:** finding a renamed template, the style copy on disk.
@@ -2252,11 +2252,11 @@ covers AI off, signed out and a provider that can't list its models.
 - [ ] Markdown header wand ("AI chat") → chat under the editor in every markdown tab; "Hide the AI chat" closes it; restart keeps the state. AI features off → no wand.
 - [ ] Drag the line above the chat → 160–720 px, never over 70% of the tab; focus it: Up/Down 16 px, Home/End limits, double-click → 300 px; restart keeps the height.
 - [ ] Header "Opus · Medium thinking", gear "AI chat settings" → dialog with "Model", "Thinking" ("Low thinking"–"Max thinking"), "Done"; Escape closes. Pick another model and level → header updates; next message starts a new session.
-- [ ] Empty chat: "Ask for a change to this document, or a question about it." naming the provider plus "It can also read the other documents in your resume folder, but changes only this one."; Send and "New chat" disabled.
+- [ ] Empty chat: "New chat with Claude Code"; Send and "New chat" disabled.
 - [ ] Box placeholder "Ask for a change — Enter to send, Shift+Enter for a new line"; Shift+Enter → new line; Enter sends.
 - [ ] With unsaved edits on a linked doc, ask "What job is this for, and what did I just add?" → answer uses the listing and the unsaved text; ask about a journal entry → it knows it.
 - [ ] Each document has its own chat; hiding the chat keeps the conversation. Gear is disabled while the AI replies.
-- [ ] Switch to Antigravity → empty chat doesn't mention reading other documents. Make it unable to list models (signed out/offline) → "Couldn't list Antigravity's models." with "Try again" under the conversation and in the settings dialog; Send, Enter, "Tailor Resume" don't send until "Try again" works.
+- [ ] Switch to Antigravity → empty chat reads "New chat with Antigravity". Make it unable to list models (signed out/offline) → "Couldn't list Antigravity's models." with "Try again" under the conversation and in the settings dialog; Send, Enter, "Tailor Resume" don't send until "Try again" works.
 
 **Not automated:** what the AI receives, persistence across restarts, provider switching.
 
@@ -2276,7 +2276,7 @@ covers AI off, signed out and a provider that can't list its models.
 - [ ] Ask to rewrite the whole "Experience" section where a `\newpage` sits before the next heading → section replaced, `\newpage` kept.
 - [ ] Document with curly quotes and en dashes, and one saved with CRLF line ends → edits to those lines apply; CRLF kept.
 - [ ] (hard to provoke) Make two identical bullets and ask to change "the bullet about X" → if it fails twice: "Some edits could not be applied." with reasons quoting only the edit's own start; other edits stay.
-- [ ] (hard to provoke) Settings > Prompts > "Resume AI chat" Notes: ask it to edit by finding only a heading line → reason 'The <find> text "<heading>" is only a heading…'. Notes asking it to skip the 🐤 line → "The AI's reply was dropped: it didn't start with the check line…" in red; next message carries on. Clear the notes after.
+- [ ] (hard to provoke) Settings > Prompts > "Resume AI chat" Notes: ask it to edit by finding only a heading line → reason 'The <find> text "<heading>" is only a heading…'. Notes asking it to skip the 🐤 line → "The AI lost track, so its reply was dropped.…" in red; next message carries on. Clear the notes after.
 
 **Not automated:** live editing of Monaco, unseen dot with window focus, edit matching rules (only main-side tests).
 
@@ -2320,7 +2320,7 @@ covers AI off, signed out and a provider that can't list its models.
 - [ ] Chat with an edit and an undo, close the tab, reopen (and restart) → messages, reply text and "You undid the AI's edits" back; no "Edited the document" or "Undo changes"; next message continues.
 - [ ] Rename the document's folder → chat kept. Set `id: abc` → nothing kept.
 - [ ] Stop mid reply, close and reopen → text so far kept. "New chat" → reopen shows an empty chat.
-- [ ] With three chats running, send the first message in a fourth → it sends and shows "You have 4 AI chats running. More than 3 at once…" until the next message. A stopped chat doesn't count.
+- [ ] With three chats running, send the first message in a fourth → it sends and shows "4 AI chats are running, which uses more of your computer and AI plan. Close a tab to end its chat." until the next message. A stopped chat doesn't count.
 - [ ] Send an editing request, go to Home at once → no prompt; come back after it finishes → reply, "Edited the document", "Undo changes" and the tab dot; edits in the editor unsaved.
 - [ ] Repeat but edit the file on disk while away → edits left out with "The document changed while the AI was replying, so its edits were not made."
 - [ ] Leave with an idle chat, come back → next message starts a new session. Ask a question chat to draft, leave → answer saved as if typed.
@@ -2334,12 +2334,12 @@ covers AI off, signed out and a provider that can't list its models.
 **Covers:** RES-235–237
 
 - [ ] Other documents + and an app's actions menu have "New resume with AI…"; with AI off neither does.
-- [ ] Dialog "New resume with AI": "Template" (default picked), "Or start from another resume" with "None, use the template", "Target role", "Max pages" (Settings limit), "Job description", "Experiences to include" (all checked), "Name" ("Resume"), "Saved in <folder>/. A number is added if the name is taken.".
+- [ ] Dialog "New resume with AI": "Template" (default picked), "Or start from another resume" with "None, use the template", "Target role", "Max pages" (Settings limit), "Job description", "Experiences to include" (all checked), "Name" ("Resume"), "Saved in <folder>/.".
 - [ ] Max pages `0`, `21`, `abc` → "Enter a whole number, 1 to 20", Build disabled.
 - [ ] Job description "Paste one" → "Paste the job description"; Build disabled while empty. Opened from an app → that app picked, folder shows the app's.
 - [ ] Uncheck one experience, Build → copy in the app's folder, linked, opened, chat open, sends "Build this resume from my journal. Target role: <role>. At most <n> pages. Aim it at the job description."; the unchecked job doesn't appear.
 - [ ] Its Page count check uses the dialog's limit until restart.
-- [ ] Bar "New resume with AI: the chat below builds it…" with "Discard" (trash, danger) and "Keep". Discard → "Delete document?" → deleted. On another build: Keep (or closing the doc) hides the bar.
+- [ ] Bar "Keep this new resume?" with "Discard" (trash, danger) and "Keep". Discard → "Delete document?" → deleted. On another build: Keep (or closing the doc) hides the bar.
 - [ ] Make it the master: "Make template", then "Make default template".
 - [ ] Make the primary folder read-only, Build → reason in red, dialog stays.
 
@@ -2354,7 +2354,7 @@ covers AI off, signed out and a provider that can't list its models.
 - [ ] Card lists it under documents with icon, text, count ("0/500" with a limit, red when over). Tab named by its start, tooltip the whole question; focused row tinted.
 - [ ] Tab: "<job title> at <company>", briefcase opens the job description, "Question", limit, "Answer"; "Saving…" while saving. Edit here → shows on the Applications page, and back.
 - [ ] Delete the question on the Applications page → tab reads "This question was deleted."; Undo → back. Restart → question tab restored; delete for good → dropped.
-- [ ] Wand opens the chat (same open state and height as documents' chats), empty text "Ask for an answer to this question, or a change to yours.", placeholder "Ask for an answer or a change — Enter to send, Shift+Enter for a new line"; header has "Draft answer", no "Tailor Resume" or "Check claims".
+- [ ] Wand opens the chat (same open state and height as documents' chats), empty text "New chat with Claude Code", placeholder "Ask for an answer or a change — Enter to send, Shift+Enter for a new line"; header has "Draft answer", no "Tailor Resume" or "Check claims".
 - [ ] "Draft answer" → clears and sends "Draft an answer to this question."; spinner "Writing the answer…" / "Counting characters…"; box read-only; answer written; "Wrote the answer" and "Undo changes" ("Put the answer back as it was before this reply"); edit the answer → disabled ("The answer has changed since this reply").
 - [ ] Set a limit of 100 and ask for a long answer → shortened unseen; if still over: "The answer is <n> characters, <m> over the limit of 100." in red.
 - [ ] Type in the answer while it replies → "The answer changed while the AI was replying, so its answer was not put in."
@@ -2559,7 +2559,7 @@ says so.
 - [ ] Turn it off → the app's instructions are used; on again → your text is back.
 - [ ] With an own prompt on the interview / resume chat / question chat / Import from resume / Company research → the session still contains the app's writing rules after your instructions, before the notes.
 - [ ] (needs a code change to an app prompt, e.g. a dev build where the prompt text changed since your copy) → "The app's prompt changed" with a word diff, "Reset to app prompt" and "Keep mine"; "Keep mine" hides it until the text changes again.
-- [ ] Full AI messages: each reply's 🐤 line is marked hidden, never shown in the chat. Give "Read with AI" an own prompt saying to start every reply with "OK" instead → Read with AI fails with "The AI's reply was dropped: it didn't start with the check line the app asks for, a sign the AI has lost track. Try again." (best effort; the model may still comply with the reply format). Turn the own prompt off.
+- [ ] Full AI messages: each reply's 🐤 line is marked hidden, never shown in the chat. Give "Read with AI" an own prompt saying to start every reply with "OK" instead → Read with AI fails with "The AI lost track, so its reply was dropped. Try again." (best effort; the model may still comply with the reply format). Turn the own prompt off.
 
 **Not automated:** what the sessions are actually sent (SET-60, SET-61, SET-64), the 🐤 drop (SET-65).
 
@@ -2590,7 +2590,7 @@ says so.
 **Covers:** SET-19, SET-20, SET-31–34, SET-46, SET-69, SET-73
 
 - [ ] "Support two weeks": "Star on GitHub" and "Sponsor" open the repo and GitHub Sponsors in the browser. "Share two weeks" → "Link copied. Paste it wherever you like."; paste shows a line with the site link.
-- [ ] About: "Checking…" on the pandoc and typst rows, then "two weeks <version>. Resumes render to PDF with the bundled pandoc and typst." with each version.
+- [ ] About: "Checking…" on the pandoc and typst rows, then "two weeks <version>" with each version.
 - [ ] Rename `vendor/<target>/pandoc(.exe)`, reopen Settings → pandoc row "Can't run: <reason>" in red, typst still OK. Restore it, reopen → version back (rechecked on each visit).
 - [ ] "Free software under the GNU Affero General Public License, version 3 or later." then a "Source code" link to the GitHub repo at tag `v<version>`.
 - [ ] "Terms accepted on <long date>." (in an unonboarded `npm start <name>` profile: "Terms not accepted yet.").
