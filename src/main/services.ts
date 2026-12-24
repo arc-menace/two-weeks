@@ -74,6 +74,8 @@ export type ServicePaths = {
 export type ServiceOptions = {
     version: string
     trash: (absolutePath: string) => Promise<void>
+    /** A restore failed at this start, and the data is as it was before it. */
+    onRestoreUndone?: (reason: Error) => void
     onHistoryReset?: () => void
     onDocumentChanges?: (changes: DocumentChange[]) => void
 }
@@ -99,7 +101,8 @@ export async function createServices(paths: ServicePaths, options: ServiceOption
     })
     installBackups(backups)
     // Before the database opens, since it may replace the file.
-    await applyPendingRestore()
+    const undone = await applyPendingRestore()
+    if (undone) options.onRestoreUndone?.(undone)
     initDb(`file:${paths.dbFile}`)
     await migrateWithBackup()
     // After the migrations, so a damaged device file can take its id back from the newest stamp.

@@ -25,12 +25,14 @@ export type Backups = {
     readonly options: BackupOptions
     /** The token of the backup last picked for a restore. */
     opened: string | null
+    /** The restore being prepared, or waiting for the quit. */
+    restoring: { token: string; cancelled: boolean } | null
 }
 
 let current: Backups | null = null
 
 export function createBackups(options: BackupOptions): Backups {
-    return { options, opened: null }
+    return { options, opened: null, restoring: null }
 }
 
 export function installBackups(backups: Backups) {

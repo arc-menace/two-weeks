@@ -77,6 +77,7 @@ describe('Restore from file…', () => {
         api.openBackup.mockResolvedValueOnce(opened).mockResolvedValueOnce(null)
         await click('Restore from file…')
         await click('Cancel')
+        expect(api.discardBackup).toHaveBeenCalledOnce()
         await click('Restore from file…')
         expect(wrapper.find('dialog').attributes('open')).toBeUndefined()
         expect(api.restoreBackup).not.toHaveBeenCalled()

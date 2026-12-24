@@ -5,6 +5,7 @@ import path from 'node:path'
 import { crc32 } from 'node:zlib'
 import { strToU8, Zip, ZipDeflate, ZipPassThrough } from 'fflate'
 import { snapshotInto } from '../../db'
+import { fileWritesSettled } from '../../db/writeHold'
 import { localDate } from '../../shared/calendar'
 import { renameOver } from '../atomicWrite'
 import { AppError, type PickSavePath } from '../handlers/shared'
@@ -92,18 +93,16 @@ async function writeZip(target: string, sources: Source[]) {
     }
 }
 
-/**
- * Writes a whole backup to `target`, through a file beside it so a failure never leaves half of one there.
- * `holdWrites` as in snapshotInto.
- */
-export async function writeBackup(target: string, { holdWrites = false } = {}) {
+/** Writes a whole backup to `target`, through a file beside it so a failure never leaves half of one there. */
+export async function writeBackup(target: string) {
     const { folders } = backupOptions()
     const partial = target + PARTIAL
     let snapshot: string | null = null
     try {
         snapshot = await partialFile()
         // The database first: a file added after it is an extra, where a missing one would be a broken row.
-        await snapshotInto(snapshot, { holdWrites })
+        await snapshotInto(snapshot)
+        await fileWritesSettled()
         const sources = [{ name: BACKUP_DB, file: snapshot, size: (await stat(snapshot)).size }]
         for (const name of BACKUP_FOLDERS) sources.push(...(await filesIn(folders[name], name)))
         if (sources.reduce((sum, { size }) => sum + size, 0) > MAX_BACKUP_BYTES)

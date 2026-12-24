@@ -1,6 +1,6 @@
 // Backups (sc-141): the copy before a migration, "Back up now", and a restore at the next start.
 import { existsSync } from 'node:fs'
-import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { crc32 } from 'node:zlib'
 import { createClient } from '@libsql/client'
@@ -8,6 +8,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterEach, beforeEach, describe, expect, inject, it, vi } from 'vitest'
 import { appliedMigrations, closeDb, getDb, initDb, writeTransaction } from '../../../src/db'
 import { companyTable } from '../../../src/db/schema'
+import { TranscriptFolder } from '../../../src/main/ai/transcriptFolder'
 import { SaveBackup } from '../../../src/main/backup/backupFile'
 import {
     createBackups,
@@ -18,10 +19,12 @@ import { MigrationFailedError, migrateWithBackup } from '../../../src/main/backu
 import {
     applyPendingRestore,
     cancelRestore,
+    DiscardBackup,
     isRestoreReady,
     OpenBackup,
     RestoreBackup,
     RestoreFailedError,
+    settleRestore,
 } from '../../../src/main/backup/restore'
 import {
     createSingletonRows,
@@ -30,6 +33,22 @@ import {
 } from '../../../src/main/handlers/userHandler'
 import { MIGRATIONS_FOLDER } from '../helpers/db'
 import { makeCompany } from '../helpers/factories'
+
+// Fails chosen renames, as a file another program holds would.
+const renames = vi.hoisted(() => ({
+    fail: (_from: string, _to: string): boolean => false,
+    count: 0,
+}))
+vi.mock('../../../src/main/atomicWrite', async (original) => {
+    const real = await original<typeof import('../../../src/main/atomicWrite')>()
+    return {
+        ...real,
+        renameOver: (from: string, to: string) =>
+            renames.fail(from, to)
+                ? Promise.reject(new Error(`EPERM: rename ${to}`))
+                : real.renameOver(from, to),
+    }
+})
 
 let root: string
 let options: BackupOptions
@@ -102,6 +121,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
     vi.restoreAllMocks()
+    Object.assign(renames, { fail: () => false, count: 0 })
     await closeDb()
     await rm(root, { recursive: true, force: true }).catch(() => undefined)
 })
@@ -382,23 +402,170 @@ describe('Restore from file', () => {
         await expect(GetDeviceSettings()).resolves.toMatchObject({ telemetryEnabled: false })
     })
 
-    it('names the backup of the old data when putting the new in place fails, and can retry', async () => {
+    it('undoes a restore that fails halfway, so the app opens on the data it had', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {})
+        await makeCompany({ name: 'Acme' })
+        await put(path.join(options.folders.images, 'new.png'), 'new')
+        await put(path.join(options.folders.chats, 'new.json'), '{}')
+        const file = await backUp()
+        await start(install('second'))
+        await makeCompany({ name: 'Mine' })
+        await put(path.join(options.folders.images, 'mine.png'), 'mine')
+        await RestoreBackup((await OpenBackup(file)).token, () => {})
+        await closeDb()
+
+        // The database goes last, so the folders have moved by then.
+        renames.fail = (_from, to) => to === options.dbFile && renames.count++ === 0
+        await expect(applyPendingRestore()).resolves.toMatchObject({
+            message: expect.stringContaining('EPERM') as string,
+        })
+        renames.fail = () => false
+        await start(options)
+        expect(await names()).toEqual(['Mine'])
+        expect(await readdir(options.folders.images)).toEqual(['mine.png'])
+        // This install had no chats folder.
+        expect(await readdir(options.folders.chats)).toEqual([])
+        expect(existsSync(options.restoreFolder)).toBe(false)
+    })
+
+    it('names the backup of the old data when the undo fails too, and can retry', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {})
         await makeCompany({ name: 'Acme' })
         const file = await backUp()
         await start(install('second'))
         await RestoreBackup((await OpenBackup(file)).token, () => {})
-        // A folder where the WAL goes can't be removed as a file.
         await closeDb()
-        const wal = `${options.dbFile}-wal`
-        await rm(wal, { force: true })
-        await mkdir(wal)
+
+        renames.fail = (_from, to) => to === options.dbFile
         const err = await applyPendingRestore().catch((e: unknown) => e)
         expect(err).toBeInstanceOf(RestoreFailedError)
         expect(existsSync((err as RestoreFailedError).previous)).toBe(true)
 
-        await rm(wal, { recursive: true })
+        renames.fail = () => false
         await start(options)
         expect(await names()).toEqual(['Acme'])
+    })
+
+    it.each(['', '{', 'null', '{}'])(
+        'starts on the current data when the marker reads "%s"',
+        async (text) => {
+            const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+            await makeCompany({ name: 'Mine' })
+            await put(path.join(options.restoreFolder, 'ready'), text)
+            await start(options)
+            expect(await names()).toEqual(['Mine'])
+            expect(isRestoreReady()).toBe(false)
+            expect(warn).toHaveBeenCalledOnce()
+        },
+    )
+
+    it('fails a held write at the quit, since it would go into the replaced data', async () => {
+        const file = await backUp()
+        await RestoreBackup((await OpenBackup(file)).token, () => {})
+        const add = (name: string) =>
+            writeTransaction((tx) => tx.insert(companyTable).values({ name }))
+        const held = add('Held')
+        expect(settleRestore()).toBe(true)
+        await expect(held).rejects.toThrow("wasn't saved")
+        await expect(add('Later')).rejects.toThrow("wasn't saved")
+
+        await start(options)
+        expect(await names()).toEqual([])
+        await add('After')
+        expect(await names()).toEqual(['After'])
+    })
+
+    it.each([
+        ['the quit is called off', cancelRestore],
+        ['the app quits', settleRestore],
+    ])('does not restore when %s during the safety copy', async (_when, stop) => {
+        const file = await backUp()
+        const { token } = await OpenBackup(file)
+        const restart = vi.fn()
+        const restoring = RestoreBackup(token, restart)
+        const write = writeTransaction((tx) => tx.insert(companyTable).values({ name: 'Late' }))
+        stop()
+        await expect(restoring).rejects.toThrow('called off')
+        await write
+        expect(restart).not.toHaveBeenCalled()
+        expect(isRestoreReady()).toBe(false)
+        expect(await readdir(options.restoreFolder)).toEqual([])
+
+        await start(options)
+        expect(await names()).toEqual(['Late'])
+    })
+
+    it('holds AI transcripts too, which have no row', async () => {
+        const chats = new TranscriptFolder(
+            'chats',
+            () => true,
+            (raw) => raw as { updatedAt: string },
+        )
+        chats.init(options.folders.chats)
+        const file = await backUp()
+        // Started before the hold, so the safety copy has it.
+        const before = chats.write('before', { updatedAt: '' })
+        await RestoreBackup((await OpenBackup(file)).token, () => {})
+        await before
+        const [zip] = await backups()
+        const saved = unzipSync(await readFile(path.join(options.backupsFolder, zip!)))
+        expect(Object.keys(saved)).toContain('chats/before.json')
+
+        const purged = chats.purge(-1)
+        // Time for the purge to reach its delete.
+        for (let i = 0; i < 50; i++) await readdir(options.folders.chats)
+        const during = chats.write('during', { updatedAt: '' })
+        expect(await names()).toEqual([])
+        expect(await readdir(options.folders.chats)).toEqual(['before.json'])
+        cancelRestore()
+        await expect(purged).resolves.toBe(1)
+        await during
+    })
+
+    it('keeps the usage data choice over a copy of a live database, which is in WAL mode', async () => {
+        await createSingletonRows()
+        await UpdateDeviceSettings({ telemetryEnabled: true })
+        await closeDb()
+        const live = path.join(root, 'live.db')
+        await cp(options.dbFile, live)
+        const client = createClient({ url: `file:${live}` })
+        const { rows } = await client.execute('PRAGMA journal_mode')
+        client.close()
+        expect(rows[0]?.journal_mode).toBe('wal')
+
+        await start(options)
+        await UpdateDeviceSettings({ telemetryEnabled: false })
+        const { token } = await OpenBackup(live)
+        await RestoreBackup(token, () => {})
+        // Nothing beside the database that the restore would leave behind.
+        expect(await readdir(path.join(options.restoreFolder, token))).toEqual(['two-weeks.db'])
+        await start(options)
+        await expect(GetDeviceSettings()).resolves.toMatchObject({ telemetryEnabled: false })
+    })
+
+    it('leaves no unpacked copy of a backup passed over', async () => {
+        const file = await backUp()
+        await OpenBackup(file)
+        const { token } = await OpenBackup(file)
+        expect(await readdir(options.restoreFolder)).toEqual([token])
+        await DiscardBackup()
+        expect(await readdir(options.restoreFolder)).toEqual([])
+        await expect(RestoreBackup(token, () => {})).rejects.toThrow('no longer open')
+    })
+
+    it('unpacks files past one batch, empty ones included', async () => {
+        const big = 'x'.repeat(20 * 1024 ** 2)
+        for (const name of ['a.png', 'b.png'])
+            await put(path.join(options.folders.images, name), big)
+        await put(path.join(options.folders.images, 'c.png'), '')
+        const { token } = await OpenBackup(await backUp())
+        const images = path.join(options.restoreFolder, token, 'images')
+        const sizes = await Promise.all(
+            ['a.png', 'b.png', 'c.png'].map(
+                async (name) => (await stat(path.join(images, name))).size,
+            ),
+        )
+        expect(sizes).toEqual([big.length, big.length, 0])
     })
 
     it('keeps the newest three backups of replaced data, the new one whatever its date', async () => {

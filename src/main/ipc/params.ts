@@ -1077,6 +1077,7 @@ export const PARAMS: { [K in keyof IpcContract]: ParamChecks<Parameters<IpcContr
     'backup:save': [],
     'backup:openFile': [],
     'backup:restore': [['token', str]],
+    'backup:discard': [],
 
     'documents:folders': [],
     'documents:list': [],

@@ -33,9 +33,13 @@
             "title": "two weeks could not start",
             "detail": "The database could not be prepared.\n\n{error}",
             "updateFailed": "Your data could not be updated for this version, so it was left as it was. A newer version may fix this: {url}\n\nA backup is at:\n{backup}\n\n{error}",
-            "restoreFailed": "The backup could not be put in place. Open two weeks again to retry.\n\nYour data from before the restore is at:\n{backup}\n\n{error}",
+            "restoreFailed": "The backup could not be put in place, and your data from before could not be put back. Open two weeks again to retry.\n\nYour data from before the restore is at:\n{backup}\n\n{error}",
             "showBackup": "Show backup",
             "quit": "Quit"
+        },
+        "restoreUndone": {
+            "title": "The backup could not be restored",
+            "detail": "Your data is as it was before.\n\n{error}"
         },
         "crashed": {
             "message": "two weeks stopped working.",
@@ -3971,7 +3975,9 @@
                 "newer": "This backup is from a newer version of two weeks. Update the app, then restore it.",
                 "migrationFailed": "This backup couldn't be updated for this version of two weeks.",
                 "readFailed": "Couldn't read that file.",
-                "closed": "The backup is no longer open. Choose it again."
+                "closed": "The backup is no longer open. Choose it again.",
+                "calledOff": "The restore was called off. Nothing was replaced.",
+                "restarting": "This wasn't saved, because two weeks is closing to restore a backup."
             }
         },
         "ai": {

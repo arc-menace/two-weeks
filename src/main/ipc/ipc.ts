@@ -60,7 +60,7 @@ import { OpenCalendarFile, SaveCalendarFile } from '../handlers/calendarHandler'
 import { SaveWorkSearchReport } from '../report/workSearchReport'
 import { SaveBugReport } from '../bugReport'
 import { SaveBackup } from '../backup/backupFile'
-import { OpenBackup, RestoreBackup } from '../backup/restore'
+import { DiscardBackup, OpenBackup, RestoreBackup } from '../backup/restore'
 import { ReadRenderedPdf } from '../render/renderDocument'
 import { AddFontFile, FONT_FILE_EXTENSIONS } from '../render/fonts'
 import {
@@ -312,6 +312,7 @@ export function registerIpc(getWindow: () => BrowserWindow | null) {
         return path ? OpenBackup(path) : null
     })
     wrap('backup:restore', (token) => RestoreBackup(token, () => app.quit()))
+    wrap('backup:discard', DiscardBackup)
     wrap('applicationDocument:showFile', async (id) => {
         shell.showItemInFolder(await ApplicationFilePath(id))
     })

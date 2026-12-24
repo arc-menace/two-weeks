@@ -13,11 +13,13 @@ import {
 import { registerIpc } from './main/ipc/ipc'
 import { createServices } from './main/services'
 import { MigrationFailedError } from './main/backup/migrationBackup'
-import { cancelRestore, isRestoreReady, RestoreFailedError } from './main/backup/restore'
+import { cancelRestore, RestoreFailedError, settleRestore } from './main/backup/restore'
 import { stopAllRenders } from './main/render/renderDocument'
 import { shutdownAi } from './main/ai/aiTask'
 import { stopAllConversations } from './main/ai/aiConversation'
 import { RestoreResearchJobs } from './main/ai/companyResearch'
+import { chatTranscriptsSettled } from './main/ai/chatTranscripts'
+import { transcriptsSettled } from './main/ai/interviewTranscripts'
 import { researchJobsSettled } from './main/ai/researchJobsFile'
 import { flushSec } from './main/company/registries'
 import { aiSessionsClosed } from './main/ai/providers'
@@ -220,6 +222,11 @@ async function bootstrap() {
         await createServices(servicePaths(), {
             version: app.getVersion(),
             trash: (target) => shell.trashItem(target),
+            onRestoreUndone: ({ message }) =>
+                dialog.showErrorBox(
+                    t('dialogs.restoreUndone.title'),
+                    t('dialogs.restoreUndone.detail', { error: message }),
+                ),
             onHistoryReset: () => emit('documents:historyReset'),
             onDocumentChanges: (documents) => pushDataChanged({ documents }),
         })
@@ -373,14 +380,22 @@ app.on('will-quit', (event) => {
     if (reason === null) return
     recordExit(reason)
     // Dev only quits: its Vite server goes with this process. Without --headless, since a window asked for it.
-    if (isRestoreReady() && app.isPackaged)
+    if (settleRestore() && app.isPackaged)
         app.relaunch({ args: process.argv.slice(1).filter((arg) => arg !== '--headless') })
     const closing = closeDb().catch((err: unknown) =>
         console.warn('[quit] database not closed cleanly:', err),
     )
     // The research list too, or a proposal dismissed just before quitting comes back; the SEC
     // pause, or a quit mid-write forgets the block; the AI scratch folders, or they pile up in temp.
-    const settled = [closing, researchJobsSettled(), flushSec(), aiSessionsClosed()]
+    // And transcripts, which calling a restore off above may only just have let through.
+    const settled = [
+        closing,
+        researchJobsSettled(),
+        flushSec(),
+        aiSessionsClosed(),
+        transcriptsSettled(),
+        chatTranscriptsSettled(),
+    ]
     holdQuit(event, withTimeout(Promise.all(settled), DB_CLOSE_MS))
 })
 

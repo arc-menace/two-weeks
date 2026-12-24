@@ -283,6 +283,7 @@ export type WindowChannel =
     | 'backup:save'
     | 'backup:openFile'
     | 'backup:restore'
+    | 'backup:discard'
     | 'applicationDocument:showFile'
     | 'applicationDocument:readPdf'
     | 'applicationDocument:watchPdf'

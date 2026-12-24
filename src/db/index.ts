@@ -6,6 +6,7 @@ import type { Client } from '@libsql/client'
 import { relations } from './relations'
 import { announceChanges, drainChanges, installChangeLog } from './changes'
 import type { DataChanges } from '../shared/dataChanges'
+import { releaseWrites, resetWriteHold, whenWritable } from './writeHold'
 
 function connect(url: string) {
     return drizzle({ connection: { url }, relations })
@@ -29,6 +30,7 @@ export type ReadDb = Omit<
  * the handlers in plain node. See main/app/paths.ts for the packaged-vs-dev paths.
  */
 export function initDb(url: string) {
+    resetWriteHold()
     _db = connect(url)
     return _db
 }
@@ -93,6 +95,10 @@ export function writeTransaction<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
     if (inWrite.getStore()) {
         return Promise.reject(new Error('writeTransaction inside another — pass its tx instead'))
     }
+    return whenWritable(() => queueTransaction(fn))
+}
+
+function queueTransaction<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
     const run = writeQueue.then(async () => {
         let changes: DataChanges = {}
         const result = await inWrite.run(true, () =>
@@ -128,27 +134,11 @@ export function vacuum(): Promise<void> {
     })
 }
 
-let releaseHeld: (() => void) | null = null
-
-/**
- * Copies the open database, WAL included, to a new `file`. With `holdWrites`, every later write waits
- * for releaseWrites(), so none is reported saved that the copy lacks.
- */
-export function snapshotInto(file: string, { holdWrites = false } = {}): Promise<void> {
-    const copied = onWriteQueue(async () => {
+/** Copies the open database, WAL included, to a new `file`. */
+export function snapshotInto(file: string): Promise<void> {
+    return onWriteQueue(async () => {
         await getDb().$client.execute({ sql: 'VACUUM INTO ?', args: [file] })
     })
-    if (holdWrites)
-        writeQueue = copied.then(
-            () => new Promise<void>((resolve) => (releaseHeld = resolve)),
-            () => undefined,
-        )
-    return copied
-}
-
-export function releaseWrites() {
-    releaseHeld?.()
-    releaseHeld = null
 }
 
 /** Checkpoints before closing: libsql closes lazily, so a process exiting right after would leave the WAL. */

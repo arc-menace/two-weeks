@@ -336,9 +336,10 @@ a NOT NULL key (a live tracker's listing) is kept. Hard deletes announce nothing
 `src/main/backup/` (sc-141). There is no sync to recover from, and a new version's migrations run on real data.
 
 - **A start with pending migrations copies the database first** (`migrateWithBackup`), with `VACUUM INTO`, since a
-  file copy would miss the WAL. If the copy fails the app doesn't start: migrating without one is the risk.
-  Images aren't in it, as no migration touches them. Its name needs the version that ran before, which nothing in
-  the database records, so `userData/app-version` does.
+  file copy would miss the WAL. If the copy fails the app doesn't start: migrating without one is the risk. Images
+  aren't in it, as no migration touches them. Its name needs the version that ran before, which nothing in the
+  database records, so `userData/app-version` does. Versions up to 1.0.0-beta.3 didn't write it, so the first copy
+  after one of them is named `unknown`.
 - **Nothing is put back after a failed migration.** Drizzle runs every pending one in a single transaction, so the
   database is still as it was, the last version still opens it, and retries copy the same good data, which is why
   pruning can't push out the only good backup. A test pins this; if it stops holding, the failure must restore the copy.
@@ -347,12 +348,17 @@ a NOT NULL key (a live tracker's listing) is kept. Hard deletes announce nothing
   installs one device) and `research-jobs.json` (work in progress).
 - **A restore happens at the next start**, before the database opens, because on Windows libsql holds the file until
   the process ends. Picking a file only unpacks, checks and migrates it in `userData/restore/<token>`; migrating
-  there means a backup that can't be is refused while the app still works. The yes backs up the current data
-  and writes `restore/ready`, which the next start reads. Each part moves by a rename, so a start cut short
-  carries on at the next.
-- **Writes wait from that safety copy until the quit** (`snapshotInto`'s `holdWrites`), or an edit made while it is
-  zipped would report saved and be in neither place. A quit called off at the unsaved changes prompt removes
-  `ready` and lets them through. No safety copy, no restore: over the size cap there is no restore either.
+  there means a backup that can't be is refused while the app still works. The yes backs up the current data and
+  writes `restore/ready`, which the next start reads. Unpacked files are flushed before `ready` is written, and an
+  unreadable `ready` counts as none.
+- **A restore that fails is undone**, so a bad one can't lock the user out. What it replaces is set aside in
+  `restore/<token>-replaced` until everything new is in place. Every move is a rename, so a start cut short carries
+  on at the next. Only when the undo fails too does the app not open.
+- **Writes wait from that safety copy until the quit** (`src/db/writeHold.ts`), or an edit made while it is zipped
+  would report saved and be in neither place. That covers the database and the AI transcripts; an image or
+  attachment is only reported saved with its row. At the quit they fail if the restore is ready. Calling the restore
+  off at the unsaved changes prompt, or quitting before it is ready, lets them through instead and stops it. No
+  safety copy, no restore: over the size cap there is no restore either.
 - **A restore keeps this install's usage data choice**, so an old backup can't turn sharing back on. The other
   device settings come along, since most restores are on the same machine.
 - **A backup is too new when it has a migration this version doesn't**, not by comparing versions: that is what

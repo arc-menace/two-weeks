@@ -150,6 +150,7 @@ async function restoreBackup() {
             danger: true,
         })
         if (yes) await window.api.restoreBackup(opened.token)
+        else await window.api.discardBackup()
     })
 }
 

@@ -499,6 +499,8 @@ export type IpcContract = {
     'backup:openFile': () => Promise<OpenedBackup | null>
     /** Backs up the current data, then quits so the next start puts the opened backup in its place. */
     'backup:restore': (token: string) => Promise<void>
+    /** Deletes the opened backup's unpacked copy, for a no. */
+    'backup:discard': () => Promise<void>
 
     //Documents — resumes and cover letters in the resume folders, each a folder of its
     //own (sc-316). Paths are relative to the primary folder and `/`-separated; another
@@ -1035,6 +1037,7 @@ export const apiChannels = {
     saveBackup: 'backup:save',
     openBackup: 'backup:openFile',
     restoreBackup: 'backup:restore',
+    discardBackup: 'backup:discard',
 
     //Documents
     listResumeFolders: 'documents:folders',
