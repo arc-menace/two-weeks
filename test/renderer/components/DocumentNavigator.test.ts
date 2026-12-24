@@ -60,6 +60,24 @@ function entry(name: string, overrides: Partial<DocumentEntry> = {}): DocumentEn
 
 const SEARCH = buildJobSearch({ id: 'search' })
 
+function buildFolder(
+    id: string,
+    overrides: Partial<NavigatorFolder> & Pick<NavigatorFolder, 'section'>,
+): NavigatorFolder {
+    return {
+        id,
+        objectCreated: new Date(2026, 0, 1),
+        objectUpdated: null,
+        objectDeleted: null,
+        jobSearchId: null,
+        parentId: null,
+        name: id,
+        color: null,
+        documents: [],
+        ...overrides,
+    }
+}
+
 let wrapper: VueWrapper
 
 function mountNavigator(
@@ -330,7 +348,7 @@ describe('focus after a delete (sc-736)', () => {
     let declined: boolean
 
     /** The navigator under a page that deletes and unlinks at once. */
-    function mountPage(laterLinks: ApplicationDocument[] = []) {
+    function mountPage(laterLinks: ApplicationDocument[] = [], folderId: string | null = null) {
         useJobSearchStore().jobSearches = [SEARCH]
         const seed = () =>
             seedApplicationTrackers(
@@ -340,6 +358,7 @@ describe('focus after a delete (sc-736)', () => {
                         jobSearchId: SEARCH.id,
                         jobListing: buildJobListing({ jobTitle: id }),
                         documents: id === 'tracker' ? links : laterLinks,
+                        folderId: id === 'tracker' ? folderId : null,
                     }),
                 ),
             )
@@ -430,6 +449,53 @@ describe('focus after a delete (sc-736)', () => {
         },
     )
 
+    const documentLink = (id: string, documentId: string) =>
+        buildApplicationDocument({ id, fileName: null, documentId })
+
+    it('passes over an application whose only document was the one deleted', async () => {
+        useNavigatorView().onlyWithDocuments = true
+        entries = [entry('Shared', { id: 'shared' })]
+        links = [documentLink('link-a', 'shared')]
+        mountPage([documentLink('link-b', 'shared')])
+        await choose('Shared', 'Delete')
+        expect(focusedLabel()).toBe('New folder in Applications')
+    })
+
+    it('goes to an application that links another document too', async () => {
+        useNavigatorView().onlyWithDocuments = true
+        entries = [entry('Shared', { id: 'shared' }), entry('Other', { id: 'other' })]
+        links = [documentLink('link-a', 'shared')]
+        mountPage([documentLink('link-b', 'shared'), documentLink('link-c', 'other')])
+        await choose('Shared', 'Delete')
+        expect(focusedText()).toBe('later')
+    })
+
+    it('counts no folder the search drops with its last match', async () => {
+        useNavigatorFolderStore().folders = [
+            buildFolder('F', { section: 'other', documents: ['id:d1'] }),
+        ]
+        useNavigatorView().query = 'd'
+        entries = ['d1', 'd2', 'd3'].map((id) => entry(id, { id }))
+        mountPage()
+        await choose('d1', 'Delete')
+        expect(focusedText()).toBe('d2')
+    })
+
+    it.each(['Delete', 'Unlink'])(
+        '%s passes over the folder the filter hides with its only application',
+        async (action) => {
+            useNavigatorView().onlyWithDocuments = true
+            useNavigatorFolderStore().folders = [
+                buildFolder('F', { section: 'applications', jobSearchId: SEARCH.id }),
+            ]
+            entries = [entry('One', { id: 'one' })]
+            links = [documentLink('link-one', 'one')]
+            mountPage([], 'F')
+            await choose('One', action)
+            expect(focusedLabel()).toBe('New folder in Applications')
+        },
+    )
+
     it('focuses the next template', async () => {
         useNavigatorView().tab = 'templates'
         entries = [entry('A', { template: 'default' }), entry('B', { template: 'template' })]
@@ -452,18 +518,7 @@ describe('focus after a delete (sc-736)', () => {
 
     it('focuses the next folder', async () => {
         const api = fakeApi()
-        const folders = ['X', 'Y'].map((id): NavigatorFolder => ({
-            id,
-            objectCreated: new Date(),
-            objectUpdated: null,
-            objectDeleted: null,
-            section: 'other',
-            jobSearchId: null,
-            parentId: null,
-            name: id,
-            color: null,
-            documents: [],
-        }))
+        const folders = ['X', 'Y'].map((id) => buildFolder(id, { section: 'other' }))
         useNavigatorFolderStore().folders = folders
         api.deleteNavigatorFolder.mockResolvedValue({
             folderIds: [],
@@ -490,21 +545,8 @@ describe('clicking a loose markdown row', () => {
 })
 
 describe('folders (sc-375)', () => {
-    function folder(id: string, overrides: Partial<NavigatorFolder> = {}): NavigatorFolder {
-        return {
-            id,
-            objectCreated: new Date(2026, 0, 1),
-            objectUpdated: null,
-            objectDeleted: null,
-            section: 'applications',
-            jobSearchId: SEARCH.id,
-            parentId: null,
-            name: id,
-            color: null,
-            documents: [],
-            ...overrides,
-        }
-    }
+    const folder = (id: string, overrides: Partial<NavigatorFolder> = {}) =>
+        buildFolder(id, { section: 'applications', jobSearchId: SEARCH.id, ...overrides })
 
     /** Two applications, "Filed" in folder Active and "Loose" at the top, plus `folders`. */
     function mountWithFolders(folders: NavigatorFolder[], entries: DocumentEntry[] | null = []) {

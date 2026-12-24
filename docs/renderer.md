@@ -338,10 +338,12 @@ often in a form or popover the neighbour doesn't have open. Deletes started outs
 details pane, the timeline panel, the contact modal) focus the list's neighbour too, not the pane they came from,
 which closes or empties; the modal only when it opened from the contact's own row, so contact lists key rows by
 contact. In the Resumes navigator an application is both a row of its folder and a list of its own, so deleting its
-last document lands on the application rather than the next one. A new experience's unsaved highlights end at the
-Tags field, not the nearer Save or Cancel, where a repeated Enter would submit or drop the draft. A11Y-4's net stays for every other removal. A clickable card is a stretched button in its heading (`.tw-card-target`, sc-662), not a
-button around the card: a button can't hold the favorite button or a heading. The card, not the button, takes mouse
-events, since positioned parts inside it (the timeline) paint above the stretch.
+last document lands on the application rather than the next one. Rows that go along with a delete are named up front
+(`leaving`), as links to a deleted document go only when main's push lands, after focus has moved. A new experience's
+unsaved highlights end at the Tags field, not the nearer Save or Cancel, where a repeated Enter would submit or drop
+the draft. A11Y-4's net stays for every other removal. A clickable card is a stretched button in its heading
+(`.tw-card-target`, sc-662), not a button around the card: a button can't hold the favorite button or a heading. The
+card, not the button, takes mouse events, since positioned parts inside it (the timeline) paint above the stretch.
 
 **`window.api` unwraps Vue's proxies itself** (`src/api.ts`). Neither the context bridge nor IPC's structured
 clone can copy a Proxy, so preload exposes its raw bridge as `ipcBridge` and the page wraps it, passing every

@@ -3610,9 +3610,11 @@ Mod is Ctrl on Windows and Linux, Cmd on macOS. Shortcuts run only on their page
   form closes it at once, and Escape during a save does nothing. Cancel and Close (X) still close at once.
 - A11Y-32: On the Resumes navigator, deleting a document, template or folder, or unlinking a document,
   focuses the row that took its place, else the one before it, else the top folder's + button. Under an
-  application only its own documents and questions count, and with none left focus goes to the application's
-  row, or to the next application's when a filter hides it. Cancelling "Delete document?", or a delete that
-  fails, puts focus back on the document. (sc-736)
+  application only its own documents and questions count, and with none left focus goes to the
+  application's row, or to the next application's when a filter hides it. Focus passes over every other row
+  that goes too: the document's links in other applications, and applications and folders a search or
+  filter then hides. Cancelling "Delete document?", or a delete that fails, puts focus back on the
+  document. (sc-736)
 
 ## Undo and redo
 

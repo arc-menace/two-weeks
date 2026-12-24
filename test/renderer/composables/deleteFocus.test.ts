@@ -121,6 +121,19 @@ describe('removeRow', () => {
         expect(document.activeElement).toBe(el('#fresh-b'))
     })
 
+    it('counts only the rows before it that are still there', async () => {
+        mount(LIST)
+        await removeRow(findRow(document, 'b'), () => {
+            findRow(document, 'a')?.remove()
+            el('ul').insertAdjacentHTML(
+                'beforeend',
+                '<li data-focus-row="d"><button id="edit-d">Edit</button></li>',
+            )
+            return removing('b')()
+        })
+        expect(document.activeElement).toBe(el('#edit-c'))
+    })
+
     it('uses the given fallback, found after the delete, over the list’s own', async () => {
         mount(`${LIST}<button id="header-add">Add</button>`)
         await removeRow(findRow(document, 'a'), removing('a'))
@@ -139,6 +152,14 @@ describe('removeRowById', () => {
 })
 
 describe('neighbourFocus', () => {
+    it('passes over rows still there but about to leave', async () => {
+        mount(LIST)
+        const focusNext = neighbourFocus(findRow(document, 'a'), undefined, new Set(['b']))
+        await removing('a')()
+        expect(await focusNext()).toBe(true)
+        expect(document.activeElement).toBe(el('#edit-c'))
+    })
+
     it('does nothing for an element outside any list', async () => {
         mount(`<button id="lone">Lone</button><div data-focus-row="x"></div>`)
         el('#lone').focus()

@@ -360,6 +360,7 @@ import {
     treeKeys,
     useNavigatorView,
     type CollapseKey,
+    type NavigatorCard,
     type NavigatorSectionKey,
     type NavigatorSort,
 } from '../../composables/documentNavigator'
@@ -548,12 +549,12 @@ const foldersOf = (section: NavigatorFolderSection) =>
 // The filters are about applications, so only the search narrows Other documents.
 const searching = computed(() => !!view.query.trim())
 const narrowed = computed(() => searching.value || view.onlyWithDocuments || view.hideClosed)
-const appTree = computed(() =>
-    navigatorTree(appFolders.value, cards.value, (c) => c.tracker.folderId, {
+const applicationTree = (shown: readonly NavigatorCard[]) =>
+    navigatorTree(appFolders.value, shown, (c) => c.tracker.folderId, {
         sort: view.sort,
         prune: narrowed.value,
-    }),
-)
+    })
+const appTree = computed(() => applicationTree(cards.value))
 
 // By id first, then by path: a file filed before it had an id keeps its folder.
 const documentFolders = computed(() => {
@@ -662,14 +663,37 @@ type MenuTarget = {
 const rowOf = (event: MouseEvent) =>
     event.target instanceof Element ? event.target.closest('[data-focus-row]') : null
 
-/** Notes where `row` sits, for a delete or unlink that may be declined or fail. */
-function focusAfter(row: Element | null, tracker?: ApplicationTracker): SettleFocus {
-    const next = neighbourFocus(row)
-    // The filter hides an application once its last document goes, for a delete only when the push lands.
-    const emptied = view.onlyWithDocuments && tracker?.documents.length === 1
-    const nextCard = neighbourFocus(row?.parentElement?.closest('[data-focus-row]'))
+/**
+ * The rows under Applications that go once `goes` says which links do: the links, then the
+ * applications and folders the filter hides for having none left.
+ */
+function leavingRows(goes: (link: ApplicationDocument) => boolean): Set<string> {
+    const leaving = new Set(
+        cards.value.flatMap((c) => c.tracker.documents.filter(goes).map((link) => link.id)),
+    )
+    if (!view.onlyWithDocuments) return leaving
+    const stays = (c: NavigatorCard) => c.tracker.documents.some((link) => !leaving.has(link.id))
+    const folders = new Set(treeKeys(applicationTree(cards.value.filter(stays))))
+    for (const c of cards.value) if (!stays(c)) leaving.add(c.tracker.id)
+    for (const f of appFolders.value) if (!folders.has(folderKey(f.id))) leaving.add(f.id)
+    return leaving
+}
+
+/**
+ * Notes where `row` sits, for a delete or unlink that may be declined or fail. `goes` picks the
+ * links that go with it: a delete unlinks every application, but only when the push lands.
+ */
+function focusAfter(
+    row: Element | null,
+    goes: (link: ApplicationDocument) => boolean,
+    tracker?: ApplicationTracker,
+): SettleFocus {
+    const leaving = leavingRows(goes)
+    const card = row?.parentElement?.closest('[data-focus-row]')
+    const from = tracker && leaving.has(tracker.id) ? card : row
+    const next = neighbourFocus(from, undefined, leaving)
     return async (removed) => {
-        if (removed) return emptied ? nextCard() : next()
+        if (removed) return next()
         // Its buttons were disabled while the page's dialog closed, so they couldn't take focus back.
         await nextTick()
         return !!row && focusRow(row)
@@ -717,13 +741,22 @@ function openMenu(event: MouseEvent, { entry, link, tracker, movable }: MenuTarg
     if (link && tracker)
         items.push({
             label: m('unlink'),
-            run: () => emit('unlink', tracker, link, focusAfter(row, tracker)),
+            run: () =>
+                emit(
+                    'unlink',
+                    tracker,
+                    link,
+                    focusAfter(row, (l) => l.id === link.id, tracker),
+                ),
         })
     if (entry && movable) items.push(...moveToItems(movable, entry.name))
     if (editable || loose)
         items.push({
             label: t('common.delete'),
-            run: () => emit('delete', entry, !!link, focusAfter(row, tracker)),
+            run: () => {
+                const goes = (l: ApplicationDocument) => links.value.entryOf(l)?.path === entry.path
+                emit('delete', entry, !!link, focusAfter(row, goes, tracker))
+            },
         })
     void menu.value?.open(event, items)
 }
