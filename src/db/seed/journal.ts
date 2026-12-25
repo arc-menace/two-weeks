@@ -20,6 +20,7 @@ export async function seedJournal() {
         name: 'Kestrel Labs',
         url: 'https://kestrellabs.example',
         description: null,
+        phone: null,
         reviewsUrl: null,
         reviewsRating: null,
     })
@@ -27,6 +28,7 @@ export async function seedJournal() {
         name: 'Brightwater Analytics',
         url: 'https://brightwater.example',
         description: null,
+        phone: null,
         reviewsUrl: null,
         reviewsRating: null,
     })

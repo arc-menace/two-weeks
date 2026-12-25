@@ -19,6 +19,7 @@ import { formatRating, readRating } from '../../shared/companyRating'
 import { companyFacts } from '../../shared/companyResearch'
 import { formatCommuteMiles, formatCommuteMinutes } from '../../shared/commute'
 import { toSiteUrl } from '../../shared/externalLink'
+import { formatPhone } from '../../shared/phone'
 import { CliError, type Connection } from '../connection'
 import { day, plural, resolveId, shortId, table } from '../format'
 import { loadBasics, searchNameOf, summarize } from '../lookup'
@@ -147,6 +148,7 @@ export async function showCompany(app: Connection, given: string): Promise<Outpu
     const facts: [string, string | null][] = [
         ['id', company.id],
         ['website', company.url],
+        ['phone', company.phone],
         [
             'rating',
             company.reviewsRating === null ? null : `${formatRating(company.reviewsRating)} of 5`,
@@ -220,6 +222,7 @@ export async function addCompany(app: Connection, values: Values): Promise<Outpu
     const id = await app.call('company:create', {
         name,
         url: website ?? null,
+        phone: null,
         description: null,
         reviewsUrl: null,
         reviewsRating: null,
@@ -242,17 +245,22 @@ function ratingValue(values: Values): number | null | undefined {
 export async function editCompany(app: Connection, given: string, values: Values): Promise<Output> {
     const name = textValue(values, 'name')
     const url = textValue(values, 'website')
+    const phone = textValue(values, 'phone')
     const reviewsUrl = textValue(values, 'reviews')
     const reviewsRating = ratingValue(values)
     const description = await textFileValue(values, 'notes')
-    if ([name, url, reviewsUrl, reviewsRating, description].every((v) => v === undefined))
-        usageError('Nothing to change. Give --name, --website, --rating, --reviews or --notes.')
+    if ([name, url, phone, reviewsUrl, reviewsRating, description].every((v) => v === undefined))
+        usageError(
+            'Nothing to change. Give --name, --website, --phone, --rating, --reviews or --notes.',
+        )
     const current = resolveCompany(await app.call('company:getAll'), given)
 
     const update: CompanyUpdate = {
         id: current.id,
         name: name === undefined ? current.name : (name ?? ''),
         url: url === undefined ? current.url : url,
+        // As the form saves it (CO-42).
+        phone: phone === undefined ? current.phone : phone && formatPhone(phone),
         description: description === undefined ? current.description : description,
         reviewsUrl: reviewsUrl === undefined ? current.reviewsUrl : reviewsUrl,
         reviewsRating: reviewsRating === undefined ? current.reviewsRating : reviewsRating,
@@ -464,10 +472,11 @@ export const commands: Command[] = [
     {
         usage: 'companies edit <company>',
         summary: 'Change a company; an empty value clears a field',
-        help: '--name <name>  --website <url>  --rating <1.0-5.0>  --reviews <url>  --notes <path|->',
+        help: '--name <name>  --website <url>  --phone <number>  --rating <1.0-5.0>  --reviews <url>  --notes <path|->',
         options: {
             name: { type: 'string' },
             website: { type: 'string' },
+            phone: { type: 'string' },
             rating: { type: 'string' },
             reviews: { type: 'string' },
             notes: { type: 'string' },

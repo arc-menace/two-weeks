@@ -13,6 +13,7 @@ const company: NewCompany = {
     name: 'Initech',
     url: null,
     description: null,
+    phone: null,
     reviewsUrl: null,
     reviewsRating: null,
 }

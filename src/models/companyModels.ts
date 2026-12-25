@@ -18,6 +18,7 @@ export type CompanyLogoField =
 export interface Company extends DeletableDbModel {
     name: string
     url: string | null
+    phone: string | null
     description: string | null
     /** A reviews page the user pasted, on any review site. */
     reviewsUrl: string | null

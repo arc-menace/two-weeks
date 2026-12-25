@@ -15,7 +15,7 @@ function joinInitials(key: string) {
 
 /** A company made from a typed or read name, as a save's `newCompany`. */
 export function newCompanyNamed(name: string, url: string | null = null): NewCompany {
-    return { name, url, description: null, reviewsUrl: null, reviewsRating: null }
+    return { name, url, phone: null, description: null, reviewsUrl: null, reviewsRating: null }
 }
 
 export function companyNameKey(name: string): string {

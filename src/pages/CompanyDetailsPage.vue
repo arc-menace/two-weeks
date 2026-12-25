@@ -104,6 +104,12 @@
                             </a>
                         </template>
                     </TextField>
+                    <TextField
+                        id="company-phone"
+                        v-model="draft.phone"
+                        type="tel"
+                        :label="$t('pages.companyDetails.phone')"
+                    />
                     <div class="flex items-start gap-4">
                         <div class="flex flex-none flex-col gap-1">
                             <TextField
@@ -236,6 +242,7 @@ import { companyLogoNeedsLookup } from '../shared/companyLogo'
 import { formatRating, readRating } from '../shared/companyRating'
 import { companyProfileNeedsLookup } from '../shared/companyProfile'
 import { toSiteUrl } from '../shared/externalLink'
+import { formatPhone } from '../shared/phone'
 import { sortJobSearches } from '../shared/jobSearch'
 import { useJobSearchStore } from '../store/jobSearches'
 import { useApplicationStore } from '../store/applications'
@@ -298,6 +305,7 @@ async function openApplication(trackerId: string, pin: boolean) {
 type Draft = {
     name: string
     url: string
+    phone: string
     description: string
     reviewsUrl: string
     reviewsRating: string
@@ -312,6 +320,7 @@ function draftOf(): Draft | null {
     return {
         name: current.name,
         url: current.url ?? '',
+        phone: current.phone ?? '',
         description: current.description ?? '',
         reviewsUrl: current.reviewsUrl ?? '',
         reviewsRating: ratingText(current.reviewsRating),
@@ -348,6 +357,7 @@ const dirty = computed(() => {
     return (
         edited.name !== current.name ||
         edited.url !== (current.url ?? '') ||
+        edited.phone !== (current.phone ?? '') ||
         edited.description !== (current.description ?? '') ||
         edited.reviewsUrl !== (current.reviewsUrl ?? '') ||
         readRating(edited.reviewsRating) !== current.reviewsRating
@@ -390,6 +400,7 @@ async function save() {
             id: current.id,
             name: edited.name.trim(),
             url: toNullable(edited.url),
+            phone: toNullable(formatPhone(edited.phone)),
             description: toNullable(edited.description),
             reviewsUrl: toNullable(edited.reviewsUrl),
             reviewsRating: readRating(edited.reviewsRating),

@@ -574,6 +574,7 @@ describe('creating a company', () => {
         name: 'Acme',
         url: null,
         description: null,
+        phone: null,
         reviewsUrl: null,
         reviewsRating: null,
     }
@@ -1552,6 +1553,7 @@ describe('adding an application with a new company', () => {
             name: 'Made Co',
             url: 'https://made.example',
             description: null,
+            phone: null,
             reviewsUrl: null,
             reviewsRating: null,
         }

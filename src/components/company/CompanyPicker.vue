@@ -62,7 +62,14 @@ async function create(name: string) {
     error.value = undefined
     try {
         model.value = await companyStore.createCompany(
-            { name, url: null, description: null, reviewsUrl: null, reviewsRating: null },
+            {
+                name,
+                url: null,
+                phone: null,
+                description: null,
+                reviewsUrl: null,
+                reviewsRating: null,
+            },
             noUndo,
         )
     } catch (err) {

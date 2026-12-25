@@ -114,6 +114,7 @@ describe('ResearchCompanies', () => {
         const company = await makeCompany({
             name: 'Acme',
             url: 'https://acme.example',
+            phone: '(303) 555-0100',
             reviewsUrl: 'https://reviews.example/acme',
             description: 'Recruiter Dana said the offer would be 180k.',
         })
@@ -139,6 +140,7 @@ describe('ResearchCompanies', () => {
         for (const secret of [
             'Dana',
             '180k',
+            '555-0100',
             'Staff Engineer',
             'Platform Lead',
             'Hire Co',

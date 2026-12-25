@@ -2104,6 +2104,7 @@
             "name": "Name",
             "website": "Website",
             "websitePlaceholder": "acme.com",
+            "phone": "Phone",
             "rating": "Rating",
             "ratingSuffix": "of 5",
             "ratingProblem": "A rating from 1.0 to 5.0",

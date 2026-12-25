@@ -11,6 +11,7 @@ function company(name: string, url: string, careersUrl: string, reviewsRating: n
         name,
         url,
         careersUrl,
+        phone: null,
         reviewsUrl: null,
         reviewsRating,
         description: null,

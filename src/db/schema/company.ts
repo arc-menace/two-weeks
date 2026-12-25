@@ -20,6 +20,8 @@ export const companyTable = sqliteTable(
 
         name: text().notNull(),
         url: text(),
+        //The employer's own number, printed on the work search report.
+        phone: text(),
         description: text(),
         //A review site the user pasted (Glassdoor, Indeed, Blind...) and the rating they copied from it,
         //in tenths of a star. reviewsCheckedAt is written by the handler when the rating changes.

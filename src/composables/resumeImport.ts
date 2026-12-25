@@ -610,7 +610,14 @@ export async function saveResumeImport(review: ResumeReview): Promise<ResumeImpo
             const id =
                 findCompanyByName(companyStore.companies, name)?.id ??
                 (await companyStore.createCompany(
-                    { name, url: null, description: null, reviewsUrl: null, reviewsRating: null },
+                    {
+                        name,
+                        url: null,
+                        phone: null,
+                        description: null,
+                        reviewsUrl: null,
+                        reviewsRating: null,
+                    },
                     record,
                     IMPORTED,
                 ))

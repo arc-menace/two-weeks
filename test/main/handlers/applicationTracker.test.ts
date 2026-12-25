@@ -96,6 +96,7 @@ describe('CreateApplication', () => {
         name: 'Fresh Co',
         url: 'https://fresh.example',
         description: null,
+        phone: null,
         reviewsUrl: null,
         reviewsRating: null,
     }

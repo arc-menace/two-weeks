@@ -391,6 +391,7 @@ describe('Add', () => {
             name: 'Hooli',
             url: null,
             description: null,
+            phone: null,
             reviewsUrl: null,
             reviewsRating: null,
         })

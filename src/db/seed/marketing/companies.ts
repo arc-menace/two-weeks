@@ -12,6 +12,7 @@ function company(
         name,
         url: `https://${host}.example`,
         careersUrl: `https://${host}.example/careers`,
+        phone: null,
         reviewsUrl: null,
         reviewsRating,
         description: null,

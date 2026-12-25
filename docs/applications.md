@@ -193,6 +193,9 @@ by hand: a guess would be a false statement on a document sent to a state agency
 worked out when the report is made, not saved as a default, so a link added later still counts and an
 unrecorded step stays unrecorded.
 
+**The employer's phone is a column on the company**, typed by the user, not taken from a contact: the
+logs ask for the employer's number, and a contact's already prints under "Person contacted".
+
 **Activities with no application are their own model on the search** (sc-499, `jobSearchActivity`),
 not steps on a stand-in application: they have no listing, position or result, and as fake
 applications they would count in every stat. They show on Home in their own card and in the report
@@ -211,9 +214,7 @@ from its root, a temp folder removed after the save, so no user text is typst so
 than `--input`, since a long report would pass Windows' command line limit. Every string in it is
 display text built in `buildWorkSearchReport`, so the template only lays out.
 
-Not built: activities that are no application (job fairs, workshops, workforce center meetings; sc-499),
-a stored "how contacted" on a step (sc-500), an employer's phone (a company has no such column), and
-reporting across job searches.
+Not built: reporting across job searches.
 
 ## List and details
 

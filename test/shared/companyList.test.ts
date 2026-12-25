@@ -45,6 +45,7 @@ function company(name: string, overrides: Partial<Company> = {}): Company {
         name,
         url: null,
         description: null,
+        phone: null,
         reviewsUrl: null,
         reviewsRating: null,
         reviewsCheckedAt: null,

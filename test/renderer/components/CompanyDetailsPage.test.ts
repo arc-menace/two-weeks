@@ -129,6 +129,21 @@ describe('the form under a change from outside the window', () => {
         expect(bar().exists()).toBe(false)
     })
 
+    // covers CO-42. Enter submits without leaving the field, so the save formats too.
+    it('saves the phone formatted, and a cleared one as none', async () => {
+        const update = vi.mocked(window.api.updateCompany)
+        update.mockImplementation((input) => Promise.resolve({ ...company, ...input }))
+        for (const [typed, phone] of [
+            ['3035550100', '(303) 555-0100'],
+            ['', null],
+        ] as const) {
+            await field('company-phone').setValue(typed)
+            await wrapper.find('#company-form').trigger('submit')
+            await flushPromises()
+            expect(update).toHaveBeenLastCalledWith(expect.objectContaining({ phone }))
+        }
+    })
+
     it('saves the edits on top of the outside change', async () => {
         const update = vi.mocked(window.api.updateCompany)
         update.mockImplementation((input) => Promise.resolve({ ...company, ...input }))
