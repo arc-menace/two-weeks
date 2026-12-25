@@ -1,6 +1,7 @@
 // Where backups live, installed by createServices, and the names of the files in the backups folder.
 import { mkdir, readdir, rm } from 'node:fs/promises'
 import path from 'node:path'
+import { PURGE_AFTER_DAYS } from '../../db/purge'
 
 export const BACKUP_FOLDERS = ['images', 'attachments', 'interviews', 'chats'] as const
 export type BackupFolder = (typeof BACKUP_FOLDERS)[number]
@@ -47,7 +48,7 @@ export function backups() {
 export const backupOptions = () => backups().options
 
 /** UTC, and valid in a file name on every OS; sorts as text. */
-export const fileStamp = () => new Date().toISOString().replace(/[:.]/g, '-')
+export const fileStamp = (at = new Date()) => at.toISOString().replace(/[:.]/g, '-')
 
 const STAMP = String.raw`\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d-\d{3}Z`
 
@@ -75,6 +76,26 @@ export async function pruneBackups(kind: keyof typeof AUTOMATIC, made: string) {
         )
 }
 
+/** Deletes automatic backups older than the purge of deleted rows, or they would keep what it removes for good. */
+export async function ExpireBackups(now = new Date()) {
+    const { backupsFolder } = backupOptions()
+    const cutoff = fileStamp(new Date(now.getTime() - PURGE_AFTER_DAYS * 24 * 60 * 60 * 1000))
+    let removed = 0
+    for (const name of await readdir(backupsFolder).catch(() => [])) {
+        const stamp = Object.values(AUTOMATIC).flatMap(
+            ({ names }) => names.exec(name)?.[1] ?? [],
+        )[0]
+        if (!stamp || stamp >= cutoff) continue
+        try {
+            await rm(path.join(backupsFolder, name), { force: true })
+            removed++
+        } catch (err) {
+            console.warn('[backup] old backup not deleted:', err)
+        }
+    }
+    return removed
+}
+
 export const PARTIAL = '.partial'
 
 /** A path in the backups folder for a file still being written. */
@@ -84,11 +105,14 @@ export async function partialFile() {
     return path.join(backupsFolder, `${fileStamp()}${PARTIAL}`)
 }
 
+// SQLite keeps a journal beside a snapshot it is changing.
+const PARTIAL_NAME = /\.partial(?:-journal|-wal|-shm)?$/
+
 /** Deletes partial files a crash left. Only at startup, when nothing is being written. */
 export async function clearPartialFiles() {
     const { backupsFolder } = backupOptions()
     const names = await readdir(backupsFolder).catch(() => [])
     for (const name of names)
-        if (name.endsWith(PARTIAL))
+        if (PARTIAL_NAME.test(name))
             await rm(path.join(backupsFolder, name), { force: true }).catch(() => undefined)
 }

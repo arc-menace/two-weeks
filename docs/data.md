@@ -326,8 +326,8 @@ a NOT NULL key (a live tracker's listing) is kept. Hard deletes announce nothing
   busy (logged; a later checkpoint finishes it). Measured on a 100 MB test db: 60k rows purged in ~1s, a
   no-op purge 25ms, VACUUM of 50 MB ~0.15s. Nothing waits on it but later writes in the queue.
 - Exports (the .ics files, `journal export`, an exported PDF's name) build only from live reads, so none
-  carries a deleted row inside the window either; a test pins each. Data Export (sc-67) and backups (sc-141)
-  must do the same.
+  carries a deleted row inside the window either; a test pins each. Data Export (sc-67) must do the same, and
+  "Back up now" does; the automatic backups keep them, and expire instead (Backups).
 - The FK check on a hard delete can't use a partial index, so `applicationTracker.jobListingId` and both
   `compensationId` keys have a plain index beside their partial unique one (5s to 0.4s for 30k rows).
 
@@ -343,14 +343,23 @@ a NOT NULL key (a live tracker's listing) is kept. Hard deletes announce nothing
 - **Nothing is put back after a failed migration.** Drizzle runs every pending one in a single transaction, so the
   database is still as it was, the last version still opens it, and retries copy the same good data, which is why
   pruning can't push out the only good backup. A test pins this; if it stops holding, the failure must restore the copy.
+- **A manual backup leaves out deleted rows and the files named by them**, since it can go anywhere, and a deleted
+  contact shouldn't go with it. The automatic ones keep them, so restoring one brings back all there was, undo
+  included. They are deleted after `PURGE_AFTER_DAYS` instead, or they would keep what the purge removes for
+  good. That runs only once the app has started, so a start that keeps failing never deletes one. It trusts the
+  clock as the purge does; always keeping the newest would keep deleted rows for as long as no update comes.
 - **A manual backup is a zip** of a database snapshot, images, attachments, interviews and chats. Left out: the
   resume folders and their history (the user's own files), `device.json` (a copied id would make two
   installs one device) and `research-jobs.json` (work in progress).
 - **A restore happens at the next start**, before the database opens, because on Windows libsql holds the file until
   the process ends. Picking a file only unpacks, checks and migrates it in `userData/restore/<token>`; migrating
   there means a backup that can't be is refused while the app still works. The yes backs up the current data and
-  writes `restore/ready`, which the next start reads. Unpacked files are flushed before `ready` is written, and an
-  unreadable `ready` counts as none.
+  writes `restore/ready`, which the next start reads. Unpacked files are flushed before `ready` is written. A
+  damaged `ready` counts as none, and a restore it had begun is undone. One that is there but can't be read stops
+  the start: going on deletes the folder, and what a restore cut short had set aside is in it.
+- **A restore renames attached files to names every system can write** (`portableName`), in their rows too. They
+  keep the user's own names, and macOS and Linux allow ones Windows doesn't. Done at the restore rather than when
+  attaching, so nobody's file is renamed for a move they never make, and files attached earlier are covered.
 - **A restore that fails is undone**, so a bad one can't lock the user out. What it replaces is set aside in
   `restore/<token>-replaced` until everything new is in place. Every move is a rename, so a start cut short carries
   on at the next. Only when the undo fails too does the app not open.

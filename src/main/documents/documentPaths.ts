@@ -10,6 +10,18 @@ const MAX_NAME_LENGTH = 255
 // eslint-disable-next-line no-control-regex
 const BAD_NAME_CHARS = /[<>:"/\\|?*\u0000-\u001f]/
 
+// Names Windows keeps for devices, with or without an extension.
+const DEVICE_NAME = /^(?:con|prn|aux|nul|com\d|lpt\d)(?:\.|$)/i
+
+/** `name`, from a file made on any system, as one every system can write. */
+export function portableName(name: string) {
+    const safe = [...name]
+        .map((char) => (BAD_NAME_CHARS.test(char) ? '_' : char))
+        .join('')
+        .replace(/[. ]+$/, (end) => '_'.repeat(end.length))
+    return DEVICE_NAME.test(safe) ? `_${safe}` : safe
+}
+
 /** Splits a renderer path into segments. Rejects absolute paths and `..`. */
 export function pathSegments(relative: unknown): string[] {
     if (typeof relative !== 'string')

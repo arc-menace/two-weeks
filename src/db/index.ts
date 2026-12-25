@@ -42,15 +42,18 @@ export async function runMigrations(migrationsFolder: string) {
     await installChangeLog(fullDb().$client)
 }
 
-/** Migrates a database file the app doesn't have open. */
-export async function migrateFile(file: string, migrationsFolder: string) {
+/** Runs `use` on a database file the app doesn't have open. */
+export async function withDbFile<T>(file: string, use: (db: Db) => Promise<T>): Promise<T> {
     const db = connect(`file:${file}`)
     try {
-        await migrate(db, { migrationsFolder })
+        return await use(db)
     } finally {
         db.$client.close()
     }
 }
+
+export const migrateFile = (file: string, migrationsFolder: string) =>
+    withDbFile(file, (db) => migrate(db, { migrationsFolder }))
 
 /** The names of the migrations a database has had; empty for a new one. */
 export async function appliedMigrations(client: Pick<Client, 'execute'> = fullDb().$client) {

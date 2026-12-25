@@ -2,17 +2,18 @@
 // start, before the database opens: Windows can't replace a file libsql still holds.
 import { randomUUID } from 'node:crypto'
 import { existsSync, renameSync, rmSync, writeFileSync } from 'node:fs'
-import { copyFile, mkdir, open, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, open, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { crc32 } from 'node:zlib'
 import { createClient } from '@libsql/client'
 import { strFromU8, unzipSync, type UnzipFileFilter } from 'fflate'
-import { getTableName } from 'drizzle-orm'
-import { appliedMigrations, getDb, knownMigrations, migrateFile } from '../../db'
-import { deviceSettingsTable } from '../../db/schema'
+import { eq, getTableName, isNotNull } from 'drizzle-orm'
+import { appliedMigrations, getDb, knownMigrations, migrateFile, withDbFile } from '../../db'
+import { applicationDocumentTable, deviceSettingsTable } from '../../db/schema'
 import { holdWrites, refuseWrites, releaseWrites } from '../../db/writeHold'
 import type { OpenedBackup } from '../../shared/backup'
-import { renameOver } from '../atomicWrite'
+import { renameOver, retryLocked } from '../atomicWrite'
+import { portableName } from '../documents/documentPaths'
 import { AppError } from '../handlers/shared'
 import { BACKUP_DB, BACKUP_MANIFEST, writeBackup, type BackupManifest } from './backupFile'
 import {
@@ -38,10 +39,11 @@ export class RestoreFailedError extends Error {
     }
 }
 
+const REPLACED = '-replaced'
 const readyFile = () => path.join(backupOptions().restoreFolder, 'ready')
 const stagingFolder = (token: string) => path.join(backupOptions().restoreFolder, token)
 /** Where the data being replaced waits until all of the new is in place. */
-const replacedFolder = (token: string) => `${stagingFolder(token)}-replaced`
+const replacedFolder = (token: string) => stagingFolder(token) + REPLACED
 
 /** On Windows a checked database can still be held; the next start clears it. */
 const removeStaging = (token: string) =>
@@ -49,15 +51,20 @@ const removeStaging = (token: string) =>
 
 const notABackup = () => new AppError('errors.backup.restore.notABackup')
 
-/** Only the files a backup holds, and only inside its folders, whatever paths the zip names. */
-function isBackupEntry(name: string) {
-    if (name === BACKUP_DB) return true
+/**
+ * Where an entry goes in staging, or null for what a backup doesn't hold: only its own files, and only
+ * inside its folders, whatever paths the zip names. An attached file (`attachments/<link id>/<name>`) has
+ * the name the user gave it, which this system may refuse though the one the backup came from allowed it.
+ */
+function stagedParts(name: string) {
+    if (name === BACKUP_DB) return [name]
     const parts = name.split('/')
-    return (
+    if (parts[0] === 'attachments' && parts.length === 3) parts[2] = portableName(parts[2]!)
+    const inside =
         parts.length > 1 &&
         BACKUP_FOLDERS.some((folder) => folder === parts[0]) &&
         parts.every((part) => part && part !== '.' && part !== '..' && !part.includes('\\'))
-    )
+    return inside ? parts : null
 }
 
 function readManifest(bytes: Uint8Array): BackupManifest {
@@ -96,7 +103,7 @@ function batchesOf(names: string[], sizes: Map<string, number>) {
     let room = -1
     for (const name of names) {
         const size = sizes.get(name)
-        if (size === undefined || !isBackupEntry(name)) throw notABackup()
+        if (size === undefined || !stagedParts(name)) throw notABackup()
         if (size > room) {
             batch = new Set()
             batches.push(batch)
@@ -129,7 +136,7 @@ async function unpackZip(source: string, staging: string): Promise<BackupManifes
         while (names.length)
             await Promise.all(
                 names.splice(0, WRITES_AT_ONCE).map(async (name) => {
-                    const target = path.join(staging, ...name.split('/'))
+                    const target = path.join(staging, ...stagedParts(name)!)
                     await mkdir(path.dirname(target), { recursive: true })
                     // Flushed, so a power cut can't leave a restore marked ready with empty files.
                     await writeFile(target, contents[name]!, { flush: true })
@@ -167,6 +174,28 @@ async function checkDatabase(file: string) {
     }
 }
 
+/**
+ * Names the attached files in their rows as `stagedParts` named them on disk. A copy of the database alone goes
+ * with the files already here, which have those names only if an earlier restore renamed them.
+ */
+async function usePortableNames(file: string, databaseOnly: boolean) {
+    const table = applicationDocumentTable
+    const { attachments } = backupOptions().folders
+    await withDbFile(file, async (db) => {
+        const rows = await db
+            .select({ id: table.id, fileName: table.fileName })
+            .from(table)
+            .where(isNotNull(table.fileName))
+        for (const { id, fileName } of rows) {
+            const portable = portableName(fileName!)
+            if (portable === fileName) continue
+            const here = (name: string) => existsSync(path.join(attachments, id, name))
+            if (databaseOnly && (here(fileName!) || !here(portable))) continue
+            await db.update(table).set({ fileName: portable }).where(eq(table.id, id))
+        }
+    })
+}
+
 const SQLITE_HEADER = 'SQLite format 3\0'
 
 async function isDatabase(file: string) {
@@ -195,7 +224,9 @@ export async function OpenBackup(source: string): Promise<OpenedBackup> {
         } else {
             createdAt = new Date((await unpackZip(source, staging)).createdAt)
         }
-        await checkDatabase(path.join(staging, BACKUP_DB))
+        const database = path.join(staging, BACKUP_DB)
+        await checkDatabase(database)
+        await usePortableNames(database, databaseOnly)
         backups().opened = token
         return { token, createdAt, databaseOnly }
     } catch (err) {
@@ -248,6 +279,9 @@ function writeReady(ready: Ready) {
     renameSync(temp, readyFile())
 }
 
+/** `recursive` only because the retries, for a file Windows briefly holds, need it. */
+const removeReady = () => rmSync(readyFile(), { force: true, recursive: true, maxRetries: 5 })
+
 /**
  * Backs up what's here now, then has the next start put the opened backup in place. Writes wait from
  * the start of that copy until the quit (settleRestore) or until it is called off (cancelRestore).
@@ -263,7 +297,9 @@ export async function RestoreBackup(token: string, restart: () => void): Promise
     const database = path.join(stagingFolder(token), BACKUP_DB)
     holdWrites()
     try {
-        await writeBackup(previous)
+        // One a start could not delete would read as this restore being ready.
+        removeReady()
+        await writeBackup(previous, { keepDeleted: true })
         await pruneBackups('restore', previous)
         await keepTelemetryChoice(database)
         await flush(database)
@@ -286,8 +322,7 @@ export function cancelRestore() {
     if (state.restoring) state.restoring.cancelled = true
     if (isRestoreReady()) {
         try {
-            // `recursive` only because the retries, for a file Windows briefly holds, need it.
-            rmSync(readyFile(), { force: true, recursive: true, maxRetries: 5 })
+            removeReady()
         } catch (err) {
             // With nothing left in staging, the next start has nothing to put in place.
             console.error('[backup] restore marker not deleted:', err)
@@ -311,17 +346,28 @@ export function settleRestore() {
     return true
 }
 
-/** Null for none, or for one that can't be read, which must not keep the app from starting. */
+/**
+ * Null for none, or for a damaged one, which must not keep the app from starting. One that is there but
+ * can't be read does: going on would delete the folder, with what a restore cut short set aside in it.
+ */
 async function readReady(): Promise<Ready | null> {
-    const text = await readFile(readyFile(), 'utf8').catch(() => null)
-    if (text === null) return null
+    let text: string
+    try {
+        text = await retryLocked(() => readFile(readyFile(), 'utf8'))
+    } catch (err) {
+        if ((err as NodeJS.ErrnoException).code === 'ENOENT') return null
+        throw err
+    }
     try {
         const ready = JSON.parse(text) as Partial<Ready> | null
         if (ready?.token && ready.previous) return ready as Ready
     } catch {
         // Reported below.
     }
-    console.warn('[backup] unreadable restore marker, so nothing is restored')
+    console.warn('[backup] damaged restore marker, so nothing is restored')
+    // A restore it had begun is undone, since the data set aside is about to be deleted.
+    for (const name of await readdir(backupOptions().restoreFolder))
+        if (name.endsWith(REPLACED)) await undoPutInPlace(name.slice(0, -REPLACED.length))
     return null
 }
 
@@ -396,7 +442,12 @@ export async function applyPendingRestore(): Promise<Error | null> {
             })
         }
     }
-    await rm(readyFile(), { force: true })
+    await retryLocked(() => rm(readyFile(), { force: true })).catch((err: unknown) => {
+        // After an undone restore, the next start would do it again, over whatever changed by then.
+        if (failure) throw err
+        // After one that worked, nothing is left to put in place.
+        console.warn('[backup] restore marker not deleted:', err)
+    })
     await rm(restoreFolder, { recursive: true, force: true }).catch((err: unknown) =>
         console.warn('[backup] unpacked backup not deleted:', err),
     )

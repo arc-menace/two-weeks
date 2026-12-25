@@ -1,17 +1,32 @@
 // Backups (sc-141): the copy before a migration, "Back up now", and a restore at the next start.
-import { existsSync } from 'node:fs'
-import { cp, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { randomUUID } from 'node:crypto'
+import { existsSync, rmSync } from 'node:fs'
+import {
+    cp,
+    mkdir,
+    mkdtemp,
+    readdir,
+    readFile,
+    rename,
+    rm,
+    stat,
+    writeFile,
+} from 'node:fs/promises'
 import path from 'node:path'
+import { setFlagsFromString } from 'node:v8'
+import { runInNewContext } from 'node:vm'
 import { crc32 } from 'node:zlib'
 import { createClient } from '@libsql/client'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterEach, beforeEach, describe, expect, inject, it, vi } from 'vitest'
 import { appliedMigrations, closeDb, getDb, initDb, writeTransaction } from '../../../src/db'
-import { companyTable } from '../../../src/db/schema'
+import { applicationDocumentTable, companyTable } from '../../../src/db/schema'
+import { initTranscripts, writeTranscript } from '../../../src/main/ai/interviewTranscripts'
 import { TranscriptFolder } from '../../../src/main/ai/transcriptFolder'
 import { SaveBackup } from '../../../src/main/backup/backupFile'
 import {
     createBackups,
+    ExpireBackups,
     installBackups,
     type BackupOptions,
 } from '../../../src/main/backup/backupState'
@@ -32,7 +47,14 @@ import {
     UpdateDeviceSettings,
 } from '../../../src/main/handlers/userHandler'
 import { MIGRATIONS_FOLDER } from '../helpers/db'
-import { makeCompany } from '../helpers/factories'
+import {
+    isoDaysFromNow,
+    makeApplicationDocument,
+    makeApplicationTracker,
+    makeCompany,
+    makeContact,
+    makeWorkExperience,
+} from '../helpers/factories'
 
 // Fails chosen renames, as a file another program holds would.
 const renames = vi.hoisted(() => ({
@@ -47,6 +69,25 @@ vi.mock('../../../src/main/atomicWrite', async (original) => {
             renames.fail(from, to)
                 ? Promise.reject(new Error(`EPERM: rename ${to}`))
                 : real.renameOver(from, to),
+    }
+})
+
+// Runs as a file is opened or deleted, so a test can act, or fail, at that moment.
+const files = vi.hoisted(() => ({
+    before: (_call: 'open' | 'rm', _file: string): void | Promise<void> => {},
+}))
+vi.mock('node:fs/promises', async (original) => {
+    const real = await original<typeof import('node:fs/promises')>()
+    return {
+        ...real,
+        open: (async (file: string, ...rest: [string?]) => {
+            await files.before('open', file)
+            return real.open(file, ...rest)
+        }) as typeof real.open,
+        rm: (async (file: string, ...rest: [object?]) => {
+            await files.before('rm', file)
+            return real.rm(file, ...rest)
+        }) as typeof real.rm,
     }
 })
 
@@ -73,9 +114,24 @@ function install(name: string, version = '1.0.0'): BackupOptions {
     }
 }
 
+setFlagsFromString('--expose-gc')
+const collectGarbage = runInNewContext('gc') as () => void
+
+/** libsql holds a file until its statements are collected, and Windows won't move or delete it before that. */
+async function letGoOfFiles() {
+    collectGarbage()
+    await new Promise((resolve) => setImmediate(resolve))
+}
+
+/** Closes the database and lets go of every file, as the end of the process does. */
+async function quit() {
+    await closeDb()
+    await letGoOfFiles()
+}
+
 /** What createServices does with the database at a start. */
 async function start(next: BackupOptions) {
-    await closeDb()
+    await quit()
     options = next
     await mkdir(path.dirname(next.dbFile), { recursive: true })
     installBackups(createBackups(next))
@@ -91,7 +147,11 @@ async function addMigration(name: string, sql: string) {
 }
 
 const names = async () => (await getDb().select().from(companyTable)).map((row) => row.name)
-const backups = () => readdir(options.backupsFolder).catch(() => [])
+/** Finished ones: Windows can keep an emptied snapshot until the process ends. */
+const backups = async () =>
+    (await readdir(options.backupsFolder).catch(() => [])).filter(
+        (name) => !name.endsWith('.partial'),
+    )
 
 async function put(file: string, content: string) {
     await mkdir(path.dirname(file), { recursive: true })
@@ -102,6 +162,25 @@ async function backUp(name = 'backup.zip') {
     const target = path.join(root, name)
     await expect(SaveBackup(() => Promise.resolve(target))).resolves.toBe(true)
     return target
+}
+
+/** A backup of what's here with more files in it, as another system or a crafted zip could name them. */
+async function backUpWith(extra: Record<string, string>) {
+    const good = unzipSync(await readFile(await backUp()))
+    const manifest = JSON.parse(strFromU8(good['backup.json']!)) as {
+        files: Record<string, number>
+    }
+    const added: Record<string, Uint8Array> = {}
+    for (const [name, content] of Object.entries(extra)) {
+        added[name] = strToU8(content)
+        manifest.files[name] = crc32(added[name])
+    }
+    const file = path.join(root, 'crafted.zip')
+    await writeFile(
+        file,
+        zipSync({ ...good, 'backup.json': strToU8(JSON.stringify(manifest)), ...added }),
+    )
+    return file
 }
 
 /** Picks and confirms, then starts again. */
@@ -122,7 +201,8 @@ beforeEach(async () => {
 afterEach(async () => {
     vi.restoreAllMocks()
     Object.assign(renames, { fail: () => false, count: 0 })
-    await closeDb()
+    files.before = () => {}
+    await quit()
     await rm(root, { recursive: true, force: true }).catch(() => undefined)
 })
 
@@ -206,7 +286,97 @@ describe('Back up now', () => {
         )
         expect(await readdir(path.dirname(target))).toEqual(['backup.zip'])
         await expect(readFile(target, 'utf8')).resolves.toBe('last week')
-        expect(await backups()).toEqual([])
+        // Windows can keep the snapshot until the process ends, but with nothing in it.
+        for (const name of await readdir(options.backupsFolder))
+            expect((await stat(path.join(options.backupsFolder, name))).size).toBe(0)
+    })
+
+    it('leaves out what was deleted, with its files', async () => {
+        const image = (id: string) => path.join(options.folders.images, `${id}-ab12cd34.png`)
+        const kept = await makeContact({ firstName: 'Kept' })
+        const gone = await makeContact({
+            firstName: 'Gonebridge',
+            objectDeleted: isoDaysFromNow(-1),
+        })
+        await put(image(kept.id), 'png')
+        await put(image(gone.id), 'png')
+        const tracker = await makeApplicationTracker()
+        const link = await makeApplicationDocument({
+            applicationTrackerId: tracker.id,
+            documentId: null,
+            fileName: 'cv.pdf',
+            fileHash: 'hash',
+            objectDeleted: isoDaysFromNow(-1),
+        })
+        await put(path.join(options.folders.attachments, link.id, 'cv.pdf'), 'pdf')
+        const job = await makeWorkExperience({ objectDeleted: isoDaysFromNow(-1) })
+        const transcript = randomUUID()
+        initTranscripts(options.folders.interviews)
+        await mkdir(options.folders.interviews, { recursive: true })
+        await writeTranscript({
+            version: 3,
+            id: transcript,
+            target: { kind: 'job', id: job.id },
+            state: 'done',
+            draft: null,
+            messages: [],
+            workingCopy: null,
+            usage: null,
+            startedAt: '',
+            updatedAt: '',
+            userEdits: [],
+        })
+
+        const zip = unzipSync(await readFile(await backUp()))
+        expect(Object.keys(zip).sort()).toEqual([
+            'backup.json',
+            `images/${path.basename(image(kept.id))}`,
+            'two-weeks.db',
+        ])
+        const database = Buffer.from(zip['two-weeks.db']!)
+        expect(database.includes('Kept')).toBe(true)
+        expect(database.includes('Gonebridge')).toBe(false)
+    })
+
+    it('goes on without a file deleted while it runs', async () => {
+        for (const name of ['a.json', 'b.json'])
+            await put(path.join(options.folders.chats, name), '1')
+        files.before = (call, file) => {
+            if (call === 'open' && path.basename(file) === 'a.json') rmSync(file)
+        }
+        const zip = unzipSync(await readFile(await backUp()))
+        expect(Object.keys(zip).sort()).toEqual(['backup.json', 'chats/b.json', 'two-weeks.db'])
+    })
+})
+
+describe('Old automatic backups', () => {
+    it('go even when one of them cannot be deleted', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        const old = [1, 2].map((day) => `before-restore-2020-01-0${day}T00-00-00-000Z.zip`)
+        for (const name of old) await put(path.join(options.backupsFolder, name), '')
+        files.before = (_call, file) => {
+            if (path.basename(file) === old[0]) throw new Error('EPERM')
+        }
+        await expect(ExpireBackups()).resolves.toBe(1)
+        expect(await backups()).toEqual([old[0]])
+        expect(warn).toHaveBeenCalledOnce()
+    })
+
+    it('leave nothing of one a crash cut short', async () => {
+        for (const name of ['x.partial', 'x.partial-journal'])
+            await put(path.join(options.backupsFolder, name), 'deleted text')
+        await start(options)
+        expect(await readdir(options.backupsFolder)).toEqual([])
+    })
+
+    it('go once a deleted row in them would have been purged', async () => {
+        const at = (days: number) => isoDaysFromNow(days).replace(/[:.]/g, '-')
+        const old = [`two-weeks-1.0.0-${at(-31)}.db`, `before-restore-${at(-31)}.zip`]
+        const recent = [`two-weeks-1.0.0-${at(-29)}.db`, `before-restore-${at(-29)}.zip`]
+        for (const name of [...old, ...recent, 'mine.db'])
+            await put(path.join(options.backupsFolder, name), '')
+        await expect(ExpireBackups()).resolves.toBe(2)
+        expect((await backups()).sort()).toEqual([...recent, 'mine.db'].sort())
     })
 })
 
@@ -237,9 +407,56 @@ describe('Restore from file', () => {
         expect(existsSync(options.restoreFolder)).toBe(false)
     })
 
-    it('backs up what it replaces, which can be restored in turn', async () => {
+    it('keeps an attached file whose name starts with a dot', async () => {
+        const file = path.join(options.folders.attachments, randomUUID(), '.cv.pdf')
+        await put(file, 'pdf')
+        await restore(await backUp())
+        await expect(readFile(file, 'utf8')).resolves.toBe('pdf')
+    })
+
+    it.each([
+        ['CV\\final.pdf', 'CV_final.pdf'],
+        ['Why us?.pdf', 'Why us_.pdf'],
+        ['Cover: letter.pdf', 'Cover_ letter.pdf'],
+        ['aux.pdf', '_aux.pdf'],
+        ['cv.', 'cv_'],
+    ])('takes an attached file another system named "%s"', async (fileName, stored) => {
+        const tracker = await makeApplicationTracker()
+        const { id } = await makeApplicationDocument({
+            applicationTrackerId: tracker.id,
+            documentId: null,
+            fileName,
+            fileHash: 'hash',
+        })
+        await restore(await backUpWith({ [`attachments/${id}/${fileName}`]: 'pdf' }))
+        const [row] = await getDb().select().from(applicationDocumentTable)
+        expect(row!.fileName).toBe(stored)
+        expect(await readdir(path.join(options.folders.attachments, id))).toEqual([stored])
+    })
+
+    it('finds a file an earlier restore renamed from a copy of the database made before it', async () => {
+        const { id } = await makeApplicationDocument({ fileName: 'Why us?.pdf', fileHash: 'hash' })
+        await put(path.join(options.folders.attachments, id, 'Why us_.pdf'), 'pdf')
+        await quit()
+        const copy = path.join(root, 'copy.db')
+        await cp(options.dbFile, copy)
+        await start(options)
+        await restore(copy)
+        const [row] = await getDb().select().from(applicationDocumentTable)
+        expect(row!.fileName).toBe('Why us_.pdf')
+    })
+
+    it('is not taken for ready by a marker an earlier start could not delete', async () => {
+        const { token } = await OpenBackup(await backUp())
+        await put(path.join(options.restoreFolder, 'ready'), '{"token":"old","previous":"old.zip"}')
+        const restoring = RestoreBackup(token, () => {})
+        expect(settleRestore()).toBe(false)
+        await expect(restoring).rejects.toThrow('called off')
+    })
+
+    it('backs up what it replaces, which can be restored in turn, deleted rows too', async () => {
         const file = await backUp()
-        await makeCompany({ name: 'Newer' })
+        await makeCompany({ name: 'Newer', objectDeleted: isoDaysFromNow(-1) })
         await restore(file)
         expect(await names()).toEqual([])
 
@@ -338,21 +555,7 @@ describe('Restore from file', () => {
     it.each(['images/../../../escaped.txt', 'images/..\\escaped.txt', 'device.json'])(
         'refuses a zip that names %s',
         async (name) => {
-            const good = unzipSync(await readFile(await backUp()))
-            const manifest = JSON.parse(strFromU8(good['backup.json']!)) as {
-                files: Record<string, number>
-            }
-            const content = strToU8('x')
-            manifest.files[name] = crc32(content)
-            const file = path.join(root, 'crafted.zip')
-            await writeFile(
-                file,
-                zipSync({
-                    ...good,
-                    'backup.json': strToU8(JSON.stringify(manifest)),
-                    [name]: content,
-                }),
-            )
+            const file = await backUpWith({ [name]: 'x' })
             await expect(OpenBackup(file)).rejects.toThrow("isn't a two weeks backup")
             expect(existsSync(path.join(root, 'first', 'escaped.txt'))).toBe(false)
             expect(existsSync(path.join(root, 'escaped.txt'))).toBe(false)
@@ -412,7 +615,7 @@ describe('Restore from file', () => {
         await makeCompany({ name: 'Mine' })
         await put(path.join(options.folders.images, 'mine.png'), 'mine')
         await RestoreBackup((await OpenBackup(file)).token, () => {})
-        await closeDb()
+        await quit()
 
         // The database goes last, so the folders have moved by then.
         renames.fail = (_from, to) => to === options.dbFile && renames.count++ === 0
@@ -434,7 +637,7 @@ describe('Restore from file', () => {
         const file = await backUp()
         await start(install('second'))
         await RestoreBackup((await OpenBackup(file)).token, () => {})
-        await closeDb()
+        await quit()
 
         renames.fail = (_from, to) => to === options.dbFile
         const err = await applyPendingRestore().catch((e: unknown) => e)
@@ -459,6 +662,50 @@ describe('Restore from file', () => {
         },
     )
 
+    /** A start cut short once the current database was set aside, before the new one took its place. */
+    async function cutShort() {
+        const file = await backUp()
+        await makeCompany({ name: 'Mine' })
+        const { token } = await OpenBackup(file)
+        await RestoreBackup(token, () => {})
+        await quit()
+        const replaced = path.join(options.restoreFolder, `${token}-replaced`)
+        await mkdir(replaced)
+        await rename(options.dbFile, path.join(replaced, 'two-weeks.db'))
+        return { ready: path.join(options.restoreFolder, 'ready'), replaced }
+    }
+
+    it('puts back what a cut short restore set aside when the marker is damaged', async () => {
+        vi.spyOn(console, 'warn').mockImplementation(() => {})
+        const { ready } = await cutShort()
+        await writeFile(ready, '{')
+        await start(options)
+        expect(await names()).toEqual(['Mine'])
+    })
+
+    it('does not start, or delete what was set aside, when the marker cannot be read', async () => {
+        const { ready, replaced } = await cutShort()
+        await rm(ready)
+        // Reading a folder fails with something other than "not there".
+        await mkdir(ready)
+        await expect(applyPendingRestore()).rejects.toThrow()
+        expect(await readdir(replaced)).toEqual(['two-weeks.db'])
+    })
+
+    it('starts on the restored data when the marker cannot be deleted', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        await makeCompany({ name: 'Acme' })
+        const file = await backUp()
+        await makeCompany({ name: 'Newer' })
+        files.before = (call, name) => {
+            if (call === 'rm' && path.basename(name) === 'ready')
+                throw Object.assign(new Error('EBUSY'), { code: 'EBUSY' })
+        }
+        await restore(file)
+        expect(await names()).toEqual(['Acme'])
+        expect(warn).toHaveBeenCalledWith('[backup] restore marker not deleted:', expect.anything())
+    })
+
     it('fails a held write at the quit, since it would go into the replaced data', async () => {
         const file = await backUp()
         await RestoreBackup((await OpenBackup(file)).token, () => {})
@@ -479,6 +726,7 @@ describe('Restore from file', () => {
         ['the quit is called off', cancelRestore],
         ['the app quits', settleRestore],
     ])('does not restore when %s during the safety copy', async (_when, stop) => {
+        files.before = letGoOfFiles
         const file = await backUp()
         const { token } = await OpenBackup(file)
         const restart = vi.fn()
@@ -525,7 +773,7 @@ describe('Restore from file', () => {
     it('keeps the usage data choice over a copy of a live database, which is in WAL mode', async () => {
         await createSingletonRows()
         await UpdateDeviceSettings({ telemetryEnabled: true })
-        await closeDb()
+        await quit()
         const live = path.join(root, 'live.db')
         await cp(options.dbFile, live)
         const client = createClient({ url: `file:${live}` })
@@ -544,6 +792,7 @@ describe('Restore from file', () => {
     })
 
     it('leaves no unpacked copy of a backup passed over', async () => {
+        files.before = letGoOfFiles
         const file = await backUp()
         await OpenBackup(file)
         const { token } = await OpenBackup(file)

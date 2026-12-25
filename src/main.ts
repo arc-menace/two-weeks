@@ -2,6 +2,7 @@
 // app lifecycle. Paths, the window, the CLI side and background work live in main/app/.
 import { app, BrowserWindow, Menu, dialog, protocol, shell } from 'electron'
 import started from 'electron-squirrel-startup'
+import path from 'node:path'
 import { closeDb } from './db'
 import { seedDemoData, seedIfEmpty } from './db/seed'
 import { seedMarketingData } from './db/seed/marketing'
@@ -163,7 +164,8 @@ function openWindow() {
     })
 }
 
-function showStartFailed(err: unknown) {
+const SHOW_BACKUP_MS = 5000
+async function showStartFailed(err: unknown) {
     const title = t('dialogs.startFailed.title')
     const error = err instanceof Error ? err.message : String(err)
     let backup: string
@@ -191,7 +193,10 @@ function showStartFailed(err: unknown) {
         defaultId: 0,
         cancelId: 1,
     })
-    if (choice === 0) shell.showItemInFolder(backup)
+    if (choice !== 0) return
+    // Awaited, so not showItemInFolder: the caller exits next, which would drop a call still under way.
+    const failed = await withTimeout(shell.openPath(path.dirname(backup)), SHOW_BACKUP_MS)
+    if (failed) console.error('[startup] backups folder not opened:', failed)
 }
 
 /** Opens the window, or surfaces the one already open. */
@@ -280,7 +285,7 @@ async function bootstrap() {
         // unhandled, no window is ever created, and the app is a live process
         // with no UI and no message — fail loudly instead.
         console.error('[startup] failed:', err)
-        showStartFailed(err)
+        await showStartFailed(err)
         app.exit(1)
         return
     }
