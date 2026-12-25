@@ -8,7 +8,14 @@ import { crc32 } from 'node:zlib'
 import { createClient } from '@libsql/client'
 import { strFromU8, unzipSync, type UnzipFileFilter } from 'fflate'
 import { eq, getTableName, isNotNull } from 'drizzle-orm'
-import { appliedMigrations, getDb, knownMigrations, migrateFile, withDbFile } from '../../db'
+import {
+    appliedMigrations,
+    getDb,
+    hasWholeSchema,
+    knownMigrations,
+    migrateFile,
+    withDbFile,
+} from '../../db'
 import { applicationDocumentTable, deviceSettingsTable } from '../../db/schema'
 import { holdWrites, refuseWrites, releaseWrites } from '../../db/writeHold'
 import type { OpenedBackup } from '../../shared/backup'
@@ -172,6 +179,8 @@ async function checkDatabase(file: string) {
         console.error('[backup] could not migrate a backup:', err)
         throw new AppError('errors.backup.restore.migrationFailed')
     }
+    // Every start would fail on a missing table, and by then the data this replaced is only in its zip.
+    if (!(await withDbFile(file, (db) => hasWholeSchema(db.$client)))) throw notABackup()
 }
 
 /**
@@ -196,6 +205,25 @@ async function usePortableNames(file: string, databaseOnly: boolean) {
     })
 }
 
+/** How much older a WAL can be than its database: a checkpoint writes the database last, and copies take time. */
+const WAL_LAG_MS = 60_000
+
+/**
+ * Copies a database, and the WAL beside it: an app that crashed left its newest changes there, and
+ * checkDatabase moves them into the copy. An older WAL is left out, since SQLite can't tell that it belongs to
+ * an earlier copy, and would take the database back to it. Returns when the newer of the two was written.
+ */
+async function copyDatabase(source: string, target: string) {
+    await copyFile(source, target)
+    const { mtime } = await stat(source)
+    const wal = `${source}-wal`
+    if (!existsSync(wal)) return mtime
+    const { mtime: walTime } = await stat(wal)
+    if (mtime.getTime() - walTime.getTime() > WAL_LAG_MS) return mtime
+    await copyFile(wal, `${target}-wal`)
+    return walTime > mtime ? walTime : mtime
+}
+
 const SQLITE_HEADER = 'SQLite format 3\0'
 
 async function isDatabase(file: string) {
@@ -217,14 +245,10 @@ export async function OpenBackup(source: string): Promise<OpenedBackup> {
     try {
         await mkdir(staging, { recursive: true })
         const databaseOnly = await isDatabase(source)
-        let createdAt: Date
-        if (databaseOnly) {
-            await copyFile(source, path.join(staging, BACKUP_DB))
-            createdAt = (await stat(source)).mtime
-        } else {
-            createdAt = new Date((await unpackZip(source, staging)).createdAt)
-        }
         const database = path.join(staging, BACKUP_DB)
+        const createdAt = databaseOnly
+            ? await copyDatabase(source, database)
+            : new Date((await unpackZip(source, staging)).createdAt)
         await checkDatabase(database)
         await usePortableNames(database, databaseOnly)
         backups().opened = token

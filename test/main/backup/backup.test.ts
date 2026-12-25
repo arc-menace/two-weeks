@@ -10,6 +10,7 @@ import {
     rename,
     rm,
     stat,
+    utimes,
     writeFile,
 } from 'node:fs/promises'
 import path from 'node:path'
@@ -20,6 +21,7 @@ import { createClient } from '@libsql/client'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterEach, beforeEach, describe, expect, inject, it, vi } from 'vitest'
 import { appliedMigrations, closeDb, getDb, initDb, writeTransaction } from '../../../src/db'
+import { writeFileWhenWritable } from '../../../src/db/writeHold'
 import { applicationDocumentTable, companyTable } from '../../../src/db/schema'
 import { initTranscripts, writeTranscript } from '../../../src/main/ai/interviewTranscripts'
 import { TranscriptFolder } from '../../../src/main/ai/transcriptFolder'
@@ -75,6 +77,7 @@ vi.mock('../../../src/main/atomicWrite', async (original) => {
 // Runs as a file is opened or deleted, so a test can act, or fail, at that moment.
 const files = vi.hoisted(() => ({
     before: (_call: 'open' | 'rm', _file: string): void | Promise<void> => {},
+    huge: '',
 }))
 vi.mock('node:fs/promises', async (original) => {
     const real = await original<typeof import('node:fs/promises')>()
@@ -88,6 +91,10 @@ vi.mock('node:fs/promises', async (original) => {
             await files.before('rm', file)
             return real.rm(file, ...rest)
         }) as typeof real.rm,
+        stat: (async (file: string) => {
+            const info = await real.stat(file)
+            return path.basename(file) === files.huge ? { ...info, size: 2 * 1024 ** 3 } : info
+        }) as typeof real.stat,
     }
 })
 
@@ -165,10 +172,11 @@ async function backUp(name = 'backup.zip') {
 }
 
 /** A backup of what's here with more files in it, as another system or a crafted zip could name them. */
-async function backUpWith(extra: Record<string, string>) {
+async function backUpWith(extra: Record<string, string>, overrides: object = {}) {
     const good = unzipSync(await readFile(await backUp()))
-    const manifest = JSON.parse(strFromU8(good['backup.json']!)) as {
-        files: Record<string, number>
+    const manifest = {
+        ...(JSON.parse(strFromU8(good['backup.json']!)) as { files: Record<string, number> }),
+        ...overrides,
     }
     const added: Record<string, Uint8Array> = {}
     for (const [name, content] of Object.entries(extra)) {
@@ -181,6 +189,15 @@ async function backUpWith(extra: Record<string, string>) {
         zipSync({ ...good, 'backup.json': strToU8(JSON.stringify(manifest)), ...added }),
     )
     return file
+}
+
+/** A copy of the closed database, as a user might make one. */
+async function copyDatabase() {
+    await quit()
+    const copy = path.join(root, 'copy.db')
+    await cp(options.dbFile, copy)
+    await start(options)
+    return copy
 }
 
 /** Picks and confirms, then starts again. */
@@ -201,7 +218,7 @@ beforeEach(async () => {
 afterEach(async () => {
     vi.restoreAllMocks()
     Object.assign(renames, { fail: () => false, count: 0 })
-    files.before = () => {}
+    Object.assign(files, { before: () => {}, huge: '' })
     await quit()
     await rm(root, { recursive: true, force: true }).catch(() => undefined)
 })
@@ -239,6 +256,29 @@ describe('a start', () => {
         expect(existsSync((err as MigrationFailedError).backup)).toBe(true)
         expect((await appliedMigrations()).filter((name) => name.startsWith('2099'))).toEqual([])
         expect(await names()).toEqual(['Acme'])
+    })
+
+    it('does not say the data is as it was when the failure came after the migrations', async () => {
+        await addMigration('20990101000000_drop', 'DROP TABLE award_table')
+        const err = await start(install('first', '1.1.0')).catch((e: unknown) => e)
+        expect(err).toBeInstanceOf(Error)
+        expect(err).not.toBeInstanceOf(MigrationFailedError)
+        expect(await appliedMigrations()).toContain('20990101000000_drop')
+    })
+
+    it('names no backup when a new database fails to migrate, since there is none', async () => {
+        await addMigration('20990101000000_broken', 'ALTER TABLE missing ADD COLUMN x text')
+        const err = await start(install('second')).catch((e: unknown) => e)
+        expect(err).toBeInstanceOf(Error)
+        expect(err).not.toBeInstanceOf(MigrationFailedError)
+        expect(await backups()).toEqual([])
+    })
+
+    it('names the backup "unknown" after a version that did not record itself', async () => {
+        await rm(options.appVersionFile)
+        await addMigration('20990101000000_extra', 'CREATE TABLE extra (id text)')
+        await start(options)
+        expect((await backups())[0]).toMatch(/^two-weeks-unknown-\d{4}-/)
     })
 
     it('does not migrate when the backup fails', async () => {
@@ -336,6 +376,21 @@ describe('Back up now', () => {
         const database = Buffer.from(zip['two-weeks.db']!)
         expect(database.includes('Kept')).toBe(true)
         expect(database.includes('Gonebridge')).toBe(false)
+    })
+
+    it('leaves out files still being written, but not ones only named alike', async () => {
+        for (const name of ['.a.json.0123abcd.tmp', '.notes.tmp'])
+            await put(path.join(options.folders.chats, name), '{')
+        const zip = unzipSync(await readFile(await backUp()))
+        expect(Object.keys(zip).sort()).toEqual(['backup.json', 'chats/.notes.tmp', 'two-weeks.db'])
+    })
+
+    it('saves nothing over the size a restore can read', async () => {
+        files.huge = 'scan.pdf'
+        await put(path.join(options.folders.attachments, 'link', 'scan.pdf'), 'pdf')
+        const target = path.join(root, 'backup.zip')
+        await expect(SaveBackup(() => Promise.resolve(target))).rejects.toThrow('too large')
+        expect(existsSync(target)).toBe(false)
     })
 
     it('goes on without a file deleted while it runs', async () => {
@@ -437,13 +492,109 @@ describe('Restore from file', () => {
     it('finds a file an earlier restore renamed from a copy of the database made before it', async () => {
         const { id } = await makeApplicationDocument({ fileName: 'Why us?.pdf', fileHash: 'hash' })
         await put(path.join(options.folders.attachments, id, 'Why us_.pdf'), 'pdf')
-        await quit()
-        const copy = path.join(root, 'copy.db')
-        await cp(options.dbFile, copy)
-        await start(options)
-        await restore(copy)
+        await restore(await copyDatabase())
         const [row] = await getDb().select().from(applicationDocumentTable)
         expect(row!.fileName).toBe('Why us_.pdf')
+    })
+
+    it('leaves the names in a copy of the database alone when no restore renamed their files', async () => {
+        await makeApplicationDocument({ fileName: 'Why us?.pdf', fileHash: 'hash' })
+        await restore(await copyDatabase())
+        const [row] = await getDb().select().from(applicationDocumentTable)
+        expect(row!.fileName).toBe('Why us?.pdf')
+    })
+
+    it.each([
+        ['newer', 0, 3600],
+        ['a little older, as a checkpoint leaves it', 5, 0],
+    ])('takes the changes a crash left beside a database in a WAL %s', async (_age, db, wal) => {
+        const at = (seconds: number) => new Date(Date.UTC(2021, 0) + seconds * 1000)
+        const copy = path.join(root, 'crashed.db')
+        await makeCompany({ name: 'Acme' })
+        // Open, so nothing has moved the WAL into the database yet.
+        await cp(options.dbFile, copy)
+        await cp(`${options.dbFile}-wal`, `${copy}-wal`)
+        await utimes(copy, at(db), at(db))
+        await utimes(`${copy}-wal`, at(wal), at(wal))
+        await start(install('second'))
+
+        const { createdAt } = await OpenBackup(copy)
+        expect(createdAt).toEqual(at(Math.max(db, wal)))
+        await restore(copy)
+        expect(await names()).toEqual(['Acme'])
+    })
+
+    it('ignores the WAL of an earlier copy, which would take the database back to it', async () => {
+        await makeCompany({ name: 'Old' })
+        const wal = path.join(root, 'copy.db-wal')
+        await cp(`${options.dbFile}-wal`, wal)
+        await utimes(wal, new Date(2021, 0), new Date(2021, 0))
+        await makeCompany({ name: 'New' })
+        await restore(await copyDatabase())
+        expect((await names()).sort()).toEqual(['New', 'Old'])
+    })
+
+    it.each(['DROP TABLE award_table', 'ALTER TABLE company_table DROP COLUMN description'])(
+        'refuses a database the app could not start on, after %s',
+        async (sql) => {
+            const copy = await copyDatabase()
+            const client = createClient({ url: `file:${copy}` })
+            await client.executeMultiple(`PRAGMA foreign_keys = OFF; ${sql}`)
+            client.close()
+            await letGoOfFiles()
+            await expect(OpenBackup(copy)).rejects.toThrow("isn't a two weeks backup")
+        },
+    )
+
+    it('refuses a damaged database', async () => {
+        await makeCompany({ name: 'Acme Damaged' })
+        const copy = await copyDatabase()
+        const good = await readFile(copy)
+
+        const page = Math.floor(good.indexOf('Acme Damaged') / 4096) * 4096
+        expect(page).toBeGreaterThan(0)
+        await writeFile(copy, Buffer.from(good).fill(0xff, page, page + 4096))
+        await expect(OpenBackup(copy)).rejects.toThrow("isn't a two weeks backup")
+
+        // The count of unused pages, which only the check itself notices is wrong.
+        const miscounted = Buffer.from(good)
+        miscounted.writeUInt32BE(good.readUInt32BE(36) + 7, 36)
+        await writeFile(copy, miscounted)
+        await expect(OpenBackup(copy)).rejects.toThrow("isn't a two weeks backup")
+    })
+
+    it('says when the file cannot be read', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {})
+        await expect(OpenBackup(path.join(root, 'gone.zip'))).rejects.toThrow(
+            "Couldn't read that file",
+        )
+    })
+
+    it.each([{ version: undefined }, { createdAt: undefined }, { createdAt: 'x' }, { files: {} }])(
+        'refuses a manifest with %o',
+        async (overrides) => {
+            const file = await backUpWith({}, overrides)
+            await expect(OpenBackup(file)).rejects.toThrow("isn't a two weeks backup")
+        },
+    )
+
+    it('lets writes through again when the current data cannot be saved', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {})
+        const file = await backUp()
+        const { token } = await OpenBackup(file)
+        renames.fail = (_from, to) => path.basename(to).startsWith('before-restore-')
+        const restart = vi.fn()
+        const restoring = RestoreBackup(token, restart)
+        const write = writeTransaction((tx) => tx.insert(companyTable).values({ name: 'Late' }))
+        await expect(restoring).rejects.toThrow("Couldn't save the backup")
+        await write
+        expect(await names()).toEqual(['Late'])
+        expect(restart).not.toHaveBeenCalled()
+        expect(isRestoreReady()).toBe(false)
+
+        renames.fail = () => false
+        await restore(file)
+        expect(await names()).toEqual([])
     })
 
     it('is not taken for ready by a marker an earlier start could not delete', async () => {
@@ -489,6 +640,7 @@ describe('Restore from file', () => {
         expect(isRestoreReady()).toBe(true)
 
         cancelRestore()
+        expect(isRestoreReady()).toBe(false)
         await start(options)
         expect(await names()).toEqual(['Newer'])
         expect(existsSync(options.restoreFolder)).toBe(false)
@@ -552,15 +704,22 @@ describe('Restore from file', () => {
         await expect(OpenBackup(other)).rejects.toThrow("isn't a two weeks backup")
     })
 
-    it.each(['images/../../../escaped.txt', 'images/..\\escaped.txt', 'device.json'])(
-        'refuses a zip that names %s',
-        async (name) => {
-            const file = await backUpWith({ [name]: 'x' })
-            await expect(OpenBackup(file)).rejects.toThrow("isn't a two weeks backup")
-            expect(existsSync(path.join(root, 'first', 'escaped.txt'))).toBe(false)
-            expect(existsSync(path.join(root, 'escaped.txt'))).toBe(false)
-        },
-    )
+    it.each([
+        'images/../../../escaped.txt',
+        'images/..\\escaped.txt',
+        'images/a/b\\c.png',
+        'attachments/a\\b',
+        'images/./a.png',
+        'images//a.png',
+        'images',
+        'documents/cv.md',
+        'device.json',
+    ])('refuses a zip that names %s', async (name) => {
+        const file = await backUpWith({ [name]: 'x' })
+        await expect(OpenBackup(file)).rejects.toThrow("isn't a two weeks backup")
+        expect(existsSync(path.join(root, 'first', 'escaped.txt'))).toBe(false)
+        expect(existsSync(path.join(root, 'escaped.txt'))).toBe(false)
+    })
 
     it('refuses a backup with one damaged file', async () => {
         await put(path.join(options.folders.images, 'logo.png'), 'the logo bytes')
@@ -629,6 +788,20 @@ describe('Restore from file', () => {
         // This install had no chats folder.
         expect(await readdir(options.folders.chats)).toEqual([])
         expect(existsSync(options.restoreFolder)).toBe(false)
+    })
+
+    it('does not start after an undone restore whose marker stays, or the next start would redo it', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {})
+        const file = await backUp()
+        await makeCompany({ name: 'Mine' })
+        await RestoreBackup((await OpenBackup(file)).token, () => {})
+        await quit()
+        renames.fail = (_from, to) => to === options.dbFile && renames.count++ === 0
+        files.before = (call, name) => {
+            if (call === 'rm' && path.basename(name) === 'ready')
+                throw Object.assign(new Error('EBUSY'), { code: 'EBUSY' })
+        }
+        await expect(applyPendingRestore()).rejects.toThrow('EBUSY')
     })
 
     it('names the backup of the old data when the undo fails too, and can retry', async () => {
@@ -751,9 +924,24 @@ describe('Restore from file', () => {
         )
         chats.init(options.folders.chats)
         const file = await backUp()
-        // Started before the hold, so the safety copy has it.
-        const before = chats.write('before', { updatedAt: '' })
-        await RestoreBackup((await OpenBackup(file)).token, () => {})
+        const { token } = await OpenBackup(file)
+        const partials = async () =>
+            (await readdir(options.backupsFolder)).filter((name) => name.endsWith('.partial'))
+        const left = (await partials()).length
+        // Started before the hold and still going once the database is copied, so the safety copy waits for it.
+        const before = writeFileWhenWritable(async () => {
+            await vi.waitFor(
+                async () => expect((await partials()).length).toBeGreaterThan(left),
+                4000,
+            )
+            // Time for a safety copy that doesn't wait to have listed the folder.
+            for (let i = 0; i < 100; i++) await readdir(root)
+            await put(
+                path.join(options.folders.chats, 'before.json'),
+                '{"updatedAt":"2026-01-01T00:00:00.000Z"}',
+            )
+        })
+        await RestoreBackup(token, () => {})
         await before
         const [zip] = await backups()
         const saved = unzipSync(await readFile(path.join(options.backupsFolder, zip!)))

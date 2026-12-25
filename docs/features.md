@@ -3484,9 +3484,10 @@ All controls write immediately unless they have their own Save.
   being saved, "The restore was called off. Nothing was replaced." shows in red. A change the CLI makes as the
   app closes for the restore fails with "This wasn't saved, because two weeks is closing to restore a backup."
   Current data over the 1.9 GB limit can't be saved first, so nothing is restored. An attached file from a zip
-  whose name some system refuses gets one all accept: "Why us?.pdf" becomes "Why us_.pdf". (sc-141)
-- SET-107: Restore refuses a file that isn't a backup or is damaged ("That file isn't a two weeks backup, or
-  it's damaged.") and one from a newer version ("This backup is from a newer version of two weeks. Update the
+  whose name some system refuses gets one all accept: "Why us?.pdf" becomes "Why us_.pdf". A `.db` with a
+  `-wal` file beside it, as a crash leaves, is restored with the changes in that file, unless it is over a minute older than the `.db`. (sc-141)
+- SET-107: Restore refuses a file that isn't a backup, is damaged or lacks a table or column the app uses ("That
+  file isn't a two weeks backup, or it's damaged.") and one from a newer version ("This backup is from a newer version of two weeks. Update the
   app, then restore it.") or that can't be migrated ("This backup couldn't be updated for this version of two
   weeks."), changing nothing. A file that can't be read or unpacked shows "Couldn't read that file." (sc-141)
 - SET-108: The first start of a version that changes the database's structure saves a copy first, as

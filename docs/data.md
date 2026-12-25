@@ -357,6 +357,12 @@ a NOT NULL key (a live tracker's listing) is kept. Hard deletes announce nothing
   writes `restore/ready`, which the next start reads. Unpacked files are flushed before `ready` is written. A
   damaged `ready` counts as none, and a restore it had begun is undone. One that is there but can't be read stops
   the start: going on deletes the folder, and what a restore cut short had set aside is in it.
+- **A picked database must have every table and column in the schema** (`hasWholeSchema`), whatever migrations it
+  lists. A start fails on a missing table only once the restore is in place, when the data it replaced is just a
+  zip the app can't open to restore.
+- **A picked `.db` brings the `-wal` beside it**, where an app that crashed left its newest changes. Copied, not read
+  through SQLite, which would write to the user's own files. One over a minute older than the database is left out:
+  it belongs to an earlier copy, and SQLite would take the database back to it without a word.
 - **A restore renames attached files to names every system can write** (`portableName`), in their rows too. They
   keep the user's own names, and macOS and Linux allow ones Windows doesn't. Done at the restore rather than when
   attaching, so nobody's file is renamed for a move they never make, and files attached earlier are covered.

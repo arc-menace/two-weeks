@@ -10,7 +10,9 @@ import { OWNERSHIP } from './ownership'
 import * as schema from './schema'
 import type { Tx } from './index'
 
-const ALL_TABLES: SQLiteTable[] = Object.values(schema).filter((value) => is(value, SQLiteTable))
+export const ALL_TABLES: SQLiteTable[] = Object.values(schema).filter((value) =>
+    is(value, SQLiteTable),
+)
 
 const CHANGE_TABLE_OF = new Map<SQLiteTable, ChangeTable>([
     [schema.userTable, 'user'],

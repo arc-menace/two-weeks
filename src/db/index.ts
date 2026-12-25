@@ -2,9 +2,10 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 import { drizzle } from 'drizzle-orm/libsql'
 import { migrate } from 'drizzle-orm/libsql/migrator'
 import { readMigrationFiles } from 'drizzle-orm/migrator'
+import { getTableConfig } from 'drizzle-orm/sqlite-core'
 import type { Client } from '@libsql/client'
 import { relations } from './relations'
-import { announceChanges, drainChanges, installChangeLog } from './changes'
+import { ALL_TABLES, announceChanges, drainChanges, installChangeLog } from './changes'
 import type { DataChanges } from '../shared/dataChanges'
 import { releaseWrites, resetWriteHold, whenWritable } from './writeHold'
 
@@ -63,6 +64,18 @@ export async function appliedMigrations(client: Pick<Client, 'execute'> = fullDb
     if (!tables.length) return []
     const { rows } = await client.execute('SELECT name FROM __drizzle_migrations')
     return rows.map((row) => row.name as string)
+}
+
+/** Whether a database has every table and column the app uses, which its list of migrations only claims. */
+export async function hasWholeSchema(client: Pick<Client, 'execute'>) {
+    const { rows } = await client.execute(
+        `SELECT t.name AS "table", c.name AS "column" FROM sqlite_master t, pragma_table_info(t.name) c
+        WHERE t.type = 'table'`,
+    )
+    const found = new Set(rows.map((row) => `${row.table as string}.${row.column as string}`))
+    return ALL_TABLES.map(getTableConfig).every(({ name, columns }) =>
+        columns.every((column) => found.has(`${name}.${column.name}`)),
+    )
 }
 
 /** The names of the migrations this version of the app has. */
