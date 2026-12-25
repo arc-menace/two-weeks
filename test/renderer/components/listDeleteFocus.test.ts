@@ -2,7 +2,7 @@
 // else the list's add button (A11Y-29), list by list. The rule itself is deleteFocus.test.ts.
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { computed, defineComponent, h } from 'vue'
+import { computed, defineComponent, h, ref } from 'vue'
 import ApplicationDocumentsSection from '../../../src/components/application/ApplicationDocumentsSection.vue'
 import ApplicationTrackerDetails from '../../../src/components/application/ApplicationTrackerDetails.vue'
 import ApplicationTimelineDetails from '../../../src/components/application/ApplicationTimelineDetails.vue'
@@ -10,14 +10,21 @@ import ProsConsSection from '../../../src/components/application/ProsConsSection
 import CompanyContacts from '../../../src/components/company/CompanyContacts.vue'
 import AwardSection from '../../../src/components/journal/AwardSection.vue'
 import CertificationSection from '../../../src/components/journal/CertificationSection.vue'
+import PendingEntryList from '../../../src/components/journal/PendingEntryList.vue'
+import SkillsSection from '../../../src/components/journal/SkillsSection.vue'
 import StandaloneEntriesSection from '../../../src/components/journal/StandaloneEntriesSection.vue'
 import ApplicationContactsSection from '../../../src/components/application/ApplicationContactsSection.vue'
 import EducationSection from '../../../src/components/journal/EducationSection.vue'
 import WorkExperienceSection from '../../../src/components/journal/WorkExperienceSection.vue'
+import JobSearchSettings from '../../../src/components/settings/JobSearchSettings.vue'
+import ProConRulesSettings from '../../../src/components/settings/ProConRulesSettings.vue'
 import StatusOptionsSettings from '../../../src/components/settings/StatusOptionsSettings.vue'
 import ConfirmButton from '../../../src/components/ui/ConfirmButton.vue'
+import { entryDraftOf, type EntryDraft } from '../../../src/drafts/journalDraft'
+import type { ProConRule } from '../../../src/models'
 import { useApplicationStore } from '../../../src/store/applications'
 import { useDeviceSettingsStore } from '../../../src/store/deviceSettings'
+import { useJobSearchStore } from '../../../src/store/jobSearches'
 import { useJournalStore } from '../../../src/store/journal'
 import { useSettingsStore } from '../../../src/store/settings'
 import { fakeApi, type FakeApi } from '../helpers/api'
@@ -35,7 +42,9 @@ import {
     buildContact,
     buildDeviceSettings,
     buildEducation,
+    buildJobSearch,
     buildJournalEntry,
+    buildSkill,
     buildWorkExperience,
     buildWorkExperienceReference,
 } from '../helpers/models'
@@ -278,6 +287,124 @@ describe('status options', () => {
         named('Remove', row('o2').element).click()
         await flushPromises()
         expect(focused()).toBe(named('Add status'))
+    })
+})
+
+// covers A11Y-29
+describe('skills', () => {
+    beforeEach(() => {
+        useJournalStore().skills = [
+            buildSkill({ id: 's1', name: 'Go' }),
+            buildSkill({ id: 's2', name: 'Rust' }),
+        ]
+        api.deleteSkill.mockResolvedValue(true)
+        mountIn(SkillsSection)
+    })
+
+    it('focuses the next skill, then "Add skill"', async () => {
+        await confirmIn('go')
+        expect(row('go').exists()).toBe(false)
+        expect(row('rust').element.contains(focused())).toBe(true)
+        await confirmIn('rust')
+        expect(focused()).toBe(named('Add skill'))
+    })
+
+    it('leaves focus alone when the delete fails', async () => {
+        api.deleteSkill.mockRejectedValue(new Error('locked'))
+        const before = named('Add skill')
+        before.focus()
+        await confirmIn('go')
+        expect(focused()).toBe(before)
+    })
+})
+
+// covers A11Y-29
+describe('pro/con rules', () => {
+    const rule = (id: string): ProConRule => ({
+        id,
+        objectCreated: new Date(),
+        objectUpdated: null,
+        objectDeleted: null,
+        side: 'pro',
+        title: id,
+        weight: 1,
+        condition: null,
+    })
+
+    beforeEach(() => {
+        useSettingsStore().proConRules = [rule('r1'), rule('r2')]
+        api.deleteProConRule.mockResolvedValue(true)
+        mountIn(ProConRulesSettings)
+    })
+
+    it('focuses the next rule, then "Add rule"', async () => {
+        named('Remove', row('r1').element).click()
+        await flushPromises()
+        expect(focused()).toBe(named('Edit', row('r2').element))
+        named('Remove', row('r2').element).click()
+        await flushPromises()
+        expect(focused()).toBe(named('Add rule'))
+    })
+})
+
+// covers A11Y-29
+describe('job searches', () => {
+    let searches = ['j1', 'j2', 'j3'].map((id, i) =>
+        buildJobSearch({ id, name: id, startDate: new Date(2026, 5 - i, 1) }),
+    )
+
+    beforeEach(() => {
+        useJobSearchStore().jobSearches = [...searches]
+        api.deleteJobSearch.mockImplementation((id) => {
+            searches = searches.filter((s) => s.id !== id)
+            return Promise.resolve(true)
+        })
+        api.getAllJobSearches.mockImplementation(() => Promise.resolve([...searches]))
+        mountIn(JobSearchSettings)
+    })
+
+    it('focuses the next job search, else the one before', async () => {
+        await confirmIn('j2')
+        expect(row('j2').exists()).toBe(false)
+        expect(row('j3').element.contains(focused())).toBe(true)
+        await confirmIn('j3')
+        expect(row('j1').element.contains(focused())).toBe(true)
+    })
+})
+
+// covers A11Y-29
+describe("a new experience's unsaved highlights", () => {
+    beforeEach(() => {
+        const entries = ref(['One', 'Two'].map((title) => ({ ...entryDraftOf(null), title })))
+        mountIn(
+            defineComponent(
+                () => () =>
+                    h('div', [
+                        h('input', { id: 'tags' }),
+                        entries.value.length
+                            ? h(PendingEntryList, {
+                                  modelValue: entries.value,
+                                  'onUpdate:modelValue': (next: EntryDraft[]) =>
+                                      (entries.value = next),
+                                  emptyFocusId: 'tags',
+                              })
+                            : null,
+                    ]),
+            ),
+        )
+    })
+
+    const items = () => wrapper.findAll('article')
+
+    it('focuses the next highlight, then the field it was given', async () => {
+        named('Remove', items()[0].element).click()
+        await flushPromises()
+        expect(items()).toHaveLength(1)
+        expect(items()[0].text()).toContain('Two')
+        expect(focused()).toBe(named('Edit', items()[0].element))
+        named('Remove', items()[0].element).click()
+        await flushPromises()
+        expect((focused() as HTMLElement).id).toBe('tags')
     })
 })
 

@@ -333,11 +333,17 @@ function openLinkedFile(link: ApplicationDocument) {
     if (isLinkedPdf(link)) return tabs.open('linked', link.id)
     return run(() => window.api.openApplicationFile(link.id))
 }
-const unlink = (tracker: ApplicationTracker, link: ApplicationDocument) =>
-    run(async () => {
+async function unlink(
+    tracker: ApplicationTracker,
+    link: ApplicationDocument,
+    settleFocus: (removed: boolean) => Promise<unknown>,
+) {
+    const unlinked = await run(async () => {
         await applicationStore.unlinkApplicationDocument(tracker.id, link.id)
         tabs.forgetLink(link.id)
     })
+    await settleFocus(unlinked)
+}
 
 const setTemplate = (entry: DocumentEntry, role: TemplateRole) =>
     run(() => folder.setTemplate(entry, role))
@@ -492,7 +498,18 @@ function reveal(target: { entry: DocumentEntry } | { link: ApplicationDocument }
     )
 }
 
-const remove = (entry: DocumentEntry) => run(() => folder.remove(entry))
+/** `settleFocus` is the navigator's; a delete from elsewhere has no row to move on from. */
+async function remove(
+    entry: DocumentEntry,
+    _linked?: boolean,
+    settleFocus?: (removed: boolean) => Promise<unknown>,
+) {
+    let removed = false
+    await run(async () => {
+        removed = await folder.remove(entry)
+    })
+    await settleFocus?.(removed)
+}
 
 const addTemplate = (kind: DocumentKind) => run(() => folder.addTemplate(kind))
 

@@ -3586,8 +3586,10 @@ Mod is Ctrl on Windows and Linux, Cmd on macOS. Shortcuts run only on their page
   ("Add education"), certifications ("Add certification"), awards ("Add award"), a company's contacts
   ("Add"), an application's people ("Add"), timeline steps on the rail ("Add event"), each side of pros
   and cons ("Add pro" / "Add con", in the header once the section is empty), status options in Settings
-  ("Add status") and each kind of an application's documents ("Add resume" / "Add cover letter"). An item
-  with nothing to focus (an "Auto" pro or con) is passed over.
+  ("Add status"), each kind of an application's documents ("Add resume" / "Add cover letter"), skills
+  ("Add skill") (sc-737), pro/con rules ("Add rule") (sc-738) and job searches ("New job search") (sc-739).
+  A new experience's unsaved highlights have no add button, so there focus ends at the form's "Tags" field
+  (sc-740). An item with nothing to focus (an "Auto" pro or con) is passed over.
 - A11Y-30: Deleting an application from its details pane focuses the next card in the applications list;
   deleting a timeline step from its panel focuses the next step on the rail; deleting a contact from its
   modal focuses the next person in the list the modal was opened from (references, people, or a company's
@@ -3597,6 +3599,13 @@ Mod is Ctrl on Windows and Linux, Cmd on macOS. Shortcuts run only on their page
   here hasn't been saved and will be lost.") with "Keep editing" and a red "Discard". "Keep editing" (or
   Escape again) leaves the form as it was; "Discard" closes it and writes nothing. Escape on an unchanged
   form closes it at once, and Escape during a save does nothing. Cancel and Close (X) still close at once.
+- A11Y-32: On the Resumes navigator, deleting a document, template or folder, or unlinking a document,
+  focuses the row that took its place, else the one before it, else the top folder's + button. Under an
+  application only its own documents and questions count, and with none left focus goes to the
+  application's row, or to the next application's when a filter hides it. Focus passes over every other row
+  that goes too: the document's links in other applications, and applications and folders a search or
+  filter then hides. Cancelling "Delete document?", or a delete that fails, puts focus back on the
+  document. (sc-736)
 
 ## Undo and redo
 

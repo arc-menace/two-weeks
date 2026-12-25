@@ -330,16 +330,18 @@ export function useOpenFolder(api: OpenFolderApi, ports: OpenFolderPorts) {
         await documents.reloadAll()
     }
 
-    async function remove(entry: DocumentEntry) {
+    /** False when the user declined. */
+    async function remove(entry: DocumentEntry): Promise<boolean> {
         const successor = await askSuccessor(entry, 'delete')
-        if (successor === null) return
+        if (successor === null) return false
         if (successor === undefined && !(await ports.confirmRemove({ entry, ...removing(entry) })))
-            return
+            return false
         await withSuccessorDefault(entry, successor, () => documentStore.delete(entry))
         tabs.forget(entry.path)
         // The new default's flag is in its front matter, which an open copy should show.
         if (successor) await documents.reloadAll()
         await folderStore.forgetDocument(entry)
+        return true
     }
 
     /** Its tabs follow it to the path it ends up at. */

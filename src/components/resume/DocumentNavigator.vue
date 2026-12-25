@@ -66,6 +66,7 @@
                 <DocumentRow
                     v-for="(entry, i) in templates[kind.value]"
                     :key="entry.path"
+                    :data-focus-row="entry.path"
                     :name="entry.name"
                     :display-name="templateName(entry)"
                     :kind="kind.value"
@@ -121,7 +122,10 @@
                     </p>
                     <NavigatorFolderTree :level="appTree" :depth="1" :tree="appController">
                         <template #item="{ item: card, depth }">
+                            <!-- A row of the section, and a list of its own for what is under it. -->
                             <div
+                                :data-focus-row="card.tracker.id"
+                                data-focus-list
                                 class="flex flex-col gap-0.5"
                                 v-on="
                                     drag.listeners({
@@ -162,6 +166,7 @@
                                     <DocumentRow
                                         v-for="item in card.items"
                                         :key="item.key"
+                                        :data-focus-row="item.key"
                                         :name="item.name"
                                         :kind="item.kind"
                                         :title="
@@ -199,6 +204,7 @@
                                     <button
                                         v-for="question in card.tracker.questions"
                                         :key="question.id"
+                                        :data-focus-row="question.id"
                                         type="button"
                                         class="flex min-w-0 cursor-pointer items-center gap-2 rounded-md border-0 border-s-[3px] border-solid py-1.5 pe-2 text-start text-sm disabled:cursor-default"
                                         :class="
@@ -268,6 +274,7 @@
                     >
                         <template #item="{ item: entry, depth }">
                             <DocumentRow
+                                :data-focus-row="entry.path"
                                 :name="entry.name"
                                 :kind="entry.kind"
                                 :title="
@@ -341,7 +348,7 @@
 // it reads as a folder tree, with virtual subfolders under Applications and Other
 // documents. The page does the file work; this emits what was picked and files
 // things into folders through the folder store.
-import { computed, ref, useId, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
 import {
     applicationName,
     folderKey,
@@ -353,9 +360,11 @@ import {
     treeKeys,
     useNavigatorView,
     type CollapseKey,
+    type NavigatorCard,
     type NavigatorSectionKey,
     type NavigatorSort,
 } from '../../composables/documentNavigator'
+import { focusRow, neighbourFocus, removeRow } from '../../composables/deleteFocus'
 import { documentLinks } from '../../composables/documentLinks'
 import { t, type MessageKey } from '../../i18n'
 import type {
@@ -464,13 +473,16 @@ const props = defineProps<{
     busy?: boolean
 }>()
 
+type SettleFocus = (removed: boolean) => Promise<unknown>
+
 const emit = defineEmits<{
     open: [entry: DocumentEntry]
     openFile: [link: ApplicationDocument]
     rename: [entry: DocumentEntry, name: string]
     reveal: [target: { entry: DocumentEntry } | { link: ApplicationDocument }]
-    unlink: [tracker: ApplicationTracker, link: ApplicationDocument]
-    delete: [entry: DocumentEntry, linked: boolean]
+    /** `settleFocus`, called once it is done, focuses the neighbour, or the row if it stayed. */
+    unlink: [tracker: ApplicationTracker, link: ApplicationDocument, settleFocus: SettleFocus]
+    delete: [entry: DocumentEntry, linked: boolean, settleFocus: SettleFocus]
     setTemplate: [entry: DocumentEntry, role: TemplateRole]
     addTemplate: [kind: DocumentKind]
     newFromTemplate: []
@@ -537,12 +549,12 @@ const foldersOf = (section: NavigatorFolderSection) =>
 // The filters are about applications, so only the search narrows Other documents.
 const searching = computed(() => !!view.query.trim())
 const narrowed = computed(() => searching.value || view.onlyWithDocuments || view.hideClosed)
-const appTree = computed(() =>
-    navigatorTree(appFolders.value, cards.value, (c) => c.tracker.folderId, {
+const applicationTree = (shown: readonly NavigatorCard[]) =>
+    navigatorTree(appFolders.value, shown, (c) => c.tracker.folderId, {
         sort: view.sort,
         prune: narrowed.value,
-    }),
-)
+    })
+const appTree = computed(() => applicationTree(cards.value))
 
 // By id first, then by path: a file filed before it had an id keeps its folder.
 const documentFolders = computed(() => {
@@ -647,8 +659,50 @@ type MenuTarget = {
     movable?: MovingItem
 }
 
+/** The row a menu was opened on. */
+const rowOf = (event: MouseEvent) =>
+    event.target instanceof Element ? event.target.closest('[data-focus-row]') : null
+
+/**
+ * The rows under Applications that go once `goes` says which links do: the links, then the
+ * applications and folders the filter hides for having none left.
+ */
+function leavingRows(goes: (link: ApplicationDocument) => boolean): Set<string> {
+    const leaving = new Set(
+        cards.value.flatMap((c) => c.tracker.documents.filter(goes).map((link) => link.id)),
+    )
+    if (!view.onlyWithDocuments) return leaving
+    const stays = (c: NavigatorCard) => c.tracker.documents.some((link) => !leaving.has(link.id))
+    const folders = new Set(treeKeys(applicationTree(cards.value.filter(stays))))
+    for (const c of cards.value) if (!stays(c)) leaving.add(c.tracker.id)
+    for (const f of appFolders.value) if (!folders.has(folderKey(f.id))) leaving.add(f.id)
+    return leaving
+}
+
+/**
+ * Notes where `row` sits, for a delete or unlink that may be declined or fail. `goes` picks the
+ * links that go with it: a delete unlinks every application, but only when the push lands.
+ */
+function focusAfter(
+    row: Element | null,
+    goes: (link: ApplicationDocument) => boolean,
+    tracker?: ApplicationTracker,
+): SettleFocus {
+    const leaving = leavingRows(goes)
+    const card = row?.parentElement?.closest('[data-focus-row]')
+    const from = tracker && leaving.has(tracker.id) ? card : row
+    const next = neighbourFocus(from, undefined, leaving)
+    return async (removed) => {
+        if (removed) return next()
+        // Its buttons were disabled while the page's dialog closed, so they couldn't take focus back.
+        await nextTick()
+        return !!row && focusRow(row)
+    }
+}
+
 function openMenu(event: MouseEvent, { entry, link, tracker, movable }: MenuTarget) {
     const items: ContextMenuItem[] = []
+    const row = rowOf(event)
     // PDFs in the folder are read-only to the app (sc-145); a loose markdown file
     // only becomes a document (sc-316).
     const editable = entry?.type === 'document'
@@ -685,10 +739,25 @@ function openMenu(event: MouseEvent, { entry, link, tracker, movable }: MenuTarg
             items.push({ label: m('clearSent'), run: () => emit('markSent', tracker, link, false) })
     }
     if (link && tracker)
-        items.push({ label: m('unlink'), run: () => emit('unlink', tracker, link) })
+        items.push({
+            label: m('unlink'),
+            run: () =>
+                emit(
+                    'unlink',
+                    tracker,
+                    link,
+                    focusAfter(row, (l) => l.id === link.id, tracker),
+                ),
+        })
     if (entry && movable) items.push(...moveToItems(movable, entry.name))
     if (editable || loose)
-        items.push({ label: t('common.delete'), run: () => emit('delete', entry, !!link) })
+        items.push({
+            label: t('common.delete'),
+            run: () => {
+                const goes = (l: ApplicationDocument) => links.value.entryOf(l)?.path === entry.path
+                emit('delete', entry, !!link, focusAfter(row, goes, tracker))
+            },
+        })
     void menu.value?.open(event, items)
 }
 
@@ -768,6 +837,7 @@ async function newFolder(section: NavigatorFolderSection, parentId: string | nul
 
 function folderMenu(folder: NavigatorFolder, event: MouseEvent) {
     const items: ContextMenuItem[] = []
+    const row = rowOf(event)
     if (folderDepth(foldersOf(folder.section), folder.id) < MAX_FOLDER_DEPTH)
         items.push({ label: m('newFolder'), run: () => void newFolder(folder.section, folder.id) })
     items.push(
@@ -779,7 +849,8 @@ function folderMenu(folder: NavigatorFolder, event: MouseEvent) {
         ),
         {
             label: t('common.delete'),
-            run: () => void folderStore.deleteFolder(folder.id).catch(folderError),
+            run: () =>
+                void removeRow(row, () => folderStore.deleteFolder(folder.id)).catch(folderError),
         },
     )
     void menu.value?.open(event, items)

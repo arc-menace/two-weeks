@@ -9,6 +9,7 @@
     >
         <button
             type="button"
+            data-focus-fallback
             class="text-ink flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 border-none bg-transparent px-1 py-1 text-start text-sm"
             :title="tooltip"
             :aria-expanded="expanded"

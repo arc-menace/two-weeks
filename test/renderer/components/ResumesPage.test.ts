@@ -21,13 +21,17 @@ vi.mock('vue-router', () => ({
 
 /** The folder the page hands its (stubbed) tab area. */
 const folderProp = shallowRef<OpenFolder | null>(null)
+/** "Discard" on a built resume, from the (stubbed) tab area. */
+const discardBuild = vi.hoisted(() => ({ value: (_path: string) => {} }))
 /** The paths "Tailor with AI" was started on (sc-293). */
 const tailored = vi.hoisted(() => [] as string[])
 vi.mock('../../../src/components/resume/DocumentTabs.vue', () => ({
     __esModule: true,
     default: defineComponent({
         props: { folder: { type: Object, required: true } },
-        setup(props, { expose }) {
+        emits: ['discardBuild'],
+        setup(props, { expose, emit }) {
+            discardBuild.value = (path) => emit('discardBuild', path)
             folderProp.value = props.folder as OpenFolder
             expose({ startTailor: (path: string) => Promise.resolve(void tailored.push(path)) })
             return () => h('div')
@@ -79,6 +83,8 @@ const entry: DocumentEntry = {
     modified: new Date(2026, 0, 1),
 }
 
+/** The answer to "Delete document?". */
+let confirmed = true
 let api: FakeApi
 let wrapper: VueWrapper
 
@@ -124,7 +130,12 @@ async function mountPage() {
                 }),
                 DocumentNavigator: true,
                 UnsavedDocumentsDialog: true,
-                ConfirmDialog: true,
+                ConfirmDialog: defineComponent({
+                    setup(_, { expose }) {
+                        expose({ ask: () => Promise.resolve(confirmed) })
+                        return () => h('div')
+                    },
+                }),
                 NewDefaultDialog: true,
                 NewQuestionDialog: true,
                 ImportTemplateDialog: true,
@@ -239,6 +250,44 @@ describe("the folder's events", () => {
         await settle()
 
         expect(api.indexDocuments).not.toHaveBeenCalled()
+    })
+})
+
+// covers A11Y-32
+describe('deleting a document (sc-736)', () => {
+    async function remove() {
+        const settleFocus = vi.fn((_removed: boolean) => Promise.resolve())
+        wrapper.findComponent(DocumentNavigator).vm.$emit('delete', entry, false, settleFocus)
+        await settle()
+        return settleFocus
+    }
+
+    beforeEach(() => {
+        api.deleteLinkedDocument.mockResolvedValue(undefined)
+        api.getAllNavigatorFolders.mockResolvedValue([])
+    })
+
+    it('moves focus on once the document is gone', async () => {
+        confirmed = true
+        const settleFocus = await remove()
+        expect(api.deleteLinkedDocument).toHaveBeenCalledWith(PATH)
+        expect(settleFocus.mock.calls).toEqual([[true]])
+    })
+
+    it('deletes a built resume on "Discard", which has no row to move on from', async () => {
+        confirmed = true
+        // A throw after the delete is an unhandled rejection, which fails the run.
+        discardBuild.value(PATH)
+        await settle()
+        expect(api.deleteLinkedDocument).toHaveBeenCalledWith(PATH)
+    })
+
+    it('says the row stayed when the user declines or the delete fails', async () => {
+        confirmed = false
+        expect((await remove()).mock.calls).toEqual([[false]])
+        confirmed = true
+        api.deleteLinkedDocument.mockRejectedValue(new Error('locked'))
+        expect((await remove()).mock.calls).toEqual([[false]])
     })
 })
 

@@ -21,6 +21,8 @@ function rowsOf(list: Element): Element[] {
     return [...list.querySelectorAll('[data-focus-row]')].filter((row) => listOf(row) === list)
 }
 
+const rowId = (row: Element) => row.getAttribute('data-focus-row') ?? ''
+
 /** Focuses `el` if it can take focus: disabled or hidden ones can't. */
 function tryFocus(el: Element): boolean {
     if (!(el instanceof HTMLElement) || el.matches(':disabled')) return false
@@ -29,7 +31,7 @@ function tryFocus(el: Element): boolean {
 }
 
 /** Focuses the row, or else its first control that takes focus. */
-function focusRow(row: Element): boolean {
+export function focusRow(row: Element): boolean {
     if (row.matches(FOCUSABLE)) return tryFocus(row)
     const own = (el: Element) => el.closest('[data-focus-row]') === row
     return [...row.querySelectorAll(FOCUSABLE)].filter(own).some(tryFocus)
@@ -44,19 +46,24 @@ export function findRow(root: ParentNode | null | undefined, id: string): Elemen
  * Notes where the row holding `from` sits. The returned function, called once the row is gone,
  * waits for the render and focuses its neighbour, else `fallback` (or the list's own fallback).
  * True when something took focus; a `from` outside any list leaves focus to focusRescue.
+ * `leaving` names rows that will go too but may still be there by then; focus passes over them.
  */
 export function neighbourFocus(
     from: Element | null | undefined,
     fallback?: () => Focusable,
+    leaving?: ReadonlySet<string>,
 ): () => Promise<boolean> {
     const row = from?.closest('[data-focus-row]')
     const list = row && listOf(row)
     if (!row || !list) return () => Promise.resolve(false)
     // By position rather than by element, as a neighbour can re-render (two job cards merging).
-    const index = rowsOf(list).indexOf(row)
+    const all = rowsOf(list)
+    const before = new Set(all.slice(0, all.indexOf(row)).map(rowId))
     return async () => {
         await nextTick()
-        const rows = rowsOf(list).filter((r) => r !== row)
+        const rows = rowsOf(list).filter((r) => r !== row && !leaving?.has(rowId(r)))
+        // Counted now, as a row before it can go with it (a folder a search empties).
+        const index = rows.filter((r) => before.has(rowId(r))).length
         const order = [...rows.slice(index), ...rows.slice(0, index).reverse()]
         if (order.some(focusRow)) return true
         const own = [...list.querySelectorAll('[data-focus-fallback]')].find(
