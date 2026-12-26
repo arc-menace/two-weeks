@@ -78,6 +78,10 @@ export const deviceSettingsTable = sqliteTable(
         //the app should follow the OS's own light/dark setting.
         theme: text(),
 
+        //The UI language, one of i18n's SUPPORTED_LOCALES. Null means the user never picked one, which
+        //shows English. No CHECK: the list grows with each translation, and a CHECK rebuilds the table.
+        language: text(),
+
         //The search new applications go into and the applications page and
         //dashboard show. Null falls back to the newest open search.
         activeJobSearchId: text().references(() => jobSearchTable.id),

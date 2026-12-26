@@ -3,6 +3,7 @@
 import { contextBridge, ipcRenderer, webFrame } from 'electron'
 import { apiChannels, eventChannels, type TwoWeeksApi } from './shared/ipcContract'
 import type { SpellcheckBridge } from './shared/spellcheck'
+import { LANGUAGE_CHANNEL } from './shared/language'
 import { themeArgumentOf } from './shared/theme'
 
 // Built from apiChannels rather than listed by hand, so window.api's methods
@@ -33,6 +34,9 @@ const spellcheck: SpellcheckBridge = {
     suggestions: (word) => webFrame.getWordSuggestions(word),
 }
 contextBridge.exposeInMainWorld('spellcheck', spellcheck)
+
+// The UI language, before any page script words anything (docs/i18n.md).
+contextBridge.exposeInMainWorld('startupLanguage', ipcRenderer.sendSync(LANGUAGE_CHANNEL))
 
 // Stamps the theme main opened the window in on <html> before any page script
 // runs, so the inline style in index.html paints the opening frame in the

@@ -44,6 +44,7 @@
         "../src/i18n/**/*.json",
         "../src/i18n/index.ts",
         "../src/i18n/messages.ts",
+        "../src/i18n/translations.ts",
         "../src/i18n/locale.ts",
         "../src/i18n/translate.ts",
         "../src/i18n/format.ts",

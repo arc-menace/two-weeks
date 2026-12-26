@@ -61,6 +61,7 @@ import type {
     DeletedFolderContents,
     DeviceSettingsPatch,
 } from '../../models'
+import { SUPPORTED_LOCALES } from '../../i18n'
 import { GOAL_PERIODS, THEMES } from '../../models'
 import type { DeletableDbModel } from '../../models/modelAbstractions'
 import type { IpcContract, SocketContract } from '../../shared/ipcContract'
@@ -488,6 +489,7 @@ const deviceSettingsPatch = patchOf<Required<DeviceSettingsPatch>>({
     localAiContextTokens: num,
     localAiStallMinutes: num,
     theme: nullable(oneOf(...THEMES)),
+    language: nullable(oneOf(...SUPPORTED_LOCALES)),
     activeJobSearchId: nullableText,
     keyboardShortcuts: handlerChecked<ShortcutsPatch>(
         patchOf<Required<ShortcutsChange>>({

@@ -25,7 +25,12 @@ import {
     validationSettingsJson,
     aiPromptSettingsJson,
 } from './shared'
-import { insertDefaultStatusOptions } from './applicationStatusOptionHandler'
+import {
+    insertDefaultStatusOptions,
+    rewordDefaultStatusOptions,
+} from './applicationStatusOptionHandler'
+import { DEFAULT_STATUS_OPTIONS } from '../../shared/applicationStatus'
+import { isLocale, setLanguage } from '../../i18n'
 import { isAiEffort } from '../../shared/ai'
 import { AI_EFFORT_FIELDS, AI_MODEL_FIELDS } from '../../shared/aiTaskSettings'
 import { aiProviderById, checkModel, isAiProviderId } from '../ai/providers'
@@ -322,6 +327,10 @@ const DEVICE_WRITERS: Writers<
         (v) => THEMES.includes(v),
         () => new AppError('errors.data.userHandler.unknownTheme'),
     ),
+    language: nullOr(
+        (v) => isLocale(v),
+        () => new AppError('errors.data.userHandler.unknownLanguage'),
+    ),
     activeJobSearchId: keep,
     keyboardShortcuts: shortcutsJson,
 }
@@ -402,6 +411,18 @@ export async function GetDeviceSettings() {
     return mapDeviceSettings(rows[0])
 }
 
+/**
+ * Moves main to the picked language, ahead of the page reloading into it. The statuses a new user
+ * starts with were written before they could pick, so until onboarding ends the untouched ones follow;
+ * after that they are the user's data (docs/i18n.md).
+ */
+async function changeLanguage(language: DeviceSettings['language']) {
+    const before = DEFAULT_STATUS_OPTIONS.map((option) => option.status)
+    setLanguage(language)
+    const user = await GetUser()
+    if (user.onboardingCompletedAt === null) await rewordDefaultStatusOptions(before)
+}
+
 /** The resume folders aren't written here: only the `documents:*Folder` channels move them. */
 export async function UpdateDeviceSettings(patch: DeviceSettingsPatch) {
     const { current, saved } = await writeTransaction(async (tx) => {
@@ -433,6 +454,7 @@ export async function UpdateDeviceSettings(patch: DeviceSettingsPatch) {
     })
     // After the commit, so a failed save doesn't change what's sent; revoking stops the next send.
     setTelemetryConsent(saved.telemetryEnabled)
+    if (saved.language !== current.language) await changeLanguage(saved.language)
     const user = await readForUsage(GetUser)
     if (user) {
         const during = user.onboardingCompletedAt === null ? 'onboarding' : 'later'

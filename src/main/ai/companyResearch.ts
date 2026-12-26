@@ -20,7 +20,6 @@ import {
     type ResearchJob,
     type ResearchJobOutcome,
 } from '../../shared/companyResearch'
-import { formatRating } from '../../shared/companyRating'
 import { nowIso } from '../../db/clock'
 import { track } from '../telemetry/telemetry'
 import { bucket } from '../telemetry/events'
@@ -263,8 +262,7 @@ async function research(job: Job) {
         fields: JSON.stringify({
             url: company.url,
             reviewsUrl: company.reviewsUrl,
-            reviewsRating:
-                company.reviewsRating === null ? null : Number(formatRating(company.reviewsRating)),
+            reviewsRating: company.reviewsRating === null ? null : company.reviewsRating / 10,
         }),
     })
     if (signal.aborted) throw new TurnsClosedError()

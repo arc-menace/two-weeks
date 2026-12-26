@@ -1,7 +1,8 @@
 // The compensation editor's draft: what the parser and the database hand it
 // must come back unchanged, typed figures become hundredths and basis points,
 // and only what the row shows is ever written.
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { setLanguage } from '../../../src/i18n'
 import {
     compensationDraftOf,
     compensationDraftProblem,
@@ -13,6 +14,7 @@ import {
     itemFromDraft,
     newItemDraft,
     nextKind,
+    plain,
     readFigure,
     setItemKind,
     type CompensationDraft,
@@ -242,6 +244,36 @@ describe('typed figures', () => {
 
     it('reads blank as null', () => {
         expect(readFigure('  ')).toBeNull()
+    })
+
+    describe.each(['de', 'fr'] as const)('in %s', (language) => {
+        beforeEach(() => setLanguage(language))
+        afterEach(() => setLanguage(null))
+
+        it.each([
+            ['60.000', 60000],
+            ['1.234.567', 1234567],
+            ['60.000,50 €', 60000.5],
+            ['60 000', 60000],
+            ['7,5', 7.5],
+            ['7.5', 7.5],
+            ['1,5m', 1500000],
+            ['60.5k', 60500],
+            ['.5', 0.5],
+        ])('reads %j as %d', (text, expected) => {
+            expect(readFigure(text)).toBe(expected)
+        })
+
+        // 60 there, but far likelier the English 60000: refused rather than saved a thousandth the size
+        it.each(['60,000', '60,000,000', '1,2,3', '1.2.3'])('reads %j as not a number', (text) => {
+            expect(readFigure(text)).toBeNaN()
+        })
+
+        it('fills a saved figure in as it reads one', () => {
+            for (const value of [7.5, 60000, 1234567.89])
+                expect(readFigure(plain(value))).toBe(value)
+            expect(plain(7.5)).toBe('7,5')
+        })
     })
 
     it.each(['1o', '12k5', '-5', 'k', '1.2.3'])('reads %j as not a number', (text) => {

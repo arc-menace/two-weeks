@@ -169,6 +169,8 @@ slide in the direction of travel.
 
 - ONB-1: Welcome shows the two weeks logo, "Welcome" and "Let's get you hired." The button reads "Get
   started", with the theme toggle on the opposite side in place of Back.
+- ONB-38: The language list of SET-110 sits beside the theme toggle on the first step. Picking one there also
+  rewords the default statuses the user hasn't renamed. (sc-765)
 - ONB-2: Terms. Next is disabled until "I accept the terms" is checked. "Read the terms" expands the
   terms and a license summary. A "Share anonymous usage data" switch is optional, on by default, and
   reads "Crash reports go to Sentry, and which features you use and which job sites your listings come
@@ -830,6 +832,8 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
 - COMP-5: Each row picks a measure: Amount (min to max, per hour/day/week/month/year/one time),
   Percent (min to max, of base pay/revenue/the premium), Count (with days/weeks/hours), and Unlimited
   for Paid time off and Sick leave only. Only the chosen measure's fields are saved.
+- COMP-18: In German and French, figures are read and filled in with a decimal comma: "60.000" is 60000 and
+  "7,5" is 7.5. "60,000" shows as not a number there. (sc-765)
 - COMP-6: Figures accept "150k", "1.2m", commas, spaces, currency symbols and %. Unreadable text
   shows "'<text>' isn't a number."; min above max shows "The low end is above the high end."; a
   non-whole count shows "Use a whole number."
@@ -3107,6 +3111,11 @@ All controls write immediately unless they have their own Save.
 
 - SET-1: "Theme" has three choices, "Light", "Dark" and "System", with the saved one selected
   ("System" when none is saved). "System" follows the OS again after a pick.
+- SET-110: "Language" lists "English", "Deutsch", "Español (México)" and "Français", each in its own language, with
+  English selected until one is picked. A pick saves and reloads the window in that language, on the same page.
+  Under it: "two weeks will reload. What you already saved, including your status names, stays as it is."
+  (sc-765)
+- SET-111: "Reset to defaults" under statuses writes the default names in the current language. (sc-765)
 - SET-78: The page shows no "Settings" title; "General" is the first heading. Screen readers still get
   "Settings" as the page heading.
 - SET-79: A setting whose switch sits across the row from its title (the General switches, Application

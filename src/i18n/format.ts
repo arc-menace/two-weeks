@@ -33,6 +33,12 @@ export const relativeTimeFormatter = (options?: Intl.RelativeTimeFormatOptions) 
 export const formatNumber = (value: number, options?: Intl.NumberFormatOptions) =>
     numberFormatter(options).format(value)
 
+/** What the format locale writes before decimals: `.`, or `,` in German and French. */
+export const decimalMark = () =>
+    numberFormatter()
+        .formatToParts(1.5)
+        .find((part) => part.type === 'decimal')?.value ?? '.'
+
 /** `$1,234.50`, or `1,234.50 XYZ` for a code Intl doesn't know. */
 export function formatCurrency(
     amount: number,

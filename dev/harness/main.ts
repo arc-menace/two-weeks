@@ -1,12 +1,13 @@
 // Mounts one component without App.vue, which needs Electron's window.api.
 // Serve with the renderer-web launch config, then open
-// /dev/harness/?fixture=<file in fixtures/>&theme=dark (theme is optional).
+// /dev/harness/?fixture=<file in fixtures/>&theme=dark&lang=de (theme and lang are optional).
 import '../../src/index.css'
 import { createApp, h, type Component } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 
 import { trackScrollbarStyle } from '../../src/scrollbars'
-import { initLocale } from '../../src/i18n'
+import { initLocale, isLocale } from '../../src/i18n'
+import '../../src/i18n/translations'
 import { createAppI18n } from '../../src/i18n/vue'
 import { useUserStore } from '../../src/store/user'
 import { buildUser } from '../../test/renderer/helpers/models'
@@ -21,7 +22,8 @@ const name = params.get('fixture')
 // index.css keys its dark tokens off this, as App.vue sets it in the app.
 if (dark) document.documentElement.dataset.theme = 'dark'
 trackScrollbarStyle()
-initLocale(navigator.language)
+const lang = params.get('lang')
+initLocale(navigator.language, isLocale(lang) ? lang : null)
 
 const load = name ? fixtures[`./fixtures/${name}.ts`] : undefined
 const Fixture: Component = load

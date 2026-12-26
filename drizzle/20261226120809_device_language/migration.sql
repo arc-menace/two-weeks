@@ -1,0 +1,1 @@
+ALTER TABLE `deviceSettings_table` ADD `language` text;

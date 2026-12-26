@@ -66,6 +66,12 @@ export const PERCENT_BASES = [
     option('premium', 'shared.compensation.percentBases.premium'),
 ] as const
 
+/** A base on its own, for a sentence; `PERCENT_BASES` reads after a figure. */
+const PERCENT_BASE_NAMES: Record<string, MessageKey> = {
+    revenue: 'shared.compensation.percentBaseNames.revenue',
+    premium: 'shared.compensation.percentBaseNames.premium',
+}
+
 export const MAX_HOURS_PER_WEEK = 168
 export const DEFAULT_HOURS_PER_WEEK = 40
 const WEEKS_PER_YEAR = 52
@@ -294,10 +300,12 @@ export function estimateCompensation(pkg: Estimable): CompensationEstimate {
                 continue
             }
             if ((item.percentOf ?? 'base') !== 'base') {
+                const of = item.percentOf ?? ''
+                const baseName = PERCENT_BASE_NAMES[of]
                 warnings.push(
                     t('shared.compensation.warnings.unknownPercentOf', {
                         name,
-                        percentOf: item.percentOf ?? '',
+                        percentOf: baseName ? t(baseName) : of,
                     }),
                 )
                 continue

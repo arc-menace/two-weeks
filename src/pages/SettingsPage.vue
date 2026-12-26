@@ -46,6 +46,18 @@
                             <ThemeSetting />
                         </section>
 
+                        <section class="flex items-start justify-between gap-4">
+                            <div class="min-w-0">
+                                <h3 class="text-base font-semibold">
+                                    {{ $t('pages.settings.language') }}
+                                </h3>
+                                <p class="text-ink-soft mt-0.5 text-sm">
+                                    {{ $t('settings.languageSetting.hint') }}
+                                </p>
+                            </div>
+                            <LanguageSetting class="w-48 flex-none" />
+                        </section>
+
                         <section class="tw-setting-row flex items-center justify-between gap-4">
                             <div class="min-w-0">
                                 <h3 class="text-base font-semibold">
@@ -415,6 +427,7 @@ import ShortcutSettings from '../components/settings/ShortcutSettings.vue'
 import CalendarSettings from '../components/settings/CalendarSettings.vue'
 import StatusOptionsSettings from '../components/settings/StatusOptionsSettings.vue'
 import SupportSettings from '../components/settings/SupportSettings.vue'
+import LanguageSetting from '../components/settings/LanguageSetting.vue'
 import ThemeSetting from '../components/settings/ThemeSetting.vue'
 import AiModelsError from '../components/ui/AiModelsError.vue'
 import LimitedModelNote from '../components/ui/LimitedModelNote.vue'

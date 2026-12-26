@@ -3,6 +3,7 @@ import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type Locale } from './messages'
 
 let ui: Locale = DEFAULT_LOCALE
 let formats: string = DEFAULT_LOCALE
+let systemTag: string | undefined
 
 const languageOf = (tag: string) => tag.split(/[-_]/)[0]!.toLowerCase()
 
@@ -16,16 +17,24 @@ function canonical(system: string | undefined) {
 }
 
 /**
- * Picks the UI language from the system's, falling back to English, and formats with the system
- * locale when it speaks that language, so an en-GB system keeps its day-first dates in English.
+ * Sets the UI language, English unless the user picked one, and formats with the system locale when
+ * it speaks that language, so an en-GB system keeps its day-first dates in English.
  */
-export function initLocale(system: string | undefined) {
-    const tag = canonical(system)
-    ui = SUPPORTED_LOCALES.find((l) => tag && languageOf(tag) === languageOf(l)) ?? DEFAULT_LOCALE
-    formats = tag && languageOf(tag) === languageOf(ui) ? tag : ui
+export function initLocale(system: string | undefined, language: Locale | null = null) {
+    systemTag = canonical(system)
+    setLanguage(language)
 }
 
-/** The catalog's locale, `en`. */
+/** Moves to another UI language on the system `initLocale` was given. */
+export function setLanguage(language: Locale | null) {
+    ui = language ?? DEFAULT_LOCALE
+    formats = systemTag && languageOf(systemTag) === languageOf(ui) ? systemTag : ui
+}
+
+export const isLocale = (value: unknown): value is Locale =>
+    (SUPPORTED_LOCALES as readonly unknown[]).includes(value)
+
+/** The catalog's locale, `en` or `es-MX`. */
 export const uiLocale = () => ui
 
 /** The BCP 47 tag dates, numbers and sorting use, `en-US`. */

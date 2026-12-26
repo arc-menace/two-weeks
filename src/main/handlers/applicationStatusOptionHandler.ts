@@ -1,4 +1,4 @@
-import { asc, max } from 'drizzle-orm'
+import { asc, eq, max } from 'drizzle-orm'
 import { getDb, writeTransaction } from '../../db'
 import { notDeleted } from '../../db/filters'
 import * as schema from '../../db/schema'
@@ -164,6 +164,25 @@ export async function insertDefaultStatusOptions(tx: Tx) {
             sortOrder: keys[index]!,
         })),
     )
+}
+
+/** Rewords the options still named as the defaults were (`before`, in their order) in the current language. */
+export async function rewordDefaultStatusOptions(before: string[]) {
+    const table = schema.applicationStatusOptionTable
+    await writeTransaction(async (tx) => {
+        const rows = await tx
+            .select({ id: table.id, status: table.status })
+            .from(table)
+            .where(notDeleted(table))
+        for (const row of rows) {
+            const status = DEFAULT_STATUS_OPTIONS[before.indexOf(row.status)]?.status
+            if (!status || status === row.status) continue
+            await tx
+                .update(table)
+                .set({ status, objectUpdated: nowIso() })
+                .where(eq(table.id, row.id))
+        }
+    })
 }
 
 /** Soft-deletes the current list and writes the defaults in its place. Safe for
