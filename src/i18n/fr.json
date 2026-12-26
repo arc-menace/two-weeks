@@ -31,7 +31,15 @@
         "windowLoadFailed": "two weeks n’a pas pu charger sa fenêtre",
         "startFailed": {
             "title": "two weeks n’a pas pu démarrer",
-            "detail": "La base de données n’a pas pu être préparée.\n\n{error}"
+            "detail": "La base de données n’a pas pu être préparée.\n\n{error}",
+            "updateFailed": "Vos données n’ont pas pu être mises à jour pour cette version et ont donc été laissées telles quelles. Une version plus récente corrigera peut-être le problème : {url}\n\nUne sauvegarde se trouve ici :\n{backup}\n\n{error}",
+            "restoreFailed": "La sauvegarde n’a pas pu être mise en place, et vos données d’avant n’ont pas pu être rétablies. Rouvrez two weeks pour réessayer.\n\nVos données d’avant la restauration se trouvent ici :\n{backup}\n\n{error}",
+            "showBackup": "Afficher la sauvegarde",
+            "quit": "Quitter"
+        },
+        "restoreUndone": {
+            "title": "La sauvegarde n’a pas pu être restaurée",
+            "detail": "Vos données sont comme avant.\n\n{error}"
         },
         "crashed": {
             "message": "two weeks a cessé de fonctionner.",
@@ -51,6 +59,8 @@
             "exportEvents": "Exporter les événements",
             "saveWorkSearchReport": "Enregistrer le rapport de recherche d’emploi",
             "saveBugReport": "Enregistrer le rapport de bug",
+            "saveBackup": "Enregistrer la sauvegarde",
+            "openBackup": "Choisir une sauvegarde",
             "importTemplate": "Importer un modèle",
             "addFont": "Ajouter une police",
             "exportDocument": "Exporter le document",
@@ -68,7 +78,8 @@
             "fonts": "Polices",
             "spreadsheets": "Feuilles de calcul",
             "resumes": "CV",
-            "zip": "Archive ZIP"
+            "zip": "Archive ZIP",
+            "backups": "Sauvegardes"
         },
         "logWindowTitle": "Journaux de two weeks"
     },
@@ -2955,6 +2966,17 @@
         "dataSettings": {
             "importTitle": "Importer des candidatures",
             "importButton": "Importer des candidatures…",
+            "backupTitle": "Sauvegarder",
+            "backupHint": "Sauvegarde tout sauf vos dossiers de CV, que vous pouvez copier vous-même.",
+            "backupButton": "Sauvegarder maintenant…",
+            "backupSaved": "Sauvegarde enregistrée.",
+            "restoreTitle": "Restaurer",
+            "restoreHint": "Remplace le contenu actuel par une sauvegarde.",
+            "restoreButton": "Restaurer depuis un fichier…",
+            "restoreConfirmTitle": "Restaurer cette sauvegarde ?",
+            "restoreConfirm": "Tout revient à l’état du {date}. L’application sauvegarde d’abord vos données actuelles, puis redémarre.",
+            "restoreConfirmDatabase": "Vos données reviennent à l’état du {date}. Cette copie ne contient ni images ni fichiers joints : ceux ajoutés ou supprimés depuis peuvent donc manquer. L’application sauvegarde d’abord vos données actuelles, puis redémarre.",
+            "restoreConfirmButton": "Restaurer et redémarrer",
             "purgeTitle": "Anciennes conversations IA",
             "purgeHint": "Supprime les interviews et les chats IA inactifs depuis 30 jours, y compris ceux qui ne sont pas terminés.",
             "purgeButton": "Supprimer les anciennes conversations",
@@ -3963,6 +3985,21 @@
     "errors": {
         "common": {
             "channelFailed": "Échec de {channel}"
+        },
+        "backup": {
+            "backupFile": {
+                "saveFailed": "Impossible d’enregistrer la sauvegarde dans {file}.",
+                "tooLarge": "Vos données sont trop volumineuses pour un seul fichier de sauvegarde (plus de 1,9 Go)."
+            },
+            "restore": {
+                "notABackup": "Ce fichier n’est pas une sauvegarde de two weeks, ou il est endommagé.",
+                "newer": "Cette sauvegarde vient d’une version plus récente de two weeks. Mettez l’application à jour, puis restaurez-la.",
+                "migrationFailed": "Cette sauvegarde n’a pas pu être mise à jour pour cette version de two weeks.",
+                "readFailed": "Impossible de lire ce fichier.",
+                "closed": "La sauvegarde n’est plus ouverte. Choisissez-la de nouveau.",
+                "calledOff": "La restauration a été annulée. Rien n’a été remplacé.",
+                "restarting": "Ceci n’a pas été enregistré, car two weeks se ferme pour restaurer une sauvegarde."
+            }
         },
         "ai": {
             "aiTask": {

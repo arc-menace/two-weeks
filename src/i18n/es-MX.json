@@ -31,7 +31,15 @@
         "windowLoadFailed": "two weeks no pudo cargar su ventana",
         "startFailed": {
             "title": "two weeks no pudo iniciar",
-            "detail": "No se pudo preparar la base de datos.\n\n{error}"
+            "detail": "No se pudo preparar la base de datos.\n\n{error}",
+            "updateFailed": "No se pudieron actualizar tus datos para esta versión, así que se dejaron como estaban. Es posible que una versión más nueva lo corrija: {url}\n\nHay un respaldo en:\n{backup}\n\n{error}",
+            "restoreFailed": "No se pudo aplicar el respaldo ni recuperar los datos que tenías antes. Vuelve a abrir two weeks para reintentarlo.\n\nTus datos de antes de la restauración están en:\n{backup}\n\n{error}",
+            "showBackup": "Mostrar respaldo",
+            "quit": "Salir"
+        },
+        "restoreUndone": {
+            "title": "No se pudo restaurar el respaldo",
+            "detail": "Tus datos están como antes.\n\n{error}"
         },
         "crashed": {
             "message": "two weeks dejó de funcionar.",
@@ -51,6 +59,8 @@
             "exportEvents": "Exportar eventos",
             "saveWorkSearchReport": "Guardar reporte de búsqueda de empleo",
             "saveBugReport": "Guardar reporte de error",
+            "saveBackup": "Guardar respaldo",
+            "openBackup": "Elegir un respaldo",
             "importTemplate": "Importar una plantilla",
             "addFont": "Agregar una fuente",
             "exportDocument": "Exportar documento",
@@ -68,7 +78,8 @@
             "fonts": "Fuentes",
             "spreadsheets": "Hojas de cálculo",
             "resumes": "CV",
-            "zip": "Archivo zip"
+            "zip": "Archivo zip",
+            "backups": "Respaldos"
         },
         "logWindowTitle": "Registros de two weeks"
     },
@@ -2955,6 +2966,17 @@
         "dataSettings": {
             "importTitle": "Importar postulaciones",
             "importButton": "Importar postulaciones…",
+            "backupTitle": "Respaldar",
+            "backupHint": "Guarda todo excepto tus carpetas de CV, que puedes copiar por tu cuenta.",
+            "backupButton": "Respaldar ahora…",
+            "backupSaved": "Respaldo guardado.",
+            "restoreTitle": "Restaurar",
+            "restoreHint": "Reemplaza lo que hay aquí con un respaldo.",
+            "restoreButton": "Restaurar desde un archivo…",
+            "restoreConfirmTitle": "¿Restaurar este respaldo?",
+            "restoreConfirm": "Todo vuelve a como estaba el {date}. La app primero respalda tus datos actuales y luego se reinicia.",
+            "restoreConfirmDatabase": "Tus datos vuelven a como estaban el {date}. Esta copia no incluye imágenes ni archivos adjuntos, así que pueden faltar los que se agregaron o eliminaron desde entonces. La app primero respalda tus datos actuales y luego se reinicia.",
+            "restoreConfirmButton": "Restaurar y reiniciar",
             "purgeTitle": "Conversaciones de IA antiguas",
             "purgeHint": "Elimina entrevistas con IA y chats de IA sin actividad en 30 días, incluso los que no terminaste.",
             "purgeButton": "Eliminar conversaciones antiguas",
@@ -3963,6 +3985,21 @@
     "errors": {
         "common": {
             "channelFailed": "Falló {channel}"
+        },
+        "backup": {
+            "backupFile": {
+                "saveFailed": "No se pudo guardar el respaldo en {file}.",
+                "tooLarge": "Tus datos son demasiado grandes para un solo archivo de respaldo (más de 1.9 GB)."
+            },
+            "restore": {
+                "notABackup": "Ese archivo no es un respaldo de two weeks o está dañado.",
+                "newer": "Este respaldo es de una versión más nueva de two weeks. Actualiza la app y luego restáuralo.",
+                "migrationFailed": "No se pudo actualizar este respaldo para esta versión de two weeks.",
+                "readFailed": "No se pudo leer ese archivo.",
+                "closed": "El respaldo ya no está abierto. Elígelo de nuevo.",
+                "calledOff": "Se canceló la restauración. No se reemplazó nada.",
+                "restarting": "Esto no se guardó porque two weeks se está cerrando para restaurar un respaldo."
+            }
         },
         "ai": {
             "aiTask": {
