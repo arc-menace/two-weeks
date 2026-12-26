@@ -90,6 +90,10 @@ const TEACHING: {
 // What the app shows only with its "AI features" setting on.
 const AI_FEATURES: { name: string; body: string }[] = [
     {
+        name: 'Tailor Resume',
+        body: "Edits your resume to fit a job listing, using what's in your journal. You accept or reject each change.",
+    },
+    {
         name: 'Interview me',
         body: 'Answer a few questions about a past job and it drafts the journal entries for you to save.',
     },
@@ -289,6 +293,10 @@ const EXTRAS: { title: string; body: string; ai?: string }[] = [
                 Every document runs validation to check things like page count as well as whether a
                 resume parser can read it.
             </p>
+            <AiSlot
+                name="Tailor Resume"
+                body="AI rewrites your resume for the job, working from the listing and your journal. It flags claims your journal doesn't back up, and you accept or reject each change."
+            />
         </div>
         <div class="stage">
             <ResumePiece />
