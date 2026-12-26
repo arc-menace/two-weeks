@@ -149,7 +149,7 @@ avant une semaine chargée. « Rémunération » et « Pour/contre » classe
 nouveau sur le tri actif pour en inverser le sens.
 
 Filtrer. « Favoris » montre les candidatures que vous avez marquées d’une étoile. Cliquez sur l’étoile d’une
-fiche pour la marquer sans l’ouvrir. « Non envoyées » montre les postes que vous avez enregistrés et auxquels
+fiche pour la marquer sans l’ouvrir. « Enregistrées uniquement » montre les postes que vous avez enregistrés et auxquels
 vous n’avez pas encore postulé, ce qui fait office de liste de choses à faire. « Statuts · Sélection : N » vous
 laisse choisir précisément quels statuts afficher.
 

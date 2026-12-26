@@ -22,7 +22,7 @@ Le poste s’ouvre dans un onglet à côté de la liste. Sa chronologie compte u
 « Enregistrée », daté d’aujourd’hui.
 
 Enregistrer d’abord est pratique quand vous trouvez des postes plus vite que vous ne pouvez y postuler. Le
-filtre « Non envoyées » de la liste montre alors ceux pour lesquels il vous reste à candidater.
+filtre « Enregistrées uniquement » de la liste montre alors ceux pour lesquels il vous reste à candidater.
 
 [Candidatures](/fr/guide/applications) présente le formulaire, la rémunération et ce qu’une lecture peut remplir.
 
@@ -48,7 +48,7 @@ obtenez les deux événements d’un coup.
 Quand l’entreprise répond en proposant un premier échange téléphonique ou un entretien, inscrivez-le dans la
 chronologie.
 
-1. Cliquez sur « Ajouter un événement » et choisissez « Premier échange » ou « Entretien ».
+1. Cliquez sur « Ajouter un événement » et choisissez « Entretien de présélection » ou « Entretien ».
 2. Réglez la date et l’heure. Indiquez l’adresse ou le lien de réunion comme lieu.
 3. Enregistrez, puis cliquez sur « Ajouter au calendrier » sur l’événement pour l’envoyer à votre application
    de calendrier.

@@ -153,7 +153,7 @@ coup.
 - La création ou la suppression d’une candidature, d’un événement de chronologie, d’un pour ou d’un contre,
   d’une entreprise, d’une expérience professionnelle, d’un fait marquant, d’un contact ou d’une référence.
 - La suppression d’une recherche d’emploi, d’un statut ou d’une règle de pour et contre automatique dans
-  Paramètres, et « Rétablir les valeurs par défaut » sur la liste des statuts.
+  Paramètres, et « Réinitialiser les valeurs par défaut » sur la liste des statuts.
 - La fermeture, l’épinglage et le désépinglage d’onglets.
 - La création, le déplacement ou la suppression d’un dossier dans le panneau Documents de la page Documents, et
   le glissement d’un élément dans l’un d’eux.
