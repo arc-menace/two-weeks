@@ -31,7 +31,15 @@
         "windowLoadFailed": "two weeks no pudo cargar su ventana",
         "startFailed": {
             "title": "two weeks no pudo iniciar",
-            "detail": "No se pudo preparar la base de datos.\n\n{error}"
+            "detail": "No se pudo preparar la base de datos.\n\n{error}",
+            "updateFailed": "No se pudieron actualizar tus datos para esta versión, así que se dejaron como estaban. Es posible que una versión más nueva lo corrija: {url}\n\nHay un respaldo en:\n{backup}\n\n{error}",
+            "restoreFailed": "No se pudo aplicar el respaldo ni recuperar los datos que tenías antes. Vuelve a abrir two weeks para reintentarlo.\n\nTus datos de antes de la restauración están en:\n{backup}\n\n{error}",
+            "showBackup": "Mostrar respaldo",
+            "quit": "Salir"
+        },
+        "restoreUndone": {
+            "title": "No se pudo restaurar el respaldo",
+            "detail": "Tus datos están como antes.\n\n{error}"
         },
         "crashed": {
             "message": "two weeks dejó de funcionar.",
@@ -42,7 +50,7 @@
         "pick": {
             "logo": "Elegir una imagen de logo",
             "photo": "Elegir una foto",
-            "primaryResumeFolder": "Elegir la carpeta de CV principal",
+            "primaryResumeFolder": "Elegir la carpeta principal de CV",
             "resumeFolder": "Agregar una carpeta de CV",
             "savePdf": "Guardar PDF",
             "attachResume": "Adjuntar un CV",
@@ -51,6 +59,8 @@
             "exportEvents": "Exportar eventos",
             "saveWorkSearchReport": "Guardar reporte de búsqueda de empleo",
             "saveBugReport": "Guardar reporte de error",
+            "saveBackup": "Guardar respaldo",
+            "openBackup": "Elegir un respaldo",
             "importTemplate": "Importar una plantilla",
             "addFont": "Agregar una fuente",
             "exportDocument": "Exportar documento",
@@ -68,7 +78,8 @@
             "fonts": "Fuentes",
             "spreadsheets": "Hojas de cálculo",
             "resumes": "CV",
-            "zip": "Archivo zip"
+            "zip": "Archivo zip",
+            "backups": "Respaldos"
         },
         "logWindowTitle": "Registros de two weeks"
     },
@@ -93,14 +104,14 @@
             "editRole": "Editar rol",
             "removePrompt": "¿Quitar de esta postulación?",
             "role": "Rol",
-            "rolePlaceholder": "reclutamiento, entrevistas…",
+            "rolePlaceholder": "reclutador(a), entrevistador(a)…",
             "person": "Persona",
             "personPlaceholder": "Busca personas o escribe un nombre nuevo",
             "roles": {
-                "recruiter": "reclutamiento",
+                "recruiter": "reclutador(a)",
                 "hiringManager": "responsable de la vacante",
-                "interviewer": "entrevistas",
-                "referrer": "recomendación"
+                "interviewer": "entrevistador(a)",
+                "referrer": "quien me recomendó"
             }
         },
         "documentsSection": {
@@ -119,7 +130,7 @@
             },
             "noFolderDocuments": "Aún no hay documentos en tu carpeta de CV.",
             "attachFile": "Adjuntar archivo…",
-            "pickFromResumes": "Elegir de mis CV",
+            "pickFromResumes": "Elegir de tus CV",
             "inResumeFolder": "Carpeta de CV",
             "file": "Archivo",
             "fileNotFound": "Archivo no encontrado",
@@ -160,7 +171,7 @@
             "savedOnlyTitle": "Solo postulaciones que no han pasado del paso Guardada",
             "savedOnly": "Solo guardadas",
             "statuses": "Estados",
-            "selected": "seleccionados: {count}",
+            "selected": "Seleccionados: {count}",
             "showAll": "Mostrar todos",
             "default": "Predeterminado",
             "sortDirectionNote": "({direction})"
@@ -187,7 +198,7 @@
             "deleteQuestion": "Eliminar pregunta",
             "empty": "Aún no hay preguntas. Agrega las que pide el formulario de postulación para preparar tus respuestas aquí.",
             "question": "Pregunta",
-            "questionPlaceholder": "La pregunta tal como aparece en la postulación"
+            "questionPlaceholder": "La pregunta tal como aparece en el formulario de postulación"
         },
         "summaryCard": {
             "untitled": "Postulación sin título",
@@ -370,7 +381,7 @@
         },
         "questionEditor": {
             "question": "Pregunta",
-            "questionPlaceholder": "La pregunta tal como aparece en la postulación",
+            "questionPlaceholder": "La pregunta tal como aparece en el formulario de postulación",
             "answerPlaceholder": "Tu respuesta"
         },
         "questionLimitControls": {
@@ -582,17 +593,17 @@
             "duplicateIn": "Ya agregada en {search}: {what}",
             "duplicate": "Ya agregada: {what}",
             "exampleTitles": {
-                "softwareEngineer": "Ingeniería de software",
-                "registeredNurse": "Enfermería general",
+                "softwareEngineer": "Ingeniero(a) de software",
+                "registeredNurse": "Enfermero(a) general",
                 "productManager": "Product Manager",
                 "dataAnalyst": "Analista de datos",
-                "lineCook": "Ayudante de cocina",
+                "lineCook": "Cocinero(a) de línea",
                 "electrician": "Electricista",
-                "marketingCoordinator": "Coordinación de marketing",
-                "accountExecutive": "Representante de ventas",
+                "marketingCoordinator": "Coordinador(a) de marketing",
+                "accountExecutive": "Ejecutivo(a) de cuenta",
                 "dentalHygienist": "Higienista dental",
                 "warehouseAssociate": "Auxiliar de almacén",
-                "graphicDesigner": "Diseño gráfico",
+                "graphicDesigner": "Diseñador(a) gráfico(a)",
                 "highSchoolMathTeacher": "Docente de matemáticas de preparatoria",
                 "customerSuccessManager": "Customer Success Manager",
                 "pharmacyTechnician": "Auxiliar de farmacia",
@@ -600,14 +611,14 @@
                 "truckDriver": "Chofer de camión",
                 "financialAnalyst": "Analista de finanzas",
                 "barista": "Barista",
-                "mechanicalEngineer": "Ingeniería mecánica",
+                "mechanicalEngineer": "Ingeniero(a) mecánico(a)",
                 "hrGeneralist": "Generalista de Recursos Humanos",
                 "paralegal": "Asistente legal",
                 "physicalTherapist": "Fisioterapeuta",
                 "devopsEngineer": "DevOps Engineer",
                 "executiveAssistant": "Asistente de dirección",
                 "storeManager": "Gerente de tienda",
-                "welder": "Especialista en soldadura",
+                "welder": "Soldador(a)",
                 "socialMediaManager": "Community Manager",
                 "veterinaryTechnician": "Auxiliar de veterinaria",
                 "projectManager": "Gerente de proyectos",
@@ -615,8 +626,8 @@
                 "machineLearningEngineer": "Especialista en machine learning",
                 "medicalAssistant": "Asistente de consultorio médico",
                 "bookkeeper": "Auxiliar contable",
-                "carpenter": "Carpintería",
-                "recruiter": "Especialista en reclutamiento",
+                "carpenter": "Carpintero(a)",
+                "recruiter": "Reclutador(a)",
                 "parkRanger": "Guardaparques"
             }
         }
@@ -1224,10 +1235,10 @@
             }
         },
         "toolsPanel": {
-            "label": "Herramientas dev de la página",
-            "heading": "Herramientas dev",
-            "close": "Cerrar herramientas dev",
-            "empty": "No hay opciones dev en esta página.",
+            "label": "Herramientas de desarrollo de la página",
+            "heading": "Herramientas de desarrollo",
+            "close": "Cerrar herramientas de desarrollo",
+            "empty": "No hay opciones de desarrollo en esta página.",
             "app": "App",
             "pretendNoAi": "Simular que no hay herramientas de IA instaladas",
             "darkTheme": "Tema oscuro",
@@ -1643,17 +1654,17 @@
             "addReference": "Agregar referencia"
         },
         "relationshipField": {
-            "placeholder": "jefatura directa, colega…",
+            "placeholder": "jefe(a) directo(a), colega…",
             "suggestions": {
-                "manager": "jefatura directa",
+                "manager": "jefe(a) directo(a)",
                 "peer": "colega",
                 "directReport": "persona a mi cargo",
                 "client": "cliente",
-                "mentor": "mentoría"
+                "mentor": "mentor(a)"
             }
         },
         "resumeChangeList": {
-            "newField": "{label} (nuevo)",
+            "newField": "{label} (campo nuevo)",
             "removesText": "quita parte de tu texto",
             "fieldLabel": "{label}:"
         },
@@ -1669,7 +1680,7 @@
             "chipYearsLabel": "Tu experiencia",
             "noteOn": "Nota sobre {name}",
             "noteInputPlaceholder": "En tus propias palabras",
-            "taggedOn": "Etiqueta en {uses}",
+            "taggedOn": "Etiquetada en {uses}",
             "notTagged": "Sin etiquetar en ningún lado",
             "editNoteOn": "Editar nota sobre {name}",
             "editNote": "Editar nota",
@@ -1867,8 +1878,8 @@
             "restartToUpdateTitle": "Cierra two weeks e instala la actualización",
             "updateAvailable": "Actualización disponible",
             "updateAvailableTitle": "La versión {version} está disponible. Abre su página de descarga.",
-            "devTools": "Herramientas dev",
-            "devToolsTitle": "Herramientas dev ({binding})",
+            "devTools": "Herramientas de desarrollo",
+            "devToolsTitle": "Herramientas de desarrollo ({binding})",
             "reportBug": "Reportar un error",
             "collapse": "Contraer",
             "expandSidebar": "Expandir barra lateral",
@@ -1919,7 +1930,7 @@
                 "importedTemplate": "Plantilla importada"
             },
             "history": {
-                "resetNotice": "No se pudo leer el historial de versiones de la carpeta de CV, así que empezó de nuevo. Tus documentos no cambiaron."
+                "resetNotice": "No se pudo leer el historial de versiones de la carpeta de CV, así que el historial se reinició. Tus documentos no cambiaron."
             }
         },
         "render": {
@@ -2026,9 +2037,9 @@
             "readTerms": "Leer los términos",
             "terms": {
                 "storage": "Tus postulaciones, notas, CV y datos de empresas se guardan localmente en esta computadora. two weeks no los sube a ningún lado y no necesitas una cuenta.",
-                "ai": "Las funciones que usan una herramienta de IA la ejecutan en este equipo, con las credenciales que hayas configurado para ella. Todo lo que envíes a esa herramienta se rige por los términos de la propia herramienta.",
+                "ai": "Las funciones que usan una herramienta de IA la ejecutan en esta computadora, con las credenciales que hayas configurado para ella. Todo lo que envíes a esa herramienta se rige por los términos de la propia herramienta.",
                 "noGuarantee": "two weeks no garantiza ningún resultado de tu búsqueda de empleo y no se hace responsable de fechas límite incumplidas, datos perdidos ni decisiones tomadas a partir de lo que te muestra.",
-                "license": "two weeks es software libre bajo la Licencia Pública General Affero de GNU, versión 3 o posterior, que se ofrece tal cual y sin garantía de ningún tipo. Puedes usarlo, estudiarlo, compartirlo y modificarlo. Si compartes una versión modificada, debe tener la misma licencia e incluir su código fuente. La licencia completa está en Configuración, en Acerca de."
+                "license": "two weeks es software libre bajo la Licencia Pública General Affero de GNU, versión 3 o posterior, y se ofrece tal cual, sin garantía de ningún tipo. Puedes usarlo, estudiarlo, compartirlo y modificarlo. Si compartes una versión modificada, debe tener la misma licencia e incluir su código fuente. La licencia completa está en Configuración, en Acerca de."
             },
             "telemetry": "Compartir datos de uso anónimos",
             "telemetryOff": "Puedes desactivarlo en Configuración."
@@ -2614,7 +2625,7 @@
             "create": "Crear",
             "untitledApplication": "Postulación sin título",
             "copyOption": "{application}: {name}",
-            "useTemplate": "Ninguno, usar la plantilla"
+            "useTemplate": "Usar la plantilla, sin copiar"
         },
         "newDefaultDialog": {
             "newDefault": "Nueva predeterminada"
@@ -2645,7 +2656,7 @@
         "newQuestionDialog": {
             "title": "Agregar pregunta",
             "question": "Pregunta",
-            "placeholder": "La pregunta tal como aparece en la postulación"
+            "placeholder": "La pregunta tal como aparece en el formulario de postulación"
         },
         "pdfDragHandle": {
             "titleDirty": "Arrastra el PDF guardado a un campo de carga o a una carpeta, o presiona Enter para guardarlo. No incluye los cambios sin guardar.",
@@ -2772,7 +2783,7 @@
             "label": "Chat de IA",
             "resize": "Ajustar el tamaño del chat de IA",
             "settings": "Configuración del chat de IA",
-            "checkClaimsTitle": "Compara las afirmaciones del documento con tu bitácora",
+            "checkClaimsTitle": "Verificar las afirmaciones del documento con tu bitácora",
             "checkClaims": "Verificar afirmaciones",
             "newChat": "Nuevo chat",
             "hide": "Ocultar el chat de IA",
@@ -2845,7 +2856,7 @@
             "styleDefault": "Predeterminado del estilo",
             "notOneLine": "Edita {key} en el markdown: no está en una sola línea.",
             "addFailed": "No se pudo agregar {font}: {error}",
-            "unreadable": "{name} se agregó a .fonts, pero no se pudo leer ninguna fuente que contiene",
+            "unreadable": "{name} se agregó a .fonts, pero no se pudo leer ninguna de las fuentes que contiene",
             "addFontFailed": "No se pudo agregar la fuente: {error}",
             "fontsFailed": "No se cargaron las fuentes de esta computadora, así que las listas de fuentes no las incluyen: {error}"
         },
@@ -2856,7 +2867,7 @@
                 "file": "Archivo"
             },
             "replace": "Copiar estilo de…",
-            "reset": "Restablecer los valores del estilo",
+            "reset": "Restablecer los valores predeterminados del estilo",
             "guide": "Guía del CV",
             "saveFirst": "Primero guarda tus cambios"
         },
@@ -2866,7 +2877,7 @@
             "styleChanged": "Cambió su estilo.",
             "updateStyle": "Actualizar estilo",
             "review": "Revisar cambios",
-            "markUpToDate": "Marcar como al día",
+            "markUpToDate": "Marcar como actualizado",
             "title": "Cambios en “{name}”",
             "unchanged": "El texto de la plantilla volvió a ser el mismo que cuando creaste este documento.",
             "copyTo": {
@@ -2908,7 +2919,7 @@
             "licenseButton": "Licencia",
             "noticesButton": "Avisos de terceros",
             "checking": "Revisando…",
-            "termsNotAccepted": "Aún no se aceptan los términos.",
+            "termsNotAccepted": "Aún no has aceptado los términos.",
             "termsAccepted": "Términos aceptados el {day}.",
             "cantRun": "No se puede ejecutar: {error}",
             "updateChecking": "Buscando actualizaciones…",
@@ -2955,6 +2966,17 @@
         "dataSettings": {
             "importTitle": "Importar postulaciones",
             "importButton": "Importar postulaciones…",
+            "backupTitle": "Respaldar",
+            "backupHint": "Guarda todo excepto tus carpetas de CV, que puedes copiar por tu cuenta.",
+            "backupButton": "Respaldar ahora…",
+            "backupSaved": "Respaldo guardado.",
+            "restoreTitle": "Restaurar",
+            "restoreHint": "Reemplaza lo que hay aquí con un respaldo.",
+            "restoreButton": "Restaurar desde un archivo…",
+            "restoreConfirmTitle": "¿Restaurar este respaldo?",
+            "restoreConfirm": "Todo vuelve a como estaba el {date}. La app primero respalda tus datos actuales y luego se reinicia.",
+            "restoreConfirmDatabase": "Tus datos vuelven a como estaban el {date}. Esta copia no incluye imágenes ni archivos adjuntos, así que pueden faltar los que se agregaron o eliminaron desde entonces. La app primero respalda tus datos actuales y luego se reinicia.",
+            "restoreConfirmButton": "Restaurar y reiniciar",
             "purgeTitle": "Conversaciones de IA antiguas",
             "purgeHint": "Elimina entrevistas con IA y chats de IA sin actividad en 30 días, incluso los que no terminaste.",
             "purgeButton": "Eliminar conversaciones antiguas",
@@ -3073,7 +3095,7 @@
             "conflicts": "Al guardar, se quita de {actions}.",
             "quoted": "“{action}”",
             "unreadable": "Esa tecla no se puede usar en un atajo.",
-            "reservedDevTools": "Reservado para las herramientas dev en las compilaciones de desarrollo.",
+            "reservedDevTools": "Reservado para las herramientas de desarrollo en las compilaciones de desarrollo.",
             "reservedTyping": "Reservado para escribir y editar. Agrega Ctrl, Alt o una tecla de función.",
             "reservedTabFocus": "Reservado para elegir si Tab aplica sangría o mueve el foco en los editores."
         },
@@ -3083,7 +3105,7 @@
             "unassigned": "Sin asignar",
             "map": "Asignar",
             "reset": "Restablecer",
-            "devTools": "Herramientas dev",
+            "devTools": "Herramientas de desarrollo",
             "reservedInDev": "Reservado en las compilaciones de desarrollo",
             "tabFocus": "Alternar si Tab saca el foco del editor",
             "fixed": "Fijo"
@@ -3103,7 +3125,8 @@
             "intro": "two weeks es gratis. Una estrella, una recomendación o un patrocinio ayudan a que siga adelante."
         },
         "languageSetting": {
-            "hint": "two weeks se recargará. Lo que ya guardaste, incluidos los nombres de tus estados, queda como está."
+            "hint": "two weeks se recargará. Lo que ya guardaste, incluidos los nombres de tus estados, queda como está.",
+            "aiNote": "Las traducciones al alemán, español y francés se hicieron con IA y pueden tener errores."
         },
         "themeSetting": {
             "light": "Claro",
@@ -3121,7 +3144,7 @@
             "getOllama": "Obtener Ollama",
             "context": "Tamaño de contexto",
             "contextHint": "Cuánto texto puede manejar el modelo. Los tamaños más grandes necesitan más memoria.",
-            "contextNotOllama": "Solo para Ollama. Ajústalo en la configuración de tu propio servidor.",
+            "contextNotOllama": "Solo para Ollama. Ajústalo en la configuración de tu servidor.",
             "contextSize": "{size}K",
             "custom": "Personalizado",
             "customContext": "Tamaño de contexto personalizado",
@@ -3187,7 +3210,7 @@
             "defaults": {
                 "saved": "Guardada",
                 "applied": "Enviada",
-                "screening": "Entrevista inicial",
+                "screening": "Entrevista de preselección",
                 "interview": "Entrevista",
                 "followedUp": "Seguimiento hecho",
                 "offerReceived": "Oferta recibida",
@@ -3690,7 +3713,7 @@
                     "label": "Títulos de sección",
                     "options": {
                         "upper": "Mayúsculas",
-                        "asWritten": "Como se escribió"
+                        "asWritten": "Como están escritos"
                     }
                 },
                 "headingRule": {
@@ -3781,7 +3804,7 @@
                     "description": "“Entrevístame” en un estudio de la bitácora."
                 },
                 "awardInterview": {
-                    "label": "Entrevista sobre un premio",
+                    "label": "Entrevista de premios",
                     "description": "“Entrevístame” en un premio de la bitácora."
                 },
                 "resumeChat": {
@@ -3838,7 +3861,7 @@
         },
         "bugReportDialog": {
             "title": "Reportar un error",
-            "intro": "No se lee nada de tu búsqueda de empleo. De los registros se quitan el texto entre comillas, los enlaces, los correos y las rutas de archivo.",
+            "intro": "No se lee nada de tu búsqueda de empleo. De los registros se quitan el texto entre comillas, los enlaces, las direcciones de correo y las rutas de archivo.",
             "openIssue": "Abrir un issue en GitHub",
             "issueHint": "Solo incluye la versión de la app y los datos de tu sistema. Necesitas una cuenta de GitHub.",
             "copy": "Copiar diagnóstico",
@@ -3911,8 +3934,8 @@
         },
         "searchPicker": {
             "placeholder": "Buscar…",
-            "clear": "Borrar {label}",
-            "clearSelection": "Borrar selección",
+            "clear": "Quitar {label}",
+            "clearSelection": "Quitar selección",
             "create": "Crear “{name}”"
         },
         "selectField": {
@@ -3962,6 +3985,21 @@
     "errors": {
         "common": {
             "channelFailed": "Falló {channel}"
+        },
+        "backup": {
+            "backupFile": {
+                "saveFailed": "No se pudo guardar el respaldo en {file}.",
+                "tooLarge": "Tus datos son demasiado grandes para un solo archivo de respaldo (más de 1.9 GB)."
+            },
+            "restore": {
+                "notABackup": "Ese archivo no es un respaldo de two weeks o está dañado.",
+                "newer": "Este respaldo es de una versión más nueva de two weeks. Actualiza la app y luego restáuralo.",
+                "migrationFailed": "No se pudo actualizar este respaldo para esta versión de two weeks.",
+                "readFailed": "No se pudo leer ese archivo.",
+                "closed": "El respaldo ya no está abierto. Elígelo de nuevo.",
+                "calledOff": "Se canceló la restauración. No se reemplazó nada.",
+                "restarting": "Esto no se guardó porque two weeks se está cerrando para restaurar un respaldo."
+            }
         },
         "ai": {
             "aiTask": {
@@ -4676,7 +4714,7 @@
                 "unreadable": "No se pudo leer el archivo como hoja de cálculo.",
                 "blankHeaderRow": "La fila {row} está en blanco.",
                 "dataAboveHeader": "Los datos deben empezar debajo de la fila de encabezados.",
-                "notRewritten": "Las filas no se han reescrito para esta hoja. Vuelve a reescribirlas."
+                "notRewritten": "Las filas no se han reescrito para esta hoja. Reescríbelas de nuevo."
             },
             "applicationImport": {
                 "tooManyRows": "La hoja tiene más de {max} filas.",

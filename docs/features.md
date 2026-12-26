@@ -171,6 +171,8 @@ slide in the direction of travel.
   started", with the theme toggle on the opposite side in place of Back.
 - ONB-38: The language list of SET-110 sits beside the theme toggle on the first step. Picking one there also
   rewords the default statuses the user hasn't renamed. (sc-765)
+- ONB-39: With German, Spanish or French picked, the first step shows the note of SET-112 under its buttons. In
+  English it shows no note. (sc-765)
 - ONB-2: Terms. Next is disabled until "I accept the terms" is checked. "Read the terms" expands the
   terms and a license summary. A "Share anonymous usage data" switch is optional, on by default, and
   reads "Crash reports go to Sentry, and which features you use and which job sites your listings come
@@ -3115,6 +3117,8 @@ All controls write immediately unless they have their own Save.
   English selected until one is picked. A pick saves and reloads the window in that language, which opens on Home.
   Under it: "two weeks will reload. What you already saved, including your status names, stays as it is."
   (sc-765)
+- SET-112: Under the language hint, in every language: "The German, Spanish and French translations were written
+  by AI and may have mistakes." (sc-765)
 - SET-111: "Reset to defaults" under statuses writes the default names in the current language. (sc-765)
 - SET-78: The page shows no "Settings" title; "General" is the first heading. Screen readers still get
   "Settings" as the page heading.

@@ -54,6 +54,9 @@
                                 <p class="text-ink-soft mt-0.5 text-sm">
                                     {{ $t('settings.languageSetting.hint') }}
                                 </p>
+                                <p class="text-ink-soft mt-0.5 text-sm">
+                                    {{ $t('settings.languageSetting.aiNote') }}
+                                </p>
                             </div>
                             <LanguageSetting class="w-48 flex-none" />
                         </section>
