@@ -23,7 +23,7 @@ Füge pro Runde ein Ereignis hinzu. An einer Zeitleiste mit allen Runden siehst 
 
 Klicke unter „Personen“ auf „Hinzufügen“ und gib den Namen der Person ein, die dich rekrutiert oder das Gespräch
 führt. Wenn sie noch nicht zu deinen Kontakten gehört, bietet dir die Liste an, sie bei diesem Unternehmen
-anzulegen. Gib ihr eine Rolle, zum Beispiel „Recruiting“ oder „Einstellende Führungskraft“.
+anzulegen. Gib ihr eine Rolle, zum Beispiel „Recruiter/in“ oder „Einstellende Führungskraft“.
 
 Personen, die du hier hinzufügst, sind dabei, wenn du ein Ereignis der Bewerbung an deinen Kalender sendest.
 
@@ -36,7 +36,7 @@ Drei Stellen helfen vor einem Gespräch:
 - Die Seite des Unternehmens hat ein Profil mit öffentlichen Fakten wie Größe, Branche und offenen Stellen.
   Klicke oben in der Bewerbung auf den Namen des Unternehmens, um dorthin zu kommen. Siehe
   [Unternehmen](/de/guide/companies).
-- „Fragen zur Bewerbung“ enthält die Antworten, die du bei der Bewerbung entworfen hast. In Gesprächen kommt man
+- „Bewerbungsfragen“ enthält die Antworten, die du bei der Bewerbung entworfen hast. In Gesprächen kommt man
   oft darauf zurück.
 
 ## 4. Danach nachfassen {#_4-follow-up-afterward}

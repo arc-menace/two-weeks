@@ -45,10 +45,10 @@ Wenn du dich noch am selben Tag bewirbst, an dem du einen Job findest, stelle �
 
 ## 3. Planen, was als Nächstes kommt {#_3-schedule-what-comes-next}
 
-Wenn sich das Unternehmen mit einem Erstgespräch oder einem Vorstellungsgespräch meldet, trage es auf der
+Wenn sich das Unternehmen mit einem Recruiter-Gespräch oder einem Vorstellungsgespräch meldet, trage es auf der
 Zeitleiste ein.
 
-1. Klicke auf „Ereignis hinzufügen“ und wähle „Erstgespräch“ oder „Vorstellungsgespräch“.
+1. Klicke auf „Ereignis hinzufügen“ und wähle „Recruiter-Gespräch“ oder „Vorstellungsgespräch“.
 2. Gib Datum und Uhrzeit an. Trage die Adresse oder den Link zum Meeting als Ort ein.
 3. Speichere und klicke dann am Ereignis auf „Zum Kalender hinzufügen“, um es an deine Kalender-App zu senden.
 

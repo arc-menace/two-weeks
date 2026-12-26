@@ -211,7 +211,7 @@ conditions sont réunies :
 
 <!-- covers SET-9, UNDO-9 -->
 
-« Retirer » supprime un statut aussitôt, sans confirmation. « Rétablir les valeurs par défaut » remplace toute
+« Retirer » supprime un statut aussitôt, sans confirmation. « Réinitialiser les valeurs par défaut » remplace toute
 votre liste par celle par défaut. Annuler (Ctrl+Z, ou Cmd+Z sur macOS) revient sur un retrait ou une
 réinitialisation.
 

@@ -138,7 +138,7 @@ opciones:
 
 - “Nuevo CV” o “Nueva carta de presentación” crea un documento a partir de una plantilla y lo abre en la página
   [Documentos](/es/guide/resumes). Úsalo para escribir uno para este puesto.
-- “Elegir de mis CV” vincula un documento que ya está en tu carpeta de CV.
+- “Elegir de tus CV” vincula un documento que ya está en tu carpeta de CV.
 - “Adjuntar archivo…” adjunta una copia de un archivo de tu computadora, para un CV que hiciste en otro lado.
 
 Haz clic en el nombre de un documento para abrirlo. El botón del bote de basura (“Desvincular”) quita un documento de la
