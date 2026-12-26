@@ -90,7 +90,7 @@ With a provider picked and signed in, AI buttons appear across the app. Three go
   for a change.
 
 The AI never saves anything on its own. An interview's draft, imported journal items and company
-research wait for your review, and a chat's edits land in the editor unsaved, where you can undo
+research wait for your review, and a chat's edits to a document wait for you to accept or reject
 them.
 
 Each feature sends your provider only what it needs, and two weeks never receives a copy.
@@ -186,7 +186,7 @@ them, and two weeks doesn't know or control it.
 | "Read with AI", when [adding an application](/guide/applications) | Reads a listing's page and fills in its fields and skills. | The listing's page and the names of the skills in your journal. |
 | [Spreadsheet import](/guide/spreadsheet-import) help | Matches your sheet's columns to fields, or rewrites rows to fit them. | The sheet's contents. Suggesting a mapping sends the header and the first 20 rows. |
 | [Company research](/guide/companies) | Searches the web for a company and proposes facts and notes for you to review. | The company's name, website and profile facts, and the reviews link and rating you saved. Never your notes or applications. |
-| [Resume chat](/guide/resume-ai) | Edits a resume or cover letter as you ask. | The document as it is in the editor, its style file, the resume checks you have on, your journal, your default resume template and, for a document linked to an application, that job's listing. |
+| [Resume chat](/guide/resume-ai) | Edits a resume or cover letter as you ask. | The document as it is in the editor, its style file, the resume checks you have on, your journal, your default resume template and, for a document linked to an application, that job's listing. Claude Code can also read the other documents in the same resume folder. |
 | [Question chat](/guide/resume-ai) | Drafts or changes an answer to an application question. | The question and your answer so far, the application's listing, what the app knows about the company, and your journal. |
 
 Company research is the only feature that goes on the web. Claude Code or Antigravity searches for

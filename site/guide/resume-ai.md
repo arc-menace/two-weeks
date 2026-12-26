@@ -1,19 +1,18 @@
 ---
 title: AI chat on the Resumes page
-description: Ask an AI to tailor a resume to a job, edit a document in place or draft an answer to an application question, then review and undo what it did.
+description: Ask an AI to tailor a resume to a job, build one from your journal, edit a document or draft an answer to an application question, then review what it did.
 ---
 
 # AI chat on the Resumes page
 
 With AI features on, each document and each application question on the Resumes page has a chat.
-You ask for a change, and the AI edits the text in the editor, where you can keep it, change it or
-undo it. Nothing it writes into a document is saved until you save.
+You ask for a change, and the AI proposes edits to the document for you to accept or reject.
 
 The chat uses the AI tool you set up. Choosing and installing one is on [AI setup](/guide/ai).
 
 ## Tailor a resume to a job
 
-<!-- covers RES-166, RES-169, RES-173 -->
+<!-- covers RES-166, RES-169, RES-173, RES-176, RES-361 -->
 
 The most common use is fitting a resume to one listing. Start from a resume that is linked to an
 application, so the AI has the job's listing to work from.
@@ -21,13 +20,31 @@ application, so the AI has the job's listing to work from.
 1. Open the resume and click the wand button ("AI chat") in its markdown tab's header. The chat
    opens under the editor.
 2. Click "Tailor Resume". It starts a new conversation with "Tailor my resume to this job".
-3. Watch the edits arrive in the editor, then read them over.
-4. Ask for changes in the chat, or edit the text yourself.
-5. Save when you are happy with it.
+3. Wait while it works. It edits the resume, shortens it if it runs over your page limit, then checks
+   its claims against your journal.
+4. Go through the proposed edits and accept the ones you want. See
+   [Review the edits](#review-the-edits).
+5. Read the "Claim check" card under the conversation and fix anything it flagged. See
+   [Check claims against your journal](#check-claims-against-your-journal).
 
 The AI draws on your [journal](/guide/journal) as well as the document, so it can bring in a
 highlight the resume left out. That is the reason to keep the journal detailed.
 [What the AI is given](#what-the-ai-is-given) has the full list.
+
+## Build a new resume from your journal
+
+<!-- covers RES-235..237, RES-350 -->
+
+The AI can also write a resume from your journal instead of editing one you have.
+
+1. Click the + on "Other documents", or open an application's actions menu, and pick "New resume with
+   AI…".
+2. Pick a template or another resume to start from, then set the target role and the page limit.
+3. Under "Job description", pick an application or paste a listing. "None" works too.
+4. Untick any experience you want left out, and click "Build".
+
+The app makes the document and the AI fills it in, straight into the editor. Read it over, then save
+it to keep it, or click "Discard" to delete the document.
 
 ## Ask for any other change
 
@@ -36,27 +53,49 @@ highlight the resume left out. That is the reason to keep the journal detailed.
 You can also type a request of your own, or a question about the document, and press Enter. "Cut
 this to one page" and "Is my summary too long?" both work.
 
-While the AI replies, the editor is read-only. "Stop" ends the reply and keeps its text and any
-edits it had already made. If a reply finishes while you are in another window, a dot on the
+While the AI replies, the editor is read-only. "Stop" ends the reply and keeps what it had written so
+far. If a reply finishes while you are in another window, a dot on the
 document's tab tells you.
 
-The AI can also edit the document's style. A style edit lands in the document's Style tab, unsaved,
-and the PDF shows the new style once you save it.
+The AI can also edit the document's style. A style edit waits for your review in the document's Style
+tab, and the PDF shows the new style once you accept it.
 
-## Review and undo the edits
+## Review the edits
 
-<!-- covers RES-171, RES-179, RES-181 -->
+<!-- covers RES-171, RES-172, RES-351..356, RES-371 -->
 
-The AI's edits change the text in the editor as each one arrives, and the reply shows "Edited the
-document". They are unsaved, like your own typing, so read them over before you save.
+When a reply ends, its edits show in place of the editor as a diff: removed lines in red, added lines
+in green. The PDF preview shows how the document would look with them in.
 
-If you don't like a reply's edits, click "Undo changes" under it. That puts the document, and the
-style if the reply changed it, back as it was before that reply. The button works only while nothing
-has changed since. After you have edited the document yourself, use the editor's own undo (Ctrl+Z,
-Cmd+Z on macOS).
+- "Accept" puts one edit in the document and saves it.
+- "Reject" leaves that part as it was.
+- "Accept all" and "Reject all" cover everything the reply changed, the style included.
+
+You can also send another message while edits wait, and the AI refines them. To take back an edit you
+accepted, use the editor's own undo (Ctrl+Z, Cmd+Z on macOS), then save.
+
+If you would rather have edits go straight into the editor, click the gear button ("AI chat
+settings") and turn off "Review the AI's edits before they change the document". The edits then arrive
+unsaved, like your own typing, and "Undo changes" under a reply puts the document back as it was
+before that reply. That button works only while nothing has changed since.
 
 The app also checks the AI's work for you, and has it fix what it broke. See
 [How edits are checked](#how-edits-are-checked).
+
+## Check claims against your journal
+
+<!-- covers RES-227..231 -->
+
+An AI can overstate what you did. The claim check compares the document with your journal and your
+master resume, and lists each claim they don't back up. It runs at the end of "Tailor Resume", and
+"Check claims" in the chat's header runs it on any resume or cover letter.
+
+Each claim it lists reads "Not in your journal" or "Says more than your journal", with the reason.
+Correct the ones that are wrong. When a claim is true and the journal is only missing the detail, the
+card may ask you a question. Answer it, click "Send answers", and it proposes journal changes for you
+to review and save.
+
+The check is done by an AI too, so read the resume yourself before you send it.
 
 ## Draft answers to application questions
 
@@ -86,7 +125,7 @@ The rules behind this page, for when you want to know why the app did what it di
 
 ### What the AI is given
 
-<!-- covers RES-169, RES-172, RES-177, RES-178, RES-186 -->
+<!-- covers RES-169, RES-177, RES-178, RES-186, RES-227, RES-236, RES-238 -->
 
 Your first message on a document starts a session, and the AI is sent:
 
@@ -97,6 +136,12 @@ Your first message on a document starts a session, and the AI is sent:
 - the job listing, when the document is linked to an application
 - the resume checks you have on in [Settings](/guide/settings): the page limit, the file size
   limit and, with "Images and tables" on, an instruction to lay things out without a table
+
+With Claude Code as your provider, the AI can also read the other documents in the same resume folder.
+It changes only the one you have open.
+
+"Check claims" sends the document, your journal and your master resume. "New resume with AI…" sends
+only the work experiences you left ticked from your journal's jobs.
 
 Edits you make between messages reach the AI with your next message, so it always works from the
 document as it is then.
