@@ -4,6 +4,7 @@
 // (it carries `sender`), and the theme stamp only takes dark or light.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiChannels, eventChannels } from '../../../src/shared/ipcContract'
+import { LANGUAGE_CHANNEL } from '../../../src/shared/language'
 import type { SpellcheckBridge } from '../../../src/shared/spellcheck'
 
 type Listener = (event: unknown, payload: unknown) => void
@@ -11,6 +12,7 @@ type Listener = (event: unknown, payload: unknown) => void
 const electron = vi.hoisted(() => ({
     exposeInMainWorld: vi.fn(),
     invoke: vi.fn<(channel: string, ...args: unknown[]) => Promise<unknown>>(),
+    sendSync: vi.fn<(channel: string) => unknown>(),
     on: vi.fn<(channel: string, handler: Listener) => void>(),
     removeListener: vi.fn(),
     isWordMisspelled: vi.fn<(word: string) => boolean>(),
@@ -21,6 +23,7 @@ vi.mock('electron', () => ({
     contextBridge: { exposeInMainWorld: electron.exposeInMainWorld },
     ipcRenderer: {
         invoke: electron.invoke,
+        sendSync: electron.sendSync,
         on: electron.on,
         removeListener: electron.removeListener,
     },
@@ -61,11 +64,12 @@ afterEach(() => {
 })
 
 describe('window.api', () => {
-    it('is exposed once, as "ipcBridge" for src/api.ts to wrap, beside only "spellcheck"', async () => {
+    it('is exposed once, as "ipcBridge" for src/api.ts to wrap, beside only "spellcheck" and "startupLanguage"', async () => {
         await load()
         expect(electron.exposeInMainWorld.mock.calls.map(([name]) => name as string)).toEqual([
             'ipcBridge',
             'spellcheck',
+            'startupLanguage',
         ])
     })
 
@@ -143,6 +147,15 @@ describe('event subscriptions', () => {
             expect(electron.removeListener).toHaveBeenCalledOnce()
             expect(electron.removeListener).toHaveBeenCalledWith(channel, firstHandler)
         })
+    })
+})
+
+describe('startup language', () => {
+    it('is the one main answers with', async () => {
+        electron.sendSync.mockReturnValue('de')
+        await load()
+        expect(electron.sendSync).toHaveBeenCalledExactlyOnceWith(LANGUAGE_CHANNEL)
+        expect(electron.exposeInMainWorld).toHaveBeenCalledWith('startupLanguage', 'de')
     })
 })
 
