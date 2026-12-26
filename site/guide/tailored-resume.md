@@ -53,11 +53,14 @@ Read what the listing asks for, then lead with the experience that answers it an
 
 With AI on, click the wand button ("AI chat") and then "Tailor Resume". The AI is given the resume
 and its style, the listing, your journal, your default resume template and the resume checks you
-have on, and it edits the text in the editor. Read what it wrote. Its edits
-are unsaved until you save, and "Undo changes" under the reply puts the resume back.
+have on. It proposes edits, shortens the resume if it runs over your page limit and checks the claims
+against your journal.
+
+Read the proposed edits and click "Accept" or "Reject" on each one. Accepting an edit saves it. Then
+look at the "Claim check" card for anything your journal doesn't back up.
 [AI chat](/guide/resume-ai) has more on asking for changes.
 
-Press Ctrl+S (Cmd+S on macOS) to save.
+If you edit the text yourself, press Ctrl+S (Cmd+S on macOS) to save.
 
 ## 4. Check it
 
