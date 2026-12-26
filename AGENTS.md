@@ -35,6 +35,8 @@ two weeks is a desktop app that helps users organize their job search. Users can
 
 * Before committing ticket work, have a subagent run `mattpocock-skills:code-review` against `main` and report back, keeping the review out of the main context: it checks `CODING_STANDARDS.md` and the ticket's own text, which catches scope punted to a follow-up. The built-in `/code-review` (correctness only) is for reviewing PRs
 
+* Author commits as the person you are working for, never as Claude or another agent: the required `cla` check fails on an author who hasn't signed. Cloud sessions default to `Claude <noreply@anthropic.com>`, so check `git config user.email` before the first commit and set `user.name` and `user.email` for the repo if it is an agent's. For arc-menace, the owner, use `Joe Hahn <46409323+arc-menace@users.noreply.github.com>`; for anyone else, use their own GitHub identity and ask if you don't know it. `Co-Authored-By` lines for the agent are fine
+
 * If you run into features or bugs that should be their own effort, please make a ticket under the appropriate epic in Shortcut using the mcp connection
 
 * If working on a shortcut ticket, you should mark it as in progress when you start working on it and then mark it done when it has been merged into main.
