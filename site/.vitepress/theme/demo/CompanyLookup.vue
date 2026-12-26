@@ -1,29 +1,27 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
+import { useText } from '../../i18n'
+import { RichText } from '../../i18n/RichText'
 import type { CompanyProfile, SourceOutcome } from '../../../../src/shared/companyProfile'
 import { track } from '../analytics'
 import FaIcon from '../home/FaIcon.vue'
 import type { IconName } from '../home/icons'
+import SiteLink from '../SiteLink.vue'
 import CompanyProfileCard from './CompanyProfileCard.vue'
 import { DEMO_SOURCES, type DemoSource } from './demoSources'
-import { SAMPLE_HOST, SAMPLE_MARK, SAMPLE_NAME, SAMPLE_PROFILE } from './sampleProfile'
+import { SAMPLE_HOST, SAMPLE_MARK, SAMPLE_NAME, sampleProfile } from './sampleProfile'
 
 // The app's company lookup, live. The default slot is the section's heading and text; the card
 // shows the invented sample until a lookup replaces it.
-const SOURCE_LABELS: Record<DemoSource, string> = {
-    wikidata: 'Wikipedia and Wikidata',
-    jobs: 'Job board',
-    dns: 'Email and tools',
-    sec: 'SEC filings',
-    gleif: 'Legal registry',
-}
+const { t } = useText()
+const sample = computed(() => sampleProfile(t.value.lookup.sample))
 
-const OUTCOMES: Record<SourceOutcome | 'pending', { icon: IconName; text: string }> = {
-    pending: { icon: 'circle-notch', text: 'looking' },
-    found: { icon: 'check', text: 'found' },
-    none: { icon: 'minus', text: 'nothing found' },
-    error: { icon: 'triangle-exclamation', text: "couldn't reach it" },
-    skipped: { icon: 'minus', text: 'not needed' },
+const OUTCOME_ICONS: Record<SourceOutcome | 'pending', IconName> = {
+    pending: 'circle-notch',
+    found: 'check',
+    none: 'minus',
+    error: 'triangle-exclamation',
+    skipped: 'minus',
 }
 
 const address = ref('')
@@ -48,10 +46,10 @@ async function submit() {
     // A new try isn't the last one's error until it fails too.
     invalid.value = false
     // `required` stops an empty field before this; only spaces get here.
-    if (!typed) return reject("That doesn't look like a website. Try something like company.com.")
+    if (!typed) return reject(t.value.lookup.invalid)
     const mine = ++run
     running.value = true
-    message.value = `Looking up ${typed}…`
+    message.value = t.value.lookup.progress({ address: typed })
     for (const source of DEMO_SOURCES) progress[source] = 'pending'
 
     // Loaded on first use: the sources and the domain list are most of this page's script.
@@ -74,24 +72,24 @@ async function submit() {
 
     if (!found) {
         for (const source of DEMO_SOURCES) delete progress[source]
-        message.value = "The lookup couldn't load. Check your connection and try again."
+        message.value = t.value.lookup.loadFailed
         return
     }
 
     if (found.kind === 'profile') {
         result.value = found
-        const hits = DEMO_SOURCES.filter((source) => progress[source] === 'found').length
-        // The sample beside it came from the app, so say why a live result can hold less.
-        message.value =
-            `${hits} of ${DEMO_SOURCES.length} sources had something on ${found.host}. ` +
-            "The app also reads the company's own website, so it usually finds more."
+        message.value = t.value.lookup.done({
+            found: DEMO_SOURCES.filter((source) => progress[source] === 'found').length,
+            total: DEMO_SOURCES.length,
+            host: found.host,
+        })
         return
     }
     for (const source of DEMO_SOURCES) delete progress[source]
     reject(
         found.kind === 'platform'
-            ? `That's a page on ${found.platform}, which many companies share. Try the company's own website.`
-            : "That doesn't look like a website. Try something like company.com.",
+            ? t.value.lookup.sharedPlatform({ platform: found.platform })
+            : t.value.lookup.invalid,
     )
 }
 
@@ -115,7 +113,7 @@ function reject(why: string) {
             <slot />
             <search>
                 <form @submit.prevent="submit">
-                    <label for="lookup-address">Try it with a real company's website</label>
+                    <label for="lookup-address">{{ t.lookup.field }}</label>
                     <div class="inline-field">
                         <FaIcon name="magnifying-glass" />
                         <!-- Text, not url: `type="url"` would refuse "company.com" for its
@@ -128,7 +126,7 @@ function reject(why: string) {
                             type="text"
                             inputmode="url"
                             enterkeyhint="search"
-                            placeholder="company.com"
+                            :placeholder="t.lookup.placeholder"
                             autocapitalize="none"
                             autocorrect="off"
                             spellcheck="false"
@@ -141,23 +139,25 @@ function reject(why: string) {
                         <!-- Off only while a lookup runs: an empty field is the browser's to
                              point out on submit, not a dead button's. -->
                         <button type="submit" class="button" :disabled="running">
-                            {{ running ? 'Looking…' : 'Look up' }}
+                            {{ running ? t.lookup.submitting : t.lookup.submit }}
                         </button>
                     </div>
                 </form>
             </search>
             <p class="notice">
-                Runs in your browser. What you type goes to Wikidata, Wikipedia, GLEIF, SEC EDGAR,
-                Greenhouse and Cloudflare DNS, and the company's site is asked for its icon.
-                <a href="/privacy#this-website">Privacy</a>
+                <RichText :text="t.lookup.notice"
+                    ><template #a="{ text }"
+                        ><SiteLink to="/privacy#this-website">{{ text }}</SiteLink></template
+                    ></RichText
+                >
             </p>
             <p id="lookup-status" class="status" role="status">{{ message }}</p>
             <!-- `role`: Safari drops a list's semantics once its markers are styled away. -->
             <ul v-if="Object.keys(progress).length" class="sources" role="list">
                 <li v-for="source in DEMO_SOURCES" :key="source" :class="progress[source]">
-                    <FaIcon :name="OUTCOMES[progress[source] ?? 'pending'].icon" />
-                    <span>{{ SOURCE_LABELS[source] }}</span>
-                    <small>{{ OUTCOMES[progress[source] ?? 'pending'].text }}</small>
+                    <FaIcon :name="OUTCOME_ICONS[progress[source] ?? 'pending']" />
+                    <span>{{ t.lookup.asked[source] }}</span>
+                    <small>{{ t.lookup.outcomes[progress[source] ?? 'pending'] }}</small>
                 </li>
             </ul>
         </div>
@@ -174,7 +174,7 @@ function reject(why: string) {
                 v-else
                 :name="SAMPLE_NAME"
                 :host="SAMPLE_HOST"
-                :profile="SAMPLE_PROFILE"
+                :profile="sample"
                 :mark="SAMPLE_MARK"
                 sample
             />

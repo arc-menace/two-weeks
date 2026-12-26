@@ -22,9 +22,10 @@
   On a phone (any platform without an installer) the download page offers the page's link instead: the
   share sheet where the browser has one, else copy, plus a `mailto:` with no recipient, and the address
   in text for when neither works.
-  The header's phone row holds only the logo, Download and a menu button; Docs, GitHub and the theme
-  toggle move into the menu, a native `popover`, so it opens and closes before the page hydrates. Four
-  items don't fit one row at 375px, and a second row would cover too much once sticky.
+  The header's phone row holds only the logo, Download and a menu button; Docs, GitHub, the theme
+  toggle and the languages move into the menu, a native `popover`, so it opens and closes before the page hydrates. Four
+  items don't fit one row at 375px, and a second row would cover too much once sticky. Where a longer word for
+  Download leaves no room for the name, the logo stands alone.
   The download page's loader uses `theme/github.ts`, which never runs in the browser; its "Release notes" link
   goes to GitHub's latest release, as the site has no changelog page.
   `releases/latest` (the API call and the `/download/` links) skips releases marked pre-release, so a beta
@@ -104,8 +105,8 @@ text, disabled conditions and limits; `features.md` is the exhaustive list.
   cited behavior updates the page by hand.
 - A term is never a bolded bullet followed by its definition: that list shape is what a spec sheet looks
   like. Use a paragraph, a plain bullet, an h3 or, under "How it works", a table.
-- Anchors are linked from other pages and nothing but the build's dead-link check covers them, and that
-  checks pages only. Renaming a heading means grepping `site/guide/` for its slug.
+- Anchors are linked from other pages. The build's dead-link check covers pages only, so
+  `test/translatedPages.test.ts` checks the anchors.
 
 A guide page leaves out ticket-tagged behaviors, developer features and the CLI while it is dev only
 (sc-235). UI text with a placeholder is written `&lt;name&gt;` outside a code span: Vue compiles the page,
@@ -116,6 +117,38 @@ UI's word, where `features.md` says "step") and "dialog" for any modal.
 app's own Resume guide (`src/assets/resume-guide.md`: the style
 contract, declared settings, advanced styles, render limits), so a change to one goes in both. Its typst
 examples were compiled with the vendored typst; recompile any that change.
+
+### Languages
+
+**English is at the root, and French, Spanish (Mexico) and German under `/fr/`, `/es/` and `/de/`**
+(`.vitepress/i18n/locales.ts`). Nothing picks a language for a visitor or remembers one: the header's menu is
+plain links to the same page elsewhere, so it works without JS and there is nothing to disclose in `privacy.md`.
+A language without the page gets its home page.
+
+- **Theme text is a typed catalog per language** (`.vitepress/i18n/en.ts`, whose comments are the translator's
+  notes, and `de.ts`, `es.ts`, `fr.ts` in its shape). It isn't the app's vue-i18n: functions give placeholders
+  and plurals with no runtime. A sentence with a link or bold text keeps it as a tag, `<a>like this</a>`, which
+  `RichText.ts` hands to a slot.
+- **A page loads only its own catalog**, before the page renders (`loadTextBeforePages`), and `catalogs.ts` finds
+  its file for the preload. So a theme file never imports a catalog except as a type; the build and tests
+  use `CATALOGS`.
+- **Markdown pages are translated files** at the same path under `fr/`, `es/` and `de/`. Each heading ends in its
+  English anchor (`## Titre {#english-anchor}`), so a link to a section is the same in every language. Internal
+  links carry the prefix.
+- **`privacy.md` and `license.md` stay English** (`ENGLISH_ONLY`), being legal text. A link to them from another
+  language says so by itself (`SiteLink.vue`, and `markdown.ts` for the guide), so translations don't write it.
+- Theme code compares pages by `englishPath` and links through `href()` or `SiteLink`, both from the English
+  address. The app's fact labels are mapped by the site's catalog (`lookup.card.facts`): the app's own
+  translations are 740 KB. What a live lookup finds stays in the registries' English, marked `lang="en"`.
+- `404.html` is one English file for every address. Under a prefix it is redrawn in that language once the
+  script runs.
+
+**When an English page changes, its translations change in the same PR**: the same edit in `fr/`, `es/` and
+`de/`, and a new or renamed heading takes the new English anchor in all three. `test/translatedPages.test.ts`
+fails on a missing page or a different set of headings or links, but can't see a sentence that only changed
+its meaning. New theme text goes in all four catalogs. `test/i18n.test.ts` compares their keys, tags and
+values, since CI doesn't type-check the site. UI words a guide page quotes are the app's own
+translation (`src/i18n/`), so renaming one there means grepping the guide in that language.
 
 **The home page shows UI pieces drawn in HTML, not screenshots** (`theme/home/pieces/`). Full-window captures
 read as empty and couldn't change with the AI switch. They are hand-kept, so they can drift from the app:

@@ -1,23 +1,27 @@
 <script setup lang="ts">
-// An application's "Pay over time" table and its pros and cons, drawn with invented numbers.
-const COLUMNS = [
-    { name: 'Listed', note: 'Listing', base: '$92K–$105K', yearly: '~$96K–$110K' },
-    { name: 'Offer', note: 'Nov 6', base: '$98K', yearly: '~$104K' },
-    { name: 'Your counter', note: 'Nov 10', base: '$108K', yearly: '~$115K' },
-    { name: 'Revised offer', note: 'Nov 13', base: '$105K', yearly: '~$113K', final: true },
-]
+import { computed } from 'vue'
+import { useText } from '../../../i18n'
+import { RichText } from '../../../i18n/RichText'
 
-const REASONS = [
-    { weight: '+4', text: 'Team I met was great' },
-    { weight: '+3', text: 'Hybrid, two days in office' },
-    { weight: '+2', text: 'Pay is above my target' },
-    { weight: '−2', text: '30 minute commute', con: true },
-]
+// An application's "Pay over time" table and its pros and cons, drawn with invented numbers.
+const { t } = useText()
+const offer = computed(() => t.value.pieces.offer)
+const columns = computed(() => {
+    const { listed, offer: first, counter, revised } = offer.value.columns
+    return [listed, first, counter, { ...revised, final: true }].map((col) => ({
+        final: false,
+        ...col,
+    }))
+})
+const reasons = computed(() => {
+    const { team, hybrid, pay, commute } = offer.value
+    return [{ text: team }, { text: hybrid }, { text: pay }, { text: commute, con: true }]
+})
 </script>
 
 <template>
-    <div class="piece offer" role="figure" aria-label="Example offer comparison">
-        <p id="offer-pay" class="heading">Pay over time</p>
+    <div class="piece offer" role="figure" :aria-label="offer.label">
+        <p id="offer-pay" class="heading">{{ offer.heading }}</p>
         <!-- It scrolls sideways on a phone, so the keyboard has to be able to reach it. -->
         <div class="scroll" role="region" aria-labelledby="offer-pay" tabindex="0">
             <table>
@@ -25,7 +29,7 @@ const REASONS = [
                     <tr>
                         <td></td>
                         <th
-                            v-for="col in COLUMNS"
+                            v-for="col in columns"
                             :key="col.name"
                             scope="col"
                             :class="{ final: col.final }"
@@ -36,25 +40,35 @@ const REASONS = [
                 </thead>
                 <tbody>
                     <tr>
-                        <th scope="row">Base</th>
-                        <td v-for="col in COLUMNS" :key="col.name" :class="{ final: col.final }">
+                        <th scope="row">{{ offer.base }}</th>
+                        <td v-for="col in columns" :key="col.name" :class="{ final: col.final }">
                             {{ col.base }}
                         </td>
                     </tr>
                     <tr>
-                        <th scope="row">Yearly</th>
-                        <td v-for="col in COLUMNS" :key="col.name" :class="{ final: col.final }">
+                        <th scope="row">{{ offer.yearly }}</th>
+                        <td v-for="col in columns" :key="col.name" :class="{ final: col.final }">
                             {{ col.yearly }}
                         </td>
                     </tr>
                 </tbody>
             </table>
         </div>
-        <p class="heading reasons-heading">Pros and cons <b>Score +7</b></p>
+        <p class="heading reasons-heading">
+            <RichText :text="offer.reasons"
+                ><template #b="{ text }"
+                    ><b>{{ text }}</b></template
+                ></RichText
+            >
+        </p>
         <!-- `role`: Safari drops a list's semantics once its markers are styled away. -->
         <ul role="list">
-            <li v-for="reason in REASONS" :key="reason.text" :class="{ con: reason.con }">
-                <b>{{ reason.weight }}</b> {{ reason.text }}
+            <li v-for="reason in reasons" :key="reason.text" :class="{ con: reason.con }">
+                <RichText :text="reason.text"
+                    ><template #b="{ text }"
+                        ><b>{{ text }}</b></template
+                    ></RichText
+                >
             </li>
         </ul>
     </div>

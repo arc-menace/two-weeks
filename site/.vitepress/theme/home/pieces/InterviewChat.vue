@@ -1,24 +1,21 @@
 <script setup lang="ts">
+import { useText } from '../../../i18n'
 import FaIcon from '../FaIcon.vue'
 
 // The AI interview in miniature, with an invented exchange. The journal entry is a draft because
 // the app saves nothing until the user does. `compact` drops the second question for the hero.
 defineProps<{ compact?: boolean }>()
+const { t } = useText()
 </script>
 
 <template>
-    <div class="piece chat" role="figure" aria-label="Example AI interview">
-        <p class="who"><FaIcon name="robot" /> Interview: Volunteer Coordinator</p>
-        <p class="bubble ai">What changed after you took over volunteer sign-ups?</p>
-        <p class="bubble me">
-            Weekend volunteers went up 62% in six months. I moved sign-ups online and texted a
-            reminder the day before each shift.
-        </p>
-        <p v-if="!compact" class="bubble ai">How many volunteers do you have now?</p>
-        <p v-if="!compact" class="bubble me">About 1,400 active.</p>
-        <p class="saved">
-            <FaIcon name="circle-check" /> Drafted for your journal: “Rebuilt the volunteer sign-up”
-        </p>
+    <div class="piece chat" role="figure" :aria-label="t.pieces.interview.label">
+        <p class="who"><FaIcon name="robot" /> {{ t.pieces.interview.heading }}</p>
+        <p class="bubble ai">{{ t.pieces.interview.question }}</p>
+        <p class="bubble me">{{ t.pieces.interview.answer }}</p>
+        <p v-if="!compact" class="bubble ai">{{ t.pieces.interview.secondQuestion }}</p>
+        <p v-if="!compact" class="bubble me">{{ t.pieces.interview.secondAnswer }}</p>
+        <p class="saved"><FaIcon name="circle-check" /> {{ t.pieces.interview.drafted }}</p>
     </div>
 </template>
 

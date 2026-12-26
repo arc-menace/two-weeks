@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { useText } from '../../../i18n'
+
+const { t } = useText()
+
 // The home page's goal ring and activity chart, drawn with invented data.
 const DONE = 4
 const GOAL = 5
@@ -12,9 +16,14 @@ const LENGTH = 2 * Math.PI * RADIUS
 </script>
 
 <template>
-    <div class="piece goal" role="figure" aria-label="Example daily goal">
+    <div class="piece goal" role="figure" :aria-label="t.pieces.goal.label">
         <div class="ring-row">
-            <svg class="ring" viewBox="0 0 64 64" role="img" :aria-label="`${DONE} of ${GOAL}`">
+            <svg
+                class="ring"
+                viewBox="0 0 64 64"
+                role="img"
+                :aria-label="t.pieces.goal.progress({ done: DONE, goal: GOAL })"
+            >
                 <circle class="rail" cx="32" cy="32" :r="RADIUS" />
                 <circle
                     class="progress"
@@ -27,8 +36,8 @@ const LENGTH = 2 * Math.PI * RADIUS
                 <text x="32" y="37" text-anchor="middle">{{ DONE }}/{{ GOAL }}</text>
             </svg>
             <p>
-                <strong>Today's goal</strong>
-                <span>{{ GOAL - DONE }} to go</span>
+                <strong>{{ t.pieces.goal.heading }}</strong>
+                <span>{{ t.pieces.goal.toGo({ count: GOAL - DONE }) }}</span>
             </p>
         </div>
         <div class="bars" aria-hidden="true">
@@ -38,7 +47,7 @@ const LENGTH = 2 * Math.PI * RADIUS
                 :style="{ height: `${(count / MAX) * 100}%` }"
             />
         </div>
-        <p class="caption">{{ SENT }} applications in the last {{ DAYS.length }} days</p>
+        <p class="caption">{{ t.pieces.goal.sent({ count: SENT, days: DAYS.length }) }}</p>
     </div>
 </template>
 

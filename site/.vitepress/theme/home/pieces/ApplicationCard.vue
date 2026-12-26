@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useText } from '../../../i18n'
+import { RichText } from '../../../i18n/RichText'
 import FaIcon from '../FaIcon.vue'
 import type { IconName } from '../icons'
 import type { Tone } from './tones'
@@ -19,14 +21,13 @@ defineProps<{
     /** The company's mark, from home/logos. */
     logo?: string
     pay?: string
-    /** "3 pros · 1 con" */
+    /** "3 pros · 1 con · <b>Score +7</b>" */
     pros?: string
-    /** "+7" */
-    score?: string
     events: StatusEvent[]
     starred?: boolean
     selected?: boolean
 }>()
+const { t } = useText()
 </script>
 
 <template>
@@ -34,7 +35,7 @@ defineProps<{
         class="piece app-card"
         :class="{ selected }"
         role="figure"
-        aria-label="Example application"
+        :aria-label="t.pieces.application.label"
     >
         <!-- The logo beside the text, as the app's card has it. -->
         <div class="identity">
@@ -47,9 +48,10 @@ defineProps<{
                 <p class="company">{{ company }}</p>
                 <p v-if="pay" class="pay">{{ pay }}</p>
                 <p v-if="pros" class="pros">
-                    {{ pros
-                    }}<template v-if="score">
-                        · <b>Score {{ score }}</b></template
+                    <RichText :text="pros"
+                        ><template #b="{ text }"
+                            ><b>{{ text }}</b></template
+                        ></RichText
                     >
                 </p>
             </div>

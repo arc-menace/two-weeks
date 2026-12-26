@@ -1,27 +1,26 @@
 // What the lookup card shows before a visitor tries their own company: the invented company from
 // the app's marketing seed (src/db/seed/marketing), in the shape a real lookup returns.
 import { PROFILE_VERSION, type CompanyProfile } from '../../../../src/shared/companyProfile'
+import type { Catalog } from '../../i18n'
 import { LOGOS } from '../home/logos'
 
 export const SAMPLE_NAME = 'Kitepay'
 export const SAMPLE_HOST = 'kitepay.example'
 export const SAMPLE_MARK = LOGOS.kitepay
 
-export const SAMPLE_PROFILE: CompanyProfile = {
+export const sampleProfile = (text: Catalog['lookup']['sample']): CompanyProfile => ({
     version: PROFILE_VERSION,
     url: `https://${SAMPLE_HOST}/`,
     site: {
         title: 'Kitepay',
-        description: 'Get paid, pay your team and close the books, in one place.',
+        description: text.tagline,
         siteName: 'Kitepay',
         language: 'en',
-        legalName: 'Kitepay, Inc.',
-        foundingDate: '2017',
-        employees: '350',
-        address: 'Portland, OR',
-        about:
-            'Kitepay started in a Portland bike shop that wanted to pay its mechanics the same ' +
-            'day. Today it moves money for 40,000 small businesses across the US.',
+        legalName: text.legalName,
+        foundingDate: text.founded,
+        employees: text.employees,
+        address: text.address,
+        about: text.about,
         aboutUrl: null,
         careersUrl: null,
     },
@@ -35,16 +34,16 @@ export const SAMPLE_PROFILE: CompanyProfile = {
         count: 38,
         sampled: null,
         departments: [
-            { name: 'Engineering', count: 17 },
-            { name: 'Sales', count: 8 },
-            { name: 'Operations', count: 6 },
-            { name: 'Risk', count: 4 },
-            { name: 'Design', count: 3 },
+            { name: text.teams.engineering, count: 17 },
+            { name: text.teams.sales, count: 8 },
+            { name: text.teams.operations, count: 6 },
+            { name: text.teams.risk, count: 4 },
+            { name: text.teams.design, count: 3 },
         ],
         locations: [
-            { name: 'Remote, US', count: 21 },
-            { name: 'Portland, OR', count: 12 },
-            { name: 'New York, NY', count: 5 },
+            { name: text.locations.remote, count: 21 },
+            { name: text.locations.portland, count: 12 },
+            { name: text.locations.newYork, count: 5 },
         ],
         remote: 21,
     },
@@ -60,4 +59,4 @@ export const SAMPLE_PROFILE: CompanyProfile = {
         sec: 'none',
         gleif: 'none',
     },
-}
+})

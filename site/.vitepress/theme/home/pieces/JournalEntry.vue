@@ -1,56 +1,40 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useText } from '../../../i18n'
 import { LOGOS } from '../logos'
 
 // A work experience in the journal with three of its entries, drawn with invented data. The
 // home page lays the AI interview over the lower two, so the first is the one it drafts.
-const ENTRIES = [
-    {
-        kind: 'Project',
-        title: 'Rebuilt the volunteer sign-up',
-        dates: 'Mar – Sep 2024',
-        metrics: [
-            ['62%', 'more weekend volunteers'],
-            ['1,400', 'active volunteers'],
-        ],
-        body: 'Moved sign-ups online and texted a reminder the day before each shift.',
-        tags: ['Volunteers', 'Scheduling'],
-    },
-    {
-        kind: 'Shoutout',
-        title: 'Thanked at the annual meeting',
-        dates: 'Jun 2024',
-        metrics: [],
-        body: '“Our Saturday distributions never run short-handed now.” — Executive Director',
-        tags: ['Leadership'],
-    },
-    {
-        kind: 'Accomplishment',
-        title: 'Helped raise $120K at the spring gala',
-        dates: '2023 – 2024',
-        metrics: [],
-        body: 'Recruited and trained 80 event volunteers and ran the check-in desk.',
-        tags: ['Events', 'Fundraising'],
-    },
-]
+const { t } = useText()
+
+interface Entry {
+    kind: string
+    title: string
+    dates: string
+    metrics?: Record<string, { figure: string; label: string }>
+    body: string
+    tags: Record<string, string>
+}
+const entries = computed<Entry[]>(() => Object.values(t.value.pieces.journal.entries))
 </script>
 
 <template>
-    <div class="piece journal" role="figure" aria-label="Example journal entry">
+    <div class="piece journal" role="figure" :aria-label="t.pieces.journal.label">
         <div class="job">
             <img class="logo-mark" :src="LOGOS.riverbend" alt="" />
             <p>
-                <strong>Volunteer Coordinator</strong>
-                <span>Riverbend Food Bank · 2021 – Present</span>
+                <strong>{{ t.pieces.journal.job }}</strong>
+                <span>{{ t.pieces.journal.employer }}</span>
             </p>
         </div>
-        <div v-for="entry in ENTRIES" :key="entry.title" class="entry">
+        <div v-for="entry in entries" :key="entry.title" class="entry">
             <p class="entry-head">
                 <span class="kind">{{ entry.kind }}</span>
                 <strong>{{ entry.title }}</strong>
                 <span class="dates">{{ entry.dates }}</span>
             </p>
-            <p v-if="entry.metrics.length" class="metrics">
-                <span v-for="[figure, label] in entry.metrics" :key="label">
+            <p v-if="entry.metrics" class="metrics">
+                <span v-for="{ figure, label } in entry.metrics" :key="label">
                     <b>{{ figure }}</b> {{ label }}
                 </span>
             </p>

@@ -1,34 +1,20 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+import { useText } from '../../../i18n'
 import FaIcon from '../FaIcon.vue'
 
 // A drawn stand-in for reading a pasted listing, not a live one: a browser can read almost no
 // board's listing (CORS). The default slot is the section's heading and text, `ai` goes under
 // the link. Invented listing.
-const LISTING_URL = 'jobs.example.com/st-brigid-medical/registered-nurse-icu'
 
+const { t } = useText()
+const listing = computed(() => t.value.home.listing)
 // The app's own labels and wording (JobListingFields.vue, ApplicationOverview.vue), so it reads as
 // the app's form.
-const FIELDS = [
-    ['Job title', 'Registered Nurse, ICU'],
-    ['Company', 'St. Brigid Medical Center'],
-    ['Pay', '$44–$56/hr'],
-    ['Benefits', 'Health insurance · Tuition help · Sign-on bonus'],
-    ['Location', 'Portland, OR'],
-    ['Workplace', 'Onsite'],
-    ['Employment', 'Full-time'],
-    ['Date posted', 'Nov 10, 2026'],
-]
-
-const DESCRIPTION = `**About the role**
-St. Brigid Medical Center is hiring an RN for its 24-bed adult intensive care unit, working three 12-hour night shifts a week.
-
-**What you'll do**
-- Care for two critically ill patients a shift
-- Work with physicians, respiratory therapists and families on each care plan`
+const fields = computed(() => Object.values(listing.value.fields))
 
 // The description fills last, after every field.
-const STEPS = FIELDS.length + 1
+const STEPS = fields.value.length + 1
 const STEP_MS = 280
 // The first row spins longer, standing in for fetching the page before any field can fill.
 const FIRST_STEP_EXTRA_MS = 500
@@ -49,8 +35,7 @@ function read(announce = false) {
     const step = () => {
         filled.value++
         if (filled.value < STEPS) timer = setTimeout(step, STEP_MS)
-        else if (announce)
-            announcement.value = `Filled in ${FIELDS.length} fields and the description.`
+        else if (announce) announcement.value = listing.value.filled({ count: fields.value.length })
     }
     timer = setTimeout(step, STEP_MS + FIRST_STEP_EXTRA_MS)
 }
@@ -88,11 +73,13 @@ onBeforeUnmount(() => {
         <div class="ask">
             <slot />
             <div class="paste">
-                <p class="label">In the app, paste a link to a job listing</p>
+                <p class="label">{{ listing.paste }}</p>
                 <div class="inline-field">
                     <FaIcon name="link" />
-                    <span class="url">{{ LISTING_URL }}</span>
-                    <button type="button" class="button" @click="read(true)">Read</button>
+                    <span class="url">{{ listing.url }}</span>
+                    <button type="button" class="button" @click="read(true)">
+                        {{ listing.read }}
+                    </button>
                 </div>
             </div>
         </div>
@@ -101,15 +88,15 @@ onBeforeUnmount(() => {
                 ref="card"
                 class="piece listing"
                 role="figure"
-                aria-label="Example listing, read into the app"
+                :aria-label="listing.exampleLabel"
                 :aria-busy="filled >= 0 && filled < STEPS"
             >
                 <header>
-                    <strong>Add an application</strong>
+                    <strong>{{ listing.add }}</strong>
                 </header>
                 <dl>
                     <div
-                        v-for="([label, value], index) in FIELDS"
+                        v-for="({ label, value }, index) in fields"
                         :key="label"
                         :class="rowState(index)"
                     >
@@ -122,10 +109,10 @@ onBeforeUnmount(() => {
                         </dd>
                     </div>
                 </dl>
-                <p class="description-label">Description, saved as Markdown</p>
-                <div class="description-row" :class="rowState(FIELDS.length)">
+                <p class="description-label">{{ listing.descriptionLabel }}</p>
+                <div class="description-row" :class="rowState(fields.length)">
                     <FaIcon name="circle-notch" />
-                    <p class="description">{{ DESCRIPTION }}</p>
+                    <p class="description">{{ listing.description }}</p>
                 </div>
             </article>
         </div>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { useText } from '../../i18n'
 import {
     downloadUrl,
     INSTALLERS,
@@ -11,6 +12,8 @@ import { REPO_URL } from '../github'
 import { browserPlatform, type Platform } from './platform'
 import { data as release } from './release.data'
 import SendLink from './SendLink.vue'
+
+const { t, locale } = useText()
 
 // Null until mounted: detection never runs in the prerender, so the static page (and the
 // page with JS off) is just the full list.
@@ -24,9 +27,10 @@ onMounted(() => {
 const detected = computed(() => (platform.value ? installersFor(platform.value) : []))
 
 function buttonText(installer: Installer): string {
+    const { forPlatform, installer: named } = t.value.download
     return detected.value.length === 1
-        ? `Download for ${PLATFORM_NAMES[installer.platform]}`
-        : `Download ${installer.label}`
+        ? forPlatform({ platform: PLATFORM_NAMES[installer.platform] })
+        : named({ installer: installer.label })
 }
 
 // Umami's tracker reads these on click. `detected` against `platform` shows who picked another OS's
@@ -43,15 +47,17 @@ function downloadEvent(installer: Installer, from: 'detected' | 'list') {
 }
 
 function meta(installer: Installer): string {
-    const size = release?.assets[installer.file]?.size
-    return size ? `${installer.detail} · ${size}` : installer.detail
+    const { installers, megabytes } = t.value.download
+    const { detail } = installers[installer.id]
+    const size = release?.assets[installer.file]?.megabytes
+    return size ? `${detail} · ${megabytes({ size })}` : detail
 }
 </script>
 
 <template>
-    <h1>Download two weeks</h1>
+    <h1>{{ t.download.title }}</h1>
     <p v-if="release" class="release-line">
-        Version {{ release.version }}, released {{ release.date }}
+        {{ t.download.release({ version: release.version, date: release.date[locale] }) }}
     </p>
 
     <div v-if="detected.length" class="detected">
@@ -70,19 +76,19 @@ function meta(installer: Installer): string {
 
     <div role="status" aria-live="polite">
         <section v-if="started" class="next-step">
-            <h2>Next</h2>
-            <p>{{ started.nextStep }}</p>
+            <h2>{{ t.download.next }}</h2>
+            <p>{{ t.download.installers[started.id].nextStep }}</p>
             <!-- It scrolls sideways on a phone, so the keyboard has to be able to reach it. -->
             <pre
                 v-if="started.command"
                 role="region"
-                aria-label="Install command"
+                :aria-label="t.download.command"
                 tabindex="0"
             ><code>{{ started.command }}</code></pre>
         </section>
     </div>
 
-    <h2>All platforms</h2>
+    <h2>{{ t.download.all }}</h2>
     <!-- `role`: Safari drops a list's semantics once its markers are styled away. -->
     <ul class="installer-list" role="list">
         <li v-for="installer in INSTALLERS" :key="installer.file">
@@ -100,9 +106,9 @@ function meta(installer: Installer): string {
     </ul>
 
     <p class="muted">
-        <a :href="`${REPO_URL}/releases/latest`">Release notes</a>
+        <a :href="`${REPO_URL}/releases/latest`">{{ t.download.releaseNotes }}</a>
         ·
-        <a :href="`${REPO_URL}/releases`">All releases on GitHub</a>
+        <a :href="`${REPO_URL}/releases`">{{ t.download.allReleases }}</a>
     </p>
 </template>
 
