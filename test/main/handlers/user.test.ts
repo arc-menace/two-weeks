@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { GetAllApplicationStatusOptions } from '../../../src/main/handlers/applicationStatusOptionHandler'
+import {
+    GetAllApplicationStatusOptions,
+    UpdateApplicationStatusOption,
+} from '../../../src/main/handlers/applicationStatusOptionHandler'
 import {
     createSingletonRows,
     GetDeviceSettings,
@@ -7,6 +10,8 @@ import {
     UpdateDeviceSettings,
     UpdateUser,
 } from '../../../src/main/handlers/userHandler'
+import { setLanguage, uiLocale } from '../../../src/i18n'
+import '../../../src/i18n/translations'
 import { AppError } from '../../../src/main/handlers/shared'
 import type { DeviceSettingsPatch, User, UserPatch } from '../../../src/models'
 import { DEFAULT_STATUS_OPTIONS } from '../../../src/shared/applicationStatus'
@@ -76,6 +81,37 @@ describe('createSingletonRows', () => {
                 sortOrder: firstKeys(DEFAULT_STATUS_OPTIONS.length)[i],
             })),
         )
+    })
+
+    describe('a language picked during onboarding', () => {
+        afterEach(() => setLanguage(null))
+        const names = async () => (await GetAllApplicationStatusOptions()).map((o) => o.status)
+
+        it('rewords the starting statuses, but not one the user renamed', async () => {
+            await createSingletonRows()
+            const [first] = await GetAllApplicationStatusOptions()
+            await UpdateApplicationStatusOption({ ...first!, status: 'On my list' })
+            await UpdateDeviceSettings({ language: 'de' })
+            expect(uiLocale()).toBe('de')
+            const german = DEFAULT_STATUS_OPTIONS.map((o) => o.status)
+            expect(german[1]).toBe('Beworben')
+            expect(await names()).toEqual(['On my list', ...german.slice(1)])
+        })
+
+        it('leaves them alone once onboarding is done', async () => {
+            await createSingletonRows()
+            await UpdateUser({ onboardingCompletedAt: new Date() })
+            const before = await GetAllApplicationStatusOptions()
+            await UpdateDeviceSettings({ language: 'fr' })
+            expect(await GetAllApplicationStatusOptions()).toEqual(before)
+        })
+
+        it('must be one the app has', async () => {
+            await createSingletonRows()
+            await expect(UpdateDeviceSettings({ language: 'xx' as 'de' })).rejects.toThrow(
+                'Unknown language',
+            )
+        })
     })
 
     it('leaves both rows as they are on a second call, without duplicating the status options', async () => {

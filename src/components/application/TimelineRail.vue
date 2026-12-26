@@ -358,6 +358,11 @@ function drop(event: DragEvent) {
     border-radius: 0;
 }
 
+/* The add label is short and the same on every rail, so a longer language wraps it rather than cutting it. */
+.tw-rail__step--add .tw-rail__label {
+    white-space: normal;
+}
+
 /* Dims the contents, not the button, so its backdrop stays opaque. */
 .tw-rail__step--add:disabled {
     opacity: 1;

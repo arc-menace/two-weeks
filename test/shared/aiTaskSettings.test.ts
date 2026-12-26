@@ -30,6 +30,7 @@ function buildDeviceSettings(overrides: Partial<DeviceSettings> = {}): DeviceSet
         localAiContextTokens: 32_768,
         localAiStallMinutes: 3,
         theme: null,
+        language: null,
         activeJobSearchId: null,
         keyboardShortcuts: {},
         resumeFolder: null,

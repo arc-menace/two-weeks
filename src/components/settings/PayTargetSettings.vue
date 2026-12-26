@@ -35,7 +35,7 @@ import ChangedOutsideBar from '../ui/ChangedOutsideBar.vue'
 import TextField from '../ui/TextField.vue'
 import { useWrittenFields } from '../../composables/outsideChange'
 import { t } from '../../i18n'
-import { currencyProblem, readFigure } from '../../drafts/compensationDraft'
+import { currencyProblem, plain, readFigure } from '../../drafts/compensationDraft'
 import { toHundredths } from '../../shared/compensation'
 import { isValidTargetAnnualPay } from '../../shared/userSettings'
 import { useUserStore } from '../../store/user'
@@ -44,7 +44,7 @@ const userStore = useUserStore()
 const user = userStore.user
 
 const target = ref<string | number | null>(
-    user?.targetAnnualPay != null ? String(user.targetAnnualPay / 100) : '',
+    user?.targetAnnualPay != null ? plain(user.targetAnnualPay / 100) : '',
 )
 const currency = ref<string | number | null>(user?.currency ?? '')
 
@@ -68,7 +68,7 @@ const { changedOutside: targetChanged, reload: reloadTarget } = useWrittenFields
         const amount = targetAmount.value
         return amount !== null && !isValidTargetAnnualPay(amount) ? undefined : amount
     },
-    apply: (amount) => (target.value = amount === null ? '' : String(amount / 100)),
+    apply: (amount) => (target.value = amount === null ? '' : plain(amount / 100)),
     write: (amount) => userStore.updateUser({ targetAnnualPay: amount }),
 })
 

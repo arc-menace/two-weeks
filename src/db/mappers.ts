@@ -3,6 +3,7 @@
 // stay free of node/drizzle imports.
 import path from 'node:path'
 import * as schema from './schema'
+import { isLocale } from '../i18n'
 import { GOAL_PERIODS, LOGO_SOURCES, THEMES } from '../models'
 import { AI_EFFORTS } from '../shared/ai'
 import type {
@@ -147,6 +148,8 @@ export function mapDeviceSettings(
         objectCreated: parseDate(row.objectCreated),
         objectUpdated: parseDate(row.objectUpdated),
         theme: oneOfOrNull(THEMES, row.theme, 'deviceSettings.theme', row.id),
+        // A language this version lacks (a newer app's database) reads as English rather than stopping startup
+        language: isLocale(row.language) ? row.language : null,
         aiEffort: oneOf(AI_EFFORTS, row.aiEffort, 'deviceSettings.aiEffort', row.id),
         researchAiEffort: oneOf(
             AI_EFFORTS,

@@ -263,7 +263,11 @@ export default tseslint.config(
         settings: {
             'vue-i18n': { localeDir: 'src/i18n/**/en.json', messageSyntaxVersion: '^11.0.0' },
         },
-        rules: { '@intlify/vue-i18n/valid-message-syntax': 'error' },
+        rules: {
+            '@intlify/vue-i18n/valid-message-syntax': 'error',
+            // French puts non-breaking spaces before : ; ! ? and inside its quotes
+            'no-irregular-whitespace': 'off',
+        },
     },
 
     // Nothing below main.ts may import electron. Nothing else catches this: the

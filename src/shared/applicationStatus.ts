@@ -232,7 +232,13 @@ const NEGATED = /\b(not|no|never|didn't|haven't|hasn't)\b/
  */
 export function guessStatusKind(name: string): StatusKind | null {
     const text = name.trim().toLowerCase()
-    if (!text || NEGATED.test(text)) return null
+    if (!text) return null
+    // The app's own names for the kinds, in the user's language; the words below are English
+    const named =
+        DEFAULT_STATUS_OPTIONS.find((o) => o.status.toLowerCase() === text)?.kind ??
+        STATUS_KINDS.find((kind) => STATUS_KIND_LABELS[kind].toLowerCase() === text)
+    if (named) return named
+    if (NEGATED.test(text)) return null
     return KIND_WORDS.find(([, words]) => words.test(text))?.[0] ?? null
 }
 
@@ -416,7 +422,9 @@ export function statusUpdateOf(status: ApplicationTrackerStatus): ApplicationTra
 
 /** The step every new application starts with (see `CreateApplication`). */
 export const SAVED_STATUS = {
-    status: 'Saved',
+    get status() {
+        return t('shared.applicationStatus.defaults.saved')
+    },
     icon: 'bookmark',
     color: null,
     kind: 'saved',
@@ -424,7 +432,9 @@ export const SAVED_STATUS = {
 
 /** The step an application added as applied gets when the user has no "applied" option. */
 export const APPLIED_STATUS = {
-    status: 'Applied',
+    get status() {
+        return t('shared.applicationStatus.defaults.applied')
+    },
     icon: 'check',
     color: '#00883a',
     kind: 'applied',
@@ -432,7 +442,9 @@ export const APPLIED_STATUS = {
 
 /** The step the ghost sweep writes when the user has no "ghosted" option. */
 export const GHOSTED_STATUS = {
-    status: 'Ghosted',
+    get status() {
+        return t('shared.applicationStatus.defaults.ghosted')
+    },
     icon: 'ghost',
     color: '#5c6663',
     kind: 'ghosted',
@@ -440,11 +452,71 @@ export const GHOSTED_STATUS = {
 
 /** The step Home's "Followed up" logs when the user has no "followUp" option. */
 export const FOLLOWED_UP_STATUS = {
-    status: 'Followed up',
+    get status() {
+        return t('shared.applicationStatus.defaults.followedUp')
+    },
     icon: 'reply',
     color: '#5c6663',
     kind: 'followUp',
 } as const
+
+type DefaultStatus = {
+    readonly status: string
+    icon: string
+    color: string | null
+    kind: StatusKind | null
+}
+
+/**
+ * The statuses a new user starts with, by role. Worded when read, so whoever writes one stores it in
+ * the language of that moment; it is the user's data from then on (docs/i18n.md).
+ */
+export const DEFAULT_STATUSES = {
+    saved: SAVED_STATUS,
+    applied: APPLIED_STATUS,
+    screening: {
+        get status() {
+            return t('shared.applicationStatus.defaults.screening')
+        },
+        icon: 'phone',
+        color: '#2b72e5',
+        kind: 'interview',
+    },
+    interview: {
+        get status() {
+            return t('shared.applicationStatus.defaults.interview')
+        },
+        icon: 'user-tie',
+        color: '#2b72e5',
+        kind: 'interview',
+    },
+    followedUp: FOLLOWED_UP_STATUS,
+    offerReceived: {
+        get status() {
+            return t('shared.applicationStatus.defaults.offerReceived')
+        },
+        icon: 'rocket',
+        color: '#8757f1',
+        kind: 'offer',
+    },
+    offerAccepted: {
+        get status() {
+            return t('shared.applicationStatus.defaults.offerAccepted')
+        },
+        icon: 'handshake',
+        color: DEFAULT_STATUS_COLOR,
+        kind: 'accepted',
+    },
+    ghosted: GHOSTED_STATUS,
+    rejected: {
+        get status() {
+            return t('shared.applicationStatus.defaults.rejected')
+        },
+        icon: 'xmark',
+        color: '#c0453a',
+        kind: 'rejected',
+    },
+} satisfies Record<string, DefaultStatus>
 
 /**
  * The list a brand-new user starts with, written when the user row is created
@@ -455,21 +527,16 @@ export const FOLLOWED_UP_STATUS = {
  * Array order is picker order (the handler gives each a key in turn) — roughly the order a hire happens
  * in, with the endings last.
  */
-export const DEFAULT_STATUS_OPTIONS: readonly {
-    status: string
-    icon: string
-    color: string | null
-    kind: StatusKind | null
-}[] = [
-    SAVED_STATUS,
-    APPLIED_STATUS,
-    { status: 'Recruiter Screening', icon: 'phone', color: '#2b72e5', kind: 'interview' },
-    { status: 'Interview', icon: 'user-tie', color: '#2b72e5', kind: 'interview' },
-    FOLLOWED_UP_STATUS,
-    { status: 'Offer Received', icon: 'rocket', color: '#8757f1', kind: 'offer' },
-    { status: 'Offer Accepted', icon: 'handshake', color: DEFAULT_STATUS_COLOR, kind: 'accepted' },
-    GHOSTED_STATUS,
-    { status: 'Rejected', icon: 'xmark', color: '#c0453a', kind: 'rejected' },
+export const DEFAULT_STATUS_OPTIONS: readonly DefaultStatus[] = [
+    DEFAULT_STATUSES.saved,
+    DEFAULT_STATUSES.applied,
+    DEFAULT_STATUSES.screening,
+    DEFAULT_STATUSES.interview,
+    DEFAULT_STATUSES.followedUp,
+    DEFAULT_STATUSES.offerReceived,
+    DEFAULT_STATUSES.offerAccepted,
+    DEFAULT_STATUSES.ghosted,
+    DEFAULT_STATUSES.rejected,
 ]
 
 /** The newest write to the tracker, its listing, its pay or its steps. A deleted

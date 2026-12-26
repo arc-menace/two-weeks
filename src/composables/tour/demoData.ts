@@ -15,7 +15,7 @@ import type {
     JournalEntry,
     WorkExperience,
 } from '../../models'
-import { DEFAULT_STATUS_OPTIONS } from '../../shared/applicationStatus'
+import { DEFAULT_STATUSES } from '../../shared/applicationStatus'
 import { PROFILE_VERSION, type CompanyProfile } from '../../shared/companyProfile'
 import { DEFAULT_JOB_SEARCH_ICON } from '../../shared/jobSearch'
 import { firstKeys } from '../../shared/orderKey'
@@ -162,13 +162,16 @@ export function buildDemoData(now: Date = new Date()): DemoData {
         ...details,
     })
 
-    /** A step whose look comes from the default status of that name, done once its date passes. */
-    const step = (status: string, date: Date, extra: Partial<ApplicationTrackerStatus> = {}) => {
-        const option = DEFAULT_STATUS_OPTIONS.find((o) => o.status === status)
+    /** A step named and drawn as one of the default statuses, done once its date passes. */
+    const step = (
+        option: (typeof DEFAULT_STATUSES)[keyof typeof DEFAULT_STATUSES],
+        date: Date,
+        extra: Partial<ApplicationTrackerStatus> = {},
+    ) => {
         return {
             id: id(),
             objectCreated: created,
-            status,
+            status: option.status,
             title: null,
             eventDate: date,
             eventHasTime: false,
@@ -178,9 +181,9 @@ export function buildDemoData(now: Date = new Date()): DemoData {
             contactMethod: null,
             position: '',
             completed: date.getTime() <= now.getTime(),
-            icon: option?.icon ?? null,
-            color: option?.color ?? null,
-            kind: option?.kind ?? null,
+            icon: option.icon,
+            color: option.color,
+            kind: option.kind,
             compensation: null,
             compensationFromCompany: true,
             ...extra,
@@ -240,19 +243,19 @@ export function buildDemoData(now: Date = new Date()): DemoData {
                 ]),
             }),
             [
-                step('Saved', day(-20)),
-                step('Applied', day(-18)),
-                step('Recruiter Screening', day(-10, 10), {
+                step(DEFAULT_STATUSES.saved, day(-20)),
+                step(DEFAULT_STATUSES.applied, day(-18)),
+                step(DEFAULT_STATUSES.screening, day(-10, 10), {
                     eventHasTime: true,
                     durationMinutes: 30,
                 }),
-                step('Interview', day(1, 14), {
+                step(DEFAULT_STATUSES.interview, day(1, 14), {
                     title: t('composables.tour.demoData.steps.technicalInterview'),
                     eventHasTime: true,
                     durationMinutes: 60,
                     location: t('composables.tour.demoData.steps.videoCall'),
                 }),
-                step('Interview', day(12, 11), {
+                step(DEFAULT_STATUSES.interview, day(12, 11), {
                     title: t('composables.tour.demoData.steps.onsite'),
                     eventHasTime: true,
                     durationMinutes: 180,
@@ -278,7 +281,7 @@ export function buildDemoData(now: Date = new Date()): DemoData {
                 ],
                 compensation: pay(125_000, 145_000),
             }),
-            [step('Applied', day(-14)), step('Followed up', day(0))],
+            [step(DEFAULT_STATUSES.applied, day(-14)), step(DEFAULT_STATUSES.followedUp, day(0))],
         ),
         tracker(
             listing(t('composables.tour.demoData.jobs.dataEngineer'), northwind, {
@@ -288,7 +291,7 @@ export function buildDemoData(now: Date = new Date()): DemoData {
                 ],
                 compensation: pay(135_000, 155_000),
             }),
-            [step('Applied', day(-9)), step('Rejected', day(-2))],
+            [step(DEFAULT_STATUSES.applied, day(-9)), step(DEFAULT_STATUSES.rejected, day(-2))],
         ),
         tracker(
             listing(t('composables.tour.demoData.jobs.frontendEngineer'), fernway, {
@@ -299,8 +302,11 @@ export function buildDemoData(now: Date = new Date()): DemoData {
                 compensation: pay(110_000, 130_000),
             }),
             [
-                step('Applied', day(-5)),
-                step('Recruiter Screening', day(3, 9), { eventHasTime: true, durationMinutes: 30 }),
+                step(DEFAULT_STATUSES.applied, day(-5)),
+                step(DEFAULT_STATUSES.screening, day(3, 9), {
+                    eventHasTime: true,
+                    durationMinutes: 30,
+                }),
             ],
         ),
         tracker(
@@ -313,7 +319,7 @@ export function buildDemoData(now: Date = new Date()): DemoData {
                 ],
             }),
             // Saved only, so the tour's "Add event" stop starts its new event as Applied.
-            [step('Saved', day(-3))],
+            [step(DEFAULT_STATUSES.saved, day(-3))],
         ),
         tracker(
             listing(t('composables.tour.demoData.jobs.platformEngineer'), sparrow, {
@@ -323,7 +329,10 @@ export function buildDemoData(now: Date = new Date()): DemoData {
                 ],
                 compensation: pay(140_000, 165_000),
             }),
-            [step('Applied', day(-24)), step('Offer Received', day(20))],
+            [
+                step(DEFAULT_STATUSES.applied, day(-24)),
+                step(DEFAULT_STATUSES.offerReceived, day(20)),
+            ],
         ),
     ]
 

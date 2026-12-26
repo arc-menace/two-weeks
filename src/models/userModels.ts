@@ -1,3 +1,4 @@
+import type { Locale } from '../i18n'
 import type { AiEffort } from '../shared/ai'
 import type { CalendarTarget } from '../shared/calendar'
 import type { AiPromptSettings, AiPromptsPatch } from '../shared/aiPrompts'
@@ -121,6 +122,9 @@ export interface DeviceSettings extends DbModel {
 
     /** Null follows the OS's light/dark setting. */
     theme: Theme | null
+
+    /** The UI language; null, never picked, shows English. */
+    language: Locale | null
 
     /** Null falls back to the newest open search. See the store's activeJobSearchId. */
     activeJobSearchId: string | null

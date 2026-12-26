@@ -1,6 +1,8 @@
 // The timeline step rules: when a step reads as done, how steps order, and
 // which colors and icon names may be stored. Colors go straight into a style
 // attribute, so the validators are what keep arbitrary CSS out.
+import { setLanguage, SUPPORTED_LOCALES } from '../../src/i18n'
+import '../../src/i18n/translations'
 import { describe, expect, it, vi } from 'vitest'
 import {
     currentStatus,
@@ -457,6 +459,13 @@ describe('slotKeepsDateOrder', () => {
 })
 
 describe('DEFAULT_STATUS_OPTIONS', () => {
+    it.each(SUPPORTED_LOCALES)('are guessed as their own kind in %s', (locale) => {
+        setLanguage(locale)
+        const guesses = DEFAULT_STATUS_OPTIONS.map((o) => guessStatusKind(o.status))
+        setLanguage(null)
+        expect(guesses).toEqual(DEFAULT_STATUS_OPTIONS.map((o) => o.kind))
+    })
+
     it('names each option once', () => {
         const names = DEFAULT_STATUS_OPTIONS.map((o) => o.status)
         expect(new Set(names).size).toBe(names.length)

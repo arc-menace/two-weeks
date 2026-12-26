@@ -55,7 +55,8 @@ import {
 } from '../handlers/applicationDocumentHandler'
 import { AppError } from '../handlers/shared'
 import { encodeWireMessage } from '../../i18n/wire'
-import { t } from '../../i18n'
+import { t, uiLocale } from '../../i18n'
+import { LANGUAGE_CHANNEL } from '../../shared/language'
 import { OpenCalendarFile, SaveCalendarFile } from '../handlers/calendarHandler'
 import { SaveWorkSearchReport } from '../report/workSearchReport'
 import { SaveBugReport } from '../bugReport'
@@ -134,6 +135,11 @@ function wireError(channel: string, safe: Error) {
 // (main.ts's bootstrap, before createWindow()) there is no window yet, and
 // the renderer can toggle theme any time the window is alive.
 export function registerIpc(getWindow: () => BrowserWindow | null) {
+    // Outside the contract, whose channels are all async: preload waits on this one (shared/language.ts)
+    ipcMain.on(LANGUAGE_CHANNEL, (event) => {
+        event.returnValue = uiLocale()
+    })
+
     // The dialog is the one part of an image pick that needs electron, so it
     // stays here and the handlers take an already-chosen path. That also keeps
     // the file picker out of the renderer's reach entirely: the path is never

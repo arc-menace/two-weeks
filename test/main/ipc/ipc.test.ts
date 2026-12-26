@@ -25,6 +25,7 @@ const electron = vi.hoisted(() => ({
 
 vi.mock('electron', () => ({
     ipcMain: {
+        on: vi.fn(),
         handle: (channel: string, handler: Handle) => {
             electron.registrations.push({ channel, handler })
         },

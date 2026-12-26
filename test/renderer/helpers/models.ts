@@ -92,6 +92,7 @@ export function buildDeviceSettings(overrides: Partial<DeviceSettings> = {}): De
         localAiContextTokens: 32_768,
         localAiStallMinutes: 3,
         theme: null,
+        language: null,
         activeJobSearchId: null,
         keyboardShortcuts: {},
         resumeFolder: null,

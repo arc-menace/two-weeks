@@ -2278,6 +2278,7 @@
                 "about": "About"
             },
             "theme": "Theme",
+            "language": "Language",
             "autoComplete": "Complete timeline events automatically",
             "saveWithoutAsking": "Save edits without asking",
             "tour": {
@@ -3123,6 +3124,9 @@
         "supportSettings": {
             "intro": "two weeks is free. A star, a share or a sponsorship helps keep it going."
         },
+        "languageSetting": {
+            "hint": "two weeks will reload. What you already saved, including your status names, stays as it is."
+        },
         "themeSetting": {
             "light": "Light",
             "dark": "Dark",
@@ -3201,6 +3205,17 @@
                 "rejected": "Rejected",
                 "withdrawn": "Withdrawn",
                 "ghosted": "Ghosted"
+            },
+            "defaults": {
+                "saved": "Saved",
+                "applied": "Applied",
+                "screening": "Recruiter Screening",
+                "interview": "Interview",
+                "followedUp": "Followed up",
+                "offerReceived": "Offer Received",
+                "offerAccepted": "Offer Accepted",
+                "ghosted": "Ghosted",
+                "rejected": "Rejected"
             },
             "payKindError": "Only a step that counts as Offer, Counteroffer or Accepted can carry pay. Remove its pay first."
         },
@@ -3330,6 +3345,10 @@
                 "base": "of base pay",
                 "revenue": "of revenue",
                 "premium": "of the premium"
+            },
+            "percentBaseNames": {
+                "revenue": "revenue",
+                "premium": "premium"
             },
             "itemErrors": {
                 "category": "'{category}' is not a compensation category",
@@ -4642,6 +4661,7 @@
                 "payTargetNotPositive": "The pay target must be a positive amount.",
                 "currencyCode": "Use a 3-letter currency code, like USD.",
                 "unknownCalendar": "Unknown calendar.",
+                "unknownLanguage": "Unknown language",
                 "unknownTheme": "Unknown theme.",
                 "localAiUrlNotLocal": "Use a server on this computer, like {url}.",
                 "localAiContext": "Use a whole number of K from {min}K to {max}K.",

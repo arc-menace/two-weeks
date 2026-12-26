@@ -84,7 +84,7 @@
                     class="border-line mt-6 flex items-center justify-between gap-3 border-t [border-top-style:solid] pt-5"
                 >
                     <!-- Back is absent on the welcome step, not disabled: there is
-                         nothing behind it. The theme toggle takes its place. -->
+                         nothing behind it. The theme toggle and language take its place. -->
                     <AppButton
                         v-if="stepIndex > 0"
                         variant="text"
@@ -94,7 +94,10 @@
                     >
                         {{ $t('common.back') }}
                     </AppButton>
-                    <ThemeToggle v-else />
+                    <div v-else class="flex items-center gap-3">
+                        <ThemeToggle />
+                        <LanguageSetting class="w-48" />
+                    </div>
 
                     <AppButton
                         variant="flat"
@@ -125,6 +128,7 @@ import AiFeaturesStep from '../components/onboarding/AiFeaturesStep.vue'
 import FirstJobSearchStep from '../components/onboarding/FirstJobSearchStep.vue'
 import TermsAndTelemetryAgreement from '../components/onboarding/TermsAndTelemetryAgreement.vue'
 import WelcomeStep from '../components/onboarding/WelcomeStep.vue'
+import LanguageSetting from '../components/settings/LanguageSetting.vue'
 import ThemeToggle from '../components/onboarding/ThemeToggle.vue'
 import {
     emptyDraft,

@@ -7,13 +7,15 @@ import { router } from './router'
 import App from './App.vue'
 import LogWindow from './components/dev/LogWindow.vue'
 import { trackScrollbarStyle } from './scrollbars'
-import { initLocale } from './i18n'
+import { initLocale, uiLocale } from './i18n'
+import './i18n/translations'
 import { createAppI18n } from './i18n/vue'
 import { reportRendererErrors } from './composables/crashReports'
 
 trackScrollbarStyle()
 // Before anything formats text: nothing watches the locale, so it is set once
-initLocale(navigator.language)
+initLocale(navigator.language, window.startupLanguage)
+document.documentElement.lang = uiLocale()
 
 const pinia = createPinia()
 // main.ts's log window loads this same page with #logs, so it gets the preload and styles for free.

@@ -51,6 +51,7 @@ import { setAutomaticUpdates, startUpdates } from './main/app/autoUpdate'
 import { captureConsole, initLogFile } from './main/logging/logStore'
 import { initBugReport } from './main/bugReport'
 import { initLocale, t } from './i18n'
+import './i18n/translations'
 import {
     captureMainErrors,
     captureProcessGone,
@@ -252,6 +253,7 @@ async function bootstrap() {
         // The window needs its theme before it opens, and one opened later (macOS, a CLI-started app) the current one.
         const device = await GetDeviceSettings()
         setThemeChoice(device)
+        initLocale(app.getLocale(), device.language)
         onDataChanges((changes) => {
             if (!changes.deviceSettings?.length) return
             GetDeviceSettings().then(
@@ -310,7 +312,7 @@ app.on('ready', () => {
     // app.quit() above is not guaranteed to land before 'ready' fires, and a
     // losing instance must never touch the database.
     if (!isPrimaryInstance) return
-    // app.getLocale() is only reliable once ready, and every dialog and error below reads it
+    // app.getLocale() is only reliable once ready. English until bootstrap() has read the user's language
     initLocale(app.getLocale())
 
     // `void`, not an async listener: 'ready' expects a void return, and an async

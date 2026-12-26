@@ -20,7 +20,7 @@ import {
     MAX_HOURS_PER_WEEK,
     type MoneyRange,
 } from '../shared/compensation'
-import { t } from '../i18n'
+import { decimalMark, t } from '../i18n'
 import { option } from '../shared/labels'
 
 /** Which figure the item states. `unlimited` is PTO with no count. */
@@ -148,11 +148,24 @@ export function setItemKind(item: CompensationItemDraft, kind: string) {
 // ---- reading what was typed ----
 
 /**
- * A typed figure: commas, spaces, a currency symbol or a % are ignored and a
- * trailing k or m multiplies. Null when blank, NaN when not a number.
+ * `7,5` and `60.000` as `7.5` and `60000`, for a locale that writes them so. A lone point that can't
+ * be grouping ("7.5") is still a decimal. "60,000" is left unreadable: here it means 60, and whoever
+ * types it more likely means the English 60000.
+ */
+function fromCommaDecimals(text: string): string {
+    if (/^\d{1,3},\d{3}$/.test(text)) return NaN.toString()
+    if (/^\d{1,3}(\.\d{3})+(,\d+)?[km]?$/.test(text) || text.includes(','))
+        return text.replaceAll('.', '').replace(',', '.')
+    return text
+}
+
+/**
+ * A typed figure, in the format locale: grouping marks, spaces, a currency symbol or a % are
+ * ignored and a trailing k or m multiplies. Null when blank, NaN when not a number.
  */
 export function readFigure(text: string): number | null {
-    const cleaned = text.replace(/[\s,$€£¥₹%]/g, '').toLowerCase()
+    const bare = text.replace(/[\s'’$€£¥₹%]/g, '').toLowerCase()
+    const cleaned = decimalMark() === ',' ? fromCommaDecimals(bare) : bare.replaceAll(',', '')
     if (!cleaned) return null
     const match = /^(\d*\.?\d+)([km]?)$/.exec(cleaned)
     if (!match) return NaN
@@ -168,9 +181,10 @@ function scaled(text: string, scale: number): number | null {
 
 const orNull = (text: string) => text.trim() || null
 /** Hundredths or basis points back to what a person types. */
-const unscaled = (value: number | null, scale = 100) =>
-    value === null ? '' : String(value / scale)
-const plain = (value: number | null | undefined) => (value == null ? '' : String(value))
+const unscaled = (value: number | null, scale = 100) => plain(value === null ? null : value / scale)
+/** A number as `readFigure` reads it back, with no grouping to edit around. */
+export const plain = (value: number | null | undefined) =>
+    value == null ? '' : String(value).replace('.', decimalMark())
 
 // ---- conversions ----
 

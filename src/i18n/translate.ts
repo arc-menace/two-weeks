@@ -15,6 +15,7 @@ import { uiLocale } from './locale'
 import {
     DEFAULT_LOCALE,
     messages,
+    pluralRules,
     type Message,
     type MessageKey,
     type MessageParams,
@@ -40,11 +41,13 @@ function current(): CoreContext {
             locale: uiLocale(),
             fallbackLocale: DEFAULT_LOCALE,
             // The catalog's own type makes core-base's key inference crawl every path; MessageKey checks keys instead
-            messages: messages as Record<string, never>,
+            messages: messages as unknown as Record<string, never>,
+            pluralRules,
             missingWarn: false,
             fallbackWarn: false,
-            missing: (_ctx, _locale, key) => {
-                onMissing(key)
+            // Called for each locale tried; a translation's gap falls back to English and isn't missing
+            missing: (_ctx, locale, key) => {
+                if (locale === DEFAULT_LOCALE) onMissing(key)
                 return key
             },
         })
