@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useText } from '../../i18n'
 import { track } from '../analytics'
 import { useAiMode } from './aiMode'
 import FaIcon from './FaIcon.vue'
@@ -6,6 +7,7 @@ import FaIcon from './FaIcon.vue'
 // Named "AI features", the app's own setting it mirrors; `large` is the AI section's size.
 const { large = false } = defineProps<{ large?: boolean }>()
 const { aiOn, setAi } = useAiMode()
+const { t } = useText()
 
 function changed(event: Event) {
     const on = (event.target as HTMLInputElement).checked
@@ -24,9 +26,11 @@ function changed(event: Event) {
             <span class="knob"><FaIcon name="robot" /></span>
         </span>
         <span class="label">
-            <span class="name">AI features</span>
+            <span class="name">{{ t.home.aiSwitch.name }}</span>
             <!-- The checkbox already reports its state. -->
-            <span class="state" aria-hidden="true">{{ aiOn ? 'On' : 'Off' }}</span>
+            <span class="state" aria-hidden="true">{{
+                aiOn ? t.home.aiSwitch.on : t.home.aiSwitch.off
+            }}</span>
         </span>
     </label>
 </template>

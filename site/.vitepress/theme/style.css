@@ -348,15 +348,32 @@ button {
     padding-block: 0.7rem;
 }
 
+/* Where a language's Download button leaves too little room for the name, it wraps to a second line
+   that the fixed height cuts off, leaving the mark alone. */
 .brand {
     display: inline-flex;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
+    column-gap: 0.5rem;
+    min-width: 2.25rem;
+    height: 2.25rem;
+    overflow: hidden;
     color: var(--ink);
     font-size: 1.1875rem;
     font-weight: 800;
     letter-spacing: -0.01em;
     text-decoration: none;
+}
+
+.brand > * {
+    height: 100%;
+    align-items: center;
+}
+
+.brand-name {
+    display: flex;
+    white-space: nowrap;
 }
 
 .logo {
@@ -395,6 +412,7 @@ button {
 }
 
 .theme-toggle,
+.language-button,
 .menu-button {
     display: grid;
     place-items: center;
@@ -411,11 +429,19 @@ button {
 /* Block-level, so the moon's block wrapper has no text line to seat it on (it rode high); flex, so
    the svg inside isn't on one either (as block, it sat low). */
 .theme-toggle .fa,
+.language-button .fa,
 .menu-button .fa {
     display: flex;
 }
 
+/* The glyph is wider than it is tall, so at 1em it reads smaller than the icons beside it. */
+.language-button .fa {
+    font-size: 1.3em;
+}
+
 .theme-toggle:hover,
+.language-button:hover,
+.language-button:has(+ .site-menu:popover-open),
 .menu-button:hover,
 .menu-button:has(+ .site-menu:popover-open) {
     background: var(--surface);
@@ -424,6 +450,7 @@ button {
 
 .header-nav {
     display: flex;
+    flex: none;
     align-items: center;
     gap: 1.5rem;
     font-size: 1rem;
@@ -461,14 +488,21 @@ button {
         visibility 0s 0.2s;
 }
 
-/* The phone's menu. In the top layer, so it is placed against the viewport: under the header bar,
-   at its inline end. */
+/* The two icon buttons sit together. */
+.theme-toggle + .language-button {
+    margin-inline-start: -1rem;
+}
+
+/* The phone's menu and the language menu. In the top layer, so each is placed against the viewport:
+   under the header bar, at its inline end. */
 .site-menu {
     inset: auto;
     /* The header bar's height: its padding around the 2.25rem logo and buttons. */
     inset-block-start: 3.75rem;
     inset-inline-end: var(--gutter);
     min-inline-size: 12rem;
+    /* A phone on its side is shorter than its menu, which then scrolls. */
+    max-block-size: calc(100dvh - 5rem);
     margin: 0;
     padding: 0.4rem;
     border: 1px solid var(--line);
@@ -478,9 +512,40 @@ button {
     box-shadow: 0 8px 24px rgb(0 0 0 / 0.16);
 }
 
+/* Its button is the header container's last item, so it lines up with the container's edge. */
+.language-menu {
+    inset-inline-end: max(var(--gutter), calc((100% - var(--max-width)) / 2 + var(--gutter)));
+}
+
 .site-menu:popover-open {
     display: flex;
     flex-direction: column;
+}
+
+.language-links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* The languages in the phone's menu, under a line. */
+.site-menu-label {
+    margin: 0.4rem 0 0;
+    padding: 0.8rem 0.75rem 0.25rem;
+    border-top: 1px solid var(--line);
+    color: var(--ink-faint);
+    font-size: 0.8125rem;
+    font-weight: 700;
+}
+
+/* Room for the current one's check, so the names line up. */
+.header-nav .language-links a:not([aria-current]) {
+    padding-inline-start: 2.35rem;
+}
+
+.language-links .fa {
+    margin-inline-end: 0.6rem;
+    color: var(--link);
 }
 
 .header-nav .site-menu a,
@@ -528,9 +593,15 @@ button {
     }
 }
 
-/* Past the phone width there is no menu button, so a menu left open on a resize goes too. */
+/* A menu left open on a resize goes with its button. */
 @media (min-width: 40.0625rem) {
-    .site-menu:popover-open {
+    .phone-menu:popover-open {
+        display: none;
+    }
+}
+
+@media (max-width: 40rem) {
+    .language-menu:popover-open {
         display: none;
     }
 }
@@ -682,6 +753,14 @@ button {
     padding-block: 1.5rem;
 }
 
+/* A line of its own above the links. */
+.translation-note {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+}
+
 .copyright {
     display: flex;
     align-items: center;
@@ -715,6 +794,7 @@ button {
 /* A finger needs 44px. The pointer's sizes stay as they are. */
 @media (pointer: coarse) {
     .theme-toggle,
+    .language-button,
     .menu-button {
         width: 2.75rem;
         height: 2.75rem;

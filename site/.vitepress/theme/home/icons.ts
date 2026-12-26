@@ -9,6 +9,7 @@ import copy from '../../../../src/assets/icons/copy.svg?raw'
 import envelope from '../../../../src/assets/icons/envelope.svg?raw'
 import ghost from '../../../../src/assets/icons/ghost.svg?raw'
 import hourglassHalf from '../../../../src/assets/icons/hourglass-half.svg?raw'
+import language from '../../../../src/assets/icons/language.svg?raw'
 import link from '../../../../src/assets/icons/link.svg?raw'
 import magnifyingGlass from '../../../../src/assets/icons/magnifying-glass.svg?raw'
 import minus from '../../../../src/assets/icons/minus.svg?raw'
@@ -33,6 +34,7 @@ export const ICONS = {
     envelope,
     ghost,
     'hourglass-half': hourglassHalf,
+    language,
     link,
     'magnifying-glass': magnifyingGlass,
     minus,

@@ -1,4 +1,5 @@
 import { inBrowser, type Theme } from 'vitepress'
+import { loadTextBeforePages, redrawMissingPage } from '../i18n'
 import { trackOutboundLinks } from './analytics'
 import { manageFocus } from './focus'
 import Layout from './Layout.vue'
@@ -12,7 +13,9 @@ export default {
     Layout,
     NotFound,
     enhanceApp({ router }) {
+        loadTextBeforePages(router)
         if (!inBrowser) return
+        redrawMissingPage(router)
         manageFocus(router)
         trackOutboundLinks()
     },

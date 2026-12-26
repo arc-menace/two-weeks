@@ -1,15 +1,16 @@
 import { defineLoader } from 'vitepress'
+import { LOCALE_CODES, LOCALES, type Locale } from '../../i18n/locales'
 import { githubApi, releaseDate, versionOf } from '../github'
 import { INSTALLERS } from './installers'
 
 export interface ReleaseAsset {
-    size: string
+    megabytes: number
     sha256?: string
 }
 
 export interface Release {
     version: string
-    date: string
+    date: Record<Locale, string>
     assets: Record<string, ReleaseAsset>
 }
 
@@ -40,9 +41,12 @@ function toRelease(api: ApiRelease): Release {
         const asset = api.assets.find((a) => a.name === file)
         if (!asset) continue
         assets[file] = {
-            size: `${Math.max(1, Math.round(asset.size / 1_000_000))} MB`,
+            megabytes: Math.max(1, Math.round(asset.size / 1_000_000)),
             sha256: asset.digest?.startsWith('sha256:') ? asset.digest.slice(7) : undefined,
         }
     }
-    return { version: versionOf(api.tag_name), date: releaseDate(api.published_at), assets }
+    const date = Object.fromEntries(
+        LOCALE_CODES.map((locale) => [locale, releaseDate(api.published_at, LOCALES[locale].lang)]),
+    ) as Record<Locale, string>
+    return { version: versionOf(api.tag_name), date, assets }
 }

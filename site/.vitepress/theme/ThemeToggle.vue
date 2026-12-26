@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted } from 'vue'
+import { useText } from '../i18n'
 import { track } from './analytics'
 import FaIcon from './home/FaIcon.vue'
 import { applyTheme, THEME_STORAGE_KEY, themeChoice } from './themeChoice'
 
 // `labelled` shows the action beside the icon, for the phone's menu.
 defineProps<{ labelled?: boolean }>()
+const { t } = useText()
 
 // Holds no state of its own: the theme is `data-theme` on <html>, and CSS picks the icon and
 // the label from it, so the prerendered button is right in either theme with nothing to hydrate.
@@ -40,14 +42,14 @@ onUnmounted(() => removeEventListener('storage', onStorage))
     <button type="button" class="theme-toggle" :class="{ labelled }" @click="toggle">
         <!-- Both actions are in the markup and CSS hides the one that doesn't apply. -->
         <span class="only-light">
-            <FaIcon name="moon" /><span :class="{ 'visually-hidden': !labelled }"
-                >Switch to dark theme</span
-            >
+            <FaIcon name="moon" /><span :class="{ 'visually-hidden': !labelled }">{{
+                t.layout.darkTheme
+            }}</span>
         </span>
         <span class="only-dark">
-            <FaIcon name="sun" /><span :class="{ 'visually-hidden': !labelled }"
-                >Switch to light theme</span
-            >
+            <FaIcon name="sun" /><span :class="{ 'visually-hidden': !labelled }">{{
+                t.layout.lightTheme
+            }}</span>
         </span>
     </button>
 </template>

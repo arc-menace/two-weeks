@@ -16,8 +16,8 @@ export async function githubApi<T>(
 }
 
 // Formatted at build time so the prerendered text and the hydrated text match.
-export function releaseDate(iso: string): string {
-    return new Date(iso).toLocaleDateString('en-US', {
+export function releaseDate(iso: string, lang: string): string {
+    return new Date(iso).toLocaleDateString(lang, {
         year: 'numeric',
         month: 'long',
         day: 'numeric',

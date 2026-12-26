@@ -1,18 +1,25 @@
 <script setup lang="ts">
+import { useText } from '../../i18n'
+import { RichText } from '../../i18n/RichText'
 import { useAiMode } from './aiMode'
 import FaIcon from './FaIcon.vue'
 
 // Where a feature gains something with AI on. Shown only with the switch on, as the app hides its
 // AI features while they are off.
-defineProps<{ name: string; body: string }>()
+defineProps<{ text: string }>()
+const { t } = useText()
 const { aiOn } = useAiMode()
 </script>
 
 <template>
     <div v-show="aiOn" class="ai-slot">
-        <span class="badge"><FaIcon name="robot" /> With AI</span>
+        <span class="badge"><FaIcon name="robot" /> {{ t.home.withAi }}</span>
         <p class="text">
-            <strong>{{ name }}.</strong> {{ body }}
+            <RichText :text="text"
+                ><template #strong="{ text: name }"
+                    ><strong>{{ name }}</strong></template
+                ></RichText
+            >
         </p>
         <div v-if="$slots.default" class="body">
             <slot />

@@ -1,16 +1,20 @@
 <script setup lang="ts">
 import { useData } from 'vitepress'
 import { computed, ref, watch } from 'vue'
+import { useText } from '../../i18n'
+import { pageLink } from '../../i18n/locales'
 import GuideNav from './GuideNav.vue'
-import { GUIDE_PAGES, guideLink, guideNeighbors } from './nav'
+import { GUIDE_PAGES, guideNeighbors } from './nav'
 
 const { page } = useData()
+const { t, englishPath, href } = useText()
 
-const current = computed(() => guideLink(page.value.relativePath))
+const current = computed(() => pageLink(englishPath.value))
 const neighbors = computed(() => guideNeighbors(current.value))
-const currentText = computed(
-    () => GUIDE_PAGES.find((p) => p.link === current.value)?.text ?? page.value.title,
-)
+const currentText = computed(() => {
+    const listed = GUIDE_PAGES.find((p) => p.link === current.value)
+    return listed ? t.value.guide.page[listed.slug].text : page.value.title
+})
 
 // The page's h2s, extracted at build time (`markdown.headers` in config.ts), so the list is in
 // the static page and needs no script.
@@ -19,10 +23,13 @@ const sections = computed(() => page.value.headers?.filter((h) => h.level === 2)
 // VitePress swaps pages in place, so an open menu would stay open over the page it led to.
 const menu = ref<HTMLDetailsElement>()
 const sectionMenu = ref<HTMLDetailsElement>()
-watch(current, () => {
-    if (menu.value) menu.value.open = false
-    if (sectionMenu.value) sectionMenu.value.open = false
-})
+watch(
+    () => page.value.relativePath,
+    () => {
+        if (menu.value) menu.value.open = false
+        if (sectionMenu.value) sectionMenu.value.open = false
+    },
+)
 </script>
 
 <template>
@@ -32,21 +39,23 @@ watch(current, () => {
              need a click where there is room to show it. -->
         <details ref="menu" class="guide-menu guide-tree-menu">
             <summary>
-                <span class="guide-menu-label">Docs</span>
+                <span class="guide-menu-label">{{ t.guide.docs }}</span>
                 <span class="guide-menu-page">{{ currentText }}</span>
             </summary>
-            <nav aria-label="Docs">
+            <nav :aria-label="t.guide.docs">
                 <GuideNav :current="current" />
             </nav>
         </details>
-        <nav class="guide-sidebar" aria-label="Docs">
+        <nav class="guide-sidebar" :aria-label="t.guide.docs">
             <GuideNav :current="current" />
         </nav>
 
         <main id="main" class="guide-main">
             <details v-if="sections.length > 1" ref="sectionMenu" class="guide-menu guide-toc-menu">
-                <summary><span class="guide-menu-label">On this page</span></summary>
-                <nav aria-label="On this page">
+                <summary>
+                    <span class="guide-menu-label">{{ t.guide.onThisPage }}</span>
+                </summary>
+                <nav :aria-label="t.guide.onThisPage">
                     <ul role="list" class="guide-toc-list">
                         <li v-for="section in sections" :key="section.link">
                             <a :href="section.link">{{ section.title }}</a>
@@ -55,20 +64,24 @@ watch(current, () => {
                 </nav>
             </details>
             <Content class="prose" />
-            <nav v-if="neighbors.prev || neighbors.next" class="guide-pager" aria-label="Pages">
-                <a v-if="neighbors.prev" :href="neighbors.prev.link" class="guide-pager-prev">
-                    <span class="guide-pager-label">Previous</span>
-                    {{ neighbors.prev.text }}
+            <nav
+                v-if="neighbors.prev || neighbors.next"
+                class="guide-pager"
+                :aria-label="t.guide.pages"
+            >
+                <a v-if="neighbors.prev" :href="href(neighbors.prev.link)" class="guide-pager-prev">
+                    <span class="guide-pager-label">{{ t.guide.previous }}</span>
+                    {{ t.guide.page[neighbors.prev.slug].text }}
                 </a>
-                <a v-if="neighbors.next" :href="neighbors.next.link" class="guide-pager-next">
-                    <span class="guide-pager-label">Next</span>
-                    {{ neighbors.next.text }}
+                <a v-if="neighbors.next" :href="href(neighbors.next.link)" class="guide-pager-next">
+                    <span class="guide-pager-label">{{ t.guide.next }}</span>
+                    {{ t.guide.page[neighbors.next.slug].text }}
                 </a>
             </nav>
         </main>
 
         <nav v-if="sections.length > 1" class="guide-toc" aria-labelledby="guide-toc-title">
-            <p id="guide-toc-title" class="guide-toc-title">On this page</p>
+            <p id="guide-toc-title" class="guide-toc-title">{{ t.guide.onThisPage }}</p>
             <ul role="list" class="guide-toc-list">
                 <li v-for="section in sections" :key="section.link">
                     <a :href="section.link">{{ section.title }}</a>

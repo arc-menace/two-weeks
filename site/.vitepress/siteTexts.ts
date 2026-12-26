@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import en from './i18n/en'
 import { GUIDE_GROUPS } from './theme/guide/nav'
 
 interface SiteInfo {
@@ -8,14 +9,16 @@ interface SiteInfo {
     email: string
 }
 
+// In English, like the site's own addresses without a prefix.
 // Built from the guide's own list, so a page added there shows up here without a second edit.
 export function llmsTxt({ origin, description }: SiteInfo): string {
     const sections = GUIDE_GROUPS.map((group) =>
         [
-            `## ${group.text}`,
+            `## ${en.guide.groups[group.id]}`,
             '',
             ...group.pages.map(
-                (page) => `- [${page.text}](${origin}${page.link}): ${page.summary}`,
+                ({ slug, link }) =>
+                    `- [${en.guide.page[slug].text}](${origin}${link}): ${en.guide.page[slug].summary}`,
             ),
         ].join('\n'),
     )

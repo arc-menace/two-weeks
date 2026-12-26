@@ -1,8 +1,11 @@
 <script setup lang="ts">
 // The UI pieces are drawn here, not captured from the app, so they can change with the AI switch; their data is invented (see build.md).
-import { useTemplateRef } from 'vue'
+import { computed, useTemplateRef } from 'vue'
+import { useText } from '../../i18n'
+import { RichText } from '../../i18n/RichText'
 import CompanyLookup from '../demo/CompanyLookup.vue'
 import { watchHeroDownload } from '../heroDownload'
+import SiteLink from '../SiteLink.vue'
 import AiSlot from './AiSlot.vue'
 import AiSwitch from './AiSwitch.vue'
 import { useAiMode } from './aiMode'
@@ -18,118 +21,64 @@ import UpcomingCard from './pieces/UpcomingCard.vue'
 import { LOGOS } from './logos'
 
 const { aiOn } = useAiMode()
+const { t, href } = useText()
+const home = computed(() => t.value.home)
 
 const heroDownload = useTemplateRef<HTMLElement>('heroDownload')
 watchHeroDownload(heroDownload)
 
-const INTERVIEWING: StatusEvent[] = [
-    { icon: 'bookmark', label: 'Saved', date: 'Oct 28', tone: 'gray' },
-    { icon: 'check', label: 'Applied', date: 'Oct 30', tone: 'green' },
-    { icon: 'phone', label: 'Phone screen', date: 'Nov 6', tone: 'blue' },
-    { icon: 'user-tie', label: 'Interview', date: 'Nov 17', tone: 'blue', outline: true },
-]
+// Each status's look, in the order an application meets them.
+const STATUSES = {
+    saved: { icon: 'bookmark', tone: 'gray' },
+    applied: { icon: 'check', tone: 'green' },
+    phoneScreen: { icon: 'phone', tone: 'blue' },
+    interview: { icon: 'user-tie', tone: 'blue' },
+    offer: { icon: 'rocket', tone: 'purple' },
+    ghosted: { icon: 'ghost', tone: 'gray' },
+} as const
+type Status = keyof typeof STATUSES
+
+interface SampleApplication {
+    title: string
+    company: string
+    pay?: string
+    pros?: string
+    dates: Partial<Record<Status, string>>
+}
+
+// An application's text as its card takes it. `outline` is the status drawn as an outline: one
+// still to come, or the app's own "Ghosted".
+function card({ dates, ...text }: SampleApplication, outline?: Status) {
+    const events = (Object.keys(STATUSES) as Status[]).flatMap((status): StatusEvent[] => {
+        const date = dates[status]
+        const label = t.value.pieces.application.statuses[status]
+        return date ? [{ ...STATUSES[status], label, date, outline: status === outline }] : []
+    })
+    return { ...text, events }
+}
 
 // The hero's application; the Upcoming card beside it names the same one.
-const TIDEWELL = {
-    title: 'Marketing Manager',
-    company: 'Tidewell Health',
+const marketing = computed(() => ({
+    ...card(t.value.pieces.application.marketing, 'interview'),
     logo: LOGOS.tidewell,
-    pay: '$92K–$105K/yr',
-    pros: '3 pros · 1 con',
-    score: '+7',
     starred: true,
-    events: INTERVIEWING,
-}
+}))
 
 // A search of its own under "Every application", so the section shows a whole list: one at each
 // end of the timeline (an offer, a ghosting) and one in the middle.
-const TEACHING: {
-    title: string
-    company: string
-    logo?: string
-    pay?: string
-    starred?: boolean
-    selected?: boolean
-    events: StatusEvent[]
-}[] = [
-    {
-        title: '5th Grade Teacher',
-        company: 'Maple Grove Elementary',
-        pay: '$54K–$61K/yr',
-        starred: true,
-        selected: true,
-        events: [
-            { icon: 'bookmark', label: 'Saved', date: 'Sep 29', tone: 'gray' },
-            { icon: 'check', label: 'Applied', date: 'Oct 1', tone: 'green' },
-            { icon: 'user-tie', label: 'Interview', date: 'Oct 20', tone: 'blue' },
-            { icon: 'rocket', label: 'Offer', date: 'Nov 3', tone: 'purple' },
-        ],
-    },
-    {
-        title: 'High School English Teacher',
-        company: 'Ridgeview High School',
-        pay: '$58K–$66K/yr',
-        events: [
-            { icon: 'bookmark', label: 'Saved', date: 'Oct 12', tone: 'gray' },
-            { icon: 'check', label: 'Applied', date: 'Oct 14', tone: 'green' },
-            { icon: 'phone', label: 'Phone screen', date: 'Nov 4', tone: 'blue' },
-            { icon: 'user-tie', label: 'Interview', date: 'Nov 19', tone: 'blue', outline: true },
-        ],
-    },
-    {
-        title: 'Middle School Science Teacher',
-        company: 'Cedar Hollow Middle School',
-        events: [
-            { icon: 'bookmark', label: 'Saved', date: 'Sep 15', tone: 'gray' },
-            { icon: 'check', label: 'Applied', date: 'Sep 17', tone: 'green' },
-            { icon: 'ghost', label: 'Ghosted', date: 'Oct 8', tone: 'gray', outline: true },
-        ],
-    },
-]
+const teaching = computed(() => {
+    const { primaryTeacher, englishTeacher, scienceTeacher } = t.value.pieces.application
+    return [
+        { ...card(primaryTeacher), starred: true, selected: true },
+        card(englishTeacher, 'interview'),
+        card(scienceTeacher, 'ghosted'),
+    ]
+})
 
-// What the app shows only with its "AI features" setting on.
-const AI_FEATURES: { name: string; body: string }[] = [
-    {
-        name: 'Tailor Resume',
-        body: "Edits your resume to fit a job listing, using what's in your journal. You accept or reject each change.",
-    },
-    {
-        name: 'Interview me',
-        body: 'Answer a few questions about a past job and it drafts the journal entries for you to save.',
-    },
-    {
-        name: 'Research with AI',
-        body: 'A deeper look at a company from the web, with a source for every fact.',
-    },
-    {
-        name: 'Read with AI',
-        body: 'Reads a job listing again when its page did not fill in cleanly.',
-    },
-    {
-        name: 'Spreadsheet help',
-        body: 'Matches the columns of a spreadsheet you import, and tidies its rows.',
-    },
-]
-
-const EXTRAS: { title: string; body: string; ai?: string }[] = [
-    {
-        title: 'Spreadsheet import',
-        body: 'Already tracking in a spreadsheet? Import it, links and all.',
-        ai: 'With AI on, it can match the columns for you.',
-    },
-    {
-        title: 'Contacts',
-        body: 'Recruiters, interviewers and references, each tied to their company and application.',
-    },
-    {
-        title: 'Work search report',
-        body: 'Claiming unemployment? Save a PDF of your job search activity, week by week, ready to hand in.',
-    },
-    {
-        title: 'Goals and activity',
-        body: 'Set a goal, watch your activity and see what is coming up.',
-    },
-]
+// `ai` shows only with the switch on.
+const extras = computed<{ title: string; body: string; ai?: string }[]>(() =>
+    Object.values(home.value.extras.items),
+)
 </script>
 
 <template>
@@ -137,36 +86,41 @@ const EXTRAS: { title: string; body: string; ai?: string }[] = [
         <div class="container hero-grid">
             <div class="hero-text">
                 <h1>
-                    <span>Track applications,</span>
-                    <span>build resumes,</span>
-                    <span>hand in your <span class="mark">two weeks</span>.</span>
+                    <span>{{ home.hero.title.track }}</span>
+                    <span>{{ home.hero.title.build }}</span>
+                    <span
+                        ><RichText :text="home.hero.title.handIn"
+                            ><template #mark="{ text }"
+                                ><span class="mark">{{ text }}</span></template
+                            ></RichText
+                        ></span
+                    >
                 </h1>
-                <p class="sub">
-                    two weeks is a free, open source desktop app for macOS, Windows and Linux that
-                    keeps your whole job search in one place: every application, company, interview
-                    and resume.
-                </p>
+                <p class="sub">{{ home.hero.lead }}</p>
                 <div class="actions">
                     <!-- The download page, not a direct installer: it lists every platform and the
                          setup steps that come after. -->
                     <a
                         ref="heroDownload"
-                        href="/download"
+                        :href="href('/download')"
                         class="button button-large hero-download"
                         data-umami-event="download-cta"
                         data-umami-event-from="hero"
-                        >Download</a
+                        >{{ home.hero.download }}</a
                     >
                 </div>
                 <ul class="promises" role="list">
-                    <li><FaIcon name="circle-check" /> No account</li>
-                    <li><FaIcon name="circle-check" /> No subscription</li>
-                    <li><FaIcon name="circle-check" /> <a href="/privacy">Privacy focused</a></li>
+                    <li><FaIcon name="circle-check" /> {{ home.hero.noAccount }}</li>
+                    <li><FaIcon name="circle-check" /> {{ home.hero.noSubscription }}</li>
+                    <li>
+                        <FaIcon name="circle-check" />
+                        {{ ' ' }}<SiteLink to="/privacy">{{ home.hero.privacy }}</SiteLink>
+                    </li>
                 </ul>
             </div>
 
             <div class="collage">
-                <ApplicationCard class="c-app" v-bind="TIDEWELL" />
+                <ApplicationCard class="c-app" v-bind="marketing" />
                 <UpcomingCard class="c-upcoming" />
                 <GoalCard class="c-goal" :class="{ away: aiOn }" />
                 <InterviewChat class="c-chat" :class="{ shown: aiOn }" compact />
@@ -177,18 +131,10 @@ const EXTRAS: { title: string; body: string; ai?: string }[] = [
     <section class="ai-band" :class="{ on: aiOn }">
         <div class="container ai-grid">
             <div>
-                <h2>Use AI, or don't.</h2>
+                <h2>{{ home.ai.title }}</h2>
                 <div class="lead-swap">
-                    <p class="lead" :class="{ away: !aiOn }">
-                        With AI on, two weeks runs an AI command-line tool installed on your
-                        computer (Claude Code, Codex, GitHub Copilot or Antigravity) on your own
-                        account and plan, or a model on your own computer through Ollama. We never
-                        see what you send, and there is no AI plan to buy from us.
-                    </p>
-                    <p class="lead" :class="{ away: aiOn }">
-                        two weeks is a complete job search app with AI turned off. No AI buttons
-                        appear anywhere, and there is nothing extra to set up or pay for.
-                    </p>
+                    <p class="lead" :class="{ away: !aiOn }">{{ home.ai.on }}</p>
+                    <p class="lead" :class="{ away: aiOn }">{{ home.ai.off }}</p>
                 </div>
                 <div class="big-switch">
                     <AiSwitch large />
@@ -197,7 +143,7 @@ const EXTRAS: { title: string; body: string; ai?: string }[] = [
             <div class="ai-list">
                 <!-- `role`: Safari drops a list's semantics once its markers are styled away. -->
                 <ul role="list">
-                    <li v-for="feature in AI_FEATURES" :key="feature.name">
+                    <li v-for="feature in home.ai.features" :key="feature.name">
                         <strong>{{ feature.name }}</strong>
                         <span>{{ feature.body }}</span>
                     </li>
@@ -208,18 +154,13 @@ const EXTRAS: { title: string; body: string; ai?: string }[] = [
 
     <section id="features" class="container feature">
         <div class="feature-text">
-            <h2>Every application, from saved to signed</h2>
-            <p class="lead">
-                Record each step of the interview process and filter by status to find what is next.
-            </p>
-            <p class="also">
-                Not every company sends a rejection, so two weeks can automatically mark jobs as
-                ghosted after a certain amount of inactivity.
-            </p>
+            <h2>{{ home.applications.title }}</h2>
+            <p class="lead">{{ home.applications.lead }}</p>
+            <p class="also">{{ home.applications.also }}</p>
         </div>
         <div class="stage stack">
             <ApplicationCard
-                v-for="(app, index) in TEACHING"
+                v-for="(app, index) in teaching"
                 :key="app.title"
                 :class="`s-app-${index + 1}`"
                 v-bind="app"
@@ -229,20 +170,15 @@ const EXTRAS: { title: string; body: string; ai?: string }[] = [
 
     <section id="listing" class="container">
         <ListingRead>
-            <h2>Paste a link, skip the typing</h2>
-            <p class="lead">
-                two weeks reads the listing for its title, company, pay, location and job type, and
-                keeps the description with the application, so it's still there after the posting
-                comes down.
-            </p>
+            <h2>{{ home.listing.title }}</h2>
+            <p class="lead">{{ home.listing.lead }}</p>
             <template #ai>
-                <AiSlot
-                    name="Read with AI"
-                    body="When a listing's page doesn't fill in cleanly, AI reads it again and fills in what was missed."
-                >
+                <AiSlot :text="home.listing.ai.text">
                     <p class="mini">
-                        <span class="mini-button"><FaIcon name="robot" /> Read with AI</span>
-                        <span><FaIcon name="check" /> Pay, location and job type filled in</span>
+                        <span class="mini-button"
+                            ><FaIcon name="robot" /> {{ home.listing.ai.button }}</span
+                        >
+                        <span><FaIcon name="check" /> {{ home.listing.ai.result }}</span>
                     </p>
                 </AiSlot>
             </template>
@@ -251,25 +187,22 @@ const EXTRAS: { title: string; body: string; ai?: string }[] = [
 
     <section id="lookup" class="container">
         <CompanyLookup>
-            <h2>Walk in knowing the company</h2>
-            <p class="lead">
-                Save a website to a company and two weeks checks public records for its size,
-                headquarters, industry and social media accounts. As you go through the interview
-                process, you can save notes and contact details as well.
-            </p>
+            <h2>{{ t.lookup.title }}</h2>
+            <p class="lead">{{ t.lookup.lead }}</p>
             <template #ai>
-                <AiSlot
-                    name="Research with AI"
-                    body="A deeper look from the web. Every finding names its source, and you tick the ones to keep."
-                >
+                <AiSlot :text="t.lookup.ai.text">
                     <ul class="mini-review" role="list">
-                        <li>
+                        <li v-for="text in [t.lookup.ai.funding, t.lookup.ai.rating]" :key="text">
                             <FaIcon name="circle-check" />
-                            <span><b>Funding:</b> Series C, $80M in 2024 · <u>source</u></span>
-                        </li>
-                        <li>
-                            <FaIcon name="circle-check" />
-                            <span><b>Rating:</b> 4.1 from 212 reviews · <u>source</u></span>
+                            <span
+                                ><RichText :text="text"
+                                    ><template #b="{ text: name }"
+                                        ><b>{{ name }}</b></template
+                                    ><template #u="{ text: source }"
+                                        ><u>{{ source }}</u></template
+                                    ></RichText
+                                ></span
+                            >
                         </li>
                     </ul>
                 </AiSlot>
@@ -279,24 +212,11 @@ const EXTRAS: { title: string; body: string; ai?: string }[] = [
 
     <section class="container feature flip">
         <div class="feature-text">
-            <h2>Resumes and cover letters, made in the app</h2>
-            <p class="lead">
-                Write in Markdown and watch the PDF update as you type. Start from a template, keep
-                a copy for each application and mark the version you sent.
-            </p>
-            <p class="also">
-                Your words stay apart from the look, so you can restyle a resume without retyping
-                it, or copy the style of another. Each one is a plain file on your computer that any
-                text editor opens.
-            </p>
-            <p class="also">
-                Every document runs validation to check things like page count as well as whether a
-                resume parser can read it.
-            </p>
-            <AiSlot
-                name="Tailor Resume"
-                body="AI rewrites your resume for the job, working from the listing and your journal. It flags claims your journal doesn't back up, and you accept or reject each change."
-            />
+            <h2>{{ home.resumes.title }}</h2>
+            <p class="lead">{{ home.resumes.lead }}</p>
+            <p class="also">{{ home.resumes.style }}</p>
+            <p class="also">{{ home.resumes.checks }}</p>
+            <AiSlot :text="home.resumes.ai" />
         </div>
         <div class="stage">
             <ResumePiece />
@@ -305,16 +225,9 @@ const EXTRAS: { title: string; body: string; ai?: string }[] = [
 
     <section class="container feature">
         <div class="feature-text">
-            <h2>Remember what you actually did</h2>
-            <p class="lead">
-                The journal holds your past jobs in more detail than a resume has room for:
-                projects, results, numbers and kind words. It is the raw material for every resume
-                you write.
-            </p>
-            <AiSlot
-                name="Interview me"
-                body="AI asks about a past job, one question at a time, and drafts the entries from your answers. You review them, then save."
-            />
+            <h2>{{ home.journal.title }}</h2>
+            <p class="lead">{{ home.journal.lead }}</p>
+            <AiSlot :text="home.journal.ai" />
         </div>
         <div class="stage journal-stage">
             <JournalEntry class="s-journal" />
@@ -323,20 +236,17 @@ const EXTRAS: { title: string; body: string; ai?: string }[] = [
     </section>
 
     <section class="container">
-        <h2>Track offers and weigh your options</h2>
-        <p class="lead">
-            Have two weeks auto-generate pro and con lists based on criteria you define, to help you
-            decide between options.
-        </p>
+        <h2>{{ home.offers.title }}</h2>
+        <p class="lead">{{ home.offers.lead }}</p>
         <div class="stage offers">
             <OfferTable />
         </div>
     </section>
 
     <section class="container">
-        <h2>Also in the app</h2>
+        <h2>{{ home.extras.title }}</h2>
         <dl class="also-list">
-            <div v-for="extra in EXTRAS" :key="extra.title">
+            <div v-for="extra in extras" :key="extra.title">
                 <dt>{{ extra.title }}</dt>
                 <dd>
                     {{ extra.body }}

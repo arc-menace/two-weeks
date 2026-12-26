@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { useId } from 'vue'
+import { useText } from '../../i18n'
 import { GUIDE_GROUPS, GUIDE_INDEX } from './nav'
 
 // The page tree. Drawn twice by GuideLayout (the sidebar, and the phone's menu), so it holds no
 // landmark of its own: each caller wraps it in a named <nav>.
+// `current` is the page's English address, as nav.ts lists it.
 defineProps<{ current: string }>()
+const { t, href } = useText()
 
 // Each group's label names its list. Unique per copy, since two are on the page.
 const id = useId()
@@ -14,21 +17,23 @@ const id = useId()
     <div class="guide-nav">
         <a
             class="guide-nav-link"
-            :href="GUIDE_INDEX.link"
+            :href="href(GUIDE_INDEX.link)"
             :aria-current="current === GUIDE_INDEX.link ? 'page' : undefined"
-            >{{ GUIDE_INDEX.text }}</a
+            >{{ t.guide.page[GUIDE_INDEX.slug].text }}</a
         >
-        <template v-for="(group, at) in GUIDE_GROUPS" :key="group.text">
+        <template v-for="(group, at) in GUIDE_GROUPS" :key="group.id">
             <!-- Not a heading: the tree comes before the page's h1 and would sit above it in the outline. -->
-            <p :id="`${id}-${at}`" class="guide-nav-group">{{ group.text }}</p>
+            <p :id="`${id}-${at}`" class="guide-nav-group">
+                {{ t.guide.groups[group.id] }}
+            </p>
             <!-- role: Safari drops a list's semantics once its markers are styled away. -->
             <ul role="list" :aria-labelledby="`${id}-${at}`">
                 <li v-for="page in group.pages" :key="page.link">
                     <a
                         class="guide-nav-link"
-                        :href="page.link"
+                        :href="href(page.link)"
                         :aria-current="current === page.link ? 'page' : undefined"
-                        >{{ page.text }}</a
+                        >{{ t.guide.page[page.slug].text }}</a
                     >
                 </li>
             </ul>

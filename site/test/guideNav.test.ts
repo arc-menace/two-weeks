@@ -1,13 +1,14 @@
 import { readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { GUIDE_PAGES, guideLink, guideNeighbors } from '../.vitepress/theme/guide/nav'
+import { pageLink } from '../.vitepress/i18n/locales'
+import { GUIDE_PAGES, guideNeighbors } from '../.vitepress/theme/guide/nav'
 
 // Recursive: a page in a subfolder gets the guide's layout too, so it has to be in the tree.
 const files = readdirSync(fileURLToPath(new URL('../guide', import.meta.url)), { recursive: true })
     .map((file) => String(file).replaceAll('\\', '/'))
     .filter((file) => file.endsWith('.md'))
-    .map((file) => guideLink(`guide/${file}`))
+    .map((file) => pageLink(`guide/${file}`))
 
 describe('the guide sidebar', () => {
     it('lists every page in site/guide/ once, and nothing else', () => {
@@ -16,8 +17,8 @@ describe('the guide sidebar', () => {
     })
 
     it('turns a page path into its clean url', () => {
-        expect(guideLink('guide/index.md')).toBe('/guide/')
-        expect(guideLink('guide/home.md')).toBe('/guide/home')
+        expect(pageLink('guide/index.md')).toBe('/guide/')
+        expect(pageLink('guide/home.md')).toBe('/guide/home')
     })
 
     it('steps through the pages in order, stopping at each end', () => {

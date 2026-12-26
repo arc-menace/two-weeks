@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue'
+import { useText } from '../../i18n'
+import { RichText } from '../../i18n/RichText'
 import FaIcon from '../home/FaIcon.vue'
 import { downloadLink, type DownloadLink } from './sendLink'
+
+const { t, href } = useText()
 
 // Shown only once the page has detected a phone, so it is always mounted in a browser.
 const link = ref<DownloadLink | null>(null)
@@ -10,7 +14,7 @@ const copied = ref(false)
 let copiedTimer: ReturnType<typeof setTimeout> | undefined
 
 onMounted(() => {
-    link.value = downloadLink(location.origin)
+    link.value = downloadLink(location.origin, href('/download'), t.value.download.send)
     canShare.value = typeof navigator.share === 'function'
 })
 
@@ -44,9 +48,11 @@ async function copy() {
 <template>
     <div v-if="link" class="send-link">
         <p>
-            two weeks is a desktop app for macOS, Windows and Linux. Open
-            <strong>{{ link.shown }}</strong> on your computer to download it, or send yourself the
-            link.
+            <RichText :text="t.download.send.body({ address: link.shown })"
+                ><template #strong="{ text }"
+                    ><strong>{{ text }}</strong></template
+                ></RichText
+            >
         </p>
         <div class="send-actions">
             <!-- The tracker counts each click from these attributes, whether or not the link is
@@ -59,7 +65,7 @@ async function copy() {
                 data-umami-event-method="share"
                 @click="share"
             >
-                <FaIcon name="share-nodes" /> Share link
+                <FaIcon name="share-nodes" /> {{ t.download.send.share }}
             </button>
             <button
                 v-else
@@ -69,17 +75,17 @@ async function copy() {
                 data-umami-event-method="copy"
                 @click="copy"
             >
-                <FaIcon name="copy" /> Copy link
+                <FaIcon name="copy" /> {{ t.download.send.copy }}
             </button>
             <a
                 :href="link.mailto"
                 class="send-email"
                 data-umami-event="download-link-sent"
                 data-umami-event-method="email"
-                ><FaIcon name="envelope" /> Email it to yourself</a
+                ><FaIcon name="envelope" /> {{ t.download.send.email }}</a
             >
         </div>
-        <p role="status" class="send-status">{{ copied ? 'Link copied.' : '' }}</p>
+        <p role="status" class="send-status">{{ copied ? t.download.send.copied : '' }}</p>
     </div>
 </template>
 

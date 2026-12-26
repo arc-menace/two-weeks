@@ -1,8 +1,12 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useText } from '../../../i18n'
 import FaIcon from '../FaIcon.vue'
 
 // The resume editor in miniature: what you type on the left, the PDF it becomes on the right.
 // An invented person; the page is drawn in HTML, not a rendered PDF.
+const { t } = useText()
+const resume = computed(() => t.value.pieces.resume)
 </script>
 
 <template>
@@ -10,39 +14,45 @@ import FaIcon from '../FaIcon.vue'
         <div class="editor" aria-hidden="true">
             <p class="tab">resume.md <FaIcon name="xmark" /></p>
             <div class="piece body">
-                <pre><span class="h"># Alex Morgan</span>
-Denver, CO · alex@example.com
+                <pre><span class="h"># {{ resume.name }}</span>
+{{ resume.contact }}
 
-<span class="h">## Experience</span>
+<span class="h">## {{ resume.experience }}</span>
 
-<span class="h">### Marketing Coordinator</span>
-Kestrel Labs · 2022 – Present
+<span class="h">### {{ resume.coordinator.title }}</span>
+{{ resume.coordinator.company }} · {{ resume.coordinator.dates }}
 
-- Rebuilt the weekly newsletter: open rate up from 21% to 34%
-- Ran 12 campaigns for 3 product launches<span class="caret"></span></pre>
+- {{ resume.coordinator.newsletter }}
+- {{ resume.coordinator.campaigns }}<span class="caret"></span></pre>
             </div>
         </div>
-        <div class="page-wrap" role="figure" aria-label="Example resume">
+        <div class="page-wrap" role="figure" :aria-label="resume.label">
             <div class="page">
-                <p class="name">Alex Morgan</p>
-                <p class="contact">Denver, CO · alex@example.com</p>
-                <p class="section">Experience</p>
-                <p class="role"><b>Marketing Coordinator</b><span>2022 – Present</span></p>
-                <p class="org">Kestrel Labs</p>
+                <p class="name">{{ resume.name }}</p>
+                <p class="contact">{{ resume.contact }}</p>
+                <p class="section">{{ resume.experience }}</p>
+                <p class="role">
+                    <b>{{ resume.coordinator.title }}</b><span>{{ resume.coordinator.dates }}</span>
+                </p>
+                <p class="org">{{ resume.coordinator.company }}</p>
                 <ul>
-                    <li>Rebuilt the weekly newsletter: open rate up from 21% to 34%</li>
-                    <li>Ran 12 campaigns for 3 product launches</li>
+                    <li>{{ resume.coordinator.newsletter }}</li>
+                    <li>{{ resume.coordinator.campaigns }}</li>
                 </ul>
-                <p class="role"><b>Marketing Assistant</b><span>2019 – 2022</span></p>
-                <p class="org">Larchmere Labs</p>
+                <p class="role">
+                    <b>{{ resume.assistant.title }}</b><span>{{ resume.assistant.dates }}</span>
+                </p>
+                <p class="org">{{ resume.assistant.company }}</p>
                 <ul>
-                    <li>Managed a 40-event yearly calendar</li>
-                    <li>Grew social following by 60%</li>
+                    <li>{{ resume.assistant.calendar }}</li>
+                    <li>{{ resume.assistant.following }}</li>
                 </ul>
-                <p class="section">Education</p>
-                <p class="role"><b>B.A. Communications</b><span>2019</span></p>
+                <p class="section">{{ resume.education }}</p>
+                <p class="role">
+                    <b>{{ resume.degree.title }}</b><span>{{ resume.degree.dates }}</span>
+                </p>
             </div>
-            <p class="check"><FaIcon name="circle-check" /> 1 page</p>
+            <p class="check"><FaIcon name="circle-check" /> {{ resume.pages }}</p>
         </div>
     </div>
 </template>

@@ -1,47 +1,43 @@
+import type { Catalog } from '../../i18n'
 import { REPO_URL } from '../github'
 import type { Platform } from './platform'
 
 export interface Installer {
+    /** Its text in each language's catalog: what it runs on and what to do once it downloads. */
+    id: keyof Catalog['download']['installers']
     platform: Exclude<Platform, 'unknown'>
     // The stable name each release also uploads under (docs/build.md, "Site"). Renaming one breaks
     // every download link to it.
     file: string
     label: string
-    detail: string
-    nextStep: string
     command?: string
 }
 
 export const INSTALLERS: Installer[] = [
     {
+        id: 'mac',
         platform: 'mac',
         file: 'two-weeks-mac-universal.dmg',
         label: 'macOS',
-        detail: 'Apple silicon and Intel',
-        nextStep: 'Open the downloaded .dmg and drag two weeks into Applications.',
     },
     {
+        id: 'windows',
         platform: 'windows',
         file: 'two-weeks-win-x64-Setup.exe',
         label: 'Windows',
-        detail: 'Windows 10 and later',
-        nextStep:
-            'Run the installer. If Windows SmartScreen stops it, choose "More info", then "Run anyway".',
     },
     {
+        id: 'deb',
         platform: 'linux',
         file: 'two-weeks-linux-amd64.deb',
         label: 'Linux (.deb)',
-        detail: 'Debian, Ubuntu and similar',
-        nextStep: 'Install it from the folder you saved it to:',
         command: 'sudo apt install ./two-weeks-linux-amd64.deb',
     },
     {
+        id: 'rpm',
         platform: 'linux',
         file: 'two-weeks-linux-x86_64.rpm',
         label: 'Linux (.rpm)',
-        detail: 'Fedora, RHEL and similar',
-        nextStep: 'Install it from the folder you saved it to:',
         command: 'sudo dnf install ./two-weeks-linux-x86_64.rpm',
     },
 ]

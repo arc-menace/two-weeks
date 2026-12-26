@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useText } from '../../i18n'
+import { LOCALES } from '../../i18n/locales'
+import { RichText } from '../../i18n/RichText'
 import {
     companyProfileFacts,
     JOB_BOARD_NAMES,
     SOCIAL_NETWORK_NAMES,
     SOCIAL_NETWORKS,
     type CompanyProfile,
-    type ProfileSource,
+    type JobsProfile,
+    type ProfileFact,
 } from '../../../../src/shared/companyProfile'
 import { monogramInitials } from '../../../../src/shared/imageAsset'
 
@@ -33,14 +37,11 @@ const {
     sample?: boolean
 }>()
 
-const SOURCE_NAMES: Record<ProfileSource, string> = {
-    site: 'Company site',
-    jobs: 'Job board',
-    dns: 'Domain records',
-    wikidata: 'Wikidata',
-    sec: 'SEC filings',
-    gleif: 'Legal registry',
-}
+const { t, locale } = useText()
+
+// What the registries answer is in English whatever the page's language is; a screen reader has to
+// be told. Left out where the page is English too.
+const foundLang = computed(() => (sample || locale.value === 'en' ? undefined : 'en'))
 
 // A registry's name carries its legal form, which the app's names don't: "Apple Inc." would
 // read "AI".
@@ -60,6 +61,25 @@ const tagline = computed(() => profile.site?.description ?? profile.wikidata?.de
 const summary = computed(() => profile.wikidata?.summary ?? profile.site?.about ?? null)
 const facts = computed(() => companyProfileFacts(profile))
 const jobs = computed(() => profile.jobs)
+
+function jobsText({ count, remote, provider }: JobsProfile): string {
+    const board = JOB_BOARD_NAMES[provider]
+    const { openRoles, hiresThrough } = t.value.lookup.card
+    return count === null ? hiresThrough({ board }) : openRoles({ count, remote, board })
+}
+
+// The app's facts are worded in English for its AI prompt; the label is translated by its name, and
+// a head count is written again from its number.
+function factValue(fact: ProfileFact): string {
+    const { wikidata } = profile
+    if (fact.label !== 'Employees' || fact.source !== 'wikidata' || !wikidata?.employees)
+        return fact.value
+    return t.value.lookup.card.employees({
+        count: wikidata.employees.toLocaleString(LOCALES[locale.value].lang),
+        asOf: wikidata.employeesAsOf,
+    })
+}
+
 const links = computed(() =>
     SOCIAL_NETWORKS.flatMap((network) => {
         const url = profile.links[network]
@@ -73,7 +93,7 @@ const empty = computed(() => !tagline.value && !summary.value && !facts.value.le
     <article
         class="piece profile"
         role="figure"
-        :aria-label="sample ? 'Example company profile' : `Company profile for ${host}`"
+        :aria-label="sample ? t.lookup.card.exampleLabel : t.lookup.card.liveLabel({ host })"
     >
         <header>
             <img v-if="mark" class="logo-mark avatar-mark" :src="mark" alt="" />
@@ -97,42 +117,40 @@ const empty = computed(() => !tagline.value && !summary.value && !facts.value.le
                 <span>{{ host }}</span>
             </p>
             <!-- Only a live lookup is marked: the sample needs no label to read as an example. -->
-            <span v-if="!sample" class="kind">Live result</span>
+            <span v-if="!sample" class="kind">{{ t.lookup.card.live }}</span>
         </header>
 
-        <p v-if="empty" class="none">
-            No public records turned up for this address. In the app, the company's own website is
-            read too, which usually finds more.
-        </p>
+        <p v-if="empty" class="none">{{ t.lookup.card.empty }}</p>
 
-        <p v-if="tagline" class="tagline">{{ tagline }}</p>
-        <p v-if="summary" class="summary">{{ summary }}</p>
+        <p v-if="tagline" class="tagline" :lang="foundLang">{{ tagline }}</p>
+        <p v-if="summary" class="summary" :lang="foundLang">{{ summary }}</p>
 
         <dl v-if="facts.length">
             <div v-for="fact in facts" :key="fact.label">
-                <dt>{{ fact.label }}</dt>
+                <dt>{{ t.lookup.card.facts[fact.label] }}</dt>
                 <dd>
-                    {{ fact.value }}
-                    <span class="source">{{ SOURCE_NAMES[fact.source] }}</span>
+                    <span :lang="foundLang">{{ factValue(fact) }}</span>
+                    {{ ' ' }}<span class="source">{{ t.lookup.card.sources[fact.source] }}</span>
                 </dd>
             </div>
         </dl>
 
         <div v-if="jobs" class="jobs">
-            <p v-if="jobs.count !== null" class="roles">
-                <strong>{{ jobs.count }} open {{ jobs.count === 1 ? 'role' : 'roles' }}</strong>
-                <template v-if="jobs.remote"> ({{ jobs.remote }} remote)</template>
-                on {{ JOB_BOARD_NAMES[jobs.provider] }}
+            <p class="roles">
+                <RichText :text="jobsText(jobs)"
+                    ><template #strong="{ text }"
+                        ><strong>{{ text }}</strong></template
+                    ></RichText
+                >
             </p>
-            <p v-else class="roles">Hires through {{ JOB_BOARD_NAMES[jobs.provider] }}</p>
             <p v-if="jobs.departments.length" class="chips">
-                <span class="chips-label">Teams</span>
+                <span class="chips-label">{{ t.lookup.card.teams }}</span>
                 <span v-for="team in jobs.departments.slice(0, 6)" :key="team.name" class="chip">
                     {{ team.name }} <b>{{ team.count }}</b>
                 </span>
             </p>
             <p v-if="jobs.locations.length" class="chips">
-                <span class="chips-label">Where</span>
+                <span class="chips-label">{{ t.lookup.card.where }}</span>
                 <span v-for="place in jobs.locations.slice(0, 5)" :key="place.name" class="chip">
                     {{ place.name }} <b>{{ place.count }}</b>
                 </span>
@@ -143,7 +161,8 @@ const empty = computed(() => !tagline.value && !summary.value && !facts.value.le
             <template v-for="link in links" :key="link.label">
                 <span v-if="sample">{{ link.label }}</span>
                 <a v-else :href="link.url" target="_blank" rel="noopener noreferrer"
-                    >{{ link.label }}<span class="visually-hidden"> (opens in a new tab)</span></a
+                    >{{ link.label
+                    }}<span class="visually-hidden">{{ ` ${t.lookup.card.newTab}` }}</span></a
                 >
             </template>
         </p>
@@ -290,7 +309,7 @@ dd {
 }
 
 .chips-label {
-    width: 3rem;
+    min-width: 3.5rem;
     color: var(--ink-soft);
 }
 
