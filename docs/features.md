@@ -170,9 +170,9 @@ slide in the direction of travel.
 - ONB-1: Welcome shows the two weeks logo, "Welcome" and "Let's get you hired." The button reads "Get
   started", with the theme toggle on the opposite side in place of Back.
 - ONB-38: The language list of SET-110 sits beside the theme toggle on the first step. Picking one there also
-  rewords the default statuses the user hasn't renamed. (sc-765)
+  rewords the default statuses the user hasn't renamed.
 - ONB-39: With German, Spanish or French picked, the first step shows the note of SET-112 under its buttons. In
-  English it shows no note. (sc-765)
+  English it shows no note.
 - ONB-2: Terms. Next is disabled until "I accept the terms" is checked. "Read the terms" expands the
   terms and a license summary. A "Share anonymous usage data" switch is optional, on by default, and
   reads "Crash reports go to Sentry, and which features you use and which job sites your listings come
@@ -835,7 +835,7 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   Percent (min to max, of base pay/revenue/the premium), Count (with days/weeks/hours), and Unlimited
   for Paid time off and Sick leave only. Only the chosen measure's fields are saved.
 - COMP-18: In German and French, figures are read and filled in with a decimal comma: "60.000" is 60000 and
-  "7,5" is 7.5. "60,000" shows as not a number there. (sc-765)
+  "7,5" is 7.5. "60,000" shows as not a number there.
 - COMP-6: Figures accept "150k", "1.2m", commas, spaces, currency symbols and %. Unreadable text
   shows "'<text>' isn't a number."; min above max shows "The low end is above the high end."; a
   non-whole count shows "Use a whole number."
@@ -3116,10 +3116,9 @@ All controls write immediately unless they have their own Save.
 - SET-110: "Language" lists "English", "Deutsch", "Español (México)" and "Français", each in its own language, with
   English selected until one is picked. A pick saves and reloads the window in that language, which opens on Home.
   Under it: "two weeks will reload. What you already saved, including your status names, stays as it is."
-  (sc-765)
 - SET-112: Under the language hint, in every language: "The German, Spanish and French translations were written
-  by AI and may have mistakes." (sc-765)
-- SET-111: "Reset to defaults" under statuses writes the default names in the current language. (sc-765)
+  by AI and may have mistakes."
+- SET-111: "Reset to defaults" under statuses writes the default names in the current language.
 - SET-78: The page shows no "Settings" title; "General" is the first heading. Screen readers still get
   "Settings" as the page heading.
 - SET-79: A setting whose switch sits across the row from its title (the General switches, Application
@@ -3490,7 +3489,7 @@ All controls write immediately unless they have their own Save.
   resume folders or their version history, nor anything deleted, with its files. A file deleted while it runs
   is left out. Then "Backup saved."; a failure shows in red, and an older file it
   was to replace stays. Over 1.9 GB it saves nothing: "Your data is too large for one backup file (over 1.9
-  GB)." (sc-141)
+  GB)."
 - SET-106: Data > "Restore" > "Restore from file…" takes such a zip, or a `.db` copy from `backups` in the
   data folder. It asks "Restore this backup?", naming the backup's date, with "Restore and restart" and
   "Cancel". Yes saves the current data as `backups/before-restore-<time>.zip`, then restarts on the backup's
@@ -3501,21 +3500,21 @@ All controls write immediately unless they have their own Save.
   app closes for the restore fails with "This wasn't saved, because two weeks is closing to restore a backup."
   Current data over the 1.9 GB limit can't be saved first, so nothing is restored. An attached file from a zip
   whose name some system refuses gets one all accept: "Why us?.pdf" becomes "Why us_.pdf". A `.db` with a
-  `-wal` file beside it, as a crash leaves, is restored with the changes in that file, unless it is over a minute older than the `.db`. (sc-141)
+  `-wal` file beside it, as a crash leaves, is restored with the changes in that file, unless it is over a minute older than the `.db`.
 - SET-107: Restore refuses a file that isn't a backup, is damaged or lacks a table or column the app uses ("That
   file isn't a two weeks backup, or it's damaged.") and one from a newer version ("This backup is from a newer version of two weeks. Update the
   app, then restore it.") or that can't be migrated ("This backup couldn't be updated for this version of two
-  weeks."), changing nothing. A file that can't be read or unpacked shows "Couldn't read that file." (sc-141)
+  weeks."), changing nothing. A file that can't be read or unpacked shows "Couldn't read that file."
 - SET-108: The first start of a version that changes the database's structure saves a copy first, as
   `backups/two-weeks-<old version>-<time>.db` in the data folder (`unknown` when updating from 1.0.0-beta.3 or
   older, which didn't record it). The newest 5 stay, and the newest 3 before-restore backups, each for 30 days:
-  a start deletes older ones. (sc-141)
+  a start deletes older ones.
 - SET-109: When that change fails, the app doesn't open: "two weeks could not start" says the data was left as
   it was, links the releases page and says where the backup is, with "Show backup" (opens its folder) and
   "Quit". A restore that can't be put in place is undone: "The backup could not be restored" says the data is
   as it was, and the app opens on it. If the undo fails too, the app doesn't open, the dialog has the backup
   of the replaced data, and the next start tries again. It doesn't open either while another program keeps it
-  from reading whether a restore is waiting: "two weeks could not start" gives the error. (sc-141)
+  from reading whether a restore is waiting: "two weeks could not start" gives the error.
 
 ## Keyboard shortcuts
 
@@ -3631,9 +3630,9 @@ Mod is Ctrl on Windows and Linux, Cmd on macOS. Shortcuts run only on their page
   ("Add"), an application's people ("Add"), timeline steps on the rail ("Add event"), each side of pros
   and cons ("Add pro" / "Add con", in the header once the section is empty), status options in Settings
   ("Add status"), each kind of an application's documents ("Add resume" / "Add cover letter"), skills
-  ("Add skill") (sc-737), pro/con rules ("Add rule") (sc-738) and job searches ("New job search") (sc-739).
-  A new experience's unsaved highlights have no add button, so there focus ends at the form's "Tags" field
-  (sc-740). An item with nothing to focus (an "Auto" pro or con) is passed over.
+  ("Add skill"), pro/con rules ("Add rule") and job searches ("New job search").
+  A new experience's unsaved highlights have no add button, so there focus ends at the form's "Tags" field.
+  An item with nothing to focus (an "Auto" pro or con) is passed over.
 - A11Y-30: Deleting an application from its details pane focuses the next card in the applications list;
   deleting a timeline step from its panel focuses the next step on the rail; deleting a contact from its
   modal focuses the next person in the list the modal was opened from (references, people, or a company's
@@ -3649,7 +3648,7 @@ Mod is Ctrl on Windows and Linux, Cmd on macOS. Shortcuts run only on their page
   application's row, or to the next application's when a filter hides it. Focus passes over every other row
   that goes too: the document's links in other applications, and applications and folders a search or
   filter then hides. Cancelling "Delete document?", or a delete that fails, puts focus back on the
-  document. (sc-736)
+  document.
 
 ## Undo and redo
 
