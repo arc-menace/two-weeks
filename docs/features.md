@@ -3112,7 +3112,7 @@ All controls write immediately unless they have their own Save.
 - SET-1: "Theme" has three choices, "Light", "Dark" and "System", with the saved one selected
   ("System" when none is saved). "System" follows the OS again after a pick.
 - SET-110: "Language" lists "English", "Deutsch", "Español (México)" and "Français", each in its own language, with
-  English selected until one is picked. A pick saves and reloads the window in that language, on the same page.
+  English selected until one is picked. A pick saves and reloads the window in that language, which opens on Home.
   Under it: "two weeks will reload. What you already saved, including your status names, stays as it is."
   (sc-765)
 - SET-111: "Reset to defaults" under statuses writes the default names in the current language. (sc-765)
