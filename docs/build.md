@@ -329,7 +329,9 @@ override only quiets audit: the 3.4.x advisories are `SAFE_FOR_TEMPLATES` bypass
 **`overrides` force patched transitive deps** that their parents' ranges hold back: tar 8, node-gyp 13 (12 can't
 unpack Node's headers with tar 8; npm then drops the optional `appdmg`, whose native deps fail to build, without a
 word, and the dmg maker has nothing to load), and glob 14 and minimatch 11 in place of glob 10/13 and minimatch
-9/10 (same named exports). glob 7 can't be lifted that way, since its default export is a different API.
+9/10 (same named exports). glob 7 can't be lifted that way, since its default export is a different API. svgo 3,
+under vite-svg-loader (build only), gets css-select 7 and css-what 8. In `site/`, VitePress 1 asks for vite 5, which
+gets no more fixes, so it runs on vite 6; vitest shares that copy. Drop that one when VitePress 2 is stable.
 
 **Accepted audit leftovers**, all from forge makers already at their latest version: glob 7 under
 electron-winstaller, electron-installer-common and rimraf 2 (squirrel, deb, rpm), and image-size under appdmg
