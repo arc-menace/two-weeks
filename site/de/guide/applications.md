@@ -204,7 +204,7 @@ Unternehmen.
 Anders ist es, wenn du das Unternehmen in der Unternehmensliste neu anlegst: Dann wird es sofort gespeichert,
 auch wenn du das Fenster danach abbrichst.
 
-### Daten und beendete Jobsuchen {#dates-and-finished-job-searches}
+### Datumsangaben und beendete Jobsuchen {#dates-and-finished-job-searches}
 
 <!-- covers APPS-ADD-21, APPS-ADD-28 -->
 

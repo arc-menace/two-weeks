@@ -318,5 +318,5 @@ puede salir de su propio documento:
 | Sin archivos incluidos ni filtros | Un estilo avanzado no puede traer otro archivo, y un paquete de plantilla compartido con un filtro Lua se rechaza. |
 | Tamaño y tiempo | `document.md` puede pesar hasta 5 MB y un estilo, hasta 256 KB. pandoc y typst tienen 60 segundos cada uno para terminar. |
 
-Las fuentes integradas abarcan latín, griego y cirílico. El texto en chino, japonés o coreano y los emojis necesitan una
+Las fuentes integradas abarcan los alfabetos latino, griego y cirílico. El texto en chino, japonés o coreano y los emojis necesitan una
 fuente propia que los incluya.

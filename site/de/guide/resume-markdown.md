@@ -65,7 +65,7 @@ sind, alles in einer Zeile:
 ```
 
 Der erste Teil ist fett, die mittleren Teile folgen nach „·“, und der letzte Teil steht am rechten Rand, wo
-meist die Daten hinkommen. Mit zwei Teilen bekommst du einen Titel und eine rechte Seite. Beende die Zeile mit
+meist der Zeitraum steht. Mit zwei Teilen bekommst du einen Titel und eine rechte Seite. Beende die Zeile mit
 `|`, damit rechts nichts steht: `### Title | Company |` zeigt links „Title · Company“.
 
 Unter einem Eintrag schreibst du Aufzählungspunkte mit `- `. Eine Skills-Zeile ist eine fette Bezeichnung und

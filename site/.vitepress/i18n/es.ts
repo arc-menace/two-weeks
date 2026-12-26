@@ -6,6 +6,7 @@ const es: Catalog = {
         description:
             'Una app de escritorio gratuita y de código abierto para tu búsqueda de empleo: registra postulaciones, crea tus CV e investiga empresas. Sin cuenta, sin suscripción y con IA opcional.',
         inEnglish: '(en inglés)',
+        aiTranslated: 'Esta página se tradujo con IA y puede contener errores.',
         table: 'Tabla',
     },
 
@@ -73,7 +74,7 @@ const es: Catalog = {
             },
             home: {
                 text: 'Inicio',
-                summary: 'Empieza tu día aquí: tu meta, la semana que viene y tus pendientes.',
+                summary: 'Empieza tu día aquí: tu meta, lo que viene esta semana y tus pendientes.',
             },
             applications: {
                 text: 'Postulaciones',
@@ -306,7 +307,7 @@ const es: Catalog = {
                 },
                 interview: {
                     name: 'Entrevístame',
-                    body: 'Responde unas preguntas sobre un trabajo anterior y redacta las entradas de la bitácora para que las guardes.',
+                    body: 'Responde unas preguntas sobre un trabajo anterior y la IA redacta las entradas de la bitácora para que las guardes.',
                 },
                 research: {
                     name: 'Investigar con IA',
@@ -368,7 +369,7 @@ St. Brigid Medical Center busca personal de enfermería titulado para su unidad 
 
         resumes: {
             title: 'CV y cartas de presentación, hechos en la app',
-            lead: 'Escribe en Markdown y mira cómo se actualiza el PDF. Empieza con una plantilla, guarda una copia para cada postulación y marca la versión que enviaste.',
+            lead: 'Escribe en Markdown y mira cómo se actualiza el PDF mientras escribes. Empieza con una plantilla, guarda una copia para cada postulación y marca la versión que enviaste.',
             style: 'El texto va aparte del diseño, así que puedes cambiar el estilo de un CV sin volver a escribirlo, o copiar el estilo de otro. Cada uno es un archivo de texto en tu computadora que se abre con cualquier editor.',
             checks: 'Cada documento pasa por revisiones, como el número de páginas y si un lector automático de CV puede leerlo.',
             ai: '<strong>Adaptar CV.</strong> La IA reescribe tu CV para el puesto a partir de la vacante y de tu bitácora. Señala las afirmaciones que tu bitácora no respalda, y tú aceptas o rechazas cada cambio.',

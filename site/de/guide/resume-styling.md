@@ -45,7 +45,7 @@ Die App setzt Titel und Autor des PDFs. Alles andere daran, wie der Text aussieh
 - Abschnittsüberschriften: Größe, Farbe, Schreibweise, eine Linie darunter, ein Balken daneben, ein farbig
   gefülltes Band
 - Einträge: wie die Teile einer Zeile `### Title | Company | Location | Dates` angeordnet sind, zum Beispiel mit
-  den Daten in einer Spalte links
+  den Zeiträumen in einer Spalte links
 - Text: Schriftarten, Größen, Schriftstärken, Farben und die Abstände von Absätzen und Aufzählungspunkten
 - Bilder: ein Logo oder Foto aus dem Ordner des Dokuments
 
@@ -109,7 +109,7 @@ if name != none {
 }
 ```
 
-Daten in einer Spalte links von jedem Eintrag:
+Zeiträume in einer Spalte links von jedem Eintrag:
 
 ```typst
 #let entry(title, details, right) = heading(level: 3)[

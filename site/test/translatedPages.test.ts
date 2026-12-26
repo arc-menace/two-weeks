@@ -36,7 +36,8 @@ const translatedPages = pages.filter((page) => !ENGLISH_ONLY.includes(`/${page.s
 describe.each(TRANSLATIONS)('the %s pages', (locale) => {
     it('are the English ones, less those kept in English', () => {
         const theirs = readdirSync(`${SITE}/${locale}`, { recursive: true })
-            .map(String)
+            // Windows lists them with backslashes.
+            .map((file) => String(file).replaceAll('\\', '/'))
             .filter((file) => file.endsWith('.md'))
         expect(theirs.sort()).toEqual([...translatedPages].sort())
     })

@@ -56,7 +56,7 @@ Die Karte kommt nur wieder, wenn noch eine Woche vergeht.
    Grundgehalt, Bonus, Unternehmensanteile, Benefits.
 4. Speichere.
 
-Sobald das Angebot stattgefunden hat, zeigt die Karte der Bewerbung das Gehalt aus dem Angebot statt des Gehalts
+Sobald das Angebot als stattgefunden markiert ist, zeigt die Karte der Bewerbung das Gehalt aus dem Angebot statt des Gehalts
 aus der Anzeige, und die Startseite zeigt eine Karte „Über Angebot entscheiden“.
 
 ## 6. Ein Gegenangebot machen, wenn du möchtest {#_6-counter-if-you-want-to}

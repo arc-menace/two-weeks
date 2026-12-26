@@ -14,7 +14,7 @@ un et l’essayer, puis présente les modèles, les prompts et ce qu’envoie ch
 
 <!-- covers SET-6, ONB-8, SET-26 -->
 
-La configuration initiale pose la question une fois, à sa dernière étape. Si vous l’avez passée, ouvrez
+La configuration initiale pose la question une fois, à sa dernière étape. Si vous l’avez ignorée à ce moment-là, ouvrez
 [Paramètres](/fr/guide/settings) et activez « Fonctionnalités d’IA » dans le groupe IA.
 
 Vous pouvez les désactiver à tout moment. Une fois l’option désactivée, tous les boutons et chats IA sont

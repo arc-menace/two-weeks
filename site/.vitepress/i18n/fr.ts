@@ -6,6 +6,7 @@ const fr: Catalog = {
         description:
             'Une application de bureau gratuite et open source pour votre recherche d’emploi : suivez vos candidatures, créez vos CV et renseignez-vous sur les entreprises. Sans compte, sans abonnement, et l’IA est facultative.',
         inEnglish: '(en anglais)',
+        aiTranslated: 'Cette page a été traduite par une IA et peut contenir des erreurs.',
         table: 'Tableau',
     },
 
@@ -418,7 +419,7 @@ Le St. Brigid Medical Center recrute un infirmier ou une infirmière pour son se
             statuses: {
                 saved: 'Enregistrée',
                 applied: 'Envoyée',
-                phoneScreen: 'Appel',
+                phoneScreen: 'Entretien téléphonique',
                 interview: 'Entretien',
                 offer: 'Offre',
                 ghosted: 'Sans réponse',
@@ -485,7 +486,7 @@ Le St. Brigid Medical Center recrute un infirmier ou une infirmière pour son se
                 month: 'NOV.',
                 day: '20',
                 what: 'Date limite de l’offre',
-                where: 'Direction des contenus · Kitepay',
+                where: 'Responsable éditorial · Kitepay',
                 when: 'ven. 17:00',
             },
         },
@@ -530,7 +531,7 @@ Le St. Brigid Medical Center recrute un infirmier ou une infirmière pour son se
                     kind: 'Éloge',
                     title: 'Remerciements à l’assemblée annuelle',
                     dates: 'juin 2024',
-                    body: '« Nos distributions du samedi ne manquent plus jamais de bras. » — Direction générale',
+                    body: '« Nos distributions du samedi ne manquent plus jamais de bras. » — La directrice générale',
                     tags: { first: 'Leadership' },
                 },
                 gala: {
@@ -549,7 +550,7 @@ Le St. Brigid Medical Center recrute un infirmier ou une infirmière pour son se
             contact: 'Denver, Colorado · alex@example.com',
             experience: 'Expérience',
             coordinator: {
-                title: 'Coordination marketing',
+                title: 'Chargé de marketing (H/F)',
                 company: 'Kestrel Labs',
                 dates: '2022 – Aujourd’hui',
                 newsletter:
@@ -557,7 +558,7 @@ Le St. Brigid Medical Center recrute un infirmier ou une infirmière pour son se
                 campaigns: '12 campagnes menées pour 3 lancements de produits',
             },
             assistant: {
-                title: 'Assistance marketing',
+                title: 'Assistant marketing (H/F)',
                 company: 'Larchmere Labs',
                 dates: '2019 – 2022',
                 calendar: 'Gestion d’un calendrier annuel de 40 événements',

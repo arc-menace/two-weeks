@@ -32,7 +32,7 @@ werden soll, oder „Nicht importieren“. Eine Spalte, deren Überschrift ein F
 dafür nennt, ist schon zugeordnet. Oft bestätigst du also nur, was dasteht. Zuordnen musst du nur das Feld
 „Jobtitel“.
 
-Deine Zellen brauchen kein bestimmtes Format. Der Import liest Daten, Gehälter und den Rest so, wie man sie
+Deine Zellen brauchen kein bestimmtes Format. Der Import liest Datumsangaben, Gehälter und den Rest so, wie man sie
 üblicherweise schreibt. Die Regeln stehen unter [So werden Zellen gelesen](#how-cells-are-read).
 
 Ordne die Statusspalte zu, wenn du eine hast. Durch sie landet jede Bewerbung an der richtigen Stelle ihrer
@@ -113,7 +113,7 @@ Die Felder sind „Jobtitel“, „Unternehmen“, „Link zur Anzeige“, „Be
 
 | Feld | So wird die Zelle gelesen |
 | --- | --- |
-| Daten | Ein Datum ohne Jahr („May 6“, „5/3“) ist das letzte solche Datum, das nicht nach heute liegt |
+| Datumsangaben | Ein Datum ohne Jahr („May 6“, „5/3“) ist das letzte solche Datum, das nicht nach heute liegt |
 | Gehalt | Spannen, „k“, Währungssymbole und -codes sowie bloße Zahlen. Eine bloße Zahl gilt je nach Größe als Stunden- oder Jahreswert. Sie wird zum Grundgehalt der Anzeige |
 | Arbeitszeit, Arbeitsmodell | Der Text wird den Werten der App zugeordnet |
 | Reisetätigkeit | „25%“, „up to 25%“ und „10-20%“ (der obere Wert, 20). „none“ und „no travel“ sind 0 |

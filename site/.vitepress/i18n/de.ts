@@ -6,6 +6,7 @@ const de: Catalog = {
         description:
             'Eine kostenlose Open-Source-Desktop-App für deine Jobsuche: Bewerbungen verfolgen, Lebensläufe erstellen und Unternehmen nachschlagen. Kein Konto, kein Abo, und KI ist optional.',
         inEnglish: '(auf Englisch)',
+        aiTranslated: 'Diese Seite wurde mit KI übersetzt und kann Fehler enthalten.',
         table: 'Tabelle',
     },
 
@@ -260,7 +261,7 @@ const de: Catalog = {
         },
         sample: {
             tagline: 'Geld erhalten, Team bezahlen, Bücher abschließen: alles an einem Ort.',
-            about: 'Kitepay begann in einem Fahrradladen in Portland, der seine Werkstatt noch am selben Tag bezahlen wollte. Heute wickelt es Zahlungen für 40.000 kleine Unternehmen in den USA ab.',
+            about: 'Kitepay begann in einem Fahrradladen in Portland, der sein Werkstattteam noch am selben Tag bezahlen wollte. Heute wickelt es Zahlungen für 40.000 kleine Unternehmen in den USA ab.',
             legalName: 'Kitepay, Inc.',
             founded: '2017',
             employees: '350',
@@ -348,7 +349,7 @@ const de: Catalog = {
                 pay: { label: 'Gehalt', value: '44–56\u00a0$/Std.' },
                 benefits: {
                     label: 'Benefits',
-                    value: 'Kranken\u00adversicherung · Zuschuss zur Weiterbildung · Antrittsprämie',
+                    value: 'Kranken\u00adversicherung · Zuschuss zur Weiterbildung · Antrittsbonus',
                 },
                 location: { label: 'Ort', value: 'Portland, OR' },
                 workplace: { label: 'Arbeitsmodell', value: 'Vor Ort' },
