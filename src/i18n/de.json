@@ -31,7 +31,15 @@
         "windowLoadFailed": "two weeks konnte sein Fenster nicht laden",
         "startFailed": {
             "title": "two weeks konnte nicht starten",
-            "detail": "Die Datenbank konnte nicht vorbereitet werden.\n\n{error}"
+            "detail": "Die Datenbank konnte nicht vorbereitet werden.\n\n{error}",
+            "updateFailed": "Deine Daten konnten nicht für diese Version aktualisiert werden und wurden deshalb unverändert gelassen. Eine neuere Version behebt das vielleicht: {url}\n\nEine Sicherung liegt hier:\n{backup}\n\n{error}",
+            "restoreFailed": "Die Sicherung konnte nicht eingespielt werden, und deine vorherigen Daten konnten nicht zurückgeholt werden. Öffne two weeks erneut, um es noch einmal zu versuchen.\n\nDeine Daten von vor der Wiederherstellung liegen hier:\n{backup}\n\n{error}",
+            "showBackup": "Sicherung anzeigen",
+            "quit": "Beenden"
+        },
+        "restoreUndone": {
+            "title": "Die Sicherung konnte nicht wiederhergestellt werden",
+            "detail": "Deine Daten sind wie vorher.\n\n{error}"
         },
         "crashed": {
             "message": "two weeks funktioniert nicht mehr.",
@@ -51,6 +59,8 @@
             "exportEvents": "Termine exportieren",
             "saveWorkSearchReport": "Bericht zur Jobsuche speichern",
             "saveBugReport": "Fehlerbericht speichern",
+            "saveBackup": "Sicherung speichern",
+            "openBackup": "Sicherung auswählen",
             "importTemplate": "Vorlage importieren",
             "addFont": "Schriftart hinzufügen",
             "exportDocument": "Dokument exportieren",
@@ -68,7 +78,8 @@
             "fonts": "Schriftarten",
             "spreadsheets": "Tabellen",
             "resumes": "Lebensläufe",
-            "zip": "Zip-Archiv"
+            "zip": "Zip-Archiv",
+            "backups": "Sicherungen"
         },
         "logWindowTitle": "two weeks Logs"
     },
@@ -2955,6 +2966,17 @@
         "dataSettings": {
             "importTitle": "Bewerbungen importieren",
             "importButton": "Bewerbungen importieren …",
+            "backupTitle": "Sichern",
+            "backupHint": "Sichert alles außer deinen Lebenslauf-Ordnern. Die kannst du selbst kopieren.",
+            "backupButton": "Jetzt sichern …",
+            "backupSaved": "Sicherung gespeichert.",
+            "restoreTitle": "Wiederherstellen",
+            "restoreHint": "Ersetzt alles hier durch eine Sicherung.",
+            "restoreButton": "Aus Datei wiederherstellen …",
+            "restoreConfirmTitle": "Diese Sicherung wiederherstellen?",
+            "restoreConfirm": "Alles hier wird auf den Stand vom {date} zurückgesetzt. Die App sichert zuerst deine aktuellen Daten und startet dann neu.",
+            "restoreConfirmDatabase": "Deine Daten werden auf den Stand vom {date} zurückgesetzt. Diese Kopie enthält keine Bilder oder angehängten Dateien. Solche, die seitdem hinzugefügt oder entfernt wurden, fehlen danach vielleicht. Die App sichert zuerst deine aktuellen Daten und startet dann neu.",
+            "restoreConfirmButton": "Wiederherstellen und neu starten",
             "purgeTitle": "Alte KI-Gespräche",
             "purgeHint": "Löscht KI-Interviews und KI-Chats, die seit 30 Tagen unberührt sind, auch unfertige.",
             "purgeButton": "Alte Gespräche löschen",
@@ -3962,6 +3984,21 @@
     "errors": {
         "common": {
             "channelFailed": "{channel} ist fehlgeschlagen"
+        },
+        "backup": {
+            "backupFile": {
+                "saveFailed": "Die Sicherung konnte nicht unter {file} gespeichert werden.",
+                "tooLarge": "Deine Daten sind zu groß für eine einzelne Sicherungsdatei (über 1,9 GB)."
+            },
+            "restore": {
+                "notABackup": "Diese Datei ist keine Sicherung von two weeks oder sie ist beschädigt.",
+                "newer": "Diese Sicherung stammt aus einer neueren Version von two weeks. Aktualisiere die App und stelle sie dann wieder her.",
+                "migrationFailed": "Diese Sicherung konnte nicht für diese Version von two weeks aktualisiert werden.",
+                "readFailed": "Diese Datei konnte nicht gelesen werden.",
+                "closed": "Die Sicherung ist nicht mehr geöffnet. Wähle sie erneut aus.",
+                "calledOff": "Die Wiederherstellung wurde abgebrochen. Es wurde nichts ersetzt.",
+                "restarting": "Das wurde nicht gespeichert, weil two weeks gerade beendet wird, um eine Sicherung wiederherzustellen."
+            }
         },
         "ai": {
             "aiTask": {
