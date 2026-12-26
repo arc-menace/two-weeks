@@ -3125,7 +3125,8 @@
             "intro": "two weeks is free. A star, a share or a sponsorship helps keep it going."
         },
         "languageSetting": {
-            "hint": "two weeks will reload. What you already saved, including your status names, stays as it is."
+            "hint": "two weeks will reload. What you already saved, including your status names, stays as it is.",
+            "aiNote": "The German, Spanish and French translations were written by AI and may have mistakes."
         },
         "themeSetting": {
             "light": "Light",

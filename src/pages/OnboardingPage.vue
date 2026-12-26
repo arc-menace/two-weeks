@@ -109,6 +109,11 @@
                         {{ nextLabel }}
                     </AppButton>
                 </div>
+
+                <!-- Only once a translation is showing: English is the original -->
+                <p v-if="stepIndex === 0 && translated" class="text-ink-soft mt-3 text-xs">
+                    {{ $t('settings.languageSetting.aiNote') }}
+                </p>
             </div>
         </div>
     </main>
@@ -145,7 +150,7 @@ import { useUserStore } from '../store/user'
 import { useDeviceSettingsStore } from '../store/deviceSettings'
 import { useJobSearchStore } from '../store/jobSearches'
 import AppButton from '../components/ui/AppButton.vue'
-import { t } from '../i18n'
+import { DEFAULT_LOCALE, t, uiLocale } from '../i18n'
 import { tourOffered } from '../composables/tour/appTour'
 
 const STEP_COUNT = 4
@@ -157,6 +162,8 @@ const jobSearchStore = useJobSearchStore()
 
 const draft = reactive(emptyDraft())
 const stepIndex = ref(0)
+// A pick reloads the page, so this never changes under it
+const translated = uiLocale() !== DEFAULT_LOCALE
 const direction = ref<'next' | 'back'>('next')
 const saving = ref(false)
 const saveError = ref('')
