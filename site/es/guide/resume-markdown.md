@@ -1,27 +1,27 @@
 ---
-title: Resume markdown, styles and templates
-description: How to write a resume or cover letter in markdown, change its style and fonts, reuse it as a template and share that template.
+title: Markdown, estilos y plantillas del CV
+description: Cómo escribir un CV o una carta de presentación en markdown, cambiar su estilo y sus fuentes, reutilizarlo como plantilla y compartir esa plantilla.
 ---
 
-# Resume markdown, styles and templates {#resume-markdown-styles-and-templates}
+# Markdown, estilos y plantillas del CV {#resume-markdown-styles-and-templates}
 
-A resume or cover letter in two weeks is a text file you write in markdown, plus a style that turns
-it into a PDF. This page walks through writing one from the top down, changing how it looks, and
-reusing it as a template for the next application. The editor and the preview are on
-[Resumes and cover letters](/es/guide/resumes).
+En two weeks, un CV o una carta de presentación es un archivo de texto que escribes en markdown, más un estilo que lo
+convierte en PDF. Esta página explica cómo escribir uno de arriba abajo, cambiar cómo se ve y
+reutilizarlo como plantilla para la siguiente postulación. El editor y la vista previa están en
+[CV y cartas de presentación](/es/guide/resumes).
 
-On disk, a document is a folder in your resume folder, and the folder's name is the document's
-name. Inside are `document.md`, your words, and one file for the style, usually `style.typ`. Images
-you add sit beside them.
+En el disco, un documento es una carpeta dentro de tu carpeta de CV, y el nombre de la carpeta es el nombre del
+documento. Adentro están `document.md`, tus palabras, y un archivo para el estilo, normalmente `style.typ`. Las imágenes
+que agregas van junto a ellos.
 
-## Fill in the settings block {#fill-in-the-settings-block}
+## Completa el bloque de ajustes {#fill-in-the-settings-block}
 
 <!-- covers RES-15, RES-17, RES-18, RES-203 -->
 
-`document.md` starts with a settings block (front matter) between two `---` lines. It holds one
-`key: value` per line. This is where your name and contact details go, so start here. In the
-editor, "Insert my details" in the "Insert" menu fills them from your profile in the
-[Journal](/es/guide/journal).
+`document.md` empieza con un bloque de ajustes (front matter) entre dos líneas `---`. Contiene un
+`key: value` (clave y valor) por línea. Aquí van tu nombre y tus datos de contacto, así que empieza por él. En el
+editor, “Completar desde la bitácora”, en el menú “Insertar”, los completa con tu perfil de la
+[Bitácora profesional](/es/guide/journal).
 
 ```markdown
 ---
@@ -35,64 +35,64 @@ links:
 ---
 ```
 
-`name` is the large name at the top of the page. `email`, `phone`, `location` and `links` make the
-contact line under it, in that order. Every key is optional, so leave out what you don't want
-shown.
+`name` es el nombre en grande al inicio de la página. `email`, `phone`, `location` y `links` forman la
+línea de contacto debajo, en ese orden. Todas las claves son opcionales, así que omite lo que no quieras
+mostrar.
 
-`links` is a list. The simplest item is a bare site such as `github.com/jane`, which shows without
-`https://` or `www.` and is a link in the PDF. To show different text, write a `text:` and `url:`
-pair, or a quoted markdown link, `"[label](site)"`.
+`links` es una lista. El elemento más sencillo es solo un sitio, como `github.com/jane`, que se muestra sin
+`https://` ni `www.` y es un enlace en el PDF. Para mostrar otro texto, escribe un par `text:` y `url:`
+o un enlace de markdown entre comillas, `"[label](site)"`.
 
-A cover letter has a few more keys for the top of the letter: `date`, `recipient`,
-`recipient-title`, `company` and `address`. A cover letter you create for an application has the
-company and today's date filled in already.
+Una carta de presentación tiene algunas claves más para la parte de arriba: `date`, `recipient`,
+`recipient-title`, `company` y `address`. Una carta de presentación que creas para una postulación ya trae la
+empresa y la fecha de hoy.
 
-[Every settings key](#every-settings-key) is listed at the end of this page.
+[Todas las claves de ajustes](#every-settings-key) están al final de esta página.
 
-## Write the body {#write-the-body}
+## Escribe el contenido {#write-the-body}
 
 <!-- covers RES-16, RES-19, RES-38, RES-40, RES-42, RES-96, RES-204 -->
 
-Below the settings block is ordinary markdown. A resume uses two conventions on top of it, and the
-styles are built around them.
+Debajo del bloque de ajustes va markdown normal. Un CV usa además dos convenciones, y los
+estilos están hechos en torno a ellas.
 
-A section is a second-level heading, such as `## Experience`. The Classic style shows it in
-uppercase with a rule under it.
+Una sección es un título de segundo nivel, como `## Experience`. El estilo Classic lo muestra en
+mayúsculas con una línea debajo.
 
-An entry, such as a job or a school, is a third-level heading with its parts separated by `|`, all
-on one line:
+Una entrada, como un trabajo o una escuela, es un título de tercer nivel con sus partes separadas por `|`, todo
+en una sola línea:
 
 ```markdown
-### Title | Company | Location | Dates
+### Puesto | Empresa | Ubicación | Fechas
 ```
 
-The first part is bold, the middle parts follow it after "·", and the last part sits at the right
-edge, which is where dates usually go. With two parts you get a title and a right side. End the
-line with `|` to put nothing on the right: `### Title | Company |` shows "Title · Company" on the
-left.
+La primera parte va en negritas, las de en medio le siguen después de “·”, y la última queda en el borde
+derecho, donde suelen ir las fechas. Con dos partes tienes un título y un lado derecho. Termina la
+línea con `|` para no poner nada a la derecha: `### Puesto | Empresa |` muestra “Puesto · Empresa” a la
+izquierda.
 
-Under an entry, write bullets with `- `. A skills line is a bold label and plain text, such as
-`**Languages:** TypeScript, Go`. To start a new page in the PDF, put `\newpage` (or `\pagebreak`)
-alone on a line.
+Debajo de una entrada, escribe viñetas con `- `. Una línea de habilidades es una etiqueta en negritas y texto normal, como
+`**Lenguajes:** TypeScript, Go`. Para empezar una página nueva en el PDF, pon `\newpage` (o `\pagebreak`)
+en una línea por sí solo.
 
-You don't have to type these from memory. The "Insert" menu in the editor adds a section, an entry
-or a skills line with placeholders to fill in.
+No tienes que escribir todo esto de memoria. El menú “Insertar” del editor agrega una sección, una entrada
+o una línea de habilidades con texto de ejemplo por completar.
 
-For formatting inside a line:
+Para dar formato dentro de una línea:
 
-| To get | Write |
+| Para obtener | Escribe |
 | --- | --- |
-| Bold, italic | `**text**`, `*text*` |
-| Underline | `[text]{.underline}` |
-| Strikethrough | `~~text~~` |
-| Subscript, superscript | `~text~`, `^text^` |
-| Small caps | `[text]{.smallcaps}` |
-| Link | `[text](https://example.com)` |
+| Negritas, cursivas | `**texto**`, `*texto*` |
+| Subrayado | `[texto]{.underline}` |
+| Tachado | `~~texto~~` |
+| Subíndice, superíndice | `~texto~`, `^texto^` |
+| Versalitas | `[texto]{.smallcaps}` |
+| Enlace | `[texto](https://example.com)` |
 
-To use an image, put its file in the document's own folder. A file outside the folder fails the
-render.
+Para usar una imagen, pon su archivo en la carpeta del propio documento. Con un archivo de fuera de la carpeta no se
+puede generar el PDF.
 
-## A complete example {#a-complete-example}
+## Un ejemplo completo {#a-complete-example}
 
 <!-- covers RES-15, RES-16, RES-42 -->
 
@@ -105,7 +105,7 @@ phone: 555-0100
 location: Denver, CO
 links:
   - github.com/jane
-  - text: Portfolio
+  - text: Portafolio
     url: https://jane.dev
 accent: "#336699"
 ---
@@ -114,208 +114,208 @@ accent: "#336699"
 
 ### Senior Engineer | Acme | Denver, CO | Jan 2022 – Present
 
-- Led the move to a new billing system.
-- Cut page load time by **30%**.
+- Lideré el cambio a un nuevo sistema de facturación.
+- Reduje el tiempo de carga de las páginas en **30%**.
 
 ## Skills
 
-**Languages:** TypeScript, Go, SQL
+**Lenguajes:** TypeScript, Go, SQL
 
 ## Education
 
-### B.S. Computer Science | State University | 2019
+### Licenciatura en Ciencias de la Computación | Universidad Estatal | 2019
 ```
 
-## Change the style {#change-the-style}
+## Cambia el estilo {#change-the-style}
 
 <!-- covers RES-15, RES-114, RES-118, RES-125, RES-127, RES-128 -->
 
-Each document renders with the style file in its own folder. A copy keeps its style, and changing
-one document never changes another, so you can experiment freely. There are three ways to change a
-style. Try them in this order, since each takes more work than the one before.
+El PDF de cada documento se genera con el archivo de estilo de su propia carpeta. Una copia conserva su estilo, y cambiar
+un documento nunca cambia otro, así que puedes experimentar con libertad. Hay tres formas de cambiar un
+estilo. Pruébalas en este orden, porque cada una requiere más trabajo que la anterior.
 
-### Fill in the Style form {#fill-in-the-style-form}
+### Completa el formulario de Estilo {#fill-in-the-style-form}
 
-The form covers paper size, margins, font, color and the look of headings, which is enough for most
-resumes.
+El formulario abarca el tamaño del papel, los márgenes, la fuente, el color y el aspecto de los títulos, lo que basta para
+la mayoría de los CV.
 
-1. Open the form with the palette button ("Style") in the document's markdown tab, or "Edit style"
-   in its right-click menu.
-2. Change a setting and watch the PDF re-render.
-3. Save the document.
+1. Abre el formulario con el botón de la paleta (“Estilo”) en la pestaña de markdown del documento o con “Editar estilo”
+   en su menú del clic derecho.
+2. Cambia un ajuste y observa cómo se vuelve a generar el PDF.
+3. Guarda el documento.
 
-The form works by writing style keys, such as `accent: "#336699"` in the example above, into the
-settings block for you. It never changes the style file. So a form edit is an edit to the markdown:
-it can be undone, and it needs saving. [Style keys and their defaults](#style-keys-and-their-defaults)
-lists the keys if you would rather type them.
+El formulario funciona escribiendo por ti claves de estilo, como `accent: "#336699"` en el ejemplo de arriba, en el
+bloque de ajustes. Nunca cambia el archivo de estilo. Así que un cambio en el formulario es un cambio al markdown:
+se puede deshacer y hay que guardarlo. [Claves de estilo y sus valores predeterminados](#style-keys-and-their-defaults)
+enumera las claves por si prefieres escribirlas.
 
-### Take another template's style {#take-another-template-s-style}
+### Toma el estilo de otra plantilla {#take-another-template-s-style}
 
-When another template already looks the way you want, click "Copy style from…" in the Style tab and
-pick it. The app copies that template's style file into the document. The template has to be of the
-same kind. Your text and settings stay as they are, and the old style stays in the
-[version history](/es/guide/resume-history).
+Cuando otra plantilla ya se ve como quieres, haz clic en “Copiar estilo de…” en la pestaña Estilo y
+elígela. La app copia el archivo de estilo de esa plantilla al documento. La plantilla tiene que ser del
+mismo tipo. Tu texto y tus ajustes se quedan como están, y el estilo anterior se conserva en el
+[historial de versiones](/es/guide/resume-history).
 
-### Edit the style file {#edit-the-style-file}
+### Edita el archivo de estilo {#edit-the-style-file}
 
-For a layout the form can't produce, switch the Style tab from "Form" to "File" to edit
-`style.typ`, which is written in typst. A style can also add settings of its own to the Style form.
-[Custom resume styles](/es/guide/resume-styling) covers what a style can change, how to write one, and
-advanced styles.
+Para un diseño que el formulario no permite, cambia la pestaña Estilo de “Formulario” a “Archivo” para editar
+`style.typ`, que está escrito en typst. Un estilo también puede agregar ajustes propios al formulario de Estilo.
+[Estilos de CV personalizados](/es/guide/resume-styling) explica qué puede cambiar un estilo, cómo escribir uno y
+los estilos avanzados.
 
-## Fonts {#fonts}
+## Fuentes {#fonts}
 
 <!-- covers RES-126, RES-160, RES-161, RES-162 -->
 
-To change a document's font, pick one from the "Font" field in the Style form. The field lists
-three groups:
+Para cambiar la fuente de un documento, elige una en el campo “Fuente” del formulario de Estilo. El campo muestra
+tres grupos:
 
-- The fonts every render can use: Libertinus Serif, New Computer Modern, DejaVu Sans Mono, Source
-  Sans 3, Carlito, Liberation Sans and EB Garamond.
-- The fonts in the `.fonts` folder inside your resume folder. Every document can use them.
-- The fonts installed on this computer, each marked "(from this computer)".
+- Las fuentes que puede usar cualquier documento: Libertinus Serif, New Computer Modern, DejaVu Sans Mono, Source
+  Sans 3, Carlito, Liberation Sans y EB Garamond.
+- Las fuentes de la carpeta `.fonts` dentro de tu carpeta de CV. Todos los documentos pueden usarlas.
+- Las fuentes instaladas en esta computadora, cada una marcada “De esta computadora”.
 
-To use a font file of your own, click "Add font…" and choose a `.ttf` or `.otf` file.
+Para usar un archivo de fuente propio, haz clic en “Agregar fuente…” y elige un archivo `.ttf` u `.otf`.
 
-When a document names a font that isn't available, the PDF is still made, in the style's fallback
-font, and a message above the preview names the missing font.
-[How a font reaches a render](#how-a-font-reaches-a-render) explains why a font can go missing on
-another computer and how the app avoids it.
+Cuando un documento menciona una fuente que no está disponible, el PDF se hace de todos modos, con la fuente
+alternativa del estilo, y un mensaje arriba de la vista previa dice qué fuente falta.
+[Cómo llega una fuente al PDF](#how-a-font-reaches-a-render) explica por qué puede faltar una fuente en
+otra computadora y cómo lo evita la app.
 
-## Templates {#templates}
+## Plantillas {#templates}
 
 <!-- covers RES-45, RES-57, RES-70, RES-71, RES-74, RES-110..113 -->
 
-Once a resume reads and looks right, make it the starting point for the next one. A template is a
-document that new documents are copied from. Each kind (resume, cover letter) can have any number
-of templates, and one of them is the default: the one a new document starts from unless you pick
-another.
+Cuando un CV ya se lee y se ve bien, conviértelo en el punto de partida del siguiente. Una plantilla es un
+documento del que se copian documentos nuevos. Cada tipo (CV, carta de presentación) puede tener cuantas
+plantillas quieras, y una de ellas es la predeterminada: aquella de la que parte un documento nuevo a menos que elijas
+otra.
 
-Templates are listed on the panel's "Templates" tab and are edited like any other document.
-Right-click a document to change what it is:
+Las plantillas están en la pestaña “Plantillas” del panel y se editan como cualquier otro documento.
+Haz clic derecho en un documento para cambiar lo que es:
 
-- "Make template" makes the document a template.
-- "Make default template" makes a template the default. The old default stays a template.
-- "Remove from templates" turns a template back into an ordinary document.
+- “Convertir en plantilla” hace del documento una plantilla.
+- “Hacer plantilla predeterminada” hace que una plantilla sea la predeterminada. La anterior sigue siendo plantilla.
+- “Quitar de las plantillas” vuelve a convertir una plantilla en un documento normal.
 
-To start a template from scratch, click the + on the "Resumes" or "Cover letters" heading of the
-"Templates" tab, which writes a fresh Classic starter.
+Para empezar una plantilla desde cero, haz clic en el + del encabezado “CV” o “Cartas de presentación” de la
+pestaña “Plantillas”, que escribe una plantilla inicial Classic nueva.
 
-A common setup is one default template that holds your full, general resume, with each tailored
-resume copied from it.
+Algo muy común es tener una plantilla predeterminada con tu CV completo y general, y copiar de ella cada CV
+adaptado.
 
-### Bring a template's changes into a copy {#bring-a-template-s-changes-into-a-copy}
+### Lleva los cambios de una plantilla a una copia {#bring-a-template-s-changes-into-a-copy}
 
-A document made from a template remembers which template it came from and which version. Say you
-add a new job to the template after making three tailored copies. The next time you open one of
-the copies, a bar offers two choices:
+Un documento hecho desde una plantilla recuerda de qué plantilla vino y de qué versión. Digamos que
+agregas un trabajo nuevo a la plantilla después de hacer tres copias adaptadas. La próxima vez que abras una de
+las copias, una barra te ofrece dos opciones:
 
-- "Review changes" lists each change with "Copy to this resume" (or "Copy to this cover letter").
-  Where the old lines are still in your document, they are replaced. Where they aren't, the new
-  text is added at about the same line for you to move where it belongs.
-- "Mark as up to date" copies nothing and hides the bar until the template changes again.
+- “Revisar cambios” muestra cada cambio con “Copiar a este CV” (o “Copiar a esta carta de presentación”).
+  Si las líneas anteriores siguen en tu documento, se reemplazan. Si no, el texto
+  nuevo se agrega más o menos en la misma línea para que lo muevas a donde corresponda.
+- “Marcar como al día” no copia nada y oculta la barra hasta que la plantilla vuelva a cambiar.
 
-## Share a template {#share-a-template}
+## Comparte una plantilla {#share-a-template}
 
 <!-- covers RES-85, RES-86, RES-140, RES-164, RES-165 -->
 
-You can give a template to someone else, or move one to another computer, as a single file.
+Puedes darle una plantilla a otra persona, o pasarla a otra computadora, como un solo archivo.
 
-To send one:
+Para enviar una:
 
-1. Right-click the document and pick "Export…".
-2. Save the `.zip` package. It holds the document, its style file, its images and the fonts from
-   `.fonts` that it names. Your own document is unchanged.
-3. Read the package's `document.md` over before you share it. Your `name`, `email`, `phone`,
-   `location` and `links` are swapped for placeholders, but the body is kept as written, so a
-   package made from your own resume still holds your work history.
+1. Haz clic derecho en el documento y elige “Exportar…”.
+2. Guarda el paquete `.zip`. Contiene el documento, su archivo de estilo, sus imágenes y las fuentes de
+   `.fonts` que menciona. Tu propio documento no cambia.
+3. Lee el `document.md` del paquete antes de compartirlo. Tu `name`, `email`, `phone`,
+   `location` y `links` se cambian por texto de ejemplo, pero el contenido se queda como lo escribiste, así que un
+   paquete hecho con tu propio CV sigue teniendo tu historial laboral.
 
-To install one:
+Para instalar una:
 
-1. Click "Import template…" on the "Templates" tab and pick the `.zip`.
-2. Check the dialog, which shows the template's name, kind and fonts, with a preview rendered in
-   its own style.
-3. Click "Install". The template is added at the top of your primary resume folder, and its fonts
-   go in `.fonts`.
+1. Haz clic en “Importar plantilla…” en la pestaña “Plantillas” y elige el `.zip`.
+2. Revisa la ventana, que muestra el nombre, el tipo y las fuentes de la plantilla, con una vista previa generada en
+   su propio estilo.
+3. Haz clic en “Instalar”. La plantilla se agrega en el primer nivel de tu carpeta de CV principal, y sus fuentes
+   van en `.fonts`.
 
-If export shows a "Licensed fonts" dialog, see
-[What a shared package holds](#what-a-shared-package-holds).
+Si al exportar aparece una ventana “Fuentes con licencia”, consulta
+[Qué contiene un paquete compartido](#what-a-shared-package-holds).
 
-## How it works {#how-it-works}
+## Cómo funciona {#how-it-works}
 
-### Every settings key {#every-settings-key}
+### Todas las claves de ajustes {#every-settings-key}
 
 <!-- covers RES-15, RES-17, RES-18, RES-153, RES-203 -->
 
-| Key | What it is |
+| Clave | Qué es |
 | --- | --- |
-| `kind` | `resume` or `cover-letter`. Set when the document is made. |
-| `name` | The large name at the top of the page. |
-| `email`, `phone`, `location`, `links` | The contact line under the name, in that order. |
-| `date`, `recipient`, `recipient-title`, `company`, `address` | The top of a cover letter, in that order. `address` is a list of lines. With no `date`, today's date shows. |
-| `id`, `template`, `template-name`, `forkedFrom` | Written by the app. Leave `id` as it is. The rest are explained under [How a template is marked](#how-a-template-is-marked). |
+| `kind` | `resume` o `cover-letter`. Se define al crear el documento. |
+| `name` | El nombre en grande al inicio de la página. |
+| `email`, `phone`, `location`, `links` | La línea de contacto debajo del nombre, en ese orden. |
+| `date`, `recipient`, `recipient-title`, `company`, `address` | La parte de arriba de una carta de presentación, en ese orden. `address` es una lista de líneas. Sin `date`, se muestra la fecha de hoy. |
+| `id`, `template`, `template-name`, `forkedFrom` | Las escribe la app. Deja `id` como está. Las demás se explican en [Cómo se marca una plantilla](#how-a-template-is-marked). |
 
-Each style is written for one kind, so leave `kind` as it is. If you change it, the render fails on
-the `kind` line. To switch kinds, make a new document from a template of the other kind.
+Cada estilo está escrito para un tipo, así que deja `kind` como está. Si lo cambias, no se puede generar el PDF y el error
+señala la línea de `kind`. Para cambiar de tipo, haz un documento nuevo desde una plantilla del otro tipo.
 
-### Style keys and their defaults {#style-keys-and-their-defaults}
+### Claves de estilo y sus valores predeterminados {#style-keys-and-their-defaults}
 
 <!-- covers RES-15, RES-131 -->
 
-These keys change the style in the built-in Classic and Sans styles. The Style form writes them for
-you, and a document without them renders with the defaults.
+Estas claves cambian el estilo en los estilos integrados Classic y Sans. El formulario de Estilo las escribe por
+ti, y un documento sin ellas usa los valores predeterminados.
 
-| Key | Values | Default |
+| Clave | Valores | Predeterminado |
 | --- | --- | --- |
 | `paper` | `letter`, `a4` | `letter` |
-| `margin` | A length in in, cm, mm or pt, up to 2in | `0.6in`, cover letters `1in` |
-| `font` | A font family name | The style's |
-| `font-size` | 7 to 16pt | `10.5pt`, cover letters `11pt` |
-| `line-spacing` | `tight`, `normal`, `relaxed` | The style's |
-| `accent` | A hex color, such as `"#336699"` | `"#1f4e79"` |
-| `heading-case` | `upper`, `as-written` | The style's |
-| `heading-rule` | `true`, `false` | The style's |
-| `name-align` | `center`, `left` | The style's |
-| `contact-separator` | `"\|"`, `"·"`, `"•"` | The style's |
+| `margin` | Una medida en in, cm, mm o pt, hasta 2in | `0.6in`, cartas de presentación `1in` |
+| `font` | El nombre de una familia de fuentes | El del estilo |
+| `font-size` | De 7 a 16pt | `10.5pt`, cartas de presentación `11pt` |
+| `line-spacing` | `tight`, `normal`, `relaxed` | El del estilo |
+| `accent` | Un color hexadecimal, como `"#336699"` | `"#1f4e79"` |
+| `heading-case` | `upper`, `as-written` | El del estilo |
+| `heading-rule` | `true`, `false` | El del estilo |
+| `name-align` | `center`, `left` | El del estilo |
+| `contact-separator` | `"\|"`, `"·"`, `"•"` | El del estilo |
 
-Put quotes around a color and around `|`, since YAML reads them as something else otherwise. A
-value the render can't use fails the render and names the line, for example
-`Render failed (line 4): paper must be letter or a4, not "legal"`.
+Pon entre comillas los colores y el `|`, porque de otro modo YAML los lee como otra cosa. Con un
+valor que no se puede usar, el PDF no se genera y el error indica la línea, por ejemplo
+`No se pudo generar el PDF (línea 4): paper must be letter or a4, not "legal"`.
 
-### How a font reaches a render {#how-a-font-reaches-a-render}
+### Cómo llega una fuente al PDF {#how-a-font-reaches-a-render}
 
 <!-- covers RES-126, RES-160, RES-161 -->
 
-Renders never read your computer's installed fonts directly. When you pick a "(from this computer)"
-font, the app copies its files into `.fonts` and then writes the `font` key, so the document keeps
-its font on another computer. "Add font…" does the same with a file of your own.
+Al generar un PDF nunca se leen directamente las fuentes instaladas en tu computadora. Cuando eliges una fuente
+marcada “De esta computadora”, la app copia sus archivos a `.fonts` y luego escribe la clave `font`,
+así que el documento conserva su fuente en otra computadora. “Agregar fuente…” hace lo mismo con un archivo tuyo.
 
-### How a template is marked {#how-a-template-is-marked}
+### Cómo se marca una plantilla {#how-a-template-is-marked}
 
 <!-- covers RES-57, RES-70, RES-71, RES-74, RES-110 -->
 
-In the file, a template is marked in its settings block: `template: true` for a template,
-`template: default` for the default, and `template-name` for a display name. A document made from
-a template records the template and its version in the `forkedFrom` key.
+En el archivo, una plantilla se marca en su bloque de ajustes: `template: true` para una plantilla,
+`template: default` para la predeterminada y `template-name` para el nombre que se muestra. Un documento hecho desde
+una plantilla registra la plantilla y su versión en la clave `forkedFrom`.
 
-If you remove or delete the default while its kind has other templates, the app asks you to pick
-the new default.
+Si quitas o eliminas la predeterminada mientras su tipo tiene otras plantillas, la app te pide elegir
+la nueva predeterminada.
 
-### What a shared package holds {#what-a-shared-package-holds}
+### Qué contiene un paquete compartido {#what-a-shared-package-holds}
 
 <!-- covers RES-84, RES-85, RES-86, RES-94, RES-140, RES-164, RES-165 -->
 
-A document that is too large to share, such as one with an image over 5 MB, isn't exported, and the
-app says why.
+Un documento demasiado grande para compartirse, como uno con una imagen de más de 5 MB, no se exporta, y la
+app dice por qué.
 
-Fonts that came with your computer or with Office, such as Calibri or Arial, are usually licensed
-for that computer only. A font whose own license text doesn't name an open license is left out of
-the package, and a "Licensed fonts" dialog names the ones affected. Checking "Include licensed
-fonts" packs them anyway, which may break their license agreement.
+Las fuentes que vinieron con tu computadora o con Office, como Calibri o Arial, normalmente solo tienen licencia
+para esa computadora. Una fuente cuyo propio texto de licencia no menciona una licencia abierta se deja fuera del
+paquete, y una ventana “Fuentes con licencia” indica cuáles son. Si marcas “Incluir fuentes con
+licencia”, se incluyen de todos modos, lo que puede violar su contrato de licencia.
 
-When an installed package names a font it doesn't carry and you have that font installed, the app
-copies it from your computer.
+Cuando un paquete instalado menciona una fuente que no trae y tú tienes esa fuente instalada, la
+app la copia de tu computadora.
 
-Templates can come from other people, so a package may hold only a `document.md`, one style file,
-license text files, images and fonts. A package with anything else, such as a Lua filter, is
-refused and nothing is installed.
+Las plantillas pueden venir de otras personas, así que un paquete solo puede contener un `document.md`, un archivo de
+estilo, archivos de texto de licencias, imágenes y fuentes. Un paquete con cualquier otra cosa, como un filtro Lua, se
+rechaza y no se instala nada.

@@ -1,27 +1,26 @@
 ---
-title: Resume markdown, styles and templates
-description: How to write a resume or cover letter in markdown, change its style and fonts, reuse it as a template and share that template.
+title: Lebenslauf-Markdown, Stile und Vorlagen
+description: Wie du einen Lebenslauf oder ein Anschreiben in Markdown schreibst, Stil und Schriftarten änderst, das Dokument als Vorlage wiederverwendest und diese Vorlage weitergibst.
 ---
 
-# Resume markdown, styles and templates {#resume-markdown-styles-and-templates}
+# Lebenslauf-Markdown, Stile und Vorlagen {#resume-markdown-styles-and-templates}
 
-A resume or cover letter in two weeks is a text file you write in markdown, plus a style that turns
-it into a PDF. This page walks through writing one from the top down, changing how it looks, and
-reusing it as a template for the next application. The editor and the preview are on
-[Resumes and cover letters](/de/guide/resumes).
+Ein Lebenslauf oder Anschreiben ist in two weeks eine Textdatei, die du in Markdown schreibst, und ein Stil, der
+daraus ein PDF macht. Diese Seite zeigt, wie du eines von oben nach unten schreibst, sein Aussehen änderst und
+es als Vorlage für die nächste Bewerbung wiederverwendest. Um Editor und Vorschau geht es unter [Lebensläufe und
+Anschreiben](/de/guide/resumes).
 
-On disk, a document is a folder in your resume folder, and the folder's name is the document's
-name. Inside are `document.md`, your words, and one file for the style, usually `style.typ`. Images
-you add sit beside them.
+Auf der Festplatte ist ein Dokument ein Ordner in deinem Lebenslauf-Ordner, und der Name des Ordners ist der
+Name des Dokuments. Darin liegen `document.md`, dein Text, und eine Datei für den Stil, meist `style.typ`.
+Bilder, die du hinzufügst, liegen daneben.
 
-## Fill in the settings block {#fill-in-the-settings-block}
+## Den Einstellungsblock ausfüllen {#fill-in-the-settings-block}
 
 <!-- covers RES-15, RES-17, RES-18, RES-203 -->
 
-`document.md` starts with a settings block (front matter) between two `---` lines. It holds one
-`key: value` per line. This is where your name and contact details go, so start here. In the
-editor, "Insert my details" in the "Insert" menu fills them from your profile in the
-[Journal](/de/guide/journal).
+`document.md` beginnt mit einem Einstellungsblock (Front Matter) zwischen zwei Zeilen mit `---`. Er enthält pro
+Zeile ein `key: value`. Hier stehen dein Name und deine Kontaktdaten, fang also hier an. Im Editor trägt „Daten
+aus Journal einfügen“ im Menü „Einfügen“ sie aus deinem Profil im [Journal](/de/guide/journal) ein.
 
 ```markdown
 ---
@@ -35,64 +34,62 @@ links:
 ---
 ```
 
-`name` is the large name at the top of the page. `email`, `phone`, `location` and `links` make the
-contact line under it, in that order. Every key is optional, so leave out what you don't want
-shown.
+`name` ist der große Name oben auf der Seite. `email`, `phone`, `location` und `links` bilden in dieser
+Reihenfolge die Kontaktzeile darunter. Jeder Schlüssel ist optional. Lass also weg, was nicht erscheinen soll.
 
-`links` is a list. The simplest item is a bare site such as `github.com/jane`, which shows without
-`https://` or `www.` and is a link in the PDF. To show different text, write a `text:` and `url:`
-pair, or a quoted markdown link, `"[label](site)"`.
+`links` ist eine Liste. Der einfachste Eintrag ist eine bloße Adresse wie `github.com/jane`. Sie erscheint ohne
+`https://` oder `www.` und ist im PDF ein Link. Um einen anderen Text anzuzeigen, schreib ein Paar aus `text:`
+und `url:` oder einen Markdown-Link in Anführungszeichen, `"[label](site)"`.
 
-A cover letter has a few more keys for the top of the letter: `date`, `recipient`,
-`recipient-title`, `company` and `address`. A cover letter you create for an application has the
-company and today's date filled in already.
+Ein Anschreiben hat für den oberen Teil des Briefs ein paar Schlüssel mehr: `date`, `recipient`,
+`recipient-title`, `company` und `address`. Bei einem Anschreiben, das du für eine Bewerbung erstellst, sind das
+Unternehmen und das heutige Datum schon eingetragen.
 
-[Every settings key](#every-settings-key) is listed at the end of this page.
+[Alle Schlüssel des Einstellungsblocks](#every-settings-key) stehen am Ende dieser Seite.
 
-## Write the body {#write-the-body}
+## Den Text schreiben {#write-the-body}
 
 <!-- covers RES-16, RES-19, RES-38, RES-40, RES-42, RES-96, RES-204 -->
 
-Below the settings block is ordinary markdown. A resume uses two conventions on top of it, and the
-styles are built around them.
+Unter dem Einstellungsblock steht gewöhnliches Markdown. Ein Lebenslauf nutzt darüber hinaus zwei Konventionen,
+auf denen die Stile aufbauen.
 
-A section is a second-level heading, such as `## Experience`. The Classic style shows it in
-uppercase with a rule under it.
+Ein Abschnitt ist eine Überschrift zweiter Ebene, zum Beispiel `## Experience`. Der Stil „Classic“ zeigt sie in
+Großbuchstaben mit einer Linie darunter.
 
-An entry, such as a job or a school, is a third-level heading with its parts separated by `|`, all
-on one line:
+Ein Eintrag, etwa ein Job oder eine Schule, ist eine Überschrift dritter Ebene, deren Teile durch `|` getrennt
+sind, alles in einer Zeile:
 
 ```markdown
 ### Title | Company | Location | Dates
 ```
 
-The first part is bold, the middle parts follow it after "·", and the last part sits at the right
-edge, which is where dates usually go. With two parts you get a title and a right side. End the
-line with `|` to put nothing on the right: `### Title | Company |` shows "Title · Company" on the
-left.
+Der erste Teil ist fett, die mittleren Teile folgen nach „·“, und der letzte Teil steht am rechten Rand, wo
+meist die Daten hinkommen. Mit zwei Teilen bekommst du einen Titel und eine rechte Seite. Beende die Zeile mit
+`|`, damit rechts nichts steht: `### Title | Company |` zeigt links „Title · Company“.
 
-Under an entry, write bullets with `- `. A skills line is a bold label and plain text, such as
-`**Languages:** TypeScript, Go`. To start a new page in the PDF, put `\newpage` (or `\pagebreak`)
-alone on a line.
+Unter einem Eintrag schreibst du Aufzählungspunkte mit `- `. Eine Skills-Zeile ist eine fette Bezeichnung und
+normaler Text, zum Beispiel `**Languages:** TypeScript, Go`. Um im PDF eine neue Seite zu beginnen, setze
+`\newpage` (oder `\pagebreak`) allein in eine Zeile.
 
-You don't have to type these from memory. The "Insert" menu in the editor adds a section, an entry
-or a skills line with placeholders to fill in.
+Du musst das nicht auswendig tippen. Das Menü „Einfügen“ im Editor ergänzt einen Abschnitt, einen Eintrag oder
+eine Skills-Zeile mit Platzhaltern zum Ausfüllen.
 
-For formatting inside a line:
+Für die Formatierung innerhalb einer Zeile:
 
-| To get | Write |
+| Das bekommst du | So schreibst du es |
 | --- | --- |
-| Bold, italic | `**text**`, `*text*` |
-| Underline | `[text]{.underline}` |
-| Strikethrough | `~~text~~` |
-| Subscript, superscript | `~text~`, `^text^` |
-| Small caps | `[text]{.smallcaps}` |
+| Fett, kursiv | `**text**`, `*text*` |
+| Unterstrichen | `[text]{.underline}` |
+| Durchgestrichen | `~~text~~` |
+| Tiefgestellt, hochgestellt | `~text~`, `^text^` |
+| Kapitälchen | `[text]{.smallcaps}` |
 | Link | `[text](https://example.com)` |
 
-To use an image, put its file in the document's own folder. A file outside the folder fails the
-render.
+Um ein Bild zu verwenden, lege seine Datei in den Ordner des Dokuments. Liegt eine Datei außerhalb des Ordners,
+scheitert das Rendern.
 
-## A complete example {#a-complete-example}
+## Ein vollständiges Beispiel {#a-complete-example}
 
 <!-- covers RES-15, RES-16, RES-42 -->
 
@@ -126,196 +123,198 @@ accent: "#336699"
 ### B.S. Computer Science | State University | 2019
 ```
 
-## Change the style {#change-the-style}
+## Den Stil ändern {#change-the-style}
 
 <!-- covers RES-15, RES-114, RES-118, RES-125, RES-127, RES-128 -->
 
-Each document renders with the style file in its own folder. A copy keeps its style, and changing
-one document never changes another, so you can experiment freely. There are three ways to change a
-style. Try them in this order, since each takes more work than the one before.
+Jedes Dokument wird mit der Stildatei in seinem eigenen Ordner gerendert. Eine Kopie behält ihren Stil, und wenn
+du ein Dokument änderst, ändert sich nie ein anderes. Du kannst also frei experimentieren. Es gibt drei Wege,
+einen Stil zu ändern. Probiere sie in dieser Reihenfolge, denn jeder macht mehr Arbeit als der davor.
 
-### Fill in the Style form {#fill-in-the-style-form}
+### Das Stil-Formular ausfüllen {#fill-in-the-style-form}
 
-The form covers paper size, margins, font, color and the look of headings, which is enough for most
-resumes.
+Das Formular deckt Papierformat, Ränder, Schriftart, Farbe und das Aussehen der Überschriften ab. Für die
+meisten Lebensläufe reicht das.
 
-1. Open the form with the palette button ("Style") in the document's markdown tab, or "Edit style"
-   in its right-click menu.
-2. Change a setting and watch the PDF re-render.
-3. Save the document.
+1. Öffne das Formular mit der Paletten-Schaltfläche („Stil“) im Markdown-Tab des Dokuments oder mit „Stil
+   bearbeiten“ in seinem Rechtsklickmenü.
+2. Ändere eine Einstellung und sieh zu, wie das PDF neu gerendert wird.
+3. Speichere das Dokument.
 
-The form works by writing style keys, such as `accent: "#336699"` in the example above, into the
-settings block for you. It never changes the style file. So a form edit is an edit to the markdown:
-it can be undone, and it needs saving. [Style keys and their defaults](#style-keys-and-their-defaults)
-lists the keys if you would rather type them.
+Das Formular schreibt dafür Stil-Schlüssel wie `accent: "#336699"` aus dem Beispiel oben für dich in den
+Einstellungsblock. Es ändert nie die Stildatei. Eine Änderung im Formular ist also eine Änderung am Markdown:
+Sie lässt sich rückgängig machen und muss gespeichert werden. Wenn du die Schlüssel lieber selbst tippst,
+findest du sie unter [Stil-Schlüssel und ihre Standardwerte](#style-keys-and-their-defaults).
 
-### Take another template's style {#take-another-template-s-style}
+### Den Stil einer anderen Vorlage übernehmen {#take-another-template-s-style}
 
-When another template already looks the way you want, click "Copy style from…" in the Style tab and
-pick it. The app copies that template's style file into the document. The template has to be of the
-same kind. Your text and settings stay as they are, and the old style stays in the
-[version history](/de/guide/resume-history).
+Wenn eine andere Vorlage schon so aussieht, wie du es möchtest, klicke im Stil-Tab auf „Stil kopieren von …“ und
+wähle sie aus. Die App kopiert die Stildatei dieser Vorlage in das Dokument. Die Vorlage muss von derselben Art
+sein. Dein Text und deine Einstellungen bleiben, wie sie sind, und der alte Stil bleibt im
+[Versionsverlauf](/de/guide/resume-history).
 
-### Edit the style file {#edit-the-style-file}
+### Die Stildatei bearbeiten {#edit-the-style-file}
 
-For a layout the form can't produce, switch the Style tab from "Form" to "File" to edit
-`style.typ`, which is written in typst. A style can also add settings of its own to the Style form.
-[Custom resume styles](/de/guide/resume-styling) covers what a style can change, how to write one, and
-advanced styles.
+Für ein Layout, das das Formular nicht hergibt, stell den Stil-Tab von „Formular“ auf „Datei“ um. Dann
+bearbeitest du `style.typ`, geschrieben in typst. Ein Stil kann dem Stil-Formular auch eigene Einstellungen
+hinzufügen. [Eigene Lebenslauf-Stile](/de/guide/resume-styling) erklärt, was ein Stil ändern kann, wie du einen
+schreibst und was fortgeschrittene Stile sind.
 
-## Fonts {#fonts}
+## Schriftarten {#fonts}
 
 <!-- covers RES-126, RES-160, RES-161, RES-162 -->
 
-To change a document's font, pick one from the "Font" field in the Style form. The field lists
-three groups:
+Um die Schriftart eines Dokuments zu ändern, wähle im Stil-Formular eine aus dem Feld „Schriftart“. Das Feld
+zeigt drei Gruppen:
 
-- The fonts every render can use: Libertinus Serif, New Computer Modern, DejaVu Sans Mono, Source
-  Sans 3, Carlito, Liberation Sans and EB Garamond.
-- The fonts in the `.fonts` folder inside your resume folder. Every document can use them.
-- The fonts installed on this computer, each marked "(from this computer)".
+- Die Schriftarten, die beim Rendern immer verfügbar sind: Libertinus Serif, New Computer Modern, DejaVu Sans
+  Mono, Source Sans 3, Carlito, Liberation Sans und EB Garamond.
+- Die Schriftarten im Ordner `.fonts` in deinem Lebenslauf-Ordner. Jedes Dokument kann sie verwenden.
+- Die Schriftarten, die auf diesem Computer installiert sind, jeweils mit dem Hinweis „Von diesem Computer“.
 
-To use a font file of your own, click "Add font…" and choose a `.ttf` or `.otf` file.
+Um eine eigene Schriftdatei zu verwenden, klicke auf „Schriftart hinzufügen …“ und wähle eine `.ttf`- oder
+`.otf`-Datei.
 
-When a document names a font that isn't available, the PDF is still made, in the style's fallback
-font, and a message above the preview names the missing font.
-[How a font reaches a render](#how-a-font-reaches-a-render) explains why a font can go missing on
-another computer and how the app avoids it.
+Wenn ein Dokument eine Schriftart nennt, die nicht verfügbar ist, entsteht das PDF trotzdem, mit der
+Ersatzschrift des Stils, und eine Meldung über der Vorschau nennt die fehlende Schriftart. [So kommt eine
+Schriftart ins PDF](#how-a-font-reaches-a-render) erklärt, warum eine Schriftart auf einem anderen Computer
+fehlen kann und wie die App das vermeidet.
 
-## Templates {#templates}
+## Vorlagen {#templates}
 
 <!-- covers RES-45, RES-57, RES-70, RES-71, RES-74, RES-110..113 -->
 
-Once a resume reads and looks right, make it the starting point for the next one. A template is a
-document that new documents are copied from. Each kind (resume, cover letter) can have any number
-of templates, and one of them is the default: the one a new document starts from unless you pick
-another.
+Sobald ein Lebenslauf inhaltlich und optisch stimmt, mach ihn zum Ausgangspunkt für den nächsten. Eine Vorlage
+ist ein Dokument, von dem neue Dokumente kopiert werden. Von jeder Art (Lebenslauf, Anschreiben) kann es
+beliebig viele Vorlagen geben, und eine davon ist die Standardvorlage: die, mit der ein neues Dokument beginnt,
+wenn du keine andere wählst.
 
-Templates are listed on the panel's "Templates" tab and are edited like any other document.
-Right-click a document to change what it is:
+Vorlagen stehen auf dem Tab „Vorlagen“ und werden wie jedes andere Dokument bearbeitet. Klicke mit der rechten
+Maustaste auf ein Dokument, um zu ändern, was es ist:
 
-- "Make template" makes the document a template.
-- "Make default template" makes a template the default. The old default stays a template.
-- "Remove from templates" turns a template back into an ordinary document.
+- „Als Vorlage festlegen“ macht das Dokument zur Vorlage.
+- „Als Standardvorlage festlegen“ macht eine Vorlage zum Standard. Der alte Standard bleibt eine Vorlage.
+- „Aus Vorlagen entfernen“ macht aus einer Vorlage wieder ein gewöhnliches Dokument.
 
-To start a template from scratch, click the + on the "Resumes" or "Cover letters" heading of the
-"Templates" tab, which writes a fresh Classic starter.
+Um eine Vorlage von Grund auf neu zu beginnen, klicke auf dem Tab „Vorlagen“ neben „Lebensläufe“ oder
+„Anschreiben“ auf das +. Damit entsteht eine frische Startvorlage im Stil „Classic“.
 
-A common setup is one default template that holds your full, general resume, with each tailored
-resume copied from it.
+Oft bewährt es sich, eine Standardvorlage mit dem vollständigen, allgemeinen Lebenslauf zu haben und jeden
+angepassten Lebenslauf davon zu kopieren.
 
-### Bring a template's changes into a copy {#bring-a-template-s-changes-into-a-copy}
+### Änderungen einer Vorlage in eine Kopie übernehmen {#bring-a-template-s-changes-into-a-copy}
 
-A document made from a template remembers which template it came from and which version. Say you
-add a new job to the template after making three tailored copies. The next time you open one of
-the copies, a bar offers two choices:
+Ein Dokument, das aus einer Vorlage entstanden ist, merkt sich, aus welcher Vorlage und welcher Version.
+Angenommen, du ergänzt in der Vorlage einen neuen Job, nachdem du drei angepasste Kopien erstellt hast. Wenn du
+das nächste Mal eine der Kopien öffnest, bietet dir eine Leiste zwei Möglichkeiten:
 
-- "Review changes" lists each change with "Copy to this resume" (or "Copy to this cover letter").
-  Where the old lines are still in your document, they are replaced. Where they aren't, the new
-  text is added at about the same line for you to move where it belongs.
-- "Mark as up to date" copies nothing and hides the bar until the template changes again.
+- „Änderungen prüfen“ führt jede Änderung auf, mit „In diesen Lebenslauf kopieren“ (oder „In dieses Anschreiben
+  kopieren“). Stehen die alten Zeilen noch in deinem Dokument, werden sie ersetzt. Wenn nicht, kommt der neue
+  Text ungefähr an dieselbe Zeile, und du verschiebst ihn dorthin, wo er hingehört.
+- „Als aktuell markieren“ kopiert nichts und blendet die Leiste aus, bis sich die Vorlage wieder ändert.
 
-## Share a template {#share-a-template}
+## Eine Vorlage weitergeben {#share-a-template}
 
 <!-- covers RES-85, RES-86, RES-140, RES-164, RES-165 -->
 
-You can give a template to someone else, or move one to another computer, as a single file.
+Du kannst eine Vorlage als einzelne Datei an jemand anderen weitergeben oder auf einen anderen Computer
+mitnehmen.
 
-To send one:
+So gibst du eine weiter:
 
-1. Right-click the document and pick "Export…".
-2. Save the `.zip` package. It holds the document, its style file, its images and the fonts from
-   `.fonts` that it names. Your own document is unchanged.
-3. Read the package's `document.md` over before you share it. Your `name`, `email`, `phone`,
-   `location` and `links` are swapped for placeholders, but the body is kept as written, so a
-   package made from your own resume still holds your work history.
+1. Klicke mit der rechten Maustaste auf das Dokument und wähle „Exportieren …“.
+2. Speichere das `.zip`-Paket. Es enthält das Dokument, seine Stildatei, seine Bilder und die Schriftarten aus
+   `.fonts`, die es nennt. Dein eigenes Dokument bleibt unverändert.
+3. Lies die `document.md` des Pakets durch, bevor du es weitergibst. Dein `name`, `email`, `phone`, `location`
+   und `links` sind durch Platzhalter ersetzt, aber der Text bleibt, wie er geschrieben ist. Ein Paket aus
+   deinem eigenen Lebenslauf enthält also weiterhin deinen Werdegang.
 
-To install one:
+So installierst du eine:
 
-1. Click "Import template…" on the "Templates" tab and pick the `.zip`.
-2. Check the dialog, which shows the template's name, kind and fonts, with a preview rendered in
-   its own style.
-3. Click "Install". The template is added at the top of your primary resume folder, and its fonts
-   go in `.fonts`.
+1. Klicke auf dem Tab „Vorlagen“ auf „Vorlage importieren …“ und wähle die `.zip`-Datei.
+2. Prüfe das Fenster. Es zeigt Name, Art und Schriftarten der Vorlage und eine Vorschau in ihrem eigenen Stil.
+3. Klicke auf „Installieren“. Die Vorlage kommt auf die oberste Ebene deines Hauptordners, ihre Schriftarten
+   kommen in `.fonts`.
 
-If export shows a "Licensed fonts" dialog, see
-[What a shared package holds](#what-a-shared-package-holds).
+Wenn beim Exportieren das Fenster „Lizenzpflichtige Schriftarten“ erscheint, lies [Was ein weitergegebenes Paket
+enthält](#what-a-shared-package-holds).
 
-## How it works {#how-it-works}
+## So funktioniert es {#how-it-works}
 
-### Every settings key {#every-settings-key}
+### Alle Schlüssel des Einstellungsblocks {#every-settings-key}
 
 <!-- covers RES-15, RES-17, RES-18, RES-153, RES-203 -->
 
-| Key | What it is |
+| Schlüssel | Was er ist |
 | --- | --- |
-| `kind` | `resume` or `cover-letter`. Set when the document is made. |
-| `name` | The large name at the top of the page. |
-| `email`, `phone`, `location`, `links` | The contact line under the name, in that order. |
-| `date`, `recipient`, `recipient-title`, `company`, `address` | The top of a cover letter, in that order. `address` is a list of lines. With no `date`, today's date shows. |
-| `id`, `template`, `template-name`, `forkedFrom` | Written by the app. Leave `id` as it is. The rest are explained under [How a template is marked](#how-a-template-is-marked). |
+| `kind` | `resume` oder `cover-letter`. Wird beim Erstellen des Dokuments gesetzt. |
+| `name` | Der große Name oben auf der Seite. |
+| `email`, `phone`, `location`, `links` | Die Kontaktzeile unter dem Namen, in dieser Reihenfolge. |
+| `date`, `recipient`, `recipient-title`, `company`, `address` | Der obere Teil eines Anschreibens, in dieser Reihenfolge. `address` ist eine Liste von Zeilen. Ohne `date` erscheint das heutige Datum. |
+| `id`, `template`, `template-name`, `forkedFrom` | Werden von der App geschrieben. Lass `id`, wie es ist. Der Rest wird unter [So wird eine Vorlage gekennzeichnet](#how-a-template-is-marked) erklärt. |
 
-Each style is written for one kind, so leave `kind` as it is. If you change it, the render fails on
-the `kind` line. To switch kinds, make a new document from a template of the other kind.
+Jeder Stil ist für eine Art geschrieben. Lass `kind` also, wie es ist. Wenn du es änderst, scheitert das Rendern
+an der Zeile mit `kind`. Um die Art zu wechseln, erstelle ein neues Dokument aus einer Vorlage der anderen Art.
 
-### Style keys and their defaults {#style-keys-and-their-defaults}
+### Stil-Schlüssel und ihre Standardwerte {#style-keys-and-their-defaults}
 
 <!-- covers RES-15, RES-131 -->
 
-These keys change the style in the built-in Classic and Sans styles. The Style form writes them for
-you, and a document without them renders with the defaults.
+Diese Schlüssel ändern den Stil in den mitgelieferten Stilen „Classic“ und „Sans“. Das Stil-Formular schreibt
+sie für dich, und ein Dokument ohne sie wird mit den Standardwerten gerendert.
 
-| Key | Values | Default |
+| Schlüssel | Werte | Standard |
 | --- | --- | --- |
 | `paper` | `letter`, `a4` | `letter` |
-| `margin` | A length in in, cm, mm or pt, up to 2in | `0.6in`, cover letters `1in` |
-| `font` | A font family name | The style's |
-| `font-size` | 7 to 16pt | `10.5pt`, cover letters `11pt` |
-| `line-spacing` | `tight`, `normal`, `relaxed` | The style's |
-| `accent` | A hex color, such as `"#336699"` | `"#1f4e79"` |
-| `heading-case` | `upper`, `as-written` | The style's |
-| `heading-rule` | `true`, `false` | The style's |
-| `name-align` | `center`, `left` | The style's |
-| `contact-separator` | `"\|"`, `"·"`, `"•"` | The style's |
+| `margin` | Eine Länge in in, cm, mm oder pt, bis 2in | `0.6in`, bei Anschreiben `1in` |
+| `font` | Der Name einer Schriftfamilie | Der des Stils |
+| `font-size` | 7 bis 16pt | `10.5pt`, bei Anschreiben `11pt` |
+| `line-spacing` | `tight`, `normal`, `relaxed` | Der des Stils |
+| `accent` | Eine Hex-Farbe, zum Beispiel `"#336699"` | `"#1f4e79"` |
+| `heading-case` | `upper`, `as-written` | Der des Stils |
+| `heading-rule` | `true`, `false` | Der des Stils |
+| `name-align` | `center`, `left` | Der des Stils |
+| `contact-separator` | `"\|"`, `"·"`, `"•"` | Der des Stils |
 
-Put quotes around a color and around `|`, since YAML reads them as something else otherwise. A
-value the render can't use fails the render and names the line, for example
+Setze eine Farbe und `|` in Anführungszeichen, weil YAML sie sonst anders liest. Ein Wert, den das Rendern nicht
+verwenden kann, lässt es scheitern, und die Meldung nennt die Zeile, zum Beispiel
 `Render failed (line 4): paper must be letter or a4, not "legal"`.
 
-### How a font reaches a render {#how-a-font-reaches-a-render}
+### So kommt eine Schriftart ins PDF {#how-a-font-reaches-a-render}
 
 <!-- covers RES-126, RES-160, RES-161 -->
 
-Renders never read your computer's installed fonts directly. When you pick a "(from this computer)"
-font, the app copies its files into `.fonts` and then writes the `font` key, so the document keeps
-its font on another computer. "Add font…" does the same with a file of your own.
+Beim Rendern werden die auf deinem Computer installierten Schriftarten nie direkt gelesen. Wenn du eine
+Schriftart mit dem Hinweis „Von diesem Computer“ wählst, kopiert die App ihre Dateien nach `.fonts` und schreibt
+dann den Schlüssel `font`. So behält das Dokument seine Schriftart auch auf einem anderen Computer. „Schriftart
+hinzufügen …“ macht dasselbe mit einer eigenen Datei.
 
-### How a template is marked {#how-a-template-is-marked}
+### So wird eine Vorlage gekennzeichnet {#how-a-template-is-marked}
 
 <!-- covers RES-57, RES-70, RES-71, RES-74, RES-110 -->
 
-In the file, a template is marked in its settings block: `template: true` for a template,
-`template: default` for the default, and `template-name` for a display name. A document made from
-a template records the template and its version in the `forkedFrom` key.
+In der Datei ist eine Vorlage im Einstellungsblock gekennzeichnet: `template: true` für eine Vorlage,
+`template: default` für die Standardvorlage und `template-name` für einen Anzeigenamen. Ein Dokument, das aus
+einer Vorlage entstanden ist, hält Vorlage und Version im Schlüssel `forkedFrom` fest.
 
-If you remove or delete the default while its kind has other templates, the app asks you to pick
-the new default.
+Wenn du die Standardvorlage entfernst oder löschst, während es von ihrer Art noch andere Vorlagen gibt, bittet
+dich die App, den neuen Standard zu wählen.
 
-### What a shared package holds {#what-a-shared-package-holds}
+### Was ein weitergegebenes Paket enthält {#what-a-shared-package-holds}
 
 <!-- covers RES-84, RES-85, RES-86, RES-94, RES-140, RES-164, RES-165 -->
 
-A document that is too large to share, such as one with an image over 5 MB, isn't exported, and the
-app says why.
+Ein Dokument, das zum Weitergeben zu groß ist, zum Beispiel wegen eines Bilds über 5 MB, wird nicht exportiert,
+und die App sagt, warum.
 
-Fonts that came with your computer or with Office, such as Calibri or Arial, are usually licensed
-for that computer only. A font whose own license text doesn't name an open license is left out of
-the package, and a "Licensed fonts" dialog names the ones affected. Checking "Include licensed
-fonts" packs them anyway, which may break their license agreement.
+Schriftarten, die mit deinem Computer oder mit Office gekommen sind, etwa Calibri oder Arial, sind meist nur für
+diesen Computer lizenziert. Eine Schriftart, deren Lizenztext keine offene Lizenz nennt, kommt nicht ins Paket,
+und das Fenster „Lizenzpflichtige Schriftarten“ nennt die betroffenen. Wenn du „Lizenzpflichtige Schriftarten
+mitliefern“ anhakst, kommen sie trotzdem hinein. Das kann gegen ihre Lizenzbedingungen verstoßen.
 
-When an installed package names a font it doesn't carry and you have that font installed, the app
-copies it from your computer.
+Wenn ein installiertes Paket eine Schriftart nennt, die es nicht enthält, und du sie installiert hast, kopiert
+die App sie von deinem Computer.
 
-Templates can come from other people, so a package may hold only a `document.md`, one style file,
-license text files, images and fonts. A package with anything else, such as a Lua filter, is
-refused and nothing is installed.
+Vorlagen können von anderen Leuten stammen. Deshalb darf ein Paket nur eine `document.md`, eine Stildatei,
+Textdateien mit Lizenzen, Bilder und Schriftarten enthalten. Ein Paket mit irgendetwas anderem, zum Beispiel
+einem Lua-Filter, wird abgelehnt, und es wird nichts installiert.

@@ -1,235 +1,246 @@
 ---
-title: Settings
-description: Set two weeks up for how you search. Job searches, a goal and pay target, ghosting, your status list, automatic pros and cons, resume folders and the other settings.
+title: Einstellungen
+description: Richte two weeks so ein, wie du suchst. Jobsuchen, ein Ziel und ein Gehaltsziel, Ghosting, deine Statusliste, automatische Vor- und Nachteile, Lebenslauf-Ordner und die übrigen Einstellungen.
 ---
 
-# Settings {#settings}
+# Einstellungen {#settings}
 
-Settings is where you fit the app to the way you search: how many applications you aim to send,
-what you call each stage, and what you care about in a job. This page goes through the settings in
-the order they are most useful to set up, and you can come back to any of them later. Settings is
-one long page split into groups. Almost everything saves as you change it, and the page shows
-"Saved" when a change is written.
+In den Einstellungen passt du die App daran an, wie du suchst: wie viele Bewerbungen du anpeilst, wie du jede
+Phase nennst und was dir an einem Job wichtig ist. Diese Seite geht die Einstellungen in der Reihenfolge durch,
+in der sie sich am meisten lohnen. Du kannst auf jede später zurückkommen. Die Einstellungen sind eine lange
+Seite mit mehreren Abschnitten. Fast alles wird gespeichert, sobald du es änderst, und die Seite zeigt
+„Gespeichert“, wenn eine Änderung übernommen ist.
 
-## Manage job searches {#manage-job-searches}
+## Jobsuchen verwalten {#manage-job-searches}
 
 <!-- covers SET-2, SET-3, SET-27, SET-28 -->
 
-A job search is one stretch of looking for work. Each holds its own applications, and one search is
-current at a time. Setup created your first one. You come back to the Job searches group when a
-search ends or a new one starts.
+Eine Jobsuche ist ein zusammenhängender Zeitraum, in dem du Arbeit suchst. Jede enthält ihre eigenen
+Bewerbungen, und es ist immer nur eine Suche aktuell. Deine erste hat die Einrichtung angelegt. In den Abschnitt
+„Jobsuchen“ kommst du zurück, wenn eine Suche endet oder eine neue beginnt.
 
-To finish a search after you accept a job, click "Edit" on it and fill in "Ended". The search then
-reads as finished. Nothing in it is removed, and you can still select it to look back.
+Um eine Suche zu beenden, nachdem du einen Job angenommen hast, klicke dort auf „Bearbeiten“ und fülle „Beendet“
+aus. Die Suche gilt dann als beendet. Nichts darin wird entfernt, und du kannst sie zum Nachsehen weiter
+auswählen.
 
-To start looking again later, click "New job search", name it, and click "Start search". It becomes
-the current search, with a clean Applications list and Home page. Your companies, contacts, journal
-and resumes carry over.
+Um später wieder mit dem Suchen anzufangen, klicke auf „Neue Jobsuche“, gib ihr einen Namen und klicke auf
+„Suche starten“. Sie wird zur aktuellen Suche, mit leerer Bewerbungsliste und leerer Startseite. Unternehmen,
+Kontakte, Journal und Lebensläufe bleiben dir erhalten.
 
-To look at another search, click "Select" on it. "Edit" also changes a search's icon, name and
-dates.
+Um dir eine andere Suche anzusehen, klicke dort auf „Auswählen“. Mit „Bearbeiten“ änderst du auch Symbol, Name
+und Daten einer Suche.
 
-The trash button deletes a search and all its applications from every page. Undo (Ctrl+Z, or Cmd+Z
-on macOS) brings them back. [What ending or deleting a search does](#what-ending-or-deleting-a-search-does)
-has the details.
+Die Papierkorb-Schaltfläche löscht eine Suche und alle ihre Bewerbungen von jeder Seite. „Rückgängig“ (Strg+Z
+oder Cmd+Z auf macOS) holt sie zurück. Die Einzelheiten stehen unter [Was beim Beenden oder Löschen einer Suche
+passiert](#what-ending-or-deleting-a-search-does).
 
-## Set a goal and a pay target {#set-a-goal-and-a-pay-target}
+## Ein Ziel und ein Gehaltsziel festlegen {#set-a-goal-and-a-pay-target}
 
 <!-- covers SET-29, SET-45, SET-50 -->
 
-These three are in the Job searches group. Each one feeds another part of the app, so they are
-worth a minute early on.
+Diese drei stehen im Abschnitt „Jobsuchen“. Jede davon wirkt sich auf einen anderen Teil der App aus, sie sind
+also früh eine Minute wert.
 
-"Application goal" gives you a number of applications to aim for. Turn on "Set an application goal",
-then set a count and a period: day, week or month. [Home](/de/guide/home) and the sidebar show your
-progress. An application counts on the day of its first Applied event, so a listing you have only
-saved doesn't count.
+„Bewerbungsziel“ gibt dir eine Zahl von Bewerbungen vor, die du anpeilst. Schalte „Bewerbungsziel festlegen“ ein
+und wähle dann Anzahl und Zeitraum: Tag, Woche oder Monat. Die [Startseite](/de/guide/home) und die Seitenleiste
+zeigen deinen Fortschritt. Eine Bewerbung zählt am Tag ihres ersten Ereignisses „Beworben“, eine nur
+gespeicherte Anzeige zählt also nicht.
 
-"Pay target" is the yearly pay you are aiming for. Enter an amount such as 150k in "Yearly target".
-The pay spread on Home marks it against what your applications pay. "Currency" takes a 3-letter
-code such as USD. Leave it blank to use the currency most of your applications state.
+„Gehaltsziel“ ist das Jahresgehalt, das du anstrebst. Gib in „Jahresziel“ einen Betrag wie 150k ein. Die
+Gehaltsverteilung auf der Startseite markiert ihn neben dem, was deine Bewerbungen zahlen. „Währung“ nimmt einen
+Code aus 3 Buchstaben wie USD. Lass das Feld leer, um die Währung zu verwenden, die in den meisten deiner
+Bewerbungen steht.
 
-"Home address" is used only to open commute directions from an application's office location. It
-never appears on a resume.
+„Privatadresse“ wird nur verwendet, um vom Bürostandort einer Bewerbung aus die Wegbeschreibung zu öffnen. Sie
+erscheint nie in einem Lebenslauf.
 
-## Let the app mark quiet applications as ghosted {#let-the-app-mark-quiet-applications-as-ghosted}
+## Stille Bewerbungen als geghostet markieren lassen {#let-the-app-mark-quiet-applications-as-ghosted}
 
 <!-- covers SET-30, BG-1 -->
 
-Many applications never get an answer. Ghosting lets the app close those out for you, so your list
-shows the jobs still in play.
+Auf viele Bewerbungen kommt nie eine Antwort. Mit Ghosting schließt die App sie für dich ab, sodass deine Liste
+die Jobs zeigt, die noch im Rennen sind.
 
-Turn on "Mark quiet applications as ghosted" and set the number of days in "Mark as ghosted after".
-From then on, an application you sent that has had no activity for that long, and has nothing
-scheduled, gets a "Ghosted" event on its timeline. Ghosted applications are hidden from the
-Applications list until you [show them](/de/guide/applications#find-an-application).
+Schalte „Inaktive Bewerbungen als geghostet markieren“ ein und gib in „Als geghostet markieren nach“ die Zahl
+der Tage an. Von da an bekommt eine verschickte Bewerbung, bei der sich so lange nichts getan hat und nichts
+geplant ist, auf ihrer Zeitleiste ein Ereignis „Geghostet“. Geghostete Bewerbungen sind in der Bewerbungsliste
+ausgeblendet, bis du [sie anzeigen lässt](/de/guide/applications#find-an-application).
 
-Turning the switch off stops ghosting. [When an application is marked as
-ghosted](#when-an-application-is-marked-as-ghosted) has the exact conditions.
+Wenn du den Schalter ausschaltest, hört das Ghosting auf. Unter [Wann eine Bewerbung als geghostet markiert
+wird](#when-an-application-is-marked-as-ghosted) stehen die genauen Bedingungen.
 
-## Make the status list your own {#make-the-status-list-your-own}
+## Die Statusliste anpassen {#make-the-status-list-your-own}
 
 <!-- covers SET-7, SET-8, SET-9 -->
 
-A status is one entry in the list you pick from when you add an event to an application's timeline.
-The list starts with common stages. Change it to match the way your search goes, for example by
-adding "Phone screen", "Take-home" and "Panel".
+Ein Status ist ein Eintrag in der Liste, aus der du wählst, wenn du der Zeitleiste einer Bewerbung ein Ereignis
+hinzufügst. Die Liste beginnt mit den üblichen Phasen. Passe sie an den Ablauf deiner Suche an, zum Beispiel mit
+„Telefoninterview“, „Probeaufgabe“ und „Gesprächsrunde“.
 
-1. In the "Application statuses" group, click "Add status".
-2. Type a name.
-3. Check "Counts as". It tells the app what kind of event the status is, such as Applied, Interview,
-   Offer or Rejected. While you type a name, it follows a guess made from the name. Pick the right
-   kind yourself if the guess is wrong.
-4. Pick an icon and a color.
+1. Klicke im Abschnitt „Bewerbungsstatus“ auf „Status hinzufügen“.
+2. Gib einen Namen ein.
+3. Prüfe „Zählt als“. Damit weiß die App, welche Art von Ereignis der Status ist, zum Beispiel „Beworben“,
+   „Vorstellungsgespräch“, „Angebot“ oder „Abgelehnt“. Während du einen Namen eingibst, richtet es sich nach
+   einer Vermutung anhand des Namens. Wähle die richtige Art selbst, wenn die Vermutung nicht stimmt.
+4. Wähle ein Symbol und eine Farbe.
 
-"Counts as" is the part to get right. The app goes by the kind and ignores the name. A status you
-name "Phone screen" that counts as Interview is treated as an interview. Your goal, ghosting and
-Home's numbers all go by the kind.
+Bei „Zählt als“ kommt es darauf an. Die App richtet sich nach der Art und ignoriert den Namen. Ein Status, den
+du „Telefoninterview“ nennst und der als „Vorstellungsgespräch“ zählt, wird wie ein Vorstellungsgespräch
+behandelt. Dein Ziel, das Ghosting und die Zahlen auf der Startseite richten sich alle nach der Art.
 
-"Edit" changes a status, and "Remove" deletes one. Editing or removing a status never changes the
-events already on your timelines.
+„Bearbeiten“ ändert einen Status, „Entfernen“ löscht ihn. Beides ändert nie Ereignisse, die schon auf deinen
+Zeitleisten stehen.
 
-## Add automatic pros and cons {#add-automatic-pros-and-cons}
+## Automatische Vor- und Nachteile hinzufügen {#add-automatic-pros-and-cons}
 
 <!-- covers SET-11, SET-12 -->
 
-If the same things matter to you on every job, such as remote work or a pay floor, write them down
-once as rules. A rule adds a pro or a con to every application that matches its condition. The pros
-and cons score on each card then reflects your priorities without your scoring each job by hand.
+Wenn dir bei jedem Job dieselben Dinge wichtig sind, etwa Remote-Arbeit oder ein Mindestgehalt, halte sie einmal
+als Regeln fest. Eine Regel fügt jeder Bewerbung, auf die ihre Bedingung zutrifft, einen Vorteil oder Nachteil
+hinzu. Die Punktzahl auf jeder Karte spiegelt dann deine Prioritäten wider, ohne dass du jeden Job von Hand
+bewerten musst.
 
-1. In the "Auto pros and cons" group, click "Add rule".
-2. Pick Pro or Con.
-3. Pick a condition, such as "Workplace is" Remote or "Pays at least" an amount.
-4. Set a weight. A title is optional. Without one, the rule uses a title made from the condition.
+1. Klicke im Abschnitt „Automatische Vor- und Nachteile“ auf „Regel hinzufügen“.
+2. Wähle „Vorteil“ oder „Nachteil“.
+3. Wähle eine Bedingung, zum Beispiel „Arbeitsmodell ist“ mit „Remote“ oder „Gehalt mindestens“ mit einem
+   Betrag.
+4. Lege ein Gewicht fest. Ein Titel ist optional. Ohne Titel bildet die Regel einen aus der Bedingung.
 
-The entries a rule adds show on each application with an "Auto" badge, and they update when the
-rule or the application changes. [Rule conditions](#rule-conditions) lists every condition.
+Die Einträge, die eine Regel hinzufügt, tragen in jeder Bewerbung die Kennzeichnung „Auto“ und aktualisieren
+sich, wenn sich die Regel oder die Bewerbung ändert. Unter [Bedingungen für Regeln](#rule-conditions) stehen
+alle Bedingungen.
 
-## Choose where resumes are kept {#choose-where-resumes-are-kept}
+## Festlegen, wo Lebensläufe liegen {#choose-where-resumes-are-kept}
 
 <!-- covers SET-22, SET-54 -->
 
-Your resumes and cover letters are files in a folder on your computer, which starts as
-`Documents/two weeks`. Change it if you want them somewhere else, such as a folder that syncs
-between your computers.
+Deine Lebensläufe und Anschreiben sind Dateien in einem Ordner auf deinem Computer, anfangs
+`Documents/two weeks`. Ändere ihn, wenn sie woanders liegen sollen, zum Beispiel in einem Ordner, der zwischen
+deinen Computern synchronisiert wird.
 
-"Resume folders" in General lists the folders. "Change…" picks a different primary folder, and a
-folder that already has files in it is fine. "Add folder…" adds another folder to the list. The
-[Resumes](/de/guide/resumes) page works with the files in every listed folder, and everything the app
-creates goes in the one marked "Primary".
+„Lebenslauf-Ordner“ unter „Allgemein“ zeigt die Ordner. „Ändern …“ wählt einen anderen Hauptordner, und ein
+Ordner, in dem schon Dateien liegen, ist in Ordnung. „Ordner hinzufügen …“ nimmt einen weiteren Ordner in die
+Liste auf. Die Seite [Dokumente](/de/guide/resumes) arbeitet mit den Dateien aus jedem Ordner der Liste, und alles,
+was die App erstellt, kommt in den mit der Kennzeichnung „Hauptordner“.
 
-"Make primary" swaps a folder with the primary, and "Remove" takes one off the list. Changing this
-list never moves, copies or deletes a file. [Resume folder rules](#resume-folder-rules) covers
-folders inside folders and large folders.
+„Als Hauptordner festlegen“ tauscht einen Ordner mit dem Hauptordner, und „Entfernen“ nimmt einen aus der Liste.
+Eine Änderung an dieser Liste verschiebt, kopiert oder löscht nie eine Datei. Unter [Regeln für
+Lebenslauf-Ordner](#resume-folder-rules) geht es um Ordner in Ordnern und um große Ordner.
 
-## Send events to your calendar {#send-events-to-your-calendar}
+## Ereignisse an deinen Kalender senden {#send-events-to-your-calendar}
 
 <!-- covers SET-51 -->
 
-"Add to calendar" on a dated event sends it to one calendar. Pick which under "Default calendar":
-"Calendar file (.ics)" for your computer's calendar app, "Google Calendar", "Outlook.com", "Office
-365" or "Custom link". [Custom calendar links](#custom-calendar-links) explains the last one.
+„Zum Kalender hinzufügen“ an einem Ereignis mit Datum sendet es an einen Kalender. Welchen, wählst du unter
+„Standardkalender“: „Kalenderdatei (.ics)“ für die Kalender-App deines Computers, „Google Kalender“,
+„Outlook.com“, „Office 365“ oder „Eigener Link“. Den letzten erklärt [Eigene
+Kalenderlinks](#custom-calendar-links).
 
-## Other settings {#other-settings}
+## Weitere Einstellungen {#other-settings}
 
 <!-- covers SET-4, SET-5, SET-6, SET-15, SET-19, SET-21, SET-24, SET-31, SET-47, SET-48, SET-49, SET-76 -->
 
-The rest of the page is mostly switches named for what they do. These are the ones that need a word
-more.
+Der Rest der Seite besteht vor allem aus Schaltern, deren Name sagt, was sie tun. Zu diesen hier braucht es ein
+Wort mehr.
 
-"Complete timeline events automatically" makes an event on an application's timeline count as
-happened once its date passes, so you don't have to confirm each interview afterwards. Events you
-marked yourself keep your marking.
+„Ereignisse auf der Zeitleiste automatisch abschließen“ lässt ein Ereignis auf der Zeitleiste einer Bewerbung
+als stattgefunden zählen, sobald sein Datum vorbei ist. Du musst dann nicht jedes Gespräch hinterher bestätigen.
+Ereignisse, die du selbst markiert hast, behalten deine Markierung.
 
-"Save edits without asking" saves unsaved edits when you leave or close an application.
+„Änderungen ohne Nachfrage speichern“ speichert ungespeicherte Änderungen, wenn du eine Bewerbung verlässt oder
+schließt.
 
-"Company links" has a switch for each site a company page can link to, such as LinkedIn, Glassdoor
-and Wikipedia. Turning one off hides that site's link on every company page.
+„Unternehmenslinks“ hat einen Schalter für jede Website, auf die eine Unternehmensseite verweisen kann, zum
+Beispiel LinkedIn, Glassdoor und Wikipedia. Wenn du einen ausschaltest, verschwindet der Link zu dieser Website
+auf jeder Unternehmensseite.
 
-"Resume checks" has a switch for each check that a document's preview runs on the
-[Resumes](/de/guide/resumes#check-a-resume-before-you-send-it) page. Two have a limit you can change:
-"Page limit" starts at 1 page and "Size limit" at 1024 KB.
+„Lebenslauf-Checks“ hat einen Schalter für jeden Check, den die Vorschau eines Dokuments auf der Seite
+[Dokumente](/de/guide/resumes#check-a-resume-before-you-send-it) durchführt. Bei zweien kannst du ein Limit ändern:
+„Seitenlimit“ beginnt bei 1 Seite und „Größenlimit“ bei 1024 KB.
 
-"Guided tour" has "Take the tour", which runs the tour of the app again, on an example search.
+„Geführte Tour“ enthält „Tour starten“. Damit läuft die Tour durch die App noch einmal, mit einer Beispielsuche.
 
-"Keyboard shortcuts" changes any shortcut's key. See
-[Keyboard shortcuts and undo](/de/guide/shortcuts#change-a-shortcut).
+„Tastenkürzel“ ändert die Taste jedes Tastenkürzels. Siehe [Tastenkürzel und
+Rückgängig](/de/guide/shortcuts#change-a-shortcut).
 
-The AI group holds the "AI features" switch. With it off, no AI tool shows anywhere in the app. The
-provider, models and prompts are covered in [AI setup](/de/guide/ai).
+Im KI-Abschnitt steht der Schalter „KI-Funktionen“. Ist er aus, erscheint nirgends in der App ein KI-Tool.
+Anbieter, Modelle und Prompts werden unter [KI-Einrichtung](/de/guide/ai) erklärt.
 
-"Data" has "Import applications…", which reads applications from a spreadsheet (see
-[Import from a spreadsheet](/de/guide/spreadsheet-import)), and "Delete old conversations", which
-removes every work experience interview conversation and kept AI chat that has not been updated in
-30 days. Unfinished conversations are included. One that is running is not.
+„Daten“ enthält „Bewerbungen importieren …“, das Bewerbungen aus einer Tabelle liest (siehe [Aus einer Tabelle
+importieren](/de/guide/spreadsheet-import)), und „Alte Gespräche löschen“. Das entfernt jedes Gespräch aus einem
+Interview zur Berufserfahrung und jeden aufbewahrten KI-Chat, der seit 30 Tagen nicht aktualisiert wurde.
+Unfertige Gespräche gehören dazu, ein gerade laufendes nicht.
 
-"About" shows the version you are running, the license (the GNU Affero General Public License,
-version 3 or later) and a link to the source code. It also checks pandoc and typst, the two bundled
-tools that render resumes to PDF. A row that reads "Can't run" means that tool is missing or
-failing.
+„Über“ zeigt die Version, die du verwendest, die Lizenz (die GNU Affero General Public License, Version 3 oder
+später) und einen Link zum Quellcode. Dort werden auch pandoc und typst geprüft, die beiden mitgelieferten
+Tools, die Lebensläufe als PDF rendern. Eine Zeile, in der „Kann nicht ausgeführt werden“ steht, bedeutet, dass
+dieses Tool fehlt oder nicht funktioniert.
 
-Where your data is stored on disk is listed on the [privacy page](/privacy).
+Wo deine Daten auf der Festplatte liegen, steht auf der [Datenschutzseite](/privacy).
 
-## How it works {#how-it-works}
+## So funktioniert es {#how-it-works}
 
-### What ending or deleting a search does {#what-ending-or-deleting-a-search-does}
+### Was beim Beenden oder Löschen einer Suche passiert {#what-ending-or-deleting-a-search-does}
 
 <!-- covers SET-2, SET-27, SET-28 -->
 
-A finished search's applications are no longer checked for ghosting. If a finished search is the
-current one when you add an application, the app asks first whether to switch to another search.
+Die Bewerbungen einer beendeten Suche werden nicht mehr auf Ghosting geprüft. Wenn eine beendete Suche gerade
+die aktuelle ist und du eine Bewerbung hinzufügst, fragt die App zuerst, ob sie zu einer anderen Suche wechseln
+soll.
 
-The last remaining search can't be deleted.
+Die letzte verbliebene Suche lässt sich nicht löschen.
 
-### When an application is marked as ghosted {#when-an-application-is-marked-as-ghosted}
+### Wann eine Bewerbung als geghostet markiert wird {#when-an-application-is-marked-as-ghosted}
 
 <!-- covers SET-30, BG-1, BG-3 -->
 
-The app checks when it starts and every hour after that. An application is marked when all of
-these are true:
+Die App prüft das beim Start und danach jede Stunde. Eine Bewerbung wird markiert, wenn all das zutrifft:
 
-- It is in an open job search.
-- It has been sent: an Applied, Interview, Offer or Counteroffer event has happened.
-- Nothing on its timeline is dated today or later.
-- Its current status is not an offer, accepted, rejected, withdrawn or already ghosted.
-- Its last event that happened is at least that many days back.
+- Sie gehört zu einer offenen Jobsuche.
+- Sie wurde verschickt: Ein Ereignis „Beworben“, „Vorstellungsgespräch“, „Angebot“ oder „Gegenangebot“ hat
+  stattgefunden.
+- Nichts auf ihrer Zeitleiste hat ein Datum von heute oder später.
+- Ihr aktueller Status ist nicht Angebot, angenommen, abgelehnt, zurückgezogen oder schon geghostet.
+- Ihr letztes Ereignis, das stattgefunden hat, liegt mindestens so viele Tage zurück.
 
-### Removing and resetting statuses {#removing-and-resetting-statuses}
+### Status entfernen und zurücksetzen {#removing-and-resetting-statuses}
 
 <!-- covers SET-9, UNDO-9 -->
 
-"Remove" deletes a status at once, with no confirmation. "Reset to defaults" replaces your whole
-list with the defaults. Undo (Ctrl+Z, or Cmd+Z on macOS) reverses a removal or a reset.
+„Entfernen“ löscht einen Status sofort und ohne Rückfrage. „Auf Standard zurücksetzen“ ersetzt deine ganze Liste
+durch die Standardwerte. „Rückgängig“ (Strg+Z oder Cmd+Z auf macOS) macht beides wieder rückgängig.
 
-### Rule conditions {#rule-conditions}
+### Bedingungen für Regeln {#rule-conditions}
 
 <!-- covers SET-11, SET-12, SET-13 -->
 
-| About | Conditions |
+| Thema | Bedingungen |
 | :- | :- |
-| Pay | "Pays at least", "Pays less than" |
-| Benefits | "Offers", "Unlimited PTO", "No benefits listed" |
-| The kind of job | "Workplace is", "Engagement is", "Employment is", "Onsite days at least" |
-| The company | "Review rating at least", "Review rating below" |
-| Where it is | "Location contains" |
+| Gehalt | „Gehalt mindestens“, „Gehalt unter“ |
+| Benefits | „Bietet“, „Unbegrenzter Urlaub“, „Keine Benefits angegeben“ |
+| Art des Jobs | „Arbeitsmodell ist“, „Vertragsart ist“, „Arbeitszeit ist“, „Tage vor Ort mindestens“ |
+| Unternehmen | „Bewertung mindestens“, „Bewertung unter“ |
+| Ort | „Ort enthält“ |
 
-An application that lacks the data a rule looks at never matches it. The pay rules compare the top
-of an application's yearly pay, and only pay in the currency Home's pay spread uses.
+Fehlen einer Bewerbung die Daten, die eine Regel prüft, trifft die Regel nie zu. Die Gehaltsregeln vergleichen
+den oberen Wert des Jahresgehalts einer Bewerbung, und nur Gehälter in der Währung, die die Gehaltsverteilung
+auf der Startseite verwendet.
 
-### Resume folder rules {#resume-folder-rules}
+### Regeln für Lebenslauf-Ordner {#resume-folder-rules}
 
 <!-- covers SET-55, SET-56, SET-57 -->
 
-A resume folder includes all its subfolders. So you can't add a folder that is inside a listed one,
-and picking a folder that holds listed ones offers to use it in their place.
+Zu einem Lebenslauf-Ordner gehören alle seine Unterordner. Du kannst also keinen Ordner hinzufügen, der in einem
+aufgeführten liegt. Wenn du einen Ordner wählst, der aufgeführte enthält, bietet die App an, ihn an ihrer Stelle
+zu verwenden.
 
-The app watches every file in a resume folder and keeps a history of its changes. A folder with
-more than 500 files can slow it down, so the app asks before using one.
+Die App beobachtet jede Datei in einem Lebenslauf-Ordner und führt einen Verlauf der Änderungen. Ein Ordner mit
+mehr als 500 Dateien kann sie verlangsamen, deshalb fragt die App, bevor sie einen solchen verwendet.
 
-### Custom calendar links {#custom-calendar-links}
+### Eigene Kalenderlinks {#custom-calendar-links}
 
 <!-- covers SET-52 -->
 
-For "Custom link", enter a link that adds an event to your calendar, with these placeholders where
-the event's details go: `{title}`, `{details}`, `{location}`, `{start}`, `{end}`, `{startCompact}`,
-`{endCompact}`, `{startDate}`, `{endDate}` and `{allDay}`.
+Gib bei „Eigener Link“ einen Link ein, der einen Termin zu deinem Kalender hinzufügt. Setze diese Platzhalter
+dort ein, wo die Angaben zum Ereignis stehen sollen: `{title}`, `{details}`, `{location}`, `{start}`, `{end}`,
+`{startCompact}`, `{endCompact}`, `{startDate}`, `{endDate}` und `{allDay}`.

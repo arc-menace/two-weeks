@@ -1,172 +1,172 @@
 ---
-title: Keyboard shortcuts and undo
-description: The default keyboard shortcuts, how to change them, and what undo and redo can reverse.
+title: Atajos de teclado y deshacer
+description: Los atajos de teclado predeterminados, cómo cambiarlos y qué se puede revertir con deshacer y rehacer.
 ---
 
-# Keyboard shortcuts and undo {#keyboard-shortcuts-and-undo}
+# Atajos de teclado y deshacer {#keyboard-shortcuts-and-undo}
 
-Use this page to look up a key, change one that clashes with your habits, or find out whether a
-mistake can be undone. Every shortcut has a default that you can change in Settings.
+Usa esta página para buscar una tecla, cambiar una que choca con tus costumbres o saber si un
+error se puede deshacer. Todos los atajos tienen un valor predeterminado que puedes cambiar en Configuración.
 
-On this page, Mod means Ctrl on Windows and Linux, and Cmd on macOS.
+En esta página, Mod significa Ctrl en Windows y Linux, y Cmd en macOS.
 
-## Look up a shortcut {#look-up-a-shortcut}
+## Busca un atajo {#look-up-a-shortcut}
 
 <!-- covers KEY-1, KEY-3, KEY-6 -->
 
-A shortcut runs only on its own page, and never while a dialog is open.
+Un atajo solo funciona en su propia página, y nunca mientras hay una ventana de diálogo abierta.
 
-**Everywhere**
+**En toda la app**
 
-| Action | Windows and Linux | macOS |
+| Acción | Windows y Linux | macOS |
 | --- | --- | --- |
-| Go back | Alt+Left | Cmd+[ |
-| Go forward | Alt+Right | Cmd+] |
-| Undo | Ctrl+Z | Cmd+Z |
-| Redo | Ctrl+Shift+Z | Cmd+Shift+Z |
+| Ir atrás | Alt+← | Cmd+[ |
+| Ir adelante | Alt+→ | Cmd+] |
+| Deshacer | Ctrl+Z | Cmd+Z |
+| Rehacer | Ctrl+Shift+Z | Cmd+Shift+Z |
 
-**Applications**
+**Postulaciones**
 
-| Action | Windows and Linux | macOS |
+| Acción | Windows y Linux | macOS |
 | --- | --- | --- |
-| Add application | Ctrl+N | Cmd+N |
-| Search applications | Ctrl+F | Cmd+F |
-| Save application | Ctrl+S | Cmd+S |
+| Agregar postulación | Ctrl+N | Cmd+N |
+| Buscar postulaciones | Ctrl+F | Cmd+F |
+| Guardar postulación | Ctrl+S | Cmd+S |
 
-**Resumes**
+**Documentos**
 
-| Action | Windows and Linux | macOS |
+| Acción | Windows y Linux | macOS |
 | --- | --- | --- |
-| Save document | Ctrl+S | Cmd+S |
-| Bold | Ctrl+B | Cmd+B |
-| Italic | Ctrl+I | Cmd+I |
-| Insert link | Ctrl+K | Cmd+K |
+| Guardar documento | Ctrl+S | Cmd+S |
+| Negritas | Ctrl+B | Cmd+B |
+| Cursivas | Ctrl+I | Cmd+I |
+| Insertar enlace | Ctrl+K | Cmd+K |
 
-**Tabs, on both the Applications page and the Resumes page**
+**Pestañas, tanto en la página Postulaciones como en la página Documentos**
 
-| Action | Windows and Linux | macOS |
+| Acción | Windows y Linux | macOS |
 | --- | --- | --- |
-| Close tab | Ctrl+W | Cmd+W |
-| Next tab | Ctrl+PageDown | Ctrl+PageDown |
-| Previous tab | Ctrl+PageUp | Ctrl+PageUp |
-| Previously used tab in group | Ctrl+Tab | Ctrl+Tab |
-| Least recently used tab in group | Ctrl+Shift+Tab | Ctrl+Shift+Tab |
-| Go to tab 1 to 9 | Alt+1 to Alt+9 | Ctrl+1 to Ctrl+9 |
-| Go to last tab | Alt+0 | Ctrl+0 |
-| Focus pane 1 to 3 | Ctrl+1 to Ctrl+3 | Cmd+1 to Cmd+3 |
+| Cerrar pestaña | Ctrl+W | Cmd+W |
+| Pestaña siguiente | Ctrl+Av Pág | Ctrl+Av Pág |
+| Pestaña anterior | Ctrl+Re Pág | Ctrl+Re Pág |
+| Última pestaña usada del grupo | Ctrl+Tab | Ctrl+Tab |
+| Pestaña del grupo con más tiempo sin usar | Ctrl+Shift+Tab | Ctrl+Shift+Tab |
+| Ir a la pestaña 1 a 9 | Alt+1 a Alt+9 | Ctrl+1 a Ctrl+9 |
+| Ir a la última pestaña | Alt+0 | Ctrl+0 |
+| Enfocar panel 1 a 3 | Ctrl+1 a Ctrl+3 | Cmd+1 a Cmd+3 |
 
-## Move between tabs from the keyboard {#move-between-tabs-from-the-keyboard}
+## Muévete entre pestañas con el teclado {#move-between-tabs-from-the-keyboard}
 
 <!-- covers KEY-1, KEY-3 -->
 
-With several applications or documents open, the tab keys save reaching for the mouse.
+Con varias postulaciones o documentos abiertos, las teclas de pestañas te ahorran usar el mouse.
 
-To flip back to the tab you were just on, hold Ctrl and press Tab. Keep Ctrl held and press Tab
-again to go one tab further back each time, most recently used first. Releasing the modifier keys
-ends the walk. Ctrl+Shift+Tab walks the other way.
+Para volver a la pestaña en la que acabas de estar, mantén presionado Ctrl y presiona Tab. Sin soltar Ctrl, presiona Tab
+otra vez para retroceder una pestaña más cada vez, empezando por las usadas más recientemente. Al soltar las teclas
+modificadoras termina el recorrido. Ctrl+Shift+Tab recorre en el otro sentido.
 
-To step through tabs in the order they sit on screen, use "Next tab" and "Previous tab". They move
-across groups and panes and wrap around at the ends. "Go to tab" and "Go to last tab" act on the
-focused group.
+Para recorrer las pestañas en el orden en que están en la pantalla, usa “Pestaña siguiente” y “Pestaña anterior”. Pasan
+por todos los grupos y paneles y, al llegar al final, vuelven a empezar. “Ir a la pestaña” e “Ir a la última pestaña”
+actúan sobre el grupo enfocado.
 
-## Change a shortcut {#change-a-shortcut}
+## Cambia un atajo {#change-a-shortcut}
 
 <!-- covers SET-15..18, KEY-5 -->
 
-If a default key clashes with another program, or you are used to a different one, map your own.
+Si una tecla predeterminada choca con otro programa, o ya usas otra por costumbre, asigna la tuya.
 
-1. Open the "Keyboard shortcuts" group in [Settings](/es/guide/settings).
-2. Click "Map" on the action.
-3. Press the new combination, then click "Save".
+1. Abre el grupo “Atajos de teclado” en [Configuración](/es/guide/settings).
+2. Haz clic en “Asignar” en la acción.
+3. Presiona la nueva combinación y luego haz clic en “Guardar”.
 
-"Reset" returns one action to its default, and "Reset all" returns every action.
+“Restablecer” regresa una acción a su valor predeterminado, y “Restablecer todos” regresa todas las acciones.
 
-If the key you press is already used by an action it conflicts with, the dialog warns you. Saving
-anyway leaves that other action "Unassigned", so give it a new key too.
-[Which keys can be mapped](#which-keys-can-be-mapped) lists what is refused.
+Si la tecla que presionas ya la usa una acción con la que entra en conflicto, la ventana te avisa. Si guardas
+de todos modos, esa otra acción queda “Sin asignar”, así que dale también una tecla nueva.
+[Qué teclas se pueden asignar](#which-keys-can-be-mapped) enumera lo que se rechaza.
 
-## Undo and redo {#undo-and-redo}
+## Deshacer y rehacer {#undo-and-redo}
 
 <!-- covers UNDO-1, UNDO-6, UNDO-7 -->
 
-Deleted the wrong application, or closed a tab you needed? Press Mod+Z to undo the last change on
-the current page, and Mod+Shift+Z to redo it. Undoing a delete brings back everything the delete
-removed with it.
+¿Eliminaste la postulación equivocada o cerraste una pestaña que necesitabas? Presiona Mod+Z para deshacer el último
+cambio en la página actual y Mod+Shift+Z para rehacerlo. Al deshacer una eliminación, regresa todo lo que se
+quitó con ella.
 
-Each press shows a small icon for a moment. If the icon is grey and shakes, the change can no
-longer be reversed, because the item is gone or has changed since. That change is dropped from the
-history.
+Cada vez que lo presionas aparece un ícono pequeño por un momento. Si el ícono es gris y se sacude, el cambio ya no se
+puede revertir, porque el elemento ya no existe o cambió desde entonces. Ese cambio se quita del
+historial.
 
-Inside a text field, Mod+Z is the field's own undo and reverses your typing.
+Dentro de un campo de texto, Mod+Z es el deshacer del propio campo y revierte lo que escribiste.
 
-Undo covers creating and deleting things. It does not cover edits you saved with a form's "Save"
-button. [What you can undo](#what-you-can-undo) and [What you can't undo](#what-you-can-t-undo) have
-the full lists.
+Deshacer abarca crear y eliminar cosas. No abarca los cambios que guardaste con el botón “Guardar” de un
+formulario. [Qué puedes deshacer](#what-you-can-undo) y [Qué no puedes deshacer](#what-you-can-t-undo) tienen
+las listas completas.
 
-## How it works {#how-it-works}
+## Cómo funciona {#how-it-works}
 
-### When a shortcut runs {#when-a-shortcut-runs}
+### Cuándo funciona un atajo {#when-a-shortcut-runs}
 
 <!-- covers KEY-1, KEY-3, KEY-6 -->
 
-Go back, Go forward, Undo, Redo and Add application wait while you are typing in a text field. The
-rest run anyway.
+Ir atrás, Ir adelante, Deshacer, Rehacer y Agregar postulación esperan mientras escribes en un campo de texto. Los
+demás funcionan de todos modos.
 
-Letters, digits and punctuation are read by their physical key, so Shift and the macOS Option key
-don't change which shortcut a key triggers.
+Las letras, los dígitos y la puntuación se leen por su tecla física, así que Shift y la tecla Option de macOS
+no cambian qué atajo activa una tecla.
 
-### Which keys can be mapped {#which-keys-can-be-mapped}
+### Qué teclas se pueden asignar {#which-keys-can-be-mapped}
 
 <!-- covers SET-15..18, KEY-5, KEY-6 -->
 
-Some keys are refused:
+Algunas teclas se rechazan:
 
-- A combination needs Ctrl, Cmd or Alt, unless the key is a function key (F1, F2 and so on). Shift
-  alone is not enough.
-- The combinations for copy, paste, cut, undo, redo and select all are kept for editing.
+- Una combinación necesita Ctrl, Cmd o Alt, a menos que la tecla sea de función (F1, F2, etc.). Shift
+  por sí solo no basta.
+- Las combinaciones para copiar, pegar, cortar, deshacer, rehacer y seleccionar todo se reservan para editar.
 
-Two actions on different pages can share a key, which is why "Save application" and "Save document"
-are both Mod+S. An action under "Everywhere" or under "Tabs (applications and resumes)" can't share
-its key with any other action.
+Dos acciones en páginas distintas pueden compartir una tecla; por eso “Guardar postulación” y “Guardar documento”
+son ambas Mod+S. Una acción en “En toda la app” o en “Pestañas (postulaciones y CV)” no puede compartir
+su tecla con ninguna otra acción.
 
-When a new version of two weeks changes a default key, you get the new default unless you remapped
-that action yourself.
+Cuando una versión nueva de two weeks cambia una tecla predeterminada, recibes la nueva, a menos que hayas reasignado
+esa acción.
 
-### How the undo history is kept {#how-the-undo-history-is-kept}
+### Cómo se conserva el historial de deshacer {#how-the-undo-history-is-kept}
 
 <!-- covers UNDO-1, UNDO-6 -->
 
-Each page has its own history, and the Applications page has one history per job search. History
-lasts until you quit the app.
+Cada página tiene su propio historial, y la página Postulaciones tiene uno por búsqueda de empleo. El historial
+dura hasta que cierras la app.
 
-A change that the app makes in several parts is one undo. Adding an application together with a new
-company is one undo, and so is closing several tabs at once.
+Un cambio que la app hace en varias partes es un solo deshacer. Agregar una postulación junto con una empresa
+nueva es un solo deshacer, y también cerrar varias pestañas a la vez.
 
-### What you can undo {#what-you-can-undo}
+### Qué puedes deshacer {#what-you-can-undo}
 
 <!-- covers UNDO-2, UNDO-4, UNDO-5, UNDO-8, UNDO-9, SET-28 -->
 
-- Creating or deleting an application, a timeline event, a pro or con, a company, a work experience,
-  a highlight, a contact or a reference.
-- Deleting a job search, a status or an automatic pro and con rule in Settings, and "Reset to
-  defaults" on the status list.
-- Closing, pinning and unpinning tabs.
-- Creating, moving or deleting a folder in the Documents panel on the Resumes page, and dragging
-  something into one.
-- Removing pay from a listing or from an event.
+- Crear o eliminar una postulación, un evento de la línea de tiempo, un pro o un contra, una empresa, una experiencia
+  laboral, un destacado, un contacto o una referencia.
+- Eliminar una búsqueda de empleo, un estado o una regla automática de pros y contras en Configuración, y “Restablecer
+  predeterminados” en la lista de estados.
+- Cerrar, fijar y desfijar pestañas.
+- Crear, mover o eliminar una carpeta en el panel Documentos de la página Documentos, y arrastrar
+  algo a una.
+- Quitar el sueldo de una vacante o de un evento.
 
-A deleted job search returns with its applications, and a deleted status or rule returns to its old
-place in the list.
+Una búsqueda de empleo eliminada regresa con sus postulaciones, y un estado o una regla que eliminaste vuelve a su lugar
+anterior en la lista.
 
-### What you can't undo {#what-you-can-t-undo}
+### Qué no puedes deshacer {#what-you-can-t-undo}
 
 <!-- covers UNDO-3, BG-7 -->
 
-- Edits saved with a form's "Save" button. The exceptions are saving a new contact and removing pay,
-  which can be undone.
-- Changes in Settings, other than the ones listed above.
-- A company or contact created from a picker inside another form.
-- The automatic pin a tab gets when you edit it.
+- Los cambios guardados con el botón “Guardar” de un formulario. Las excepciones son guardar un contacto nuevo y quitar el
+  sueldo, que sí se pueden deshacer.
+- Los cambios en Configuración, aparte de los mencionados arriba.
+- Una empresa o un contacto que creaste desde un selector dentro de otro formulario.
+- La fijación automática de una pestaña cuando la editas.
 
-When the app starts, anything deleted more than 30 days ago is removed for good, along with what
-its delete removed with it.
+Cuando la app inicia, lo que se eliminó hace más de 30 días se borra para siempre, junto con lo que
+se quitó con ello.

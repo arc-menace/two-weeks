@@ -1,273 +1,274 @@
 ---
-title: Application details
-description: Follow one application from saved job to final answer, with its timeline, offers and pay, notes, people, documents, pros and cons, and application questions.
+title: Detalles de la postulación
+description: Sigue una postulación desde la vacante guardada hasta la respuesta final, con su línea de tiempo, ofertas y sueldo, notas, personas, documentos, pros y contras, y preguntas de la postulación.
 ---
 
-# Application details {#application-details}
+# Detalles de la postulación {#application-details}
 
-Opening an application on the [Applications](/es/guide/applications) page shows everything you keep
-about that one job. You come here each time something happens: you applied, an interview was
-scheduled, an offer arrived. This page follows an application from the day you save it to the day
-you get an answer.
+Al abrir una postulación en la página [Postulaciones](/es/guide/applications) ves todo lo que guardas
+sobre ese empleo. Vienes aquí cada vez que pasa algo: te postulaste, se programó una
+entrevista, llegó una oferta. Esta página sigue una postulación desde el día en que la guardas hasta el día
+en que tienes una respuesta.
 
-Shortcuts on this page are written with Ctrl. On macOS, use Cmd instead.
+Los atajos de esta página están escritos con Ctrl. En macOS, usa Cmd.
 
-## Check the listing and keep notes {#check-the-listing-and-keep-notes}
+## Revisa la vacante y toma notas {#check-the-listing-and-keep-notes}
 
 <!-- covers APPS-DET-1..5, APPS-DET-8..10 -->
 
-The top of an open application sums up the listing: the company, the job's terms, its pay and its
-skills. Click the company's name to go to its page, or "View listing" to open the original listing
-in your browser.
+La parte de arriba de una postulación abierta resume la vacante: la empresa, las condiciones del puesto, el sueldo y las
+habilidades. Haz clic en el nombre de la empresa para ir a su página o en “Ver vacante” para abrir la vacante original
+en tu navegador.
 
-When the listing changes, or you learn something it didn't say, click "Edit details". The fields
-are the ones you filled in when you added the application, pay included. See
-[Fill in the listing](/es/guide/applications#fill-in-the-listing) and
-[Enter pay](/es/guide/applications#enter-pay).
+Cuando la vacante cambie, o te enteres de algo que no decía, haz clic en “Editar detalles”. Los campos
+son los que completaste al agregar la postulación, incluido el sueldo. Consulta
+[Completa la vacante](/es/guide/applications#fill-in-the-listing) y
+[Registra el sueldo](/es/guide/applications#enter-pay).
 
-"Notes", under the timeline, is for your own thoughts about the job: what the recruiter said on the
-phone, questions to ask, how the interview went. Notes are markdown.
+“Notas”, debajo de la línea de tiempo, es para lo que tú pienses del puesto: lo que te dijeron por
+teléfono, preguntas que quieres hacer, cómo salió la entrevista. Las notas son markdown.
 
-The listing, its pay and your notes are a draft until you click Save or press Ctrl+S. "Done" on the
-details form closes the form and does not save, and Revert puts the draft back to what was last
-saved. Everything else on the page saves as soon as you confirm it in its own form.
+La vacante, su sueldo y tus notas son un borrador hasta que haces clic en “Guardar” o presionas Ctrl+S. “Listo”, en el
+formulario de detalles, lo cierra pero no guarda, y “Revertir” regresa el borrador a lo último que se
+guardó. Todo lo demás de la página se guarda en cuanto lo confirmas en su propio formulario.
 
-## Add events to the timeline {#add-events-to-the-timeline}
+## Agrega eventos a la línea de tiempo {#add-events-to-the-timeline}
 
 <!-- covers TL-1, TL-2, TL-7..9, TL-13, TL-29, TL-30, TL-33 -->
 
-The timeline is the story of the application, from saving the job to the final answer. It also
-holds what is still ahead of you, so an interview next Tuesday goes on it as soon as you know the
-date. [Home](/es/guide/home) builds your week from these events.
+La línea de tiempo es la historia de la postulación, desde que guardas la vacante hasta la respuesta final. También
+contiene lo que aún está por venir, así que una entrevista del próximo martes va ahí en cuanto sepas la
+fecha. [Inicio](/es/guide/home) arma tu semana con estos eventos.
 
-1. Click "Add event".
-2. Pick a Status, such as Applied or Interview. This is the only required field.
-3. Set the date. Add a time and duration if the event has them. An event with no time is an all-day
-   event.
-4. Add a location if there is one, either an address or a meeting link, and a title of your own if
-   the status alone doesn't say enough.
-5. Save.
+1. Haz clic en “Agregar evento”.
+2. Elige un Estado, como Enviada o Entrevista. Es el único campo obligatorio.
+3. Pon la fecha. Agrega una hora y una duración si el evento las tiene. Un evento sin hora es de todo el
+   día.
+4. Agrega una ubicación si la hay, ya sea una dirección o un enlace de reunión, y un título propio si
+   el estado por sí solo no dice lo suficiente.
+5. Guarda.
 
-The event takes its place on the timeline by its date. Click any event to see its details, edit it
-or delete it.
+El evento ocupa su lugar en la línea de tiempo según su fecha. Haz clic en cualquier evento para ver sus detalles,
+editarlo o eliminarlo.
 
-If none of your statuses fits, type a new one in the Status box. The editor then shows "Counts as",
-where you tell the app what kind of event it is. See
-[Statuses and what they count as](#statuses-and-what-they-count-as).
+Si ninguno de tus estados encaja, escribe uno nuevo en el campo Estado. El editor muestra entonces “Cuenta como”,
+donde le dices a la app qué tipo de evento es. Consulta
+[Los estados y como qué cuentan](#statuses-and-what-they-count-as).
 
-### Put an event on your calendar {#put-an-event-on-your-calendar}
+### Pon un evento en tu calendario {#put-an-event-on-your-calendar}
 
 <!-- covers TL-34..37 -->
 
-An event with a date has "Add to calendar". It sends the event to the default calendar you chose in
-[Settings](/es/guide/settings): a calendar file (.ics) for your computer's calendar app, or Google
-Calendar, Outlook.com or Office 365 in your browser. The calendar event has the time and location,
-the job title and company, a link to the listing and the application's people.
+Un evento con fecha tiene “Agregar al calendario”. Envía el evento al calendario predeterminado que elegiste en
+[Configuración](/es/guide/settings): un archivo de calendario (.ics) para la app de calendario de tu computadora, o Google
+Calendar, Outlook.com u Office 365 en tu navegador. El evento del calendario tiene la hora y la ubicación,
+el puesto y la empresa, un enlace a la vacante y las personas de la postulación.
 
-## Mark what has happened {#mark-what-has-happened}
+## Marca lo que ya ocurrió {#mark-what-has-happened}
 
 <!-- covers TL-3, TL-5, TL-6 -->
 
-An interview on the timeline is a plan until it takes place. Marking events as happened is how the
-app knows where the application stands now, which decides how it is filtered, which pay its card
-shows and when it counts as ghosted.
+Una entrevista en la línea de tiempo es un plan hasta que se lleva a cabo. Al marcar los eventos como ocurridos, la
+app sabe en qué va la postulación, y eso decide cómo se filtra, qué sueldo muestra su tarjeta
+y cuándo cuenta como “Sin respuesta”.
 
-The quick way is to select the event and click "Mark as happened". When earlier events have not
-happened either, the app offers to mark them too.
+La forma rápida es seleccionar el evento y hacer clic en “Marcar como ocurrido”. Si hay eventos anteriores que tampoco
+han ocurrido, la app te ofrece marcarlos también.
 
-If you would rather not mark events by hand, turn on "Complete timeline events automatically" in
-[Settings](/es/guide/settings). An event then counts as happened once its date has passed. For an
-interview that was cancelled or moved, open the event and set "Happened?" to "Not yet".
-[What "Happened?" decides](#what-happened-decides) has the three choices.
+Si prefieres no marcar los eventos a mano, activa “Completar los eventos de la línea de tiempo automáticamente” en
+[Configuración](/es/guide/settings). Un evento cuenta entonces como ocurrido cuando pasa su fecha. Si una
+entrevista se canceló o se movió, abre el evento y pon “¿Ocurrió?” en “Aún no”.
+[Qué decide “¿Ocurrió?”](#what-happened-decides) tiene las tres opciones.
 
-## Record offers and pay {#record-offers-and-pay}
+## Registra ofertas y sueldo {#record-offers-and-pay}
 
 <!-- covers TL-16, TL-17, TL-19, TL-22, TL-24, TL-25 -->
 
-When an offer comes in, put its pay on the timeline so you can compare it with the listing and with
-your other applications.
+Cuando llegue una oferta, pon su sueldo en la línea de tiempo para compararlo con el de la vacante y con el de
+tus otras postulaciones.
 
-1. Add an event with a status that counts as Offer.
-2. Click "Attach pay" on it. The form starts from a copy of the closest earlier pay, so you change
-   only what differs.
-3. Edit the figures as the offer states them. The editor is the same one the listing uses. See
-   [Enter pay](/es/guide/applications#enter-pay).
+1. Agrega un evento con un estado que cuente como Oferta.
+2. Haz clic en “Agregar sueldo” en ese evento. El formulario empieza con una copia del sueldo anterior más cercano,
+   así que solo cambias lo que es distinto.
+3. Edita las cifras como las indica la oferta. El editor es el mismo que usa la vacante. Consulta
+   [Registra el sueldo](/es/guide/applications#enter-pay).
 
-If you ask for more, add an event that counts as Counteroffer and attach the pay you asked for, with
-"This is my counter" turned on. The application's card and the summary at the top skip your counters
-and keep showing the company's latest offer.
+Si pides más, agrega un evento que cuente como Contraoferta y agrégale el sueldo que pediste, con
+“Esta es mi contraoferta” activado. La tarjeta de la postulación y el resumen de arriba omiten tus contraofertas
+y siguen mostrando la última oferta de la empresa.
 
-Once any event has pay, "Pay over time" appears under the timeline. It puts the base and yearly pay
-of the listing and of each event side by side, and marks your counters and the pay the card shows.
+En cuanto un evento tiene sueldo, aparece “Sueldo a lo largo del tiempo” debajo de la línea de tiempo. Pone lado a lado
+el sueldo base y el anual de la vacante y de cada evento, y marca tus contraofertas y el sueldo que muestra la tarjeta.
 
-When you accept, add an event that counts as Accepted. Once it has happened, a dialog congratulates
-you and offers "Finish this job search". See [Accepting an offer](#accepting-an-offer).
+Cuando aceptes, agrega un evento que cuente como Aceptada. Cuando ya ocurrió, una ventana te felicita
+y te ofrece “Terminar esta búsqueda de empleo”. Consulta [Aceptar una oferta](#accepting-an-offer).
 
-## Keep track of people {#keep-track-of-people}
+## Lleva el registro de las personas {#keep-track-of-people}
 
 <!-- covers APPS-PPL-1..5 -->
 
-"People" lists the contacts involved in this application, such as a recruiter or hiring manager, so
-you know who to follow up with. Click "Add", pick a contact and give them a role if you want. Typing
-a new name offers to create a contact at the listing's company. Click a name to open the contact.
-Contacts are covered in [Journal](/es/guide/journal).
+“Personas” muestra los contactos que participan en esta postulación, como quien te recluta o la persona responsable de
+la vacante, para que sepas con quién dar seguimiento. Haz clic en “Agregar”, elige un contacto y asígnale un rol si
+quieres. Al escribir un nombre nuevo, te ofrece crear un contacto en la empresa de la vacante. Haz clic en un nombre
+para abrir el contacto. Los contactos se explican en [Bitácora profesional](/es/guide/journal).
 
-Removing someone takes them off this application only. The contact itself is kept. Deleting a
-contact removes it from every application.
+Quitar a alguien solo lo quita de esta postulación. El contacto en sí se conserva. Eliminar un
+contacto lo quita de todas las postulaciones.
 
-## Weigh pros and cons {#weigh-pros-and-cons}
+## Evalúa los pros y contras {#weigh-pros-and-cons}
 
 <!-- covers PROS-1, PROS-3, PROS-5 -->
 
-When you have several applications in play, a score helps you rank them. Click "Add pro" or "Add
-con", give the entry a title and set its weight from 1 to 5. The score is the pros' weights minus
-the cons' weights. It shows on the application's card, and the Pros/Cons sort on the Applications
-page uses it.
+Cuando tienes varias postulaciones en curso, una puntuación te ayuda a ordenarlas. Haz clic en “Agregar pro” o “Agregar
+contra”, ponle un título y dale un peso de 1 a 5. La puntuación es el peso de los pros menos
+el de los contras. Aparece en la tarjeta de la postulación, y la usa el orden Pros/contras de la página
+Postulaciones.
 
-Entries with an "Auto" badge come from the rules you set up in [Settings](/es/guide/settings), such as
-a pro for every remote job. They update when the rule or the application changes, and you can't edit
-them here.
+Los elementos con la insignia “Auto” vienen de las reglas que definiste en [Configuración](/es/guide/settings), como
+un pro para cada trabajo remoto. Se actualizan cuando cambia la regla o la postulación, y no se pueden editar
+aquí.
 
-## Link resumes and cover letters {#link-resumes-and-cover-letters}
+## Vincula CV y cartas de presentación {#link-resumes-and-cover-letters}
 
 <!-- covers APPS-DOC-1..3, APPS-DOC-5, APPS-DOC-7, APPS-DOC-8, APPS-DOC-10, APPS-DOC-11 -->
 
-"Documents" keeps the resumes and cover letters that go with this application, any number of each,
-so you can always see what this company has from you. The "Add" menu for each kind has three
-choices:
+“Documentos” reúne los CV y las cartas de presentación de esta postulación, cuantos quieras de cada uno,
+para que siempre puedas ver qué tiene de ti esta empresa. El menú “Agregar” de cada tipo tiene tres
+opciones:
 
-- "New resume" or "New cover letter" creates a document from a template and opens it on the
-  [Resumes](/es/guide/resumes) page. Use this to write one for this job.
-- "Pick from resumes" links a document that is already in your resume folder.
-- "Attach file…" attaches a copy of a file from your computer, for a resume you made somewhere else.
+- “Nuevo CV” o “Nueva carta de presentación” crea un documento a partir de una plantilla y lo abre en la página
+  [Documentos](/es/guide/resumes). Úsalo para escribir uno para este puesto.
+- “Elegir de mis CV” vincula un documento que ya está en tu carpeta de CV.
+- “Adjuntar archivo…” adjunta una copia de un archivo de tu computadora, para un CV que hiciste en otro lado.
 
-Click a document's name to open it. The trash button ("Unlink") takes a document off the application
-and never touches the file itself. [How documents are linked](#how-documents-are-linked) has the
-details.
+Haz clic en el nombre de un documento para abrirlo. El botón del bote de basura (“Desvincular”) quita un documento de la
+postulación y nunca toca el archivo. [Cómo se vinculan los documentos](#how-documents-are-linked) tiene los
+detalles.
 
-### Mark a document as sent {#mark-a-document-as-sent}
+### Marca un documento como enviado {#mark-a-document-as-sent}
 
 <!-- covers APPS-DOC-12, APPS-DOC-13, TL-26, TL-27 -->
 
-When you send a resume or cover letter, click its paper-plane button ("Mark as sent"). The app
-records the date and keeps the version you sent, so later edits to the document do not change it.
-Before an interview you can open exactly what the company has.
+Cuando envíes un CV o una carta de presentación, haz clic en su botón del avión de papel (“Marcar como enviado”). La app
+registra la fecha y conserva la versión que enviaste, así que los cambios posteriores al documento no la modifican.
+Antes de una entrevista puedes abrir exactamente lo que tiene la empresa.
 
-You can also do this as you record that you applied. The editor of an event that counts as Applied
-has "Resume sent (optional)". Pick the resume you sent and save.
+También puedes hacerlo al registrar que te postulaste. El editor de un evento que cuenta como Enviada
+tiene “CV enviado (opcional)”. Elige el CV que enviaste y guarda.
 
-## Draft answers to application questions {#draft-answers-to-application-questions}
+## Prepara respuestas a las preguntas de la postulación {#draft-answers-to-application-questions}
 
 <!-- covers APPS-Q-1..6 -->
 
-Many application forms ask questions of their own, such as why you want the job. "Application
-questions" lets you draft the answers next to the listing and keep them afterwards.
+Muchos formularios de postulación hacen sus propias preguntas, como por qué quieres el puesto. “Preguntas de la
+postulación” te permite preparar las respuestas junto a la vacante y conservarlas después.
 
-1. Click "Add" beside "Application questions", type the question and press Enter.
-2. Click the question to open it, and write your answer. Your edits save by themselves as you type.
-3. If the form caps the length of an answer, turn on "Character limit" and enter the number of
-   characters allowed. A counter shows how many you have used.
+1. Haz clic en “Agregar” junto a “Preguntas de la postulación”, escribe la pregunta y presiona Enter.
+2. Haz clic en la pregunta para abrirla y escribe tu respuesta. Tus cambios se guardan solos mientras escribes.
+3. Si el formulario limita el largo de una respuesta, activa “Límite de caracteres” y escribe la cantidad de
+   caracteres permitidos. Un contador muestra cuántos llevas.
 
-With AI features on, "Answer with AI" on an open question opens it on the Resumes page beside an AI
-chat. See [AI chat](/es/guide/resume-ai).
+Con las funciones de IA activadas, “Responder con IA” en una pregunta abierta la abre en la página Documentos junto a un
+chat de IA. Consulta [Chat de IA](/es/guide/resume-ai).
 
-## Delete an application {#delete-an-application}
+## Elimina una postulación {#delete-an-application}
 
 <!-- covers APPS-DET-8 -->
 
-Click the trash button at the top. This removes the application with its listing, timeline, pay,
-pros and cons, questions and its links to people and documents. Your contacts and the linked files
-are not deleted.
+Haz clic en el botón del bote de basura de arriba. Esto quita la postulación con su vacante, línea de tiempo, sueldo,
+pros y contras, preguntas y sus vínculos con personas y documentos. Tus contactos y los archivos vinculados
+no se eliminan.
 
-## How it works {#how-it-works}
+## Cómo funciona {#how-it-works}
 
-The rules behind this page, for when you want to know why the app did what it did.
+Las reglas detrás de esta página, para cuando quieras saber por qué la app hizo lo que hizo.
 
-### Statuses and what they count as {#statuses-and-what-they-count-as}
+### Los estados y como qué cuentan {#statuses-and-what-they-count-as}
 
 <!-- covers TL-9, TL-11, TL-12, TL-18 -->
 
-An event's status comes from your list in [Settings](/es/guide/settings). When you type a new one
-while adding an event, "Counts as" tells the app what the status means: None, Saved, Applied,
-Interview, Offer, Counteroffer, Follow-up, Accepted, Rejected, Withdrawn or Ghosted. The app
-guesses from the name. Change it if the guess is wrong. Saving the event adds the new status to
-your list.
+El estado de un evento viene de tu lista en [Configuración](/es/guide/settings). Cuando escribes uno nuevo
+al agregar un evento, “Cuenta como” le dice a la app qué significa el estado: Ninguna, Guardada, Enviada,
+Entrevista, Oferta, Contraoferta, Seguimiento, Aceptada, Rechazada, Retirada o Sin respuesta. La app
+intenta deducirlo del nombre. Cámbialo si no es correcto. Al guardar el evento, el estado nuevo se agrega a
+tu lista.
 
-What a status counts as is how the app reads your timeline, whatever you name your statuses. It
-decides which applications the list hides, which events can have pay and when an application is
-ghosted.
+La categoría como la que cuenta un estado es lo que usa la app para leer tu línea de tiempo, sin importar cómo llames a
+tus estados. Decide qué postulaciones oculta la lista, qué eventos pueden tener sueldo y cuándo una postulación se
+queda sin respuesta.
 
-An event keeps a copy of its status, icon and color. Editing or removing a status in Settings never
-changes events already on a timeline.
+Un evento conserva una copia de su estado, ícono y color. Editar o quitar un estado en Configuración nunca
+cambia los eventos que ya están en una línea de tiempo.
 
-### What "Happened?" decides {#what-happened-decides}
+### Qué decide “¿Ocurrió?” {#what-happened-decides}
 
 <!-- covers TL-3, TL-5, TL-6, TL-9 -->
 
-Every event either has happened or has not. An application's current status is its latest event
-that has happened, other than a follow-up. "Happened?" in the event editor has three choices:
+Todo evento ya ocurrió o no ha ocurrido. El estado actual de una postulación es su último evento
+que ya ocurrió, sin contar los seguimientos. “¿Ocurrió?”, en el editor de eventos, tiene tres opciones:
 
-| Choice | The event has happened |
+| Opción | El evento ya ocurrió |
 | :- | :- |
-| By date | Once its date has passed. This applies only when "Complete timeline events automatically" is on in Settings. With that setting off, an event has happened only when you say so. |
-| Yes | Now, whatever its date. |
-| Not yet | Only when you say so, whatever its date. |
+| Por la fecha | Cuando pasa su fecha. Esto solo aplica si “Completar los eventos de la línea de tiempo automáticamente” está activado en Configuración. Con esa opción desactivada, un evento solo ocurrió cuando tú lo indicas. |
+| Sí | Ahora, sin importar su fecha. |
+| Aún no | Solo cuando tú lo indiques, sin importar su fecha. |
 
-### Where an event goes on the timeline {#where-an-event-goes-on-the-timeline}
+### En qué lugar de la línea de tiempo va un evento {#where-an-event-goes-on-the-timeline}
 
 <!-- covers TL-14, TL-15, TL-31 -->
 
-A new event is placed by its date, and one with no date goes last. You can drag an event along the
-timeline. Moving a dated event past one on another day clears its date, and the app asks first.
+Un evento nuevo se coloca según su fecha, y uno sin fecha va al final. Puedes arrastrar un evento por la
+línea de tiempo. Si mueves un evento con fecha más allá de uno de otro día, su fecha se borra, y la app te pregunta
+antes.
 
-### Ghosted applications {#ghosted-applications}
+### Postulaciones sin respuesta {#ghosted-applications}
 
 <!-- covers BG-1, BG-2 -->
 
-If "Mark quiet applications as ghosted" is on, the app adds a "Ghosted" event to an application you
-sent that has had no activity for the number of days you chose and has nothing scheduled.
-[Settings](/es/guide/settings) has the exact rules.
+Si “Marcar como ‘Sin respuesta’ las postulaciones sin actividad” está activado, la app agrega un evento “Sin
+respuesta” a una postulación que enviaste, que lleva sin actividad el número de días que elegiste y que no tiene
+nada programado. [Configuración](/es/guide/settings) tiene las reglas exactas.
 
-If you delete the Ghosted event, the app does not add it again until new activity on the application
-starts a new wait. Ghosted applications are hidden from the Applications list until you
-[show them](/es/guide/applications#find-an-application).
+Si eliminas el evento “Sin respuesta”, la app no vuelve a agregarlo hasta que una actividad nueva en la postulación
+inicie otra espera. Las postulaciones sin respuesta quedan ocultas en la lista de Postulaciones hasta que
+[las muestres](/es/guide/applications#find-an-application).
 
-### Which events can have pay {#which-events-can-have-pay}
+### Qué eventos pueden tener sueldo {#which-events-can-have-pay}
 
 <!-- covers TL-16, TL-17, TL-19, TL-22, PAY-1, PAY-2 -->
 
-Only events that count as Offer, Counteroffer or Accepted can have pay. The pay form's starting
-copy comes from the closest earlier pay, either an earlier event's or the listing's. On a
-Counteroffer event with no pay yet, the form opens with "This is my counter" on.
-[Which pay a card shows](/es/guide/applications#which-pay-a-card-shows) says how counters are skipped.
+Solo los eventos que cuentan como Oferta, Contraoferta o Aceptada pueden tener sueldo. La copia con la que empieza el
+formulario viene del sueldo anterior más cercano, ya sea el de un evento anterior o el de la vacante. En un
+evento de Contraoferta que aún no tiene sueldo, el formulario se abre con “Esta es mi contraoferta” activado.
+[Qué sueldo muestra una tarjeta](/es/guide/applications#which-pay-a-card-shows) explica cómo se omiten las contraofertas.
 
-### Accepting an offer {#accepting-an-offer}
+### Aceptar una oferta {#accepting-an-offer}
 
 <!-- covers TL-24, TL-25 -->
 
-"Finish this job search" gives the application's job search today's end date. Your other open
-applications are left as they are. "Close" leaves the search open.
+“Terminar esta búsqueda de empleo” le pone la fecha de hoy como fin a la búsqueda de empleo de la postulación. Tus demás
+postulaciones abiertas se quedan como están. “Cerrar” deja abierta la búsqueda.
 
-### How documents are linked {#how-documents-are-linked}
+### Cómo se vinculan los documentos {#how-documents-are-linked}
 
 <!-- covers APPS-DOC-5, APPS-DOC-7, APPS-DOC-8, APPS-DOC-10, APPS-DOC-11, APPS-DOC-16 -->
 
-A document picked from your resume folder is matched by an `id` in its front matter, which the app
-writes when the document has none. The link follows the document when you rename or move it.
+Un documento elegido de tu carpeta de CV se identifica con un `id` en su bloque de ajustes (front matter), que la app
+escribe cuando el documento no tiene uno. El vínculo sigue al documento cuando le cambias el nombre o lo mueves.
 
-An attached file can be up to 50 MB. The app keeps its own copy, so the attachment still opens
-after you move, rename or delete the original.
+Un archivo adjunto puede pesar hasta 50 MB. La app guarda su propia copia, así que el adjunto se sigue abriendo
+aunque muevas, renombres o elimines el original.
 
-Resume folder documents and attached PDFs open on the Resumes page. Any other attached file opens in
-your computer's default app for that file type.
+Los documentos de la carpeta de CV y los PDF adjuntos se abren en la página Documentos. Cualquier otro archivo adjunto se
+abre en la app predeterminada de tu computadora para ese tipo de archivo.
 
-### What marking as sent keeps {#what-marking-as-sent-keeps}
+### Qué se conserva al marcar como enviado {#what-marking-as-sent-keeps}
 
 <!-- covers APPS-DOC-12..15, TL-26, TL-27 -->
 
-A sent document from your resume folder opens as the version that was sent. "Open current" opens it
-as it is now. Picking a resume under "Resume sent (optional)" links it to the application first
-when it isn't linked yet.
+Un documento enviado de tu carpeta de CV se abre en la versión que se envió. “Abrir versión actual” lo abre
+como está ahora. Elegir un CV en “CV enviado (opcional)” primero lo vincula a la postulación
+si aún no está vinculado.
 
-Marking a document as sent never changes the application's status. "Mark as sent again" replaces the
-kept version with today's, and "Clear sent" removes the mark. Neither can be undone.
+Marcar un documento como enviado nunca cambia el estado de la postulación. “Volver a marcar como enviado” reemplaza la
+versión conservada con la de hoy, y “Quitar marca de enviado” quita la marca. Ninguna de las dos se puede deshacer.

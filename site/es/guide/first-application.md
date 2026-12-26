@@ -1,83 +1,84 @@
 ---
-title: Track your first application
-description: A walkthrough of one job from start to finish. Save it from its link, record that you applied, schedule an interview and close it out.
+title: Registra tu primera postulación
+description: Una guía paso a paso de un empleo, de principio a fin. Guárdalo desde su enlace, registra que te postulaste, programa una entrevista y ciérralo.
 ---
 
-# Track your first application {#track-your-first-application}
+# Registra tu primera postulación {#track-your-first-application}
 
-This walkthrough follows one job from the moment you find it to the moment it ends. It takes about
-five minutes and touches Applications and Home, the two pages you will use most. You need a job
-listing open in your browser.
+Esta guía paso a paso sigue un empleo desde que lo encuentras hasta que termina. Toma unos
+cinco minutos y pasa por Postulaciones e Inicio, las dos páginas que más vas a usar. Necesitas tener una
+vacante abierta en tu navegador.
 
-## 1. Save the job {#_1-save-the-job}
+## 1. Guarda la vacante {#_1-save-the-job}
 
-1. Copy the listing's address from your browser.
-2. In two weeks, open Applications and click "Add".
-3. Paste the address into "Listing URL". The app reads the page and fills in the title, company and
-   whatever else it finds.
-4. Fix anything it got wrong. Leave "Status" on "Saved".
-5. Click Add.
+1. Copia la dirección de la vacante desde tu navegador.
+2. En two weeks, abre Postulaciones y haz clic en “Agregar”.
+3. Pega la dirección en “URL de la vacante”. La app lee la página y completa el puesto, la empresa y
+   todo lo demás que encuentre.
+4. Corrige lo que haya leído mal. Deja “Estado” en “Guardada”.
+5. Haz clic en “Agregar”.
 
-The job opens in a tab beside the list. Its timeline has one event so far, "Saved", dated today.
+La postulación se abre en una pestaña junto a la lista. Por ahora, su línea de tiempo tiene un solo evento,
+“Guardada”, con la fecha de hoy.
 
-Saving first is useful when you find jobs faster than you can apply to them. The "Saved only"
-filter on the list then shows what you still have to apply to.
+Guardar primero es útil cuando encuentras vacantes más rápido de lo que alcanzas a postularte. El filtro
+“Solo guardadas” de la lista te muestra entonces a cuáles te falta postularte.
 
-[Applications](/es/guide/applications) covers the form, pay and what a read can fill.
+[Postulaciones](/es/guide/applications) explica el formulario, el sueldo y lo que puede completar una lectura.
 
-## 2. Record that you applied {#_2-record-that-you-applied}
+## 2. Registra que te postulaste {#_2-record-that-you-applied}
 
-Once you have sent the application:
+Cuando ya enviaste tu postulación:
 
-1. In the open application, click "Add event".
-2. Pick "Applied" as the Status and check the date.
-3. If the resume you sent is in two weeks, pick it under "Resume sent (optional)". The app then
-   keeps the version you sent.
-4. Save the event.
+1. En la postulación abierta, haz clic en “Agregar evento”.
+2. Elige “Enviada” como Estado y revisa la fecha.
+3. Si el CV que enviaste está en two weeks, elígelo en “CV enviado (opcional)”. Así la app
+   conserva la versión que enviaste.
+4. Guarda el evento.
 
-Now look at [Home](/es/guide/home). The application is in today's column on the week board, and if you
-set a goal, the count at the top has gone up by one. An application counts toward your goal on the
-day you applied, which is why the Applied event matters.
+Ahora ve a [Inicio](/es/guide/home). La postulación está en la columna de hoy del tablero de la semana y, si
+fijaste una meta, el conteo de arriba subió en uno. Una postulación cuenta para tu meta el
+día en que te postulaste; por eso es importante el evento “Enviada”.
 
-If you apply the same day you find a job, set "Status" to "Applied" when you add it. You get both
-events at once.
+Si te postulas el mismo día en que encuentras la vacante, pon “Estado” en “Enviada” al agregarla. Así obtienes
+los dos eventos de una vez.
 
-## 3. Schedule what comes next {#_3-schedule-what-comes-next}
+## 3. Programa lo que sigue {#_3-schedule-what-comes-next}
 
-When the company replies with a phone screen or an interview, put it on the timeline.
+Cuando la empresa responda para una llamada inicial o una entrevista, ponla en la línea de tiempo.
 
-1. Click "Add event" and pick "Recruiter Screening" or "Interview".
-2. Set the date and time. Add the address or meeting link as the location.
-3. Save, then click "Add to calendar" on the event to send it to your calendar app.
+1. Haz clic en “Agregar evento” y elige “Entrevista inicial” o “Entrevista”.
+2. Pon la fecha y la hora. Agrega la dirección o el enlace de la reunión como ubicación.
+3. Guarda y luego haz clic en “Agregar al calendario” en el evento para enviarlo a tu app de calendario.
 
-The event shows on Home's week board on its day, tinted while it is still ahead of you. The
-"Upcoming" sort on the Applications page puts this application near the top.
+El evento aparece en su día en el tablero de la semana de Inicio, con fondo de color mientras aún no llega.
+El orden “Próximos” de la página Postulaciones pone esta postulación cerca del principio.
 
-## 4. Say what happened {#_4-say-what-happened}
+## 4. Di qué pasó {#_4-say-what-happened}
 
-After the interview's date passes, Home asks "Did this happen?" under "Waiting on you". Click "Yes".
-The application's status is now the interview, and that is what its card shows.
+Cuando pasa la fecha de la entrevista, Inicio te pregunta “¿Esto ya ocurrió?” en “Pendientes”. Haz clic en
+“Sí”. El estado de la postulación ahora es la entrevista, y eso es lo que muestra su tarjeta.
 
-This step looks small, but the app reads your search from it. An application's status is its
-latest event that has happened, so your answer keeps the list, the filters and Home's numbers
-right. If you would rather not be asked, turn on "Complete timeline events automatically" in
-[Settings](/es/guide/settings).
+Este paso parece pequeño, pero de ahí lee la app cómo va tu búsqueda. El estado de una postulación es su
+último evento que ya ocurrió, así que tu respuesta mantiene correctos la lista, los filtros y los números
+de Inicio. Si prefieres que no te pregunte, activa “Completar los eventos de la línea de tiempo
+automáticamente” en [Configuración](/es/guide/settings).
 
-## 5. Close it out {#_5-close-it-out}
+## 5. Ciérrala {#_5-close-it-out}
 
-Every application ends somehow. Record the ending the same way, with an event.
+Toda postulación termina de alguna manera. Registra el final igual que lo demás, con un evento.
 
-- If the company turns you down, add a "Rejected" event.
-- If an offer comes, add "Offer Received". [From interview to offer](/es/guide/interview-to-offer)
-  picks up from there.
-- If you never hear back, you don't have to do anything. With ghosting on, the app adds a "Ghosted"
-  event for you after the number of quiet days you chose.
+- Si la empresa te rechaza, agrega un evento “Rechazada”.
+- Si llega una oferta, agrega “Oferta recibida”. [De la entrevista a la oferta](/es/guide/interview-to-offer)
+  continúa desde ahí.
+- Si nunca te responden, no tienes que hacer nada. Si activaste la opción de marcar postulaciones sin
+  respuesta, la app agrega por ti un evento “Sin respuesta” después del número de días sin actividad que elegiste.
 
-Rejected and ghosted applications drop off the Applications list, so the list stays about the jobs
-still in play. Click "Show all" there to see them again.
+Las postulaciones rechazadas y sin respuesta salen de la lista de Postulaciones, para que la lista muestre
+las que siguen en curso. Haz clic ahí en “Mostrar todos” para volver a verlas.
 
-## Where to go next {#where-to-go-next}
+## Qué sigue {#where-to-go-next}
 
-[Application details](/es/guide/application-details) covers the rest of what an application can hold:
-notes, people, pros and cons, documents and the questions a form asks. To write a resume for this
-job, see [Send a tailored resume](/es/guide/tailored-resume).
+[Detalles de la postulación](/es/guide/application-details) explica todo lo demás que puede tener una postulación:
+notas, personas, pros y contras, documentos y las preguntas de un formulario. Para escribir un CV para este
+empleo, consulta [Envía un CV adaptado](/es/guide/tailored-resume).

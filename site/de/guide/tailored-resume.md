@@ -1,95 +1,99 @@
 ---
-title: Send a tailored resume
-description: A walkthrough from an empty journal to a resume written for one job. Record your work history once, create a resume for an application, check it and export the PDF.
+title: Einen angepassten Lebenslauf verschicken
+description: Schritt für Schritt vom leeren Journal zu einem Lebenslauf für einen bestimmten Job. Halte deinen Werdegang einmal fest, erstelle einen Lebenslauf für eine Bewerbung, prüfe ihn und exportiere das PDF.
 ---
 
-# Send a tailored resume {#send-a-tailored-resume}
+# Einen angepassten Lebenslauf verschicken {#send-a-tailored-resume}
 
-A tailored resume is written for one job. two weeks keeps your whole work history in one place,
-the journal, and lets you make a copy of your resume for each application. This walkthrough goes
-from an empty journal to a PDF you can upload. It assumes you have already
-[added the application](/de/guide/first-application).
+Ein angepasster Lebenslauf ist für einen einzigen Job geschrieben. two weeks bewahrt deinen ganzen Werdegang an
+einem Ort auf, dem Journal, und lässt dich für jede Bewerbung eine Kopie deines Lebenslaufs anlegen. Diese
+Anleitung führt vom leeren Journal bis zu einem PDF, das du hochladen kannst. Sie setzt voraus, dass du [die
+Bewerbung schon hinzugefügt hast](/de/guide/first-application).
 
-AI is optional throughout. Each step says what changes with AI features on.
+KI ist dabei durchgehend optional. Jeder Schritt sagt, was sich mit eingeschalteten KI-Funktionen ändert.
 
-## 1. Fill in your journal {#_1-fill-in-your-journal}
+## 1. Dein Journal ausfüllen {#_1-fill-in-your-journal}
 
-The journal holds your jobs and what you did in them. You do this once and reuse it for every
-application, so it is worth being thorough.
+Das Journal enthält deine Jobs und was du dort gemacht hast. Du füllst es einmal aus und nutzt es für jede
+Bewerbung wieder. Es lohnt sich also, gründlich zu sein.
 
-If you have a resume already and AI features are on, start there:
+Wenn du schon einen Lebenslauf hast und KI-Funktionen eingeschaltet sind, fang hier an:
 
-1. Open Journal and click "Import from resume".
-2. Choose your resume file and click "Read resume".
-3. Review what it found, untick anything you don't want, and save.
+1. Öffne „Karrierejournal“ und klicke auf „Aus Lebenslauf importieren“.
+2. Wähle die Datei mit deinem Lebenslauf und klicke auf „Lebenslauf lesen“.
+3. Prüfe, was gefunden wurde, wähle ab, was du nicht möchtest, und speichere.
 
-Without AI, click "Add experience" for each job and fill in the title, company and months. Then add
-highlights under each job. A highlight is one specific thing you did: a project, a result, a
-number. Resumes are built from highlights, so "Cut checkout errors by 40%" is more useful than
-"Responsible for checkout".
+Ohne KI klickst du für jeden Job auf „Job hinzufügen“ und trägst Titel, Unternehmen und Monate ein. Füge danach
+unter jedem Job Highlights hinzu. Ein Highlight ist eine konkrete Sache, die du gemacht hast: ein Projekt, ein
+Ergebnis, eine Zahl. Lebensläufe entstehen aus Highlights, deshalb ist „Fehler beim Bezahlvorgang um 40 %
+gesenkt“ nützlicher als „Zuständig für den Bezahlvorgang“.
 
-Fill in "Profile" as well. The starter resume templates take your name and contact details from it.
+Fülle auch „Profil“ aus. Die Startvorlagen für Lebensläufe übernehmen von dort deinen Namen und deine
+Kontaktdaten.
 
-With AI on, "Interview me" on a job asks you questions and drafts the highlights from your answers.
-It is a good way to get past a blank page. See [Journal](/de/guide/journal).
+Mit eingeschalteter KI stellt dir „KI-Interview“ an einem Job Fragen und entwirft aus deinen Antworten die
+Highlights. Das hilft gut gegen das leere Blatt. Siehe [Karrierejournal](/de/guide/journal).
 
-## 2. Create a resume for the application {#_2-create-a-resume-for-the-application}
+## 2. Einen Lebenslauf für die Bewerbung erstellen {#_2-create-a-resume-for-the-application}
 
-1. Open Resumes. On the "Documents" tab, find the application under "Applications".
-2. Click its "Add" (+) button and pick "New resume".
-3. Pick a template to start from, or a resume you made for another application.
-4. Click "Create".
+1. Öffne „Dokumente“. Suche auf dem Tab „Dokumente“ unter „Bewerbungen“ die Bewerbung.
+2. Klicke dort auf die Schaltfläche „Hinzufügen“ (+) und wähle „Neuer Lebenslauf“.
+3. Wähle eine Vorlage als Grundlage oder einen Lebenslauf, den du für eine andere Bewerbung erstellt hast.
+4. Klicke auf „Erstellen“.
 
-The app makes a copy for this application and opens it. Editing the copy never changes the template
-or any other resume, so you can cut and reword freely.
+Die App legt eine Kopie für diese Bewerbung an und öffnet sie. Änderungen an der Kopie wirken sich nie auf die
+Vorlage oder einen anderen Lebenslauf aus. Du kannst also nach Belieben kürzen und umformulieren.
 
-## 3. Write it against the listing {#_3-write-it-against-the-listing}
+## 3. Ihn passend zur Anzeige schreiben {#_3-write-it-against-the-listing}
 
-The resume opens as markdown text. Click the arrow button in the tab's header ("Open PDF in a new
-tab") to see the PDF beside it. The PDF updates as you type.
+Der Lebenslauf öffnet sich als Markdown-Text. Klicke oben im Tab auf die Schaltfläche mit dem Pfeil („PDF in
+neuem Tab öffnen“), um das PDF daneben zu sehen. Es aktualisiert sich, während du tippst.
 
-Click the briefcase button ("Job description") to open the job's description next to the resume.
-Read what the listing asks for, then lead with the experience that answers it and cut what doesn't.
+Klicke auf die Schaltfläche mit der Aktentasche („Stellenbeschreibung“), um die Beschreibung des Jobs neben dem
+Lebenslauf zu öffnen. Lies, was die Anzeige verlangt. Stell dann die Erfahrung nach vorn, die darauf antwortet,
+und streich, was es nicht tut.
 
-With AI on, click the wand button ("AI chat") and then "Tailor Resume". The AI is given the resume
-and its style, the listing, your journal, your default resume template and the resume checks you
-have on. It proposes edits, shortens the resume if it runs over your page limit and checks the claims
-against your journal.
+Mit eingeschalteter KI klickst du auf die Schaltfläche mit dem Zauberstab („KI-Chat“) und dann auf „Lebenslauf
+anpassen“. Die KI bekommt den Lebenslauf und seinen Stil, die Anzeige, dein Journal, deine Standardvorlage für
+Lebensläufe und die Lebenslauf-Checks, die du eingeschaltet hast. Sie schlägt Änderungen vor, kürzt den
+Lebenslauf, wenn er dein Seitenlimit überschreitet, und gleicht die Angaben mit deinem Journal ab.
 
-Read the proposed edits and click "Accept" or "Reject" on each one. Accepting an edit saves it. Then
-look at the "Claim check" card for anything your journal doesn't back up.
-[AI chat](/de/guide/resume-ai) has more on asking for changes.
+Lies die vorgeschlagenen Änderungen und klicke bei jeder auf „Annehmen“ oder „Ablehnen“. Eine angenommene
+Änderung wird gespeichert. Sieh danach auf der Karte „Angaben-Check“ nach, ob etwas nicht durch dein Journal
+belegt ist. Mehr dazu, wie du Änderungen anforderst, steht unter [KI-Chat](/de/guide/resume-ai).
 
-If you edit the text yourself, press Ctrl+S (Cmd+S on macOS) to save.
+Wenn du den Text selbst bearbeitest, speichere mit Strg+S (Cmd+S auf macOS).
 
-## 4. Check it {#_4-check-it}
+## 4. Ihn prüfen {#_4-check-it}
 
-Many employers run resumes through a parser before a person reads them. The button in the preview's
-header shows how many checks passed, such as "6/6", with a warning icon when one needs a look. Click
-it to see the list.
+Viele Unternehmen schicken Lebensläufe durch einen Parser, bevor ein Mensch sie liest. Die Schaltfläche oben in
+der Vorschau zeigt, wie viele Checks bestanden sind, zum Beispiel „6/6“, und ein Warnsymbol, wenn du dir einen
+ansehen solltest. Klicke darauf, um die Liste zu sehen.
 
-Two checks matter most here. The page count check warns when the resume is longer than your limit,
-which starts at 1 page. The "Listing skills" check names the skills on this job's listing that
-aren't in the resume. Add the ones you have.
+Zwei Checks sind hier am wichtigsten. Der Check der Seitenzahl warnt, wenn der Lebenslauf länger ist als dein
+Limit, das anfangs bei 1 Seite liegt. Der Check „Skills aus der Anzeige“ nennt die Skills aus der Anzeige dieses
+Jobs, die im Lebenslauf fehlen. Ergänze die, die du hast.
 
-[Resumes](/de/guide/resumes#check-a-resume-before-you-send-it) lists every check.
+Unter [Lebensläufe](/de/guide/resumes#check-a-resume-before-you-send-it) steht jeder Check.
 
-## 5. Export and send {#_5-export-and-send}
+## 5. Exportieren und senden {#_5-export-and-send}
 
-In the PDF tab's header, click the "Save PDF as…" button (the download arrow) to get a file you can
-upload. The suggested name is built from your name, the company and the kind of document. If the
-employer's form has an upload field, you can drag the grip beside that button straight onto it.
+Klicke oben im PDF-Tab auf die Schaltfläche „PDF speichern unter …“ (den Download-Pfeil), um eine Datei zum
+Hochladen zu bekommen. Der vorgeschlagene Name setzt sich aus deinem Namen, dem Unternehmen und der Art des
+Dokuments zusammen. Wenn das Bewerbungsformular ein Upload-Feld hat, kannst du den Griff neben dieser
+Schaltfläche direkt dorthin ziehen.
 
-## 6. Mark it as sent {#_6-mark-it-as-sent}
+## 6. Ihn als gesendet markieren {#_6-mark-it-as-sent}
 
-Back on the application, find the resume under "Documents" and click its paper-plane button ("Mark
-as sent"). The app records the date and keeps the version you sent.
+Zurück in der Bewerbung findest du den Lebenslauf unter „Dokumente“. Klicke dort auf die Schaltfläche mit dem
+Papierflieger („Als gesendet markieren“). Die App hält das Datum fest und behält die Version, die du gesendet
+hast.
 
-This pays off weeks later. When a recruiter calls about the job, you can open exactly what they are
-looking at, even if you have edited the resume since.
+Das zahlt sich Wochen später aus. Wenn jemand aus dem Recruiting wegen des Jobs anruft, kannst du genau das
+öffnen, was dort gerade vorliegt, auch wenn du den Lebenslauf inzwischen geändert hast.
 
-## Where to go next {#where-to-go-next}
+## Wie es weitergeht {#where-to-go-next}
 
-For the next application, pick this resume under "Or copy another application's resume" in step 2
-and adjust it. To change how a resume looks, see [Markdown and styles](/de/guide/resume-markdown).
-Cover letters work the same way: pick "New cover letter" in step 2.
+Wähle für die nächste Bewerbung in Schritt 2 diesen Lebenslauf unter „Oder den Lebenslauf einer anderen
+Bewerbung kopieren“ und passe ihn an. Wie du das Aussehen eines Lebenslaufs änderst, steht unter [Markdown und
+Stile](/de/guide/resume-markdown). Anschreiben funktionieren genauso: Wähle in Schritt 2 „Neues Anschreiben“.

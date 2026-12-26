@@ -1,154 +1,162 @@
 ---
-title: Import from a spreadsheet
-description: Bring applications you tracked in a spreadsheet into a job search, step by step.
+title: Importer depuis une feuille de calcul
+description: Transférez dans une recherche d’emploi, étape par étape, les candidatures que vous suiviez dans une feuille de calcul.
 ---
 
-# Import from a spreadsheet {#import-from-a-spreadsheet}
+# Importer depuis une feuille de calcul {#import-from-a-spreadsheet}
 
-If you tracked applications in a spreadsheet before, you don't have to retype them. "Import
-applications" turns the sheet's rows into applications, and shows you every row before it saves
-anything. Nothing is saved until you press the import button on the last step. After that, an
-import can't be undone, so the review step is the place to be careful.
+Si vous suiviez vos candidatures dans une feuille de calcul, vous n’avez pas à les ressaisir. « Importer des
+candidatures » transforme les lignes de la feuille en candidatures, et vous montre chaque ligne avant
+d’enregistrer quoi que ce soit. Rien n’est enregistré tant que vous n’appuyez pas sur le bouton d’import de la
+dernière étape. Ensuite, un import ne peut pas être annulé : c’est donc à l’étape de vérification qu’il faut
+être attentif.
 
-## Choose the file {#choose-the-file}
+## Choisir le fichier {#choose-the-file}
 
 <!-- covers APPS-IMP-1..3, APPS-IMP-19, APPS-IMP-32 -->
 
-1. Open the importer with "Import applications…" in the Data section of
-   [Settings](/fr/guide/settings), or with "Import from a spreadsheet" in "Add an application".
-2. Choose or drop your file. It can be a .csv, .xlsx, .xls or .ods file.
-3. Check "Import into". This is the job search that gets the applications.
+1. Ouvrez l’import avec « Importer des candidatures… » dans la section Données des
+   [Paramètres](/fr/guide/settings), ou avec « Importer depuis une feuille de calcul » dans « Ajouter une
+   candidature ».
+2. Choisissez ou déposez votre fichier. Il peut s’agir d’un fichier .csv, .xlsx, .xls ou .ods.
+3. Vérifiez « Importer dans ». C’est la recherche d’emploi qui reçoit les candidatures.
 
-If the workbook has several sheets, or your column names are not in the first row, set "Sheet",
-"Header row" and "Data starts at row" so the preview shows your columns the way you expect.
+Si le classeur a plusieurs feuilles, ou si vos noms de colonnes ne sont pas sur la première ligne, réglez
+« Feuille », « Ligne d’en-tête » et « Les données commencent à la ligne » pour que l’aperçu montre vos
+colonnes comme vous les attendez.
 
-## Match columns to fields {#match-columns-to-fields}
+## Faire correspondre les colonnes aux champs {#match-columns-to-fields}
 
 <!-- covers APPS-IMP-6, APPS-IMP-8, APPS-IMP-18 -->
 
-The Columns step lists each column of your sheet. For each one, choose the field to import it as,
-or "Don't import". A column whose header names a field, or a common alias for it, starts out
-matched, so often you only confirm what is there. Job title is the only field you have to map.
+L’étape Colonnes liste chaque colonne de votre feuille. Pour chacune, choisissez le champ dans lequel
+l’importer, ou « Ne pas importer ». Une colonne dont l’en-tête cite un champ, ou un de ses équivalents
+courants, est déjà associée au départ : souvent, vous n’avez donc qu’à confirmer. L’intitulé du poste est le
+seul champ que vous devez associer.
 
-Your cells don't need a set format. The importer reads dates, pay and the rest as people usually
-write them. [How cells are read](#how-cells-are-read) has the rules.
+Vos cellules n’ont pas besoin d’un format précis. L’import lit les dates, la rémunération et le reste tels qu’on
+les écrit d’habitude. [Comment les cellules sont lues](#how-cells-are-read) donne les règles.
 
-Map the status column if you have one. It is what puts each application at the right point in its
-timeline, and the next steps ask you what each of its values means.
+Associez la colonne des statuts si vous en avez une. C’est elle qui place chaque candidature au bon point de sa
+chronologie, et l’étape suivante vous demande ce que signifie chacune de ses valeurs.
 
-### Use AI on a messy sheet {#use-ai-on-a-messy-sheet}
+### Utiliser l’IA sur une feuille désordonnée {#use-ai-on-a-messy-sheet}
 
 <!-- covers APPS-IMP-20..23 -->
 
-With AI features on, the Columns step offers two helpers.
+Si les fonctionnalités d’IA sont activées, l’étape Colonnes propose deux aides.
 
-"Suggest mapping" fills in the field for each column and the status choices. Check its suggestions
-before going on.
+« Suggérer les correspondances » remplit le champ de chaque colonne et les choix de statuts. Vérifiez ses
+suggestions avant de continuer.
 
-"Rewrite rows with AI" is for sheets whose rows don't fit a column mapping. Rewritten rows go
-through the same review as mapped rows.
+« Réécrire les lignes avec l’IA » s’adresse aux feuilles dont les lignes ne se prêtent pas à une correspondance
+de colonnes. Les lignes réécrites passent par la même vérification que les autres.
 
-Both send the sheet's contents to the model through your AI provider. See
-[What the AI helpers send](#what-the-ai-helpers-send).
+Les deux envoient le contenu de la feuille au modèle par votre fournisseur d’IA. Consultez [Ce qu’envoient les
+aides de l’IA](#what-the-ai-helpers-send).
 
-## Fill gaps from the listing links {#fill-gaps-from-the-listing-links}
+## Combler les manques à partir des liens d’annonces {#fill-gaps-from-the-listing-links}
 
 <!-- covers APPS-IMP-24, APPS-IMP-25 -->
 
-A spreadsheet usually has a link and little else about the job. With a Listing URL column mapped,
-you can check "Read each listing URL to fill an empty description, pay, workplace and date posted".
-The importer then reads the links for you, the same way the app
-[reads a listing from a link](/fr/guide/applications#what-a-link-read-fills) when you add an
-application.
+Une feuille de calcul contient en général un lien et peu d’autres choses sur le poste. Si une colonne URL de
+l’annonce est associée, vous pouvez cocher « Lire l’URL de chaque annonce pour compléter la description, la
+rémunération, le mode de travail et la date de publication s’ils sont vides ». L’import lit alors les liens pour
+vous, comme l’application [lit une annonce depuis un lien](/fr/guide/applications#what-a-link-read-fills) quand
+vous ajoutez une candidature.
 
-A listing fills only what the sheet left empty. The sheet's values always win. A long sheet takes a
-while, and you can stop the reading at any point.
+Une annonce ne remplit que ce que la feuille a laissé vide. Les valeurs de la feuille l’emportent toujours. Une
+longue feuille prend du temps, et vous pouvez arrêter la lecture à tout moment.
 
-## Say what your statuses mean {#say-what-your-statuses-mean}
+## Dire ce que signifient vos statuts {#say-what-your-statuses-mean}
 
 <!-- covers APPS-IMP-9, APPS-IMP-10 -->
 
-If you mapped a status column, the Statuses step lists each value in it, such as "Phone screen" or
-"No reply". For each one, choose one of your status options, "Create option" to add the value to
-your list in [Settings](/fr/guide/settings), or "Ignore".
+Si vous avez associé une colonne de statuts, l’étape Statuts liste chacune de ses valeurs, comme « Entretien
+téléphonique » ou « Pas de réponse ». Pour chacune, choisissez l’un de vos statuts, « Créer le statut » pour
+ajouter la valeur à votre liste dans [Paramètres](/fr/guide/settings), ou « Ignorer ».
 
-## Review and import {#review-and-import}
+## Vérifier et importer {#review-and-import}
 
 <!-- covers APPS-IMP-11, APPS-IMP-12, APPS-IMP-14, APPS-IMP-16 -->
 
-The Review step lists every row as it will be imported. Read down it before you import.
+L’étape Vérification liste chaque ligne telle qu’elle sera importée. Parcourez-la avant d’importer.
 
-- Uncheck any row you don't want.
-- A row with a warning has a value that couldn't be read, such as a date applied that isn't a
-  date. It imports without that value.
-- A duplicate starts unchecked, so importing the same sheet twice doesn't double your list.
-- A row with no job title can't be imported.
+- Décochez les lignes dont vous ne voulez pas.
+- Une ligne avec un avertissement contient une valeur qui n’a pas pu être lue, comme une date de candidature qui
+  n’est pas une date. Elle est importée sans cette valeur.
+- Un doublon est décoché au départ : importer deux fois la même feuille ne double donc pas votre liste.
+- Une ligne sans intitulé de poste ne peut pas être importée.
 
-Then press the import button. Each row is saved on its own, so one failure does not stop the rest.
-A summary lists any row that failed, with the reason.
+Appuyez ensuite sur le bouton d’import. Chaque ligne est enregistrée séparément : un échec n’arrête donc pas les
+autres. Un résumé liste les lignes en échec, avec la raison.
 
-The imported applications are on the [Applications](/fr/guide/applications) page, each with a timeline
-built from its date applied and status.
+Les candidatures importées se trouvent dans la page [Candidatures](/fr/guide/applications), chacune avec une
+chronologie construite à partir de sa date de candidature et de son statut.
 
-## How it works {#how-it-works}
+## Comment ça marche {#how-it-works}
 
-The rules behind the importer, for when a row didn't come out the way you expected.
+Les règles derrière l’import, pour quand une ligne n’a pas donné ce que vous attendiez.
 
-### File limits and fields {#file-limits-and-fields}
+### Limites de fichier et champs {#file-limits-and-fields}
 
 <!-- covers APPS-IMP-4, APPS-IMP-5, APPS-IMP-6 -->
 
-A file can be up to 20 MB and 5,000 rows a sheet.
+Un fichier peut faire jusqu’à 20 Mo et 5 000 lignes par feuille.
 
-The fields are Job title, Company, Listing URL, Date applied, Current status, Location, Pay,
-Description, Notes, Employment type, Workplace type, Date posted, Travel and Seniority.
+Les champs sont Intitulé du poste, Entreprise, URL de l’annonce, Date de candidature, Statut actuel, Lieu,
+Rémunération, Description, Notes, Temps de travail, Mode de travail, Date de publication, Déplacements et Niveau
+d’expérience.
 
-### How cells are read {#how-cells-are-read}
+### Comment les cellules sont lues {#how-cells-are-read}
 
 <!-- covers APPS-IMP-8, APPS-IMP-11, APPS-IMP-31 -->
 
-| Field | How the cell is read |
+| Champ | Comment la cellule est lue |
 | --- | --- |
-| Dates | A date with no year ("May 6", "5/3") is the latest such date that is not after today |
-| Pay | Ranges, "k", currency symbols and codes, and bare numbers. A bare number is taken as hourly or yearly from its size. It becomes the listing's base pay |
-| Employment type, Workplace type | Text is matched to the app's own values |
-| Travel | "25%", "up to 25%" and "10-20%" (the upper figure, 20). "none" and "no travel" are 0 |
-| Seniority | Labels such as "Senior", "Sr." and "Entry level" become the app's levels. A value the app doesn't know ("Band 4") is kept as written |
+| Dates | Une date sans année (« May 6 », « 5/3 », soit le 3 mai : le format est américain, mois d’abord) est la plus récente de ces dates qui ne soit pas postérieure à aujourd’hui |
+| Rémunération | Les fourchettes, « k », les symboles et codes de devise, et les nombres seuls. Un nombre seul est considéré comme horaire ou annuel selon sa taille. Il devient le salaire de base de l’annonce |
+| Temps de travail, Mode de travail | Le texte est rapproché des valeurs de l’application |
+| Déplacements | « 25% », « up to 25% » et « 10-20% » (la valeur haute, 20). « none » et « no travel » donnent 0 |
+| Niveau d’expérience | Les libellés comme « Senior », « Sr. » et « Entry level » deviennent les niveaux de l’application. Une valeur que l’application ne connaît pas (« Band 4 ») est gardée telle quelle |
 
-A value that can't be read is left empty, and the row has a warning in the review step.
+Une valeur qui ne peut pas être lue est laissée vide, et la ligne porte un avertissement à l’étape de
+vérification.
 
-### How listing links are read {#how-listing-links-are-read}
+### Comment les liens d’annonces sont lus {#how-listing-links-are-read}
 
 <!-- covers APPS-IMP-24..26, APPS-IMP-28 -->
 
-The importer reads the link of every row that is missing a description, pay, workplace or date
-posted. Requests to one site are 2 seconds apart. When you stop the reading, rows not yet read keep
-the sheet's values. A link that can't be read does not stop its row from importing.
+L’import lit le lien de chaque ligne à laquelle manque une description, une rémunération, un mode de travail ou
+une date de publication. Les demandes à un même site sont espacées de 2 secondes. Quand vous arrêtez la lecture,
+les lignes non encore lues gardent les valeurs de la feuille. Un lien qui ne peut pas être lu n’empêche pas
+l’import de sa ligne.
 
-### What the AI helpers send {#what-the-ai-helpers-send}
+### Ce qu’envoient les aides de l’IA {#what-the-ai-helpers-send}
 
 <!-- covers APPS-IMP-20..23 -->
 
-Both helpers use the model last chosen for the journal's AI interview. "Suggest mapping" sends the
-header and the first 20 data rows. "Rewrite rows with AI" sends the sheet's rows. A row the AI
-judges is not an application can't be imported. See [AI setup](/fr/guide/ai).
+Les deux aides utilisent le dernier modèle choisi pour l’interview par l’IA du journal. « Suggérer les
+correspondances » envoie l’en-tête et les 20 premières lignes de données. « Réécrire les lignes avec l’IA »
+envoie les lignes de la feuille. Une ligne qui, d’après l’IA, n’est pas une candidature ne peut pas être
+importée. Consultez [Configuration de l’IA](/fr/guide/ai).
 
-### Duplicates and companies {#duplicates-and-companies}
+### Doublons et entreprises {#duplicates-and-companies}
 
 <!-- covers APPS-IMP-14, APPS-IMP-15, APPS-IMP-17 -->
 
-A row is a duplicate when its link, or its company and title together, match an application already
-in the job search or an earlier row.
+Une ligne est un doublon quand son lien, ou son entreprise et son intitulé pris ensemble, correspondent à une
+candidature déjà présente dans la recherche d’emploi ou à une ligne précédente.
 
-A company name that matches one of your companies links to that company. Matching ignores letter
-case, punctuation and legal suffixes such as "Inc". Any other name creates one new company, shared
-by every row that names it.
+Un nom d’entreprise qui correspond à l’une de vos entreprises est rattaché à celle-ci. La comparaison ignore les
+majuscules, la ponctuation et les suffixes juridiques comme « Inc ». Tout autre nom crée une seule nouvelle
+entreprise, partagée par toutes les lignes qui le citent.
 
-### The timeline an imported application gets {#the-timeline-an-imported-application-gets}
+### La chronologie d’une candidature importée {#the-timeline-an-imported-application-gets}
 
 <!-- covers APPS-IMP-16 -->
 
-Each imported application starts with a "Saved" event dated the date applied, or the moment of the
-import when the row has none. A row with a date applied also gets an Applied event on that date.
-The row's current status follows as an event that has happened, with no date, unless the Saved or
-Applied event already stands for it.
+Chaque candidature importée commence par un événement « Enregistrée » daté du jour de la candidature, ou du
+moment de l’import quand la ligne n’a pas de date. Une ligne qui a une date de candidature reçoit aussi un
+événement « Envoyée » à cette date. Le statut actuel de la ligne suit sous la forme d’un événement ayant eu
+lieu, sans date, sauf si l’événement « Enregistrée » ou « Envoyée » le représente déjà.

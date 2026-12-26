@@ -1,268 +1,278 @@
 ---
-title: Resumes and cover letters
-description: Make a resume or cover letter for an application, write it in markdown, preview and check the PDF, export it, and keep your documents organized.
+title: Lebensläufe und Anschreiben
+description: Erstelle einen Lebenslauf oder ein Anschreiben für eine Bewerbung, schreib in Markdown, prüfe die Vorschau und das PDF, exportiere es und halte deine Dokumente in Ordnung.
 ---
 
-# Resumes and cover letters {#resumes-and-cover-letters}
+# Lebensläufe und Anschreiben {#resumes-and-cover-letters}
 
-The Resumes page is where you write resumes and cover letters, see them as PDFs and keep a set for
-each application. You write in markdown, and the app turns it into a PDF as you type. This page
-follows one document from creating it to uploading it.
+Auf der Seite „Dokumente“ schreibst du Lebensläufe und Anschreiben, siehst sie als PDF und bewahrst für jede
+Bewerbung ihre Unterlagen auf. Du schreibst in Markdown, und die App macht daraus beim Tippen ein PDF. Diese
+Seite begleitet ein Dokument vom Erstellen bis zum Hochladen.
 
-Four more pages go deeper:
+Vier weitere Seiten gehen tiefer:
 
-- [Resume markdown, styles and templates](/de/guide/resume-markdown): how a document is written, how
-  to change its style, and how templates work.
-- [Custom resume styles](/de/guide/resume-styling): editing the style file or writing your own, for
-  layouts the Style form can't do.
-- [Version history and sent copies](/de/guide/resume-history): older versions, deleted documents and
-  what you sent.
-- [AI chat on the Resumes page](/de/guide/resume-ai): asking an AI to edit a document or draft an
-  answer.
+- [Lebenslauf-Markdown, Stile und Vorlagen](/de/guide/resume-markdown): wie ein Dokument geschrieben wird, wie du
+  seinen Stil änderst und wie Vorlagen funktionieren.
+- [Eigene Lebenslauf-Stile](/de/guide/resume-styling): die Stildatei bearbeiten oder eine eigene schreiben, für
+  Layouts, die das Stil-Formular nicht kann.
+- [Versionsverlauf und gesendete Kopien](/de/guide/resume-history): ältere Versionen, gelöschte Dokumente und was
+  du gesendet hast.
+- [KI-Chat auf der Seite „Dokumente“](/de/guide/resume-ai): eine KI bitten, ein Dokument zu bearbeiten oder eine
+  Antwort zu entwerfen.
 
-## Create a resume or cover letter {#create-a-resume-or-cover-letter}
+## Einen Lebenslauf oder ein Anschreiben erstellen {#create-a-resume-or-cover-letter}
 
 <!-- covers RES-28, RES-29, RES-30, RES-48, RES-49, RES-66 -->
 
-A document usually starts from an application, so the resume you send to a job is kept with that
-job.
+Ein Dokument beginnt meist bei einer Bewerbung. So bleibt der Lebenslauf, den du für einen Job verschickst, bei
+diesem Job.
 
-1. On the "Documents" tab, find the application under "Applications".
-2. Click its "Add" (+) button, or right-click it, and pick "New resume" or "New cover letter".
-3. Pick the template to start from. To start from a document you made for another application
-   instead, pick it under "Or copy another application's resume" (or "cover letter").
-4. Click "Create".
+1. Suche auf dem Tab „Dokumente“ unter „Bewerbungen“ die Bewerbung.
+2. Klicke dort auf die Schaltfläche „Hinzufügen“ (+) oder mit der rechten Maustaste auf die Bewerbung und wähle
+   „Neuer Lebenslauf“ oder „Neues Anschreiben“.
+3. Wähle die Vorlage, die als Grundlage dient. Soll es stattdessen ein Dokument sein, das du für eine andere
+   Bewerbung erstellt hast, wähle es unter „Oder den Lebenslauf einer anderen Bewerbung kopieren“ (oder „das
+   Anschreiben“).
+4. Klicke auf „Erstellen“.
 
-The new document opens in a tab, already linked to the application. It is a copy, so editing it
-never changes the template or any other document. A new cover letter has the application's company,
-job title and today's date filled in.
+Das neue Dokument öffnet sich in einem Tab und ist schon mit der Bewerbung verknüpft. Es ist eine Kopie.
+Änderungen daran wirken sich nie auf die Vorlage oder ein anderes Dokument aus. Bei einem neuen Anschreiben sind
+Unternehmen und Jobtitel der Bewerbung und das heutige Datum schon eingetragen.
 
-The first time you open the page with an empty resume folder, the app writes starter templates for
-a resume and a cover letter, with your name and contact details from your profile in the
+Wenn du die Seite zum ersten Mal mit einem leeren Lebenslauf-Ordner öffnest, legt die App Startvorlagen für
+einen Lebenslauf und ein Anschreiben an, mit deinem Namen und deinen Kontaktdaten aus deinem Profil im
 [Journal](/de/guide/journal).
 
-To make a document that belongs to no application, click the + on "Other documents" and pick "New
-from template…". If you already have a file, such as a PDF you made elsewhere, you can attach it to
-the application instead. See [Where a new document goes](#where-a-new-document-goes).
+Für ein Dokument, das zu keiner Bewerbung gehört, klicke bei „Andere Dokumente“ auf das + und wähle „Neu aus
+Vorlage …“. Wenn du schon eine Datei hast, zum Beispiel ein PDF, das du woanders erstellt hast, kannst du sie
+stattdessen an die Bewerbung anhängen. Siehe [Wo ein neues Dokument landet](#where-a-new-document-goes).
 
-## Write and save {#write-and-save}
+## Schreiben und speichern {#write-and-save}
 
 <!-- covers RES-9, RES-10, RES-12, RES-13, RES-36, RES-38, RES-40, RES-42, RES-44 -->
 
-A document opens as markdown text.
-[Resume markdown, styles and templates](/de/guide/resume-markdown) explains what to type. The tab's
-header has three things that save typing:
+Ein Dokument öffnet sich als Markdown-Text. [Lebenslauf-Markdown, Stile und Vorlagen](/de/guide/resume-markdown)
+erklärt, was du eingibst. Die Kopfzeile des Tabs hat drei Dinge, die dir Tipparbeit ersparen:
 
-- The formatting buttons wrap the selected text in bold, italic, a link and so on.
-- The "Insert" menu adds ready-made pieces with placeholders to fill in: a section, a job or
-  project entry, a skills line and a page break for a resume, and a greeting and a closing for a
-  cover letter.
-- "Insert my details", last in the "Insert" menu, fills your name, email, phone, location and links
-  from your profile in the Journal.
+- Die Schaltflächen zur Formatierung machen den markierten Text fett, kursiv, zum Link und so weiter.
+- Das Menü „Einfügen“ ergänzt fertige Bausteine mit Platzhaltern zum Ausfüllen: beim Lebenslauf einen Abschnitt,
+  einen Job- oder Projekteintrag, eine Skills-Zeile und einen Seitenumbruch, beim Anschreiben eine Anrede und
+  eine Grußformel.
+- „Daten aus Journal einfügen“, ganz unten im Menü „Einfügen“, trägt Name, E-Mail, Telefon, Ort und Links aus
+  deinem Profil im Journal ein.
 
-If the document is linked to an application, click the briefcase button ("Job description") to open
-that job's description beside it, so you can write against the listing.
+Wenn das Dokument mit einer Bewerbung verknüpft ist, klicke auf die Schaltfläche mit der Aktentasche
+(„Stellenbeschreibung“), um die Beschreibung dieses Jobs daneben zu öffnen. So kannst du passend zur Anzeige
+schreiben.
 
-Misspelled words are underlined in red. Put the cursor on one and open its quick fix (the
-lightbulb, or Ctrl+. and Cmd+. on macOS) to pick a replacement or add the word to the dictionary.
+Falsch geschriebene Wörter sind rot unterstrichen. Setze den Cursor auf eines und öffne die schnelle Korrektur
+(die Glühbirne oder Strg+., auf macOS Cmd+.), um einen Ersatz zu wählen oder das Wort ins Wörterbuch
+aufzunehmen.
 
-Press Ctrl+S (Cmd+S on macOS) to save. Edits are not saved until you do, and a dot on the tab marks
-unsaved changes. Closing the window can't save for you, so save first.
+Drücke Strg+S (Cmd+S auf macOS), um zu speichern. Vorher sind Änderungen nicht gespeichert, und ein Punkt am Tab
+kennzeichnet ungespeicherte Änderungen. Beim Schließen des Fensters kann nicht für dich gespeichert werden.
+Speichere also vorher.
 
-## Preview the PDF {#preview-the-pdf}
+## Die PDF-Vorschau ansehen {#preview-the-pdf}
 
 <!-- covers RES-14, RES-21, RES-24, RES-32 -->
 
-Click the arrow button in a markdown tab's header ("Open PDF in a new tab") to open the document's
-PDF beside it. The PDF updates after every edit, unsaved edits included, so you can watch a line
-wrap or a page fill as you type.
+Klicke in der Kopfzeile eines Markdown-Tabs auf die Schaltfläche mit dem Pfeil („PDF in neuem Tab öffnen“), um
+das PDF des Dokuments daneben zu öffnen. Es aktualisiert sich nach jeder Änderung, auch nach ungespeicherten. So
+siehst du beim Tippen, wie eine Zeile umbricht oder eine Seite voll wird.
 
-Keep an eye on the checks button in the preview's header. It turns the warning color when the
-document is longer than your page limit, which is 1 page unless you change it, or when another check
-warns.
+Behalte die Schaltfläche für die Checks oben in der Vorschau im Auge. Sie nimmt die Warnfarbe an, wenn das
+Dokument länger ist als dein Seitenlimit, das 1 Seite beträgt, solange du es nicht änderst, oder wenn ein
+anderer Check warnt.
 
-If rendering as you type gets in the way, click the "Render options" button (the three dots) in the
-preview's header and turn off "Auto-render". The preview then reads "Out of date" until you click
-the "Rerender" button beside it or save. [How the PDF is made](#how-the-pdf-is-made) covers failed
-renders and missing fonts.
+Wenn dich das Rendern beim Tippen stört, klicke oben in der Vorschau auf die Schaltfläche „Render-Optionen“ (die
+drei Punkte) und schalte „Automatisch rendern“ aus. In der Vorschau steht dann „Veraltet“, bis du daneben auf
+„Neu rendern“ klickst oder speicherst. [So entsteht das PDF](#how-the-pdf-is-made) erklärt, was bei
+fehlgeschlagenem Rendern und fehlenden Schriftarten passiert.
 
-## Check a resume before you send it {#check-a-resume-before-you-send-it}
+## Einen Lebenslauf prüfen, bevor du ihn sendest {#check-a-resume-before-you-send-it}
 
 <!-- covers RES-141, RES-142 -->
 
-Many employers run resumes through a parser before a person reads them. The checks read your PDF the
-way a parser would and tell you what it would miss.
+Viele Unternehmen schicken Lebensläufe durch einen Parser, bevor ein Mensch sie liest. Die Checks lesen dein PDF
+so, wie es ein Parser tun würde, und sagen dir, was ihm entgehen würde.
 
-Once a document has rendered, a button in the preview's header shows how many checks passed, such
-as "6/6", or "5/6" with a warning icon when one needs a look. Click it to open the list over the
-PDF, fix what it names, and the checks run again on the next render. On a resume linked to an application, one check lists the skills from the listing that your
-resume doesn't mention.
+Sobald ein Dokument gerendert ist, zeigt eine Schaltfläche oben in der Vorschau, wie viele Checks bestanden
+sind, zum Beispiel „6/6“, oder „5/6“ mit einem Warnsymbol, wenn du dir einen ansehen solltest. Klicke darauf, um
+die Liste über dem PDF zu öffnen, und behebe, was sie nennt. Beim nächsten Rendern laufen die Checks erneut. Bei
+einem Lebenslauf, der mit einer Bewerbung verknüpft ist, führt ein Check die Skills aus der Anzeige auf, die
+dein Lebenslauf nicht erwähnt.
 
-[What the checks look for](#what-the-checks-look-for) has the full list.
+Unter [Worauf die Checks achten](#what-the-checks-look-for) steht die vollständige Liste.
 
-## Export the PDF {#export-the-pdf}
+## Das PDF exportieren {#export-the-pdf}
 
 <!-- covers RES-121, RES-122 -->
 
-When the document is ready, save it first. Then get a file you can upload in one of two ways:
+Wenn das Dokument fertig ist, speichere es zuerst. Dann bekommst du auf zwei Wegen eine Datei zum Hochladen:
 
-- Click the "Save PDF as…" button (the download arrow) in the header of the document's PDF tab. The
-  suggested file name is built from your name, the company and the kind, such as "Jane Doe - Acme -
-  Resume.pdf".
-- Drag the grip beside it straight into a browser's upload field or a folder, which skips the save
-  dialog.
+- Klicke in der Kopfzeile des PDF-Tabs auf die Schaltfläche „PDF speichern unter …“ (den Download-Pfeil). Der
+  vorgeschlagene Dateiname setzt sich aus deinem Namen, dem Unternehmen und der Art zusammen, zum Beispiel „Jane
+  Doe - Acme - Resume.pdf“.
+- Zieh den Griff daneben direkt in das Upload-Feld eines Browsers oder in einen Ordner. Dann entfällt das
+  Fenster zum Speichern.
 
-After you upload a document, [mark it as sent](/de/guide/resume-history#mark-a-document-as-sent) to
-keep a record of that exact version.
+Wenn du ein Dokument hochgeladen hast, [markiere es als
+gesendet](/de/guide/resume-history#mark-a-document-as-sent), um genau diese Version festzuhalten.
 
-## Answer application questions {#answer-application-questions}
+## Fragen zur Bewerbung beantworten {#answer-application-questions}
 
 <!-- covers RES-47, RES-48, RES-182, RES-183 -->
 
-Application forms often ask questions of their own. An application's questions are listed under its
-documents, so you can write the answers next to the resume. They are the same questions as on the
-application's own page, and the two places stay in step.
+Bewerbungsformulare stellen oft eigene Fragen. Die Fragen einer Bewerbung stehen unter ihren Dokumenten, damit
+du die Antworten neben dem Lebenslauf schreiben kannst. Es sind dieselben Fragen wie auf der Seite der Bewerbung
+selbst, und beide Stellen bleiben auf demselben Stand.
 
-To add one, pick "Add question" from the application's + button. Click a question to open it in a
-tab with its text, an optional character limit and your answer. Unlike a document, an answer saves
-on its own shortly after you stop typing. With AI features on, the AI can
-[draft the answer](/de/guide/resume-ai#draft-answers-to-application-questions).
+Um eine hinzuzufügen, wähle bei der Bewerbung über das + „Frage hinzufügen“. Klicke auf eine Frage, um sie in
+einem Tab zu öffnen, mit ihrem Text, einem optionalen Zeichenlimit und deiner Antwort. Anders als ein Dokument
+speichert sich eine Antwort von selbst, kurz nachdem du aufhörst zu tippen. Mit eingeschalteten KI-Funktionen
+kann die KI [die Antwort entwerfen](/de/guide/resume-ai#draft-answers-to-application-questions).
 
-## Find and organize documents {#find-and-organize-documents}
+## Dokumente finden und ordnen {#find-and-organize-documents}
 
 <!-- covers RES-45, RES-46, RES-47, RES-50, RES-51, RES-53, RES-191, RES-193, RES-197..200 -->
 
-The panel on the left has two tabs. "Documents" lists the current job search's applications, each
-with the documents linked to it, and then "Other documents": everything in your resume folder that
-no application links to. "Templates" lists the documents that new ones are copied from.
+Der Bereich links hat zwei Tabs. „Dokumente“ zeigt die Bewerbungen der aktuellen Jobsuche, jeweils mit den
+verknüpften Dokumenten, und dann „Andere Dokumente“: alles in deinem Lebenslauf-Ordner, das mit keiner Bewerbung
+verknüpft ist. „Vorlagen“ zeigt die Dokumente, von denen neue kopiert werden.
 
-To narrow a long list, type in the search field, or use "Filter" to hide applications that have no
-documents or that are closed. "Sort" changes the order. Its "Needs work" order puts the saved
-applications that have no documents yet first, which shows you what to write next.
+Um eine lange Liste einzugrenzen, tippe in das Suchfeld oder blende mit „Filtern“ Bewerbungen aus, die keine
+Dokumente haben oder abgeschlossen sind. „Sortieren“ ändert die Reihenfolge. „Noch zu bearbeiten“ stellt dabei
+gespeicherte Bewerbungen nach vorn, die noch keine Dokumente haben. So siehst du, was als Nächstes zu schreiben
+ist.
 
-You can group applications and other documents into folders of your own with "New folder", then
-drag things into them. Filing something in the panel never moves the file on disk.
+Mit „Neuer Ordner“ kannst du Bewerbungen und andere Dokumente in eigene Ordner gruppieren und Dinge
+hineinziehen. Etwas hier einzusortieren, verschiebt nie die Datei auf der Festplatte.
 
-Right-click a document to rename, unlink or delete it.
-[What rename, unlink and delete do](#what-rename-unlink-and-delete-do) says what each touches.
+Klicke mit der rechten Maustaste auf ein Dokument, um es umzubenennen, seine Verknüpfung zu lösen oder es zu
+löschen. Unter [Was Umbenennen, Verknüpfung lösen und Löschen bewirken](#what-rename-unlink-and-delete-do)
+steht, was jeweils betroffen ist.
 
-Document tabs can be dragged side by side as on the
-[Applications](/de/guide/applications#compare-applications-side-by-side) page, and your open tabs come
-back the next time you open the page.
+Dokument-Tabs lassen sich wie auf der Seite [Bewerbungen](/de/guide/applications#compare-applications-side-by-side)
+nebeneinander ziehen, und deine offenen Tabs sind beim nächsten Öffnen der Seite wieder da.
 
-## How it works {#how-it-works}
+## So funktioniert es {#how-it-works}
 
-The rules behind this page, for when you want to know why the app did what it did.
+Die Regeln hinter dieser Seite, falls du wissen möchtest, warum die App etwas so gemacht hat.
 
-### Where your documents live {#where-your-documents-live}
+### Wo deine Dokumente liegen {#where-your-documents-live}
 
 <!-- covers RES-27, RES-155 -->
 
-Each resume or cover letter is a folder of plain files in your resume folder, which is
-`Documents/two weeks` unless you change it in [Settings](/de/guide/settings). You can open, sync or
-back up those files with any other tool.
+Jeder Lebenslauf und jedes Anschreiben ist ein Ordner mit einfachen Dateien in deinem Lebenslauf-Ordner. Das ist
+`Documents/two weeks`, solange du ihn nicht in den [Einstellungen](/de/guide/settings) änderst. Du kannst diese
+Dateien mit jedem anderen Programm öffnen, synchronisieren oder sichern.
 
-The first time you open the page with an empty resume folder, the app writes starter templates for
-a resume and a cover letter, in two styles.
+Wenn du die Seite zum ersten Mal mit einem leeren Lebenslauf-Ordner öffnest, legt die App Startvorlagen für
+einen Lebenslauf und ein Anschreiben in zwei Stilen an.
 
-Settings can list more than one resume folder. Documents from every folder show on the page, and
-everything the app creates goes in the one marked as primary.
+In den Einstellungen kann mehr als ein Lebenslauf-Ordner stehen. Die Seite zeigt Dokumente aus jedem Ordner, und
+alles, was die App erstellt, kommt in den Hauptordner.
 
-### Where a new document goes {#where-a-new-document-goes}
+### Wo ein neues Dokument landet {#where-a-new-document-goes}
 
 <!-- covers RES-66, RES-67, RES-68, RES-120 -->
 
-"Create" copies the source's whole folder, style and images included, to
-`jobs/<Company> - <Job title>/<Name>/` in your resume folder, links the copy to the application and
-opens it. The same dialog opens from an application's own page. See
-[Application details](/de/guide/application-details).
+„Erstellen“ kopiert den ganzen Ordner der Grundlage, samt Stil und Bildern, nach
+`jobs/<Company> - <Job title>/<Name>/` in deinem Lebenslauf-Ordner, verknüpft die Kopie mit der Bewerbung und
+öffnet sie. Dasselbe Fenster öffnet sich auch von der Seite einer Bewerbung aus. Siehe [Details zur
+Bewerbung](/de/guide/application-details).
 
-To attach a file you already have, right-click the application and pick "Attach resume…" or "Attach
-cover letter…". The app keeps its own copy of the file with the application. An attached PDF opens
-in a read-only tab, and other files open in your computer's default app.
+Um eine vorhandene Datei anzuhängen, klicke mit der rechten Maustaste auf die Bewerbung und wähle „Lebenslauf
+anhängen …“ oder „Anschreiben anhängen …“. Die App bewahrt ihre eigene Kopie der Datei bei der Bewerbung auf.
+Ein angehängtes PDF öffnet sich in einem schreibgeschützten Tab, andere Dateien öffnen sich in der Standard-App
+deines Computers.
 
-### What saving writes {#what-saving-writes}
+### Was beim Speichern geschrieben wird {#what-saving-writes}
 
 <!-- covers RES-33, RES-34, RES-64, RES-65, RES-88 -->
 
-The first save adds an `id` line to the settings block at the top of the file. The app uses it to
-keep the document's links to applications when the folder is renamed or moved, so leave it as it
-is.
+Beim ersten Speichern kommt eine Zeile `id` in den Einstellungsblock am Anfang der Datei. Damit behält die App
+die Verknüpfungen des Dokuments mit Bewerbungen, wenn der Ordner umbenannt oder verschoben wird. Lass sie also,
+wie sie ist.
 
-### How the PDF is made {#how-the-pdf-is-made}
+### So entsteht das PDF {#how-the-pdf-is-made}
 
 <!-- covers RES-14, RES-25, RES-162 -->
 
-PDFs are made on your computer by pandoc and typst, two programs that come with the app. Nothing
-goes online to render a document. "Auto-render" is on by default.
+PDFs werden auf deinem Computer von pandoc und typst erstellt, zwei Programmen, die mit der App kommen. Zum
+Rendern eines Dokuments geht nichts online. „Automatisch rendern“ ist standardmäßig eingeschaltet.
 
-If a render fails, the preview shows "Render failed" with the reason and keeps the last good PDF.
-When the error names a line, "Go to line" takes you to it in the markdown. A font that the document
-names but that isn't available is not a failure: the PDF is made in the style's fallback font, and
-a message above the preview names the missing font. See [Fonts](/de/guide/resume-markdown#fonts).
+Wenn das Rendern scheitert, zeigt die Vorschau „Rendern fehlgeschlagen“ mit dem Grund und behält das letzte
+funktionierende PDF. Nennt der Fehler eine Zeile, bringt dich „Zu Zeile“ im Markdown dorthin. Eine Schriftart,
+die das Dokument nennt und die nicht verfügbar ist, gilt nicht als Fehler: Das PDF entsteht mit der
+Ersatzschrift des Stils, und eine Meldung über der Vorschau nennt die fehlende Schriftart. Siehe
+[Schriftarten](/de/guide/resume-markdown#fonts).
 
-### What the checks look for {#what-the-checks-look-for}
+### Worauf die Checks achten {#what-the-checks-look-for}
 
 <!-- covers RES-141..151, RES-218 -->
 
-| Check | Warns when |
+| Check | Warnt, wenn |
 | --- | --- |
-| Page count | The PDF has more pages than your limit. |
-| File size | The PDF is larger than your size limit. |
-| Readable text | The PDF has no text a parser can read, or has characters that can't be read as text, such as icons. |
-| Placeholder text | Text from the starter template is still in the PDF, such as "Your Name" or "Company Name". |
-| Contact details | A parser doesn't find your name, email or phone. |
-| Sections | A parser doesn't find an experience or education section. |
-| Entry dates | A job or school has no date a parser can find. |
-| Date order | An entry sits above a newer one. Jobs and schools are compared separately, with "Present" as newest. |
-| Listing skills | Skills on the linked application's listing aren't in the resume. The missing ones are listed. |
-| Images and tables | The document has an image or a table. Parsers can't read text inside an image and often read a table out of order. |
+| Seitenzahl | Das PDF hat mehr Seiten als dein Limit. |
+| Dateigröße | Das PDF ist größer als dein Größenlimit. |
+| Lesbarer Text | Das PDF enthält keinen Text, den ein Parser lesen kann, oder Zeichen, die sich nicht als Text lesen lassen, zum Beispiel Symbole. |
+| Platzhaltertext | Im PDF steht noch Text aus der Startvorlage, zum Beispiel „Your Name“ oder „Company Name“. |
+| Kontaktdaten | Ein Parser findet deinen Namen, deine E-Mail oder dein Telefon nicht. |
+| Abschnitte | Ein Parser findet keinen Abschnitt für Berufserfahrung oder Ausbildung. |
+| Datumsangaben | Ein Job oder eine Schule hat kein Datum, das ein Parser finden kann. |
+| Reihenfolge | Ein Eintrag steht über einem neueren. Jobs und Schulen werden getrennt verglichen, „Present“ gilt als das neueste Datum. |
+| Skills aus der Anzeige | Skills aus der Anzeige der verknüpften Bewerbung stehen nicht im Lebenslauf. Die fehlenden werden aufgeführt. |
+| Bilder und Tabellen | Das Dokument enthält ein Bild oder eine Tabelle. Parser können Text in einem Bild nicht lesen und lesen Tabellen oft in falscher Reihenfolge. |
 
-A cover letter gets only Page count, File size, Readable text, Placeholder text, and Images and
-tables. To turn a check off or change the page and size limits, go to "Resume checks" in
-[Settings](/de/guide/settings).
+Ein Anschreiben bekommt nur „Seitenzahl“, „Dateigröße“, „Lesbarer Text“, „Platzhaltertext“ sowie „Bilder und
+Tabellen“. Um einen Check auszuschalten oder Seiten- und Größenlimit zu ändern, geh in den
+[Einstellungen](/de/guide/settings) zu „Lebenslauf-Checks“.
 
-### What an export holds {#what-an-export-holds}
+### Was ein Export enthält {#what-an-export-holds}
 
 <!-- covers RES-121, RES-122 -->
 
-The preview's PDF is kept in the app's own data folder, not in your resume folder. "Save PDF as…"
-and the drag handle both use the saved file, not your unsaved edits. "Save PDF as…" asks you to save
-first. A drag can't stop to ask, so its handle reads "Drag saved PDF" when there are edits it leaves
-out.
+Das PDF der Vorschau liegt im Datenordner der App, nicht in deinem Lebenslauf-Ordner. „PDF speichern unter …“
+und der Griff zum Ziehen verwenden beide die gespeicherte Datei, nicht deine ungespeicherten Änderungen. „PDF
+speichern unter …“ bittet dich, zuerst zu speichern. Beim Ziehen ist keine Rückfrage möglich. Deshalb steht am
+Griff „Zieh das gespeicherte PDF“, wenn es Änderungen gibt, die nicht enthalten sind.
 
-### What rename, unlink and delete do {#what-rename-unlink-and-delete-do}
+### Was Umbenennen, Verknüpfung lösen und Löschen bewirken {#what-rename-unlink-and-delete-do}
 
 <!-- covers RES-53, RES-55, RES-56, RES-199, RES-200 -->
 
-- "Rename" renames the document's folder on disk. Its links to applications are kept.
-- "Unlink" removes the document from that application and leaves the file alone.
-- "Delete" sends the document's whole folder to your computer's trash and removes its link from
-  every application. You can bring it back from the
-  [version history](/de/guide/resume-history#restore-a-deleted-document), but not its links.
+- „Umbenennen“ benennt den Ordner des Dokuments auf der Festplatte um. Seine Verknüpfungen mit Bewerbungen
+  bleiben.
+- „Verknüpfung lösen“ entfernt das Dokument aus dieser Bewerbung und lässt die Datei in Ruhe.
+- „Löschen“ legt den ganzen Ordner des Dokuments in den Papierkorb deines Computers und entfernt seine
+  Verknüpfung aus jeder Bewerbung. Du kannst es aus dem
+  [Versionsverlauf](/de/guide/resume-history#restore-a-deleted-document) zurückholen, seine Verknüpfungen aber
+  nicht.
 
-The folders you make with "New folder" exist only in the panel. Filing something never moves or
-changes the file on disk, and deleting a folder deletes nothing that was in it. Folders under
-"Applications" belong to the current job search.
+Die Ordner, die du mit „Neuer Ordner“ anlegst, gibt es nur in diesem Bereich. Etwas einzusortieren, verschiebt
+oder ändert nie die Datei auf der Festplatte, und beim Löschen eines Ordners wird nichts gelöscht, was darin
+war. Ordner unter „Bewerbungen“ gehören zur aktuellen Jobsuche.
 
-### When another program changes your files {#when-another-program-changes-your-files}
+### Wenn ein anderes Programm deine Dateien ändert {#when-another-program-changes-your-files}
 
 <!-- covers RES-58, RES-60, RES-61, RES-62, RES-63, RES-93, RES-213 -->
 
-Your documents are ordinary files, so a text editor, a sync client or your file manager can change
-them while the app is open. The app notices within about a second. What happens to an open
-document depends on what changed:
+Deine Dokumente sind gewöhnliche Dateien. Ein Texteditor, ein Sync-Programm oder dein Dateimanager kann sie also
+ändern, während die App geöffnet ist. Die App merkt das innerhalb von etwa einer Sekunde. Was mit einem
+geöffneten Dokument passiert, hängt davon ab, was sich geändert hat:
 
-| What happened to the file | What the app does |
+| Was mit der Datei passiert ist | Was die App tut |
 | --- | --- |
-| Changed, and you have no unsaved edits | The tab takes the new text and the PDF re-renders. |
-| Changed, and you have unsaved edits | Your edits stay, and a bar says the file was changed outside the app. "Compare" shows the two side by side. "Take theirs" replaces your text with the file's. "Keep mine" keeps yours, and your next save overwrites the file. |
-| Renamed or moved within the folder | The document carries on under its new name, with its unsaved edits and its links to applications. |
-| Deleted or moved out of the folder | The text stays in the tab and counts as unsaved. "Save" writes it back where it was. |
+| Geändert, und du hast keine ungespeicherten Änderungen | Der Tab übernimmt den neuen Text, und das PDF wird neu gerendert. |
+| Geändert, und du hast ungespeicherte Änderungen | Deine Änderungen bleiben, und eine Leiste sagt, dass die Datei außerhalb der App geändert wurde. „Vergleichen“ zeigt beide Fassungen nebeneinander. „Externe übernehmen“ ersetzt deinen Text durch den der Datei. „Meine behalten“ behält deinen, und dein nächstes Speichern überschreibt die Datei. |
+| Innerhalb des Ordners umbenannt oder verschoben | Das Dokument läuft unter seinem neuen Namen weiter, mit seinen ungespeicherten Änderungen und seinen Verknüpfungen mit Bewerbungen. |
+| Gelöscht oder aus dem Ordner verschoben | Der Text bleibt im Tab und gilt als ungespeichert. „Speichern“ schreibt ihn an den alten Ort zurück. |
 
-If you duplicate a document's folder in your file manager, the app gives the copy an `id` of its
-own, and application links stay with the original.
+Wenn du den Ordner eines Dokuments in deinem Dateimanager duplizierst, gibt die App der Kopie eine eigene `id`,
+und die Verknüpfungen mit Bewerbungen bleiben beim Original.
 
-A `.md` file you put in the resume folder yourself is listed under "Other documents" but doesn't
-open or render yet. Click it and choose "Make document". The app moves it into a folder of its own
-and gives it the Classic style.
+Eine `.md`-Datei, die du selbst in den Lebenslauf-Ordner legst, steht unter „Andere Dokumente“, lässt sich aber
+noch nicht öffnen oder rendern. Klicke darauf und wähle „In Dokument umwandeln“. Die App verschiebt sie in einen
+eigenen Ordner und gibt ihr den Stil „Classic“.

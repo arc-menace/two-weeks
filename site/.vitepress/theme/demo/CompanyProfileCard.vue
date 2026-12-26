@@ -309,7 +309,7 @@ dd {
 }
 
 .chips-label {
-    width: 3rem;
+    min-width: 3.5rem;
     color: var(--ink-soft);
 }
 

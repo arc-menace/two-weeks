@@ -1,159 +1,167 @@
 ---
-title: Journal
-description: What the journal is for, how to fill it in from a resume, by hand or through an AI interview, and what those AI tools are given.
+title: Journal de carrière
+description: À quoi sert le journal, comment le remplir depuis un CV, à la main ou avec une interview par l’IA, et ce que reçoivent ces outils d’IA.
 ---
 
-# Journal {#journal}
+# Journal de carrière {#journal}
 
-The journal is your record of your career: the jobs you have held, what you did in them, and what
-you learned. Tailored resumes and the AI tools draw on it, so what you write here is the material
-they work from. Write it once, in as much detail as you like, and reuse it for every application.
+Le journal est la mémoire de votre carrière : les postes que vous avez occupés, ce que vous y avez fait et ce
+que vous avez appris. Les CV adaptés et les outils d’IA y puisent : ce que vous écrivez ici est la matière avec
+laquelle ils travaillent. Écrivez-le une fois, avec autant de détails que vous le souhaitez, et réutilisez-le
+pour chaque candidature.
 
-This page starts with the fastest way to fill the journal and then covers adding to it over time.
+Cette page commence par le moyen le plus rapide de remplir le journal, puis explique comment l’enrichir au fil
+du temps.
 
-## Start with your profile {#start-with-your-profile}
+## Commencer par votre profil {#start-with-your-profile}
 
 <!-- covers JRN-1, JRN-PR-1 -->
 
-Fill in "Profile" first: your name, contact details and links such as LinkedIn or a portfolio.
-Resumes use them for their header, so you type them once here and never again.
+Remplissez d’abord « Profil » : votre nom, vos coordonnées et des liens comme LinkedIn ou un portfolio. Les CV
+s’en servent pour leur en-tête : vous les saisissez donc ici une fois pour toutes.
 
-## Import from a resume {#import-from-a-resume}
+## Importer depuis un CV {#import-from-a-resume}
 
 <!-- covers JRN-IMP-1..3, JRN-IMP-5, JRN-IMP-6, JRN-IMP-14 -->
 
-If you already have a resume, let the AI read it and fill in the journal for you. This is the
-quickest start, and it needs AI features on. See [AI setup](/fr/guide/ai).
+Si vous avez déjà un CV, laissez l’IA le lire et remplir le journal pour vous. C’est le départ le plus rapide,
+et il faut que les fonctionnalités d’IA soient activées. Consultez [Configuration de l’IA](/fr/guide/ai).
 
-1. Click "Import from resume" at the top of the page.
-2. Choose a .pdf, .docx, .txt or .md file and click "Read resume". A long resume can take a few
-   minutes.
-3. Review what it found, untick anything you don't want, and save.
+1. Cliquez sur « Importer depuis un CV » en haut de la page.
+2. Choisissez un fichier .pdf, .docx, .txt ou .md et cliquez sur « Lire le CV ». Un long CV peut prendre
+   quelques minutes.
+3. Vérifiez ce qui a été trouvé, décochez ce que vous ne voulez pas et enregistrez.
 
-Nothing is written until you save, and an import never deletes anything. Use the original Word file
-or a PDF exported from it. A scanned resume is only an image, so no text can be read from it.
+Rien n’est écrit tant que vous n’enregistrez pas, et un import ne supprime jamais rien. Utilisez le fichier Word
+d’origine ou un PDF exporté depuis celui-ci. Un CV numérisé n’est qu’une image : aucun texte ne peut y être lu.
 
-You can import again later, with a newer resume for example. The AI is sent the resume's text and
-your saved journal so it can merge the two. See
-[How a resume import merges](#how-a-resume-import-merges).
+Vous pouvez refaire un import plus tard, par exemple avec un CV plus récent. L’IA reçoit le texte du CV et votre
+journal enregistré, afin de pouvoir fusionner les deux. Consultez [Comment un import de CV est
+fusionné](#how-a-resume-import-merges).
 
-## Record a job and its highlights {#record-a-job-and-its-highlights}
+## Noter un poste et ses faits marquants {#record-a-job-and-its-highlights}
 
 <!-- covers JRN-WE-1..3, JRN-WE-5, JRN-EN-1, JRN-EN-2 -->
 
-A resume holds the short version of a job. The journal is where you keep the long one.
+Un CV contient la version courte d’un poste. Le journal est l’endroit où vous gardez la version longue.
 
-1. Click "Add experience".
-2. Fill in the title, company, months and a description of the role. Only the title is required.
-3. Tag the job with the skills it used.
-4. Save, then add highlights under the job.
+1. Cliquez sur « Ajouter une expérience ».
+2. Remplissez l’intitulé, l’entreprise, les mois et une description du poste. Seul l’intitulé est obligatoire.
+3. Ajoutez en tags les compétences que ce poste a mobilisées.
+4. Enregistrez, puis ajoutez des faits marquants sous le poste.
 
-A highlight is one specific thing worth remembering: a project, an accomplishment, a shoutout from a
-colleague. Give it a title, and where you can, key metrics such as "40%" and "faster builds". The
-resume and AI tools work from your highlights, so specific ones are worth the effort.
+Un fait marquant est une chose précise dont il vaut la peine de se souvenir : un projet, une réussite, les
+félicitations d’un collègue. Donnez-lui un titre et, si vous le pouvez, des chiffres clés comme « 40 % » et
+« de temps de build en moins ». Les outils de CV et d’IA travaillent à partir de vos faits marquants : ceux qui
+sont précis méritent donc l’effort.
 
-Descriptions and notes are markdown, so bullets pasted from an old resume keep their shape.
+Les descriptions et les notes sont en markdown : les puces collées depuis un ancien CV gardent leur forme.
 
-## Let the AI interview you {#let-the-ai-interview-you}
+## Laisser l’IA vous interviewer {#let-the-ai-interview-you}
 
 <!-- covers JRN-AI-1, JRN-AI-5, JRN-AI-6, JRN-AI-8, JRN-AI-20..22, JRN-AI-25 -->
 
-Writing up a job from a blank page is hard. In an interview, the AI asks you about one job and
-writes the draft, with highlights, from your answers. It needs AI features on.
+Décrire un poste en partant d’une page blanche est difficile. Dans une interview, l’IA vous pose des questions
+sur un poste et rédige le brouillon, avec des faits marquants, à partir de vos réponses. Il faut que les
+fonctionnalités d’IA soient activées.
 
-1. Click "Interview me" on a new work experience, or beside "Edit" on a saved one.
-2. Click "Start interview" and answer the questions. The draft builds up beside the chat as you go.
-3. Correct the draft yourself at any point. The AI is told your version is final.
-4. Click "Wrap up" when you have said enough.
-5. Save. For a new job, "Fill in the form" puts the draft in the form for you to check and save. For
-   a saved job, "Save changes" writes the draft straight to it, so read it first.
+1. Cliquez sur « M’interviewer » sur une nouvelle expérience professionnelle, ou à côté de « Modifier » sur
+   une expérience enregistrée.
+2. Cliquez sur « Démarrer l’interview » et répondez aux questions. Le brouillon se construit à côté du chat au
+   fur et à mesure.
+3. Corrigez vous-même le brouillon à tout moment. L’IA est informée que votre version fait foi.
+4. Terminez l’interview quand vous en avez assez dit.
+5. Enregistrez. Pour un nouveau poste, le brouillon est placé dans le formulaire, où vous le vérifiez avant de
+   l’enregistrer. Pour un poste enregistré, « Enregistrer les modifications » y écrit directement le
+   brouillon : relisez-le donc d’abord.
 
-Nothing reaches the journal until you save. You can close the interview and come back to it later.
-The conversation is kept with the job, and a later interview on the same job picks up from what is
-already there and asks about what is vague or missing.
+Rien n’arrive dans le journal tant que vous n’enregistrez pas. Vous pouvez fermer l’interview et y revenir plus
+tard. La conversation est conservée avec le poste, et une interview ultérieure sur le même poste repart de ce
+qui existe déjà et pose des questions sur ce qui est vague ou manquant.
 
-The interview runs through your AI provider.
-[What the interview is given](#what-the-interview-is-given) lists what it sees.
+L’interview passe par votre fournisseur d’IA. [Ce que reçoit l’interview](#what-the-interview-is-given) liste ce
+qu’il voit.
 
-## Add the rest of your history {#add-the-rest-of-your-history}
+## Ajouter le reste de votre parcours {#add-the-rest-of-your-history}
 
 <!-- covers JRN-ED-1, JRN-CE-1, JRN-AW-1, JRN-NO-1, JRN-OW-1 -->
 
-Work is not the whole picture. The page has a section for each other kind of record:
+Le travail ne dit pas tout. La page a une section pour chaque autre type d’élément :
 
-- "Outside work" is for highlights that belong to no job: side projects, volunteering, mentoring.
-- Education, certifications and awards each have their own section.
-- "Notes" takes anything that fits nowhere else.
+- « Hors travail » accueille les faits marquants qui ne relèvent d’aucun poste : projets personnels, bénévolat,
+  mentorat.
+- Les formations, les certifications et les distinctions ont chacune leur section.
+- « Notes » accueille tout ce qui n’a sa place nulle part ailleurs.
 
-## Track your skills {#track-your-skills}
+## Suivre vos compétences {#track-your-skills}
 
 <!-- covers JRN-SK-1..4 -->
 
-You don't keep a separate skill list. The Skills section gathers every skill from the tags on your
-jobs, highlights, education, certifications and awards, and lists each one once.
+Vous n’avez pas à tenir une liste de compétences à part. La section Compétences rassemble toutes celles des tags
+de vos postes, faits marquants, formations, certifications et distinctions, et liste chacune une seule fois.
 
-Click the pencil on a skill tag to set your years of experience with it. The value is shared by
-every tag with that name, so you set it one time. "Add skill" adds one that nothing is tagged with
-yet.
+Cliquez sur le crayon d’un tag de compétence pour indiquer vos années d’expérience. La valeur est partagée par
+tous les tags de ce nom : vous ne l’indiquez donc qu’une fois. « Ajouter une compétence » en ajoute une qui
+n’est encore utilisée comme tag nulle part.
 
-Years are worth setting. A listing's skills are compared with yours on the
-[Applications](/fr/guide/applications#fill-in-the-listing) page, which shows where a job asks for more
-than you have.
+Les années valent la peine d’être indiquées. Les compétences d’une annonce sont comparées aux vôtres dans la
+page [Candidatures](/fr/guide/applications#fill-in-the-listing), qui montre où un poste en demande plus que vous
+n’en avez.
 
-## Add references {#add-references}
+## Ajouter des références {#add-references}
 
 <!-- covers JRN-REF-2, JRN-REF-3, JRN-REF-4, JRN-REF-6 -->
 
-A reference is a contact who can vouch for your time at a job. Add them while you remember who they
-are, and they are ready when an employer asks.
+Une référence est un contact qui peut témoigner de votre travail dans un poste. Ajoutez vos références tant que
+vous vous souvenez d’elles, et elles seront prêtes quand un employeur les demandera.
 
-Under a work experience's References, click "Add reference", pick a person or create one, and say
-how you worked together. Click a reference's name to open the contact, where you record how to reach
-them and whether they have agreed to be a reference.
+Sous les références d’une expérience professionnelle, cliquez sur « Ajouter une référence », choisissez une
+personne ou créez-en une, et dites comment vous avez travaillé ensemble. Cliquez sur le nom d’une référence pour
+ouvrir le contact, où vous notez comment joindre cette personne et si elle a accepté de servir de référence.
 
-Contacts are shared across the app: the same person can be a reference here, a contact on an
-application and someone at a [company](/fr/guide/companies).
+Les contacts sont communs à toute l’application : la même personne peut être une référence ici, un contact dans
+une candidature et quelqu’un qui travaille dans une [entreprise](/fr/guide/companies).
 
-## How it works {#how-it-works}
+## Comment ça marche {#how-it-works}
 
-The rules behind this page, for when you want to know why the app did what it did.
+Les règles derrière cette page, pour quand vous voulez savoir pourquoi l’application a fait ce qu’elle a fait.
 
-### How skills are counted {#how-skills-are-counted}
+### Comment les compétences sont comptées {#how-skills-are-counted}
 
 <!-- covers JRN-SK-1, JRN-SK-2 -->
 
-Capitalization is ignored, so "python" and "Python" are one skill.
+Les majuscules sont ignorées : « python » et « Python » sont une seule compétence.
 
-### What deleting removes {#what-deleting-removes}
+### Ce qu’efface une suppression {#what-deleting-removes}
 
 <!-- covers JRN-WE-7, JRN-REF-6, BG-7 -->
 
-Deleting a work experience also deletes its highlights and references. Undo brings them back (see
-[Shortcuts and undo](/fr/guide/shortcuts#undo-and-redo)), and it is removed for good 30 days later.
+Supprimer une expérience professionnelle supprime aussi ses faits marquants et ses références. Annuler les fait
+revenir (consultez [Raccourcis clavier et annulation](/fr/guide/shortcuts#undo-and-redo)), et la suppression
+devient définitive 30 jours plus tard.
 
-Removing a reference takes the person off that job only. Deleting the contact removes them
-everywhere.
+Retirer une référence n’enlève la personne que de ce poste. Supprimer le contact l’enlève partout.
 
-### What the interview is given {#what-the-interview-is-given}
+### Ce que reçoit l’interview {#what-the-interview-is-given}
 
 <!-- covers JRN-AI-12..14 -->
 
-The interview is given your answers, the job and its highlights, and from the rest of the journal
-your location, links, education, certifications, awards, notes and skills, so it doesn't ask for
-them. It is never given your email or phone.
+L’interview reçoit vos réponses, le poste et ses faits marquants et, du reste du journal, votre localisation,
+vos liens, formations, certifications, distinctions, notes et compétences, pour ne pas avoir à vous les
+demander. Elle ne reçoit jamais votre e-mail ni votre téléphone.
 
-The prompt goes through the AI provider on your computer to its maker, and two weeks never receives
-a copy. [AI setup](/fr/guide/ai) and [Privacy](/privacy) have the full account.
+Le prompt passe par le fournisseur d’IA de votre ordinateur jusqu’à son éditeur, et two weeks n’en reçoit jamais
+de copie. [Configuration de l’IA](/fr/guide/ai) et [Confidentialité](/privacy) donnent tous les détails.
 
-### How a resume import merges {#how-a-resume-import-merges}
+### Comment un import de CV est fusionné {#how-a-resume-import-merges}
 
 <!-- covers JRN-IMP-7..9, JRN-IMP-16..19 -->
 
-The AI is sent the resume's text along with your saved journal, so it can merge the two. Something
-you already have comes back as an update to that item, never as a second copy. Specific
-accomplishments become highlights, routine duties stay in the job's description, and leftovers such
-as a summary go to Notes.
+L’IA reçoit le texte du CV avec votre journal enregistré, pour pouvoir fusionner les deux. Un élément que vous
+avez déjà revient sous forme de mise à jour de cet élément, jamais comme une deuxième copie. Les réussites
+précises deviennent des faits marquants, les tâches courantes restent dans la description du poste, et ce qui
+reste, comme un résumé, va dans les notes.
 
-An import adds items and fills in or updates fields. It never deletes an item. Changes that would
-replace something you wrote start unticked, so that you decide. Everything an import saves, your
-profile and notes included, can be undone in one step.
+Un import ajoute des éléments et remplit ou met à jour des champs. Il ne supprime jamais un élément. Les
+modifications qui remplaceraient quelque chose que vous avez écrit sont décochées au départ, pour que ce soit
+vous qui décidiez. Tout ce qu’un import enregistre, profil et notes compris, peut être annulé en une seule fois.

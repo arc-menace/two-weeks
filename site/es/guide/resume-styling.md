@@ -1,76 +1,76 @@
 ---
-title: Custom resume styles
-description: Go past the Style form. Edit a resume's style file, write a style of your own, add settings to the Style form, and what the renderer does and doesn't allow.
+title: Estilos de CV personalizados
+description: Ve más allá del formulario de Estilo. Edita el archivo de estilo de un CV, escribe un estilo propio, agrega ajustes al formulario de Estilo y conoce lo que se permite y lo que no al generar el PDF.
 ---
 
-# Custom resume styles {#custom-resume-styles}
+# Estilos de CV personalizados {#custom-resume-styles}
 
-The Style form covers the common choices: paper, margins, font, color and a few layout switches. When
-you want something it doesn't offer, the style itself is a file you can rewrite. This page walks
-through changing a built-in style, writing one of your own and giving it settings. It is for people
-who are comfortable editing a small file of code.
+El formulario de Estilo abarca las opciones comunes: papel, márgenes, fuente, color y algunos ajustes de diseño. Cuando
+quieres algo que no ofrece, el estilo mismo es un archivo que puedes reescribir. Esta página
+explica cómo cambiar un estilo integrado, escribir uno propio y darle ajustes. Es para quienes
+se sienten a gusto editando un archivo pequeño de código.
 
-The same reference is inside the app. Click the question mark button ("Resume guide") in a Style
-tab's header.
+La misma referencia está dentro de la app. Haz clic en el botón del signo de interrogación (“Guía del CV”) en el
+encabezado de una pestaña Estilo.
 
-## Decide how far to go {#decide-how-far-to-go}
+## Decide hasta dónde llegar {#decide-how-far-to-go}
 
 <!-- covers RES-15, RES-114, RES-125, RES-137, RES-138 -->
 
-A resume or cover letter is a folder holding `document.md`, your words, and `style.typ`, its style.
-The style is written in [typst](https://typst.app/docs/), a typesetting language.
+Un CV o una carta de presentación es una carpeta que contiene `document.md`, tus palabras, y `style.typ`, su estilo.
+El estilo está escrito en [typst](https://typst.app/docs/), un lenguaje de composición tipográfica.
 
-There are three levels of control, and each document can sit at any of them. Start at the top and
-go down only when a level can't do what you want:
+Hay tres niveles de control, y cada documento puede estar en cualquiera de ellos. Empieza por el primero y
+baja solo cuando un nivel no pueda hacer lo que quieres:
 
-| Level | What you edit | Good for |
+| Nivel | Qué editas | Sirve para |
 | :- | :- | :- |
-| The Style form | Settings at the top of `document.md` | Paper, margins, font, color, heading look |
-| The style file | `style.typ` | A different layout, new settings of your own |
-| An advanced style | `pandoc-template.typ` | Deciding where every field goes on the page |
+| El formulario de Estilo | Los ajustes al inicio de `document.md` | Papel, márgenes, fuente, color, aspecto de los títulos |
+| El archivo de estilo | `style.typ` | Un diseño distinto, ajustes nuevos propios |
+| Un estilo avanzado | `pandoc-template.typ` | Decidir en qué parte de la página va cada campo |
 
-Every document has its own copy of its style, so you can't break another document by experimenting.
-The old style stays in the [version history](/es/guide/resume-history). When you are happy with a style,
-make the document a [template](/es/guide/resume-markdown#templates) so new documents start from it.
+Cada documento tiene su propia copia de su estilo, así que no puedes descomponer otro documento por experimentar.
+El estilo anterior se conserva en el [historial de versiones](/es/guide/resume-history). Cuando te guste un estilo,
+convierte el documento en una [plantilla](/es/guide/resume-markdown#templates) para que los documentos nuevos partan de él.
 
-## See what a style can change {#see-what-a-style-can-change}
+## Conoce lo que puede cambiar un estilo {#see-what-a-style-can-change}
 
 <!-- covers RES-15, RES-96 -->
 
-The app sets the PDF's title and author. The style decides everything else about how the words look:
+La app define el título y el autor del PDF. El estilo decide todo lo demás sobre cómo se ven las palabras:
 
-- the page: paper size, margins, columns, a footer or page numbers
-- the header: where your name and contact details go, such as centered, on one line, in two columns
-  or in a sidebar
-- section headings: size, color, case, a rule under them, a bar beside them, a filled band
-- entries: how the parts of a `### Title | Company | Location | Dates` line are arranged, such as
-  dates in a column on the left
-- text: fonts, sizes, weights, colors, and the spacing of paragraphs and bullets
-- images: a logo or photo from the document's folder
+- la página: tamaño del papel, márgenes, columnas, un pie de página o números de página
+- el encabezado: dónde van tu nombre y tus datos de contacto, como centrados, en una línea, en dos columnas
+  o en una barra lateral
+- los títulos de sección: tamaño, color, mayúsculas, una línea debajo, una barra al lado, una banda de color
+- las entradas: cómo se acomodan las partes de una línea `### Puesto | Empresa | Ubicación | Fechas`, como las
+  fechas en una columna a la izquierda
+- el texto: fuentes, tamaños, grosores, colores y el espacio entre párrafos y viñetas
+- las imágenes: un logo o una foto de la carpeta del documento
 
-Think about who reads a resume first. Many employers run resumes through a parser, and parsers
-read a single column of real text most reliably. Columns, sidebars and text inside images can come
-out scrambled or not at all. The [resume checks](/es/guide/resumes#check-a-resume-before-you-send-it)
-read your PDF the way a parser would, so run them after a layout change.
+Piensa en quién lee primero un CV. Muchos empleadores pasan los CV por un lector automático, y estos
+leen con mayor precisión una sola columna de texto real. Las columnas, las barras laterales y el texto dentro de imágenes
+pueden salir revueltos o no salir. Las [revisiones del CV](/es/guide/resumes#check-a-resume-before-you-send-it)
+leen tu PDF como lo haría un lector automático, así que hazlas después de cambiar el diseño.
 
-## Edit the style file {#edit-the-style-file}
+## Edita el archivo de estilo {#edit-the-style-file}
 
 <!-- covers RES-103, RES-118, RES-125, RES-137 -->
 
-Editing the file is how you get a layout the form doesn't offer. The style belongs to this one
-document, so a mistake costs nothing elsewhere.
+Editar el archivo es la forma de lograr un diseño que el formulario no ofrece. El estilo pertenece solo a este
+documento, así que un error no afecta nada más.
 
-1. Open the document's Style tab with "Edit style" in its right-click menu.
-2. Switch the tab from "Form" to "File". This shows `style.typ`.
-3. Edit and save. The PDF re-renders on each save.
+1. Abre la pestaña Estilo del documento con “Editar estilo” en su menú del clic derecho.
+2. Cambia la pestaña de “Formulario” a “Archivo”. Esto muestra `style.typ`.
+3. Edita y guarda. El PDF se vuelve a generar cada vez que guardas.
 
-A mistake in the style shows in the preview as "style.typ, line 3:" and typst's message, and "Go to
-line" takes you there. The last good PDF stays up until the style works again.
+Un error en el estilo aparece en la vista previa como “style.typ, línea 3:” y el mensaje de typst, e “Ir a la
+línea” te lleva ahí. El último PDF que salió bien se queda a la vista hasta que el estilo vuelva a funcionar.
 
-It is easier to change one of the built-in styles than to start from an empty file. Here are a few
-changes to show the shape of things. Each replaces the matching part of the Classic style.
+Es más fácil cambiar uno de los estilos integrados que empezar con un archivo vacío. Estos son algunos
+cambios para mostrar cómo son las cosas. Cada uno reemplaza la parte correspondiente del estilo Classic.
 
-Page numbers in the footer:
+Números de página en el pie:
 
 ```typst
 set page(
@@ -80,7 +80,7 @@ set page(
 )
 ```
 
-Section headings on a filled band:
+Títulos de sección sobre una banda de color:
 
 ```typst
 show heading.where(level: 2): it => block(
@@ -93,7 +93,7 @@ show heading.where(level: 2): it => block(
 )
 ```
 
-Your name on the left and your contact details stacked on the right:
+Tu nombre a la izquierda y tus datos de contacto apilados a la derecha:
 
 ```typst
 if name != none {
@@ -106,7 +106,7 @@ if name != none {
 }
 ```
 
-Dates in a column on the left of each entry:
+Fechas en una columna a la izquierda de cada entrada:
 
 ```typst
 #let entry(title, details, right) = heading(level: 3)[
@@ -118,39 +118,39 @@ Dates in a column on the left of each entry:
 ]
 ```
 
-To take the whole style of another template instead, use "Copy style from…" in the Style tab. It
-copies that template's style over this document's and leaves your text alone.
+Para tomar el estilo completo de otra plantilla, usa “Copiar estilo de…” en la pestaña Estilo. Copia
+el estilo de esa plantilla sobre el de este documento y no toca tu texto.
 
-## Write a style from scratch {#write-a-style-from-scratch}
+## Escribe un estilo desde cero {#write-a-style-from-scratch}
 
 <!-- covers RES-103, RES-136 -->
 
-When no built-in style is close to what you want, write the file yourself. A `style.typ` has to
-define two things, and the app calls them for you:
+Cuando ningún estilo integrado se acerca a lo que quieres, escribe el archivo tú. Un `style.typ` tiene que
+definir dos cosas, y la app las llama por ti:
 
-- A function named `resume`, or `cover-letter` for a cover letter. It receives the document's
-  settings as named arguments and the document itself as the last argument, and returns the page.
-- A function named `entry`, which draws one `### a | b | c` line.
+- Una función llamada `resume`, o `cover-letter` para una carta de presentación. Recibe los ajustes del documento
+  como argumentos con nombre y el documento mismo como último argumento, y devuelve la página.
+- Una función llamada `entry`, que dibuja una línea `### a | b | c`.
 
-`resume` and `cover-letter` receive:
+`resume` y `cover-letter` reciben:
 
-| Argument | What it is |
+| Argumento | Qué es |
 | :- | :- |
-| `name` | Your name as content, or `none` when the document has no `name` |
-| `contact` | A list of content: the email (as a link), phone, location, then each link |
-| `paper` | `"us-letter"` or `"a4"` |
-| `margin`, `font-size` | Lengths |
-| `accent` | A color |
-| `font`, `line-spacing`, `heading-case`, `heading-rule`, `name-align`, `contact-separator` | Passed only when the document sets them, so give each a default |
-| `date`, `recipient`, `recipient-title`, `company`, `address` | Cover letters only. `address` is a list of lines |
+| `name` | Tu nombre como contenido, o `none` cuando el documento no tiene `name` |
+| `contact` | Una lista de contenido: el correo (como enlace), el teléfono, la ubicación y luego cada enlace |
+| `paper` | `"us-letter"` o `"a4"` |
+| `margin`, `font-size` | Medidas |
+| `accent` | Un color |
+| `font`, `line-spacing`, `heading-case`, `heading-rule`, `name-align`, `contact-separator` | Solo se pasan cuando el documento los define, así que dale a cada uno un valor predeterminado |
+| `date`, `recipient`, `recipient-title`, `company`, `address` | Solo en cartas de presentación. `address` es una lista de líneas |
 
-`entry(title, details, right)` gets the first part of the line as `title`, the last as `right`, and
-the parts between as the list `details`. Return a `heading(level: 3)` so heading rules still apply
-to it.
+`entry(title, details, right)` recibe la primera parte de la línea como `title`, la última como `right` y
+las de en medio como la lista `details`. Devuelve un `heading(level: 3)` para que las reglas de los títulos se le sigan
+aplicando.
 
-End the argument list with `..rest`. A setting the app adds later then doesn't break your style.
+Termina la lista de argumentos con `..rest`. Así, un ajuste que la app agregue después no descompone tu estilo.
 
-A complete, minimal resume style:
+Un estilo de CV completo y mínimo:
 
 ```typst
 #let entry(title, details, right) = heading(level: 3)[
@@ -180,27 +180,27 @@ A complete, minimal resume style:
 }
 ```
 
-If a style doesn't define one of the functions, the render fails with "style.typ doesn't define
-entry". If its function doesn't accept an argument the app passes, it fails with "style.typ:
-unexpected argument:" and the name, which `..rest` prevents.
+Si un estilo no define una de las funciones, el PDF no se genera y aparece “style.typ no define
+entry”. Si su función no acepta un argumento que la app le pasa, aparece “style.typ:
+unexpected argument:” y el nombre, algo que `..rest` evita.
 
-## Add your own settings to the Style form {#add-your-own-settings-to-the-style-form}
+## Agrega ajustes propios al formulario de Estilo {#add-your-own-settings-to-the-style-form}
 
 <!-- covers RES-130, RES-132, RES-133, RES-134, RES-136 -->
 
-A style can declare settings, and the Style form then shows a control for each one. That way you, or
-anyone you share the template with, can adjust the style without opening the file.
+Un estilo puede declarar ajustes, y el formulario de Estilo muestra entonces un control para cada uno. Así tú, o
+cualquier persona con quien compartas la plantilla, puede ajustar el estilo sin abrir el archivo.
 
-Define `settings` in `style.typ`. Each entry is a key and a description of it:
+Define `settings` en `style.typ`. Cada elemento es una clave y su descripción:
 
 ```typst
 #let settings = (
   accent: (type: "color", default: rgb("#1f4e79")),
-  page-numbers: (type: "boolean", label: "Page numbers", group: "Page", default: false),
+  page-numbers: (type: "boolean", label: "Números de página", group: "Página", default: false),
   gap: (
     type: "length",
-    label: "Space above sections",
-    group: "Spacing",
+    label: "Espacio sobre las secciones",
+    group: "Espaciado",
     unit: "in",
     default: 0.2in,
     min: 0in,
@@ -212,31 +212,31 @@ Define `settings` in `style.typ`. Each entry is a key and a description of it:
 )
 ```
 
-| Field | Meaning |
+| Campo | Significado |
 | :- | :- |
-| `type` | `"color"`, `"length"`, `"number"`, `"boolean"`, `"choice"` or `"font"` |
-| `label` | The control's name in the form. Without it, the key is used |
-| `group` | The form section the control goes under |
-| `default` | What the form shows when the document hasn't set the key |
-| `options` | For `"choice"`: the list to pick from |
-| `unit`, `min`, `max` | For `"length"`: the unit for a bare number, and its limits. `"number"` takes `min` and `max` too |
+| `type` | `"color"`, `"length"`, `"number"`, `"boolean"`, `"choice"` o `"font"` |
+| `label` | El nombre del control en el formulario. Sin él, se usa la clave |
+| `group` | La sección del formulario en la que va el control |
+| `default` | Lo que muestra el formulario cuando el documento no ha definido la clave |
+| `options` | Para `"choice"`: la lista de donde se elige |
+| `unit`, `min`, `max` | Para `"length"`: la unidad de un número solo y sus límites. `"number"` también usa `min` y `max` |
 
-The form writes each setting into the settings block of `document.md` under its key, such as
-`gap: 0.3in`. A key that is set reaches your function as a named argument of its type, so add an
-argument with the same name and the same default: `gap: 0.2in`. A key that isn't set isn't passed,
-and your function's own default applies.
+El formulario escribe cada ajuste en el bloque de ajustes de `document.md` con su clave, como
+`gap: 0.3in`. Una clave definida llega a tu función como un argumento con nombre de su tipo, así que agrega un
+argumento con el mismo nombre y el mismo valor predeterminado: `gap: 0.2in`. Una clave sin definir no se pasa,
+y se aplica el valor predeterminado de tu propia función.
 
-Once a style declares `settings`, the form shows only those. To keep a built-in control such as
-`margin` or `font`, declare it too. [Rules for declared settings](#rules-for-declared-settings) has
-the rest.
+Cuando un estilo declara `settings`, el formulario muestra solo esos. Para conservar un control integrado, como
+`margin` o `font`, decláralo también. [Reglas de los ajustes declarados](#rules-for-declared-settings) tiene
+el resto.
 
-## Add one-off typst to a document {#add-one-off-typst-to-a-document}
+## Agrega typst suelto a un documento {#add-one-off-typst-to-a-document}
 
 <!-- covers RES-96 -->
 
-For a single spot that markdown can't describe, you don't need to touch the style. Put typst code in
-a fenced block marked `{=typst}` in `document.md`, and it goes into the PDF as written. This adds
-space:
+Para un solo lugar que markdown no puede describir, no necesitas tocar el estilo. Pon código typst en
+un bloque delimitado y marcado con `{=typst}` en `document.md`, y va al PDF tal como lo escribiste. Esto agrega
+espacio:
 
 ````markdown
 ```{=typst}
@@ -244,7 +244,7 @@ space:
 ```
 ````
 
-And this sets a list in two columns:
+Y esto pone una lista en dos columnas:
 
 ````markdown
 ```{=typst}
@@ -258,65 +258,65 @@ And this sets a list in two columns:
 ```
 ````
 
-Inside the block you are writing typst, and markdown is not read there.
+Dentro del bloque escribes typst, y ahí no se lee markdown.
 
-## Write an advanced style {#write-an-advanced-style}
+## Escribe un estilo avanzado {#write-an-advanced-style}
 
 <!-- covers RES-102, RES-222 -->
 
-A style receives your details already sorted into `name`, `contact` and the rest. An advanced style
-goes one step lower: it is the pandoc template itself, so it decides where every field of the
-settings block lands and can lay out anything. Few resumes need it.
+Un estilo recibe tus datos ya repartidos en `name`, `contact` y los demás. Un estilo avanzado
+baja un nivel más: es la propia plantilla de pandoc, así que decide dónde queda cada campo del
+bloque de ajustes y puede acomodar lo que sea. Pocos CV lo necesitan.
 
-A document has one when its template came with a `pandoc-template.typ` in place of `style.typ`.
+Un documento tiene uno cuando su plantilla venía con un `pandoc-template.typ` en lugar de `style.typ`.
 
-In an advanced style:
+En un estilo avanzado:
 
-- `$body$` is the document, and `$name$` and the other keys of the settings block are pandoc
-  variables. A literal `$` is written `$$`.
-- The built-in settings arrive checked, as `$twPaper$`, `$twMargin$`, `$twFontSize$` and `$twAccent$`.
-  The optional ones, such as `$twFont$`, exist only when the document sets them, so test for them
-  with `$if(twFont)$…$endif$`.
-- `$for(twContact)$[$twContact$]$endfor$` gives the contact items.
-- You still define `entry`, because `###` lines call it.
-- Settings you declared keep working. Converting saves them in a `template-settings.json` file
-  beside `pandoc-template.typ`, and the Style form reads them from there. Edit that file if you change which
-  settings the style takes.
+- `$body$` es el documento, y `$name$` y las demás claves del bloque de ajustes son variables de
+  pandoc. Un `$` literal se escribe `$$`.
+- Los ajustes integrados llegan ya revisados, como `$twPaper$`, `$twMargin$`, `$twFontSize$` y `$twAccent$`.
+  Los opcionales, como `$twFont$`, solo existen cuando el documento los define, así que compruébalos
+  con `$if(twFont)$…$endif$`.
+- `$for(twContact)$[$twContact$]$endfor$` da los elementos de contacto.
+- Aún tienes que definir `entry`, porque las líneas `###` la llaman.
+- Los ajustes que declaraste siguen funcionando. Al convertir, se guardan en un archivo `template-settings.json`
+  junto a `pandoc-template.typ`, y el formulario de Estilo los lee de ahí. Edita ese archivo si cambias qué
+  ajustes acepta el estilo.
 
-A document's folder needs exactly one of `style.typ` and `pandoc-template.typ`.
+La carpeta de un documento necesita exactamente uno de los dos: `style.typ` o `pandoc-template.typ`.
 
-## How it works {#how-it-works}
+## Cómo funciona {#how-it-works}
 
-### From markdown to PDF {#from-markdown-to-pdf}
+### De markdown a PDF {#from-markdown-to-pdf}
 
 <!-- covers RES-15, RES-125 -->
 
-To make the PDF, the app converts your markdown to typst with pandoc, hands it to the style, and
-typst lays out the pages. Both programs come with the app and run on your computer.
+Para hacer el PDF, la app convierte tu markdown a typst con pandoc, se lo entrega al estilo y
+typst compone las páginas. Los dos programas vienen con la app y se ejecutan en tu computadora.
 
-### Rules for declared settings {#rules-for-declared-settings}
+### Reglas de los ajustes declarados {#rules-for-declared-settings}
 
 <!-- covers RES-130, RES-132, RES-133, RES-134 -->
 
-- Once a style declares `settings`, the form shows only those.
-- A value outside what you declared fails the render with a message naming the key.
-- The keys the app uses for content, such as `name`, `email` and `company`, can't be declared.
-- Values are passed as data. Text typed into a document's settings can never run as code.
+- Cuando un estilo declara `settings`, el formulario muestra solo esos.
+- Con un valor fuera de lo que declaraste, el PDF no se genera y un mensaje menciona la clave.
+- Las claves que la app usa para el contenido, como `name`, `email` y `company`, no se pueden declarar.
+- Los valores se pasan como datos. El texto escrito en los ajustes de un documento nunca puede ejecutarse como código.
 
-### What the renderer doesn't allow {#what-the-renderer-doesn-t-allow}
+### Qué no se permite al generar el PDF {#what-the-renderer-doesn-t-allow}
 
 <!-- covers RES-84, RES-95, RES-96, RES-102, RES-160 -->
 
-Styles and templates can come from other people, so rendering is locked down. A style can't reach
-outside its own document:
+Los estilos y las plantillas pueden venir de otras personas, así que la generación del PDF está restringida. Un estilo no
+puede salir de su propio documento:
 
-| Limit | What it means |
+| Límite | Qué significa |
 | :- | :- |
-| No typst packages | `#import "@preview/…"` fails, and nothing is downloaded. Everything a style needs has to be written in it. |
-| No files from elsewhere | typst reads only from the document's own folder, so an image has to be in that folder or a subfolder of it. |
-| No system fonts | A render uses the fonts that come with the app and the ones in your resume folder's `.fonts` folder. See [Fonts](/es/guide/resume-markdown#fonts) for adding one. |
-| No included files or filters | An advanced style can't pull in another file, and a shared template package with a Lua filter is refused. |
-| Size and time | `document.md` can be up to 5 MB and a style up to 256 KB. pandoc and typst each get 60 seconds to finish. |
+| Sin paquetes de typst | `#import "@preview/…"` falla, y no se descarga nada. Todo lo que un estilo necesita tiene que estar escrito en él. |
+| Sin archivos de otros lugares | typst solo lee de la carpeta del propio documento, así que una imagen tiene que estar en esa carpeta o en una subcarpeta. |
+| Sin fuentes del sistema | El PDF usa las fuentes que vienen con la app y las de la carpeta `.fonts` de tu carpeta de CV. Consulta [Fuentes](/es/guide/resume-markdown#fonts) para agregar una. |
+| Sin archivos incluidos ni filtros | Un estilo avanzado no puede traer otro archivo, y un paquete de plantilla compartido con un filtro Lua se rechaza. |
+| Tamaño y tiempo | `document.md` puede pesar hasta 5 MB y un estilo, hasta 256 KB. pandoc y typst tienen 60 segundos cada uno para terminar. |
 
-The built-in fonts cover Latin, Greek and Cyrillic. Chinese, Japanese or Korean text and emoji need a
-font of your own that has them.
+Las fuentes integradas abarcan latín, griego y cirílico. El texto en chino, japonés o coreano y los emojis necesitan una
+fuente propia que los incluya.

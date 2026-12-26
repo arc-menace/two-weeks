@@ -192,10 +192,10 @@ p {
 .event-label {
     max-width: 100%;
     margin-top: 0.3rem;
-    overflow: hidden;
     font-size: 0.75rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    hyphens: auto;
 }
 
 .event-date {

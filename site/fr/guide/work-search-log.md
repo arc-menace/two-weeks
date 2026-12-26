@@ -1,73 +1,72 @@
 ---
-title: Keep a work search log
-description: A weekly routine for anyone who has to show they are looking for work. Set a goal, log applications and other activities as you go, and save the report as a PDF.
+title: Tenir un relevé de recherche d’emploi
+description: Une routine hebdomadaire pour toute personne qui doit prouver qu’elle cherche du travail. Fixez un objectif, notez au fur et à mesure vos candidatures et autres activités, et enregistrez le rapport en PDF.
 ---
 
-# Keep a work search log {#keep-a-work-search-log}
+# Tenir un relevé de recherche d’emploi {#keep-a-work-search-log}
 
-Unemployment programs and some other benefits ask you to show your work search activities for each
-week. two weeks can produce that log from what you record as you go. This walkthrough sets up the
-routine and ends with a PDF report.
+Aux États-Unis, les programmes d’allocations chômage et certaines autres aides demandent de présenter ses
+activités de recherche d’emploi pour chaque semaine. two weeks peut produire ce relevé à partir de ce que vous
+notez au fur et à mesure. Ce guide pas à pas met en place la routine et se termine par un rapport en PDF.
 
-The app doesn't know your agency's rules. Check what it counts as an activity and which details it
-asks for, and record those.
+L’application ne connaît pas les règles de votre organisme. Vérifiez ce qu’il considère comme une activité et
+quels détails il demande, et notez-les.
 
-## 1. Set your weekly goal {#_1-set-your-weekly-goal}
+## 1. Fixer votre objectif hebdomadaire {#_1-set-your-weekly-goal}
 
-1. Open Settings and find the "Job searches" group.
-2. Turn on "Set an application goal".
-3. Set the count you need and the period, such as 3 a week.
+1. Ouvrez Paramètres et trouvez le groupe « Recherches d’emploi ».
+2. Activez « Fixer un objectif de candidatures ».
+3. Réglez le nombre nécessaire et la période, par exemple 3 par semaine.
 
-[Home](/fr/guide/home) now shows your progress at the top, and so does the sidebar on every page. The
-goal counts applications only. Other activities you log come on top of it.
+L’[Accueil](/fr/guide/home) affiche maintenant votre progression en haut, tout comme la barre latérale sur chaque
+page. L’objectif ne compte que les candidatures. Les autres activités que vous notez viennent en plus.
 
-## 2. Log each application when you send it {#_2-log-each-application-when-you-send-it}
+## 2. Noter chaque candidature quand vous l’envoyez {#_2-log-each-application-when-you-send-it}
 
-On the day you apply:
+Le jour où vous postulez :
 
-1. On Home, click "Add" in today's column.
-2. Paste the listing's link, or type the job title and company.
-3. Set "Status" to "Applied" and click Add.
+1. Dans l’Accueil, cliquez sur « Ajouter » dans la colonne du jour.
+2. Collez le lien de l’annonce, ou saisissez l’intitulé du poste et l’entreprise.
+3. Réglez « Statut » sur « Envoyée » et cliquez sur Ajouter.
 
-If you applied some other way than online, open the application's Applied event and set "How
-contacted" to "In person", "Phone", "Email" or "Mail". Left alone, an application to a listing with
-a link is reported as online.
+Si vous n’avez pas postulé en ligne, ouvrez l’événement « Envoyée » de la candidature et réglez « Moyen de
+contact » sur « En personne », « Téléphone », « E-mail » ou « Courrier ». Sans précision, une candidature à
+une annonce qui a un lien est déclarée comme faite en ligne.
 
-The report also prints the employer's contact details and who you dealt with. If your agency asks
-for those, fill in "Phone" on the company's page and add the person under "People" on the
-application.
+Le rapport indique aussi les coordonnées de l’employeur et la personne à qui vous avez eu affaire. Si votre
+organisme les demande, remplissez « Téléphone » sur la page de l’entreprise et ajoutez la personne sous
+« Personnes » dans la candidature.
 
-## 3. Log what isn't an application {#_3-log-what-isn-t-an-application}
+## 3. Noter ce qui n’est pas une candidature {#_3-log-what-isn-t-an-application}
 
-A job fair or a workshop may count too.
+Un forum de l’emploi ou un atelier peut aussi compter.
 
-1. On Home, find "Other work search activity" and click "Log activity".
-2. Pick the "Type", such as Job fair, Networking or Job search workshop.
-3. Give it a name and a date. Add the place, the person you dealt with or a confirmation number if
-   you have them.
-4. Save.
+1. Dans l’Accueil, trouvez « Autres activités de recherche d’emploi » et cliquez sur « Noter une activité ».
+2. Choisissez le « Type », comme Forum de l’emploi, Réseautage ou Atelier de recherche d’emploi.
+3. Donnez-lui un nom et une date. Ajoutez le lieu, la personne à qui vous avez eu affaire ou un numéro de
+   confirmation si vous les avez.
+4. Enregistrez.
 
-## 4. Keep interviews and follow-ups on the timeline {#_4-keep-interviews-and-follow-ups-on-the-timeline}
+## 4. Tenir à jour entretiens et relances dans la chronologie {#_4-keep-interviews-and-follow-ups-on-the-timeline}
 
-Interviews and follow-ups are activities as well. Add them as events on the application, as in
-[Track your first application](/fr/guide/first-application), and answer "Did this happen?" on Home
-when their date passes. Only events that have happened go on the report.
+Les entretiens et les relances sont aussi des activités. Ajoutez-les comme événements à la candidature, comme
+dans [Suivre votre première candidature](/fr/guide/first-application), et répondez à « Est-ce que cela a eu lieu ? » dans l’Accueil quand leur date passe. Seuls les événements ayant eu lieu figurent dans le rapport.
 
-## 5. Save the report {#_5-save-the-report}
+## 5. Enregistrer le rapport {#_5-save-the-report}
 
-When it is time to certify:
+Quand vient le moment de faire votre déclaration :
 
-1. On Home, click "Work search report" at the top of "This search so far".
-2. Pick the dates.
-3. Click "Save PDF".
+1. Dans l’Accueil, cliquez sur « Rapport de recherche d’emploi » en haut de « Cette recherche jusqu’ici ».
+2. Choisissez les dates.
+3. Cliquez sur « Enregistrer le PDF ».
 
-The PDF has a table for each week: the date, the activity, the employer and its contact details,
-who you dealt with, how you made contact, the position and where it stands now. Read it against
-your agency's form before you submit it.
+Le PDF contient un tableau par semaine : la date, l’activité, l’employeur et ses coordonnées, la personne à qui
+vous avez eu affaire, le moyen de contact, le poste et où il en est aujourd’hui. Comparez-le au formulaire de
+votre organisme avant de l’envoyer.
 
-## If something is missing from the report {#if-something-is-missing-from-the-report}
+## S’il manque quelque chose dans le rapport {#if-something-is-missing-from-the-report}
 
-Saved, rejected, withdrawn and ghosted events are not activities, and an event with no date can't
-be placed in a week. If something you did is missing, open the application and check that its event
-has a date and is marked as happened. [Home](/fr/guide/home#what-the-work-search-report-includes) has
-the full rules.
+Les événements « Enregistrée », « Refusée », « Retirée » et « Sans réponse » ne sont pas des activités, et
+un événement sans date ne peut être rattaché à aucune semaine. S’il manque quelque chose que vous avez fait,
+ouvrez la candidature et vérifiez que son événement a une date et qu’il est marqué comme ayant eu lieu.
+[Accueil](/fr/guide/home#what-the-work-search-report-includes) donne toutes les règles.

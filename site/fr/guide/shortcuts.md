@@ -1,172 +1,176 @@
 ---
-title: Keyboard shortcuts and undo
-description: The default keyboard shortcuts, how to change them, and what undo and redo can reverse.
+title: Raccourcis clavier et annulation
+description: Les raccourcis clavier par défaut, comment les changer, et ce que peuvent annuler et rétablir les commandes Annuler et Rétablir.
 ---
 
-# Keyboard shortcuts and undo {#keyboard-shortcuts-and-undo}
+# Raccourcis clavier et annulation {#keyboard-shortcuts-and-undo}
 
-Use this page to look up a key, change one that clashes with your habits, or find out whether a
-mistake can be undone. Every shortcut has a default that you can change in Settings.
+Utilisez cette page pour chercher une touche, en changer une qui contrarie vos habitudes, ou savoir si une
+erreur peut être annulée. Chaque raccourci a une valeur par défaut que vous pouvez changer dans Paramètres.
 
-On this page, Mod means Ctrl on Windows and Linux, and Cmd on macOS.
+Sur cette page, Mod désigne Ctrl sous Windows et Linux, et Cmd sur macOS.
 
-## Look up a shortcut {#look-up-a-shortcut}
+## Chercher un raccourci {#look-up-a-shortcut}
 
 <!-- covers KEY-1, KEY-3, KEY-6 -->
 
-A shortcut runs only on its own page, and never while a dialog is open.
+Un raccourci ne fonctionne que sur sa propre page, et jamais quand une fenêtre de dialogue est ouverte.
 
-**Everywhere**
+**Partout**
 
-| Action | Windows and Linux | macOS |
+| Action | Windows et Linux | macOS |
 | --- | --- | --- |
-| Go back | Alt+Left | Cmd+[ |
-| Go forward | Alt+Right | Cmd+] |
-| Undo | Ctrl+Z | Cmd+Z |
-| Redo | Ctrl+Shift+Z | Cmd+Shift+Z |
+| Page précédente | Alt+← | Cmd+[ |
+| Page suivante | Alt+→ | Cmd+] |
+| Annuler | Ctrl+Z | Cmd+Z |
+| Rétablir | Ctrl+Maj+Z | Cmd+Maj+Z |
 
-**Applications**
+**Candidatures**
 
-| Action | Windows and Linux | macOS |
+| Action | Windows et Linux | macOS |
 | --- | --- | --- |
-| Add application | Ctrl+N | Cmd+N |
-| Search applications | Ctrl+F | Cmd+F |
-| Save application | Ctrl+S | Cmd+S |
+| Ajouter une candidature | Ctrl+N | Cmd+N |
+| Rechercher des candidatures | Ctrl+F | Cmd+F |
+| Enregistrer la candidature | Ctrl+S | Cmd+S |
 
-**Resumes**
+**Documents**
 
-| Action | Windows and Linux | macOS |
+| Action | Windows et Linux | macOS |
 | --- | --- | --- |
-| Save document | Ctrl+S | Cmd+S |
-| Bold | Ctrl+B | Cmd+B |
-| Italic | Ctrl+I | Cmd+I |
-| Insert link | Ctrl+K | Cmd+K |
+| Enregistrer le document | Ctrl+S | Cmd+S |
+| Gras | Ctrl+B | Cmd+B |
+| Italique | Ctrl+I | Cmd+I |
+| Insérer un lien | Ctrl+K | Cmd+K |
 
-**Tabs, on both the Applications page and the Resumes page**
+**Onglets, à la fois dans la page Candidatures et dans la page Documents**
 
-| Action | Windows and Linux | macOS |
+| Action | Windows et Linux | macOS |
 | --- | --- | --- |
-| Close tab | Ctrl+W | Cmd+W |
-| Next tab | Ctrl+PageDown | Ctrl+PageDown |
-| Previous tab | Ctrl+PageUp | Ctrl+PageUp |
-| Previously used tab in group | Ctrl+Tab | Ctrl+Tab |
-| Least recently used tab in group | Ctrl+Shift+Tab | Ctrl+Shift+Tab |
-| Go to tab 1 to 9 | Alt+1 to Alt+9 | Ctrl+1 to Ctrl+9 |
-| Go to last tab | Alt+0 | Ctrl+0 |
-| Focus pane 1 to 3 | Ctrl+1 to Ctrl+3 | Cmd+1 to Cmd+3 |
+| Fermer l’onglet | Ctrl+W | Cmd+W |
+| Onglet suivant | Ctrl+Page suiv. | Ctrl+Page suiv. |
+| Onglet précédent | Ctrl+Page préc. | Ctrl+Page préc. |
+| Dernier onglet utilisé du groupe | Ctrl+Tab | Ctrl+Tab |
+| Onglet du groupe utilisé le moins récemment | Ctrl+Maj+Tab | Ctrl+Maj+Tab |
+| Aller à l’onglet 1 à 9 | Alt+1 à Alt+9 | Ctrl+1 à Ctrl+9 |
+| Aller au dernier onglet | Alt+0 | Ctrl+0 |
+| Aller au volet 1 à 3 | Ctrl+1 à Ctrl+3 | Cmd+1 à Cmd+3 |
 
-## Move between tabs from the keyboard {#move-between-tabs-from-the-keyboard}
+## Passer d’un onglet à l’autre au clavier {#move-between-tabs-from-the-keyboard}
 
 <!-- covers KEY-1, KEY-3 -->
 
-With several applications or documents open, the tab keys save reaching for the mouse.
+Quand plusieurs candidatures ou documents sont ouverts, les touches d’onglets évitent d’aller chercher la
+souris.
 
-To flip back to the tab you were just on, hold Ctrl and press Tab. Keep Ctrl held and press Tab
-again to go one tab further back each time, most recently used first. Releasing the modifier keys
-ends the walk. Ctrl+Shift+Tab walks the other way.
+Pour revenir à l’onglet que vous venez de quitter, maintenez Ctrl enfoncé et appuyez sur Tab. Gardez Ctrl
+enfoncé et appuyez de nouveau sur Tab pour reculer d’un onglet à chaque fois, en commençant par le plus
+récemment utilisé. Relâcher les touches de modification met fin au parcours. Ctrl+Maj+Tab va dans l’autre sens.
 
-To step through tabs in the order they sit on screen, use "Next tab" and "Previous tab". They move
-across groups and panes and wrap around at the ends. "Go to tab" and "Go to last tab" act on the
-focused group.
+Pour parcourir les onglets dans l’ordre où ils apparaissent à l’écran, utilisez « Onglet suivant » et « Onglet
+précédent ». Ils traversent les groupes et les volets et reprennent à l’autre bout une fois arrivés à la fin.
+« Aller à l’onglet » et « Aller au dernier onglet » agissent sur le groupe actif.
 
-## Change a shortcut {#change-a-shortcut}
+## Changer un raccourci {#change-a-shortcut}
 
 <!-- covers SET-15..18, KEY-5 -->
 
-If a default key clashes with another program, or you are used to a different one, map your own.
+Si une touche par défaut entre en conflit avec un autre programme, ou si vous avez l’habitude d’une autre,
+attribuez la vôtre.
 
-1. Open the "Keyboard shortcuts" group in [Settings](/fr/guide/settings).
-2. Click "Map" on the action.
-3. Press the new combination, then click "Save".
+1. Ouvrez le groupe « Raccourcis clavier » dans [Paramètres](/fr/guide/settings).
+2. Cliquez sur « Attribuer » pour l’action.
+3. Appuyez sur la nouvelle combinaison, puis cliquez sur « Enregistrer ».
 
-"Reset" returns one action to its default, and "Reset all" returns every action.
+« Réinitialiser » ramène une action à sa valeur par défaut, et « Tout réinitialiser » ramène toutes les
+actions.
 
-If the key you press is already used by an action it conflicts with, the dialog warns you. Saving
-anyway leaves that other action "Unassigned", so give it a new key too.
-[Which keys can be mapped](#which-keys-can-be-mapped) lists what is refused.
+Si la touche choisie est déjà utilisée par une action avec laquelle elle entre en conflit, la fenêtre vous
+avertit. Enregistrer quand même laisse cette autre action « Non attribué » : donnez-lui donc aussi une nouvelle
+touche. [Quelles touches peuvent être attribuées](#which-keys-can-be-mapped) liste ce qui est refusé.
 
-## Undo and redo {#undo-and-redo}
+## Annuler et rétablir {#undo-and-redo}
 
 <!-- covers UNDO-1, UNDO-6, UNDO-7 -->
 
-Deleted the wrong application, or closed a tab you needed? Press Mod+Z to undo the last change on
-the current page, and Mod+Shift+Z to redo it. Undoing a delete brings back everything the delete
-removed with it.
+Vous avez supprimé la mauvaise candidature, ou fermé un onglet dont vous aviez besoin ? Appuyez sur Mod+Z pour
+annuler le dernier changement de la page actuelle, et sur Mod+Maj+Z pour le rétablir. Annuler une suppression
+fait revenir tout ce qu’elle avait emporté.
 
-Each press shows a small icon for a moment. If the icon is grey and shakes, the change can no
-longer be reversed, because the item is gone or has changed since. That change is dropped from the
-history.
+Chaque appui affiche brièvement une petite icône. Si l’icône est grise et tremble, le changement ne peut plus
+être annulé, parce que l’élément n’existe plus ou a changé depuis. Ce changement est retiré de l’historique.
 
-Inside a text field, Mod+Z is the field's own undo and reverses your typing.
+Dans un champ de texte, Mod+Z est l’annulation propre au champ et revient sur votre saisie.
 
-Undo covers creating and deleting things. It does not cover edits you saved with a form's "Save"
-button. [What you can undo](#what-you-can-undo) and [What you can't undo](#what-you-can-t-undo) have
-the full lists.
+L’annulation porte sur la création et la suppression d’éléments. Elle ne porte pas sur les modifications
+enregistrées avec le bouton « Enregistrer » d’un formulaire. [Ce que vous pouvez annuler](#what-you-can-undo)
+et [Ce que vous ne pouvez pas annuler](#what-you-can-t-undo) donnent les listes complètes.
 
-## How it works {#how-it-works}
+## Comment ça marche {#how-it-works}
 
-### When a shortcut runs {#when-a-shortcut-runs}
+### Quand un raccourci fonctionne {#when-a-shortcut-runs}
 
 <!-- covers KEY-1, KEY-3, KEY-6 -->
 
-Go back, Go forward, Undo, Redo and Add application wait while you are typing in a text field. The
-rest run anyway.
+Page précédente, Page suivante, Annuler, Rétablir et Ajouter une candidature attendent tant que vous écrivez
+dans un champ de texte. Les autres fonctionnent quand même.
 
-Letters, digits and punctuation are read by their physical key, so Shift and the macOS Option key
-don't change which shortcut a key triggers.
+Les lettres, les chiffres et la ponctuation sont lus d’après leur touche physique : Maj et la touche Option de
+macOS ne changent donc pas le raccourci que déclenche une touche.
 
-### Which keys can be mapped {#which-keys-can-be-mapped}
+### Quelles touches peuvent être attribuées {#which-keys-can-be-mapped}
 
 <!-- covers SET-15..18, KEY-5, KEY-6 -->
 
-Some keys are refused:
+Certaines touches sont refusées :
 
-- A combination needs Ctrl, Cmd or Alt, unless the key is a function key (F1, F2 and so on). Shift
-  alone is not enough.
-- The combinations for copy, paste, cut, undo, redo and select all are kept for editing.
+- Une combinaison doit comprendre Ctrl, Cmd ou Alt, sauf si la touche est une touche de fonction (F1, F2, etc.).
+  Maj seule ne suffit pas.
+- Les combinaisons pour copier, coller, couper, annuler, rétablir et tout sélectionner sont réservées à
+  l’édition.
 
-Two actions on different pages can share a key, which is why "Save application" and "Save document"
-are both Mod+S. An action under "Everywhere" or under "Tabs (applications and resumes)" can't share
-its key with any other action.
+Deux actions de pages différentes peuvent partager une touche : c’est pourquoi « Enregistrer la candidature »
+et « Enregistrer le document » utilisent tous deux Mod+S. Une action sous « Partout » ou sous « Onglets
+(candidatures et CV) » ne peut partager sa touche avec aucune autre action.
 
-When a new version of two weeks changes a default key, you get the new default unless you remapped
-that action yourself.
+Quand une nouvelle version de two weeks change une touche par défaut, vous recevez la nouvelle, sauf si vous
+aviez vous-même changé celle de cette action.
 
-### How the undo history is kept {#how-the-undo-history-is-kept}
+### Comment est conservé l’historique d’annulation {#how-the-undo-history-is-kept}
 
 <!-- covers UNDO-1, UNDO-6 -->
 
-Each page has its own history, and the Applications page has one history per job search. History
-lasts until you quit the app.
+Chaque page a son propre historique, et la page Candidatures en a un par recherche d’emploi. L’historique dure
+jusqu’à ce que vous quittiez l’application.
 
-A change that the app makes in several parts is one undo. Adding an application together with a new
-company is one undo, and so is closing several tabs at once.
+Un changement que l’application fait en plusieurs parties compte pour une seule annulation. Ajouter une
+candidature avec une nouvelle entreprise est une seule annulation, tout comme fermer plusieurs onglets d’un
+coup.
 
-### What you can undo {#what-you-can-undo}
+### Ce que vous pouvez annuler {#what-you-can-undo}
 
 <!-- covers UNDO-2, UNDO-4, UNDO-5, UNDO-8, UNDO-9, SET-28 -->
 
-- Creating or deleting an application, a timeline event, a pro or con, a company, a work experience,
-  a highlight, a contact or a reference.
-- Deleting a job search, a status or an automatic pro and con rule in Settings, and "Reset to
-  defaults" on the status list.
-- Closing, pinning and unpinning tabs.
-- Creating, moving or deleting a folder in the Documents panel on the Resumes page, and dragging
-  something into one.
-- Removing pay from a listing or from an event.
+- La création ou la suppression d’une candidature, d’un événement de chronologie, d’un pour ou d’un contre,
+  d’une entreprise, d’une expérience professionnelle, d’un fait marquant, d’un contact ou d’une référence.
+- La suppression d’une recherche d’emploi, d’un statut ou d’une règle de pour et contre automatique dans
+  Paramètres, et « Rétablir les valeurs par défaut » sur la liste des statuts.
+- La fermeture, l’épinglage et le désépinglage d’onglets.
+- La création, le déplacement ou la suppression d’un dossier dans le panneau Documents de la page Documents, et
+  le glissement d’un élément dans l’un d’eux.
+- Le retrait de la rémunération d’une annonce ou d’un événement.
 
-A deleted job search returns with its applications, and a deleted status or rule returns to its old
-place in the list.
+Une recherche d’emploi supprimée revient avec ses candidatures, et un statut ou une règle supprimés reprennent
+leur ancienne place dans la liste.
 
-### What you can't undo {#what-you-can-t-undo}
+### Ce que vous ne pouvez pas annuler {#what-you-can-t-undo}
 
 <!-- covers UNDO-3, BG-7 -->
 
-- Edits saved with a form's "Save" button. The exceptions are saving a new contact and removing pay,
-  which can be undone.
-- Changes in Settings, other than the ones listed above.
-- A company or contact created from a picker inside another form.
-- The automatic pin a tab gets when you edit it.
+- Les modifications enregistrées avec le bouton « Enregistrer » d’un formulaire. Font exception
+  l’enregistrement d’un nouveau contact et le retrait d’une rémunération, qui peuvent être annulés.
+- Les changements dans Paramètres, autres que ceux cités plus haut.
+- Une entreprise ou un contact créés depuis un sélecteur à l’intérieur d’un autre formulaire.
+- L’épinglage automatique d’un onglet quand vous le modifiez.
 
-When the app starts, anything deleted more than 30 days ago is removed for good, along with what
-its delete removed with it.
+Au démarrage de l’application, tout ce qui a été supprimé il y a plus de 30 jours est effacé définitivement,
+avec ce que cette suppression avait emporté.

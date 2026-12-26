@@ -1,93 +1,93 @@
 ---
-title: From interview to offer
-description: A walkthrough of the later stages of an application. Schedule interviews, keep track of people, follow up, record an offer and a counter, compare jobs and accept.
+title: De la entrevista a la oferta
+description: Una guía paso a paso de las últimas etapas de una postulación. Programa entrevistas, lleva el registro de las personas, da seguimiento, registra una oferta y una contraoferta, compara empleos y acepta.
 ---
 
-# From interview to offer {#from-interview-to-offer}
+# De la entrevista a la oferta {#from-interview-to-offer}
 
-This walkthrough picks up where [Track your first application](/es/guide/first-application) leaves
-off: a company has answered. It follows one application through interviews, an offer and a
-decision. Everything here happens inside an open application unless it says otherwise.
+Esta guía paso a paso empieza donde termina [Registra tu primera postulación](/es/guide/first-application):
+una empresa ya respondió. Sigue una postulación por las entrevistas, una oferta y una
+decisión. Todo ocurre dentro de una postulación abierta, a menos que se indique otra cosa.
 
-## 1. Put the interview on the timeline {#_1-put-the-interview-on-the-timeline}
+## 1. Pon la entrevista en la línea de tiempo {#_1-put-the-interview-on-the-timeline}
 
-1. Click "Add event" and pick "Interview".
-2. Set the date, the time and how long it runs. Put the address or the meeting link in the
-   location.
-3. Give it a title of your own if that helps, such as "Panel with the design team".
-4. Save, then click "Add to calendar".
+1. Haz clic en “Agregar evento” y elige “Entrevista”.
+2. Pon la fecha, la hora y cuánto dura. Escribe la dirección o el enlace de la reunión en la
+   ubicación.
+3. Ponle un título propio si te ayuda, como “Panel con el equipo de diseño”.
+4. Guarda y luego haz clic en “Agregar al calendario”.
 
-Add one event per round. A timeline with each round on it shows how far along you are, and
-[Home](/es/guide/home) lists the rounds on its week board.
+Agrega un evento por ronda. Una línea de tiempo con todas las rondas muestra qué tan avanzado va el proceso, e
+[Inicio](/es/guide/home) muestra las rondas en su tablero de la semana.
 
-## 2. Keep track of who you talk to {#_2-keep-track-of-who-you-talk-to}
+## 2. Lleva el registro de con quién hablas {#_2-keep-track-of-who-you-talk-to}
 
-Under "People", click "Add" and type the recruiter's or interviewer's name. If they aren't one of
-your contacts yet, the list offers to create them at this company. Give them a role, such as
-"Recruiter" or "Hiring manager".
+En “Personas”, haz clic en “Agregar” y escribe el nombre de quien te recluta o te entrevista. Si aún no está
+entre tus contactos, la lista te ofrece crearlo en esta empresa. Asígnale un rol, como
+“reclutamiento” o “responsable de la vacante”.
 
-People you add here are included when you send one of the application's events to your calendar.
+Las personas que agregas aquí se incluyen cuando envías a tu calendario uno de los eventos de la postulación.
 
-## 3. Prepare {#_3-prepare}
+## 3. Prepárate {#_3-prepare}
 
-Three places help before an interview:
+Tres lugares te ayudan antes de una entrevista:
 
-- "Notes" on the application is for your own preparation: questions to ask, points to make, what
-  the recruiter told you about the process.
-- The company's page has a profile of public facts, such as its size, industry and open roles. Click
-  the company's name at the top of the application to get there. See [Companies](/es/guide/companies).
-- "Application questions" holds the answers you drafted when you applied, which interviewers often
-  come back to.
+- “Notas”, en la postulación, es para tu propia preparación: preguntas que quieres hacer, puntos que quieres
+  mencionar, lo que te contaron sobre el proceso.
+- La página de la empresa tiene un perfil con datos públicos, como su tamaño, su industria y sus vacantes abiertas. Haz
+  clic en el nombre de la empresa, arriba en la postulación, para llegar ahí. Consulta [Empresas](/es/guide/companies).
+- “Preguntas de la postulación” tiene las respuestas que preparaste al postularte, y es común que en las entrevistas
+  vuelvan a ellas.
 
-## 4. Follow up afterward {#_4-follow-up-afterward}
+## 4. Da seguimiento después {#_4-follow-up-afterward}
 
-When the interview's date has passed, Home asks "Did this happen?". Click "Yes".
+Cuando ya pasó la fecha de la entrevista, Inicio te pregunta “¿Esto ya ocurrió?”. Haz clic en “Sí”.
 
-If a week then goes by with nothing from the company, Home shows a "Follow up" card for the
-application. Send your note to the recruiter, then click "Followed up". The app adds a follow-up
-event to the timeline, so you have a record of when you last reached out, and the card comes back
-only if another week passes.
+Si después pasa una semana sin noticias de la empresa, Inicio muestra una tarjeta “Da seguimiento” para la
+postulación. Envía tu mensaje a quien te recluta y luego haz clic en “Ya di seguimiento”. La app agrega un
+evento de seguimiento a la línea de tiempo, para que quede registro de cuándo los contactaste por última vez, y la tarjeta
+solo regresa si pasa otra semana.
 
-## 5. Record the offer {#_5-record-the-offer}
+## 5. Registra la oferta {#_5-record-the-offer}
 
-1. Click "Add event" and pick "Offer Received".
-2. On the new event, click "Attach pay".
-3. The pay form opens with a copy of the listing's pay. Change what the offer changes: the base
-   pay, a bonus, equity, benefits.
-4. Save.
+1. Haz clic en “Agregar evento” y elige “Oferta recibida”.
+2. En el evento nuevo, haz clic en “Agregar sueldo”.
+3. El formulario de sueldo se abre con una copia del sueldo de la vacante. Cambia lo que la oferta cambie: el sueldo
+   base, un bono, las acciones, las prestaciones.
+4. Guarda.
 
-Once the offer has happened, the application's card shows the offer's pay in place of the
-listing's, and Home shows an "Offer to decide on" card.
+Cuando la oferta ya ocurrió, la tarjeta de la postulación muestra el sueldo de la oferta en lugar del de la
+vacante, e Inicio muestra una tarjeta “Oferta por decidir”.
 
-## 6. Counter, if you want to {#_6-counter-if-you-want-to}
+## 6. Haz una contraoferta, si quieres {#_6-counter-if-you-want-to}
 
-To record what you asked for, add another event. The starting status list has no counteroffer, so
-type a name such as "Counteroffer" as the Status and check that "Counts as" reads Counteroffer.
-Then click "Attach pay" on it. The form opens with "This is my counter" on, which tells the app the
-figure is yours and not the company's.
+Para registrar lo que pediste, agrega otro evento. La lista inicial de estados no tiene contraoferta, así que
+escribe un nombre como “Contraoferta” en Estado y revisa que “Cuenta como” diga Contraoferta.
+Luego haz clic en “Agregar sueldo” en ese evento. El formulario se abre con “Esta es mi contraoferta” activado, lo
+que le indica a la app que la cifra es tuya y no de la empresa.
 
-If the company comes back with a new number, add another "Offer Received" event with that pay.
-"Pay over time", under the timeline, then puts the listing, the offer, your counter and the new
-offer side by side.
+Si la empresa responde con otra cifra, agrega otro evento “Oferta recibida” con ese sueldo.
+“Sueldo a lo largo del tiempo”, debajo de la línea de tiempo, pone entonces lado a lado la vacante, la oferta, tu
+contraoferta y la nueva oferta.
 
 ## 7. Decide {#_7-decide}
 
-Pay is one part of the decision. Click "Add pro" or "Add con" for what matters to you about this
-job and give each a weight from 1 to 5. The score is the pros' weights minus the cons'.
+El sueldo es solo una parte de la decisión. Haz clic en “Agregar pro” o “Agregar contra” para anotar lo que te importa
+de este empleo y dale a cada cosa un peso de 1 a 5. La puntuación es el peso de los pros menos el de los contras.
 
-When you have more than one job in play, compare them on the Applications page:
+Cuando tengas más de un empleo en curso, compáralos en la página Postulaciones:
 
-- Drag one application's tab onto "Drop to open side by side" to read two or three together.
-- Use the "Pay" sort to rank them by yearly pay, or "Pros/Cons" to rank them by score.
+- Arrastra la pestaña de una postulación a “Suelta para abrir al lado” para leer dos o tres juntas.
+- Usa el orden “Sueldo” para ordenarlas por sueldo anual o “Pros/contras” para ordenarlas por puntuación.
 
-## 8. Accept {#_8-accept}
+## 8. Acepta {#_8-accept}
 
-Add an "Offer Accepted" event and mark it as happened. A dialog congratulates you and offers
-"Finish this job search". Clicking it gives the job search today's end date. Your other
-applications stay as they are, and "Close" leaves the search open if you want to tidy up first.
+Agrega un evento “Oferta aceptada” y márcalo como ocurrido. Una ventana te felicita y te ofrece
+“Terminar esta búsqueda de empleo”. Si haces clic ahí, la búsqueda termina con la fecha de hoy. Tus demás
+postulaciones se quedan como están, y “Cerrar” deja abierta la búsqueda por si primero quieres poner todo en orden.
 
-## Where to go next {#where-to-go-next}
+## Qué sigue {#where-to-go-next}
 
-[Application details](/es/guide/application-details) has the rules behind this page: what each status
-counts as and which events can carry pay. [Applications](/es/guide/applications#which-pay-a-card-shows)
-says how the card's pay is chosen.
+[Detalles de la postulación](/es/guide/application-details) tiene las reglas detrás de esta página: como qué cuenta cada
+estado y qué eventos pueden tener sueldo. [Postulaciones](/es/guide/applications#which-pay-a-card-shows)
+explica cómo se elige el sueldo de la tarjeta.

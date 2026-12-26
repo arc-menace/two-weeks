@@ -1,113 +1,122 @@
 ---
-title: Getting started
-description: Your first ten minutes with two weeks. Go through setup, take the tour, learn where things are, and find out where your data is kept.
+title: Erste Schritte
+description: Deine ersten zehn Minuten mit two weeks. Geh durch die Einrichtung, mach die Tour, lerne, wo was ist, und erfahre, wo deine Daten liegen.
 ---
 
-# Getting started {#getting-started}
+# Erste Schritte {#getting-started}
 
-This page takes you from opening two weeks for the first time to knowing your way around it. It
-takes about ten minutes. To install the app first, see [Download](/de/download).
+Diese Seite begleitet dich vom ersten Öffnen von two weeks, bis du dich in der App auskennst. Das dauert
+ungefähr zehn Minuten. Wenn du die App erst installieren musst, lies [Download](/de/download).
 
-## Go through setup {#go-through-setup}
+## Die Einrichtung durchgehen {#go-through-setup}
 
 <!-- covers APP-3, ONB-1, ONB-2, ONB-5, ONB-6, ONB-7, ONB-8, ONB-9, ONB-12 -->
 
-The first time you open the app, it asks a few questions. Nothing asks for an account, your name
-or your email.
+Beim ersten Öffnen stellt dir die App ein paar Fragen. Nirgends wird nach einem Konto, deinem Namen oder deiner
+E-Mail-Adresse gefragt.
 
-1. On the welcome step, pick the light or dark theme if you like.
-2. Accept the terms. Sharing anonymous usage data is on by default. You can turn it off
-   here, or later in Settings.
-3. Enter the date you started looking for work. If you already know how many applications you want
-   to send, set a goal here, such as 10 a week. You can also have the app mark applications that go
-   quiet as ghosted.
-4. Decide about AI features. They are off unless you turn them on, and the rest of the app works
-   without them. If you turn them on, pick one of the AI tools the app finds on your computer.
-5. Click "Finish".
+1. Wähle im Begrüßungsschritt das helle oder dunkle Design, wenn du möchtest.
+2. Akzeptiere die Bedingungen. Das Teilen anonymer Nutzungsdaten ist standardmäßig eingeschaltet. Du kannst es
+   hier oder später in den Einstellungen ausschalten.
+3. Gib an, seit wann du Arbeit suchst. Wenn du schon weißt, wie viele Bewerbungen du verschicken möchtest, leg
+   hier ein Ziel fest, zum Beispiel 10 pro Woche. Die App kann außerdem Bewerbungen, um die es still geworden
+   ist, als geghostet markieren.
+4. Entscheide dich für oder gegen KI-Funktionen. Sie sind aus, solange du sie nicht einschaltest, und der Rest
+   der App funktioniert ohne sie. Wenn du sie einschaltest, wähle eines der KI-Tools, die die App auf deinem
+   Computer findet.
+5. Klicke auf „Fertigstellen“.
 
-The app creates your first job search and opens [Home](/de/guide/home).
+Die App legt deine erste Jobsuche an und öffnet die [Startseite](/de/guide/home).
 
-None of these answers is final. The goal and ghosting are in [Settings](/de/guide/settings), and
-[AI setup](/de/guide/ai) explains the AI tools and how to install one. If you quit before finishing,
-setup starts again the next time you open the app.
+Keine dieser Antworten ist endgültig. Das Ziel und das Ghosting findest du in den
+[Einstellungen](/de/guide/settings), und unter [KI-Einrichtung](/de/guide/ai) steht, welche KI-Tools es gibt und wie
+du eines installierst. Wenn du vor dem Ende abbrichst, beginnt die Einrichtung beim nächsten Öffnen der App von
+vorn.
 
-## Take the tour {#take-the-tour}
+## Die Tour machen {#take-the-tour}
 
 <!-- covers ONB-18, ONB-19, ONB-27, SET-76 -->
 
-Home offers a quick tour the first time you see it. Click "Show me". The tour walks through each
-page of the app using an example search with made-up applications, so there is something to look at
-before you have added your own.
+Die Startseite bietet dir beim ersten Besuch eine kurze Tour an. Klicke auf „Tour starten“. Die Tour führt durch
+jede Seite der App und nutzt dafür eine Beispielsuche mit erfundenen Bewerbungen. So gibt es etwas zu sehen,
+bevor du eigene hinzugefügt hast.
 
-Nothing in the example is saved, and your own data comes back when the tour ends. To take it again
-later, click "Take the tour" under "Guided tour" in [Settings](/de/guide/settings).
+Nichts aus dem Beispiel wird gespeichert, und nach der Tour sind deine eigenen Daten wieder da. Um sie später
+noch einmal zu machen, klicke in den [Einstellungen](/de/guide/settings) unter „Geführte Tour“ auf „Tour starten“.
 
-## Learn where things are {#learn-where-things-are}
+## Lernen, wo was ist {#learn-where-things-are}
 
 <!-- covers NAV-1, NAV-2, NAV-8 -->
 
-The sidebar lists the app's pages. You will spend most of your time in the first two.
+Die Seitenleiste zeigt die Seiten der App. Die meiste Zeit verbringst du auf den ersten beiden.
 
-- [Home](/de/guide/home) is this week: your goal, your interviews and what needs an answer from you.
-- [Applications](/de/guide/applications) has every job you saved or applied to in the current search.
-- [Companies](/de/guide/companies) has the companies you track, across all searches.
-- [Journal](/de/guide/journal) is your work history, which the resume and AI tools draw on.
-- [Resumes](/de/guide/resumes) has your resumes and cover letters.
-- [Settings](/de/guide/settings) is at the bottom.
+- [Startseite](/de/guide/home): deine Woche mit deinem Ziel, deinen Vorstellungsgesprächen und allem, was eine
+  Antwort von dir braucht.
+- [Bewerbungen](/de/guide/applications): jeder Job, den du in der aktuellen Suche gespeichert oder auf den du dich
+  beworben hast.
+- [Unternehmen](/de/guide/companies): die Unternehmen, die du im Blick behältst, über alle Suchen hinweg.
+- [Karrierejournal](/de/guide/journal): dein Werdegang, auf den Lebensläufe und KI-Tools zurückgreifen.
+- [Dokumente](/de/guide/resumes): deine Lebensläufe und Anschreiben.
+- [Einstellungen](/de/guide/settings): ganz unten.
 
-If you set an application goal, the sidebar shows your progress on every page, and the Home item
-shows how many things are waiting on you. "Collapse" shrinks the sidebar to icons when you want the
-room.
+Wenn du ein Bewerbungsziel festgelegt hast, zeigt die Seitenleiste deinen Fortschritt auf jeder Seite, und am
+Eintrag „Startseite“ siehst du, wie viele Dinge auf dich warten. „Einklappen“ verkleinert die Seitenleiste auf
+Symbole, wenn du mehr Platz brauchst.
 
-## Do your first real work {#do-your-first-real-work}
+## Richtig loslegen {#do-your-first-real-work}
 
-With setup done, these walkthroughs each take one job from start to finish:
+Wenn die Einrichtung fertig ist, führen dich diese Anleitungen jeweils von Anfang bis Ende durch eine Aufgabe:
 
-- [Track your first application](/de/guide/first-application): save a job from its link and follow it.
-- [Send a tailored resume](/de/guide/tailored-resume): build your journal, then write a resume for one
-  job.
-- [From interview to offer](/de/guide/interview-to-offer): schedule interviews, record an offer and
-  decide.
-- [Keep a work search log](/de/guide/work-search-log): record your search for an unemployment claim.
+- [Deine erste Bewerbung verfolgen](/de/guide/first-application): einen Job über seinen Link speichern und
+  begleiten.
+- [Einen angepassten Lebenslauf verschicken](/de/guide/tailored-resume): dein Journal aufbauen und dann einen
+  Lebenslauf für einen bestimmten Job schreiben.
+- [Vom Vorstellungsgespräch zum Angebot](/de/guide/interview-to-offer): Gespräche planen, ein Angebot eintragen und
+  entscheiden.
+- [Nachweise über deine Jobsuche führen](/de/guide/work-search-log): deine Suche für einen Antrag auf
+  Arbeitslosengeld in den USA festhalten.
 
-If you tracked applications in a spreadsheet before, [import it](/de/guide/spreadsheet-import) first.
+Wenn du deine Bewerbungen bisher in einer Tabelle verfolgt hast, [importiere sie](/de/guide/spreadsheet-import)
+zuerst.
 
-## How it works {#how-it-works}
+## So funktioniert es {#how-it-works}
 
-### Job searches {#job-searches}
+### Jobsuchen {#job-searches}
 
 <!-- covers NAV-4, NAV-5, NAV-6, NAV-7 -->
 
-A job search is one stretch of looking for work. It holds the applications you make during it, and
-Home's numbers and your goal cover one search at a time. You start one when you begin looking and
-end it when you accept a job. Companies, contacts, your journal and your resumes are shared across
-every search.
+Eine Jobsuche ist ein zusammenhängender Zeitraum, in dem du Arbeit suchst. Sie enthält die Bewerbungen aus
+dieser Zeit, und die Zahlen auf der Startseite und dein Ziel gelten jeweils für eine Suche. Du startest eine,
+wenn du mit der Suche beginnst, und beendest sie, wenn du einen Job annimmst. Unternehmen, Kontakte, dein
+Journal und deine Lebensläufe gelten für alle Suchen gemeinsam.
 
-The switcher at the top of the sidebar shows the current search. Click it to switch to another one,
-or choose "Manage job searches" to start, rename or end a search.
+Der Umschalter oben in der Seitenleiste zeigt die aktuelle Suche. Klicke darauf, um zu einer anderen zu
+wechseln, oder wähle „Jobsuchen verwalten“, um eine Suche zu starten, umzubenennen oder zu beenden.
 
-### Going back and forward {#going-back-and-forward}
+### Vor und zurück {#going-back-and-forward}
 
 <!-- covers NAV-11, NAV-12 -->
 
-The app keeps a history of the pages you visit, like a browser. Go back and forward with Alt+Left
-and Alt+Right (Cmd+[ and Cmd+] on macOS) or your mouse's side buttons. See
-[Shortcuts and undo](/de/guide/shortcuts) for the rest of the keys.
+Die App merkt sich die Seiten, die du besuchst, wie ein Browser. Mit Alt+← und Alt+→ (Cmd+[ und Cmd+] auf macOS)
+oder den Seitentasten deiner Maus gehst du zurück und vorwärts. Die übrigen Tasten stehen unter [Tastenkürzel
+und Rückgängig](/de/guide/shortcuts).
 
-Links to websites always open in your web browser, never inside the app.
+Links zu Websites öffnen sich immer in deinem Webbrowser, nie in der App.
 
-### Where your data lives {#where-your-data-lives}
+### Wo deine Daten liegen {#where-your-data-lives}
 
 <!-- covers BG-6 -->
 
-two weeks has no accounts and no server. Everything you enter is in files on your computer:
+two weeks hat keine Konten und keinen Server. Alles, was du eingibst, liegt in Dateien auf deinem Computer:
 
-- Your applications, companies, contacts, notes and journal are in one database file in the app's
-  data folder. [Privacy](/privacy) gives its path on macOS, Windows and Linux.
-- Company logos and contact photos are in an `images` folder next to that file.
-- Resumes and cover letters are in `Documents/two weeks`, or the folder you pick in Settings.
+- Deine Bewerbungen, Unternehmen, Kontakte, Notizen und dein Journal liegen in einer Datenbankdatei im
+  Datenordner der App. Unter [Datenschutz](/privacy) steht der Pfad für macOS, Windows und Linux.
+- Unternehmenslogos und Kontaktfotos liegen in einem Ordner `images` neben dieser Datei.
+- Lebensläufe und Anschreiben liegen in `Documents/two weeks` oder in dem Ordner, den du in den Einstellungen
+  wählst.
 
-To back up your data, copy those. To remove it, delete them.
+Um deine Daten zu sichern, kopiere diese Dateien. Um sie zu entfernen, lösche sie.
 
-The app goes online only for a few features, and only when you use them: reading a job listing from
-a link, looking up a company, and the AI tools. [Privacy](/privacy) lists each one and what it sends.
+Die App geht nur für wenige Funktionen online, und nur, wenn du sie nutzt: um eine Stellenanzeige über einen
+Link zu lesen, um ein Unternehmen nachzuschlagen und für die KI-Tools. [Datenschutz](/privacy) führt jede davon
+auf und nennt, was sie sendet.

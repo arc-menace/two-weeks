@@ -1,102 +1,104 @@
 ---
-title: Version history and sent copies
-description: Go back to an earlier version of a resume or cover letter, bring back a deleted document, and record the exact version you sent with an application.
+title: Historique des versions et copies envoyées
+description: Revenez à une version antérieure d’un CV ou d’une lettre de motivation, récupérez un document supprimé et gardez la trace de la version exacte envoyée avec une candidature.
 ---
 
-# Version history and sent copies {#version-history-and-sent-copies}
+# Historique des versions et copies envoyées {#version-history-and-sent-copies}
 
-Every change to your resume folder is kept in a version history, with nothing for you to do. Come
-here when an edit went wrong, when you deleted something you needed, or when you want to see exactly
-what an employer received.
+Chaque changement dans votre dossier de CV est conservé dans un historique des versions, sans que vous ayez rien
+à faire. Venez ici quand une modification a mal tourné, quand vous avez supprimé quelque chose dont vous aviez
+besoin, ou quand vous voulez voir exactement ce qu’un employeur a reçu.
 
-## See and restore an earlier version {#see-and-restore-an-earlier-version}
+## Voir et restaurer une version antérieure {#see-and-restore-an-earlier-version}
 
 <!-- covers RES-106, RES-107, RES-108 -->
 
-Say you cut a section last week and now want it back.
+Imaginons que vous ayez supprimé une section la semaine dernière et que vous vouliez la récupérer.
 
-1. Open the document's history with "Version history" in its right-click menu, or the clock button
-   in its markdown tab's header.
-2. Pick a version. "Changes" compares it with the document as it is now, and "PDF" shows it
-   rendered with the style it had at the time. Versions from before a rename are listed too.
-3. Click "Restore this version" and confirm.
+1. Ouvrez l’historique du document avec « Historique des versions » dans son menu du clic droit, ou avec le
+   bouton horloge dans l’en-tête de son onglet markdown.
+2. Choisissez une version. « Modifications » la compare au document actuel, et « PDF » la montre générée avec
+   le style qu’elle avait à l’époque. Les versions antérieures à un changement de nom sont listées aussi.
+3. Cliquez sur « Restaurer cette version » et confirmez.
 
-The document's text and style go back to that version. Restoring is safe to try: the version it
-replaces stays in the history, and the restore is added as a new version, so you can go back again.
-Unsaved edits are replaced, so save first if you want them in the history.
+Le texte et le style du document reviennent à cette version. Vous pouvez restaurer sans risque : la version
+remplacée reste dans l’historique, et la restauration est ajoutée comme une nouvelle version, ce qui vous permet
+de revenir en arrière. Les modifications non enregistrées sont remplacées : enregistrez donc d’abord si vous
+voulez les retrouver dans l’historique.
 
-## Restore a deleted document {#restore-a-deleted-document}
+## Restaurer un document supprimé {#restore-a-deleted-document}
 
 <!-- covers RES-109, RES-156 -->
 
-A deleted document can be brought back from the history too.
+L’historique permet aussi de récupérer un document supprimé.
 
-1. Click the "Restore a deleted document…" button (a clock icon) at the top of the Documents panel.
-   It lists deleted documents from every resume folder, newest first.
-2. Click "Restore" on the one you want.
-3. Link the document to its application again, since links to applications aren't restored.
+1. Cliquez sur le bouton « Restaurer un document supprimé… » (une icône d’horloge) en haut du panneau
+   Documents. Il liste les documents supprimés de tous les dossiers de CV, du plus récent au plus ancien.
+2. Cliquez sur « Restaurer » pour celui que vous voulez.
+3. Associez de nouveau le document à sa candidature, car les liens vers les candidatures ne sont pas restaurés.
 
-The whole folder comes back at its old path, as it was when deleted.
-[What a restore writes](#what-a-restore-writes) has the limits.
+Le dossier entier revient à son ancien emplacement, tel qu’il était au moment de la suppression. [Ce qu’écrit
+une restauration](#what-a-restore-writes) en donne les limites.
 
-## Mark a document as sent {#mark-a-document-as-sent}
+## Marquer un document comme envoyé {#mark-a-document-as-sent}
 
 <!-- covers RES-123, RES-124 -->
 
-When you have submitted a resume or cover letter, mark it as sent. The app records which version
-went out and the date, so you can later see exactly what that employer received. That is useful
-before an interview, when the resume has moved on since. You can keep editing the document, and the
-sent copy does not change.
+Quand vous avez envoyé un CV ou une lettre de motivation, marquez-le comme envoyé. L’application note quelle
+version est partie et à quelle date : vous pouvez ainsi voir plus tard exactement ce que cet employeur a reçu.
+C’est utile avant un entretien, quand le CV a évolué depuis. Vous pouvez continuer à modifier le document, et la
+copie envoyée ne change pas.
 
-To mark one, open the application in the Documents panel on the Resumes page, right-click the
-document or attached file under it and pick "Mark as sent". The app asks you to save first if there
-are unsaved edits. You can do the same from the application itself. See
-[Application details](/fr/guide/application-details).
+Pour en marquer un, ouvrez la candidature dans le panneau Documents de la page Documents, faites un clic droit
+sur le document ou le fichier joint qui se trouve dessous et choisissez « Marquer comme envoyé ». L’application
+vous demande d’abord d’enregistrer s’il y a des modifications non enregistrées. Vous pouvez faire la même chose
+depuis la candidature elle-même. Consultez [Détails d’une candidature](/fr/guide/application-details).
 
-Once a document is marked, the same menu has:
+Une fois un document marqué, le même menu propose :
 
-- "Open sent version", which opens a read-only PDF of the version that was sent.
-- "Mark as sent again", which replaces the record with today's version and date. Use it when you
-  send an updated copy.
-- "Clear sent", which removes the record.
+- « Ouvrir la version envoyée », qui ouvre un PDF en lecture seule de la version envoyée.
+- « Marquer à nouveau comme envoyé », qui remplace cette trace par la version et la date d’aujourd’hui.
+  Utilisez-le quand vous envoyez une copie mise à jour.
+- « Retirer la mention “Envoyé” », qui supprime cette trace.
 
-## How it works {#how-it-works}
+## Comment ça marche {#how-it-works}
 
-The rules behind this page, for when you want to know why the app did what it did.
+Les règles derrière cette page, pour quand vous voulez savoir pourquoi l’application a fait ce qu’elle a fait.
 
-### When a version is recorded {#when-a-version-is-recorded}
-
-<!-- covers BG-6, RES-92 -->
-
-The app records a new version on its own: about 2 minutes after your last save, when a document's
-tabs close, and when you quit. Changes another program makes to your files are picked up within 5
-minutes, or at the next launch if the app was closed. Every file in a document's folder is tracked,
-its style and images included. Rendered PDFs are not, and neither are edits you never saved.
-
-### Where the history is kept {#where-the-history-is-kept}
+### Quand une version est enregistrée {#when-a-version-is-recorded}
 
 <!-- covers BG-6, RES-92 -->
 
-Nothing is written into your resume folder. The history lives in the app's data folder, one per
-resume folder, so a sync client never sees it. That also means a backup of the resume folder holds
-your documents but not their history.
+L’application enregistre une nouvelle version toute seule : environ 2 minutes après votre dernier
+enregistrement, quand les onglets d’un document se ferment, et quand vous quittez. Les changements qu’un autre
+programme fait à vos fichiers sont pris en compte dans les 5 minutes, ou au prochain lancement si l’application
+était fermée. Tous les fichiers du dossier d’un document sont suivis, style et images compris. Les PDF générés
+ne le sont pas, ni les modifications que vous n’avez jamais enregistrées.
 
-If a history is damaged and can't be read, the app starts a new one and says so on the Resumes
-page. Your files are untouched. Only the older versions are gone.
+### Où est conservé l’historique {#where-the-history-is-kept}
 
-### What a restore writes {#what-a-restore-writes}
+<!-- covers BG-6, RES-92 -->
+
+Rien n’est écrit dans votre dossier de CV. L’historique se trouve dans le dossier de données de l’application,
+un par dossier de CV : un outil de synchronisation ne le voit donc jamais. Cela veut aussi dire qu’une
+sauvegarde du dossier de CV contient vos documents, mais pas leur historique.
+
+Si un historique est endommagé et illisible, l’application en démarre un nouveau et le signale dans la page
+Documents. Vos fichiers sont intacts. Seules les anciennes versions sont perdues.
+
+### Ce qu’écrit une restauration {#what-a-restore-writes}
 
 <!-- covers RES-108, RES-109, RES-156 -->
 
-Restoring a version writes that version's text and style over the document's and keeps the other
-files in its folder.
+Restaurer une version écrit son texte et son style à la place de ceux du document et conserve les autres
+fichiers de son dossier.
 
-The list of deleted documents reaches back 500 history entries, so a document deleted long ago may
-not be on it. If something else now has the deleted document's name, the restore is refused.
+La liste des documents supprimés remonte à 500 entrées d’historique : un document supprimé il y a longtemps peut
+donc ne pas y figurer. Si autre chose porte désormais le nom du document supprimé, la restauration est refusée.
 
-### What a sent copy is {#what-a-sent-copy-is}
+### Ce qu’est une copie envoyée {#what-a-sent-copy-is}
 
 <!-- covers RES-123, RES-124 -->
 
-The sent copy is the saved file as it was when you marked it. An attached file has no "Open sent
-version", since it never changes.
+La copie envoyée est le fichier enregistré tel qu’il était quand vous l’avez marqué. Un fichier joint n’a pas
+« Ouvrir la version envoyée », puisqu’il ne change jamais.

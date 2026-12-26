@@ -1,16 +1,17 @@
 ---
-title: Docs
-description: How to use two weeks, from first launch to resumes and AI setup.
+title: Documentation
+description: Comment utiliser two weeks, du premier lancement aux CV et à la configuration de l’IA.
 ---
 
 <script setup>
 import GuideIndex from '../../.vitepress/theme/guide/GuideIndex.vue'
 </script>
 
-# Docs {#docs}
+# Documentation {#docs}
 
-How to use two weeks. The walkthroughs each follow one task from start to finish, across the app.
-The pages after them take one part of the app at a time, and each ends with "How it works": the
-rules behind what the app does. To install the app, see [Download](/fr/download).
+Comment utiliser two weeks. Les guides pas à pas suivent chacun une tâche du début à la fin, à travers
+l’application. Les pages suivantes présentent chacune une partie de l’application et se terminent par « Comment
+ça marche » : les règles qui expliquent ce que fait l’application. Pour installer l’application, consultez
+[Télécharger](/fr/download).
 
 <GuideIndex />

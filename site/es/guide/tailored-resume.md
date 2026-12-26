@@ -1,95 +1,95 @@
 ---
-title: Send a tailored resume
-description: A walkthrough from an empty journal to a resume written for one job. Record your work history once, create a resume for an application, check it and export the PDF.
+title: Envía un CV adaptado
+description: Una guía paso a paso desde una bitácora vacía hasta un CV escrito para un puesto. Registra tu historial laboral una vez, crea un CV para una postulación, revísalo y exporta el PDF.
 ---
 
-# Send a tailored resume {#send-a-tailored-resume}
+# Envía un CV adaptado {#send-a-tailored-resume}
 
-A tailored resume is written for one job. two weeks keeps your whole work history in one place,
-the journal, and lets you make a copy of your resume for each application. This walkthrough goes
-from an empty journal to a PDF you can upload. It assumes you have already
-[added the application](/es/guide/first-application).
+Un CV adaptado está escrito para un puesto en particular. two weeks guarda todo tu historial laboral en un solo lugar,
+la bitácora, y te permite hacer una copia de tu CV para cada postulación. Esta guía paso a paso va
+de una bitácora vacía a un PDF que puedes subir. Supone que ya
+[agregaste la postulación](/es/guide/first-application).
 
-AI is optional throughout. Each step says what changes with AI features on.
+La IA es opcional en todo momento. Cada paso dice qué cambia si tienes activadas las funciones de IA.
 
-## 1. Fill in your journal {#_1-fill-in-your-journal}
+## 1. Completa tu bitácora {#_1-fill-in-your-journal}
 
-The journal holds your jobs and what you did in them. You do this once and reuse it for every
-application, so it is worth being thorough.
+La bitácora contiene tus trabajos y lo que hiciste en ellos. Esto se hace una vez y se reutiliza en cada
+postulación, así que vale la pena hacerlo a fondo.
 
-If you have a resume already and AI features are on, start there:
+Si ya tienes un CV y las funciones de IA están activadas, empieza ahí:
 
-1. Open Journal and click "Import from resume".
-2. Choose your resume file and click "Read resume".
-3. Review what it found, untick anything you don't want, and save.
+1. Abre Bitácora profesional y haz clic en “Importar desde un CV”.
+2. Elige el archivo de tu CV y haz clic en “Leer CV”.
+3. Revisa lo que encontró, desmarca lo que no quieras y guarda.
 
-Without AI, click "Add experience" for each job and fill in the title, company and months. Then add
-highlights under each job. A highlight is one specific thing you did: a project, a result, a
-number. Resumes are built from highlights, so "Cut checkout errors by 40%" is more useful than
-"Responsible for checkout".
+Sin IA, haz clic en “Agregar experiencia” para cada trabajo y completa el puesto, la empresa y los meses. Luego agrega
+destacados en cada trabajo. Un destacado es algo específico que hiciste: un proyecto, un resultado, una
+cifra. Los CV se arman con destacados, así que “Reduje los errores de pago en 40%” es más útil que
+“Responsable del proceso de pago”.
 
-Fill in "Profile" as well. The starter resume templates take your name and contact details from it.
+Completa también “Perfil”. Las plantillas iniciales de CV toman de ahí tu nombre y tus datos de contacto.
 
-With AI on, "Interview me" on a job asks you questions and drafts the highlights from your answers.
-It is a good way to get past a blank page. See [Journal](/es/guide/journal).
+Con la IA activada, “Entrevístame” en un trabajo te hace preguntas y redacta los destacados a partir de tus
+respuestas. Es una buena forma de vencer la página en blanco. Consulta [Bitácora profesional](/es/guide/journal).
 
-## 2. Create a resume for the application {#_2-create-a-resume-for-the-application}
+## 2. Crea un CV para la postulación {#_2-create-a-resume-for-the-application}
 
-1. Open Resumes. On the "Documents" tab, find the application under "Applications".
-2. Click its "Add" (+) button and pick "New resume".
-3. Pick a template to start from, or a resume you made for another application.
-4. Click "Create".
+1. Abre la página Documentos. En la pestaña “Documentos”, busca la postulación en “Postulaciones”.
+2. Haz clic en su botón “Agregar” (+) y elige “Nuevo CV”.
+3. Elige una plantilla para empezar o un CV que hiciste para otra postulación.
+4. Haz clic en “Crear”.
 
-The app makes a copy for this application and opens it. Editing the copy never changes the template
-or any other resume, so you can cut and reword freely.
+La app hace una copia para esta postulación y la abre. Editar la copia nunca cambia la plantilla
+ni ningún otro CV, así que puedes cortar y reescribir con libertad.
 
-## 3. Write it against the listing {#_3-write-it-against-the-listing}
+## 3. Escríbelo pensando en la vacante {#_3-write-it-against-the-listing}
 
-The resume opens as markdown text. Click the arrow button in the tab's header ("Open PDF in a new
-tab") to see the PDF beside it. The PDF updates as you type.
+El CV se abre como texto markdown. Haz clic en el botón de la flecha en el encabezado de la pestaña (“Abrir PDF en una
+pestaña nueva”) para ver el PDF a un lado. El PDF se actualiza mientras escribes.
 
-Click the briefcase button ("Job description") to open the job's description next to the resume.
-Read what the listing asks for, then lead with the experience that answers it and cut what doesn't.
+Haz clic en el botón del maletín (“Descripción del puesto”) para abrir la descripción del puesto junto al CV.
+Lee lo que pide la vacante, empieza con la experiencia que responde a eso y quita lo que no.
 
-With AI on, click the wand button ("AI chat") and then "Tailor Resume". The AI is given the resume
-and its style, the listing, your journal, your default resume template and the resume checks you
-have on. It proposes edits, shortens the resume if it runs over your page limit and checks the claims
-against your journal.
+Con la IA activada, haz clic en el botón de la varita (“Chat de IA”) y luego en “Adaptar CV”. La IA recibe el CV
+y su estilo, la vacante, tu bitácora, tu plantilla de CV predeterminada y las revisiones del CV que
+tengas activadas. Propone cambios, acorta el CV si rebasa tu límite de páginas y compara las afirmaciones
+con tu bitácora.
 
-Read the proposed edits and click "Accept" or "Reject" on each one. Accepting an edit saves it. Then
-look at the "Claim check" card for anything your journal doesn't back up.
-[AI chat](/es/guide/resume-ai) has more on asking for changes.
+Lee los cambios propuestos y haz clic en “Aceptar” o “Rechazar” en cada uno. Al aceptar un cambio, se guarda. Luego
+revisa la tarjeta “Verificación de afirmaciones” para ver si hay algo que tu bitácora no respalde.
+[Chat de IA](/es/guide/resume-ai) explica más sobre cómo pedir cambios.
 
-If you edit the text yourself, press Ctrl+S (Cmd+S on macOS) to save.
+Si editas el texto por tu cuenta, presiona Ctrl+S (Cmd+S en macOS) para guardar.
 
-## 4. Check it {#_4-check-it}
+## 4. Revísalo {#_4-check-it}
 
-Many employers run resumes through a parser before a person reads them. The button in the preview's
-header shows how many checks passed, such as "6/6", with a warning icon when one needs a look. Click
-it to see the list.
+Muchos empleadores pasan los CV por un lector automático antes de que los lea una persona. El botón en el encabezado
+de la vista previa muestra cuántas revisiones se aprobaron, como “6/6”, con un ícono de advertencia cuando hay una que
+debes ver. Haz clic en él para ver la lista.
 
-Two checks matter most here. The page count check warns when the resume is longer than your limit,
-which starts at 1 page. The "Listing skills" check names the skills on this job's listing that
-aren't in the resume. Add the ones you have.
+Dos revisiones son las más importantes aquí. La del número de páginas avisa cuando el CV rebasa tu límite,
+que empieza en 1 página. La de “Habilidades de la vacante” indica las habilidades de la vacante que
+no están en el CV. Agrega las que tengas.
 
-[Resumes](/es/guide/resumes#check-a-resume-before-you-send-it) lists every check.
+[Documentos](/es/guide/resumes#check-a-resume-before-you-send-it) enumera todas las revisiones.
 
-## 5. Export and send {#_5-export-and-send}
+## 5. Exporta y envía {#_5-export-and-send}
 
-In the PDF tab's header, click the "Save PDF as…" button (the download arrow) to get a file you can
-upload. The suggested name is built from your name, the company and the kind of document. If the
-employer's form has an upload field, you can drag the grip beside that button straight onto it.
+En el encabezado de la pestaña del PDF, haz clic en el botón “Guardar PDF como…” (la flecha de descarga) para obtener un
+archivo que puedas subir. El nombre sugerido se forma con tu nombre, la empresa y el tipo de documento. Si el
+formulario del empleador tiene un campo de carga, puedes arrastrar hasta ahí el control que está junto a ese botón.
 
-## 6. Mark it as sent {#_6-mark-it-as-sent}
+## 6. Márcalo como enviado {#_6-mark-it-as-sent}
 
-Back on the application, find the resume under "Documents" and click its paper-plane button ("Mark
-as sent"). The app records the date and keeps the version you sent.
+De regreso en la postulación, busca el CV en “Documentos” y haz clic en su botón del avión de papel (“Marcar
+como enviado”). La app registra la fecha y conserva la versión que enviaste.
 
-This pays off weeks later. When a recruiter calls about the job, you can open exactly what they are
-looking at, even if you have edited the resume since.
+Esto rinde frutos semanas después. Cuando te llamen por el puesto, puedes abrir exactamente lo que
+están viendo, aunque hayas editado el CV desde entonces.
 
-## Where to go next {#where-to-go-next}
+## Qué sigue {#where-to-go-next}
 
-For the next application, pick this resume under "Or copy another application's resume" in step 2
-and adjust it. To change how a resume looks, see [Markdown and styles](/es/guide/resume-markdown).
-Cover letters work the same way: pick "New cover letter" in step 2.
+Para la siguiente postulación, elige este CV en “O copia el CV de otra postulación” en el paso 2
+y ajústalo. Para cambiar cómo se ve un CV, consulta [Markdown y estilos](/es/guide/resume-markdown).
+Las cartas de presentación funcionan igual: elige “Nueva carta de presentación” en el paso 2.

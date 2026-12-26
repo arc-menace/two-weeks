@@ -1,273 +1,286 @@
 ---
-title: Application details
-description: Follow one application from saved job to final answer, with its timeline, offers and pay, notes, people, documents, pros and cons, and application questions.
+title: Details zur Bewerbung
+description: Begleite eine Bewerbung vom gespeicherten Job bis zur endgültigen Antwort, mit Zeitleiste, Angeboten und Gehalt, Notizen, Personen, Dokumenten, Vor- und Nachteilen und Fragen zur Bewerbung.
 ---
 
-# Application details {#application-details}
+# Details zur Bewerbung {#application-details}
 
-Opening an application on the [Applications](/de/guide/applications) page shows everything you keep
-about that one job. You come here each time something happens: you applied, an interview was
-scheduled, an offer arrived. This page follows an application from the day you save it to the day
-you get an answer.
+Wenn du auf der Seite [Bewerbungen](/de/guide/applications) eine Bewerbung öffnest, siehst du alles, was du zu
+diesem einen Job festhältst. Hierher kommst du jedes Mal, wenn etwas passiert: Du hast dich beworben, ein
+Vorstellungsgespräch steht an, ein Angebot ist da. Diese Seite begleitet eine Bewerbung von dem Tag, an dem du
+sie speicherst, bis zu dem Tag, an dem du eine Antwort bekommst.
 
-Shortcuts on this page are written with Ctrl. On macOS, use Cmd instead.
+Tastenkürzel stehen auf dieser Seite mit Strg. Verwende auf macOS stattdessen Cmd.
 
-## Check the listing and keep notes {#check-the-listing-and-keep-notes}
+## Die Anzeige prüfen und Notizen machen {#check-the-listing-and-keep-notes}
 
 <!-- covers APPS-DET-1..5, APPS-DET-8..10 -->
 
-The top of an open application sums up the listing: the company, the job's terms, its pay and its
-skills. Click the company's name to go to its page, or "View listing" to open the original listing
-in your browser.
+Der obere Teil einer geöffneten Bewerbung fasst die Anzeige zusammen: das Unternehmen, die Bedingungen des Jobs,
+das Gehalt und die Skills. Klicke auf den Namen des Unternehmens, um zu seiner Seite zu gehen, oder auf „Anzeige
+ansehen“, um die ursprüngliche Anzeige in deinem Browser zu öffnen.
 
-When the listing changes, or you learn something it didn't say, click "Edit details". The fields
-are the ones you filled in when you added the application, pay included. See
-[Fill in the listing](/de/guide/applications#fill-in-the-listing) and
-[Enter pay](/de/guide/applications#enter-pay).
+Wenn sich die Anzeige ändert oder du etwas erfährst, das nicht darin stand, klicke auf „Details bearbeiten“. Es
+sind dieselben Felder, die du beim Hinzufügen der Bewerbung ausgefüllt hast, auch das Gehalt. Siehe [Die Anzeige
+ausfüllen](/de/guide/applications#fill-in-the-listing) und [Das Gehalt eintragen](/de/guide/applications#enter-pay).
 
-"Notes", under the timeline, is for your own thoughts about the job: what the recruiter said on the
-phone, questions to ask, how the interview went. Notes are markdown.
+„Notizen“ unter der Zeitleiste ist für deine eigenen Gedanken zum Job: was am Telefon gesagt wurde, welche
+Fragen du stellen möchtest, wie das Gespräch lief. Notizen sind Markdown.
 
-The listing, its pay and your notes are a draft until you click Save or press Ctrl+S. "Done" on the
-details form closes the form and does not save, and Revert puts the draft back to what was last
-saved. Everything else on the page saves as soon as you confirm it in its own form.
+Die Anzeige, ihr Gehalt und deine Notizen sind ein Entwurf, bis du auf „Speichern“ klickst oder Strg+S drückst.
+„Fertig“ im Formular schließt das Formular und speichert nicht. „Verwerfen“ setzt den Entwurf auf den zuletzt
+gespeicherten Stand zurück. Alles andere auf der Seite wird gespeichert, sobald du es in seinem eigenen Formular
+bestätigst.
 
-## Add events to the timeline {#add-events-to-the-timeline}
+## Ereignisse zur Zeitleiste hinzufügen {#add-events-to-the-timeline}
 
 <!-- covers TL-1, TL-2, TL-7..9, TL-13, TL-29, TL-30, TL-33 -->
 
-The timeline is the story of the application, from saving the job to the final answer. It also
-holds what is still ahead of you, so an interview next Tuesday goes on it as soon as you know the
-date. [Home](/de/guide/home) builds your week from these events.
+Die Zeitleiste ist die Geschichte der Bewerbung, vom Speichern des Jobs bis zur endgültigen Antwort. Sie enthält
+auch, was noch vor dir liegt. Ein Vorstellungsgespräch am nächsten Dienstag trägst du also ein, sobald du das
+Datum kennst. Aus diesen Ereignissen baut die [Startseite](/de/guide/home) deine Woche auf.
 
-1. Click "Add event".
-2. Pick a Status, such as Applied or Interview. This is the only required field.
-3. Set the date. Add a time and duration if the event has them. An event with no time is an all-day
-   event.
-4. Add a location if there is one, either an address or a meeting link, and a title of your own if
-   the status alone doesn't say enough.
-5. Save.
+1. Klicke auf „Ereignis hinzufügen“.
+2. Wähle einen Status, zum Beispiel „Beworben“ oder „Vorstellungsgespräch“. Das ist das einzige erforderliche
+   Feld.
+3. Gib das Datum an. Ergänze Uhrzeit und Dauer, wenn das Ereignis welche hat. Ein Ereignis ohne Uhrzeit ist
+   ganztägig.
+4. Ergänze einen Ort, wenn es einen gibt, entweder eine Adresse oder einen Link zum Meeting, und einen eigenen
+   Titel, wenn der Status allein nicht genug sagt.
+5. Speichere.
 
-The event takes its place on the timeline by its date. Click any event to see its details, edit it
-or delete it.
+Das Ereignis reiht sich nach seinem Datum in die Zeitleiste ein. Klicke auf ein Ereignis, um seine Details zu
+sehen, es zu bearbeiten oder zu löschen.
 
-If none of your statuses fits, type a new one in the Status box. The editor then shows "Counts as",
-where you tell the app what kind of event it is. See
-[Statuses and what they count as](#statuses-and-what-they-count-as).
+Wenn keiner deiner Status passt, gib im Feld „Status“ einen neuen ein. Dann erscheint „Zählt als“, wo du der App
+sagst, um welche Art von Ereignis es sich handelt. Siehe [Status und als was sie
+zählen](#statuses-and-what-they-count-as).
 
-### Put an event on your calendar {#put-an-event-on-your-calendar}
+### Ein Ereignis in deinen Kalender übernehmen {#put-an-event-on-your-calendar}
 
 <!-- covers TL-34..37 -->
 
-An event with a date has "Add to calendar". It sends the event to the default calendar you chose in
-[Settings](/de/guide/settings): a calendar file (.ics) for your computer's calendar app, or Google
-Calendar, Outlook.com or Office 365 in your browser. The calendar event has the time and location,
-the job title and company, a link to the listing and the application's people.
+Ein Ereignis mit Datum hat die Schaltfläche „Zum Kalender hinzufügen“. Sie sendet das Ereignis an den
+Standardkalender, den du in den [Einstellungen](/de/guide/settings) gewählt hast: als Kalenderdatei (.ics) für die
+Kalender-App deines Computers oder an Google Kalender, Outlook.com oder Office 365 in deinem Browser. Der Termin
+im Kalender enthält Uhrzeit und Ort, Jobtitel und Unternehmen, einen Link zur Anzeige und die Personen der
+Bewerbung.
 
-## Mark what has happened {#mark-what-has-happened}
+## Markieren, was stattgefunden hat {#mark-what-has-happened}
 
 <!-- covers TL-3, TL-5, TL-6 -->
 
-An interview on the timeline is a plan until it takes place. Marking events as happened is how the
-app knows where the application stands now, which decides how it is filtered, which pay its card
-shows and when it counts as ghosted.
+Ein Vorstellungsgespräch auf der Zeitleiste ist ein Plan, bis es stattfindet. Daran, dass Ereignisse als
+stattgefunden markiert sind, erkennt die App, wo die Bewerbung gerade steht. Das entscheidet, wie sie gefiltert
+wird, welches Gehalt ihre Karte zeigt und wann sie als geghostet zählt.
 
-The quick way is to select the event and click "Mark as happened". When earlier events have not
-happened either, the app offers to mark them too.
+Am schnellsten geht es, wenn du das Ereignis auswählst und auf „Als stattgefunden markieren“ klickst. Wenn
+frühere Ereignisse auch noch nicht stattgefunden haben, bietet die App an, sie ebenfalls zu markieren.
 
-If you would rather not mark events by hand, turn on "Complete timeline events automatically" in
-[Settings](/de/guide/settings). An event then counts as happened once its date has passed. For an
-interview that was cancelled or moved, open the event and set "Happened?" to "Not yet".
-[What "Happened?" decides](#what-happened-decides) has the three choices.
+Wenn du Ereignisse lieber nicht von Hand markierst, schalte in den [Einstellungen](/de/guide/settings) „Ereignisse
+auf der Zeitleiste automatisch abschließen“ ein. Ein Ereignis zählt dann als stattgefunden, sobald sein Datum
+vorbei ist. Wurde ein Gespräch abgesagt oder verschoben, öffne das Ereignis und stelle „Stattgefunden?“ auf
+„Noch nicht“. Unter [Was „Stattgefunden?“ bestimmt](#what-happened-decides) stehen die drei Möglichkeiten.
 
-## Record offers and pay {#record-offers-and-pay}
+## Angebote und Gehalt eintragen {#record-offers-and-pay}
 
 <!-- covers TL-16, TL-17, TL-19, TL-22, TL-24, TL-25 -->
 
-When an offer comes in, put its pay on the timeline so you can compare it with the listing and with
-your other applications.
+Wenn ein Angebot kommt, trage das Gehalt auf der Zeitleiste ein. So kannst du es mit der Anzeige und deinen
+anderen Bewerbungen vergleichen.
 
-1. Add an event with a status that counts as Offer.
-2. Click "Attach pay" on it. The form starts from a copy of the closest earlier pay, so you change
-   only what differs.
-3. Edit the figures as the offer states them. The editor is the same one the listing uses. See
-   [Enter pay](/de/guide/applications#enter-pay).
+1. Füge ein Ereignis mit einem Status hinzu, der als „Angebot“ zählt.
+2. Klicke am Ereignis auf „Gehalt angeben“. Das Formular beginnt mit einer Kopie des nächstliegenden früheren
+   Gehalts. Du änderst also nur, was abweicht.
+3. Passe die Beträge an das Angebot an. Es ist derselbe Editor wie bei der Anzeige. Siehe [Das Gehalt
+   eintragen](/de/guide/applications#enter-pay).
 
-If you ask for more, add an event that counts as Counteroffer and attach the pay you asked for, with
-"This is my counter" turned on. The application's card and the summary at the top skip your counters
-and keep showing the company's latest offer.
+Wenn du mehr verlangst, füge ein Ereignis hinzu, das als „Gegenangebot“ zählt, und gib daran das Gehalt an, das
+du gefordert hast, mit eingeschaltetem „Das ist mein Gegenangebot“. Die Karte der Bewerbung und die
+Zusammenfassung oben überspringen deine Gegenangebote und zeigen weiter das letzte Angebot des Unternehmens.
 
-Once any event has pay, "Pay over time" appears under the timeline. It puts the base and yearly pay
-of the listing and of each event side by side, and marks your counters and the pay the card shows.
+Sobald ein Ereignis ein Gehalt hat, erscheint unter der Zeitleiste „Gehalt im Verlauf“. Dort stehen Grundgehalt
+und Jahresgehalt der Anzeige und jedes Ereignisses nebeneinander, und deine Gegenangebote sowie das Gehalt, das
+auf der Karte steht, sind gekennzeichnet.
 
-When you accept, add an event that counts as Accepted. Once it has happened, a dialog congratulates
-you and offers "Finish this job search". See [Accepting an offer](#accepting-an-offer).
+Wenn du zusagst, füge ein Ereignis hinzu, das als „Angenommen“ zählt. Sobald es stattgefunden hat, gratuliert
+dir ein Fenster und bietet „Diese Jobsuche beenden“ an. Siehe [Ein Angebot annehmen](#accepting-an-offer).
 
-## Keep track of people {#keep-track-of-people}
+## Personen im Blick behalten {#keep-track-of-people}
 
 <!-- covers APPS-PPL-1..5 -->
 
-"People" lists the contacts involved in this application, such as a recruiter or hiring manager, so
-you know who to follow up with. Click "Add", pick a contact and give them a role if you want. Typing
-a new name offers to create a contact at the listing's company. Click a name to open the contact.
-Contacts are covered in [Journal](/de/guide/journal).
+„Personen“ führt die Kontakte auf, die mit dieser Bewerbung zu tun haben, etwa aus dem Recruiting oder die
+einstellende Führungskraft. So weißt du, bei wem du nachfassen kannst. Klicke auf „Hinzufügen“, wähle einen
+Kontakt und gib ihm eine Rolle, wenn du möchtest. Wenn du einen neuen Namen eingibst, bietet dir die App an,
+einen Kontakt beim Unternehmen der Anzeige anzulegen. Klicke auf einen Namen, um den Kontakt zu öffnen. Mehr
+über Kontakte steht unter [Karrierejournal](/de/guide/journal).
 
-Removing someone takes them off this application only. The contact itself is kept. Deleting a
-contact removes it from every application.
+Wenn du jemanden entfernst, verschwindet die Person nur aus dieser Bewerbung. Der Kontakt selbst bleibt. Wenn du
+einen Kontakt löschst, verschwindet er aus jeder Bewerbung.
 
-## Weigh pros and cons {#weigh-pros-and-cons}
+## Vor- und Nachteile abwägen {#weigh-pros-and-cons}
 
 <!-- covers PROS-1, PROS-3, PROS-5 -->
 
-When you have several applications in play, a score helps you rank them. Click "Add pro" or "Add
-con", give the entry a title and set its weight from 1 to 5. The score is the pros' weights minus
-the cons' weights. It shows on the application's card, and the Pros/Cons sort on the Applications
-page uses it.
+Wenn mehrere Bewerbungen im Rennen sind, hilft dir eine Punktzahl, sie zu ordnen. Klicke auf „Vorteil
+hinzufügen“ oder „Nachteil hinzufügen“, gib dem Eintrag einen Titel und gewichte ihn von 1 bis 5. Die Punktzahl
+ist die Summe der Vorteile minus die der Nachteile. Sie steht auf der Karte der Bewerbung, und die Sortierung
+„Vor-/Nachteile“ auf der Seite „Bewerbungen“ verwendet sie.
 
-Entries with an "Auto" badge come from the rules you set up in [Settings](/de/guide/settings), such as
-a pro for every remote job. They update when the rule or the application changes, and you can't edit
-them here.
+Einträge mit der Kennzeichnung „Auto“ stammen aus den Regeln, die du in den [Einstellungen](/de/guide/settings)
+festgelegt hast, zum Beispiel ein Vorteil für jeden Remote-Job. Sie aktualisieren sich, wenn sich die Regel oder
+die Bewerbung ändert, und lassen sich hier nicht bearbeiten.
 
-## Link resumes and cover letters {#link-resumes-and-cover-letters}
+## Lebensläufe und Anschreiben verknüpfen {#link-resumes-and-cover-letters}
 
 <!-- covers APPS-DOC-1..3, APPS-DOC-5, APPS-DOC-7, APPS-DOC-8, APPS-DOC-10, APPS-DOC-11 -->
 
-"Documents" keeps the resumes and cover letters that go with this application, any number of each,
-so you can always see what this company has from you. The "Add" menu for each kind has three
-choices:
+„Dokumente“ bewahrt die Lebensläufe und Anschreiben auf, die zu dieser Bewerbung gehören, jeweils beliebig
+viele. So siehst du immer, was dieses Unternehmen von dir hat. Das Menü „Hinzufügen“ bietet für jede Art drei
+Möglichkeiten:
 
-- "New resume" or "New cover letter" creates a document from a template and opens it on the
-  [Resumes](/de/guide/resumes) page. Use this to write one for this job.
-- "Pick from resumes" links a document that is already in your resume folder.
-- "Attach file…" attaches a copy of a file from your computer, for a resume you made somewhere else.
+- „Neuer Lebenslauf“ oder „Neues Anschreiben“ erstellt ein Dokument aus einer Vorlage und öffnet es auf der
+  Seite [Dokumente](/de/guide/resumes). Damit schreibst du eines für diesen Job.
+- „Aus Lebensläufen wählen“ verknüpft ein Dokument, das schon in deinem Lebenslauf-Ordner liegt.
+- „Datei anhängen …“ hängt eine Kopie einer Datei von deinem Computer an, für einen Lebenslauf, den du woanders
+  erstellt hast.
 
-Click a document's name to open it. The trash button ("Unlink") takes a document off the application
-and never touches the file itself. [How documents are linked](#how-documents-are-linked) has the
-details.
+Klicke auf den Namen eines Dokuments, um es zu öffnen. Die Papierkorb-Schaltfläche („Verknüpfung lösen“) nimmt
+ein Dokument aus der Bewerbung heraus und rührt die Datei selbst nie an. Unter [So werden Dokumente
+verknüpft](#how-documents-are-linked) stehen die Einzelheiten.
 
-### Mark a document as sent {#mark-a-document-as-sent}
+### Ein Dokument als gesendet markieren {#mark-a-document-as-sent}
 
 <!-- covers APPS-DOC-12, APPS-DOC-13, TL-26, TL-27 -->
 
-When you send a resume or cover letter, click its paper-plane button ("Mark as sent"). The app
-records the date and keeps the version you sent, so later edits to the document do not change it.
-Before an interview you can open exactly what the company has.
+Wenn du einen Lebenslauf oder ein Anschreiben verschickst, klicke auf die Schaltfläche mit dem Papierflieger
+(„Als gesendet markieren“). Die App hält das Datum fest und behält die Version, die du gesendet hast. Spätere
+Änderungen am Dokument ändern sie nicht. Vor einem Gespräch kannst du also genau das öffnen, was das Unternehmen
+hat.
 
-You can also do this as you record that you applied. The editor of an event that counts as Applied
-has "Resume sent (optional)". Pick the resume you sent and save.
+Das geht auch, während du einträgst, dass du dich beworben hast. Ein Ereignis, das als „Beworben“ zählt, hat
+beim Bearbeiten das Feld „Gesendeter Lebenslauf (optional)“. Wähle dort den Lebenslauf, den du gesendet hast,
+und speichere.
 
-## Draft answers to application questions {#draft-answers-to-application-questions}
+## Antworten auf Fragen zur Bewerbung entwerfen {#draft-answers-to-application-questions}
 
 <!-- covers APPS-Q-1..6 -->
 
-Many application forms ask questions of their own, such as why you want the job. "Application
-questions" lets you draft the answers next to the listing and keep them afterwards.
+Viele Bewerbungsformulare stellen eigene Fragen, zum Beispiel, warum du den Job möchtest. Unter „Fragen zur
+Bewerbung“ kannst du die Antworten neben der Anzeige entwerfen und danach aufbewahren.
 
-1. Click "Add" beside "Application questions", type the question and press Enter.
-2. Click the question to open it, and write your answer. Your edits save by themselves as you type.
-3. If the form caps the length of an answer, turn on "Character limit" and enter the number of
-   characters allowed. A counter shows how many you have used.
+1. Klicke neben „Fragen zur Bewerbung“ auf „Hinzufügen“, gib die Frage ein und drücke Enter.
+2. Klicke auf die Frage, um sie zu öffnen, und schreib deine Antwort. Deine Eingaben werden beim Tippen von
+   selbst gespeichert.
+3. Wenn das Formular die Länge einer Antwort begrenzt, schalte „Zeichenlimit“ ein und gib die erlaubte Anzahl
+   der Zeichen ein. Ein Zähler zeigt, wie viele du verbraucht hast.
 
-With AI features on, "Answer with AI" on an open question opens it on the Resumes page beside an AI
-chat. See [AI chat](/de/guide/resume-ai).
+Mit eingeschalteten KI-Funktionen öffnet „Mit KI beantworten“ eine geöffnete Frage auf der Seite „Dokumente“
+neben einem KI-Chat. Siehe [KI-Chat](/de/guide/resume-ai).
 
-## Delete an application {#delete-an-application}
+## Eine Bewerbung löschen {#delete-an-application}
 
 <!-- covers APPS-DET-8 -->
 
-Click the trash button at the top. This removes the application with its listing, timeline, pay,
-pros and cons, questions and its links to people and documents. Your contacts and the linked files
-are not deleted.
+Klicke oben auf die Papierkorb-Schaltfläche. Damit entfernst du die Bewerbung mit Anzeige, Zeitleiste, Gehalt,
+Vor- und Nachteilen, Fragen und den Verknüpfungen zu Personen und Dokumenten. Deine Kontakte und die verknüpften
+Dateien werden nicht gelöscht.
 
-## How it works {#how-it-works}
+## So funktioniert es {#how-it-works}
 
-The rules behind this page, for when you want to know why the app did what it did.
+Die Regeln hinter dieser Seite, falls du wissen möchtest, warum die App etwas so gemacht hat.
 
-### Statuses and what they count as {#statuses-and-what-they-count-as}
+### Status und als was sie zählen {#statuses-and-what-they-count-as}
 
 <!-- covers TL-9, TL-11, TL-12, TL-18 -->
 
-An event's status comes from your list in [Settings](/de/guide/settings). When you type a new one
-while adding an event, "Counts as" tells the app what the status means: None, Saved, Applied,
-Interview, Offer, Counteroffer, Follow-up, Accepted, Rejected, Withdrawn or Ghosted. The app
-guesses from the name. Change it if the guess is wrong. Saving the event adds the new status to
-your list.
+Der Status eines Ereignisses kommt aus deiner Liste in den [Einstellungen](/de/guide/settings). Wenn du beim
+Hinzufügen eines Ereignisses einen neuen eingibst, sagt „Zählt als“ der App, was der Status bedeutet: „Keine
+Auswahl“, „Gespeichert“, „Beworben“, „Vorstellungsgespräch“, „Angebot“, „Gegenangebot“, „Nachfassen“,
+„Angenommen“, „Abgelehnt“, „Zurückgezogen“ oder „Geghostet“. Die App schließt aus dem Namen darauf. Ändere es,
+wenn sie falschliegt. Beim Speichern des Ereignisses kommt der neue Status in deine Liste.
 
-What a status counts as is how the app reads your timeline, whatever you name your statuses. It
-decides which applications the list hides, which events can have pay and when an application is
-ghosted.
+Als was ein Status zählt, bestimmt, wie die App deine Zeitleiste liest, egal, wie du deine Status nennst. Davon
+hängt ab, welche Bewerbungen die Liste ausblendet, welche Ereignisse ein Gehalt haben können und wann eine
+Bewerbung geghostet ist.
 
-An event keeps a copy of its status, icon and color. Editing or removing a status in Settings never
-changes events already on a timeline.
+Ein Ereignis behält eine Kopie seines Status, seines Symbols und seiner Farbe. Wenn du in den Einstellungen
+einen Status bearbeitest oder entfernst, ändern sich Ereignisse, die schon auf einer Zeitleiste stehen, nie.
 
-### What "Happened?" decides {#what-happened-decides}
+### Was „Stattgefunden?“ bestimmt {#what-happened-decides}
 
 <!-- covers TL-3, TL-5, TL-6, TL-9 -->
 
-Every event either has happened or has not. An application's current status is its latest event
-that has happened, other than a follow-up. "Happened?" in the event editor has three choices:
+Jedes Ereignis hat entweder stattgefunden oder nicht. Der aktuelle Status einer Bewerbung ist ihr letztes
+Ereignis, das stattgefunden hat, vom Nachfassen abgesehen. „Stattgefunden?“ bietet beim Bearbeiten eines
+Ereignisses drei Möglichkeiten:
 
-| Choice | The event has happened |
+| Auswahl | Das Ereignis hat stattgefunden |
 | :- | :- |
-| By date | Once its date has passed. This applies only when "Complete timeline events automatically" is on in Settings. With that setting off, an event has happened only when you say so. |
-| Yes | Now, whatever its date. |
-| Not yet | Only when you say so, whatever its date. |
+| Laut Datum | Sobald sein Datum vorbei ist. Das gilt nur, wenn in den Einstellungen „Ereignisse auf der Zeitleiste automatisch abschließen“ eingeschaltet ist. Ist es ausgeschaltet, hat ein Ereignis nur stattgefunden, wenn du es sagst. |
+| Ja | Jetzt, unabhängig vom Datum. |
+| Noch nicht | Nur, wenn du es sagst, unabhängig vom Datum. |
 
-### Where an event goes on the timeline {#where-an-event-goes-on-the-timeline}
+### Wo ein Ereignis auf der Zeitleiste landet {#where-an-event-goes-on-the-timeline}
 
 <!-- covers TL-14, TL-15, TL-31 -->
 
-A new event is placed by its date, and one with no date goes last. You can drag an event along the
-timeline. Moving a dated event past one on another day clears its date, and the app asks first.
+Ein neues Ereignis wird nach seinem Datum einsortiert, eines ohne Datum kommt ans Ende. Du kannst ein Ereignis
+auf der Zeitleiste verschieben. Wenn du eines mit Datum an einem Ereignis von einem anderen Tag vorbeiziehst,
+wird sein Datum entfernt. Die App fragt vorher.
 
-### Ghosted applications {#ghosted-applications}
+### Geghostete Bewerbungen {#ghosted-applications}
 
 <!-- covers BG-1, BG-2 -->
 
-If "Mark quiet applications as ghosted" is on, the app adds a "Ghosted" event to an application you
-sent that has had no activity for the number of days you chose and has nothing scheduled.
-[Settings](/de/guide/settings) has the exact rules.
+Wenn „Inaktive Bewerbungen als geghostet markieren“ eingeschaltet ist, fügt die App einer verschickten Bewerbung
+ein Ereignis „Geghostet“ hinzu, sobald sich dort so viele Tage nichts getan hat, wie du gewählt hast, und nichts
+geplant ist. In den [Einstellungen](/de/guide/settings) stehen die genauen Regeln.
 
-If you delete the Ghosted event, the app does not add it again until new activity on the application
-starts a new wait. Ghosted applications are hidden from the Applications list until you
-[show them](/de/guide/applications#find-an-application).
+Wenn du das Ereignis „Geghostet“ löschst, fügt die App es erst wieder hinzu, wenn neue Aktivität an der
+Bewerbung eine neue Wartezeit beginnen lässt. Geghostete Bewerbungen sind in der Bewerbungsliste ausgeblendet,
+bis du [sie anzeigen lässt](/de/guide/applications#find-an-application).
 
-### Which events can have pay {#which-events-can-have-pay}
+### Welche Ereignisse ein Gehalt haben können {#which-events-can-have-pay}
 
 <!-- covers TL-16, TL-17, TL-19, TL-22, PAY-1, PAY-2 -->
 
-Only events that count as Offer, Counteroffer or Accepted can have pay. The pay form's starting
-copy comes from the closest earlier pay, either an earlier event's or the listing's. On a
-Counteroffer event with no pay yet, the form opens with "This is my counter" on.
-[Which pay a card shows](/de/guide/applications#which-pay-a-card-shows) says how counters are skipped.
+Nur Ereignisse, die als „Angebot“, „Gegenangebot“ oder „Angenommen“ zählen, können ein Gehalt haben. Die Kopie,
+mit der das Formular beginnt, kommt vom nächstliegenden früheren Gehalt, entweder dem eines früheren Ereignisses
+oder dem der Anzeige. Bei einem Gegenangebot ohne Gehalt öffnet sich das Formular mit eingeschaltetem „Das ist
+mein Gegenangebot“. [Welches Gehalt eine Karte zeigt](/de/guide/applications#which-pay-a-card-shows) erklärt, wie
+Gegenangebote übersprungen werden.
 
-### Accepting an offer {#accepting-an-offer}
+### Ein Angebot annehmen {#accepting-an-offer}
 
 <!-- covers TL-24, TL-25 -->
 
-"Finish this job search" gives the application's job search today's end date. Your other open
-applications are left as they are. "Close" leaves the search open.
+„Diese Jobsuche beenden“ gibt der Jobsuche der Bewerbung das heutige Datum als Enddatum. Deine anderen offenen
+Bewerbungen bleiben, wie sie sind. Mit „Schließen“ bleibt die Suche offen.
 
-### How documents are linked {#how-documents-are-linked}
+### So werden Dokumente verknüpft {#how-documents-are-linked}
 
 <!-- covers APPS-DOC-5, APPS-DOC-7, APPS-DOC-8, APPS-DOC-10, APPS-DOC-11, APPS-DOC-16 -->
 
-A document picked from your resume folder is matched by an `id` in its front matter, which the app
-writes when the document has none. The link follows the document when you rename or move it.
+Ein Dokument aus deinem Lebenslauf-Ordner wird über eine `id` in seinen Front-Matter-Daten zugeordnet. Hat das
+Dokument keine, schreibt die App eine hinein. Die Verknüpfung bleibt bestehen, wenn du das Dokument umbenennst
+oder verschiebst.
 
-An attached file can be up to 50 MB. The app keeps its own copy, so the attachment still opens
-after you move, rename or delete the original.
+Eine angehängte Datei darf bis zu 50 MB groß sein. Die App behält ihre eigene Kopie. Der Anhang lässt sich also
+auch dann noch öffnen, wenn du das Original verschiebst, umbenennst oder löschst.
 
-Resume folder documents and attached PDFs open on the Resumes page. Any other attached file opens in
-your computer's default app for that file type.
+Dokumente aus dem Lebenslauf-Ordner und angehängte PDFs öffnen sich auf der Seite „Dokumente“. Jede andere
+angehängte Datei öffnet sich in der Standard-App deines Computers für diesen Dateityp.
 
-### What marking as sent keeps {#what-marking-as-sent-keeps}
+### Was beim Markieren als gesendet behalten wird {#what-marking-as-sent-keeps}
 
 <!-- covers APPS-DOC-12..15, TL-26, TL-27 -->
 
-A sent document from your resume folder opens as the version that was sent. "Open current" opens it
-as it is now. Picking a resume under "Resume sent (optional)" links it to the application first
-when it isn't linked yet.
+Ein gesendetes Dokument aus deinem Lebenslauf-Ordner öffnet sich in der Version, die gesendet wurde. „Aktuelle
+Version öffnen“ öffnet es, wie es jetzt ist. Wenn du unter „Gesendeter Lebenslauf (optional)“ einen Lebenslauf
+wählst, der noch nicht mit der Bewerbung verknüpft ist, wird er zuerst verknüpft.
 
-Marking a document as sent never changes the application's status. "Mark as sent again" replaces the
-kept version with today's, and "Clear sent" removes the mark. Neither can be undone.
+Ein Dokument als gesendet zu markieren, ändert nie den Status der Bewerbung. „Erneut als gesendet markieren“
+ersetzt die behaltene Version durch die von heute, und „Als nicht gesendet markieren“ entfernt die Markierung.
+Beides lässt sich nicht rückgängig machen.

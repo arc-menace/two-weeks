@@ -1,102 +1,105 @@
 ---
-title: Version history and sent copies
-description: Go back to an earlier version of a resume or cover letter, bring back a deleted document, and record the exact version you sent with an application.
+title: Versionsverlauf und gesendete Kopien
+description: Kehre zu einer früheren Version eines Lebenslaufs oder Anschreibens zurück, hol ein gelöschtes Dokument wieder und halte genau die Version fest, die du mit einer Bewerbung gesendet hast.
 ---
 
-# Version history and sent copies {#version-history-and-sent-copies}
+# Versionsverlauf und gesendete Kopien {#version-history-and-sent-copies}
 
-Every change to your resume folder is kept in a version history, with nothing for you to do. Come
-here when an edit went wrong, when you deleted something you needed, or when you want to see exactly
-what an employer received.
+Jede Änderung an deinem Lebenslauf-Ordner wird in einem Versionsverlauf festgehalten, ohne dass du etwas tun
+musst. Hierher kommst du, wenn eine Änderung danebenging, wenn du etwas gelöscht hast, das du noch brauchst,
+oder wenn du genau sehen möchtest, was ein Unternehmen bekommen hat.
 
-## See and restore an earlier version {#see-and-restore-an-earlier-version}
+## Eine frühere Version ansehen und wiederherstellen {#see-and-restore-an-earlier-version}
 
 <!-- covers RES-106, RES-107, RES-108 -->
 
-Say you cut a section last week and now want it back.
+Angenommen, du hast letzte Woche einen Abschnitt gestrichen und möchtest ihn jetzt zurück.
 
-1. Open the document's history with "Version history" in its right-click menu, or the clock button
-   in its markdown tab's header.
-2. Pick a version. "Changes" compares it with the document as it is now, and "PDF" shows it
-   rendered with the style it had at the time. Versions from before a rename are listed too.
-3. Click "Restore this version" and confirm.
+1. Öffne den Verlauf des Dokuments mit „Versionsverlauf“ in seinem Rechtsklickmenü oder mit der Uhr-Schaltfläche
+   in der Kopfzeile seines Markdown-Tabs.
+2. Wähle eine Version. „Änderungen“ vergleicht sie mit dem Dokument, wie es jetzt ist, und „PDF“ zeigt sie
+   gerendert mit dem Stil, den sie damals hatte. Auch Versionen von vor einer Umbenennung sind aufgeführt.
+3. Klicke auf „Diese Version wiederherstellen“ und bestätige.
 
-The document's text and style go back to that version. Restoring is safe to try: the version it
-replaces stays in the history, and the restore is added as a new version, so you can go back again.
-Unsaved edits are replaced, so save first if you want them in the history.
+Text und Stil des Dokuments kehren zu dieser Version zurück. Du kannst das gefahrlos ausprobieren: Die ersetzte
+Version bleibt im Verlauf, und das Wiederherstellen kommt als neue Version dazu. Du kannst also wieder zurück.
+Ungespeicherte Änderungen werden ersetzt. Speichere vorher, wenn sie im Verlauf stehen sollen.
 
-## Restore a deleted document {#restore-a-deleted-document}
+## Ein gelöschtes Dokument wiederherstellen {#restore-a-deleted-document}
 
 <!-- covers RES-109, RES-156 -->
 
-A deleted document can be brought back from the history too.
+Auch ein gelöschtes Dokument lässt sich aus dem Verlauf zurückholen.
 
-1. Click the "Restore a deleted document…" button (a clock icon) at the top of the Documents panel.
-   It lists deleted documents from every resume folder, newest first.
-2. Click "Restore" on the one you want.
-3. Link the document to its application again, since links to applications aren't restored.
+1. Klicke oben im Bereich „Dokumente“ auf die Schaltfläche „Gelöschtes Dokument wiederherstellen …“ (ein
+   Uhr-Symbol). Sie zeigt gelöschte Dokumente aus jedem Lebenslauf-Ordner, die neuesten zuerst.
+2. Klicke bei dem gewünschten auf „Wiederherstellen“.
+3. Verknüpfe das Dokument wieder mit seiner Bewerbung, denn Verknüpfungen mit Bewerbungen werden nicht
+   wiederhergestellt.
 
-The whole folder comes back at its old path, as it was when deleted.
-[What a restore writes](#what-a-restore-writes) has the limits.
+Der ganze Ordner kommt an seinen alten Ort zurück, so wie er beim Löschen war. Die Grenzen stehen unter [Was
+beim Wiederherstellen geschrieben wird](#what-a-restore-writes).
 
-## Mark a document as sent {#mark-a-document-as-sent}
+## Ein Dokument als gesendet markieren {#mark-a-document-as-sent}
 
 <!-- covers RES-123, RES-124 -->
 
-When you have submitted a resume or cover letter, mark it as sent. The app records which version
-went out and the date, so you can later see exactly what that employer received. That is useful
-before an interview, when the resume has moved on since. You can keep editing the document, and the
-sent copy does not change.
+Wenn du einen Lebenslauf oder ein Anschreiben eingereicht hast, markiere das Dokument als gesendet. Die App hält
+fest, welche Version hinausging und wann. So siehst du später genau, was dieses Unternehmen bekommen hat. Das
+hilft vor einem Vorstellungsgespräch, wenn sich der Lebenslauf inzwischen weiterentwickelt hat. Du kannst das
+Dokument weiter bearbeiten, die gesendete Kopie ändert sich nicht.
 
-To mark one, open the application in the Documents panel on the Resumes page, right-click the
-document or attached file under it and pick "Mark as sent". The app asks you to save first if there
-are unsaved edits. You can do the same from the application itself. See
-[Application details](/de/guide/application-details).
+Um eines zu markieren, öffne auf der Seite „Dokumente“ im Bereich „Dokumente“ die Bewerbung, klicke darunter mit
+der rechten Maustaste auf das Dokument oder die angehängte Datei und wähle „Als gesendet markieren“. Bei
+ungespeicherten Änderungen bittet dich die App, zuerst zu speichern. Dasselbe geht auch in der Bewerbung selbst.
+Siehe [Details zur Bewerbung](/de/guide/application-details).
 
-Once a document is marked, the same menu has:
+Sobald ein Dokument markiert ist, bietet dasselbe Menü:
 
-- "Open sent version", which opens a read-only PDF of the version that was sent.
-- "Mark as sent again", which replaces the record with today's version and date. Use it when you
-  send an updated copy.
-- "Clear sent", which removes the record.
+- „Gesendete Version öffnen“ öffnet ein schreibgeschütztes PDF der gesendeten Version.
+- „Erneut als gesendet markieren“ ersetzt den Eintrag durch die Version und das Datum von heute. Nutze das, wenn
+  du eine aktualisierte Fassung sendest.
+- „Als nicht gesendet markieren“ entfernt den Eintrag.
 
-## How it works {#how-it-works}
+## So funktioniert es {#how-it-works}
 
-The rules behind this page, for when you want to know why the app did what it did.
+Die Regeln hinter dieser Seite, falls du wissen möchtest, warum die App etwas so gemacht hat.
 
-### When a version is recorded {#when-a-version-is-recorded}
-
-<!-- covers BG-6, RES-92 -->
-
-The app records a new version on its own: about 2 minutes after your last save, when a document's
-tabs close, and when you quit. Changes another program makes to your files are picked up within 5
-minutes, or at the next launch if the app was closed. Every file in a document's folder is tracked,
-its style and images included. Rendered PDFs are not, and neither are edits you never saved.
-
-### Where the history is kept {#where-the-history-is-kept}
+### Wann eine Version festgehalten wird {#when-a-version-is-recorded}
 
 <!-- covers BG-6, RES-92 -->
 
-Nothing is written into your resume folder. The history lives in the app's data folder, one per
-resume folder, so a sync client never sees it. That also means a backup of the resume folder holds
-your documents but not their history.
+Die App hält von selbst eine neue Version fest: etwa 2 Minuten nach deinem letzten Speichern, wenn die Tabs
+eines Dokuments geschlossen werden und wenn du die App beendest. Änderungen, die ein anderes Programm an deinen
+Dateien vornimmt, werden innerhalb von 5 Minuten erfasst oder beim nächsten Start, falls die App geschlossen
+war. Erfasst wird jede Datei im Ordner eines Dokuments, auch Stil und Bilder. Gerenderte PDFs gehören nicht dazu
+und Änderungen, die du nie gespeichert hast, auch nicht.
 
-If a history is damaged and can't be read, the app starts a new one and says so on the Resumes
-page. Your files are untouched. Only the older versions are gone.
+### Wo der Verlauf liegt {#where-the-history-is-kept}
 
-### What a restore writes {#what-a-restore-writes}
+<!-- covers BG-6, RES-92 -->
+
+In deinen Lebenslauf-Ordner wird nichts geschrieben. Der Verlauf liegt im Datenordner der App, einer pro
+Lebenslauf-Ordner. Ein Sync-Programm bekommt ihn also nie zu sehen. Das heißt auch, dass eine Sicherung des
+Lebenslauf-Ordners deine Dokumente enthält, aber nicht ihren Verlauf.
+
+Wenn ein Verlauf beschädigt und nicht lesbar ist, beginnt die App einen neuen und weist auf der Seite
+„Dokumente“ darauf hin. Deine Dateien bleiben unberührt. Nur die älteren Versionen sind weg.
+
+### Was beim Wiederherstellen geschrieben wird {#what-a-restore-writes}
 
 <!-- covers RES-108, RES-109, RES-156 -->
 
-Restoring a version writes that version's text and style over the document's and keeps the other
-files in its folder.
+Das Wiederherstellen einer Version schreibt ihren Text und Stil über die des Dokuments und behält die anderen
+Dateien in seinem Ordner.
 
-The list of deleted documents reaches back 500 history entries, so a document deleted long ago may
-not be on it. If something else now has the deleted document's name, the restore is refused.
+Die Liste der gelöschten Dokumente reicht 500 Einträge im Verlauf zurück. Ein vor langer Zeit gelöschtes
+Dokument fehlt darin also vielleicht. Wenn inzwischen etwas anderes den Namen des gelöschten Dokuments hat, wird
+das Wiederherstellen abgelehnt.
 
-### What a sent copy is {#what-a-sent-copy-is}
+### Was eine gesendete Kopie ist {#what-a-sent-copy-is}
 
 <!-- covers RES-123, RES-124 -->
 
-The sent copy is the saved file as it was when you marked it. An attached file has no "Open sent
-version", since it never changes.
+Die gesendete Kopie ist die gespeicherte Datei, wie sie war, als du sie markiert hast. Eine angehängte Datei hat
+kein „Gesendete Version öffnen“, da sie sich nie ändert.

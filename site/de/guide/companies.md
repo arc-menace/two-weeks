@@ -1,237 +1,248 @@
 ---
-title: Companies
-description: Add and research the companies you apply to, and how two weeks looks up a company's logo and public profile, from which sources, and what it sends.
+title: Unternehmen
+description: Füge die Unternehmen hinzu, bei denen du dich bewirbst, und recherchiere sie. Und wie two weeks Logo und öffentliches Profil eines Unternehmens nachschlägt, aus welchen Quellen und was dabei gesendet wird.
 ---
 
-# Companies {#companies}
+# Unternehmen {#companies}
 
-Companies holds every company you track, across all of your job searches. Use it to read up on a
-company before you apply or interview, to keep your own notes on it, and to see everything you have
-going there. Give the app a company's website and it finds the logo and a profile of public facts
-for you.
+Auf der Seite „Unternehmen“ steht jedes Unternehmen, das du im Blick behältst, über alle deine Jobsuchen hinweg.
+Hier kannst du dich über ein Unternehmen informieren, bevor du dich bewirbst oder zum Gespräch gehst, eigene
+Notizen dazu machen und alles sehen, was dort bei dir läuft. Gib der App die Website eines Unternehmens, und sie
+findet das Logo und ein Profil mit öffentlichen Fakten für dich.
 
-Shortcuts on this page are written with Ctrl. On macOS, use Cmd instead.
+Tastenkürzel stehen auf dieser Seite mit Strg. Verwende auf macOS stattdessen Cmd.
 
-## Add a company {#add-a-company}
+## Ein Unternehmen hinzufügen {#add-a-company}
 
 <!-- covers COMP-LIST-3, COMP-LIST-5, COMP-LIST-6, COMP-LIST-7, PICK-1 -->
 
-Most companies arrive on their own: adding an application creates its company. Add one here when
-you want to watch a company you haven't applied to yet.
+Die meisten Unternehmen kommen von allein dazu: Wenn du eine Bewerbung hinzufügst, wird ihr Unternehmen
+angelegt. Füge hier eines hinzu, wenn du ein Unternehmen beobachten möchtest, bei dem du dich noch nicht
+beworben hast.
 
-Click "Add company" and enter the company's website, its name, or both. The website is worth
-giving: the app reads the site to fill in the name, and the logo and profile lookups both start
-from it.
+Klicke auf „Unternehmen hinzufügen“ und gib die Website des Unternehmens, seinen Namen oder beides ein. Die
+Website anzugeben, lohnt sich: Die App liest daraus den Namen, und die Suche nach Logo und Profil beginnt
+ebenfalls dort.
 
-If the name or website matches a company you already have, the dialog offers to open that one
-instead of creating a duplicate.
+Wenn Name oder Website zu einem Unternehmen passen, das du schon hast, bietet das Fenster an, dieses zu öffnen,
+statt ein Duplikat anzulegen.
 
-## Read the profile {#read-the-profile}
+## Das Profil lesen {#read-the-profile}
 
 <!-- covers CO-7, CO-10, CO-12, COMP-LIST-18 -->
 
-Once a company has a website, its page fills in with a profile: a tagline and summary, then facts
-such as industry, founding date, headquarters, headcount, stock listing, parent company and CEO.
-Hover a fact to see which source it came from.
+Sobald ein Unternehmen eine Website hat, füllt sich seine Seite mit einem Profil: ein Slogan und eine
+Zusammenfassung, dann Fakten wie Branche, Gründungsdatum, Hauptsitz, Zahl der Beschäftigten, Börsennotierung,
+Mutterunternehmen und CEO. Fahre mit der Maus über einen Fakt, um zu sehen, aus welcher Quelle er stammt.
 
-Under the facts are the open roles on the company's job board, which tells you whether it is hiring
-and where, and links to the company on LinkedIn, Glassdoor, GitHub and other sites.
+Unter den Fakten stehen die offenen Stellen aus der Jobbörse des Unternehmens. Daran siehst du, ob und wo es
+gerade einstellt. Dazu kommen Links zum Unternehmen auf LinkedIn, Glassdoor, GitHub und anderen Websites.
 
-The profile comes from the company's own website and free public registries. It does not use AI,
-and it works with AI features off. The app refreshes it about once a month, and "Refresh" runs it
-on demand. A small or private company is often in none of the registries, so its profile holds only
-what its own site and job board say.
+Das Profil stammt von der Website des Unternehmens und aus kostenlosen öffentlichen Registern. Es verwendet
+keine KI und funktioniert auch mit ausgeschalteten KI-Funktionen. Die App aktualisiert es etwa einmal im Monat,
+und mit „Aktualisieren“ geschieht das sofort. Ein kleines oder nicht börsennotiertes Unternehmen steht oft in
+keinem dieser Register. Dann enthält sein Profil nur, was die eigene Website und die Jobbörse hergeben.
 
-Looking a company up means a few outside services are asked about it. See
-[What the lookup sends](#what-the-lookup-sends).
+Um ein Unternehmen nachzuschlagen, werden einige externe Dienste danach gefragt. Siehe [Was beim Nachschlagen
+gesendet wird](#what-the-lookup-sends).
 
-## Keep your own notes and rating {#keep-your-own-notes-and-rating}
+## Eigene Notizen und eine Bewertung {#keep-your-own-notes-and-rating}
 
 <!-- covers CO-6, CO-30, CO-42 -->
 
-The profile is the public picture. The rest of the company page is yours: the website, a phone
-number, a rating from 1.0 to 5.0, a link to a reviews page, and notes in markdown. Write down what you hear from people who work
-there, or what you thought after an interview, and it is there the next time the company posts a
-job.
+Das Profil ist das öffentliche Bild. Der Rest der Unternehmensseite gehört dir: die Website, eine Telefonnummer,
+eine Bewertung von 1,0 bis 5,0, ein Link zu einer Seite mit Bewertungen und Notizen in Markdown. Schreib auf,
+was du von Leuten hörst, die dort arbeiten, oder was du nach einem Gespräch gedacht hast. Dann hast du es parat,
+wenn das Unternehmen wieder einen Job ausschreibt.
 
-Edits are saved when you click "Save". A new name shows at once everywhere the company appears.
+Änderungen werden gespeichert, wenn du auf „Speichern“ klickst. Ein neuer Name erscheint sofort überall, wo das
+Unternehmen auftaucht.
 
-## Fix or replace the logo {#fix-or-replace-the-logo}
+## Das Logo korrigieren oder ersetzen {#fix-or-replace-the-logo}
 
 <!-- covers CO-2, CO-4 -->
 
-The app picks a logo from the company's own website. When it finds none, or picks the wrong image,
-click "Find logo" to try again or "Choose image…" to use your own. An image you chose is never
-replaced by a lookup, and a logo you removed stays removed until you ask for one again.
+Die App wählt ein Logo von der Website des Unternehmens. Wenn sie keines oder das falsche Bild findet, klicke
+auf das Logo. Mit „Logo suchen“ versuchst du es noch einmal, mit „Auswählen“ nimmst du ein eigenes Bild. Ein
+Bild, das du ausgewählt hast, wird nie von der automatischen Suche ersetzt, und ein entferntes Logo bleibt weg,
+bis du wieder eines suchen lässt.
 
-## Research a company with AI {#research-a-company-with-ai}
+## Ein Unternehmen mit KI recherchieren {#research-a-company-with-ai}
 
 <!-- covers COMP-LIST-11, CO-26, CO-27, CO-28 -->
 
-Research goes further than the profile, and is useful before an interview. Your AI provider
-searches the web for the company and proposes updates to its page. It needs AI features on and
-Claude Code or Antigravity as your provider. See [AI setup](/de/guide/ai).
+Die Recherche geht weiter als das Profil und hilft vor einem Vorstellungsgespräch. Dein KI-Anbieter durchsucht
+das Web nach dem Unternehmen und schlägt Aktualisierungen für seine Seite vor. Dafür müssen KI-Funktionen
+eingeschaltet sein und dein Anbieter muss Claude Code oder Antigravity sein. Siehe [KI-Einrichtung](/de/guide/ai).
 
-1. On the company page, click "Research with AI". You can leave the page while it runs.
-2. When it reads "Research is ready.", click "Review".
-3. Untick any change you don't want, edit the notes it wrote if you like, and click "Save".
+1. Klicke auf der Seite des Unternehmens auf „Mit KI recherchieren“. Du kannst die Seite währenddessen
+   verlassen.
+2. Wenn dort „Die Recherche ist fertig.“ steht, klicke auf „Prüfen“.
+3. Wähle jede Änderung ab, die du nicht möchtest, bearbeite bei Bedarf die geschriebenen Notizen und klicke auf
+   „Speichern“.
 
-Nothing is written to the company until you save. Each proposed change comes with the source it was
-taken from, so you can check it. The notes are added after your own, never in place of them.
+Beim Unternehmen wird nichts eingetragen, bevor du speicherst. Zu jeder vorgeschlagenen Änderung steht die
+Quelle dabei, aus der sie stammt, damit du sie prüfen kannst. Die Notizen kommen hinter deine eigenen, nie an
+ihre Stelle.
 
-[What research proposes and sends](#what-research-proposes-and-sends) has the rest.
+Mehr dazu steht unter [Was die Recherche vorschlägt und sendet](#what-research-proposes-and-sends).
 
-## See your applications, contacts and offices {#see-your-applications-contacts-and-offices}
+## Deine Bewerbungen, Kontakte und Standorte sehen {#see-your-applications-contacts-and-offices}
 
 <!-- covers CO-8, CO-9, CO-13, CO-15, CO-32 -->
 
-The rest of the company page ties the company to your search.
+Der Rest der Unternehmensseite verbindet das Unternehmen mit deiner Suche.
 
-"Applications" lists every application at the company, in any job search. Click one to open it.
+„Bewerbungen“ zeigt jede Bewerbung bei diesem Unternehmen, egal, in welcher Jobsuche. Klicke auf eine, um sie zu
+öffnen.
 
-"Contacts" lists the people whose "Works at" is this company. Click an email, phone number or
-profile link to use it, or "Add contact" to add someone. See [Journal](/de/guide/journal) for more on
-contacts.
+„Kontakte“ zeigt die Personen, bei denen unter „Arbeitet bei“ dieses Unternehmen steht. Klicke auf eine
+E-Mail-Adresse, eine Telefonnummer oder einen Profil-Link, um sie zu verwenden, oder auf „Kontakt hinzufügen“,
+um jemanden hinzuzufügen. Mehr über Kontakte steht unter [Karrierejournal](/de/guide/journal).
 
-"Locations" are the company's offices. Enter the commute time and distance for one, and an
-application tied to that office shows the commute on its listing. See
-[Fill in the listing](/de/guide/applications#fill-in-the-listing).
+„Standorte“ sind die Büros des Unternehmens. Gib für einen davon Dauer und Entfernung deines Arbeitswegs ein,
+dann zeigt eine Bewerbung für diesen Standort den Arbeitsweg in ihrer Anzeige. Siehe [Die Anzeige
+ausfüllen](/de/guide/applications#fill-in-the-listing).
 
-## Find a company {#find-a-company}
+## Ein Unternehmen finden {#find-a-company}
 
 <!-- covers COMP-LIST-1, COMP-LIST-2, COMP-LIST-15, COMP-LIST-16, COMP-LIST-19 -->
 
-The list is grouped by where you stand with each company, so the ones you are dealing with now come
-first:
+Die Liste ist danach gruppiert, wie du zu jedem Unternehmen stehst. Die, mit denen du gerade zu tun hast, kommen
+zuerst:
 
-- "In play" has the companies with an open application in your current job search. Each card shows
-  where that application stands and what is scheduled next.
-- "Other applications" has the companies you have applied to, in any job search, with nothing open
-  now.
-- "No applications yet" has the companies you are watching.
+- „Im Rennen“ enthält die Unternehmen mit einer offenen Bewerbung in deiner aktuellen Jobsuche. Jede Karte
+  zeigt, wo diese Bewerbung steht und was als Nächstes geplant ist.
+- „Weitere Bewerbungen“ enthält die Unternehmen, bei denen du dich in irgendeiner Jobsuche beworben hast und wo
+  jetzt nichts mehr offen ist.
+- „Noch keine Bewerbungen“ enthält die Unternehmen, die du beobachtest.
 
-Search matches a company's name, notes and website. The buttons above the list filter it to
-companies with or without applications, and "Sort by:" orders it by recent activity, name, your
-rating or open roles.
+Die Suche findet Name, Notizen und Website eines Unternehmens. Die Schaltflächen über der Liste filtern sie nach
+Unternehmen mit oder ohne Bewerbungen, und „Sortieren nach:“ ordnet sie nach letzter Aktivität, Name, deiner
+Bewertung oder offenen Stellen.
 
-Click a company to open its page. Ctrl+click opens its website instead.
+Klicke auf ein Unternehmen, um seine Seite zu öffnen. Ein Klick mit gedrückter Strg-Taste öffnet stattdessen
+seine Website.
 
-## Delete a company {#delete-a-company}
+## Ein Unternehmen löschen {#delete-a-company}
 
 <!-- covers CO-23, CO-24, CO-25, BG-7 -->
 
-Click the trashcan beside the company's name. If the company has applications, the dialog says how
-many, and "Move" lets you put them under another company first. Otherwise the applications are kept
-and show no company.
+Klicke auf den Papierkorb neben dem Namen des Unternehmens. Wenn es dort Bewerbungen gibt, sagt dir das Fenster,
+wie viele, und mit „Verschieben“ kannst du sie vorher einem anderen Unternehmen zuordnen. Andernfalls bleiben
+die Bewerbungen erhalten und zeigen kein Unternehmen.
 
-The company's locations are deleted with it. Its contacts are kept, with no company.
+Die Standorte des Unternehmens werden mit gelöscht. Seine Kontakte bleiben, ohne Unternehmen.
 
-Undo (Ctrl+Z) brings the company back. A deleted company is removed for good the first time the app
-starts more than 30 days later.
+„Rückgängig“ (Strg+Z) holt das Unternehmen zurück. Endgültig entfernt wird ein gelöschtes Unternehmen, wenn die
+App das erste Mal nach mehr als 30 Tagen startet.
 
-## How it works {#how-it-works}
+## So funktioniert es {#how-it-works}
 
-The rules behind this page, including every source the app asks about a company and what each one
-is sent.
+Die Regeln hinter dieser Seite, samt jeder Quelle, die die App nach einem Unternehmen fragt, und dem, was sie
+jeweils sendet.
 
-### What counts as in play {#what-counts-as-in-play}
+### Was als „Im Rennen“ zählt {#what-counts-as-in-play}
 
 <!-- covers COMP-LIST-2 -->
 
-A company is "In play" when it has an application in your current job search that is still open:
-you applied or got further, and it hasn't ended in an acceptance, a rejection, a withdrawal or
-ghosting.
+Ein Unternehmen ist „Im Rennen“, wenn es in deiner aktuellen Jobsuche eine Bewerbung hat, die noch offen ist: Du
+hast dich beworben oder bist schon weiter, und sie endete nicht mit Zusage, Ablehnung, Rückzug oder Ghosting.
 
-### How the logo is found {#how-the-logo-is-found}
+### So wird das Logo gefunden {#how-the-logo-is-found}
 
 <!-- covers CO-2, CO-4, CO-7, CO-21, BG-4 -->
 
-When a company has a website, the app downloads that site's homepage and the icon files the page
-points to, and picks a logo from them. Those files are usually on the company's own site, or on the
-host it serves its images from. No logo service is asked.
+Wenn ein Unternehmen eine Website hat, lädt die App deren Startseite und die Symboldateien herunter, auf die sie
+verweist, und wählt daraus ein Logo. Diese Dateien liegen meist auf der Website des Unternehmens selbst oder auf
+dem Host, der seine Bilder ausliefert. Ein Logo-Dienst wird nicht gefragt.
 
-The lookup runs when you save a new website, and again at launch for companies whose logo is missing
-or more than 90 days old.
+Die Suche läuft, wenn du eine neue Website speicherst, und beim Start der App noch einmal für Unternehmen, deren
+Logo fehlt oder älter als 90 Tage ist.
 
-When the website is a page on a shared site, such as LinkedIn, GitHub or a job board, no logo is
-looked up, because the logo there belongs to the platform and not the company.
+Wenn die Website eine Seite auf einer gemeinsamen Plattform ist, etwa LinkedIn, GitHub oder einer Jobbörse, wird
+kein Logo gesucht, weil das Logo dort der Plattform gehört und nicht dem Unternehmen.
 
-### When the profile is looked up {#when-the-profile-is-looked-up}
+### Wann das Profil nachgeschlagen wird {#when-the-profile-is-looked-up}
 
 <!-- covers CO-7, CO-10, CO-11 -->
 
-The profile needs a website. The lookup runs when you save a new website. It runs again when the
-app starts or you open a company, for any company whose profile is missing or more than 30 days
-old. So every company you track with a website is looked up about once a month, whether or not you
-open it.
+Das Profil braucht eine Website. Nachgeschlagen wird, wenn du eine neue Website speicherst, und außerdem beim
+Start der App oder beim Öffnen eines Unternehmens, und zwar für jedes Unternehmen, dessen Profil fehlt oder
+älter als 30 Tage ist. Jedes Unternehmen mit Website, das du im Blick behältst, wird also etwa einmal im Monat
+nachgeschlagen, ob du es öffnest oder nicht.
 
-As with logos, a website that is a page on a shared site is not looked up.
+Wie bei Logos wird eine Website, die eine Seite auf einer gemeinsamen Plattform ist, nicht nachgeschlagen.
 
-### Where the profile looks and what it gathers {#where-the-profile-looks-and-what-it-gathers}
+### Wo das Profil nachsieht und was es sammelt {#where-the-profile-looks-and-what-it-gathers}
 
 <!-- covers CO-12 -->
 
-| Source | What the app reads from it |
+| Quelle | Was die App daraus liest |
 | :- | :- |
-| The company's own site: its homepage, about page and careers page | The tagline and summary, links to the company on other sites, its job board, and any legal name, founding date, headcount or address the site publishes |
-| The company's job board, when it uses Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee or Workday. When the site links to no board, the app checks whether Greenhouse has one under the company's name | The number of open roles, with a breakdown by team and location |
-| DNS, the public records for the company's domain | Which email provider the company uses, and other tools its records name |
-| [Wikidata](https://www.wikidata.org) and the Wikipedia article it links to | Industry, founding date, headquarters, headcount, parent company, CEO, stock tickers and a summary |
-| [SEC EDGAR](https://www.sec.gov/edgar), for US public companies | Legal name, industry, tickers, where it is incorporated and its address |
-| [GLEIF](https://www.gleif.org), the public register of legal entities | Legal name, jurisdiction and headquarters |
+| Die eigene Website des Unternehmens: Startseite, Über-uns-Seite und Karriereseite | Slogan und Zusammenfassung, Links zum Unternehmen auf anderen Websites, seine Jobbörse sowie Firmenname, Gründungsdatum, Zahl der Beschäftigten oder Adresse, falls die Website sie veröffentlicht |
+| Die Jobbörse des Unternehmens, wenn es Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee oder Workday verwendet. Verweist die Website auf keine Jobbörse, prüft die App, ob es bei Greenhouse eine unter dem Namen des Unternehmens gibt | Die Zahl der offenen Stellen, aufgeteilt nach Team und Ort |
+| DNS, die öffentlichen Einträge zur Domain des Unternehmens | Welchen E-Mail-Anbieter das Unternehmen nutzt und welche anderen Tools seine Einträge nennen |
+| [Wikidata](https://www.wikidata.org) und der Wikipedia-Artikel, auf den es verweist | Branche, Gründungsdatum, Hauptsitz, Zahl der Beschäftigten, Mutterunternehmen, CEO, Börsenkürzel und eine Zusammenfassung |
+| [SEC EDGAR](https://www.sec.gov/edgar), für börsennotierte US-Unternehmen | Firmenname, Branche, Börsenkürzel, wo es eingetragen ist, und seine Adresse |
+| [GLEIF](https://www.gleif.org), das öffentliche Register für Rechtsträger | Firmenname, Rechtsordnung und Hauptsitz |
 
-A company is matched in the registries by its website, a stock ticker or a registration number. A
-name is used only when it is an exact match and the only one, so a different company with a similar
-name is not picked up.
+In den Registern wird ein Unternehmen über seine Website, ein Börsenkürzel oder eine Registernummer zugeordnet.
+Ein Name wird nur verwendet, wenn er genau übereinstimmt und der einzige Treffer ist. So wird kein anderes
+Unternehmen mit ähnlichem Namen übernommen.
 
-### What the profile shows {#what-the-profile-shows}
+### Was das Profil zeigt {#what-the-profile-shows}
 
 <!-- covers CO-12, COMP-LIST-18 -->
 
-The facts are legal name, industry, founded, headquarters, employees, stock listing, parent, CEO,
-where it is incorporated, email provider and tools. When two sources disagree, a registry wins over
-the company's own site, which is often out of date.
+Die Fakten sind Firmenname, Branche, Gründung, Hauptsitz, Beschäftigte, Börsennotierung, Mutterunternehmen, CEO,
+wo das Unternehmen eingetragen ist, E-Mail-Anbieter und Tools. Wenn sich zwei Quellen widersprechen, hat ein
+Register Vorrang vor der Website des Unternehmens, die oft veraltet ist.
 
-You can hide any site's links under "Company links" in [Settings](/de/guide/settings). If you saved a
-reviews link of your own, it replaces Glassdoor.
+In den [Einstellungen](/de/guide/settings) kannst du unter „Unternehmenslinks“ die Links zu jeder Website
+ausblenden. Hast du einen eigenen Link zu Bewertungen gespeichert, ersetzt er Glassdoor.
 
-The profile also shows on company cards as the industry, headquarters and number of open roles, and
-the AI features that know about a company start from it.
+Auch die Unternehmenskarten zeigen Teile des Profils: Branche, Hauptsitz und Zahl der offenen Stellen. Die
+KI-Funktionen, die etwas über ein Unternehmen wissen, gehen ebenfalls davon aus.
 
-### What the lookup sends {#what-the-lookup-sends}
+### Was beim Nachschlagen gesendet wird {#what-the-lookup-sends}
 
 <!-- covers CO-19 -->
 
-Each source receives only what it needs to find the company:
+Jede Quelle bekommt nur, was sie braucht, um das Unternehmen zu finden:
 
-- The company's own site gets ordinary page requests.
-- The job board gets the company's name on that board. Greenhouse may also be asked about a company
-  that turns out not to use it, when the app checks for a board under the company's name.
-- Wikidata gets the website's domain and the company's name. Wikipedia gets the article's title.
-- GLEIF gets the legal name or registration number. The SEC gets the company's SEC number.
-- DNS records are read through your computer's usual resolver.
+- Die Website des Unternehmens bekommt gewöhnliche Seitenaufrufe.
+- Die Jobbörse bekommt den Namen, unter dem das Unternehmen dort geführt wird. Greenhouse wird eventuell auch
+  nach einem Unternehmen gefragt, das gar nicht dort ist, wenn die App nach einer Jobbörse unter dem
+  Unternehmensnamen sucht.
+- Wikidata bekommt die Domain der Website und den Namen des Unternehmens. Wikipedia bekommt den Titel des
+  Artikels.
+- GLEIF bekommt den Firmennamen oder die Registernummer. Die SEC bekommt die SEC-Nummer des Unternehmens.
+- DNS-Einträge werden über den üblichen Resolver deines Computers gelesen.
 
-So Wikidata, Wikipedia, GLEIF, the SEC and sometimes Greenhouse learn which companies you track,
-though not who you are beyond your IP address. None of your notes, contacts or applications are sent.
-[Privacy](/privacy) has the complete list.
+Wikidata, Wikipedia, GLEIF, die SEC und manchmal Greenhouse erfahren also, welche Unternehmen du im Blick
+behältst, aber über deine IP-Adresse hinaus nicht, wer du bist. Von deinen Notizen, Kontakten und Bewerbungen
+wird nichts gesendet. Unter [Datenschutz](/privacy) steht die vollständige Liste.
 
-### What research proposes and sends {#what-research-proposes-and-sends}
+### Was die Recherche vorschlägt und sendet {#what-research-proposes-and-sends}
 
 <!-- covers COMP-LIST-13, COMP-LIST-14, CO-26, CO-27, CO-28, CO-29 -->
 
-Research can propose a website, a reviews link, a rating, facts for the profile and notes. Facts you
-keep stay through later profile refreshes.
+Die Recherche kann eine Website, einen Link zu Bewertungen, eine Bewertung, Fakten für das Profil und Notizen
+vorschlagen. Fakten, die du übernimmst, bleiben auch bei späteren Aktualisierungen des Profils erhalten.
 
-The "Research" tab on the Companies page lists every research job. "Research remaining" there queues
-every company that has not been researched yet. Jobs run one at a time and carry on after a restart.
+Der Tab „Recherche“ auf der Seite „Unternehmen“ führt jede Recherche auf. „Übrige recherchieren“ stellt dort
+jedes Unternehmen in die Warteschlange, das noch nicht recherchiert wurde. Die Recherchen laufen nacheinander
+und gehen nach einem Neustart weiter.
 
-The research prompt holds the company's name, website and the facts in its profile, plus the
-reviews link and rating you saved for it. Your notes and applications are not sent. The prompt goes
-to your AI provider. The AI may search and read web pages and nothing else.
+Der Prompt für die Recherche enthält Name, Website und die Fakten aus dem Profil des Unternehmens sowie den Link
+zu Bewertungen und die Bewertung, die du dazu gespeichert hast. Deine Notizen und Bewerbungen werden nicht
+gesendet. Der Prompt geht an deinen KI-Anbieter. Die KI darf Webseiten suchen und lesen, sonst nichts.
 
-### Creating a company from an application {#creating-a-company-from-an-application}
+### Ein Unternehmen aus einer Bewerbung heraus anlegen {#creating-a-company-from-an-application}
 
 <!-- covers PICK-1 -->
 
-You can also create a company while adding an application, by typing a new name in its company box.
-See [How a company is matched](/de/guide/applications#how-a-company-is-matched).
+Du kannst ein Unternehmen auch beim Hinzufügen einer Bewerbung anlegen, indem du im Feld für das Unternehmen
+einen neuen Namen eingibst. Siehe [So wird ein Unternehmen
+zugeordnet](/de/guide/applications#how-a-company-is-matched).

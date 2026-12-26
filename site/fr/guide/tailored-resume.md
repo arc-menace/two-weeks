@@ -1,95 +1,97 @@
 ---
-title: Send a tailored resume
-description: A walkthrough from an empty journal to a resume written for one job. Record your work history once, create a resume for an application, check it and export the PDF.
+title: Envoyer un CV adapté
+description: Un guide pas à pas, d’un journal vide à un CV rédigé pour un poste. Notez votre parcours une fois, créez un CV pour une candidature, vérifiez-le et exportez le PDF.
 ---
 
-# Send a tailored resume {#send-a-tailored-resume}
+# Envoyer un CV adapté {#send-a-tailored-resume}
 
-A tailored resume is written for one job. two weeks keeps your whole work history in one place,
-the journal, and lets you make a copy of your resume for each application. This walkthrough goes
-from an empty journal to a PDF you can upload. It assumes you have already
-[added the application](/fr/guide/first-application).
+Un CV adapté est rédigé pour un poste précis. two weeks garde tout votre parcours au même endroit, le journal,
+et vous permet de faire une copie de votre CV pour chaque candidature. Ce guide pas à pas va d’un journal vide à
+un PDF prêt à être envoyé. Il suppose que vous avez déjà [ajouté la candidature](/fr/guide/first-application).
 
-AI is optional throughout. Each step says what changes with AI features on.
+L’IA est facultative d’un bout à l’autre. Chaque étape précise ce qui change quand les fonctionnalités d’IA sont
+activées.
 
-## 1. Fill in your journal {#_1-fill-in-your-journal}
+## 1. Remplir votre journal {#_1-fill-in-your-journal}
 
-The journal holds your jobs and what you did in them. You do this once and reuse it for every
-application, so it is worth being thorough.
+Le journal contient vos postes et ce que vous y avez fait. Vous le faites une fois et le réutilisez pour chaque
+candidature : cela vaut donc la peine de le remplir à fond.
 
-If you have a resume already and AI features are on, start there:
+Si vous avez déjà un CV et que les fonctionnalités d’IA sont activées, commencez par là :
 
-1. Open Journal and click "Import from resume".
-2. Choose your resume file and click "Read resume".
-3. Review what it found, untick anything you don't want, and save.
+1. Ouvrez Journal de carrière et cliquez sur « Importer depuis un CV ».
+2. Choisissez votre fichier de CV et cliquez sur « Lire le CV ».
+3. Vérifiez ce qui a été trouvé, décochez ce que vous ne voulez pas et enregistrez.
 
-Without AI, click "Add experience" for each job and fill in the title, company and months. Then add
-highlights under each job. A highlight is one specific thing you did: a project, a result, a
-number. Resumes are built from highlights, so "Cut checkout errors by 40%" is more useful than
-"Responsible for checkout".
+Sans IA, cliquez sur « Ajouter une expérience » pour chaque poste et remplissez l’intitulé, l’entreprise et les
+mois. Ajoutez ensuite des faits marquants sous chaque poste. Un fait marquant est une chose précise que vous
+avez faite : un projet, un résultat, un chiffre. Les CV sont construits à partir des faits marquants :
+« Erreurs de paiement réduites de 40 % » est donc plus utile que « Responsable du paiement en ligne ».
 
-Fill in "Profile" as well. The starter resume templates take your name and contact details from it.
+Remplissez aussi « Profil ». Les modèles de CV de base y prennent votre nom et vos coordonnées.
 
-With AI on, "Interview me" on a job asks you questions and drafts the highlights from your answers.
-It is a good way to get past a blank page. See [Journal](/fr/guide/journal).
+Avec l’IA activée, « M’interviewer » sur un poste vous pose des questions et rédige les faits marquants à
+partir de vos réponses. C’est un bon moyen de dépasser la page blanche. Consultez [Journal de
+carrière](/fr/guide/journal).
 
-## 2. Create a resume for the application {#_2-create-a-resume-for-the-application}
+## 2. Créer un CV pour la candidature {#_2-create-a-resume-for-the-application}
 
-1. Open Resumes. On the "Documents" tab, find the application under "Applications".
-2. Click its "Add" (+) button and pick "New resume".
-3. Pick a template to start from, or a resume you made for another application.
-4. Click "Create".
+1. Ouvrez Documents. Dans l’onglet « Documents », trouvez la candidature sous « Candidatures ».
+2. Cliquez sur son bouton « Ajouter » (+) et choisissez « Nouveau CV ».
+3. Choisissez un modèle de départ, ou un CV créé pour une autre candidature.
+4. Cliquez sur « Créer ».
 
-The app makes a copy for this application and opens it. Editing the copy never changes the template
-or any other resume, so you can cut and reword freely.
+L’application fait une copie pour cette candidature et l’ouvre. Modifier la copie ne change jamais le modèle ni
+aucun autre CV : vous pouvez donc couper et reformuler librement.
 
-## 3. Write it against the listing {#_3-write-it-against-the-listing}
+## 3. Le rédiger en fonction de l’annonce {#_3-write-it-against-the-listing}
 
-The resume opens as markdown text. Click the arrow button in the tab's header ("Open PDF in a new
-tab") to see the PDF beside it. The PDF updates as you type.
+Le CV s’ouvre sous forme de texte markdown. Cliquez sur le bouton flèche dans l’en-tête de l’onglet (« Ouvrir
+le PDF dans un nouvel onglet ») pour voir le PDF à côté. Le PDF se met à jour à mesure que vous écrivez.
 
-Click the briefcase button ("Job description") to open the job's description next to the resume.
-Read what the listing asks for, then lead with the experience that answers it and cut what doesn't.
+Cliquez sur le bouton mallette (« Description du poste ») pour ouvrir la description du poste à côté du CV.
+Lisez ce que demande l’annonce, puis mettez en avant l’expérience qui y répond et coupez le reste.
 
-With AI on, click the wand button ("AI chat") and then "Tailor Resume". The AI is given the resume
-and its style, the listing, your journal, your default resume template and the resume checks you
-have on. It proposes edits, shortens the resume if it runs over your page limit and checks the claims
-against your journal.
+Avec l’IA activée, cliquez sur le bouton baguette magique (« Chat IA »), puis sur « Adapter le CV ». L’IA
+reçoit le CV et son style, l’annonce, votre journal, votre modèle de CV par défaut et les vérifications du CV
+activées. Elle propose des modifications, raccourcit le CV s’il dépasse votre limite de pages et compare ses
+affirmations à votre journal.
 
-Read the proposed edits and click "Accept" or "Reject" on each one. Accepting an edit saves it. Then
-look at the "Claim check" card for anything your journal doesn't back up.
-[AI chat](/fr/guide/resume-ai) has more on asking for changes.
+Lisez les modifications proposées et cliquez sur « Accepter » ou « Refuser » pour chacune. Accepter une
+modification l’enregistre. Regardez ensuite la fiche « Vérification des affirmations » pour repérer ce que
+votre journal n’étaye pas. [Chat IA](/fr/guide/resume-ai) en dit plus sur la façon de demander des changements.
 
-If you edit the text yourself, press Ctrl+S (Cmd+S on macOS) to save.
+Si vous modifiez le texte vous-même, appuyez sur Ctrl+S (Cmd+S sur macOS) pour enregistrer.
 
-## 4. Check it {#_4-check-it}
+## 4. Le vérifier {#_4-check-it}
 
-Many employers run resumes through a parser before a person reads them. The button in the preview's
-header shows how many checks passed, such as "6/6", with a warning icon when one needs a look. Click
-it to see the list.
+Beaucoup d’employeurs font passer les CV dans un analyseur avant qu’une personne ne les lise. Le bouton dans
+l’en-tête de l’aperçu indique combien de vérifications sont réussies, par exemple « 6/6 », avec une icône
+d’avertissement quand l’une d’elles mérite un coup d’œil. Cliquez dessus pour voir la liste.
 
-Two checks matter most here. The page count check warns when the resume is longer than your limit,
-which starts at 1 page. The "Listing skills" check names the skills on this job's listing that
-aren't in the resume. Add the ones you have.
+Deux vérifications comptent surtout ici. Celle du nombre de pages avertit quand le CV dépasse votre limite,
+fixée au départ à 1 page. « Compétences de l’annonce » cite les compétences de l’annonce de ce poste qui ne
+figurent pas dans le CV. Ajoutez celles que vous avez.
 
-[Resumes](/fr/guide/resumes#check-a-resume-before-you-send-it) lists every check.
+[CV et lettres de motivation](/fr/guide/resumes#check-a-resume-before-you-send-it) liste toutes les vérifications.
 
-## 5. Export and send {#_5-export-and-send}
+## 5. Exporter et envoyer {#_5-export-and-send}
 
-In the PDF tab's header, click the "Save PDF as…" button (the download arrow) to get a file you can
-upload. The suggested name is built from your name, the company and the kind of document. If the
-employer's form has an upload field, you can drag the grip beside that button straight onto it.
+Dans l’en-tête de l’onglet PDF, cliquez sur le bouton « Enregistrer le PDF sous… » (la flèche de
+téléchargement) pour obtenir un fichier à envoyer. Le nom suggéré est composé de votre nom, de l’entreprise et
+du type de document. Si le formulaire de l’employeur a un champ d’envoi de fichier, vous pouvez y faire glisser
+directement la poignée située à côté de ce bouton.
 
-## 6. Mark it as sent {#_6-mark-it-as-sent}
+## 6. Le marquer comme envoyé {#_6-mark-it-as-sent}
 
-Back on the application, find the resume under "Documents" and click its paper-plane button ("Mark
-as sent"). The app records the date and keeps the version you sent.
+De retour dans la candidature, trouvez le CV sous « Documents » et cliquez sur son bouton avion en papier
+(« Marquer comme envoyé »). L’application note la date et conserve la version envoyée.
 
-This pays off weeks later. When a recruiter calls about the job, you can open exactly what they are
-looking at, even if you have edited the resume since.
+Vous en verrez l’intérêt des semaines plus tard. Quand un recruteur vous appelle au sujet du poste, vous pouvez
+ouvrir exactement ce qu’il a sous les yeux, même si vous avez modifié le CV depuis.
 
-## Where to go next {#where-to-go-next}
+## Pour continuer {#where-to-go-next}
 
-For the next application, pick this resume under "Or copy another application's resume" in step 2
-and adjust it. To change how a resume looks, see [Markdown and styles](/fr/guide/resume-markdown).
-Cover letters work the same way: pick "New cover letter" in step 2.
+Pour la candidature suivante, choisissez ce CV sous « Ou copier le CV d’une autre candidature » à l’étape 2 et
+ajustez-le. Pour changer l’apparence d’un CV, consultez [Markdown et styles](/fr/guide/resume-markdown). Les
+lettres de motivation fonctionnent de la même façon : choisissez « Nouvelle lettre de motivation » à l’étape 2.

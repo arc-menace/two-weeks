@@ -1,216 +1,223 @@
 ---
-title: AI setup
-description: How to turn the AI features on, connect an AI tool installed on your computer, choose models, adjust prompts, and what each AI feature sends.
+title: Configuration de l’IA
+description: Comment activer les fonctionnalités d’IA, connecter un outil d’IA installé sur votre ordinateur, choisir des modèles, ajuster les prompts, et ce qu’envoie chaque fonctionnalité d’IA.
 ---
 
-# AI setup {#ai-setup}
+# Configuration de l’IA {#ai-setup}
 
-The AI features are optional. two weeks has no AI of its own. It runs an AI tool that is installed on
-your computer and signed in with your own account, or a model that runs on your computer, so you
-choose the tool and you can see exactly what it is given. This page walks through connecting one
-and trying it, then covers models, prompts and what each feature sends.
+Les fonctionnalités d’IA sont facultatives. two weeks n’a pas d’IA à lui. Il lance un outil d’IA installé sur
+votre ordinateur et connecté à votre propre compte, ou un modèle qui tourne sur votre ordinateur : vous
+choisissez donc l’outil et vous pouvez voir exactement ce qu’il reçoit. Cette page explique comment en connecter
+un et l’essayer, puis présente les modèles, les prompts et ce qu’envoie chaque fonctionnalité.
 
-## Turn AI features on {#turn-ai-features-on}
+## Activer les fonctionnalités d’IA {#turn-ai-features-on}
 
 <!-- covers SET-6, ONB-8, SET-26 -->
 
-Setup asks once, on its last step. If you skipped it then, open [Settings](/fr/guide/settings) and turn
-on "AI features" in the AI group.
+La configuration initiale pose la question une fois, à sa dernière étape. Si vous l’avez passée, ouvrez
+[Paramètres](/fr/guide/settings) et activez « Fonctionnalités d’IA » dans le groupe IA.
 
-You can turn it back off at any time. With the switch off, every AI button and chat is hidden and
-the rest of the app works as before.
+Vous pouvez les désactiver à tout moment. Une fois l’option désactivée, tous les boutons et chats IA sont
+masqués et le reste de l’application fonctionne comme avant.
 
-## Pick a provider {#pick-a-provider}
+## Choisir un fournisseur {#pick-a-provider}
 
 <!-- covers ONB-13, ONB-14, SET-42 -->
 
-A provider is the AI tool two weeks runs for you. It works with four command-line tools:
+Un fournisseur est l’outil d’IA que two weeks lance pour vous. Quatre outils en ligne de commande sont pris en
+charge :
 
-- Claude Code, from Anthropic
-- Codex, from OpenAI
-- GitHub Copilot, from GitHub
-- Antigravity, from Google
+- Claude Code, d’Anthropic
+- Codex, d’OpenAI
+- GitHub Copilot, de GitHub
+- Antigravity, de Google
 
-If you already use one of these, you are nearly done. Otherwise:
+Si vous utilisez déjà l’un d’eux, c’est presque terminé. Sinon :
 
-1. Install one, following its maker's instructions. Each is a separate program that runs on your
-   account and plan with that maker, so any cost is between you and them.
-2. Back in Settings, look under "AI provider". When you turn AI features on, the app looks for the
-   tools on your computer and lists the ones it finds. If you installed one while the app was open,
-   click "Check again".
-3. Pick the one to use.
+1. Installez-en un en suivant les instructions de son éditeur. Chacun est un programme distinct qui fonctionne
+   avec votre compte et votre abonnement chez cet éditeur : tout coût éventuel est donc une affaire entre vous
+   et lui.
+2. De retour dans Paramètres, regardez sous « Fournisseur d’IA ». Quand vous activez les fonctionnalités d’IA,
+   l’application cherche les outils sur votre ordinateur et liste ceux qu’elle trouve. Si vous en avez installé
+   un pendant que l’application était ouverte, cliquez sur « Vérifier à nouveau ».
+3. Choisissez celui à utiliser.
 
-Every provider runs every feature except one: company research needs Claude Code or Antigravity.
-[What each provider can do](#what-each-provider-can-do) says why.
+Tous les fournisseurs prennent en charge toutes les fonctionnalités sauf une : la recherche sur l’entreprise
+demande Claude Code ou Antigravity. [Ce que peut faire chaque fournisseur](#what-each-provider-can-do) explique
+pourquoi.
 
-### Use a local model instead {#use-a-local-model-instead}
+### Utiliser plutôt un modèle local {#use-a-local-model-instead}
 
 <!-- covers SET-42 -->
 
-If you would rather nothing left your computer, pick "Local model" as the provider. two weeks then
-runs models on your own computer through [Ollama](https://ollama.com). The prompt never leaves your
-computer and there is no account, but replies are only as good and as fast as the model and your
-hardware.
+Si vous préférez que rien ne quitte votre ordinateur, choisissez « Local model » comme fournisseur. two weeks
+lance alors des modèles sur votre propre ordinateur avec [Ollama](https://ollama.com). Le prompt ne quitte
+jamais votre ordinateur et il n’y a pas de compte, mais la qualité et la rapidité des réponses dépendent du
+modèle et de votre matériel.
 
-A server such as LM Studio that speaks OpenAI's API works too. Set its address under "Server
-address" in Settings. Only an address on your computer is accepted.
+Un serveur compatible avec l’API d’OpenAI, comme LM Studio, fonctionne aussi. Indiquez son adresse sous
+« Adresse du serveur » dans Paramètres. Seule une adresse située sur votre ordinateur est acceptée.
 
-## Sign in to your provider {#sign-in-to-your-provider}
+## Se connecter à votre fournisseur {#sign-in-to-your-provider}
 
 <!-- covers SET-66, ONB-17 -->
 
-The provider has to be signed in to your account with its maker. How you do that depends on the
-tool.
+Le fournisseur doit être connecté à votre compte chez son éditeur. La façon de faire dépend de l’outil.
 
-For Claude Code and Codex, two weeks can start the sign-in. When one isn't signed in, Settings shows
-"Claude Code isn't signed in" (or "Codex isn't signed in") under "AI provider".
+Pour Claude Code et Codex, two weeks peut lancer la connexion. Quand l’un d’eux n’est pas connecté, Paramètres
+affiche « Claude Code n’est pas connecté » (ou « Codex n’est pas connecté ») sous « Fournisseur d’IA ».
 
-1. Click "Sign in".
-2. Finish in your browser. The sign-in page is the maker's.
-3. For Claude Code, paste the code back into the app if the page shows one. For Codex, the app
-   notices on its own when you are done.
+1. Cliquez sur « Se connecter ».
+2. Terminez dans votre navigateur. La page de connexion est celle de l’éditeur.
+3. Pour Claude Code, collez le code dans l’application si la page en affiche un. Pour Codex, l’application
+   détecte toute seule que vous avez terminé.
 
-two weeks does not keep the code.
+two weeks ne conserve pas ce code.
 
-For GitHub Copilot and Antigravity, sign in with the tool itself. Neither can tell the app whether it
-is signed in. A local model needs no sign-in.
+Pour GitHub Copilot et Antigravity, connectez-vous avec l’outil lui-même. Aucun des deux ne peut dire à
+l’application s’il est connecté. Un modèle local ne demande aucune connexion.
 
-## Try it {#try-it}
+## L’essayer {#try-it}
 
 <!-- covers JRN-AI-1, JRN-IMP-1, APPS-ADD-16, RES-166 -->
 
-With a provider picked and signed in, AI buttons appear across the app. Three good places to start:
+Une fois un fournisseur choisi et connecté, des boutons d’IA apparaissent dans toute l’application. Trois bons
+points de départ :
 
-- On the [Journal](/fr/guide/journal) page, click "Import from resume" to have the AI fill in your work
-  history from a resume you already have, or "Interview me" on a job to have it ask you about that
-  job and draft the highlights.
-- When [adding an application](/fr/guide/applications), click "Read with AI" to fill in a listing the
-  first read got wrong.
-- On the [Resumes](/fr/guide/resumes) page, open the [AI chat](/fr/guide/resume-ai) on a resume and ask
-  for a change.
+- Dans la page [Journal de carrière](/fr/guide/journal), cliquez sur « Importer depuis un CV » pour que l’IA
+  remplisse votre parcours à partir d’un CV existant, ou sur « M’interviewer » sur un poste pour qu’elle vous
+  interroge à son sujet et rédige les faits marquants.
+- Quand vous [ajoutez une candidature](/fr/guide/applications), cliquez sur « Lire avec l’IA » pour remplir une
+  annonce que la première lecture a mal comprise.
+- Dans la page [Documents](/fr/guide/resumes), ouvrez le [chat IA](/fr/guide/resume-ai) sur un CV et demandez une
+  modification.
 
-The AI never saves anything on its own. An interview's draft, imported journal items and company
-research wait for your review, and a chat's edits to a document wait for you to accept or reject
-them.
+L’IA n’enregistre jamais rien toute seule. Le brouillon d’une interview, les éléments importés dans le journal
+et la recherche sur une entreprise attendent votre vérification, et les modifications qu’un chat propose pour un
+document attendent que vous les acceptiez ou les refusiez.
 
-Each feature sends your provider only what it needs, and two weeks never receives a copy.
-[What each feature sends](#what-each-feature-sends) has the list.
+Chaque fonctionnalité n’envoie à votre fournisseur que ce dont elle a besoin, et two weeks n’en reçoit jamais de
+copie. [Ce qu’envoie chaque fonctionnalité](#what-each-feature-sends) en donne la liste.
 
-## Choose models {#choose-models}
+## Choisir les modèles {#choose-models}
 
 <!-- covers SET-25, SET-44, JRN-AI-2, RES-168, RES-211 -->
 
-You don't have to choose anything: each feature starts on a default. Change a model when you want a
-different one of your provider's models for a kind of work.
+Vous n’avez rien à choisir : chaque fonctionnalité a un modèle par défaut. Changez-en quand vous voulez un autre
+modèle de votre fournisseur pour un type de travail.
 
-There are four choices, each shared by related features:
+Il y a quatre choix, chacun partagé par des fonctionnalités proches :
 
-| Features | Where you choose |
+| Fonctionnalités | Où choisir |
 | :- | :- |
-| AI interview, Import from resume, spreadsheet import help | In the interview or import dialog |
-| Resume chat and question chat | The gear button in the chat's header |
-| "Read with AI" | Settings, AI, "Listing reader model" |
-| Company research | Settings, AI, "Company research" |
+| Interview par l’IA, Importer depuis un CV, aide à l’import de feuille de calcul | Dans la fenêtre d’interview ou d’import |
+| Chat du CV et chat des questions | Le bouton engrenage dans l’en-tête du chat |
+| « Lire avec l’IA » | Paramètres, IA, « Modèle de lecture des annonces » |
+| Recherche sur l’entreprise | Paramètres, IA, « Recherche sur l’entreprise » |
 
-Some models also take a thinking level, from Low to Max. A higher level lets the model think longer
-before it answers.
+Certains modèles ont aussi un niveau de réflexion, de Faible à Max. Un niveau plus élevé laisse le modèle
+réfléchir plus longtemps avant de répondre.
 
-Each choice is remembered. Changing your provider resets them to the new provider's defaults.
-[Models and their defaults](#models-and-their-defaults) lists what each provider offers.
+Chaque choix est mémorisé. Changer de fournisseur les ramène aux valeurs par défaut du nouveau fournisseur. [Les
+modèles et leurs valeurs par défaut](#models-and-their-defaults) liste ce que propose chaque fournisseur.
 
-## Adjust the prompts {#adjust-the-prompts}
+## Ajuster les prompts {#adjust-the-prompts}
 
 <!-- covers SET-59..64 -->
 
-Each AI feature runs on instructions written by the app. If a feature keeps doing something you
-don't want, such as using a spelling or a tone you dislike, you can adjust its instructions under
-"Prompts" in the AI group in Settings, one feature at a time. There are two ways, and the first is
-the one to try.
+Chaque fonctionnalité d’IA suit des instructions rédigées par l’application. Si une fonctionnalité fait sans
+cesse quelque chose qui vous gêne, comme employer une orthographe ou un ton qui vous déplaît, vous pouvez
+ajuster ses instructions sous « Prompts » dans le groupe IA des Paramètres, une fonctionnalité à la fois. Il y
+a deux façons de faire, et la première est celle à essayer.
 
-To add notes, open a feature's row and type in "Notes". Tell it something it should always know or
-do. Notes are added after the app's own instructions. This is the safer choice, because the feature
-still gets the app's prompt when an update improves it.
+Pour ajouter des notes, ouvrez la ligne d’une fonctionnalité et écrivez dans « Notes ». Dites-lui ce qu’elle
+doit toujours savoir ou faire. Les notes sont ajoutées après les instructions de l’application. C’est le choix
+le plus sûr, car la fonctionnalité continue de recevoir le prompt de l’application quand une mise à jour
+l’améliore.
 
-To replace the prompt, turn on "Use my own prompt" under "Advanced" and edit the text. The feature
-then runs on your text. The app's writing rules, your notes and the reply format it needs still
-follow it. When an update changes the app's prompt, the app shows you what changed and lets you take
-the new text or keep yours. "Reset to app prompt" goes back at any time.
+Pour remplacer le prompt, activez « Utiliser mon propre prompt » sous « Avancé » et modifiez le texte. La
+fonctionnalité suit alors votre texte. Les règles d’écriture de l’application, vos notes et le format de réponse
+nécessaire viennent toujours à la suite. Quand une mise à jour change le prompt de l’application, celle-ci vous
+montre ce qui a changé et vous laisse prendre le nouveau texte ou garder le vôtre. « Revenir au prompt de
+l’application » permet de revenir en arrière à tout moment.
 
-## Fix a reply that failed {#fix-a-reply-that-failed}
+## Réagir à une réponse qui a échoué {#fix-a-reply-that-failed}
 
 <!-- covers SET-65, SET-67, SET-74 -->
 
-Most failures say what to do. These three come up most:
+La plupart des échecs disent quoi faire. Ces trois-là sont les plus courants :
 
-| What you see | What happened | What to do |
+| Ce que vous voyez | Ce qui s’est passé | Que faire |
 | :- | :- | :- |
-| A message that the provider isn't signed in | The provider's login is missing or has expired. | Sign in again as described above, then repeat what you were doing. |
-| "The AI sent nothing for 3 minutes" | The app stopped waiting for a reply that stalled. A chat or interview reply that keeps producing output is not cut off. | Send your message again. |
-| "The AI lost track, so its reply was dropped" | Every reply has to start with a marker the app asks for, which you never see. A reply without it usually means the AI lost track of its instructions, often in a very long conversation, so the app shows none of it and makes none of its changes. | Try again. |
+| Un message disant que le fournisseur n’est pas connecté | La connexion du fournisseur est absente ou a expiré. | Reconnectez-vous comme décrit plus haut, puis refaites ce que vous étiez en train de faire. |
+| « L’IA n’a rien envoyé pendant 3 minutes » | L’application a cessé d’attendre une réponse bloquée. Une réponse de chat ou d’interview qui continue de produire du texte n’est pas interrompue. | Envoyez à nouveau votre message. |
+| « L’IA a perdu le fil ; sa réponse a donc été écartée » | Chaque réponse doit commencer par un marqueur demandé par l’application, que vous ne voyez jamais. Une réponse qui ne l’a pas signifie en général que l’IA a perdu de vue ses instructions, souvent dans une très longue conversation : l’application n’en montre donc rien et n’applique aucune de ses modifications. | Réessayez. |
 
-## Delete old AI conversations {#delete-old-ai-conversations}
+## Supprimer les anciennes conversations IA {#delete-old-ai-conversations}
 
 <!-- covers SET-47, RES-212 -->
 
-The app keeps interview conversations, and the chat for each document and application question, in
-files on your computer. That is how a chat survives closing its tab or restarting the app.
+L’application conserve les conversations d’interview, ainsi que le chat de chaque document et de chaque question
+de candidature, dans des fichiers sur votre ordinateur. C’est ainsi qu’un chat survit à la fermeture de son
+onglet ou au redémarrage de l’application.
 
-To clear them out, go to "Data" in Settings and click "Delete old conversations". This deletes every
-conversation that has not been updated in 30 days. Conversations that Antigravity keeps in its own
-history are managed in Antigravity.
+Pour faire le ménage, allez à « Données » dans Paramètres et cliquez sur « Supprimer les anciennes
+conversations ». Toutes les conversations qui n’ont pas été mises à jour depuis 30 jours sont supprimées. Les
+conversations qu’Antigravity garde dans son propre historique se gèrent dans Antigravity.
 
-## How it works {#how-it-works}
+## Comment ça marche {#how-it-works}
 
-### Where a prompt goes {#where-a-prompt-goes}
+### Où va un prompt {#where-a-prompt-goes}
 
 <!-- covers SET-42 -->
 
-two weeks hands a prompt to the provider on your computer, and the provider sends it to its maker:
-Anthropic for Claude Code, OpenAI for Codex, GitHub for GitHub Copilot, Google for Antigravity. That
-is covered by your agreement with them and their privacy policy. two weeks never receives a copy. A
-local model keeps the prompt on your computer.
+two weeks transmet un prompt au fournisseur installé sur votre ordinateur, et celui-ci l’envoie à son éditeur :
+Anthropic pour Claude Code, OpenAI pour Codex, GitHub pour GitHub Copilot, Google pour Antigravity. Cet envoi
+est régi par votre contrat avec eux et par leur politique de confidentialité. two weeks n’en reçoit jamais de
+copie. Un modèle local garde le prompt sur votre ordinateur.
 
-AI providers may also keep a copy of each conversation in their own history. What they keep is up to
-them, and two weeks doesn't know or control it.
+Les fournisseurs d’IA peuvent aussi garder une copie de chaque conversation dans leur propre historique. Ce
+qu’ils gardent dépend d’eux, et two weeks ne le connaît pas et ne le contrôle pas.
 
-[Privacy](/privacy) has the full account of what leaves your computer.
+[Confidentialité](/privacy) explique en détail ce qui quitte votre ordinateur.
 
-### What each feature sends {#what-each-feature-sends}
+### Ce qu’envoie chaque fonctionnalité {#what-each-feature-sends}
 
 <!-- covers JRN-AI-1, JRN-AI-12..14, JRN-IMP-1, JRN-IMP-8, APPS-ADD-16, APPS-ADD-29, APPS-IMP-20, APPS-IMP-21, CO-26, RES-166, RES-169, RES-184, RES-185 -->
 
-| Feature | What it does | What is sent |
+| Fonctionnalité | Ce qu’elle fait | Ce qui est envoyé |
 | :- | :- | :- |
-| AI interview, on the [Journal](/fr/guide/journal) page | Asks about a past job and drafts highlights from your answers. | Your messages, that job and its highlights, and from the rest of the journal your location, links, education, certifications, awards, highlights outside work, notes and skills. Never your email or phone. |
-| Import from resume, on the [Journal](/fr/guide/journal) page | Reads a resume file and proposes journal items for you to review. | The text of the resume file and your saved journal, so it can merge into what is there. |
-| "Read with AI", when [adding an application](/fr/guide/applications) | Reads a listing's page and fills in its fields and skills. | The listing's page and the names of the skills in your journal. |
-| [Spreadsheet import](/fr/guide/spreadsheet-import) help | Matches your sheet's columns to fields, or rewrites rows to fit them. | The sheet's contents. Suggesting a mapping sends the header and the first 20 rows. |
-| [Company research](/fr/guide/companies) | Searches the web for a company and proposes facts and notes for you to review. | The company's name, website and profile facts, and the reviews link and rating you saved. Never your notes or applications. |
-| [Resume chat](/fr/guide/resume-ai) | Edits a resume or cover letter as you ask. | The document as it is in the editor, its style file, the resume checks you have on, your journal, your default resume template and, for a document linked to an application, that job's listing. Claude Code can also read the other documents in the same resume folder. |
-| [Question chat](/fr/guide/resume-ai) | Drafts or changes an answer to an application question. | The question and your answer so far, the application's listing, what the app knows about the company, and your journal. |
+| Interview par l’IA, dans la page [Journal de carrière](/fr/guide/journal) | Vous interroge sur un poste passé et rédige des faits marquants à partir de vos réponses. | Vos messages, ce poste et ses faits marquants et, du reste du journal, votre localisation, vos liens, formations, certifications, distinctions, faits marquants hors travail, notes et compétences. Jamais votre e-mail ni votre téléphone. |
+| Importer depuis un CV, dans la page [Journal de carrière](/fr/guide/journal) | Lit un fichier de CV et propose des éléments de journal à vérifier. | Le texte du fichier de CV et votre journal enregistré, pour pouvoir fusionner avec l’existant. |
+| « Lire avec l’IA », lors de l’[ajout d’une candidature](/fr/guide/applications) | Lit la page d’une annonce et remplit ses champs et ses compétences. | La page de l’annonce et les noms des compétences de votre journal. |
+| Aide à l’[import de feuille de calcul](/fr/guide/spreadsheet-import) | Fait correspondre les colonnes de votre feuille aux champs, ou réécrit les lignes pour qu’elles s’y adaptent. | Le contenu de la feuille. Suggérer les correspondances envoie l’en-tête et les 20 premières lignes. |
+| [Recherche sur l’entreprise](/fr/guide/companies) | Cherche une entreprise sur le web et propose des informations et des notes à vérifier. | Le nom de l’entreprise, son site web et les informations de son profil, ainsi que le lien d’avis et la note que vous avez enregistrés. Jamais vos notes personnelles ni vos candidatures. |
+| [Chat du CV](/fr/guide/resume-ai) | Modifie un CV ou une lettre de motivation à votre demande. | Le document tel qu’il est dans l’éditeur, son fichier de style, les vérifications du CV activées, votre journal, votre modèle de CV par défaut et, pour un document associé à une candidature, l’annonce de ce poste. Claude Code peut aussi lire les autres documents du même dossier de CV. |
+| [Chat des questions](/fr/guide/resume-ai) | Rédige ou modifie une réponse à une question de candidature. | La question et votre réponse actuelle, l’annonce de la candidature, ce que l’application sait de l’entreprise, et votre journal. |
 
-Company research is the only feature that goes on the web. Claude Code or Antigravity searches for
-the company and reads the pages it finds, so the search provider and those sites see the requests.
-It may search the web and read pages and nothing else: no files, no commands.
+La recherche sur l’entreprise est la seule fonctionnalité qui va sur le web. Claude Code ou Antigravity cherche
+l’entreprise et lit les pages trouvées : le moteur de recherche et ces sites voient donc les requêtes. L’outil
+peut chercher sur le web et lire des pages, et rien d’autre : ni fichiers, ni commandes.
 
-### What each provider can do {#what-each-provider-can-do}
+### Ce que peut faire chaque fournisseur {#what-each-provider-can-do}
 
 <!-- covers SET-42, CO-26 -->
 
-The providers differ in one way that matters here: company research works with Claude Code and
-Antigravity only, because it reads web pages and the app can't hold the others to web tools alone.
+Les fournisseurs diffèrent sur un point qui compte ici : la recherche sur l’entreprise ne fonctionne qu’avec
+Claude Code et Antigravity, car elle lit des pages web et l’application ne peut pas limiter les autres aux seuls
+outils web.
 
-### Models and their defaults {#models-and-their-defaults}
+### Les modèles et leurs valeurs par défaut {#models-and-their-defaults}
 
 <!-- covers SET-25, SET-44, JRN-AI-2, RES-168, RES-211 -->
 
-The models come from your provider. Claude Code offers Haiku, Sonnet and Opus. Codex and Antigravity
-offer the models they list themselves. GitHub Copilot offers only Auto, which lets Copilot pick the
-model. A local model offers the models installed on its server.
+Les modèles viennent de votre fournisseur. Claude Code propose Haiku, Sonnet et Opus. Codex et Antigravity
+proposent les modèles qu’ils listent eux-mêmes. GitHub Copilot ne propose qu’Auto, qui laisse Copilot choisir le
+modèle. Un modèle local propose les modèles installés sur son serveur.
 
-| Features | Default with Claude Code |
+| Fonctionnalités | Par défaut avec Claude Code |
 | :- | :- |
-| AI interview, Import from resume, spreadsheet import help | Sonnet, Low |
-| Resume chat and question chat | Opus, Medium |
-| "Read with AI" | Haiku |
-| Company research | Haiku |
+| Interview par l’IA, Importer depuis un CV, aide à l’import de feuille de calcul | Sonnet, Faible |
+| Chat du CV et chat des questions | Opus, Moyen |
+| « Lire avec l’IA » | Haiku |
+| Recherche sur l’entreprise | Haiku |

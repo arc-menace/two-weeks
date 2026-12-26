@@ -1,158 +1,163 @@
 ---
-title: Home
-description: Start your day on Home. Check your application goal, see the week's interviews, answer what is waiting on you, export events to your calendar and make a work search report.
+title: Startseite
+description: Beginne deinen Tag auf der Startseite. Prüfe dein Bewerbungsziel, sieh dir die Termine der Woche an, beantworte, was auf dich wartet, exportiere Termine in deinen Kalender und erstelle einen Bericht zur Jobsuche.
 ---
 
-# Home {#home}
+# Startseite {#home}
 
-Home is the page to open first each day. It tells you how you are doing against your goal, what is
-on this week, and what needs an answer from you. Everything on it covers the current job search
-only. This page goes through it from top to bottom, in the order you would read it in the morning.
+Die Startseite ist die Seite, die du jeden Tag zuerst öffnest. Sie sagt dir, wie du bei deinem Ziel stehst, was
+diese Woche ansteht und was eine Antwort von dir braucht. Alles darauf gilt nur für die aktuelle Jobsuche. Diese
+Seite geht sie von oben nach unten durch, so wie du sie morgens lesen würdest.
 
-## Check your goal {#check-your-goal}
+## Dein Ziel prüfen {#check-your-goal}
 
 <!-- covers HOME-4, HOME-8 -->
 
-The band at the top counts the applications you have sent against your goal for the day, week or
-month. It answers one question: have I applied to enough jobs yet?
+Der Bereich ganz oben stellt die Bewerbungen, die du verschickt hast, deinem Ziel für den Tag, die Woche oder
+den Monat gegenüber. Er beantwortet eine Frage: Habe ich mich schon oft genug beworben?
 
-If you haven't set a goal, go to "Job searches" in [Settings](/de/guide/settings) and turn on "Set an
-application goal". A weekly goal is a good place to start. Once a goal is set, the sidebar shows
-your progress on every page.
+Wenn du noch kein Ziel hast, geh in den [Einstellungen](/de/guide/settings) zu „Jobsuchen“ und schalte
+„Bewerbungsziel festlegen“ ein. Ein Wochenziel ist ein guter Anfang. Sobald ein Ziel festgelegt ist, zeigt die
+Seitenleiste deinen Fortschritt auf jeder Seite.
 
-Saving a listing doesn't move the count. Applying does. See
-[how a goal is counted](#how-a-goal-is-counted).
+Eine Anzeige zu speichern, ändert die Zahl nicht. Dich zu bewerben schon. Siehe [So wird ein Ziel
+gezählt](#how-a-goal-is-counted).
 
-## See your week {#see-your-week}
+## Deine Woche sehen {#see-your-week}
 
 <!-- covers HOME-33, HOME-34, HOME-35, HOME-36 -->
 
-Under the goal is a board with a column for each day, Monday first. Each day holds the events dated
-that day, such as interviews and phone screens, along with the applications you sent. Events still
-ahead of you are tinted. Past days keep what happened on them, so by Friday the board is a record
-of the week.
+Unter dem Ziel steht eine Übersicht mit einer Spalte für jeden Tag, beginnend mit Montag. Jeder Tag enthält die
+Ereignisse mit diesem Datum, zum Beispiel Vorstellungsgespräche und Telefoninterviews, und die Bewerbungen, die
+du verschickt hast. Ereignisse, die noch vor dir liegen, sind farblich hinterlegt. Vergangene Tage behalten, was
+an ihnen war. So ist die Übersicht am Freitag ein Protokoll deiner Woche.
 
-Click anything on the board to open that application. When you apply to something today, click
-"Add" in today's column. It takes you to Applications with the add dialog open.
+Klicke auf einen beliebigen Eintrag, um die Bewerbung zu öffnen. Wenn du dich heute irgendwo bewirbst, klicke in
+der Spalte von heute auf „Hinzufügen“. Damit kommst du zu den Bewerbungen, wo sich das Fenster zum Hinzufügen
+schon geöffnet hat.
 
-## Answer what is waiting on you {#answer-what-is-waiting-on-you}
+## Beantworten, was auf dich wartet {#answer-what-is-waiting-on-you}
 
 <!-- covers HOME-24, HOME-25, HOME-26, HOME-27, HOME-37, HOME-40 -->
 
-"Waiting on you" is your to-do list. The app builds it from your timelines, and a card stays until
-you deal with it. There are three kinds:
+„Wartet auf dich“ ist deine To-do-Liste. Die App stellt sie aus deinen Zeitleisten zusammen, und eine Karte
+bleibt, bis du dich darum gekümmert hast. Es gibt drei Arten:
 
-1. "Offer to decide on" shows an application whose latest event is an offer. Open it to record the
-   pay and weigh it. See [Application details](/de/guide/application-details).
-2. "Did this happen?" shows an event whose date has passed that you never marked. Click "Yes" or
-   "No". Answering keeps the application's status right, which the rest of the app depends on.
-3. "Follow up" shows an application that has been quiet for a week after an interview. Contact the
-   company, then click "Followed up". That adds a follow-up event to the application's timeline, and
-   the card comes back only if another week passes with no reply.
+1. „Über Angebot entscheiden“ zeigt eine Bewerbung, deren letztes Ereignis ein Angebot ist. Öffne sie, um das
+   Gehalt einzutragen und das Angebot abzuwägen. Siehe [Details zur Bewerbung](/de/guide/application-details).
+2. „Hat das stattgefunden?“ zeigt ein Ereignis, dessen Datum vorbei ist und das du nie markiert hast. Klicke auf
+   „Ja“ oder „Nein“. Deine Antwort hält den Status der Bewerbung richtig, und davon hängt der Rest der App ab.
+3. „Nachfassen“ zeigt eine Bewerbung, um die es nach einem Vorstellungsgespräch eine Woche lang still war. Melde
+   dich beim Unternehmen und klicke dann auf „Nachgefasst“. Damit kommt ein entsprechendes Ereignis auf die
+   Zeitleiste der Bewerbung, und die Karte erscheint nur wieder, wenn noch eine Woche ohne Antwort vergeht.
 
-The Home item in the sidebar shows how many cards are waiting, so you can see it from any page.
+Der Eintrag „Startseite“ in der Seitenleiste zeigt, wie viele Karten warten. So siehst du es von jeder Seite
+aus.
 
-If "Did this happen?" asks more often than you like, turn on "Complete timeline events
-automatically" in [Settings](/de/guide/settings). Past events then count as having happened without
-being asked.
+Wenn dir „Hat das stattgefunden?“ zu oft erscheint, schalte in den [Einstellungen](/de/guide/settings) „Ereignisse
+auf der Zeitleiste automatisch abschließen“ ein. Vergangene Ereignisse zählen dann ohne Nachfrage als
+stattgefunden.
 
-## Put your interviews on your calendar {#put-your-interviews-on-your-calendar}
+## Deine Vorstellungsgespräche in den Kalender übernehmen {#put-your-interviews-on-your-calendar}
 
 <!-- covers HOME-10, HOME-23, HOME-29, HOME-30, TL-37 -->
 
-"After this week" lists the next few events dated beyond this week. Click "Add to calendar" on a
-row to send that one event to your calendar app.
+„Nach dieser Woche“ zeigt die nächsten Ereignisse, die nach dieser Woche liegen. Klicke in einer Zeile auf „Zum
+Kalender hinzufügen“, um dieses eine Ereignis an deine Kalender-App zu senden.
 
-To move many events at once:
+So übernimmst du viele Ereignisse auf einmal:
 
-1. Click "Export events".
-2. Choose upcoming events, all events or a date range.
-3. Save the calendar file (.ics) and import it into your calendar app. Any calendar app can read
-   one.
+1. Klicke auf „Termine exportieren“.
+2. Wähle anstehende Termine, alle Termine oder einen Zeitraum.
+3. Speichere die Kalenderdatei (.ics) und importiere sie in deine Kalender-App. Jede Kalender-App kann eine
+   solche Datei lesen.
 
-You can export again later without making a mess. Importing a newer export updates the events you
-imported before instead of duplicating them.
+Du kannst später noch einmal exportieren, ohne Chaos anzurichten. Ein neuerer Export aktualisiert beim
+Importieren die Termine, die du schon importiert hast, statt sie zu verdoppeln.
 
-## Make a work search report {#make-a-work-search-report}
+## Einen Bericht zur Jobsuche erstellen {#make-a-work-search-report}
 
 <!-- covers HOME-41, HOME-42, HOME-45 -->
 
-If you have to show that you are looking for work, for an unemployment claim for example, the app
-can write the log for you from what you have already recorded.
+Wenn du nachweisen musst, dass du Arbeit suchst, zum Beispiel für einen Antrag auf Arbeitslosengeld in den USA,
+kann die App den Nachweis aus dem schreiben, was du schon festgehalten hast.
 
-1. Click "Work search report" at the top of "This search so far".
-2. Pick the dates the report should cover.
-3. Click "Save PDF".
+1. Klicke oben in „Diese Suche bisher“ auf „Bericht zur Jobsuche“.
+2. Wähle den Zeitraum, den der Bericht abdecken soll.
+3. Klicke auf „PDF speichern“.
 
-The report lists your activity week by week: what you did, the employer and its contact details,
-who you dealt with, how you made contact, the position and where it stands now.
+Der Bericht führt deine Aktivitäten Woche für Woche auf: was du getan hast, das Unternehmen und seine
+Kontaktdaten, mit wem du zu tun hattest, auf welchem Weg der Kontakt lief, die Position und ihren aktuellen
+Stand.
 
-Work search is more than applications. Use "Log activity" under "Other work search activity" to
-record a job fair, a networking meeting, a workshop, a class or posting your resume on a job board,
-so it appears on the report too.
+Zur Jobsuche gehört mehr als Bewerbungen. Trage unter „Weitere Aktivitäten zur Jobsuche“ mit „Aktivität
+eintragen“ eine Jobmesse, ein Networking-Treffen, einen Workshop, einen Kurs oder das Einstellen deines
+Lebenslaufs in eine Jobbörse ein. Dann steht auch das im Bericht.
 
-[Keep a work search log](/de/guide/work-search-log) walks through the whole routine, and
-[what the report includes](#what-the-work-search-report-includes) has the rules.
+[Nachweise über deine Jobsuche führen](/de/guide/work-search-log) geht den ganzen Ablauf durch, und unter [Was der
+Bericht zur Jobsuche enthält](#what-the-work-search-report-includes) stehen die Regeln.
 
-## Review the search so far {#review-the-search-so-far}
+## Auf die bisherige Suche zurückblicken {#review-the-search-so-far}
 
 <!-- covers HOME-38, HOME-39, HOME-18 -->
 
-The bottom of the page sums up the whole search: how many applications you sent, how many led to
-interviews and offers, and how many companies that covers. Once you have sent 5 applications, four
-charts appear under it. Each one answers a different question.
+Der untere Teil der Seite fasst die ganze Suche zusammen: wie viele Bewerbungen du verschickt hast, wie viele zu
+Vorstellungsgesprächen und Angeboten geführt haben und bei wie vielen Unternehmen das war. Sobald du 5
+Bewerbungen verschickt hast, erscheinen darunter vier Diagramme. Jedes beantwortet eine andere Frage.
 
-- Activity: am I applying steadily? It shows how many applications you sent each day.
-- Responses: are companies answering, and how long do they take?
-- Pay spread: what do the jobs I'm looking at pay? Set a pay target in [Settings](/de/guide/settings)
-  to mark it on the chart.
-- Skills in demand: what do these listings keep asking for? Click a skill to see the applications
-  that ask for it.
+- Aktivität: Bewerbe ich mich regelmäßig? Hier siehst du, wie viele Bewerbungen du an jedem Tag verschickt hast.
+- Antworten: Antworten die Unternehmen, und wie lange brauchen sie?
+- Gehaltsverteilung: Was zahlen die Jobs, die ich mir ansehe? Leg in den [Einstellungen](/de/guide/settings) ein
+  Gehaltsziel fest, um es im Diagramm zu markieren.
+- Gefragte Skills: Was verlangen diese Anzeigen immer wieder? Klicke auf einen Skill, um die Bewerbungen zu
+  sehen, die ihn verlangen.
 
-A low response rate over many applications is a reason to look at your resume. Skills that keep
-appearing are worth adding to your [journal](/de/guide/journal) if you have them.
+Wenige Antworten auf viele Bewerbungen sind ein Grund, dir deinen Lebenslauf anzusehen. Skills, die immer
+wieder auftauchen, solltest du in dein [Journal](/de/guide/journal) aufnehmen, wenn du sie hast.
 
-## How it works {#how-it-works}
+## So funktioniert es {#how-it-works}
 
-The rules behind Home's numbers and cards.
+Die Regeln hinter den Zahlen und Karten der Startseite.
 
-### How a goal is counted {#how-a-goal-is-counted}
+### So wird ein Ziel gezählt {#how-a-goal-is-counted}
 
 <!-- covers HOME-8, HOME-9 -->
 
-An application counts on the day of its first "Applied" event. A listing you have only saved doesn't
-count until you apply. Activities you log under "Other work search activity" don't count toward the
-goal, the summary numbers or the charts.
+Eine Bewerbung zählt am Tag ihres ersten Ereignisses „Beworben“. Eine Anzeige, die du nur gespeichert hast,
+zählt erst, wenn du dich bewirbst. Aktivitäten, die du unter „Weitere Aktivitäten zur Jobsuche“ einträgst,
+zählen weder für das Ziel noch für die Zahlen der Zusammenfassung oder die Diagramme.
 
-### Which applications get a "Follow up" card {#which-applications-get-a-follow-up-card}
+### Welche Bewerbungen eine Karte „Nachfassen“ bekommen {#which-applications-get-a-follow-up-card}
 
 <!-- covers HOME-26, HOME-40 -->
 
-A "Follow up" card appears a week after an interview with nothing since. Applications that never
-got a reply after you applied don't get one, since there is usually no one to follow up with. Those
-are handled by ghosting, in [Settings](/de/guide/settings).
+Eine Karte „Nachfassen“ erscheint eine Woche nach einem Vorstellungsgespräch, auf das nichts mehr folgte.
+Bewerbungen, auf die nie eine Antwort kam, bekommen keine, weil es meist niemanden gibt, bei dem du nachfassen
+könntest. Um die kümmert sich das Ghosting in den [Einstellungen](/de/guide/settings).
 
-### What the work search report includes {#what-the-work-search-report-includes}
+### Was der Bericht zur Jobsuche enthält {#what-the-work-search-report-includes}
 
 <!-- covers HOME-46, HOME-47, HOME-49, HOME-50, TL-42 -->
 
-An activity is any event on an application's timeline that has happened in the dates you picked,
-such as applying, an interview or a follow-up. Saved, rejected, withdrawn and ghosted events are
-left out, and so are events with no date. Logged activities are included.
+Eine Aktivität ist jedes Ereignis auf der Zeitleiste einer Bewerbung, das im gewählten Zeitraum stattgefunden
+hat, zum Beispiel das Bewerben, ein Vorstellungsgespräch oder das Nachfassen. Die Ereignisse Gespeichert,
+Abgelehnt, Zurückgezogen und Geghostet bleiben außen vor, ebenso Ereignisse ohne Datum. Eingetragene Aktivitäten
+sind enthalten.
 
-Some agencies ask how each contact was made. Set "How contacted" on an event or a logged activity to
-record it. Left blank, an application to a listing with a link is reported as online.
+Manche Behörden fragen, wie jeder Kontakt zustande kam. Trage das bei einem Ereignis oder einer eingetragenen
+Aktivität unter „Kontaktweg“ ein. Bleibt das Feld leer, gilt eine Bewerbung auf eine Anzeige mit Link im Bericht
+als online.
 
-### How the charts are counted {#how-the-charts-are-counted}
+### So werden die Diagramme gezählt {#how-the-charts-are-counted}
 
 <!-- covers HOME-14, HOME-15, HOME-17, HOME-20 -->
 
-Responses shows the share of sent applications that got any reply (an interview, an offer or a
-rejection) and the typical number of days a first reply took. Ghosted and withdrawn applications
-count as no reply.
+„Antworten“ zeigt, auf welchen Anteil der verschickten Bewerbungen irgendeine Antwort kam (ein
+Vorstellungsgespräch, ein Angebot oder eine Absage) und wie viele Tage die erste Antwort üblicherweise gedauert
+hat. Geghostete und zurückgezogene Bewerbungen zählen als keine Antwort.
 
-Pay spread shows what your applications pay per year, including ones you have only saved. It uses
-one currency: your pay target's, or the one most of your applications state. It needs pay on at
-least 3 applications.
+„Gehaltsverteilung“ zeigt, was deine Bewerbungen pro Jahr zahlen, auch die, die du nur gespeichert hast. Es wird
+eine einzige Währung verwendet: die deines Gehaltsziels oder die, die in den meisten deiner Bewerbungen steht.
+Dafür braucht es Gehaltsangaben bei mindestens 3 Bewerbungen.
 
-Skills in demand counts the skills your listings name most often.
+„Gefragte Skills“ zählt die Skills, die deine Anzeigen am häufigsten nennen.

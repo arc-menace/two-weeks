@@ -1,172 +1,177 @@
 ---
-title: Keyboard shortcuts and undo
-description: The default keyboard shortcuts, how to change them, and what undo and redo can reverse.
+title: Tastenkürzel und Rückgängig
+description: Die Standard-Tastenkürzel, wie du sie änderst und was sich mit „Rückgängig“ und „Wiederholen“ umkehren lässt.
 ---
 
-# Keyboard shortcuts and undo {#keyboard-shortcuts-and-undo}
+# Tastenkürzel und Rückgängig {#keyboard-shortcuts-and-undo}
 
-Use this page to look up a key, change one that clashes with your habits, or find out whether a
-mistake can be undone. Every shortcut has a default that you can change in Settings.
+Auf dieser Seite kannst du eine Taste nachschlagen, eine ändern, die dir in die Quere kommt, oder herausfinden,
+ob sich ein Fehler rückgängig machen lässt. Jedes Tastenkürzel hat einen Standard, den du in den Einstellungen
+ändern kannst.
 
-On this page, Mod means Ctrl on Windows and Linux, and Cmd on macOS.
+„Mod“ steht auf dieser Seite für Strg unter Windows und Linux und für Cmd auf macOS.
 
-## Look up a shortcut {#look-up-a-shortcut}
+## Ein Tastenkürzel nachschlagen {#look-up-a-shortcut}
 
 <!-- covers KEY-1, KEY-3, KEY-6 -->
 
-A shortcut runs only on its own page, and never while a dialog is open.
+Ein Tastenkürzel wirkt nur auf seiner eigenen Seite und nie, während ein Dialogfenster geöffnet ist.
 
-**Everywhere**
+**Überall**
 
-| Action | Windows and Linux | macOS |
+| Aktion | Windows und Linux | macOS |
 | --- | --- | --- |
-| Go back | Alt+Left | Cmd+[ |
-| Go forward | Alt+Right | Cmd+] |
-| Undo | Ctrl+Z | Cmd+Z |
-| Redo | Ctrl+Shift+Z | Cmd+Shift+Z |
+| Zurück | Alt+← | Cmd+[ |
+| Vorwärts | Alt+→ | Cmd+] |
+| Rückgängig | Strg+Z | Cmd+Z |
+| Wiederholen | Strg+Umschalt+Z | Cmd+Umschalt+Z |
 
-**Applications**
+**Bewerbungen**
 
-| Action | Windows and Linux | macOS |
+| Aktion | Windows und Linux | macOS |
 | --- | --- | --- |
-| Add application | Ctrl+N | Cmd+N |
-| Search applications | Ctrl+F | Cmd+F |
-| Save application | Ctrl+S | Cmd+S |
+| Bewerbung hinzufügen | Strg+N | Cmd+N |
+| Bewerbungen durchsuchen | Strg+F | Cmd+F |
+| Bewerbung speichern | Strg+S | Cmd+S |
 
-**Resumes**
+**Dokumente**
 
-| Action | Windows and Linux | macOS |
+| Aktion | Windows und Linux | macOS |
 | --- | --- | --- |
-| Save document | Ctrl+S | Cmd+S |
-| Bold | Ctrl+B | Cmd+B |
-| Italic | Ctrl+I | Cmd+I |
-| Insert link | Ctrl+K | Cmd+K |
+| Dokument speichern | Strg+S | Cmd+S |
+| Fett | Strg+B | Cmd+B |
+| Kursiv | Strg+I | Cmd+I |
+| Link einfügen | Strg+K | Cmd+K |
 
-**Tabs, on both the Applications page and the Resumes page**
+**Tabs, auf den Seiten „Bewerbungen“ und „Dokumente“**
 
-| Action | Windows and Linux | macOS |
+| Aktion | Windows und Linux | macOS |
 | --- | --- | --- |
-| Close tab | Ctrl+W | Cmd+W |
-| Next tab | Ctrl+PageDown | Ctrl+PageDown |
-| Previous tab | Ctrl+PageUp | Ctrl+PageUp |
-| Previously used tab in group | Ctrl+Tab | Ctrl+Tab |
-| Least recently used tab in group | Ctrl+Shift+Tab | Ctrl+Shift+Tab |
-| Go to tab 1 to 9 | Alt+1 to Alt+9 | Ctrl+1 to Ctrl+9 |
-| Go to last tab | Alt+0 | Ctrl+0 |
-| Focus pane 1 to 3 | Ctrl+1 to Ctrl+3 | Cmd+1 to Cmd+3 |
+| Tab schließen | Strg+W | Cmd+W |
+| Nächster Tab | Strg+Bild ab | Ctrl+Bild ab |
+| Vorheriger Tab | Strg+Bild auf | Ctrl+Bild auf |
+| Zuletzt verwendeter Tab der Gruppe | Strg+Tab | Ctrl+Tab |
+| Am längsten nicht verwendeter Tab der Gruppe | Strg+Umschalt+Tab | Ctrl+Umschalt+Tab |
+| Zu Tab 1 bis 9 | Alt+1 bis Alt+9 | Ctrl+1 bis Ctrl+9 |
+| Zum letzten Tab | Alt+0 | Ctrl+0 |
+| Bereich 1 bis 3 fokussieren | Strg+1 bis Strg+3 | Cmd+1 bis Cmd+3 |
 
-## Move between tabs from the keyboard {#move-between-tabs-from-the-keyboard}
+## Mit der Tastatur zwischen Tabs wechseln {#move-between-tabs-from-the-keyboard}
 
 <!-- covers KEY-1, KEY-3 -->
 
-With several applications or documents open, the tab keys save reaching for the mouse.
+Wenn mehrere Bewerbungen oder Dokumente geöffnet sind, ersparen dir die Tab-Kürzel den Griff zur Maus.
 
-To flip back to the tab you were just on, hold Ctrl and press Tab. Keep Ctrl held and press Tab
-again to go one tab further back each time, most recently used first. Releasing the modifier keys
-ends the walk. Ctrl+Shift+Tab walks the other way.
+Um zum Tab zurückzuspringen, auf dem du gerade warst, halte Strg gedrückt (Ctrl auf macOS) und drücke Tab. Halte
+die Taste weiter gedrückt und drücke Tab erneut, um jedes Mal einen Tab weiter zurückzugehen, zuletzt verwendete
+zuerst. Sobald du die Taste loslässt, ist der Wechsel abgeschlossen. Strg+Umschalt+Tab geht in die andere
+Richtung.
 
-To step through tabs in the order they sit on screen, use "Next tab" and "Previous tab". They move
-across groups and panes and wrap around at the ends. "Go to tab" and "Go to last tab" act on the
-focused group.
+Um die Tabs in der Reihenfolge durchzugehen, in der sie auf dem Bildschirm stehen, nutze „Nächster Tab“ und
+„Vorheriger Tab“. Sie gehen über Gruppen und Bereiche hinweg und beginnen am Ende wieder von vorn. „Zu Tab“ und
+„Zum letzten Tab“ wirken in der fokussierten Gruppe.
 
-## Change a shortcut {#change-a-shortcut}
+## Ein Tastenkürzel ändern {#change-a-shortcut}
 
 <!-- covers SET-15..18, KEY-5 -->
 
-If a default key clashes with another program, or you are used to a different one, map your own.
+Wenn sich eine Standardtaste mit einem anderen Programm beißt oder du eine andere gewohnt bist, belege deine
+eigene.
 
-1. Open the "Keyboard shortcuts" group in [Settings](/de/guide/settings).
-2. Click "Map" on the action.
-3. Press the new combination, then click "Save".
+1. Öffne in den [Einstellungen](/de/guide/settings) den Abschnitt „Tastenkürzel“.
+2. Klicke bei der Aktion auf „Belegen“.
+3. Drücke die neue Tastenkombination und klicke dann auf „Speichern“.
 
-"Reset" returns one action to its default, and "Reset all" returns every action.
+„Zurücksetzen“ setzt eine Aktion auf ihren Standard zurück, „Alle zurücksetzen“ jede Aktion.
 
-If the key you press is already used by an action it conflicts with, the dialog warns you. Saving
-anyway leaves that other action "Unassigned", so give it a new key too.
-[Which keys can be mapped](#which-keys-can-be-mapped) lists what is refused.
+Wenn die gedrückte Taste schon von einer Aktion verwendet wird, mit der sie in Konflikt steht, warnt dich das
+Fenster. Speicherst du trotzdem, steht bei der anderen Aktion „Nicht belegt“. Gib ihr also ebenfalls eine neue
+Taste. Unter [Welche Tasten du belegen kannst](#which-keys-can-be-mapped) steht, was abgelehnt wird.
 
-## Undo and redo {#undo-and-redo}
+## Rückgängig machen und wiederholen {#undo-and-redo}
 
 <!-- covers UNDO-1, UNDO-6, UNDO-7 -->
 
-Deleted the wrong application, or closed a tab you needed? Press Mod+Z to undo the last change on
-the current page, and Mod+Shift+Z to redo it. Undoing a delete brings back everything the delete
-removed with it.
+Die falsche Bewerbung gelöscht oder einen Tab geschlossen, den du noch brauchst? Drücke Mod+Z, um die letzte
+Änderung auf der aktuellen Seite rückgängig zu machen, und Mod+Umschalt+Z, um sie zu wiederholen. Wenn du ein
+Löschen rückgängig machst, kommt alles zurück, was dabei mit entfernt wurde.
 
-Each press shows a small icon for a moment. If the icon is grey and shakes, the change can no
-longer be reversed, because the item is gone or has changed since. That change is dropped from the
-history.
+Jeder Tastendruck zeigt kurz ein kleines Symbol. Wenn es grau ist und wackelt, lässt sich die Änderung nicht
+mehr umkehren, weil das Element weg ist oder sich inzwischen geändert hat. Diese Änderung fällt dann aus dem
+Verlauf.
 
-Inside a text field, Mod+Z is the field's own undo and reverses your typing.
+In einem Textfeld ist Mod+Z das Rückgängig des Feldes selbst und nimmt deine Eingabe zurück.
 
-Undo covers creating and deleting things. It does not cover edits you saved with a form's "Save"
-button. [What you can undo](#what-you-can-undo) and [What you can't undo](#what-you-can-t-undo) have
-the full lists.
+„Rückgängig“ gilt für das Anlegen und Löschen von Dingen. Es gilt nicht für Änderungen, die du mit „Speichern“
+in einem Formular gespeichert hast. Unter [Was du rückgängig machen kannst](#what-you-can-undo) und [Was du
+nicht rückgängig machen kannst](#what-you-can-t-undo) stehen die vollständigen Listen.
 
-## How it works {#how-it-works}
+## So funktioniert es {#how-it-works}
 
-### When a shortcut runs {#when-a-shortcut-runs}
+### Wann ein Tastenkürzel wirkt {#when-a-shortcut-runs}
 
 <!-- covers KEY-1, KEY-3, KEY-6 -->
 
-Go back, Go forward, Undo, Redo and Add application wait while you are typing in a text field. The
-rest run anyway.
+„Zurück“, „Vorwärts“, „Rückgängig“, „Wiederholen“ und „Bewerbung hinzufügen“ pausieren, während du in ein
+Textfeld tippst. Die übrigen wirken trotzdem.
 
-Letters, digits and punctuation are read by their physical key, so Shift and the macOS Option key
-don't change which shortcut a key triggers.
+Buchstaben, Ziffern und Satzzeichen werden nach ihrer Position auf der Tastatur gelesen. Umschalt und die
+Wahltaste (Option) auf macOS ändern also nicht, welches Tastenkürzel eine Taste auslöst.
 
-### Which keys can be mapped {#which-keys-can-be-mapped}
+### Welche Tasten du belegen kannst {#which-keys-can-be-mapped}
 
 <!-- covers SET-15..18, KEY-5, KEY-6 -->
 
-Some keys are refused:
+Einige Tasten werden abgelehnt:
 
-- A combination needs Ctrl, Cmd or Alt, unless the key is a function key (F1, F2 and so on). Shift
-  alone is not enough.
-- The combinations for copy, paste, cut, undo, redo and select all are kept for editing.
+- Eine Kombination braucht Strg, Cmd oder Alt, es sei denn, die Taste ist eine Funktionstaste (F1, F2 und so
+  weiter). Umschalt allein reicht nicht.
+- Die Kombinationen für Kopieren, Einfügen, Ausschneiden, Rückgängig, Wiederholen und Alles auswählen sind für
+  das Bearbeiten reserviert.
 
-Two actions on different pages can share a key, which is why "Save application" and "Save document"
-are both Mod+S. An action under "Everywhere" or under "Tabs (applications and resumes)" can't share
-its key with any other action.
+Zwei Aktionen auf verschiedenen Seiten können sich eine Taste teilen. Deshalb liegen „Bewerbung speichern“ und
+„Dokument speichern“ beide auf Mod+S. Eine Aktion unter „Überall“ oder unter „Tabs (Bewerbungen und
+Lebensläufe)“ kann ihre Taste mit keiner anderen Aktion teilen.
 
-When a new version of two weeks changes a default key, you get the new default unless you remapped
-that action yourself.
+Wenn eine neue Version von two weeks eine Standardtaste ändert, bekommst du den neuen Standard, sofern du die
+Aktion nicht selbst neu belegt hast.
 
-### How the undo history is kept {#how-the-undo-history-is-kept}
+### So wird der Verlauf für „Rückgängig“ geführt {#how-the-undo-history-is-kept}
 
 <!-- covers UNDO-1, UNDO-6 -->
 
-Each page has its own history, and the Applications page has one history per job search. History
-lasts until you quit the app.
+Jede Seite hat ihren eigenen Verlauf, und die Seite „Bewerbungen“ hat einen pro Jobsuche. Der Verlauf bleibt
+bestehen, bis du die App beendest.
 
-A change that the app makes in several parts is one undo. Adding an application together with a new
-company is one undo, and so is closing several tabs at once.
+Eine Änderung, die die App in mehreren Teilen vornimmt, ist ein einziger Schritt beim Rückgängigmachen. Eine
+Bewerbung zusammen mit einem neuen Unternehmen hinzuzufügen, ist ein Schritt, ebenso mehrere Tabs auf einmal zu
+schließen.
 
-### What you can undo {#what-you-can-undo}
+### Was du rückgängig machen kannst {#what-you-can-undo}
 
 <!-- covers UNDO-2, UNDO-4, UNDO-5, UNDO-8, UNDO-9, SET-28 -->
 
-- Creating or deleting an application, a timeline event, a pro or con, a company, a work experience,
-  a highlight, a contact or a reference.
-- Deleting a job search, a status or an automatic pro and con rule in Settings, and "Reset to
-  defaults" on the status list.
-- Closing, pinning and unpinning tabs.
-- Creating, moving or deleting a folder in the Documents panel on the Resumes page, and dragging
-  something into one.
-- Removing pay from a listing or from an event.
+- Das Anlegen oder Löschen einer Bewerbung, eines Ereignisses auf der Zeitleiste, eines Vor- oder Nachteils,
+  eines Unternehmens, eines Jobs im Journal, eines Highlights, eines Kontakts oder einer Referenz.
+- Das Löschen einer Jobsuche, eines Status oder einer Regel für automatische Vor- und Nachteile in den
+  Einstellungen sowie „Auf Standard zurücksetzen“ in der Statusliste.
+- Das Schließen, Anheften und Lösen von Tabs.
+- Das Anlegen, Verschieben oder Löschen eines Ordners im Bereich „Dokumente“ auf der Seite „Dokumente“ und das
+  Ziehen von etwas in einen Ordner.
+- Das Entfernen eines Gehalts von einer Anzeige oder einem Ereignis.
 
-A deleted job search returns with its applications, and a deleted status or rule returns to its old
-place in the list.
+Eine gelöschte Jobsuche kommt mit ihren Bewerbungen zurück, und ein gelöschter Status oder eine gelöschte Regel
+steht wieder an der alten Stelle in der Liste.
 
-### What you can't undo {#what-you-can-t-undo}
+### Was du nicht rückgängig machen kannst {#what-you-can-t-undo}
 
 <!-- covers UNDO-3, BG-7 -->
 
-- Edits saved with a form's "Save" button. The exceptions are saving a new contact and removing pay,
-  which can be undone.
-- Changes in Settings, other than the ones listed above.
-- A company or contact created from a picker inside another form.
-- The automatic pin a tab gets when you edit it.
+- Änderungen, die du mit „Speichern“ in einem Formular gespeichert hast. Ausnahmen sind das Speichern eines
+  neuen Kontakts und das Entfernen eines Gehalts. Beides lässt sich rückgängig machen.
+- Änderungen in den Einstellungen, abgesehen von den oben genannten.
+- Das Anlegen eines Unternehmens oder Kontakts über eine Auswahl in einem anderen Formular.
+- Das automatische Anheften eines Tabs, wenn du ihn bearbeitest.
 
-When the app starts, anything deleted more than 30 days ago is removed for good, along with what
-its delete removed with it.
+Beim Start der App wird alles endgültig entfernt, was vor mehr als 30 Tagen gelöscht wurde, zusammen mit dem,
+was dabei mit entfernt wurde.

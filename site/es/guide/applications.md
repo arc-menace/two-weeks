@@ -1,260 +1,263 @@
 ---
-title: Applications
-description: Add a job from its listing link, fill in the listing and its pay, keep several applications open in tabs, and find one again when the list is long.
+title: Postulaciones
+description: Agrega un empleo desde el enlace de su vacante, completa la vacante y su sueldo, mantén varias postulaciones abiertas en pestañas y encuentra una cuando la lista es larga.
 ---
 
-# Applications {#applications}
+# Postulaciones {#applications}
 
-The Applications page is where a job goes when you find it, and where you come back to as it moves
-along. This page walks through adding a job from its listing, filling in what the listing says, and
-finding it again once the list is long. What you do inside an open application, such as its
-timeline and offers, is on [Application details](/es/guide/application-details).
+La página Postulaciones es a donde va un empleo cuando lo encuentras y a donde regresas conforme
+avanza. Esta página explica cómo agregar un empleo desde su vacante, completar lo que dice la vacante y
+volver a encontrarlo cuando la lista ya es larga. Lo que haces dentro de una postulación abierta, como su
+línea de tiempo y sus ofertas, está en [Detalles de la postulación](/es/guide/application-details).
 
-Shortcuts on this page are written with Ctrl. On macOS, use Cmd instead.
+Los atajos de esta página están escritos con Ctrl. En macOS, usa Cmd.
 
-## Add an application from a listing {#add-an-application-from-a-listing}
+## Agrega una postulación desde una vacante {#add-an-application-from-a-listing}
 
 <!-- covers APPS-ADD-1, APPS-ADD-2, APPS-ADD-8, APPS-ADD-9, APPS-ADD-26, APPS-ADD-27 -->
 
-The quickest way to add a job is to paste its link and let the app read the page for you.
+La forma más rápida de agregar un empleo es pegar su enlace y dejar que la app lea la página por ti.
 
-1. Copy the listing's address from your browser.
-2. In two weeks, click "Add" or press Ctrl+N.
-3. Paste the address into "Listing URL". The app reads the page and fills in what it finds, usually
-   the title, company, location, pay, description and skills. You can keep working while it reads.
-   It only fills fields you haven't changed.
-4. Read over what it filled in. Listings are written in many ways, so a read can miss a field or
-   get one wrong.
-5. Set "Status" to "Saved" if you haven't applied yet, or to "Applied" if you have. Check the date
-   beside it.
-6. Click Add.
+1. Copia la dirección de la vacante desde tu navegador.
+2. En two weeks, haz clic en “Agregar” o presiona Ctrl+N.
+3. Pega la dirección en “URL de la vacante”. La app lee la página y completa lo que encuentra, normalmente
+   el puesto, la empresa, la ubicación, el sueldo, la descripción y las habilidades. Puedes seguir trabajando mientras
+   lee. Solo completa los campos que no hayas cambiado.
+4. Revisa lo que completó. Las vacantes se escriben de muchas formas, así que una lectura puede omitir un campo o
+   leerlo mal.
+5. Pon “Estado” en “Guardada” si aún no te has postulado o en “Enviada” si ya lo hiciste. Revisa la fecha
+   que está al lado.
+6. Haz clic en “Agregar”.
 
-The application opens in a tab beside the list, and its timeline has already started: a "Saved"
-event on the date you picked, followed by an Applied event if you chose "Applied".
+La postulación se abre en una pestaña junto a la lista, y su línea de tiempo ya empezó: un evento “Guardada”
+en la fecha que elegiste, seguido de un evento “Enviada” si elegiste “Enviada”.
 
-If there is no link, or the page can't be read, type the details yourself. Only the job title is
-required, so you can save a job in a few seconds and fill in the rest later. A read that fails shows
-a Retry button.
+Si no hay enlace, o la página no se puede leer, escribe los detalles tú. Solo el puesto es
+obligatorio, así que puedes guardar un empleo en unos segundos y completar el resto después. Si una lectura falla,
+aparece un botón “Reintentar”.
 
-To bring in many applications at once, see [Import from a spreadsheet](/es/guide/spreadsheet-import).
+Para traer muchas postulaciones a la vez, consulta [Importar desde una hoja de cálculo](/es/guide/spreadsheet-import).
 
-### Get a second read with AI {#get-a-second-read-with-ai}
+### Pide una segunda lectura con IA {#get-a-second-read-with-ai}
 
 <!-- covers APPS-ADD-16, APPS-ADD-17, APPS-ADD-29 -->
 
-Some listings bury the pay or the requirements in a long description, and the first read misses
-them. With AI features on in [Settings](/es/guide/settings), a "Read with AI" button shows under the
-link once the first read has filled the form. Click it to have your AI provider read the page again.
+Algunas vacantes esconden el sueldo o los requisitos en una descripción larga, y la primera lectura no los
+encuentra. Con las funciones de IA activadas en [Configuración](/es/guide/settings), aparece un botón “Leer con IA” debajo
+del enlace cuando la primera lectura ya completó el formulario. Haz clic en él para que tu proveedor de IA vuelva a leer
+la página.
 
-The AI read is better at two things: fields that are stated in prose, and skills. It goes through
-the whole description for skills and notes the years the listing asks for. It still leaves alone
-anything you changed yourself. [AI setup](/es/guide/ai) says what is sent and to whom.
+La lectura con IA es mejor en dos cosas: los campos que se mencionan en un párrafo y las habilidades. Revisa
+toda la descripción en busca de habilidades y anota los años que pide la vacante. Tampoco toca nada
+de lo que hayas cambiado tú. [Configuración de la IA](/es/guide/ai) dice qué se envía y a quién.
 
-## Fill in the listing {#fill-in-the-listing}
+## Completa la vacante {#fill-in-the-listing}
 
 <!-- covers LIST-1..4, LIST-7..9, LIST-11, LIST-15, PICK-1, APPS-ADD-12, SKILL-1..3 -->
 
-You see the same listing form when you add an application and when you click "Edit details" on an
-open one. Most fields are a choice you can leave at "Not specified", so fill in what you care about.
-These are the ones that pay off later:
+El formulario de la vacante es el mismo cuando agregas una postulación y cuando haces clic en “Editar detalles” en una
+abierta. La mayoría de los campos son opciones que puedes dejar en “Sin especificar”, así que completa lo que te importe.
+Estos son los que más te sirven después:
 
-Company. Type to search your companies and pick one. If the company is new, the list offers to
-create it. The company then gets its own page, and once it has a website the app looks up a logo and
-a public profile for it. See [Companies](/es/guide/companies). If a recruiting agency posted the job
-for the company, put the agency in "Listed by (agency)".
+Empresa. Escribe para buscar entre tus empresas y elige una. Si la empresa es nueva, la lista te ofrece
+crearla. La empresa tiene entonces su propia página y, cuando tiene un sitio web, la app busca su logo y
+un perfil público. Consulta [Empresas](/es/guide/companies). Si una agencia de reclutamiento publicó el puesto
+a nombre de la empresa, pon la agencia en “Publicada por (agencia)”.
 
-Workplace and office. Choose Onsite, Hybrid or Remote. Hybrid adds "Onsite days per week". For an
-Onsite or Hybrid job, pick which of the company's locations you would work at under "Office", and
-the form shows the commute: one way, round trip and the total for a week.
+Modalidad y oficina. Elige Presencial, Híbrido o Remoto. Híbrido agrega “Días presenciales por semana”. En un
+puesto Presencial o Híbrido, elige en “Oficina” en cuál de las ubicaciones de la empresa trabajarías, y
+el formulario muestra el traslado: solo ida, ida y vuelta y el total de la semana.
 
-Engagement. Anything other than Permanent adds "Contract length", in months.
+Tipo de contrato. Cualquiera que no sea De planta agrega “Duración del contrato”, en meses.
 
-Travel. A percent. Leave it empty when you don't know, since 0 means the job has no travel.
+Viajes. Un porcentaje. Déjalo vacío si no lo sabes, porque 0 significa que el puesto no requiere viajes.
 
-Skills. Type a skill and press Enter or a comma. Click a skill's pencil to set the years the listing
-asks for. A skill that is also in your [journal](/es/guide/journal) is outlined in the app's accent
-color, and its years turn red when the listing asks for more than you have. This is a quick way to
-see how well a job fits before you apply.
+Habilidades. Escribe una habilidad y presiona Enter o una coma. Haz clic en el lápiz de una habilidad para poner los
+años que pide la vacante. Una habilidad que también está en tu [bitácora](/es/guide/journal) tiene un borde del color de
+acento de la app, y sus años se ponen en rojo cuando la vacante pide más de los que tienes. Es una forma rápida de
+ver qué tan bien te queda un puesto antes de postularte.
 
-Description. Paste the listing's text here so you still have it after the company takes the posting
-down. It is markdown, and links in it open in your browser.
+Descripción. Pega aquí el texto de la vacante para conservarlo cuando la empresa quite la
+publicación. Es markdown, y sus enlaces se abren en tu navegador.
 
-## Enter pay {#enter-pay}
+## Registra el sueldo {#enter-pay}
 
 <!-- covers COMP-1, COMP-3..7, COMP-12, COMP-13, COMP-15, COMP-17 -->
 
-Recording pay the way the listing states it lets the app compare jobs for you later. The same pay
-editor is used here for the listing's stated pay and on the timeline for an offer.
+Si registras el sueldo tal como lo indica la vacante, la app puede comparar empleos por ti más adelante. El mismo
+editor de sueldo se usa aquí, para lo que publica la vacante, y en la línea de tiempo, para una oferta.
 
-1. Click "Add pay" and choose a kind, such as Base pay, Bonus or Equity.
-2. Enter the figure as the listing gives it: a low and high end per hour, day, week, month or year.
-   You can type "150k" or "1.2m".
-3. Turn off "Guaranteed" on pay that depends on something, such as a bonus or commission.
-4. Click "Add benefit" for anything else the listing names, such as Health insurance or Paid time
-   off.
+1. Haz clic en “Agregar sueldo” y elige un tipo, como Sueldo base, Bono o Acciones.
+2. Escribe la cifra como la da la vacante: un mínimo y un máximo por hora, día, semana, mes o año.
+   Puedes escribir “150k” o “1.2m”.
+3. Desactiva “Garantizado” en un pago que depende de algo, como un bono o una comisión.
+4. Haz clic en “Agregar prestación” para lo demás que mencione la vacante, como Seguro médico o Vacaciones
+   pagadas.
 
-Under the editor, one line adds the package up into yearly figures, so an hourly contract and a
-salaried job can be compared. If that figure doesn't reflect the job as you understand it, fill in
-"Your yearly estimate", and the app uses your number.
+Debajo del editor, una línea convierte todo el paquete en cifras anuales, para poder comparar un contrato por hora con
+un puesto de sueldo fijo. Si esa cifra no refleja el puesto como tú lo entiendes, completa
+“Tu estimación anual” y la app usa tu número.
 
-[How pay is totaled](#how-pay-is-totaled) has the other ways to enter a figure and what each total
-includes.
+[Cómo se suma el sueldo](#how-pay-is-totaled) tiene las otras formas de escribir una cifra y lo que incluye cada
+total.
 
-## Keep applications open in tabs {#keep-applications-open-in-tabs}
+## Mantén postulaciones abiertas en pestañas {#keep-applications-open-in-tabs}
 
 <!-- covers APPS-CARD-7, APPS-CARD-9, APPS-CARD-10, APPS-TAB-2..4, APPS-TAB-7, APPS-TAB-8, APPS-TAB-18, APPS-TAB-20, APPS-TAB-21 -->
 
-Clicking a card opens the application in a preview tab. The preview tab is reused, so the next card
-you click takes its place. That suits flipping through the list.
+Al hacer clic en una tarjeta, la postulación se abre en una pestaña de vista previa. Esa pestaña se reutiliza, así que la
+siguiente tarjeta en la que hagas clic toma su lugar. Es práctico para recorrer la lista.
 
-When you want an application to stay open, double-click its card, or Ctrl+click or middle-click it.
-You can also keep a preview tab by double-clicking it or clicking its thumbtack ("Keep open").
-Editing the listing keeps the tab for you, so clicking another card never replaces a draft.
+Cuando quieras que una postulación se quede abierta, haz doble clic en su tarjeta, o haz Ctrl+clic o clic con el botón
+central. También puedes conservar una pestaña de vista previa con doble clic en ella o con un clic en su tachuela
+(“Mantener abierta”). Al editar la vacante, la pestaña se conserva sola, así que hacer clic en otra tarjeta nunca
+reemplaza un borrador.
 
-Close a tab with its x or Ctrl+W. Right-click a tab to close several at once. If a tab has unsaved
-edits, the app asks "Save your changes?". Check "Don't ask again, always save" if you would rather
-it saved without asking.
+Cierra una pestaña con su x o con Ctrl+W. Haz clic derecho en una pestaña para cerrar varias a la vez. Si una pestaña
+tiene cambios sin guardar, la app pregunta “¿Guardar tus cambios?”. Marca “No volver a preguntar, guardar siempre” si
+prefieres que guarde sin preguntar.
 
-Your tabs come back the next time you open the app.
+Tus pestañas regresan la próxima vez que abres la app.
 
-## Compare applications side by side {#compare-applications-side-by-side}
+## Compara postulaciones lado a lado {#compare-applications-side-by-side}
 
 <!-- covers APPS-TAB-11, APPS-TAB-12, APPS-TAB-15 -->
 
-When you are choosing between jobs, put them next to each other. Drag a tab or a card toward the
-right edge and drop it on "Drop to open side by side". You can have up to three panes, and fewer
-when the window is narrow. "Unsplit panes" in a tab's right-click menu goes back to one.
+Cuando estés eligiendo entre empleos, ponlos uno junto al otro. Arrastra una pestaña o una tarjeta hacia el
+borde derecho y suéltala en “Suelta para abrir al lado”. Puedes tener hasta tres paneles, y menos
+si la ventana es angosta. “Unir paneles”, en el menú del clic derecho de una pestaña, vuelve a uno solo.
 
-## Find an application {#find-an-application}
+## Encuentra una postulación {#find-an-application}
 
 <!-- covers APPS-HDR-1, APPS-HDR-3, APPS-HDR-4, APPS-HDR-9, APPS-HDR-10, APPS-HDR-12, APPS-CARD-3 -->
 
-After a few weeks the list is long. There are three ways to cut it down.
+Después de unas semanas, la lista es larga. Hay tres formas de reducirla.
 
-Search. Type part of the job title or company name in "Search title or company".
+Buscar. Escribe parte del puesto o del nombre de la empresa en “Buscar por puesto o empresa”.
 
-Sort. "Last Update" is the default and keeps what you touched most recently at the top. "Upcoming"
-puts the applications with the soonest events first, which is the one to use before a busy week.
-"Pay" and "Pros/Cons" rank jobs against each other. Click the active sort again to flip its
-direction.
+Ordenar. “Última actualización” es el orden predeterminado y mantiene arriba lo que tocaste más recientemente. “Próximos”
+pone primero las postulaciones con los eventos más cercanos, y es el que conviene usar antes de una semana ocupada.
+“Sueldo” y “Pros/contras” ordenan los empleos entre sí. Haz clic de nuevo en el orden activo para invertir su
+dirección.
 
-Filter. "Favorites" shows the applications you starred. Click the star on any card to mark one
-without opening it. "Saved only" shows the jobs you saved and haven't applied to yet, which works as
-a to-do list. "Statuses · N selected" lets you pick exactly which statuses to show.
+Filtrar. “Favoritas” muestra las postulaciones que marcaste con estrella. Haz clic en la estrella de cualquier tarjeta
+para marcarla sin abrirla. “Solo guardadas” muestra las vacantes que guardaste y a las que aún no te postulas, y sirve
+como lista de pendientes. “Estados · seleccionados: N” te permite elegir exactamente qué estados mostrar.
 
-The list starts out hiding applications that were rejected or ghosted, so it stays about the jobs
-still in play. Click "Show all" to see everything.
+Al principio, la lista oculta las postulaciones rechazadas o sin respuesta, para mostrar solo las que
+siguen en curso. Haz clic en “Mostrar todos” para ver todo.
 
-## How it works {#how-it-works}
+## Cómo funciona {#how-it-works}
 
-The rules behind this page, for when you want to know why the app did what it did.
+Las reglas detrás de esta página, para cuando quieras saber por qué la app hizo lo que hizo.
 
-### What a link read fills {#what-a-link-read-fills}
+### Qué completa la lectura de un enlace {#what-a-link-read-fills}
 
 <!-- covers APPS-ADD-2..5, APPS-ADD-15, APPS-ADD-23..25 -->
 
-Pasting a link into "Listing URL" makes the app download that page and read the job from it. For
-Greenhouse, Lever and LinkedIn it reads the same posting from the site's public job API instead. The
-site sees a request for that posting and nothing else. Only a paste starts a read. Typing a link
-does not.
+Al pegar un enlace en “URL de la vacante”, la app descarga esa página y lee el puesto de ahí. Con
+Greenhouse, Lever y LinkedIn, lee la misma publicación desde la API pública de vacantes del sitio. El
+sitio ve una solicitud de esa publicación y nada más. Solo pegar inicia una lectura. Escribir un enlace,
+no.
 
-A read can fill the title, description, date posted, employment, engagement, workplace, onsite
-days, location, travel, seniority, company, pay and skills. Some of those are judged from the
-page's wording:
+Una lectura puede completar el puesto, la descripción, la fecha de publicación, la jornada, el tipo de contrato, la
+modalidad, los días presenciales, la ubicación, los viajes, el nivel, la empresa, el sueldo y las habilidades. Algunos se
+deducen de la redacción de la página, con palabras en inglés:
 
-| Field | How it is read |
+| Campo | Cómo se lee |
 | :- | :- |
-| Pay | Base pay comes from the range that follows "salary", "pay" or "compensation". Funding amounts and bonus or stipend ranges are not read as pay. "Up to $150,000" fills only the high end. |
-| Travel | "No travel" is 0, "Up to 25% travel" is 25, and a range gives its upper figure. Vague wording such as "Little to no travel" leaves it empty. |
-| Seniority | The level the job board states, or else the level in the job title, such as "Senior", "Staff", "Lead" or "Director". A title with no level leaves it empty. |
+| Sueldo | El sueldo base viene del rango que sigue a “salary”, “pay” o “compensation”. Los montos de financiamiento y los rangos de bonos o apoyos no se leen como sueldo. “Up to $150,000” completa solo el máximo. |
+| Viajes | “No travel” es 0, “Up to 25% travel” es 25, y un rango da su cifra más alta. Una redacción vaga, como “Little to no travel”, lo deja vacío. |
+| Nivel | El nivel que indica la bolsa de trabajo o, si no, el que aparece en el puesto, como “Senior”, “Staff”, “Lead” o “Director”. Un puesto sin nivel lo deja vacío. |
 
-When a read fails, hover the "Error getting job info" message for the full error.
+Cuando una lectura falla, pasa el cursor sobre el mensaje “Error al obtener la información del puesto” para ver el error
+completo.
 
-### What "Read with AI" changes {#what-read-with-ai-changes}
+### Qué cambia “Leer con IA” {#what-read-with-ai-changes}
 
 <!-- covers APPS-ADD-16, APPS-ADD-17, APPS-ADD-29 -->
 
-"Read with AI" uses the listing reader model chosen in [Settings](/es/guide/settings). Its answer
-replaces what the first read worked out from the page's text. It does not replace fields you
-changed, or data the job board itself published in structured form.
+“Leer con IA” usa el modelo para leer vacantes elegido en [Configuración](/es/guide/settings). Su respuesta
+reemplaza lo que la primera lectura dedujo del texto de la página. No reemplaza los campos que
+cambiaste ni los datos que la propia bolsa de trabajo publicó en forma estructurada.
 
-The model is given the skill names from your journal and asked to use your name for the same skill
-("JavaScript" for "JS"), so the skill is recognized as one you have.
+El modelo recibe los nombres de las habilidades de tu bitácora y se le pide usar tu nombre para la misma habilidad
+(“JavaScript” en lugar de “JS”), para que se reconozca como una que ya tienes.
 
-### How a company is matched {#how-a-company-is-matched}
+### Cómo se identifica una empresa {#how-a-company-is-matched}
 
 <!-- covers APPS-ADD-10, APPS-ADD-13, APPS-ADD-23, PICK-1 -->
 
-If the company name on the page, or the one you typed, matches one of your companies, that company
-is used. Matching ignores letter case, punctuation and legal suffixes such as "Inc". Otherwise Add
-creates a company with that name, and with its own website when the read found one. One undo
-removes the new application and any company Add created for it.
+Si el nombre de la empresa en la página, o el que escribiste, coincide con una de tus empresas, se usa esa
+empresa. La comparación ignora mayúsculas, puntuación y sufijos legales como “Inc”. Si no coincide, “Agregar”
+crea una empresa con ese nombre y con su propio sitio web, cuando la lectura encontró uno. Un solo deshacer
+quita la postulación nueva y cualquier empresa que “Agregar” haya creado para ella.
 
-Choosing "create" in the company list is different: it saves the new company at once, even if you
-then cancel the dialog.
+Elegir la opción de crear en la lista de empresas es distinto: guarda la empresa nueva en ese momento, aunque
+después canceles la ventana.
 
-### Dates and finished job searches {#dates-and-finished-job-searches}
+### Fechas y búsquedas de empleo terminadas {#dates-and-finished-job-searches}
 
 <!-- covers APPS-ADD-21, APPS-ADD-28 -->
 
-The date beside "Status" can't be after today. If the current job search is finished (it has an end
-date), "Add" first asks where the application should go: a search that is still open, a new one, or
-the finished one anyway.
+La fecha junto a “Estado” no puede ser posterior a hoy. Si la búsqueda de empleo actual está terminada (tiene fecha
+de fin), “Agregar” primero pregunta a dónde debe ir la postulación: a una búsqueda que siga abierta, a una nueva o
+a la terminada de todos modos.
 
-### How pay is totaled {#how-pay-is-totaled}
+### Cómo se suma el sueldo {#how-pay-is-totaled}
 
 <!-- covers COMP-1, COMP-3..7, COMP-12, COMP-13, COMP-15, COMP-17 -->
 
-A pay package is a list of pay rows and a list of benefit rows, with a currency and the hours in a
-week. A new package starts with the currency from your pay target in Settings. A row's figure can
-be any of these:
+Un paquete de compensación es una lista de filas de sueldo y una lista de filas de prestaciones, con una moneda y las horas
+por semana. Un paquete nuevo empieza con la moneda de tu meta de sueldo en Configuración. La cifra de una fila puede
+ser cualquiera de estas:
 
-- an amount, as a low and high end per hour, day, week, month, year or one time
-- a percent of base pay, revenue or the premium
-- a count of days, weeks or hours
-- unlimited, for Paid time off and Sick leave
+- un monto, con un mínimo y un máximo por hora, día, semana, mes, año o como pago único
+- un porcentaje del sueldo base, de los ingresos o de la prima
+- una cantidad de días, semanas u horas
+- ilimitado, para Vacaciones pagadas y Días por enfermedad
 
-The line under the editor gives four yearly figures: Expected, Guaranteed, one-time pay and
-benefits. Pay with "Guaranteed" off counts toward Expected and not toward Guaranteed. Anything the
-app can't turn into a yearly figure is listed as a warning.
+La línea debajo del editor da cuatro cifras anuales: Esperado, Garantizado, pago único y
+prestaciones. El pago con “Garantizado” desactivado cuenta para Esperado y no para Garantizado. Lo que la
+app no pueda convertir en una cifra anual aparece como aviso.
 
-"Your yearly estimate" takes the calculated figure's place in the Pay sort, in the total on the
-card and in pros and cons rules about pay.
+“Tu estimación anual” toma el lugar de la cifra calculada en el orden Sueldo, en el total de la
+tarjeta y en las reglas de pros y contras sobre el sueldo.
 
-### Which pay a card shows {#which-pay-a-card-shows}
+### Qué sueldo muestra una tarjeta {#which-pay-a-card-shows}
 
 <!-- covers APPS-CARD-4 -->
 
-The pay on a card is the most recent pay the company has put forward: the pay on the latest event
-that has happened, such as an offer, skipping your own counter offers. Until an event has pay, the
-card shows the listing's stated pay.
+El sueldo de una tarjeta es el más reciente que ha propuesto la empresa: el del último evento
+que ya ocurrió, como una oferta, sin contar tus propias contraofertas. Mientras ningún evento tenga sueldo, la
+tarjeta muestra el que publica la vacante.
 
-### How search, sorts and filters decide {#how-search-sorts-and-filters-decide}
+### Cómo deciden la búsqueda, los órdenes y los filtros {#how-search-sorts-and-filters-decide}
 
 <!-- covers APPS-HDR-1, APPS-HDR-3..10, APPS-HDR-12, APPS-HDR-17 -->
 
-Every word you type in the search has to appear in the job title or the company name, in any order.
+Cada palabra que escribes en la búsqueda tiene que aparecer en el puesto o en el nombre de la empresa, en cualquier orden.
 
-| Sort | Ranks by |
+| Orden | Ordena por |
 | :- | :- |
-| Last Update | The newest change to the application, its listing, its pay or its events. |
-| Pay | The yearly figure of the pay on the card, in one currency only: the currency in Settings, or else the one most of your applications state. Pay in another currency comes after. |
-| Upcoming | The soonest event dated today or later. |
-| Pros/Cons | The pros and cons score. |
+| Última actualización | El cambio más reciente en la postulación, su vacante, su sueldo o sus eventos. |
+| Sueldo | La cifra anual del sueldo de la tarjeta, en una sola moneda: la de Configuración o, si no hay, la que indica la mayoría de tus postulaciones. Los sueldos en otra moneda van después. |
+| Próximos | El evento más cercano con fecha de hoy o posterior. |
+| Pros/contras | La puntuación de pros y contras. |
 
-Applications that lack the value being compared come last.
+Las postulaciones que no tienen el dato que se compara van al final.
 
-An application is filtered by its current status: its last event that has happened, not counting
-follow-ups. The statuses hidden to begin with are the ones that count as Rejected or Ghosted,
-whatever you named them. Check those statuses or click "Show all" to see them.
+Una postulación se filtra por su estado actual: su último evento que ya ocurrió, sin contar
+los seguimientos. Los estados ocultos al principio son los que cuentan como Rechazada o Sin respuesta,
+sin importar cómo los llames. Marca esos estados o haz clic en “Mostrar todos” para verlos.
 
-Clicking a skill on [Home](/es/guide/home) shows only the listings that name that skill. Click the
-skill's chip beside the filters to clear it.
+Al hacer clic en una habilidad en [Inicio](/es/guide/home), se muestran solo las vacantes que mencionan esa habilidad. Haz
+clic en la etiqueta de la habilidad, junto a los filtros, para quitarla.
 
-### What the page remembers {#what-the-page-remembers}
+### Qué recuerda la página {#what-the-page-remembers}
 
 <!-- covers APPS-HDR-17, APPS-TAB-18, APPS-TAB-20, APPS-TAB-21 -->
 
-Tabs and panes are saved for each job search, on this computer. Search, sort and filters reset when
-you quit the app. "Don't ask again, always save" is the "Save edits without asking" setting in
-[Settings](/es/guide/settings), where you can turn it back off.
+Las pestañas y los paneles se guardan por búsqueda de empleo, en esta computadora. La búsqueda, el orden y los filtros se
+restablecen cuando cierras la app. “No volver a preguntar, guardar siempre” es el ajuste “Guardar los cambios sin
+preguntar” de [Configuración](/es/guide/settings), donde puedes volver a desactivarlo.

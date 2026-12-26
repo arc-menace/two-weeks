@@ -1,93 +1,101 @@
 ---
-title: From interview to offer
-description: A walkthrough of the later stages of an application. Schedule interviews, keep track of people, follow up, record an offer and a counter, compare jobs and accept.
+title: De l’entretien à l’offre
+description: Un guide pas à pas des dernières étapes d’une candidature. Planifiez les entretiens, gardez la trace des personnes, relancez, notez une offre et une contre-offre, comparez les postes et acceptez.
 ---
 
-# From interview to offer {#from-interview-to-offer}
+# De l’entretien à l’offre {#from-interview-to-offer}
 
-This walkthrough picks up where [Track your first application](/fr/guide/first-application) leaves
-off: a company has answered. It follows one application through interviews, an offer and a
-decision. Everything here happens inside an open application unless it says otherwise.
+Ce guide pas à pas prend la suite de [Suivre votre première candidature](/fr/guide/first-application) : une
+entreprise a répondu. Il suit une candidature à travers les entretiens, une offre et une décision. Sauf mention
+contraire, tout se passe ici dans une candidature ouverte.
 
-## 1. Put the interview on the timeline {#_1-put-the-interview-on-the-timeline}
+## 1. Inscrire l’entretien dans la chronologie {#_1-put-the-interview-on-the-timeline}
 
-1. Click "Add event" and pick "Interview".
-2. Set the date, the time and how long it runs. Put the address or the meeting link in the
-   location.
-3. Give it a title of your own if that helps, such as "Panel with the design team".
-4. Save, then click "Add to calendar".
+1. Cliquez sur « Ajouter un événement » et choisissez « Entretien ».
+2. Réglez la date, l’heure et la durée. Indiquez l’adresse ou le lien de réunion comme lieu.
+3. Donnez-lui un titre personnel si cela vous aide, comme « Entretien avec l’équipe design ».
+4. Enregistrez, puis cliquez sur « Ajouter au calendrier ».
 
-Add one event per round. A timeline with each round on it shows how far along you are, and
-[Home](/fr/guide/home) lists the rounds on its week board.
+Ajoutez un événement par tour d’entretien. Une chronologie où figure chaque tour montre où vous en êtes, et
+l’[Accueil](/fr/guide/home) liste ces entretiens dans son tableau de la semaine.
 
-## 2. Keep track of who you talk to {#_2-keep-track-of-who-you-talk-to}
+## 2. Garder la trace de vos interlocuteurs {#_2-keep-track-of-who-you-talk-to}
 
-Under "People", click "Add" and type the recruiter's or interviewer's name. If they aren't one of
-your contacts yet, the list offers to create them at this company. Give them a role, such as
-"Recruiter" or "Hiring manager".
+Sous « Personnes », cliquez sur « Ajouter » et saisissez le nom du recruteur ou de l’intervieweur. Si cette
+personne ne fait pas encore partie de vos contacts, la liste propose de la créer dans cette entreprise.
+Donnez-lui un rôle, comme « recruteur » ou « manager recruteur ».
 
-People you add here are included when you send one of the application's events to your calendar.
+Les personnes que vous ajoutez ici sont incluses quand vous envoyez l’un des événements de la candidature à
+votre calendrier.
 
-## 3. Prepare {#_3-prepare}
+## 3. Se préparer {#_3-prepare}
 
-Three places help before an interview:
+Trois endroits sont utiles avant un entretien :
 
-- "Notes" on the application is for your own preparation: questions to ask, points to make, what
-  the recruiter told you about the process.
-- The company's page has a profile of public facts, such as its size, industry and open roles. Click
-  the company's name at the top of the application to get there. See [Companies](/fr/guide/companies).
-- "Application questions" holds the answers you drafted when you applied, which interviewers often
-  come back to.
+- « Notes », dans la candidature, sert à votre propre préparation : les questions à poser, les points à
+  aborder, ce que le recruteur vous a dit du processus.
+- La page de l’entreprise contient un profil fait d’informations publiques, comme sa taille, son secteur et ses
+  postes ouverts. Cliquez sur le nom de l’entreprise en haut de la candidature pour y aller. Consultez
+  [Entreprises](/fr/guide/companies).
+- « Questions de candidature » contient les réponses que vous avez préparées en postulant, sur lesquelles on
+  revient souvent en entretien.
 
-## 4. Follow up afterward {#_4-follow-up-afterward}
+## 4. Relancer ensuite {#_4-follow-up-afterward}
 
-When the interview's date has passed, Home asks "Did this happen?". Click "Yes".
+Une fois la date de l’entretien passée, l’Accueil demande « Est-ce que cela a eu lieu ? ». Cliquez sur
+« Oui ».
 
-If a week then goes by with nothing from the company, Home shows a "Follow up" card for the
-application. Send your note to the recruiter, then click "Followed up". The app adds a follow-up
-event to the timeline, so you have a record of when you last reached out, and the card comes back
-only if another week passes.
+Si une semaine passe ensuite sans nouvelles de l’entreprise, l’Accueil affiche une fiche « À relancer » pour la
+candidature. Envoyez votre message au recruteur, puis cliquez sur « Relance faite ». L’application ajoute un
+événement de relance à la chronologie : vous savez ainsi quand vous avez pris contact pour la dernière fois, et
+la fiche ne revient que si une autre semaine passe.
 
-## 5. Record the offer {#_5-record-the-offer}
+## 5. Noter l’offre {#_5-record-the-offer}
 
-1. Click "Add event" and pick "Offer Received".
-2. On the new event, click "Attach pay".
-3. The pay form opens with a copy of the listing's pay. Change what the offer changes: the base
-   pay, a bonus, equity, benefits.
-4. Save.
+1. Cliquez sur « Ajouter un événement » et choisissez « Offre reçue ».
+2. Sur le nouvel événement, cliquez sur « Indiquer la rémunération ».
+3. Le formulaire s’ouvre avec une copie de la rémunération de l’annonce. Changez ce que l’offre change : le
+   salaire de base, une prime, la participation au capital, les avantages.
+4. Enregistrez.
 
-Once the offer has happened, the application's card shows the offer's pay in place of the
-listing's, and Home shows an "Offer to decide on" card.
+Une fois que l’offre a eu lieu, la fiche de la candidature affiche la rémunération de l’offre à la place de
+celle de l’annonce, et l’Accueil affiche une fiche « Offre : décision à prendre ».
 
-## 6. Counter, if you want to {#_6-counter-if-you-want-to}
+## 6. Faire une contre-offre, si vous le souhaitez {#_6-counter-if-you-want-to}
 
-To record what you asked for, add another event. The starting status list has no counteroffer, so
-type a name such as "Counteroffer" as the Status and check that "Counts as" reads Counteroffer.
-Then click "Attach pay" on it. The form opens with "This is my counter" on, which tells the app the
-figure is yours and not the company's.
+Pour noter ce que vous avez demandé, ajoutez un autre événement. La liste de statuts de départ ne comprend pas
+de contre-offre : saisissez donc un nom comme « Contre-offre » dans Statut et vérifiez que « Compte comme »
+indique Contre-offre. Cliquez ensuite dessus sur « Indiquer la rémunération ». Le formulaire s’ouvre avec
+« C’est ma contre-offre » activé, ce qui dit à l’application que le montant est le vôtre et non celui de
+l’entreprise.
 
-If the company comes back with a new number, add another "Offer Received" event with that pay.
-"Pay over time", under the timeline, then puts the listing, the offer, your counter and the new
-offer side by side.
+Si l’entreprise revient avec un nouveau montant, ajoutez un autre événement « Offre reçue » avec cette
+rémunération. « Évolution de la rémunération », sous la chronologie, place alors côte à côte l’annonce,
+l’offre, votre contre-offre et la nouvelle offre.
 
-## 7. Decide {#_7-decide}
+## 7. Décider {#_7-decide}
 
-Pay is one part of the decision. Click "Add pro" or "Add con" for what matters to you about this
-job and give each a weight from 1 to 5. The score is the pros' weights minus the cons'.
+La rémunération n’est qu’une partie de la décision. Cliquez sur « Ajouter un pour » ou « Ajouter un contre »
+pour ce qui compte à vos yeux dans ce poste, et donnez à chacun un poids de 1 à 5. Le score est la somme des
+poids des pour moins celle des contre.
 
-When you have more than one job in play, compare them on the Applications page:
+Quand vous avez plus d’un poste en jeu, comparez-les dans la page Candidatures :
 
-- Drag one application's tab onto "Drop to open side by side" to read two or three together.
-- Use the "Pay" sort to rank them by yearly pay, or "Pros/Cons" to rank them by score.
+- Faites glisser l’onglet d’une candidature sur « Déposer ici pour ouvrir côte à côte » pour en lire deux ou
+  trois ensemble.
+- Utilisez le tri « Rémunération » pour les classer par rémunération annuelle, ou « Pour/contre » pour les
+  classer par score.
 
-## 8. Accept {#_8-accept}
+## 8. Accepter {#_8-accept}
 
-Add an "Offer Accepted" event and mark it as happened. A dialog congratulates you and offers
-"Finish this job search". Clicking it gives the job search today's end date. Your other
-applications stay as they are, and "Close" leaves the search open if you want to tidy up first.
+Ajoutez un événement « Offre acceptée » et marquez-le comme ayant eu lieu. Une fenêtre vous félicite et propose
+« Terminer cette recherche d’emploi ». Cliquer dessus donne à la recherche la date de fin d’aujourd’hui. Vos
+autres candidatures restent telles quelles, et « Fermer » laisse la recherche ouverte si vous voulez d’abord
+faire du rangement.
 
-## Where to go next {#where-to-go-next}
+## Pour continuer {#where-to-go-next}
 
-[Application details](/fr/guide/application-details) has the rules behind this page: what each status
-counts as and which events can carry pay. [Applications](/fr/guide/applications#which-pay-a-card-shows)
-says how the card's pay is chosen.
+[Détails d’une candidature](/fr/guide/application-details) donne les règles derrière cette page : ce que représente
+chaque statut et quels événements peuvent avoir une rémunération.
+[Candidatures](/fr/guide/applications#which-pay-a-card-shows) explique comment est choisie la rémunération de la
+fiche.
