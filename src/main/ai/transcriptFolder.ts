@@ -3,6 +3,7 @@
 import { readdir, readFile, rm, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { nowIso } from '../../db/clock'
+import { writeFileWhenWritable } from '../../db/writeHold'
 import { writeAtomic } from '../atomicWrite'
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -32,7 +33,8 @@ export class TranscriptFolder<T extends { updatedAt: string }> {
         return path.join(this.dir(), `${id}.json`)
     }
 
-    private queued(id: string, run: () => Promise<void>) {
+    private queued(id: string, change: () => Promise<void>) {
+        const run = () => writeFileWhenWritable(change)
         const next = (this.queues.get(id) ?? Promise.resolve()).then(run, run)
         this.queues.set(id, next)
         void next
@@ -95,7 +97,7 @@ export class TranscriptFolder<T extends { updatedAt: string }> {
                 ? Date.parse(transcript.updatedAt)
                 : (await stat(this.fileOf(id)).catch(() => null))?.mtimeMs
             if (updated === undefined || Number.isNaN(updated) || updated >= cutoff) continue
-            await rm(this.fileOf(id), { force: true })
+            await this.queued(id, () => rm(this.fileOf(id), { force: true }))
             count++
         }
         return count

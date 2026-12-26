@@ -9,6 +9,7 @@ import { SweepPdfExports } from '../documents/pdfExport'
 import { RENDER_TOOLS } from '../../shared/render'
 import { vacuum } from '../../db'
 import { purgeDeleted, PURGE_AFTER_DAYS } from '../../db/purge'
+import { ExpireBackups } from '../backup/backupState'
 import { awardTable, educationTable, workExperienceTable } from '../../db/schema'
 import { deleteTranscriptsFor } from '../ai/interviewTranscripts'
 import { bucket, USAGE_EVENTS } from '../telemetry/events'
@@ -84,6 +85,11 @@ export function sweepCaches() {
             if (removed > 0) console.log(`[startup] removed ${removed} unused rendered PDF(s)`)
         })
         .catch((err: unknown) => console.error('[startup] render cache sweep failed:', err))
+    void ExpireBackups()
+        .then((removed) => {
+            if (removed > 0) console.log(`[startup] removed ${removed} old automatic backup(s)`)
+        })
+        .catch((err: unknown) => console.error('[startup] old backups not removed:', err))
     void SweepPdfExports()
         .then((removed) => {
             if (removed > 0) console.log(`[startup] removed ${removed} old exported PDF(s)`)

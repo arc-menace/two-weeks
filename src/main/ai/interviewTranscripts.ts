@@ -81,13 +81,19 @@ export async function doneTranscriptsFor(target: InterviewTarget) {
 
 export const deleteTranscript = (id: string) => folder.delete(id)
 
+/** The ids of every transcript of the given items, of one kind or any. */
+export async function transcriptIdsFor(itemIds: ReadonlySet<string>, kind?: InterviewKind) {
+    if (itemIds.size === 0) return []
+    return (await folder.all())
+        .filter(({ target }) => target.id !== null && itemIds.has(target.id))
+        .filter(({ target }) => !kind || target.kind === kind)
+        .map((t) => t.id)
+}
+
 /** Deletes every transcript of the given items, for items purged from the database. Returns how many went. */
 export async function deleteTranscriptsFor(kind: InterviewKind, ids: ReadonlySet<string>) {
-    if (ids.size === 0) return 0
-    const gone = (await folder.all()).filter(
-        (t) => t.target.kind === kind && t.target.id !== null && ids.has(t.target.id),
-    )
-    await Promise.all(gone.map((t) => deleteTranscript(t.id)))
+    const gone = await transcriptIdsFor(ids, kind)
+    await Promise.all(gone.map(deleteTranscript))
     return gone.length
 }
 

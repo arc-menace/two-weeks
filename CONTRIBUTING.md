@@ -26,8 +26,8 @@ seeded demo database.
   make a decision that could reasonably have gone the other way, add a line to that area's file saying why.
 - If your change alters anything a user can see or do, update [`docs/features.md`](docs/features.md) in the
   same pull request, with each behavior written as something a UI test can check.
-- Schema changes follow [`docs/db-model-changes.md`](docs/db-model-changes.md). Before the first release, a
-  migration may break older databases; that's fine.
+- Schema changes follow [`docs/db-model-changes.md`](docs/db-model-changes.md). Beta
+  users have real data, so a migration must keep it, and one that has shipped in a release never changes.
 - Add or update tests. While iterating, `npm run test:smoke` runs the fast core subset; see
   [`docs/testing.md`](docs/testing.md). Use `npm test`, never bare `npx vitest`.
 - Run `npm run verify` before you open the pull request. It runs everything CI does, plus migration drift and

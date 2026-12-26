@@ -60,6 +60,8 @@ import { LANGUAGE_CHANNEL } from '../../shared/language'
 import { OpenCalendarFile, SaveCalendarFile } from '../handlers/calendarHandler'
 import { SaveWorkSearchReport } from '../report/workSearchReport'
 import { SaveBugReport } from '../bugReport'
+import { SaveBackup } from '../backup/backupFile'
+import { DiscardBackup, OpenBackup, RestoreBackup } from '../backup/restore'
 import { ReadRenderedPdf } from '../render/renderDocument'
 import { AddFontFile, FONT_FILE_EXTENSIONS } from '../render/fonts'
 import {
@@ -299,6 +301,24 @@ export function registerIpc(getWindow: () => BrowserWindow | null) {
             }),
         ),
     )
+    wrap('backup:save', () =>
+        SaveBackup(
+            pickSavePath({
+                title: t('dialogs.pick.saveBackup'),
+                filters: [{ name: t('dialogs.filters.zip'), extensions: ['zip'] }],
+            }),
+        ),
+    )
+    wrap('backup:openFile', async () => {
+        const path = await pickPath({
+            title: t('dialogs.pick.openBackup'),
+            properties: ['openFile'],
+            filters: [{ name: t('dialogs.filters.backups'), extensions: ['zip', 'db'] }],
+        })
+        return path ? OpenBackup(path) : null
+    })
+    wrap('backup:restore', (token) => RestoreBackup(token, () => app.quit()))
+    wrap('backup:discard', DiscardBackup)
     wrap('applicationDocument:showFile', async (id) => {
         shell.showItemInFolder(await ApplicationFilePath(id))
     })

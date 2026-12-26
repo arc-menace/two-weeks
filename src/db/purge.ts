@@ -1,7 +1,7 @@
 // Hard-deletes rows soft-deleted long enough ago that no undo can reach them (sc-195); why a fixed age is in data.md.
-import { and, inArray, is, isNotNull, lt, sql } from 'drizzle-orm'
+import { and, inArray, is, isNotNull, lt, sql, type SQL } from 'drizzle-orm'
 import { getTableConfig, SQLiteTable, type SQLiteColumn } from 'drizzle-orm/sqlite-core'
-import { writeTransaction, type Tx } from './index'
+import { withDbFile, writeTransaction, type Tx } from './index'
 import { OWNERSHIP, type DeletableTable, type IdColumn } from './ownership'
 import * as schema from './schema'
 
@@ -151,48 +151,58 @@ export type PurgeResult = {
 /** One transaction, so a failure leaves every row as it was and the next launch retries. */
 export function purgeDeleted(now: Date = new Date()): Promise<PurgeResult> {
     const cutoff = new Date(now.getTime() - PURGE_AFTER_DAYS * DAY_MS).toISOString()
-    return writeTransaction(async (tx) => {
-        const seeds: IdSets = new Map()
-        for (const table of DELETABLE) {
+    return writeTransaction((tx) => purgeRows(tx, (table) => lt(table.objectDeleted, cutoff)))
+}
+
+/** Purges every deleted row, however recent, from a copy of the database, and its freed pages with them. */
+export function purgeCopy(file: string): Promise<PurgeResult> {
+    return withDbFile(file, async (db) => {
+        const result = await db.transaction((tx) =>
+            purgeRows(tx, (table) => isNotNull(table.objectDeleted)),
+        )
+        if (result.count > 0) await db.$client.execute('VACUUM')
+        return result
+    })
+}
+
+async function purgeRows(tx: Tx, isGoing: (table: DeletableTable) => SQL): Promise<PurgeResult> {
+    const seeds: IdSets = new Map()
+    for (const table of DELETABLE) {
+        const rows = await tx.select({ id: table.id }).from(table).where(isGoing(table))
+        seeds.set(table, new Set(rows.map((r) => r.id)))
+    }
+    const pinned: IdSets = new Map(DELETABLE.map((t) => [t, new Set<string>()]))
+    let sets = await closure(tx, seeds, pinned)
+    while (await newlyPinned(tx, sets, pinned)) sets = await closure(tx, seeds, pinned)
+
+    const count = [...sets.values()].reduce((sum, ids) => sum + ids.size, 0)
+    const purged = new Map<DeletableTable, string[]>()
+    if (count === 0) return { purged, count }
+
+    // Checked at commit instead, so a parentFk owner and its child can go in either order.
+    await tx.run(sql`PRAGMA defer_foreign_keys = ON`)
+    for (const fk of CLEARABLE_KEYS) {
+        const going = sets.get(fk.target)!
+        const holderGoing = sets.get(fk.holder as DeletableTable)
+        for (const ids of chunks(going)) {
             const rows = await tx
-                .select({ id: table.id })
-                .from(table)
-                .where(lt(table.objectDeleted, cutoff))
-            seeds.set(table, new Set(rows.map((r) => r.id)))
-        }
-        const pinned: IdSets = new Map(DELETABLE.map((t) => [t, new Set<string>()]))
-        let sets = await closure(tx, seeds, pinned)
-        while (await newlyPinned(tx, sets, pinned)) sets = await closure(tx, seeds, pinned)
-
-        const count = [...sets.values()].reduce((sum, ids) => sum + ids.size, 0)
-        const purged = new Map<DeletableTable, string[]>()
-        if (count === 0) return { purged, count }
-
-        // Checked at commit instead, so a parentFk owner and its child can go in either order.
-        await tx.run(sql`PRAGMA defer_foreign_keys = ON`)
-        for (const fk of CLEARABLE_KEYS) {
-            const going = sets.get(fk.target)!
-            const holderGoing = sets.get(fk.holder as DeletableTable)
-            for (const ids of chunks(going)) {
-                const rows = await tx
-                    .select({ id: fk.holder.id })
-                    .from(fk.holder)
-                    .where(inArray(fk.column, ids))
-                const staying = rows.map((r) => r.id).filter((id) => !holderGoing?.has(id))
-                for (const stay of chunks(staying)) {
-                    await tx
-                        .update(fk.holder)
-                        .set({ [fk.column.name]: null })
-                        .where(inArray(fk.holder.id, stay))
-                }
+                .select({ id: fk.holder.id })
+                .from(fk.holder)
+                .where(inArray(fk.column, ids))
+            const staying = rows.map((r) => r.id).filter((id) => !holderGoing?.has(id))
+            for (const stay of chunks(staying)) {
+                await tx
+                    .update(fk.holder)
+                    .set({ [fk.column.name]: null })
+                    .where(inArray(fk.holder.id, stay))
             }
         }
-        for (const table of DELETE_ORDER) {
-            const ids = sets.get(table)!
-            if (ids.size === 0) continue
-            for (const chunk of chunks(ids)) await tx.delete(table).where(inArray(table.id, chunk))
-            purged.set(table, [...ids])
-        }
-        return { purged, count }
-    })
+    }
+    for (const table of DELETE_ORDER) {
+        const ids = sets.get(table)!
+        if (ids.size === 0) continue
+        for (const chunk of chunks(ids)) await tx.delete(table).where(inArray(table.id, chunk))
+        purged.set(table, [...ids])
+    }
+    return { purged, count }
 }

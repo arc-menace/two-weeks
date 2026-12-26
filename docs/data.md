@@ -326,15 +326,68 @@ a NOT NULL key (a live tracker's listing) is kept. Hard deletes announce nothing
   busy (logged; a later checkpoint finishes it). Measured on a 100 MB test db: 60k rows purged in ~1s, a
   no-op purge 25ms, VACUUM of 50 MB ~0.15s. Nothing waits on it but later writes in the queue.
 - Exports (the .ics files, `journal export`, an exported PDF's name) build only from live reads, so none
-  carries a deleted row inside the window either; a test pins each. Data Export (sc-67) and backups (sc-141)
-  must do the same.
+  carries a deleted row inside the window either; a test pins each. Data Export (sc-67) must do the same, and
+  "Back up now" does; the automatic backups keep them, and expire instead (Backups).
 - The FK check on a hard delete can't use a partial index, so `applicationTracker.jobListingId` and both
   `compensationId` keys have a plain index beside their partial unique one (5s to 0.4s for 30k rows).
 
+## Backups
+
+`src/main/backup/` (sc-141). There is no sync to recover from, and a new version's migrations run on real data.
+
+- **A start with pending migrations copies the database first** (`migrateWithBackup`), with `VACUUM INTO`, since a
+  file copy would miss the WAL. If the copy fails the app doesn't start: migrating without one is the risk. Images
+  aren't in it, as no migration touches them. Its name needs the version that ran before, which nothing in the
+  database records, so `userData/app-version` does. Versions up to 1.0.0-beta.3 didn't write it, so the first copy
+  after one of them is named `unknown`.
+- **Nothing is put back after a failed migration.** Drizzle runs every pending one in a single transaction, so the
+  database is still as it was, the last version still opens it, and retries copy the same good data, which is why
+  pruning can't push out the only good backup. A test pins this; if it stops holding, the failure must restore the copy.
+- **A manual backup leaves out deleted rows and the files named by them**, since it can go anywhere, and a deleted
+  contact shouldn't go with it. The automatic ones keep them, so restoring one brings back all there was, undo
+  included. They are deleted after `PURGE_AFTER_DAYS` instead, or they would keep what the purge removes for
+  good. That runs only once the app has started, so a start that keeps failing never deletes one. It trusts the
+  clock as the purge does; always keeping the newest would keep deleted rows for as long as no update comes.
+- **A manual backup is a zip** of a database snapshot, images, attachments, interviews and chats. Left out: the
+  resume folders and their history (the user's own files), `device.json` (a copied id would make two
+  installs one device) and `research-jobs.json` (work in progress).
+- **A restore happens at the next start**, before the database opens, because on Windows libsql holds the file until
+  the process ends. Picking a file only unpacks, checks and migrates it in `userData/restore/<token>`; migrating
+  there means a backup that can't be is refused while the app still works. The yes backs up the current data and
+  writes `restore/ready`, which the next start reads. Unpacked files are flushed before `ready` is written. A
+  damaged `ready` counts as none, and a restore it had begun is undone. One that is there but can't be read stops
+  the start: going on deletes the folder, and what a restore cut short had set aside is in it.
+- **A picked database must have every table and column in the schema** (`hasWholeSchema`), whatever migrations it
+  lists. A start fails on a missing table only once the restore is in place, when the data it replaced is just a
+  zip the app can't open to restore.
+- **A picked `.db` brings the `-wal` beside it**, where an app that crashed left its newest changes. Copied, not read
+  through SQLite, which would write to the user's own files. One over a minute older than the database is left out:
+  it belongs to an earlier copy, and SQLite would take the database back to it without a word.
+- **A restore renames attached files to names every system can write** (`portableName`), in their rows too. They
+  keep the user's own names, and macOS and Linux allow ones Windows doesn't. Done at the restore rather than when
+  attaching, so nobody's file is renamed for a move they never make, and files attached earlier are covered.
+- **A restore that fails is undone**, so a bad one can't lock the user out. What it replaces is set aside in
+  `restore/<token>-replaced` until everything new is in place. Every move is a rename, so a start cut short carries
+  on at the next. Only when the undo fails too does the app not open.
+- **Writes wait from that safety copy until the quit** (`src/db/writeHold.ts`), or an edit made while it is zipped
+  would report saved and be in neither place. That covers the database and the AI transcripts; an image or
+  attachment is only reported saved with its row. At the quit they fail if the restore is ready. Calling the restore
+  off at the unsaved changes prompt, or quitting before it is ready, lets them through instead and stops it. No
+  safety copy, no restore: over the size cap there is no restore either.
+- **A restore keeps this install's usage data choice**, so an old backup can't turn sharing back on. The other
+  device settings come along, since most restores are on the same machine.
+- **A backup is too new when it has a migration this version doesn't**, not by comparing versions: that is what
+  makes it unreadable, and most releases change no schema.
+- fflate checks no CRCs, so the manifest carries its own, and it lists every file, so a missing one is caught too.
+- Writing streams, but restore reads the zip whole: fflate's streaming reader finds an entry's end by its signature, which
+  an attached .docx (itself a zip) contains. Hence the 1.9 GB cap, under Node's 2 GiB read limit.
+
 ## Migrations
 
-- Pre-release, deleting every migration and regenerating one baseline is fine. Regenerate rather than
-  hand-patch a snapshot.
+- A migration that has shipped in a release is never edited, deleted or squashed into a new baseline: beta users'
+  databases have already run it, and a new baseline would try to create tables they have. The first is
+  `20261213185757_baseline`, in 1.0.0-beta.1. `git ls-tree --name-only <latest release tag> drizzle/` lists the
+  shipped ones. One that hasn't shipped can still be regenerated. Do that rather than hand-patch a snapshot.
 - Two branches each adding a migration can leave the newest snapshot knowing only one branch's tables, so the
   next `db:generate` emits `CREATE TABLE` for existing ones. Tests still pass (apply works); only generate
   breaks. Regenerate after merging.

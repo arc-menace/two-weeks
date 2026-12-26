@@ -3481,6 +3481,37 @@ All controls write immediately unless they have their own Save.
   from its MCP server, `app` otherwise.
 - SET-104: Under "AI provider" it reads "AI features run through this tool, using your account with it.",
   except with "Local model", which has no account.
+- SET-105: Data > "Back up" > "Back up now…" opens a save dialog in Downloads, named "two weeks backup
+  <yyyy-mm-dd>.zip", and saves the database, images, attached files, interviews and AI chats, but not the
+  resume folders or their version history, nor anything deleted, with its files. A file deleted while it runs
+  is left out. Then "Backup saved."; a failure shows in red, and an older file it
+  was to replace stays. Over 1.9 GB it saves nothing: "Your data is too large for one backup file (over 1.9
+  GB)." (sc-141)
+- SET-106: Data > "Restore" > "Restore from file…" takes such a zip, or a `.db` copy from `backups` in the
+  data folder. It asks "Restore this backup?", naming the backup's date, with "Restore and restart" and
+  "Cancel". Yes saves the current data as `backups/before-restore-<time>.zip`, then restarts on the backup's
+  data and files; "Share anonymous usage data" stays as it is here. A `.db` holds no images or files, which
+  the question says, and any its data doesn't use are removed. A dev build quits without starting again.
+  Keeping unsaved changes when the window closes calls the restore off, and if the current data was still
+  being saved, "The restore was called off. Nothing was replaced." shows in red. A change the CLI makes as the
+  app closes for the restore fails with "This wasn't saved, because two weeks is closing to restore a backup."
+  Current data over the 1.9 GB limit can't be saved first, so nothing is restored. An attached file from a zip
+  whose name some system refuses gets one all accept: "Why us?.pdf" becomes "Why us_.pdf". A `.db` with a
+  `-wal` file beside it, as a crash leaves, is restored with the changes in that file, unless it is over a minute older than the `.db`. (sc-141)
+- SET-107: Restore refuses a file that isn't a backup, is damaged or lacks a table or column the app uses ("That
+  file isn't a two weeks backup, or it's damaged.") and one from a newer version ("This backup is from a newer version of two weeks. Update the
+  app, then restore it.") or that can't be migrated ("This backup couldn't be updated for this version of two
+  weeks."), changing nothing. A file that can't be read or unpacked shows "Couldn't read that file." (sc-141)
+- SET-108: The first start of a version that changes the database's structure saves a copy first, as
+  `backups/two-weeks-<old version>-<time>.db` in the data folder (`unknown` when updating from 1.0.0-beta.3 or
+  older, which didn't record it). The newest 5 stay, and the newest 3 before-restore backups, each for 30 days:
+  a start deletes older ones. (sc-141)
+- SET-109: When that change fails, the app doesn't open: "two weeks could not start" says the data was left as
+  it was, links the releases page and says where the backup is, with "Show backup" (opens its folder) and
+  "Quit". A restore that can't be put in place is undone: "The backup could not be restored" says the data is
+  as it was, and the app opens on it. If the undo fails too, the app doesn't open, the dialog has the backup
+  of the replaced data, and the next start tries again. It doesn't open either while another program keeps it
+  from reading whether a restore is waiting: "two weeks could not start" gives the error. (sc-141)
 
 ## Keyboard shortcuts
 
