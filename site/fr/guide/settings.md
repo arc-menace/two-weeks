@@ -51,7 +51,7 @@ barre latérale affichent votre progression. Une candidature compte le jour de s
 vos candidatures. « Devise » accepte un code à 3 lettres comme USD. Laissez ce champ vide pour utiliser la
 devise qu’indiquent la plupart de vos candidatures.
 
-« Adresse du domicile » sert uniquement à ouvrir un itinéraire depuis le bureau d’une candidature. Elle
+« Adresse du domicile » sert uniquement à ouvrir l’itinéraire vers le bureau indiqué dans une candidature. Elle
 n’apparaît jamais sur un CV.
 
 ## Laisser l’application passer les candidatures en « Sans réponse » {#let-the-app-mark-quiet-applications-as-ghosted}

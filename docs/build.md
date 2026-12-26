@@ -140,6 +140,8 @@ A language without the page gets its home page.
 - Theme code compares pages by `englishPath` and links through `href()` or `SiteLink`, both from the English
   address. The app's fact labels are mapped by the site's catalog (`lookup.card.facts`): the app's own
   translations are 740 KB. What a live lookup finds stays in the registries' English, marked `lang="en"`.
+- No native speaker has read the translations, so the footer of every translated page says it was translated
+  with AI and may contain errors (`site.aiTranslated`). Drop it for a language once one has.
 - `404.html` is one English file for every address. Under a prefix it is redrawn in that language once the
   script runs.
 

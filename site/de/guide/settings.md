@@ -28,7 +28,7 @@ Um später wieder mit dem Suchen anzufangen, klicke auf „Neue Jobsuche“, gib
 Kontakte, Journal und Lebensläufe bleiben dir erhalten.
 
 Um dir eine andere Suche anzusehen, klicke dort auf „Auswählen“. Mit „Bearbeiten“ änderst du auch Symbol, Name
-und Daten einer Suche.
+und Zeitraum einer Suche.
 
 Die Papierkorb-Schaltfläche löscht eine Suche und alle ihre Bewerbungen von jeder Seite. „Rückgängig“ (Strg+Z
 oder Cmd+Z auf macOS) holt sie zurück. Die Einzelheiten stehen unter [Was beim Beenden oder Löschen einer Suche
@@ -84,7 +84,7 @@ hinzufügst. Die Liste beginnt mit den üblichen Phasen. Passe sie an den Ablauf
    einer Vermutung anhand des Namens. Wähle die richtige Art selbst, wenn die Vermutung nicht stimmt.
 4. Wähle ein Symbol und eine Farbe.
 
-Bei „Zählt als“ kommt es darauf an. Die App richtet sich nach der Art und ignoriert den Namen. Ein Status, den
+Auf „Zählt als“ kommt es an. Die App richtet sich nach der Art und ignoriert den Namen. Ein Status, den
 du „Telefoninterview“ nennst und der als „Vorstellungsgespräch“ zählt, wird wie ein Vorstellungsgespräch
 behandelt. Dein Ziel, das Ghosting und die Zahlen auf der Startseite richten sich alle nach der Art.
 

@@ -17,6 +17,8 @@ const en = {
             'A free, open source desktop app for your job search: track applications, build resumes and look up companies. No account, no subscription, and AI is optional.',
         /** After a link to a page that exists only in English. Never shown on the English site. */
         inEnglish: '(in English)',
+        /** The footer of every translated page. Never shown on the English site. */
+        aiTranslated: 'This page was translated with AI and may contain errors.',
         /** What a screen reader calls a markdown table's scrolling box. */
         table: 'Table',
     },

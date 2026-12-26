@@ -753,6 +753,14 @@ button {
     padding-block: 1.5rem;
 }
 
+/* A line of its own above the links. */
+.translation-note {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+}
+
 .copyright {
     display: flex;
     align-items: center;
