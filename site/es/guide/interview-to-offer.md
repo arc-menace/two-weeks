@@ -24,7 +24,7 @@ Agrega un evento por ronda. Una línea de tiempo con todas las rondas muestra qu
 
 En “Personas”, haz clic en “Agregar” y escribe el nombre de quien te recluta o te entrevista. Si aún no está
 entre tus contactos, la lista te ofrece crearlo en esta empresa. Asígnale un rol, como
-“reclutamiento” o “responsable de la vacante”.
+“reclutador(a)” o “responsable de la vacante”.
 
 Las personas que agregas aquí se incluyen cuando envías a tu calendario uno de los eventos de la postulación.
 

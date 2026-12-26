@@ -213,7 +213,7 @@ las copias, una barra te ofrece dos opciones:
 - “Revisar cambios” muestra cada cambio con “Copiar a este CV” (o “Copiar a esta carta de presentación”).
   Si las líneas anteriores siguen en tu documento, se reemplazan. Si no, el texto
   nuevo se agrega más o menos en la misma línea para que lo muevas a donde corresponda.
-- “Marcar como al día” no copia nada y oculta la barra hasta que la plantilla vuelva a cambiar.
+- “Marcar como actualizado” no copia nada y oculta la barra hasta que la plantilla vuelva a cambiar.
 
 ## Comparte una plantilla {#share-a-template}
 

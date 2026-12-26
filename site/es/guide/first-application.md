@@ -47,7 +47,7 @@ los dos eventos de una vez.
 
 Cuando la empresa responda para una llamada inicial o una entrevista, ponla en la línea de tiempo.
 
-1. Haz clic en “Agregar evento” y elige “Entrevista inicial” o “Entrevista”.
+1. Haz clic en “Agregar evento” y elige “Entrevista de preselección” o “Entrevista”.
 2. Pon la fecha y la hora. Agrega la dirección o el enlace de la reunión como ubicación.
 3. Guarda y luego haz clic en “Agregar al calendario” en el evento para enviarlo a tu app de calendario.
 

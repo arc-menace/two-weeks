@@ -170,7 +170,7 @@ und speichere.
 Viele Bewerbungsformulare stellen eigene Fragen, zum Beispiel, warum du den Job möchtest. Unter „Fragen zur
 Bewerbung“ kannst du die Antworten neben der Anzeige entwerfen und danach aufbewahren.
 
-1. Klicke neben „Fragen zur Bewerbung“ auf „Hinzufügen“, gib die Frage ein und drücke Enter.
+1. Klicke neben „Bewerbungsfragen“ auf „Hinzufügen“, gib die Frage ein und drücke Enter.
 2. Klicke auf die Frage, um sie zu öffnen, und schreib deine Antwort. Deine Eingaben werden beim Tippen von
    selbst gespeichert.
 3. Wenn das Formular die Länge einer Antwort begrenzt, schalte „Zeichenlimit“ ein und gib die erlaubte Anzahl
