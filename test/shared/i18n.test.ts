@@ -81,6 +81,10 @@ describe('t', () => {
         expect(count(0)).toBe('Aucune candidature')
         expect(count(1)).toBe('1 candidature')
         expect(count(2)).toBe('2 candidatures')
+        // The singular choice also words none, so it can't speak of "its application"
+        expect(t('settings.jobSearchSettings.deletePrompt', { name: 'A', count: 0 }, 0)).toBe(
+            'Supprimer «\u00a0A\u00a0» (0 candidature)\u202f?',
+        )
         expect(characters(0)).toBe(characters(1).replace('1', '0'))
         setLanguage('de')
         expect(characters(0)).toBe(characters(2).replace('2', '0'))

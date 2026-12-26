@@ -93,14 +93,14 @@
             "editRole": "Rolle bearbeiten",
             "removePrompt": "Von dieser Bewerbung entfernen?",
             "role": "Rolle",
-            "rolePlaceholder": "Recruiting, Gesprächsführung …",
+            "rolePlaceholder": "Recruiter/in, Interviewer/in …",
             "person": "Person",
             "personPlaceholder": "Person suchen oder neuen Namen eingeben",
             "roles": {
-                "recruiter": "Recruiting",
+                "recruiter": "Recruiter/in",
                 "hiringManager": "Einstellende Führungskraft",
-                "interviewer": "Gesprächsführung",
-                "referrer": "Empfehlung"
+                "interviewer": "Interviewer/in",
+                "referrer": "Empfehlungsgeber/in"
             }
         },
         "documentsSection": {
@@ -181,13 +181,13 @@
             "posted": "Veröffentlicht: {date}"
         },
         "questionsSection": {
-            "title": "Fragen zur Bewerbung",
+            "title": "Bewerbungsfragen",
             "noAnswer": "Noch keine Antwort",
             "answerWithAi": "Mit KI beantworten",
             "deleteQuestion": "Frage löschen",
             "empty": "Noch keine Fragen. Füge die aus dem Bewerbungsformular hinzu, um deine Antworten hier zu entwerfen.",
             "question": "Frage",
-            "questionPlaceholder": "Die Frage, wie sie in der Bewerbung steht"
+            "questionPlaceholder": "Die Frage, wie sie im Bewerbungsformular steht"
         },
         "summaryCard": {
             "untitled": "Bewerbung ohne Titel",
@@ -370,7 +370,7 @@
         },
         "questionEditor": {
             "question": "Frage",
-            "questionPlaceholder": "Die Frage, wie sie in der Bewerbung steht",
+            "questionPlaceholder": "Die Frage, wie sie im Bewerbungsformular steht",
             "answerPlaceholder": "Deine Antwort"
         },
         "questionLimitControls": {
@@ -777,7 +777,7 @@
             "profileUrl": "Profil-URL",
             "profileUrlPlaceholder": "linkedin.com/in/…",
             "preferredMethod": "Bevorzugter Kontaktweg",
-            "agreedToBeReference": "Ist als Referenz einverstanden",
+            "agreedToBeReference": "Hat zugestimmt, Referenz zu sein",
             "notes": "Notizen",
             "notesPlaceholder": "Woher ihr euch kennt, wozu die Person etwas sagen kann.",
             "noPreference": "Egal",
@@ -981,7 +981,7 @@
                 "linked": "Verknüpftes PDF",
                 "sent": "Die mit einer Bewerbung gesendete Version",
                 "guide": "Was mit Lebenslauf-Markdown, Stilen und Vorlagen möglich ist",
-                "question": "Frage zur Bewerbung",
+                "question": "Bewerbungsfrage",
                 "journal": "Dein Karrierejournal zum Nachlesen beim Schreiben",
                 "history": "Versionsverlauf von {path}",
                 "style": "Stil von {path}",
@@ -1400,7 +1400,7 @@
                 "all": "Alle Termine",
                 "range": "Zeitraum"
             },
-            "pickBothDates": "Wähle beide Daten aus.",
+            "pickBothDates": "Wähle Start- und Enddatum aus.",
             "endBeforeStart": "Das Enddatum liegt vor dem Startdatum.",
             "noEvents": "Keine Termine zum Exportieren.",
             "count": "{count} Termin | {count} Termine"
@@ -1493,7 +1493,7 @@
             "byWeek": "Aktivitäten nach Woche",
             "weeksNote": "Wochen gehen von Sonntag bis Samstag. Was zählt, regelt dein US-Bundesstaat.",
             "savePdf": "PDF speichern",
-            "pickBothDates": "Wähle beide Daten aus.",
+            "pickBothDates": "Wähle Start- und Enddatum aus.",
             "undated": "{count} Schritt ohne Datum fehlt im Bericht. Gib ihm ein Datum, um ihn aufzunehmen. | {count} Schritte ohne Datum fehlen im Bericht. Gib ihnen ein Datum, um sie aufzunehmen.",
             "weekRange": "{from} – {to}"
         }
@@ -1539,7 +1539,7 @@
         "certificationItem": {
             "deleteLabel": "Zertifikat löschen",
             "deletePrompt": "Dieses Zertifikat löschen?",
-            "viewCredential": "Nachweis ansehen",
+            "viewCredential": "Zertifikat ansehen",
             "credentialId": "Zertifikats-ID {id}"
         },
         "certificationSection": {
@@ -1635,21 +1635,21 @@
             "empty": "Gib deinen Namen, deine Kontaktdaten und Links für den Kopf deines Lebenslaufs ein."
         },
         "referenceList": {
-            "agreed": "Ist als Referenz einverstanden",
+            "agreed": "Hat zugestimmt, Referenz zu sein",
             "removePrompt": "Von diesem Job entfernen?",
             "person": "Person",
             "personPlaceholder": "Person suchen oder neuen Namen eingeben",
-            "relationship": "Verhältnis",
+            "relationship": "Beziehung",
             "addReference": "Referenz hinzufügen"
         },
         "relationshipField": {
-            "placeholder": "Führungskraft, Teammitglied …",
+            "placeholder": "Führungskraft, Kollege/Kollegin …",
             "suggestions": {
                 "manager": "Führungskraft",
-                "peer": "Teammitglied",
-                "directReport": "Direkt unterstellt",
-                "client": "Kundenseite",
-                "mentor": "Mentoring"
+                "peer": "Kollege/Kollegin",
+                "directReport": "Mitarbeiter/in im eigenen Team",
+                "client": "Kunde/Kundin",
+                "mentor": "Mentor/in"
             }
         },
         "resumeChangeList": {
@@ -1863,7 +1863,7 @@
             "dev": "Dev"
         },
         "appSidebar": {
-            "restartToUpdate": "Neu starten & updaten",
+            "restartToUpdate": "Neu starten und aktualisieren",
             "restartToUpdateTitle": "Beendet two weeks und installiert das Update",
             "updateAvailable": "Update verfügbar",
             "updateAvailableTitle": "Version {version} ist verfügbar. Öffnet die Download-Seite.",
@@ -1966,11 +1966,11 @@
         "import": {
             "rows": {
                 "noJobTitle": "Kein Jobtitel",
-                "dateAppliedNotDate": "Das Bewerbungsdatum ist kein Datum",
-                "dateAppliedInFuture": "Das Bewerbungsdatum liegt in der Zukunft",
+                "dateAppliedNotDate": "„Beworben am“ ist kein Datum",
+                "dateAppliedInFuture": "„Beworben am“ liegt in der Zukunft",
                 "urlNotWebAddress": "Der Link zur Anzeige ist keine Webadresse",
                 "payUnreadable": "Das Gehalt war nicht lesbar",
-                "datePostedNotDate": "Das Veröffentlichungsdatum ist kein Datum",
+                "datePostedNotDate": "„Veröffentlicht am“ ist kein Datum",
                 "travelUnreadable": "Die Reisetätigkeit war nicht lesbar",
                 "listingNotRead": "Anzeige nicht gelesen: {reason}"
             },
@@ -2017,7 +2017,7 @@
         "termsAndTelemetryAgreement": {
             "title": "Das Rechtliche",
             "summary": {
-                "license": "two weeks ist freie Software unter der AGPL-3.0 und kommt ohne Gewährleistung.",
+                "license": "two weeks ist freie Software unter der AGPL-3.0 und wird ohne Gewährleistung bereitgestellt.",
                 "local": "Deine Bewerbungen, Notizen und Lebensläufe bleiben auf diesem Computer. Kein Konto, kein Upload.",
                 "ai": "KI-Funktionen nutzen ein Tool, das du installiert hast, zu dessen eigenen Bedingungen."
             },
@@ -2027,8 +2027,8 @@
             "terms": {
                 "storage": "Deine Bewerbungen, Notizen, Lebensläufe und Unternehmensdaten werden lokal auf diesem Computer gespeichert. two weeks lädt sie nirgendwo hoch, und du brauchst kein Konto.",
                 "ai": "Funktionen, die ein KI-Tool aufrufen, führen dieses Tool auf diesem Computer aus, mit den Zugangsdaten, die du dafür eingerichtet hast. Für alles, was du an ein solches Tool sendest, gelten dessen eigene Bedingungen.",
-                "noGuarantee": "two weeks garantiert kein bestimmtes Ergebnis deiner Jobsuche und haftet nicht für verpasste Fristen, verlorene Daten oder Entscheidungen, die du aufgrund der angezeigten Informationen triffst.",
-                "license": "two weeks ist freie Software unter der GNU Affero General Public License, Version 3 oder später. Sie wird so bereitgestellt, wie sie ist, ohne jede Gewährleistung. Du darfst sie nutzen, untersuchen, weitergeben und verändern. Wenn du eine veränderte Version weitergibst, muss sie unter derselben Lizenz stehen und ihren Quellcode enthalten. Die vollständige Lizenz findest du in den Einstellungen unter „Über“."
+                "noGuarantee": "two weeks garantiert kein bestimmtes Ergebnis deiner Jobsuche und übernimmt keine Verantwortung für verpasste Fristen, verlorene Daten oder Entscheidungen, die auf Grundlage der angezeigten Informationen getroffen werden.",
+                "license": "two weeks ist freie Software unter der GNU Affero General Public License, Version 3 oder später. Sie wird so bereitgestellt, wie sie ist, ohne jede Gewährleistung. Du darfst sie nutzen, untersuchen, weitergeben und verändern. Wenn du eine veränderte Version weitergibst, muss sie unter derselben Lizenz stehen und mit ihrem Quellcode bereitgestellt werden. Die vollständige Lizenz findest du in den Einstellungen unter „Über“."
             },
             "telemetry": "Anonyme Nutzungsdaten teilen",
             "telemetryOff": "Du kannst das in den Einstellungen ausschalten."
@@ -2285,7 +2285,7 @@
                 "listingModel": "Modell zum Lesen von Anzeigen",
                 "listingModelHint": "Wird von „Mit KI lesen“ verwendet.",
                 "webSearch": "Websuche erlauben",
-                "webSearchHint": "Für Aufgaben wie die Unternehmensrecherche. Sie erhalten nur öffentliche Angaben wie den Namen eines Unternehmens, nie dein Journal, deine Lebensläufe oder Bewerbungen.",
+                "webSearchHint": "Für Aufgaben wie die Unternehmensrecherche. Dabei werden nur öffentliche Angaben wie der Name eines Unternehmens weitergegeben, nie dein Journal, deine Lebensläufe oder Bewerbungen.",
                 "webSearchUnproven": "{provider} lässt sich nicht so auf reine Web-Tools beschränken wie Claude Code und Antigravity.",
                 "research": "Unternehmensrecherche",
                 "researchHint": "Wird von „Mit KI recherchieren“ verwendet.",
@@ -2614,7 +2614,7 @@
             "create": "Erstellen",
             "untitledApplication": "Bewerbung ohne Titel",
             "copyOption": "{application}: {name}",
-            "useTemplate": "Keins, die Vorlage verwenden"
+            "useTemplate": "Nichts kopieren, Vorlage verwenden"
         },
         "newDefaultDialog": {
             "newDefault": "Neue Standardvorlage"
@@ -2645,7 +2645,7 @@
         "newQuestionDialog": {
             "title": "Frage hinzufügen",
             "question": "Frage",
-            "placeholder": "Die Frage, wie sie in der Bewerbung steht"
+            "placeholder": "Die Frage, wie sie im Bewerbungsformular steht"
         },
         "pdfDragHandle": {
             "titleDirty": "Zieh das gespeicherte PDF in einen Upload oder Ordner oder drücke Enter, um es zu speichern. Ungespeicherte Änderungen sind nicht enthalten.",
@@ -2694,7 +2694,7 @@
             "staleTitle": "Diese Änderung betrifft Text, den du inzwischen geändert hast"
         },
         "questionView": {
-            "label": "Frage zur Bewerbung",
+            "label": "Bewerbungsfrage",
             "aiChat": "KI-Chat",
             "jobDescription": "Stellenbeschreibung",
             "deleted": "Diese Frage wurde gelöscht.",
@@ -2835,7 +2835,7 @@
             "checkAgain": "Erneut prüfen"
         },
         "styleForm": {
-            "mayNotUse": "Dein {name} verwendet vielleicht nicht alle Einstellungen hier.",
+            "mayNotUse": "Deine Datei {name} verwendet vielleicht nicht alle Einstellungen hier.",
             "skipped": "Diese Einstellungen in {name} werden nicht angezeigt: {skipped}.",
             "schemaError": "Die Einstellungen von {name} konnten nicht geladen werden: {error}",
             "addFont": "Schriftart hinzufügen …",
@@ -2920,7 +2920,7 @@
             "updateFailed": "Die Suche nach Updates ist fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.",
             "updateUnsupported": "Nach Updates wird nur in der installierten App gesucht.",
             "checkForUpdates": "Nach Updates suchen",
-            "restartToUpdate": "Neu starten & updaten",
+            "restartToUpdate": "Neu starten und aktualisieren",
             "downloadUpdate": "Herunterladen",
             "automaticUpdates": "Automatisch nach Updates suchen"
         },
@@ -3103,7 +3103,8 @@
             "intro": "two weeks ist kostenlos. Ein Stern, eine Empfehlung oder ein Sponsoring hilft, dass es weitergeht."
         },
         "languageSetting": {
-            "hint": "two weeks wird dafür neu geladen. Was du schon gespeichert hast, auch die Namen deiner Status, bleibt unverändert."
+            "hint": "two weeks wird dafür neu geladen. Was du schon gespeichert hast, auch die Namen deiner Status, bleibt unverändert.",
+            "aiNote": "Die deutsche, spanische und französische Übersetzung wurden von KI erstellt und können Fehler enthalten."
         },
         "themeSetting": {
             "light": "Hell",
@@ -3187,7 +3188,7 @@
             "defaults": {
                 "saved": "Gespeichert",
                 "applied": "Beworben",
-                "screening": "Erstgespräch",
+                "screening": "Recruiter-Gespräch",
                 "interview": "Vorstellungsgespräch",
                 "followedUp": "Nachgefasst",
                 "offerReceived": "Angebot erhalten",
@@ -3295,8 +3296,8 @@
             },
             "benefitKinds": {
                 "health": "Krankenversicherung",
-                "dental": "Zahnversicherung",
-                "vision": "Augenversicherung",
+                "dental": "Zahnzusatzversicherung",
+                "vision": "Brillenversicherung",
                 "pto": "Bezahlter Urlaub",
                 "sickLeave": "Bezahlte Krankheitstage",
                 "parentalLeave": "Elternzeit",
@@ -3322,7 +3323,7 @@
             "percentBases": {
                 "base": "vom Grundgehalt",
                 "revenue": "vom Umsatz",
-                "premium": "vom Beitrag"
+                "premium": "vom Versicherungsbeitrag"
             },
             "percentBaseNames": {
                 "revenue": "Umsatz",
@@ -3398,9 +3399,9 @@
             },
             "engagement": {
                 "permanent": "Festanstellung",
-                "contract": "Befristeter Vertrag",
-                "contractToHire": "Befristet mit Übernahme",
-                "temporary": "Aushilfe",
+                "contract": "Auf Vertragsbasis",
+                "contractToHire": "Vertragsbasis mit Übernahmeoption",
+                "temporary": "Befristet",
                 "seasonal": "Saisonarbeit",
                 "internship": "Praktikum",
                 "apprenticeship": "Berufsausbildung"
@@ -3790,7 +3791,7 @@
                 },
                 "questionChat": {
                     "label": "KI-Chat zu Bewerbungsfragen",
-                    "description": "Der KI-Chat unter der Antwort auf eine Frage zur Bewerbung."
+                    "description": "Der KI-Chat unter der Antwort auf eine Bewerbungsfrage."
                 },
                 "resumeImport": {
                     "label": "Aus Lebenslauf importieren",
@@ -3838,8 +3839,8 @@
         },
         "bugReportDialog": {
             "title": "Fehler melden",
-            "intro": "Aus deiner Jobsuche wird nichts gelesen. Aus den Logs sind zitierte Texte, Links, E-Mail-Adressen und Dateipfade entfernt.",
-            "openIssue": "GitHub-Issue öffnen",
+            "intro": "Aus deiner Jobsuche wird nichts gelesen. Aus den Logs sind Texte in Anführungszeichen, Links, E-Mail-Adressen und Dateipfade entfernt.",
+            "openIssue": "GitHub-Issue erstellen",
             "issueHint": "Trägt nur die App-Version und dein System ein. Du brauchst ein GitHub-Konto.",
             "copy": "Diagnosedaten kopieren",
             "copyHint": "Enthält die letzten Logzeilen, zum Einfügen in ein Issue oder eine E-Mail.",
@@ -3941,7 +3942,7 @@
             "closeUnsaved": "Schließen (nicht gespeichert)",
             "keepOpen": "Offen halten",
             "keptOpen": "Bleibt offen, solange es ungespeicherte Änderungen gibt",
-            "unpin": "Lösen"
+            "unpin": "Nicht mehr offen halten"
         },
         "tagInput": {
             "placeholder": "Tag hinzufügen …"
@@ -4061,7 +4062,7 @@
                 "failed": "Anmeldung nicht möglich: {reason}",
                 "noCode": "Füge zuerst den Code ein.",
                 "cancelled": "Anmeldung nicht möglich: Anmeldung abgebrochen.",
-                "timedOut": "Anmeldung nicht möglich: Die Anmeldeseite wurde nicht rechtzeitig abgeschlossen. Melde dich erneut an.",
+                "timedOut": "Anmeldung nicht möglich: Die Anmeldung wurde nicht rechtzeitig abgeschlossen. Melde dich erneut an.",
                 "noPage": "Anmeldung nicht möglich: {provider} hat keine Anmeldeseite geliefert.",
                 "notFinished": "Anmeldung nicht möglich: {provider} hat vor dem Abschluss der Anmeldung gestoppt."
             },
@@ -4128,7 +4129,7 @@
                 "mappingUnreadable": "Die vorgeschlagene Zuordnung war nicht lesbar. {detail}",
                 "replyUnreadable": "Die Antwort der KI war nicht lesbar",
                 "alreadyRewriting": "Die Zeilen werden schon umgeschrieben.",
-                "tooManyRows": "Die Tabelle hat mehr als {max} Zeilen."
+                "tooManyRows": "Das Tabellenblatt hat mehr als {max} Zeilen."
             },
             "importReply": {
                 "rowLeftOut": "Die KI hat diese Zeile ausgelassen",
@@ -4187,7 +4188,7 @@
                 "fixSettingsBlock": "Korrigiere vor dem Exportieren den Einstellungsblock am Anfang des Dokuments",
                 "settingsBlockLocked": "Die App kann den Einstellungsblock dieses Dokuments nicht bearbeiten",
                 "tooManyFiles": "Das Dokument hat zu viele Dateien, um es weiterzugeben",
-                "fileTooLargeToShare": "{name} ist zu groß, um es weiterzugeben",
+                "fileTooLargeToShare": "{name} ist zu groß zum Weitergeben",
                 "tooLargeToShare": "Das Dokument ist zu groß, um es weiterzugeben",
                 "look": {
                     "both": "{path}: Dieses Dokument hat sowohl style.typ als auch pandoc-template.typ. Entferne eine davon, um es zu rendern.",
@@ -4202,7 +4203,7 @@
                 "packageTooLarge": "Das Paket ist zu groß",
                 "luaFilter": "Vorlagen dürfen keine Lua-Filter enthalten: {name}",
                 "notAllowed": "{name} ist keine Datei, die eine Vorlage enthalten darf",
-                "noDocument": "Das Paket enthält kein document.md",
+                "noDocument": "Das Paket enthält keine document.md",
                 "bothLooks": "Das Paket enthält sowohl style.typ als auch pandoc-template.typ",
                 "noLook": "Das Paket enthält weder style.typ noch pandoc-template.typ",
                 "includesFile": "pandoc-template.typ bindet eine andere Datei ein, was bei einem erweiterten Stil nicht geht",
@@ -4347,7 +4348,7 @@
                 "holdsAppData": "{folder} enthält die App-Daten von two weeks und kann deshalb kein Lebenslauf-Ordner sein",
                 "insideAppData": "{folder} liegt im Datenordner von two weeks und kann deshalb kein Lebenslauf-Ordner sein",
                 "alreadyListed": "{folder} ist schon ein Lebenslauf-Ordner",
-                "insideListed": "{folder} liegt in {other}, der schon alle seine Unterordner enthält",
+                "insideListed": "{folder} liegt in {other}; dieser Ordner enthält schon alle seine Unterordner",
                 "unknownRole": "Unbekannte Ordnerrolle {role}",
                 "expired": "Diese Ordnerauswahl ist abgelaufen",
                 "notListed": "{folder} ist keiner deiner Lebenslauf-Ordner",
@@ -4477,7 +4478,7 @@
                     "phone": "Telefon muss Text sein",
                     "profileUrl": "Profil-URL muss Text sein",
                     "quantityUnit": "Einheit muss Text sein",
-                    "relationship": "Verhältnis muss Text sein",
+                    "relationship": "Beziehung muss Text sein",
                     "reviewsUrl": "Bewertungs-URL muss Text sein",
                     "role": "Rolle muss Text sein",
                     "title": "Titel muss Text sein",
@@ -4679,7 +4680,7 @@
                 "notRewritten": "Die Zeilen dieses Tabellenblatts wurden nicht umgeschrieben. Schreibe sie erneut um."
             },
             "applicationImport": {
-                "tooManyRows": "Die Tabelle hat mehr als {max} Zeilen.",
+                "tooManyRows": "Das Tabellenblatt hat mehr als {max} Zeilen.",
                 "notAColumn": "{column} ist keine Spalte",
                 "noJobTitleColumn": "Wähle die Spalte mit dem Jobtitel.",
                 "searchGone": "Diese Jobsuche gibt es nicht mehr."

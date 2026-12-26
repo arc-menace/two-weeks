@@ -42,7 +42,7 @@
         "pick": {
             "logo": "Choisir l’image du logo",
             "photo": "Choisir une photo",
-            "primaryResumeFolder": "Choisir le dossier de CV principal",
+            "primaryResumeFolder": "Choisir le dossier principal des CV",
             "resumeFolder": "Ajouter un dossier de CV",
             "savePdf": "Enregistrer le PDF",
             "attachResume": "Joindre un CV",
@@ -158,7 +158,7 @@
             "favoritesTitle": "Uniquement les candidatures favorites",
             "favorites": "Favoris",
             "savedOnlyTitle": "Uniquement les candidatures sans étape après « Enregistrée »",
-            "savedOnly": "Non envoyées",
+            "savedOnly": "Enregistrées uniquement",
             "statuses": "Statuts",
             "selected": "Sélection : {count}",
             "showAll": "Tout afficher",
@@ -187,7 +187,7 @@
             "deleteQuestion": "Supprimer la question",
             "empty": "Aucune question pour l’instant. Ajoutez celles du formulaire de candidature pour préparer vos réponses ici.",
             "question": "Question",
-            "questionPlaceholder": "La question telle que posée dans la candidature"
+            "questionPlaceholder": "La question telle qu’elle est posée dans le formulaire de candidature"
         },
         "summaryCard": {
             "untitled": "Candidature sans titre",
@@ -234,7 +234,7 @@
             },
             "lostStep": "Cet événement a été supprimé ; les modifications que vous y avez faites n’ont donc pas été enregistrées.",
             "noFigures": "Aucun montant pour l’instant",
-            "resumeSentFailed": "L’événement a été enregistré, mais le CV envoyé n’a pas pu être marqué : {reason}",
+            "resumeSentFailed": "L’événement a été enregistré, mais le CV n’a pas pu être marqué comme envoyé : {reason}",
             "fixPay": "Corrigez la rémunération avant d’enregistrer.",
             "statusRequired": "Ajoutez un statut avant d’enregistrer l’événement.",
             "statusOptionFailed": "L’événement a été enregistré, mais « {name} » n’a pas pu être ajouté à vos statuts : {reason}",
@@ -370,7 +370,7 @@
         },
         "questionEditor": {
             "question": "Question",
-            "questionPlaceholder": "La question telle que posée dans la candidature",
+            "questionPlaceholder": "La question telle qu’elle est posée dans le formulaire de candidature",
             "answerPlaceholder": "Votre réponse"
         },
         "questionLimitControls": {
@@ -1057,7 +1057,7 @@
             "steps": {
                 "home": {
                     "title": "Accueil",
-                    "body": "Vos événements à venir, vos statistiques et vos autres activités de recherche d’emploi, comme les forums."
+                    "body": "Vos événements à venir, vos statistiques et vos autres activités de recherche d’emploi, comme les forums de l’emploi."
                 },
                 "applicationsAdd": {
                     "title": "Candidatures",
@@ -1113,7 +1113,7 @@
                 "searchName": "Exemple de recherche",
                 "companies": {
                     "lumen": "Des robots d’entrepôt et le logiciel qui les fait tourner.",
-                    "bluebird": "Planning et dossiers pour petites cliniques.",
+                    "bluebird": "Planning et dossiers pour petits cabinets médicaux.",
                     "northwind": "Tableaux de bord pour les chaînes logistiques du commerce de détail.",
                     "fernway": "Un studio de design qui crée des applications pour des associations.",
                     "tidewater": "Suivi de fret pour transporteurs régionaux.",
@@ -1138,8 +1138,8 @@
                     "longLoop": "Cinq tours d’entretiens"
                 },
                 "experience": {
-                    "softwareEngineer": "Ingénierie logicielle",
-                    "juniorDeveloper": "Développement web junior"
+                    "softwareEngineer": "Ingénieur logiciel",
+                    "juniorDeveloper": "Développeur junior"
                 },
                 "entries": {
                     "checkoutErrors": {
@@ -1147,11 +1147,11 @@
                         "description": "Refonte des nouvelles tentatives de paiement et ajout d’alertes sur les débits échoués."
                     },
                     "typescript": {
-                        "title": "Migration vers TypeScript pilotée",
-                        "description": "Planification et réalisation de la migration de 80 000 lignes sur deux trimestres."
+                        "title": "Pilotage de la migration vers TypeScript",
+                        "description": "Planification et réalisation de la migration de 80 000 lignes sur deux trimestres."
                     },
                     "bookingSite": {
-                        "title": "Site de réservation créé pour une clinique",
+                        "title": "Site de réservation créé pour un cabinet médical",
                         "description": "Front-end Vue et petite API Node, utilisés chaque jour par 40 personnes."
                     }
                 }
@@ -1212,7 +1212,7 @@
             "hint": "Affiche l’élément de mise à jour de la barre latérale et la ligne de mise à jour de Paramètres > À propos dans cet état, sur tous les systèmes. Leurs boutons ne font rien tant que l’option est active. Réinitialisé au redémarrage.",
             "real": "Réel (ce que l’application a trouvé)",
             "states": {
-                "unsupported": "Build de dev (ne vérifie jamais)",
+                "unsupported": "Version de développement (ne vérifie jamais)",
                 "idle": "Pas encore vérifié",
                 "checking": "Vérification",
                 "upToDate": "À jour",
@@ -1224,10 +1224,10 @@
             }
         },
         "toolsPanel": {
-            "label": "Outils de dev de la page",
-            "heading": "Outils de dev",
-            "close": "Fermer les outils de dev",
-            "empty": "Aucune option de dev sur cette page.",
+            "label": "Outils de développement de la page",
+            "heading": "Outils de développement",
+            "close": "Fermer les outils de développement",
+            "empty": "Aucune option de développement sur cette page.",
             "app": "Application",
             "pretendNoAi": "Simuler l’absence d’outils d’IA",
             "darkTheme": "Thème sombre",
@@ -1417,14 +1417,14 @@
             "locationPlaceholder": "Une adresse postale ou web",
             "contact": "Personne ou numéro de confirmation (facultatif)",
             "notes": "Notes (facultatif)",
-            "notesHint": "Imprimé sur le rapport de recherche d’emploi : ce que vous avez fait ou appris.",
+            "notesHint": "Imprimées dans le rapport de recherche d’emploi : ce que vous avez fait ou appris.",
             "delete": "Supprimer l’activité",
             "deletePrompt": "Supprimer cette activité ?"
         },
         "otherActivities": {
             "heading": "Autres activités de recherche d’emploi",
             "log": "Noter une activité",
-            "empty": "Notez les forums, ateliers et formations pour votre rapport de recherche d’emploi.",
+            "empty": "Notez les forums de l’emploi, ateliers et formations pour votre rapport de recherche d’emploi.",
             "showFewer": "Afficher moins",
             "showAll": "Tout afficher ({count})"
         },
@@ -1762,7 +1762,7 @@
             "hideRunning": "Masquer. L’interview continue.",
             "hide": "Masquer",
             "model": "Modèle",
-            "thinking": "Réflexion",
+            "thinking": "Niveau de réflexion",
             "effort": {
                 "low": "Faible",
                 "medium": "Moyen",
@@ -1813,7 +1813,7 @@
             "chooseFile": "Choisir un fichier…",
             "characters": "{count} caractère | {count} caractères",
             "model": "Modèle",
-            "thinking": "Réflexion",
+            "thinking": "Niveau de réflexion",
             "effort": {
                 "low": "Faible",
                 "medium": "Moyen",
@@ -1867,11 +1867,11 @@
             "restartToUpdateTitle": "Quitte two weeks et installe la mise à jour",
             "updateAvailable": "Mise à jour disponible",
             "updateAvailableTitle": "La version {version} est disponible. Ouvre sa page de téléchargement.",
-            "devTools": "Outils de dev",
-            "devToolsTitle": "Outils de dev ({binding})",
+            "devTools": "Outils de développement",
+            "devToolsTitle": "Outils de développement ({binding})",
             "reportBug": "Signaler un bug",
             "collapse": "Réduire",
-            "expandSidebar": "Déplier la barre latérale",
+            "expandSidebar": "Développer la barre latérale",
             "collapseSidebar": "Réduire la barre latérale",
             "waitingOnYou": "{label}, {count} en attente de votre part",
             "nav": {
@@ -2212,7 +2212,7 @@
         "resumes": {
             "openDocumentError": "Impossible d’ouvrir le document : {error}",
             "openStyleError": "Impossible d’ouvrir le style : {error}",
-            "dismiss": "Ignorer",
+            "dismiss": "Fermer",
             "defaultTemplate": {
                 "resume": "C’est le modèle de CV par défaut ; choisissez celui qui le remplacera.",
                 "coverLetter": "C’est le modèle de lettre de motivation par défaut ; choisissez celui qui le remplacera."
@@ -2286,7 +2286,7 @@
                 "listingModelHint": "Utilisé par « Lire avec l’IA ».",
                 "webSearch": "Autoriser la recherche web",
                 "webSearchHint": "Pour des tâches comme la recherche sur les entreprises. Elles ne reçoivent que des informations publiques comme le nom d’une entreprise, jamais votre journal, vos CV ou vos candidatures.",
-                "webSearchUnproven": "{provider} ne peut pas être limité aux seuls outils web comme Claude Code et Antigravity.",
+                "webSearchUnproven": "{provider} ne peut pas être limité aux seuls outils web, contrairement à Claude Code et Antigravity.",
                 "research": "Recherche sur l’entreprise",
                 "researchHint": "Utilisé par « Rechercher avec l’IA ».",
                 "researchUnavailable": "{provider} ne peut pas faire de recherche sur le web ; cette fonctionnalité n’est donc pas disponible.",
@@ -2528,7 +2528,7 @@
         },
         "exportFontsDialog": {
             "title": "Polices sous licence",
-            "body": "{fonts} n’est peut-être sous licence que pour cet ordinateur et est donc exclue. Les personnes qui importent ce document devront installer cette police. | {fonts} ne sont peut-être sous licence que pour cet ordinateur et sont donc exclues. Les personnes qui importent ce document devront installer ces polices.",
+            "body": "La police {fonts} n’est peut-être sous licence que pour cet ordinateur ; elle est donc exclue. Les personnes qui importent ce document devront installer cette police. | Les polices {fonts} ne sont peut-être sous licence que pour cet ordinateur ; elles sont donc exclues. Les personnes qui importent ce document devront installer ces polices.",
             "include": "Inclure les polices sous licence",
             "includeWarning": "Partager des polices sous licence peut enfreindre leur contrat de licence.",
             "export": "Exporter"
@@ -2614,7 +2614,7 @@
             "create": "Créer",
             "untitledApplication": "Candidature sans titre",
             "copyOption": "{application} : {name}",
-            "useTemplate": "Aucun, utiliser le modèle"
+            "useTemplate": "Ne rien copier, utiliser le modèle"
         },
         "newDefaultDialog": {
             "newDefault": "Nouveau modèle par défaut"
@@ -2645,7 +2645,7 @@
         "newQuestionDialog": {
             "title": "Ajouter une question",
             "question": "Question",
-            "placeholder": "La question telle que posée dans la candidature"
+            "placeholder": "La question telle qu’elle est posée dans le formulaire de candidature"
         },
         "pdfDragHandle": {
             "titleDirty": "Faites glisser le PDF enregistré vers un formulaire d’envoi ou un dossier, ou appuyez sur Entrée pour l’enregistrer. Il ne contient pas les modifications non enregistrées.",
@@ -2856,7 +2856,7 @@
                 "file": "Fichier"
             },
             "replace": "Copier le style de…",
-            "reset": "Rétablir les valeurs par défaut du style",
+            "reset": "Réinitialiser les valeurs par défaut du style",
             "guide": "Guide du CV",
             "saveFirst": "Enregistrez d’abord vos modifications"
         },
@@ -2998,7 +2998,7 @@
             "deleted": "« {name} » supprimée.",
             "undo": "Annuler",
             "count": "{count} candidature | {count} candidatures",
-            "deletePrompt": "Supprimer « {name} » et sa candidature ({count}) ? | Supprimer « {name} » et ses {count} candidatures ?"
+            "deletePrompt": "Supprimer « {name} » ({count} candidature) ? | Supprimer « {name} » et ses {count} candidatures ?"
         },
         "payTargetSettings": {
             "title": "Rémunération visée",
@@ -3073,7 +3073,7 @@
             "conflicts": "L’enregistrement le retire de {actions}.",
             "quoted": "« {action} »",
             "unreadable": "Cette touche ne peut pas être utilisée dans un raccourci.",
-            "reservedDevTools": "Réservé aux outils de dev dans les builds de dev.",
+            "reservedDevTools": "Réservé aux outils de développement dans les versions de développement.",
             "reservedTyping": "Réservé à la saisie et à l’édition. Ajoutez Ctrl, Alt ou une touche de fonction.",
             "reservedTabFocus": "Réservé au choix du rôle de Tab dans les éditeurs : indenter ou déplacer le focus."
         },
@@ -3083,8 +3083,8 @@
             "unassigned": "Non attribué",
             "map": "Attribuer",
             "reset": "Réinitialiser",
-            "devTools": "Outils de dev",
-            "reservedInDev": "Réservé dans les builds de dev",
+            "devTools": "Outils de développement",
+            "reservedInDev": "Réservé dans les versions de développement",
             "tabFocus": "Activer ou non la sortie de l’éditeur avec Tab",
             "fixed": "Fixe"
         },
@@ -3097,13 +3097,14 @@
             "addStatus": "Ajouter un statut",
             "resetPrompt": "Remplacer tous les statuts par ceux par défaut ?",
             "reset": "Réinitialiser",
-            "resetToDefaults": "Rétablir les valeurs par défaut"
+            "resetToDefaults": "Réinitialiser les valeurs par défaut"
         },
         "supportSettings": {
-            "intro": "two weeks est gratuit. Une étoile, un partage ou un parrainage l’aide à continuer."
+            "intro": "two weeks est gratuit. Une étoile, un partage ou un soutien financier l’aident à continuer."
         },
         "languageSetting": {
-            "hint": "two weeks va se recharger. Ce que vous avez déjà enregistré, y compris les noms de vos statuts, reste tel quel."
+            "hint": "two weeks va se recharger. Ce que vous avez déjà enregistré, y compris les noms de vos statuts, reste tel quel.",
+            "aiNote": "Les traductions en allemand, en espagnol et en français ont été réalisées par IA et peuvent contenir des erreurs."
         },
         "themeSetting": {
             "light": "Clair",
@@ -3187,7 +3188,7 @@
             "defaults": {
                 "saved": "Enregistrée",
                 "applied": "Envoyée",
-                "screening": "Premier échange",
+                "screening": "Entretien de présélection",
                 "interview": "Entretien",
                 "followedUp": "Relancée",
                 "offerReceived": "Offre reçue",
@@ -3326,7 +3327,7 @@
             },
             "percentBaseNames": {
                 "revenue": "chiffre d’affaires",
-                "premium": "prime d’assurance"
+                "premium": "cotisation d’assurance"
             },
             "itemErrors": {
                 "category": "« {category} » n’est pas une catégorie de rémunération",
@@ -3400,7 +3401,7 @@
                 "permanent": "CDI",
                 "contract": "CDD / mission",
                 "contractToHire": "CDD évoluant en CDI",
-                "temporary": "Temporaire",
+                "temporary": "Intérim",
                 "seasonal": "Saisonnier",
                 "internship": "Stage",
                 "apprenticeship": "Apprentissage"
@@ -3411,7 +3412,7 @@
                 "remote": "Télétravail"
             },
             "seniority": {
-                "intern": "Stage",
+                "intern": "Stagiaire",
                 "entry": "Junior",
                 "mid": "Intermédiaire",
                 "senior": "Senior",
@@ -3473,10 +3474,10 @@
             "yearsAtLeast": "{years} an ou plus | {years} ans ou plus"
         },
         "resumeBuild": {
-            "fromJournal": "Rédiger ce CV à partir de mon journal.",
+            "fromJournal": "Rédigez ce CV à partir de mon journal.",
             "targetRole": "Poste visé : {role}.",
             "maxPages": "Au maximum {n} page. | Au maximum {n} pages.",
-            "aimAtListing": "L’adapter à la description du poste."
+            "aimAtListing": "Adaptez-le à la description du poste."
         },
         "resumeChat": {
             "undoNote": "Vous avez annulé les modifications de l’IA",
@@ -3571,7 +3572,7 @@
             "sectionsPass": "Expérience et formation trouvées.",
             "jobN": "Poste {n}",
             "educationN": "Formation {n}",
-            "datesNone": "Aucun poste ni formation trouvé.",
+            "datesNone": "Aucun poste ni aucune formation trouvés.",
             "datesMissing": "{count} entrée n’a pas de date repérable par un analyseur. | {count} entrées n’ont pas de date repérable par un analyseur.",
             "datesPass": "Chaque poste et chaque formation a une date.",
             "orderPair": "« {above} » se trouve au-dessus de « {below} », qui est plus récent.",
@@ -3588,7 +3589,7 @@
                 "many": "{missing} compétences de l’annonce sur {total} ne figurent pas dans le CV."
             },
             "keywordsPass": "La compétence de l’annonce figure dans le CV. | Les {count} compétences de l’annonce figurent dans le CV.",
-            "hiddenPass": "Aucune image ni tableau.",
+            "hiddenPass": "Aucune image ni aucun tableau.",
             "imageCount": "{count} image | {count} images",
             "tableCount": "{count} tableau | {count} tableaux",
             "hiddenWarn": {
@@ -3838,13 +3839,13 @@
         },
         "bugReportDialog": {
             "title": "Signaler un bug",
-            "intro": "Rien n’est lu dans votre recherche d’emploi. Les textes entre guillemets, liens, adresses e-mail et chemins de fichiers sont retirés des journaux.",
+            "intro": "Rien n’est lu dans votre recherche d’emploi. Les textes entre guillemets, liens, adresses e-mail et chemins de fichiers sont retirés des journaux techniques.",
             "openIssue": "Ouvrir un ticket GitHub",
             "issueHint": "N’indique que la version de l’application et votre système. Nécessite un compte GitHub.",
             "copy": "Copier le diagnostic",
-            "copyHint": "Comprend les dernières lignes du journal, à coller dans un ticket ou un e-mail.",
+            "copyHint": "Comprend les dernières lignes du journal technique, à coller dans un ticket ou un e-mail.",
             "save": "Enregistrer en ZIP",
-            "saveHint": "Comprend le journal complet, à joindre à un ticket.",
+            "saveHint": "Comprend le journal technique complet, à joindre à un ticket.",
             "copied": "Diagnostic copié.",
             "copyFailed": "Copie impossible. Enregistrez plutôt en ZIP.",
             "saved": "Rapport de bug enregistré."
@@ -4459,7 +4460,7 @@
                     "calendarCustomLink": "le lien de calendrier personnalisé doit être du texte",
                     "contact": "le contact doit être du texte",
                     "contactMethod": "le moyen de contact doit être du texte",
-                    "credentialId": "l’identifiant du certificat doit être du texte",
+                    "credentialId": "l’identifiant de la certification doit être du texte",
                     "degree": "le diplôme doit être du texte",
                     "description": "la description doit être du texte",
                     "email": "l’adresse e-mail doit être du texte",
@@ -4654,7 +4655,7 @@
                 "dragFailed": "Impossible de démarrer le glisser-déposer",
                 "openFileFailed": "{error}",
                 "throttleFailed": "Impossible de limiter le processeur : {error}",
-                "notAWord": "Pas un mot"
+                "notAWord": "Ce n’est pas un mot"
             }
         },
         "app": {
