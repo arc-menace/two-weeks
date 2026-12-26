@@ -384,8 +384,10 @@ a NOT NULL key (a live tracker's listing) is kept. Hard deletes announce nothing
 
 ## Migrations
 
-- Pre-release, deleting every migration and regenerating one baseline is fine. Regenerate rather than
-  hand-patch a snapshot.
+- A migration that has shipped in a release is never edited, deleted or squashed into a new baseline: beta users'
+  databases have already run it, and a new baseline would try to create tables they have. The first is
+  `20261213185757_baseline`, in 1.0.0-beta.1. `git ls-tree --name-only <latest release tag> drizzle/` lists the
+  shipped ones. One that hasn't shipped can still be regenerated. Do that rather than hand-patch a snapshot.
 - Two branches each adding a migration can leave the newest snapshot knowing only one branch's tables, so the
   next `db:generate` emits `CREATE TABLE` for existing ones. Tests still pass (apply works); only generate
   breaks. Regenerate after merging.
