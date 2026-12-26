@@ -2,6 +2,7 @@
 // app lifecycle. Paths, the window, the CLI side and background work live in main/app/.
 import { app, BrowserWindow, Menu, dialog, protocol, shell } from 'electron'
 import started from 'electron-squirrel-startup'
+import path from 'node:path'
 import { closeDb } from './db'
 import { seedDemoData, seedIfEmpty } from './db/seed'
 import { seedMarketingData } from './db/seed/marketing'
@@ -12,10 +13,14 @@ import {
 } from './rpc/paths'
 import { registerIpc } from './main/ipc/ipc'
 import { createServices } from './main/services'
+import { MigrationFailedError } from './main/backup/migrationBackup'
+import { cancelRestore, RestoreFailedError, settleRestore } from './main/backup/restore'
 import { stopAllRenders } from './main/render/renderDocument'
 import { shutdownAi } from './main/ai/aiTask'
 import { stopAllConversations } from './main/ai/aiConversation'
 import { RestoreResearchJobs } from './main/ai/companyResearch'
+import { chatTranscriptsSettled } from './main/ai/chatTranscripts'
+import { transcriptsSettled } from './main/ai/interviewTranscripts'
 import { researchJobsSettled } from './main/ai/researchJobsFile'
 import { flushSec } from './main/company/registries'
 import { aiSessionsClosed } from './main/ai/providers'
@@ -26,6 +31,7 @@ import { DiscardExampleDocuments } from './main/documents/tourExample'
 import { flushHistory, hasPendingHistory } from './main/documents/history'
 import { handleAssetRequest } from './main/images/assetProtocol'
 import { IMAGE_ASSET_SCHEME } from './shared/imageAsset'
+import { REPO_URL } from './shared/support'
 import { logFile, servicePaths } from './main/app/paths'
 import { createWindow, emit, getMainWindow, setThemeChoice } from './main/app/window'
 import {
@@ -149,10 +155,48 @@ function openWindow() {
             hideFromDockIfHeadless()
         },
         // Keeping unsaved work also stops any quit under way, which Electron doesn't announce.
-        onCloseCancelled: () => lifecycle.cancelQuit(),
+        onCloseCancelled: () => {
+            cancelRestore()
+            lifecycle.cancelQuit()
+        },
         // Quit is too late: packaged macOS outlives its window, and a reload or crash quits nothing (sc-227).
         onPageGone: stopAllConversations,
     })
+}
+
+const SHOW_BACKUP_MS = 5000
+async function showStartFailed(err: unknown) {
+    const title = t('dialogs.startFailed.title')
+    const error = err instanceof Error ? err.message : String(err)
+    let backup: string
+    let detail: string
+    if (err instanceof MigrationFailedError) {
+        backup = err.backup
+        // The updater never starts here, so a fixed version has to be fetched by hand.
+        detail = t('dialogs.startFailed.updateFailed', {
+            error,
+            backup,
+            url: `${REPO_URL}/releases`,
+        })
+    } else if (err instanceof RestoreFailedError) {
+        backup = err.previous
+        detail = t('dialogs.startFailed.restoreFailed', { error, backup })
+    } else {
+        dialog.showErrorBox(title, t('dialogs.startFailed.detail', { error }))
+        return
+    }
+    const choice = dialog.showMessageBoxSync({
+        type: 'error',
+        message: title,
+        detail,
+        buttons: [t('dialogs.startFailed.showBackup'), t('dialogs.startFailed.quit')],
+        defaultId: 0,
+        cancelId: 1,
+    })
+    if (choice !== 0) return
+    // Awaited, so not showItemInFolder: the caller exits next, which would drop a call still under way.
+    const failed = await withTimeout(shell.openPath(path.dirname(backup)), SHOW_BACKUP_MS)
+    if (failed) console.error('[startup] backups folder not opened:', failed)
 }
 
 /** Opens the window, or surfaces the one already open. */
@@ -183,6 +227,11 @@ async function bootstrap() {
         await createServices(servicePaths(), {
             version: app.getVersion(),
             trash: (target) => shell.trashItem(target),
+            onRestoreUndone: ({ message }) =>
+                dialog.showErrorBox(
+                    t('dialogs.restoreUndone.title'),
+                    t('dialogs.restoreUndone.detail', { error: message }),
+                ),
             onHistoryReset: () => emit('documents:historyReset'),
             onDocumentChanges: (documents) => pushDataChanged({ documents }),
         })
@@ -236,12 +285,7 @@ async function bootstrap() {
         // unhandled, no window is ever created, and the app is a live process
         // with no UI and no message — fail loudly instead.
         console.error('[startup] failed:', err)
-        dialog.showErrorBox(
-            t('dialogs.startFailed.title'),
-            t('dialogs.startFailed.detail', {
-                error: err instanceof Error ? err.message : String(err),
-            }),
-        )
+        await showStartFailed(err)
         app.exit(1)
         return
     }
@@ -340,12 +384,23 @@ app.on('will-quit', (event) => {
     const reason = lifecycle.finishQuit()
     if (reason === null) return
     recordExit(reason)
+    // Dev only quits: its Vite server goes with this process. Without --headless, since a window asked for it.
+    if (settleRestore() && app.isPackaged)
+        app.relaunch({ args: process.argv.slice(1).filter((arg) => arg !== '--headless') })
     const closing = closeDb().catch((err: unknown) =>
         console.warn('[quit] database not closed cleanly:', err),
     )
     // The research list too, or a proposal dismissed just before quitting comes back; the SEC
     // pause, or a quit mid-write forgets the block; the AI scratch folders, or they pile up in temp.
-    const settled = [closing, researchJobsSettled(), flushSec(), aiSessionsClosed()]
+    // And transcripts, which calling a restore off above may only just have let through.
+    const settled = [
+        closing,
+        researchJobsSettled(),
+        flushSec(),
+        aiSessionsClosed(),
+        transcriptsSettled(),
+        chatTranscriptsSettled(),
+    ]
     holdQuit(event, withTimeout(Promise.all(settled), DB_CLOSE_MS))
 })
 

@@ -377,7 +377,7 @@ it works the same for every provider. `done` ones are an item's history, sent to
 (capped at 40K chars). A finish or delete closes the live session first, so no late write reopens it.
 A delete doesn't touch them, which keeps undo simple: a deleted job's transcripts stay until the
 30-day purge in Settings, or until the job itself is purged at launch (data.md), which deletes
-them. Gap: they aren't in any backup or export.
+them. Backups include them (data.md); no export does.
 Token counts live there too, per reply and in total, since a resume starts a new provider session whose
 own count starts at zero. A reply's count includes its hidden fix-up turns: to the user it is one reply.
 

@@ -165,7 +165,7 @@ export function isoUtc(date: Date) {
 }
 
 /** The local calendar day, since an all-day event has no timezone. */
-function localDate(date: Date, separator = '') {
+export function localDate(date: Date, separator = '') {
     return [date.getFullYear(), pad(date.getMonth() + 1), pad(date.getDate())].join(separator)
 }
 

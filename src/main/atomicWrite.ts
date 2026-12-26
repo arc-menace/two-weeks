@@ -3,16 +3,16 @@ import { randomBytes } from 'node:crypto'
 import { mkdir, rename, unlink, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
-/** How long a rename over a file waits out a brief lock before failing. */
-const RENAME_RETRY_MS = 1000
+/** How long an operation waits out a brief lock before failing. */
+const LOCK_RETRY_MS = 1000
 const BRIEF_LOCKS = new Set(['EPERM', 'EACCES', 'EBUSY'])
 
-/** Retries, since Windows refuses to replace a file a scanner, the indexer or a history commit briefly holds open (sc-523). */
-export async function renameOver(from: string, to: string) {
-    const deadline = Date.now() + RENAME_RETRY_MS
+/** Retries `run`, since Windows refuses a file a scanner, the indexer or a history commit briefly holds open (sc-523). */
+export async function retryLocked<T>(run: () => Promise<T>): Promise<T> {
+    const deadline = Date.now() + LOCK_RETRY_MS
     for (let wait = 10; ; wait = Math.min(wait * 2, 100)) {
         try {
-            return await rename(from, to)
+            return await run()
         } catch (err) {
             const code = (err as NodeJS.ErrnoException).code ?? ''
             if (
@@ -25,6 +25,11 @@ export async function renameOver(from: string, to: string) {
         }
     }
 }
+
+export const renameOver = (from: string, to: string) => retryLocked(() => rename(from, to))
+
+/** Whether `name` is a temp file of `writeAtomic`'s, rather than a user's file that starts with a dot. */
+export const isAtomicTemp = (name: string) => /^\..+\.[0-9a-f]{8}\.tmp$/.test(name)
 
 /**
  * Writes `content` to `file` through a hidden temp file beside it, which folder
