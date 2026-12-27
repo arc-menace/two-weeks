@@ -2718,9 +2718,10 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   claims against your journal…", a spinner and "Stop" while it runs (Stop ends it and shows nothing),
   and a close button ("Close the claim check") that ends it and takes the card away. When nothing is
   flagged it reads "Every claim checked (<n>) is backed by your journal or master resume."; otherwise
-  "<k> of <n> claims aren't backed by your journal or master resume." and, per claim, "Not in your
-  journal" or "Says more than your journal", "Line <n>" when the claim was found in the document, the
-  claim in quotes and the reason. A failed check shows its error in red on the card.
+  "<k> of <n> claims aren't backed by your journal or master resume." ("1 of <n> claims isn't…" for
+  one) and, per claim, "Not in your journal" or "Says more than your journal", "Line <n>" when the
+  claim was found in the document, the claim in quotes and the reason. A failed check shows its error
+  in red on the card.
 - RES-229: Each flagged claim that more detail could back up shows the AI's question as the
   label of an answer box ("Your answer, or leave it blank"). "Send answers" is disabled until an answer
   is typed, and sends only the answered questions; "Turning your answers into journal changes…" shows

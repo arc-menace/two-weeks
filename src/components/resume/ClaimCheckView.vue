@@ -42,10 +42,11 @@
             <template v-else>
                 <p class="text-ink-soft m-0">
                     {{
-                        $t('resume.claimCheckView.unbacked', {
-                            count: claims.length,
-                            checked: checkedCount,
-                        })
+                        $t(
+                            'resume.claimCheckView.unbacked',
+                            { count: claims.length, checked: checkedCount },
+                            claims.length,
+                        )
                     }}
                 </p>
                 <ul class="m-0 flex list-none flex-col gap-2 p-0">

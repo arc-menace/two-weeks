@@ -71,10 +71,17 @@ describe('ClaimCheckView', () => {
         )
     })
 
+    it('counts several flagged claims in the plural', async () => {
+        const wrapper = await shown([CLAIM, CLAIM])
+        expect(wrapper.text()).toContain(
+            "2 of 7 claims aren't backed by your journal or master resume.",
+        )
+    })
+
     it('lists each flagged claim with its line, reason and question', async () => {
         const wrapper = await shown([CLAIM])
         expect(wrapper.text()).toContain(
-            "1 of 7 claims aren't backed by your journal or master resume.",
+            "1 of 7 claims isn't backed by your journal or master resume.",
         )
         expect(wrapper.text()).toContain('Says more than your journal')
         expect(wrapper.text()).toContain('Line 3')

@@ -2328,7 +2328,7 @@
             "answering": "Convirtiendo tus respuestas en cambios para la bitácora…",
             "stop": "Detener",
             "allBacked": "Todas las afirmaciones revisadas ({checked}) tienen respaldo en tu bitácora o tu CV maestro.",
-            "unbacked": "{count} de {checked} afirmaciones sin respaldo en tu bitácora ni en tu CV maestro.",
+            "unbacked": "{count} de {checked} afirmaciones sin respaldo en tu bitácora ni en tu CV maestro. | {count} de {checked} afirmaciones sin respaldo en tu bitácora ni en tu CV maestro.",
             "line": "Línea {line}",
             "answerPlaceholder": "Tu respuesta, o déjalo en blanco",
             "sendAnswers": "Enviar respuestas",
