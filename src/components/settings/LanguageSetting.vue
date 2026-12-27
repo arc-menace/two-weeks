@@ -3,6 +3,7 @@
         id="settings-language"
         :model-value="language"
         :aria-label="$t('pages.settings.language')"
+        :dense="dense"
         :options="LANGUAGES"
         @update:model-value="pick"
     />
@@ -17,6 +18,11 @@ import { reloadPage } from '../../composables/reloadPage'
 import { LANGUAGES } from '../../shared/language'
 import { useDeviceSettingsStore } from '../../store/deviceSettings'
 import SelectField from '../ui/SelectField.vue'
+
+defineProps<{
+    /** SelectField's shorter height, for a row of buttons. */
+    dense?: boolean
+}>()
 
 const deviceStore = useDeviceSettingsStore()
 const language = computed(() => deviceStore.settings?.language ?? uiLocale())

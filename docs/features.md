@@ -171,8 +171,9 @@ slide in the direction of travel.
   started", with the theme toggle on the opposite side in place of Back.
 - ONB-38: The language list of SET-110 sits beside the theme toggle on the first step. Picking one there also
   rewords the default statuses the user hasn't renamed.
-- ONB-39: With German, Spanish or French picked, the first step shows the note of SET-112 under its buttons. In
-  English it shows no note.
+- ONB-39: With German, Spanish or French picked, the first step shows the note of SET-112 at the
+  bottom of the step, above the line over the buttons. In English it shows no note.
+- ONB-40: The line over the buttons stays at the same height on every step, in every language.
 - ONB-2: Terms. Next is disabled until "I accept the terms" is checked. "Read the terms" expands the
   terms and a license summary. A "Share anonymous usage data" switch is optional, on by default, and
   reads "Crash reports go to Sentry, and which features you use and which job sites your listings come
