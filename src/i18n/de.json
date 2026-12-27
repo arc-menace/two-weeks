@@ -2328,7 +2328,7 @@
             "answering": "Deine Antworten werden in Änderungen am Journal umgesetzt …",
             "stop": "Stoppen",
             "allBacked": "Alle geprüften Angaben ({checked}) sind durch dein Journal oder deinen Master-Lebenslauf belegt.",
-            "unbacked": "Nicht durch dein Journal oder deinen Master-Lebenslauf belegt: {count} von {checked} Angaben.",
+            "unbacked": "Nicht durch dein Journal oder deinen Master-Lebenslauf belegt: {count} von {checked} Angaben. | Nicht durch dein Journal oder deinen Master-Lebenslauf belegt: {count} von {checked} Angaben.",
             "line": "Zeile {line}",
             "answerPlaceholder": "Deine Antwort, oder leer lassen",
             "sendAnswers": "Antworten senden",

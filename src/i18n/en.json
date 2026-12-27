@@ -2328,7 +2328,7 @@
             "answering": "Turning your answers into journal changes…",
             "stop": "Stop",
             "allBacked": "Every claim checked ({checked}) is backed by your journal or master resume.",
-            "unbacked": "{count} of {checked} claims aren't backed by your journal or master resume.",
+            "unbacked": "{count} of {checked} claims isn't backed by your journal or master resume. | {count} of {checked} claims aren't backed by your journal or master resume.",
             "line": "Line {line}",
             "answerPlaceholder": "Your answer, or leave it blank",
             "sendAnswers": "Send answers",

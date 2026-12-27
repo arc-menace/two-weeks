@@ -2328,7 +2328,7 @@
             "answering": "Conversion de vos réponses en modifications du journal…",
             "stop": "Arrêter",
             "allBacked": "Toutes les affirmations vérifiées ({checked}) sont étayées par votre journal ou votre CV principal.",
-            "unbacked": "Affirmations non étayées par votre journal ou votre CV principal : {count} sur {checked}.",
+            "unbacked": "Affirmations non étayées par votre journal ou votre CV principal : {count} sur {checked}. | Affirmations non étayées par votre journal ou votre CV principal : {count} sur {checked}.",
             "line": "Ligne {line}",
             "answerPlaceholder": "Votre réponse, ou laissez vide",
             "sendAnswers": "Envoyer les réponses",
