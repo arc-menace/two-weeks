@@ -138,7 +138,7 @@ Kalenderlinks](#custom-calendar-links).
 
 ## Weitere Einstellungen {#other-settings}
 
-<!-- covers SET-4, SET-5, SET-6, SET-15, SET-19, SET-21, SET-24, SET-31, SET-47, SET-48, SET-49, SET-76 -->
+<!-- covers SET-4, SET-5, SET-6, SET-15, SET-19, SET-21, SET-24, SET-31, SET-47, SET-48, SET-49, SET-76, SET-105, SET-106 -->
 
 Der Rest der Seite besteht vor allem aus Schaltern, deren Name sagt, was sie tun. Zu diesen hier braucht es ein
 Wort mehr.
@@ -169,7 +169,8 @@ Anbieter, Modelle und Prompts werden unter [KI-Einrichtung](/de/guide/ai) erklä
 „Daten“ enthält „Bewerbungen importieren …“, das Bewerbungen aus einer Tabelle liest (siehe [Aus einer Tabelle
 importieren](/de/guide/spreadsheet-import)), und „Alte Gespräche löschen“. Das entfernt jedes Gespräch aus einem
 Interview zur Berufserfahrung und jeden aufbewahrten KI-Chat, der seit 30 Tagen nicht aktualisiert wurde.
-Unfertige Gespräche gehören dazu, ein gerade laufendes nicht.
+Unfertige Gespräche gehören dazu, ein gerade laufendes nicht. Auch „Jetzt sichern …“ und „Aus Datei
+wiederherstellen …“ stehen dort. Siehe [Deine Daten sichern](/de/guide/getting-started#back-up-your-data).
 
 „Über“ zeigt die Version, die du verwendest, die Lizenz (die GNU Affero General Public License, Version 3 oder
 später) und einen Link zum Quellcode. Dort werden auch pandoc und typst geprüft, die beiden mitgelieferten

@@ -139,7 +139,7 @@ calendrier personnalisés](#custom-calendar-links) explique ce dernier choix.
 
 ## Autres réglages {#other-settings}
 
-<!-- covers SET-4, SET-5, SET-6, SET-15, SET-19, SET-21, SET-24, SET-31, SET-47, SET-48, SET-49, SET-76 -->
+<!-- covers SET-4, SET-5, SET-6, SET-15, SET-19, SET-21, SET-24, SET-31, SET-47, SET-48, SET-49, SET-76, SET-105, SET-106 -->
 
 Le reste de la page se compose surtout d’options dont le nom dit ce qu’elles font. Voici celles qui méritent un
 mot de plus.
@@ -173,7 +173,8 @@ l’IA](/fr/guide/ai).
 (consultez [Importer depuis une feuille de calcul](/fr/guide/spreadsheet-import)), et « Supprimer les anciennes
 conversations », qui retire toutes les conversations d’interview sur une expérience professionnelle et tous les
 chats IA conservés qui n’ont pas été mis à jour depuis 30 jours. Les conversations non terminées sont comprises.
-Celle qui est en cours ne l’est pas.
+Celle qui est en cours ne l’est pas. « Sauvegarder maintenant… » et « Restaurer depuis un fichier… » s’y
+trouvent aussi. Consultez [Sauvegarder vos données](/fr/guide/getting-started#back-up-your-data).
 
 « À propos » indique la version que vous utilisez, la licence (la GNU Affero General Public License, version 3
 ou ultérieure) et un lien vers le code source. Ce groupe vérifie aussi pandoc et typst, les deux outils intégrés

@@ -132,7 +132,7 @@ folders inside folders and large folders.
 
 ## Other settings
 
-<!-- covers SET-4, SET-5, SET-6, SET-15, SET-19, SET-21, SET-24, SET-31, SET-47, SET-48, SET-49, SET-76 -->
+<!-- covers SET-4, SET-5, SET-6, SET-15, SET-19, SET-21, SET-24, SET-31, SET-47, SET-48, SET-49, SET-76, SET-105, SET-106 -->
 
 The rest of the page is mostly switches named for what they do. These are the ones that need a word
 more.
@@ -161,7 +161,8 @@ provider, models and prompts are covered in [AI setup](/guide/ai).
 "Data" has "Import applications…", which reads applications from a spreadsheet (see
 [Import from a spreadsheet](/guide/spreadsheet-import)), and "Delete old conversations", which
 removes every work experience interview conversation and kept AI chat that has not been updated in
-30 days. Unfinished conversations are included. One that is running is not.
+30 days. Unfinished conversations are included. One that is running is not. "Back up now…" and
+"Restore from file…" are there too. See [Back up your data](/guide/getting-started#back-up-your-data).
 
 "About" shows the version you are running, the license (the GNU Affero General Public License,
 version 3 or later) and a link to the source code. It also checks pandoc and typst, the two bundled

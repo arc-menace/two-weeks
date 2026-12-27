@@ -105,10 +105,34 @@ two weeks no tiene cuentas ni servidor. Todo lo que escribes está en archivos e
 
 - Tus postulaciones, empresas, contactos, notas y bitácora están en un solo archivo de base de datos, en la
   carpeta de datos de la app. [Privacidad](/privacy) indica su ruta en macOS, Windows y Linux.
-- Los logos de las empresas y las fotos de los contactos están en una carpeta `images` junto a ese archivo.
+- Los logos de las empresas, las fotos de los contactos, los archivos que adjuntas y los chats de IA están en
+  carpetas junto a ese archivo.
 - Los CV y las cartas de presentación están en `Documents/two weeks` o en la carpeta que elijas en Configuración.
 
-Para respaldar tus datos, copia esos archivos. Para quitarlos, elimínalos.
-
 La app se conecta a internet solo para unas cuantas funciones, y solo cuando las usas: leer una vacante desde
-un enlace, buscar datos de una empresa y las herramientas de IA. [Privacidad](/privacy) enumera cada una y lo que envía.
+un enlace, buscar datos de una empresa y las herramientas de IA. [Privacidad](/privacy) enumera cada una y lo que envía,
+y explica cómo eliminar tus datos.
+
+### Respalda tus datos {#back-up-your-data}
+
+<!-- covers SET-105, SET-106 -->
+
+Un respaldo completo tiene dos partes, porque tus CV son archivos comunes en su propia carpeta:
+
+1. En Configuración, en “Datos”, haz clic en “Respaldar ahora…” y elige dónde guardar el archivo zip. Contiene
+   todo excepto tus CV y cartas de presentación.
+2. Copia tu carpeta de CV, que es `Documents/two weeks` si no la cambiaste.
+
+Para volver a un respaldo, haz clic en “Restaurar desde un archivo…” en el mismo lugar y elige el archivo zip.
+Reemplaza lo que hay ahora en la app, así que la app primero lo respalda y luego se reinicia.
+
+Para pasarte a otra computadora:
+
+1. Haz las dos partes del respaldo en la computadora anterior.
+2. En la nueva, pon la carpeta de CV en el mismo lugar, como `Documents/two weeks`.
+3. Instala two weeks ahí, completa la configuración inicial y restaura el archivo zip.
+4. Si tus CV no aparecen, la carpeta de CV está en un lugar distinto al de antes. Haz clic en “Cambiar…”, en
+   “Carpetas de CV” de Configuración, y elígela.
+
+El [historial de versiones](/es/guide/resume-history) de tus CV no está en ninguna de las dos partes, así que no
+pasa a la computadora nueva. La versión actual de cada CV sí pasa.

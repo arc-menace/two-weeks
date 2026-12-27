@@ -20,10 +20,16 @@ Your applications, companies, contacts, notes and journal are in one SQLite file
 <li v-for="{ os, path } in dataPaths" :key="os">{{ os }}: <code>{{ path }}</code></li>
 </ul>
 
-Company logos and contact photos are in an `images` folder next to it. Resumes and cover letters are
-in `Documents/two weeks`, or the folder you pick in Settings.
+Company logos, contact photos, files you attach and AI chats are in folders next to it. So are the
+version history of your resumes and the backups the app makes before a restore and before some updates.
+Resumes and cover letters are in `Documents/two weeks`, or the folder you pick in Settings.
 
-To back up your data, copy those. To remove it, delete them.
+To back up your data, use "Back up now…" under Data in Settings, and copy your resume folder. The backup is
+a zip file saved where you choose, and it isn't encrypted. [Back up your
+data](/guide/getting-started#back-up-your-data) covers what it holds and how to move to another computer.
+
+To remove your data, quit two weeks, then delete the folder that holds the SQLite file, your resume folder
+and any backups you saved.
 
 ## When the app goes online
 
