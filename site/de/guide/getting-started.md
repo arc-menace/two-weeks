@@ -111,12 +111,36 @@ two weeks hat keine Konten und keinen Server. Alles, was du eingibst, liegt in D
 
 - Deine Bewerbungen, Unternehmen, Kontakte, Notizen und dein Journal liegen in einer Datenbankdatei im
   Datenordner der App. Unter [Datenschutz](/privacy) steht der Pfad für macOS, Windows und Linux.
-- Unternehmenslogos und Kontaktfotos liegen in einem Ordner `images` neben dieser Datei.
+- Unternehmenslogos, Kontaktfotos, angehängte Dateien und KI-Chats liegen in Ordnern neben dieser Datei.
 - Lebensläufe und Anschreiben liegen in `Documents/two weeks` oder in dem Ordner, den du in den Einstellungen
   wählst.
 
-Um deine Daten zu sichern, kopiere diese Dateien. Um sie zu entfernen, lösche sie.
-
 Die App geht nur für wenige Funktionen online, und nur, wenn du sie nutzt: um eine Stellenanzeige über einen
 Link zu lesen, um ein Unternehmen nachzuschlagen und für die KI-Tools. [Datenschutz](/privacy) führt jede davon
-auf und nennt, was sie sendet.
+auf und nennt, was sie sendet. Dort steht auch, wie du deine Daten entfernst.
+
+### Deine Daten sichern {#back-up-your-data}
+
+<!-- covers SET-105, SET-106 -->
+
+Eine vollständige Sicherung besteht aus zwei Teilen, denn deine Lebensläufe sind gewöhnliche Dateien in einem
+eigenen Ordner:
+
+1. Klicke in den Einstellungen unter „Daten“ auf „Jetzt sichern …“ und wähle, wo die ZIP-Datei gespeichert
+   werden soll. Sie enthält alles außer deinen Lebensläufen und Anschreiben.
+2. Kopiere deinen Lebenslauf-Ordner. Das ist `Documents/two weeks`, wenn du ihn nicht geändert hast.
+
+Um zu einer Sicherung zurückzukehren, klicke an derselben Stelle auf „Aus Datei wiederherstellen …“ und wähle
+die ZIP-Datei. Sie ersetzt alles, was jetzt in der App ist. Deshalb sichert die App das zuerst und startet dann
+neu.
+
+So ziehst du auf einen anderen Computer um:
+
+1. Erstelle auf dem alten Computer beide Teile der Sicherung.
+2. Lege den Lebenslauf-Ordner auf dem neuen Computer an dieselbe Stelle, zum Beispiel `Documents/two weeks`.
+3. Installiere two weeks dort, geh durch die Einrichtung und stelle die ZIP-Datei wieder her.
+4. Wenn deine Lebensläufe nicht erscheinen, liegt der Lebenslauf-Ordner an einer anderen Stelle als vorher.
+   Klicke in den Einstellungen unter „Lebenslauf-Ordner“ auf „Ändern …“ und wähle ihn aus.
+
+Der [Versionsverlauf](/de/guide/resume-history) deiner Lebensläufe ist in keinem der beiden Teile enthalten und
+kommt deshalb nicht mit auf den neuen Computer. Die aktuelle Version jedes Lebenslaufs kommt mit.

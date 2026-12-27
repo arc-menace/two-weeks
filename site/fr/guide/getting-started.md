@@ -116,12 +116,36 @@ ordinateur :
 - Vos candidatures, entreprises, contacts, notes et journal sont dans un seul fichier de base de données, dans
   le dossier de données de l’application. La page [Confidentialité](/privacy) donne son emplacement sur macOS,
   Windows et Linux.
-- Les logos d’entreprise et les photos de contacts sont dans un dossier `images` à côté de ce fichier.
+- Les logos d’entreprise, les photos de contacts, les fichiers que vous joignez et les chats IA sont dans des
+  dossiers à côté de ce fichier.
 - Les CV et lettres de motivation sont dans `Documents/two weeks`, ou dans le dossier que vous choisissez dans
   Paramètres.
 
-Pour sauvegarder vos données, copiez ces éléments. Pour les supprimer, effacez-les.
-
 L’application ne se connecte à Internet que pour quelques fonctionnalités, et seulement quand vous les
 utilisez : lire une annonce depuis un lien, rechercher des informations sur une entreprise, et les outils d’IA.
-La page [Confidentialité](/privacy) liste chacune d’elles et ce qu’elle envoie.
+La page [Confidentialité](/privacy) liste chacune d’elles et ce qu’elle envoie, et explique
+comment supprimer vos données.
+
+### Sauvegarder vos données {#back-up-your-data}
+
+<!-- covers SET-105, SET-106 -->
+
+Une sauvegarde complète comporte deux parties, car vos CV sont des fichiers ordinaires dans leur propre dossier :
+
+1. Dans Paramètres, sous « Données », cliquez sur « Sauvegarder maintenant… » et choisissez où enregistrer le
+   fichier zip. Il contient tout sauf vos CV et vos lettres de motivation.
+2. Copiez votre dossier de CV, c’est-à-dire `Documents/two weeks` si vous ne l’avez pas changé.
+
+Pour revenir à une sauvegarde, cliquez au même endroit sur « Restaurer depuis un fichier… » et choisissez le
+fichier zip. Il remplace le contenu actuel de l’application, qui le sauvegarde donc d’abord, puis redémarre.
+
+Pour passer à un autre ordinateur :
+
+1. Faites les deux parties de la sauvegarde sur l’ancien ordinateur.
+2. Sur le nouveau, placez le dossier de CV au même endroit, par exemple `Documents/two weeks`.
+3. Installez-y two weeks, suivez la configuration initiale, puis restaurez le fichier zip.
+4. Si vos CV n’apparaissent pas, le dossier de CV n’est pas au même endroit qu’avant. Cliquez sur « Changer… »
+   sous « Dossiers de CV » dans Paramètres et choisissez-le.
+
+L’[historique des versions](/fr/guide/resume-history) de vos CV n’est dans aucune des deux parties : il ne passe
+donc pas sur le nouvel ordinateur. La version actuelle de chaque CV, elle, y passe.

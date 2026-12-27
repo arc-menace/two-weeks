@@ -104,10 +104,32 @@ two weeks has no accounts and no server. Everything you enter is in files on you
 
 - Your applications, companies, contacts, notes and journal are in one database file in the app's
   data folder. [Privacy](/privacy) gives its path on macOS, Windows and Linux.
-- Company logos and contact photos are in an `images` folder next to that file.
+- Company logos, contact photos, files you attach and AI chats are in folders next to that file.
 - Resumes and cover letters are in `Documents/two weeks`, or the folder you pick in Settings.
 
-To back up your data, copy those. To remove it, delete them.
-
 The app goes online only for a few features, and only when you use them: reading a job listing from
-a link, looking up a company, and the AI tools. [Privacy](/privacy) lists each one and what it sends.
+a link, looking up a company, and the AI tools. [Privacy](/privacy) lists each one and what it sends, and how to remove your data.
+
+### Back up your data
+
+<!-- covers SET-105, SET-106 -->
+
+A full backup has two parts, because your resumes are ordinary files in a folder of their own:
+
+1. In Settings, under "Data", click "Back up now…" and choose where to save the zip file. It holds
+   everything except your resumes and cover letters.
+2. Copy your resume folder, which is `Documents/two weeks` unless you changed it.
+
+To go back to a backup, click "Restore from file…" in the same place and pick the zip file. It
+replaces what is in the app now, so the app backs that up first, then restarts.
+
+To move to another computer:
+
+1. Make both parts of the backup on the old computer.
+2. On the new one, put the resume folder in the same place, such as `Documents/two weeks`.
+3. Install two weeks there, go through setup, and restore the zip file.
+4. If your resumes don't show, the resume folder is in a different place than before. Click
+   "Change…" under "Resume folders" in Settings and pick it.
+
+The [version history](/guide/resume-history) of your resumes is in neither part, so it doesn't move
+to the new computer. The current version of every resume does.

@@ -132,7 +132,7 @@ carpetas dentro de otras carpetas y las carpetas grandes.
 
 ## Otros ajustes {#other-settings}
 
-<!-- covers SET-4, SET-5, SET-6, SET-15, SET-19, SET-21, SET-24, SET-31, SET-47, SET-48, SET-49, SET-76 -->
+<!-- covers SET-4, SET-5, SET-6, SET-15, SET-19, SET-21, SET-24, SET-31, SET-47, SET-48, SET-49, SET-76, SET-105, SET-106 -->
 
 El resto de la página son sobre todo opciones cuyo nombre dice lo que hacen. Estas son las que necesitan
 algo más de explicación.
@@ -162,6 +162,8 @@ proveedor, los modelos y los prompts se explican en [Configuración de la IA](/e
 [Importar desde una hoja de cálculo](/es/guide/spreadsheet-import)), y “Eliminar conversaciones antiguas”, que
 quita todas las conversaciones de entrevistas de experiencia laboral y los chats de IA guardados que no se han
 actualizado en 30 días. Se incluyen las conversaciones sin terminar. Una que esté en curso, no.
+Ahí también están “Respaldar ahora…” y “Restaurar desde un archivo…”. Consulta
+[Respalda tus datos](/es/guide/getting-started#back-up-your-data).
 
 “Acerca de” muestra la versión que usas, la licencia (la Licencia Pública General Affero de GNU,
 versión 3 o posterior) y un enlace al código fuente. También revisa pandoc y typst, las dos herramientas incluidas
