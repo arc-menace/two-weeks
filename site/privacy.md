@@ -213,6 +213,9 @@ the website address you typed, or the company's name or registration number foun
 These services see the request come from your browser and your IP address. two-weeks.net itself
 receives nothing about the company.
 
+The [resume check](/resume-check) reads the PDF you pick inside your browser. The file, its name and
+what is read from it are never sent anywhere, and nothing about them is counted.
+
 <!-- Keep the Umami list above in step with theme/analytics.ts and every data-umami-event. -->
 
 ## Contact

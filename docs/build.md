@@ -74,6 +74,17 @@ navigation counts, and the guide's pages are its Pages report. Events:
   nothing about the company) and `not-found` (the path, for broken inbound links).
 - A new event is listed on `site/privacy.md` under "This website".
 
+**The resume check (`/resume-check`) runs the app's own parser in the browser** (`theme/resumeCheck/`),
+on the same PDF.js version as the app; keep the two in step. privacy.md promises the file, its name and its contents are never sent,
+so nothing on that page may report them. No server also means no Word files and no score to compare.
+- PDF.js and its worker load with the page, not with the first file, so a visitor can turn the network off
+  before picking one. It uses the legacy build, for older phones.
+- It uses `src/shared/openResume` but not `resumeValidation.ts`, which brings the app's message catalog and
+  two more packages with it, and whose text the site's translations couldn't reach.
+- The two samples are `theme/resumeCheck/samples/*.typ`, rendered with the bundled typst
+  (`vendor/<platform>/typst compile`) into `public/samples/`. The two-column one is meant to come out scrambled.
+- It is English only while it is a draft: its text is in the component, and it is on `ENGLISH_ONLY`. Nothing links to it yet.
+
 **The user guide is `site/guide/`, markdown in its own layout** (`theme/guide/`, sc-567, sc-574), reached
 from "Docs" in the header and footer. `theme/guide/nav.ts` is the one list of pages: the sidebar, the
 previous and next links and the index page (`GuideIndex.vue`) are drawn from it, and `test/guideNav.test.ts`

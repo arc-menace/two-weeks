@@ -8,7 +8,7 @@ import SiteFooter from './SiteFooter.vue'
 import SiteHeader from './SiteHeader.vue'
 
 // `layout: home` lays out its own sections edge to edge, the guide's pages sit beside its
-// sidebar, and every other page is prose.
+// sidebar, `layout: wide` has the container's full width, and every other page is prose.
 const { frontmatter, page } = useData()
 const { t, englishPath } = useText()
 const inGuide = computed(() => !page.value.isNotFound && isGuidePage(englishPath.value))
@@ -19,6 +19,9 @@ const inGuide = computed(() => !page.value.isNotFound && isGuidePage(englishPath
     <SiteHeader />
     <main v-if="frontmatter.layout === 'home'" id="main" class="main-home">
         <Content class="home" />
+    </main>
+    <main v-else-if="frontmatter.layout === 'wide'" id="main" class="container main">
+        <Content />
     </main>
     <GuideLayout v-else-if="inGuide" />
     <main v-else id="main" class="container main">

@@ -16,8 +16,9 @@ export type Locale = keyof typeof LOCALES
 export const LOCALE_CODES = Object.keys(LOCALES) as Locale[]
 export const TRANSLATIONS = LOCALE_CODES.filter((locale) => locale !== 'en')
 
-/** Legal text, kept in English only: a translation could promise something else. */
-export const ENGLISH_ONLY = ['/privacy', '/license']
+/** Legal text, kept in English only: a translation could promise something else. The resume check is
+ *  a draft, translated once its text is settled. */
+export const ENGLISH_ONLY = ['/privacy', '/license', '/resume-check']
 
 const PREFIX = new RegExp(`^(/?)(${TRANSLATIONS.join('|')})(?:/|$)`)
 
