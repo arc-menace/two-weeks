@@ -1,5 +1,5 @@
 ---
-title: two weeks
+title: 'two weeks: free job search app for Windows, Mac and Linux'
 titleTemplate: false
 layout: home
 ---
