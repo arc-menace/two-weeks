@@ -7,7 +7,7 @@ description: Combien coûte two weeks, comment il se compare à Huntr et à Teal
 
 ## Comment two weeks gagne-t-il de l’argent ? {#how-does-two-weeks-make-money}
 
-Pour l’instant, il n’en gagne pas. two weeks est entièrement gratuit. Nous prévoyons d’ajouter plus tard des
+Pour l’instant, il n’en gagne pas. two weeks est entièrement gratuit. Nous ajouterons peut-être plus tard des
 fonctionnalités payantes facultatives, comme la synchronisation par le cloud.
 
 ## Comment two weeks se compare-t-il à Huntr ? {#how-does-two-weeks-compare-to-huntr}
