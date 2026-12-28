@@ -96,8 +96,11 @@ icon is the app's logo on a light tile, so it shows on a dark toolbar; not one o
 
 - Dev only. A packaged app has to register the host itself, which needs the packaged CLI (sc-235);
   for Safari it would also ship the containing app and write its Application Scripts host.
-- Not signed or listed on addons.mozilla.org, so it can only be loaded temporarily. No Chrome build;
-  the manifest and `browser.*` calls are Firefox's and Safari's.
+- Not signed or listed on addons.mozilla.org, so it can only be loaded temporarily.
+- No Chrome build or host setup script. The scripts themselves run there: in Chrome 159 on Linux, a copy
+  with `background.service_worker` and a manifest `key` (for a fixed id) checked and saved a test page through
+  the host. That run stood in a host permission for the toolbar click, so `activeTab` from a real click is
+  untried, and so are Edge, Windows and macOS. `browser.*` needs Chrome 148.
 - The Safari build is signed to run locally, so Allow Unsigned Extensions has to be turned on again
   each time Safari starts.
 - Safari hasn't been tried by hand yet: that Safari loads the build, the handler's `NSUserUnixTask`
