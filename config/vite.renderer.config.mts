@@ -5,6 +5,7 @@ import svgLoader from 'vite-svg-loader'
 import path from 'node:path'
 import { iconsModule } from './iconsModule.mjs'
 import { VUE_I18N_FLAGS } from './vueI18nFlags.mjs'
+import { VUE_PLUGIN_OPTIONS } from './vuePluginOptions.mjs'
 
 // Baseline policy for the packaged app.
 //   script-src has no 'unsafe-inline'/'unsafe-eval': SFCs are compiled at build
@@ -83,7 +84,7 @@ const UNWATCHED = new Set([
 // https://vitejs.dev/config
 export default defineConfig(({ command }) => ({
     plugins: [
-        vue(),
+        vue(VUE_PLUGIN_OPTIONS),
         tailwindcss(),
         // Font Awesome SVGs (src/assets/icons) import as Vue components, e.g.
         // `import IconHouse from '@/assets/icons/house.svg?component'`. They
