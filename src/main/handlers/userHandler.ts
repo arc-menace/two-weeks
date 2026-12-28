@@ -30,8 +30,7 @@ import {
     rewordDefaultStatusOptions,
 } from './applicationStatusOptionHandler'
 import { DEFAULT_STATUS_OPTIONS } from '../../shared/applicationStatus'
-import { isLocale, setLanguage } from '../../i18n'
-import { DEFAULT_LOCALE } from '../../i18n/messages'
+import { DEFAULT_LOCALE, isLocale, setLanguage } from '../../i18n'
 import { isAiEffort } from '../../shared/ai'
 import { AI_EFFORT_FIELDS, AI_MODEL_FIELDS } from '../../shared/aiTaskSettings'
 import { aiProviderById, checkModel, isAiProviderId } from '../ai/providers'
