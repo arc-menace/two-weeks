@@ -84,7 +84,7 @@ onBeforeUnmount(() => {
             </div>
         </div>
         <div class="stage">
-            <article
+            <div
                 ref="card"
                 class="piece listing"
                 role="figure"
@@ -114,7 +114,7 @@ onBeforeUnmount(() => {
                     <FaIcon name="circle-notch" />
                     <p class="description">{{ listing.description }}</p>
                 </div>
-            </article>
+            </div>
         </div>
         <p class="visually-hidden" role="status">{{ announcement }}</p>
         <!-- A grid item of its own: after the card on a phone, under the link once side by side.

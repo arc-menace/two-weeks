@@ -237,8 +237,9 @@ new control or pattern against it. What that means here:
 - Focus follows navigation (`theme/focus.ts`): VitePress swaps pages and scrolls to anchors without moving
   focus, so the skip link left focus on itself. A page change focuses its `h1`, an anchor link its target;
   the first load moves nothing, so the skip link stays first.
-- A drawn UI piece is a `role="figure"` named "Example …", so its invented data isn't read as the page's
-  own. The listing demo announces when a click on Read finishes, not when it plays on scroll.
+- A drawn UI piece is a `<div role="figure">` named "Example …", so its invented data isn't read as the
+  page's own. Not an `<article>`: ARIA doesn't allow it that role, and Lighthouse flags it. The listing
+  demo announces when a click on Read finishes, not when it plays on scroll.
 - State is never color alone: the current page is underlined, the switch says On or Off.
 - Controls are 44px under `pointer: coarse`, by padding or a larger hit area, not a larger look.
 - Lists with their markers styled away carry `role="list"` (Safari drops the semantics otherwise), and a
