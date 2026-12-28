@@ -84,7 +84,8 @@
                     class="border-line mt-6 flex items-center justify-between gap-3 border-t [border-top-style:solid] pt-5"
                 >
                     <!-- Back is absent on the welcome step, not disabled: there is
-                         nothing behind it. The theme toggle and language take its place. -->
+                         nothing behind it. The theme toggle and language take its place,
+                         dense to match a button's height so the line above stays put. -->
                     <AppButton
                         v-if="stepIndex > 0"
                         variant="text"
@@ -96,7 +97,7 @@
                     </AppButton>
                     <div v-else class="flex items-center gap-3">
                         <ThemeToggle />
-                        <LanguageSetting class="w-48" />
+                        <LanguageSetting dense class="w-48" />
                     </div>
 
                     <AppButton
@@ -109,11 +110,6 @@
                         {{ nextLabel }}
                     </AppButton>
                 </div>
-
-                <!-- Only once a translation is showing: English is the original -->
-                <p v-if="stepIndex === 0 && translated" class="text-ink-soft mt-3 text-xs">
-                    {{ $t('settings.languageSetting.aiNote') }}
-                </p>
             </div>
         </div>
     </main>
@@ -150,7 +146,7 @@ import { useUserStore } from '../store/user'
 import { useDeviceSettingsStore } from '../store/deviceSettings'
 import { useJobSearchStore } from '../store/jobSearches'
 import AppButton from '../components/ui/AppButton.vue'
-import { DEFAULT_LOCALE, t, uiLocale } from '../i18n'
+import { t } from '../i18n'
 import { tourOffered } from '../composables/tour/appTour'
 
 const STEP_COUNT = 4
@@ -162,8 +158,6 @@ const jobSearchStore = useJobSearchStore()
 
 const draft = reactive(emptyDraft())
 const stepIndex = ref(0)
-// A pick reloads the page, so this never changes under it
-const translated = uiLocale() !== DEFAULT_LOCALE
 const direction = ref<'next' | 'back'>('next')
 const saving = ref(false)
 const saveError = ref('')
