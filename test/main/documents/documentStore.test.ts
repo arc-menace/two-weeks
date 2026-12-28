@@ -61,6 +61,7 @@ import { saveResumeFolders, WatchResumeFolder } from '../../../src/main/document
 import { AppError } from '../../../src/main/handlers/shared'
 import { MAX_DOCUMENT_BYTES, MAX_PDF_BYTES, parseFrontMatter } from '../../../src/shared/documents'
 import { setupTestDb, testDir } from '../helpers/db'
+import { sendDocumentEdits } from '../../../src/main/telemetry/telemetry'
 import { recordUsage } from '../helpers/usage'
 import { makeUser } from '../helpers/factories'
 
@@ -1194,13 +1195,24 @@ describe('usage events', () => {
         ])
     })
 
+    it('counts a document edited under one name and then another once, by its id', async () => {
+        await CreateDocument('R', 'resume')
+        const usage = recordUsage()
+        await WriteDocument('R', '# Typed\n', ['hand'])
+        await RenameDocument('R', 'S')
+        const { content } = await ReadDocument('S')
+        await WriteDocument('S', `${content}more\n`, ['ai'])
+        await sendDocumentEdits()
+        expect(usage.named('document edited')).toEqual([{ how: 'both', origin: 'app' }])
+    })
+
     it("counts the Style form's first save of the launch apart from the file editor's", async () => {
         await CreateDocument('L', 'cover-letter')
         await CreateDocument('R', 'resume')
         const usage = recordUsage()
         await WriteDocument('R', '---\nkind: resume\n---\n')
-        await WriteDocument('R', '---\nkind: resume\npaper: a4\n---\n', 'style-form')
-        await WriteDocument('L', '---\nkind: cover-letter\npaper: a4\n---\n', 'style-form')
+        await WriteDocument('R', '---\nkind: resume\npaper: a4\n---\n', ['style-form'])
+        await WriteDocument('L', '---\nkind: cover-letter\npaper: a4\n---\n', ['style-form'])
         await WriteDocumentStyle('L', '// one\n')
         expect(usage.named('style editor used')).toEqual([
             { mode: 'form', kind: 'resume', origin: 'app' },

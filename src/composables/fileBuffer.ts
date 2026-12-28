@@ -1,10 +1,12 @@
 // One Monaco model over one file on disk (sc-385): whether it is saved, outside
 // changes and their conflicts, and the save queue. openDocuments.ts and
 // openStyles.ts each hold one per open file, so the two can't drift (sc-384).
-import { reactive } from 'vue'
+import { markRaw, reactive } from 'vue'
 import type * as Monaco from 'monaco-editor/editor/editor.api'
 import * as transition from './documentSync'
 import { CLEAN, isDirty, type Sync } from './documentSync'
+import type { EditSource } from '../shared/documents'
+import { createEditLog, type EditLog } from './editLog'
 import { ipcErrorMessage } from './ipcError'
 import { lineHunks } from './editProposal'
 
@@ -30,9 +32,11 @@ export type FileBuffer = {
     /** The save attempt's own state, apart from `sync`. */
     readonly saving: boolean
     readonly saveError: string | null
-    /** False when the write failed; the error is in `saveError`. */
+    /** Who made the edits since the last save. */
+    readonly edits: EditLog
+    /** False when the write failed; the error is in `saveError`. `write` also gets whose edits it holds. */
     save<F extends Disk>(
-        write: (text: string) => Promise<F>,
+        write: (text: string, edits: EditSource[]) => Promise<F>,
         options?: SaveOptions<F>,
     ): Promise<boolean>
     /** Another program changed the file: a clean buffer takes it, a dirty one holds it as a conflict. */
@@ -45,8 +49,8 @@ export type FileBuffer = {
     takeTheirs(): void
     /** The file is gone: the buffer counts as unsaved until saved again, here or elsewhere. */
     markMissing(): void
-    /** Edits only the span that differs, as one undo step. False when nothing did. */
-    replace(text: string): boolean
+    /** Edits only the span that differs, as one undo step. False when nothing did. `source` is whose edit it is, if any. */
+    replace(text: string, source?: EditSource): boolean
 }
 
 /** `extra`'s fields and getters land on the buffer itself, so callers keep one object per file. */
@@ -69,7 +73,9 @@ export function createBuffer<T extends object>(
     let queue: Promise<boolean> | null = null
 
     const atSaved = () => model.getAlternativeVersionId() === savedVersion
-    const replace = (text: string) => replaceChanged(model, text)
+    const edits = markRaw(createEditLog(model))
+    const replace = (text: string, source: EditSource | null = null) =>
+        edits.as(source, () => replaceChanged(model, text))
 
     model.onDidChangeContent(() => {
         state.sync = transition.edited(state.sync, atSaved())
@@ -79,13 +85,14 @@ export function createBuffer<T extends object>(
     function take({ content, otherFile }: Disk) {
         if (otherFile) model.setValue(content)
         else replace(content)
+        edits.clear()
         savedVersion = model.getAlternativeVersionId()
         state.saveError = null
         state.otherFile = false
     }
 
     async function write<F extends Disk>(
-        send: (text: string) => Promise<F>,
+        send: (text: string, edits: EditSource[]) => Promise<F>,
         { adopt, force }: SaveOptions<F>,
     ): Promise<boolean> {
         if (!force && !isDirty(state.sync) && !state.saveError) return true
@@ -93,9 +100,10 @@ export function createBuffer<T extends object>(
         const sent = model.getValue()
         state.saving = true
         try {
-            const file = await send(sent)
+            const file = await send(sent, edits.pending())
             // The tab closed while the write ran; the file is saved and nothing shows the buffer.
             if (model.isDisposed()) return true
+            edits.saved(sentVersion)
             const next = adopt?.(file, sent)
             // An adopted edit is undoable, so undoing it leaves no version matching the file.
             const edited = next != null && replace(next)
@@ -122,6 +130,7 @@ export function createBuffer<T extends object>(
         get model() {
             return model
         },
+        edits,
         get sync() {
             return state.sync
         },

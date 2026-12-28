@@ -4,6 +4,8 @@ import {
     captureException,
     captureProcessGone,
     initTelemetry,
+    noteDocumentEdits,
+    sendDocumentEdits,
     setTelemetryConsent,
     track,
     readForUsage,
@@ -150,6 +152,65 @@ describe('usage events', () => {
         setTelemetryConsent(true)
         trackOnce('drag', 'document exported', { format: 'pdf', route: 'drag' })
         expect(usage.send).toHaveBeenCalledOnce()
+    })
+})
+
+describe('document edited', () => {
+    beforeEach(() => setTelemetryConsent(true))
+    const sent = () => usage.send.mock.calls.map(([, props]) => props.how)
+
+    it('sends one event per document at quit, `both` when separate saves held each kind', async () => {
+        noteDocumentEdits('a', ['hand'])
+        noteDocumentEdits('b', ['ai'])
+        noteDocumentEdits('c', ['hand'])
+        noteDocumentEdits('c', ['hand'])
+        noteDocumentEdits('c', ['ai'])
+        expect(usage.send).not.toHaveBeenCalled()
+        await sendDocumentEdits()
+        expect(sent()).toEqual(['hand', 'ai', 'both'])
+        await sendDocumentEdits()
+        expect(usage.send).toHaveBeenCalledTimes(3)
+    })
+
+    it('sends only `how` and the origin, never which document', async () => {
+        noteDocumentEdits('jobs/Acme/Resume', ['hand'])
+        await sendDocumentEdits()
+        expect(usage.send).toHaveBeenCalledExactlyOnceWith('document edited', {
+            how: 'hand',
+            origin: 'app',
+        })
+    })
+
+    it("sends nothing for a document whose saves held only the Style form's or no edits", async () => {
+        noteDocumentEdits('a', ['style-form'])
+        noteDocumentEdits('b', [])
+        await sendDocumentEdits()
+        expect(usage.send).not.toHaveBeenCalled()
+    })
+
+    it('never sends an edit from before consent was withdrawn, or from while it was off', async () => {
+        noteDocumentEdits('a', ['hand'])
+        setTelemetryConsent(false)
+        noteDocumentEdits('b', ['ai'])
+        setTelemetryConsent(true)
+        await sendDocumentEdits()
+        expect(usage.send).not.toHaveBeenCalled()
+    })
+
+    it('waits for the events to leave, but not past its limit', async () => {
+        let deliver!: () => void
+        usage.send.mockReturnValueOnce(new Promise<void>((resolve) => (deliver = resolve)))
+        noteDocumentEdits('a', ['hand'])
+        let left = false
+        const leaving = sendDocumentEdits().then(() => (left = true))
+        await Promise.resolve()
+        expect(left).toBe(false)
+        deliver()
+        await leaving
+
+        usage.send.mockReturnValueOnce(new Promise<void>(() => undefined))
+        noteDocumentEdits('a', ['hand'])
+        await sendDocumentEdits(1)
     })
 })
 

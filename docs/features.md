@@ -3517,6 +3517,10 @@ All controls write immediately unless they have their own Save.
   outcome value instead. Every field is one of the event's fixed values, never text the user typed.
 - SET-103: Every usage event carries `origin`: `cli` when it came from the `two-weeks` command, `mcp`
   from its MCP server, `app` otherwise.
+- SET-113: With "Share anonymous usage data" on, quitting sends one "document edited" for each document
+  whose saves since the app started held typed edits (`hand`), the AI chat's (`ai`) or `both`, and nothing
+  else about it. Edits undone before a save, the details fields, the Style form and a new resume's AI draft
+  don't count. Turning the switch off drops what was waiting for the quit.
 - SET-104: Under "AI provider" it reads "AI features run through this tool, using your account with it.",
   except with "Local model", which has no account.
 - SET-105: Data > "Back up" > "Back up now…" opens a save dialog in Downloads, named "two weeks backup

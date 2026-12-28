@@ -142,6 +142,7 @@ import type {
     DocumentKind,
     DocumentNode,
     DocumentStyle,
+    EditSource,
     TemplateRole,
 } from './documents'
 import type { DataChanges } from './dataChanges'
@@ -519,8 +520,8 @@ export type IpcContract = {
     'documents:write': (
         path: string,
         content: string,
-        /** Usage only: the save holds Style form edits, which main can't tell from typing. */
-        from?: 'style-form',
+        /** Usage only: whose edits the save holds, which main can't tell from the text. */
+        edits?: EditSource[],
     ) => Promise<DocumentFile>
     /** A new document folder with the default look; refuses an existing one. */
     'documents:create': (path: string, kind: DocumentKind) => Promise<DocumentFile>

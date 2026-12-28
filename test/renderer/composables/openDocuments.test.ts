@@ -123,24 +123,47 @@ describe('saving', () => {
 describe('Style form edits, for usage (sc-750)', () => {
     it('tells the next save it holds Style form edits, and the one after it not', async () => {
         const doc = await openDoc()
-        doc.replaceFromForm(CONTENT.replace('kind: resume', 'kind: resume\npaper: a4'))
+        doc.replace(CONTENT.replace('kind: resume', 'kind: resume\npaper: a4'), 'style-form')
         await documents.save('master.md')
         type(doc.model, 'typed')
         await documents.save('master.md')
 
         expect(api.writeDocument.mock.calls.map((call) => call[2])).toEqual([
-            'style-form',
-            undefined,
+            ['style-form'],
+            ['hand'],
         ])
     })
 
     it('says nothing for a form edit that changed no text', async () => {
         const doc = await openDoc()
-        doc.replaceFromForm(CONTENT)
+        doc.replace(CONTENT, 'style-form')
         type(doc.model, 'typed')
         await documents.save('master.md')
 
-        expect(api.writeDocument.mock.calls.map((call) => call[2])).toEqual([undefined])
+        expect(api.writeDocument.mock.calls.map((call) => call[2])).toEqual([['hand']])
+    })
+
+    it('names both the AI and the user for a save holding edits by each', async () => {
+        const doc = await openDoc()
+        doc.replace(`${CONTENT}from the AI\n`, 'ai')
+        type(doc.model, 'typed')
+        await documents.save('master.md')
+
+        expect(api.writeDocument.mock.calls[0][2]).toEqual(['ai', 'hand'])
+    })
+
+    it("names nobody for the app's own edits: the id a save adds, another program's text", async () => {
+        api.writeDocument.mockImplementation((path, content) =>
+            Promise.resolve(file(path, withDocumentId(content, 'abc'), 'abc')),
+        )
+        const doc = await openDoc()
+        type(doc.model, 'typed')
+        await documents.save('master.md')
+        expect(doc.edits.pending()).toEqual([])
+
+        api.readDocument.mockResolvedValue(file('master.md', '# Theirs\n'))
+        await documents.reload('master.md')
+        expect(doc.edits.pending()).toEqual([])
     })
 })
 
@@ -473,7 +496,7 @@ describe('outside changes', () => {
 
         documents.keepMine('master.md')
         await documents.save('master.md')
-        expect(api.writeDocument).toHaveBeenLastCalledWith('master.md', mine)
+        expect(api.writeDocument).toHaveBeenLastCalledWith('master.md', mine, ['hand'])
         expect(doc.dirty).toBe(false)
     })
 
