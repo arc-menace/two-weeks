@@ -13,6 +13,8 @@ import { TOUR_RINGS, type TourRingTiming } from './tourRingTiming'
 const props = defineProps<{
     /** Dev preview only; TOUR_RINGS otherwise. */
     timing?: Partial<TourRingTiming>
+    /** Caps how far the rings grow, in px, for a button too near the window's edge for the full spread. */
+    maxSpread?: number
 }>()
 
 const rings = useTemplateRef<HTMLElement[]>('ring')
@@ -28,8 +30,9 @@ function play() {
     // jsdom has no Web Animations; reduced motion gets the CSS's one still ring.
     if (typeof HTMLElement.prototype.animate !== 'function' || prefersReducedMotion()) return
     const t = { ...TOUR_RINGS, ...props.timing }
+    const spread = Math.min(t.spreadPx, props.maxSpread ?? Infinity)
     const cycle = Math.max(t.cycleMs, t.gapMs + t.growMs + t.fadeMs)
-    const grown = { inset: `-${t.spreadPx}px`, borderRadius: `calc(${CORNER} + ${t.spreadPx}px)` }
+    const grown = { inset: `-${spread}px`, borderRadius: `calc(${CORNER} + ${spread}px)` }
     rings.value?.forEach((ring, i) => {
         const timing = { duration: cycle, iterations: Infinity, delay: i * t.gapMs }
         animations.push(
@@ -54,7 +57,7 @@ function play() {
 }
 
 onMounted(play)
-watch(() => ({ ...props.timing }), play, { deep: true })
+watch(() => ({ ...props.timing, maxSpread: props.maxSpread }), play, { deep: true })
 onBeforeUnmount(() => animations.forEach((a) => a.cancel()))
 </script>
 

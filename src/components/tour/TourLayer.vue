@@ -90,7 +90,7 @@
             }"
             aria-hidden="true"
         >
-            <TourRings />
+            <TourRings :max-spread="ringRoom" />
         </div>
 
         <AnchoredPopover
@@ -182,6 +182,8 @@ const PLACE_ANCHOR = '--tour-place'
 const SPOTLIGHT_PAD = 6
 /** Keeps the lit box's edge, and so the popover, this far inside the window. */
 const EDGE = 8
+/** Keeps a full-grown ring this far inside the window, whose edge would cut its line off. */
+const RING_EDGE = 2
 
 const tour = useAppTour(useRouter())
 const offer = useTemplateRef<HTMLElement>('offer')
@@ -296,6 +298,8 @@ const placeBox = ref<Box | null>(null)
 const cardPlace = computed(() => tour.step.value?.card?.at ?? null)
 /** The button a waiting stop asks for, unpadded, with its corner radius for the rings' shape. */
 const pulse = ref<(Box & { corner: string }) | null>(null)
+/** How far the rings can grow before the nearest window edge: Applications' "Add" is only a page gap from it. */
+const ringRoom = ref(0)
 const radii = new WeakMap<Element, string>()
 
 /** An element's corner radius, read once per element rather than every frame. */
@@ -385,6 +389,16 @@ function measure() {
             : null
     if (!sameBox(nextPulse, pulse.value) || nextPulse?.corner !== pulse.value?.corner)
         pulse.value = nextPulse
+    if (pressRect)
+        ringRoom.value = Math.max(
+            0,
+            Math.min(
+                pressRect.top,
+                pressRect.left,
+                window.innerWidth - pressRect.right,
+                window.innerHeight - pressRect.bottom,
+            ) - RING_EDGE,
+        )
     const card = tour.step.value?.card
     const nextPlace = card ? (card.over ? boxOf(card.over) : next) : null
     if (!sameBox(nextPlace, placeBox.value)) placeBox.value = nextPlace

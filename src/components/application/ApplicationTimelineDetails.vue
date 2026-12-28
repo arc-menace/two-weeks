@@ -1,5 +1,6 @@
 <template>
-    <div ref="root" data-tour="application-timeline">
+    <!-- The scroll margin leaves room above for the tour's rings round "Add event". -->
+    <div ref="root" data-tour="application-timeline" class="scroll-mt-2">
         <TimelineRail
             :steps="steps"
             :selected-id="railSelection"

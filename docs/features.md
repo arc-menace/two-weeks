@@ -275,6 +275,8 @@ slide in the direction of travel.
   "Add" and "Add event" on the stops waiting for them, and on the Companies stop the first company card
   (Lumen Robotics in the example), though any company still moves the tour on. With reduced motion, one
   still ring marks each instead.
+- ONB-41: The rings stay whole: near the window's edge they grow only as far as 2px short of it ("Add" on
+  Applications), and "Add event" is scrolled far enough down that its rings clear the line above it.
 
 ## Home
 
