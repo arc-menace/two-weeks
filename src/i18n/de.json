@@ -205,6 +205,7 @@
             "unknownCompany": "Unbekanntes Unternehmen",
             "company": "{company}",
             "companyViaHirer": "{company} über {hirer}",
+            "collapsedLabel": "{title} — {company}",
             "pros": "{count} Vorteil | {count} Vorteile",
             "cons": "{count} Nachteil | {count} Nachteile",
             "score": "Punkte: {score}",
@@ -2070,7 +2071,9 @@
             "arrivedAt": "Seite „{title}“"
         },
         "applications": {
-            "heading": "Bewerbungen"
+            "heading": "Bewerbungen",
+            "collapseList": "Bewerbungsliste einklappen",
+            "expandList": "Bewerbungsliste ausklappen"
         },
         "companies": {
             "heading": "Unternehmen",
@@ -2841,6 +2844,9 @@
             "heading": "Dokumente",
             "documents": "Dokumente",
             "resize": "Größe der Dokumentliste ändern",
+            "collapse": "Einklappen",
+            "collapsePanel": "Dokumentliste einklappen",
+            "expandPanel": "Dokumentliste ausklappen",
             "cantRender": "Lebensläufe können nicht als PDF gerendert werden.",
             "toolCantRun": "{tool} kann nicht ausgeführt werden: {error}",
             "checkAgain": "Erneut prüfen"

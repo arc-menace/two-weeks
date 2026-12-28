@@ -176,6 +176,7 @@ import IconXmark from '../../assets/icons/xmark.svg?component'
 import { findVisible, tourOffered, useAppTour } from '../../composables/tour/appTour'
 import { tourSelector } from '../../composables/tour/steps'
 import TourRings from './TourRings.vue'
+import { TOUR_RINGS } from './tourRingTiming'
 
 const ANCHOR = '--tour-target'
 const PLACE_ANCHOR = '--tour-place'
@@ -232,6 +233,8 @@ watch(
         measure()
         await nextTick()
         popover.value?.show()
+        // Again now the card has a size, so a centered one is moved clear before it paints.
+        measure()
         if (nextButton.value) nextCorner.value = radiusOf(nextButton.value.$el)
         // A stop that waits has no Next; the popover itself takes Enter, which does the click.
         ;(nextButton.value?.$el ?? popover.value?.$el)?.focus()
@@ -362,6 +365,51 @@ function targetBox(): Box | null {
     return b
 }
 
+/** Kept between a centered card and the button it asks for, past how far the button's rings grow. */
+const PRESS_GAP = TOUR_RINGS.spreadPx + 8
+
+/**
+ * A `center` card's box, moved so the card centered on it is inside the window and off `press`. In a
+ * narrow window what it goes over is a sliver, or runs under the button the card asks for. Over a sliver
+ * it spreads away from `lit`, the box the stop is about, and above it where that isn't enough.
+ */
+function keepCardClear(b: Box, press: DOMRect | undefined, lit: Box | null): Box {
+    const card = popover.value?.$el as HTMLElement | undefined
+    const width = card?.offsetWidth ?? 0
+    const height = card?.offsetHeight ?? 0
+    const maxLeft = window.innerWidth - EDGE - width
+    const maxTop = window.innerHeight - EDGE - height
+    let wanted = b.left + (b.width - width) / 2
+    if (lit && width > b.width) wanted = lit.left > b.left ? b.left + b.width - width : b.left
+    // The card's own corner, from here on.
+    const left = Math.max(EDGE, Math.min(wanted, maxLeft))
+    let top = Math.max(EDGE, Math.min(b.top + (b.height - height) / 2, maxTop))
+    // Still over what the stop is about, so above it with room there.
+    if (lit && width > b.width && left < lit.left + lit.width && left + width > lit.left) {
+        const aboveLit = lit.top - EDGE - height
+        if (aboveLit >= EDGE) top = Math.min(top, aboveLit)
+    }
+    let to = { left, top }
+    if (
+        press &&
+        left < press.right + PRESS_GAP &&
+        left + width > press.left - PRESS_GAP &&
+        top < press.bottom + PRESS_GAP &&
+        top + height > press.top - PRESS_GAP
+    ) {
+        const moves = [
+            { left: press.left - PRESS_GAP - width, top },
+            { left: press.right + PRESS_GAP, top },
+            { left, top: press.top - PRESS_GAP - height },
+            { left, top: press.bottom + PRESS_GAP },
+        ].filter((m) => m.left >= EDGE && m.left <= maxLeft && m.top >= EDGE && m.top <= maxTop)
+        const distance = (m: typeof to) => Math.abs(m.left - left) + Math.abs(m.top - top)
+        // With no room on any side it stays over the button: Enter still presses it.
+        to = moves.sort((x, y) => distance(x) - distance(y))[0] ?? to
+    }
+    return { ...b, left: to.left - (b.width - width) / 2, top: to.top - (b.height - height) / 2 }
+}
+
 function measure() {
     const next = targetBox()
     // Only a real move re-renders, so a still page costs a rect read per frame and nothing more.
@@ -400,7 +448,8 @@ function measure() {
             ) - RING_EDGE,
         )
     const card = tour.step.value?.card
-    const nextPlace = card ? (card.over ? boxOf(card.over) : next) : null
+    const over = card ? (card.over ? boxOf(card.over) : next) : null
+    const nextPlace = over && card?.at === 'center' ? keepCardClear(over, pressRect, next) : over
     if (!sameBox(nextPlace, placeBox.value)) placeBox.value = nextPlace
 }
 

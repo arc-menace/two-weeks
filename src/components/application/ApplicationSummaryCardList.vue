@@ -11,6 +11,8 @@
             <ApplicationSummaryCard
                 :application-tracker="applicationTracker"
                 :now="now"
+                :collapsed="collapsed"
+                :slide="slide"
                 @select="(id: string, pin: boolean) => emit('select', id, pin)"
             />
         </div>
@@ -29,14 +31,17 @@
             </AppButton>
             <p v-if="startError" role="alert" class="text-danger mt-2 mb-0">{{ startError }}</p>
         </div>
+        <div
+            v-else-if="visible.length === 0 && collapsed"
+            role="img"
+            class="text-ink-faint flex justify-center py-4"
+            :aria-label="emptyText"
+            :title="emptyText"
+        >
+            <IconSearch class="h-5 w-5" aria-hidden="true" />
+        </div>
         <div v-else-if="visible.length === 0" class="py-12 text-center text-sm text-ink-soft">
-            <p class="m-0">
-                {{
-                    applicationStore.activeApplicationTrackers.length
-                        ? $t('application.summaryCardList.noMatches')
-                        : $t('application.summaryCardList.noApplications')
-                }}
-            </p>
+            <p class="m-0">{{ emptyText }}</p>
             <AppButton
                 v-if="!applicationStore.activeApplicationTrackers.length"
                 variant="text"
@@ -57,8 +62,17 @@
 // focused tab's card into view on mount and whenever focus moves, so neither
 // returning to the page nor adding an application strands the user's place in a
 // long list.
-import { computed, nextTick, onMounted, ref, watch, type ComponentPublicInstance } from 'vue'
+import {
+    computed,
+    nextTick,
+    onBeforeUnmount,
+    onMounted,
+    ref,
+    watch,
+    type ComponentPublicInstance,
+} from 'vue'
 import { filterApplications } from '../../composables/applicationFilter'
+import type { ListSlide } from '../../composables/collapsibleList'
 import { ipcErrorMessage } from '../../composables/ipcError'
 import { useNow } from '../../composables/now'
 import { formatNumber, t } from '../../i18n'
@@ -66,8 +80,15 @@ import { useUserStore } from '../../store/user'
 import { useApplicationStore } from '../../store/applications'
 import { useJobSearchStore } from '../../store/jobSearches'
 import { useTabStore } from '../../store/tabs'
+import IconSearch from '../../assets/icons/magnifying-glass.svg?component'
 import ApplicationSummaryCard from './ApplicationSummaryCard.vue'
 import AppButton from '../ui/AppButton.vue'
+
+const props = defineProps<{
+    /** Only logos, in a rail too narrow for text. */
+    collapsed?: boolean
+    slide?: ListSlide
+}>()
 
 const emit = defineEmits<{ select: [trackerId: string, pin: boolean]; import: [] }>()
 
@@ -118,6 +139,12 @@ const visible = computed(() =>
     ),
 )
 
+const emptyText = computed(() =>
+    applicationStore.activeApplicationTrackers.length
+        ? t('application.summaryCardList.noMatches')
+        : t('application.summaryCardList.noApplications'),
+)
+
 const cardEls = new Map<string, HTMLElement>()
 
 function setCardRef(trackerId: string, el: Element | ComponentPublicInstance | null) {
@@ -137,10 +164,25 @@ function scrollToSelected() {
 onMounted(scrollToSelected)
 
 watch(
-    () => tabStore.focusedApplicationTrackerId,
+    () => [tabStore.focusedApplicationTrackerId, props.collapsed],
     async () => {
         await nextTick()
         scrollToSelected()
     },
 )
+
+// The cards shrinking above it would carry the selected one out of view, to jump back at the end.
+let frame = 0
+function followSelected() {
+    scrollToSelected()
+    frame = requestAnimationFrame(followSelected)
+}
+watch(
+    () => props.slide === 'shut',
+    (shutting) => {
+        cancelAnimationFrame(frame)
+        if (shutting) followSelected()
+    },
+)
+onBeforeUnmount(() => cancelAnimationFrame(frame))
 </script>

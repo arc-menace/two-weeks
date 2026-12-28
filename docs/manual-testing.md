@@ -275,7 +275,7 @@ them after the per-page flows.
 **Manual:** [ ] · **Automated UI:** Partial — TourLayer.test.ts
 **Covers:** ONB-22, ONB-25, ONB-26
 
-- [ ] Shrink the window to its smallest size, run the tour → every popover stays fully on screen, flipping above or to the other side of its element.
+- [ ] Shrink the window to its smallest size, run the tour → every popover stays fully on screen, flipping above or to the other side of its element. On "Add an event" the button is fully visible, ringed, and not covered by the card.
 - [ ] On a stop taller than the window (e.g. the whole Home page at minimum size) → only the on-screen part is lit; the popover sits inside the lit area's bottom-left corner.
 - [ ] Dev tools "Slow data" "3 s", run the tour → a stop whose element takes over 3 s to appear is skipped forward; going Back over it skips it backward; on the first stop with nothing earlier, Back stays put.
 
@@ -410,8 +410,8 @@ them after the per-page flows.
 
 ### T-APPS-1: Read the card list
 
-**Manual:** [ ] · **Automated UI:** Partial — ApplicationSummaryCard.test.ts
-**Covers:** APPS-CARD-1–7, APPS-CARD-12
+**Manual:** [ ] · **Automated UI:** Partial — ApplicationSummaryCard.test.ts, ApplicationsPage.test.ts
+**Covers:** APPS-CARD-1–7, APPS-CARD-12, APPS-CARD-14–17
 **Setup:** Demo profile (`npm start`), Applications page. Some cards should have offer pay, pros/cons and several steps.
 
 - [ ] Look at the layout → search box over a column of cards and an "Add" button on the left; sort and filters over the details area on the right.
@@ -422,6 +422,8 @@ them after the per-page flows.
 - [ ] Card with pros/cons → "N pros · N cons · Score +N", score green above zero; make the score negative (add a heavy con) → red.
 - [ ] Mini timeline → last two happened steps and next two upcoming, in timeline order; hover a step → full status as hover text, the chip doesn't resize; clicking it does nothing beyond opening the card.
 - [ ] A card with no steps (delete all steps of one application) → "No timeline events yet."
+- [ ] Click the chevron left of the search box → the list slides shut, each card shrinking into its logo with no jump at the end, and the details widen; hover a logo → "<title> — <company>"; restart → still collapsed. Expand again.
+- [ ] Shrink the window to its smallest size → the list collapses by itself and "Add event" is fully visible. Resizing never slides. Expand it → cards fill the page; click one → back to its details; double-click one → its tab is pinned.
 - [ ] Click the star → toggles favorite without opening the card; aria-label/hover flips between "Add to favorites" and "Remove from favorites".
 - [ ] Scroll the list past half its height → scroll-to-top button ("Scroll to top") appears; click it → list returns to the top and the button hides.
 
@@ -1671,8 +1673,8 @@ covers AI off, signed out and a provider that can't list its models.
 
 ### T-RES-1: First visit in a fresh profile
 
-**Manual:** [ ] · **Automated UI:** Partial — DocumentNavigator.test.ts, ResizeHandle.test.ts
-**Covers:** RES-1, RES-3, RES-6, RES-27, RES-36, RES-69, RES-263, RES-327
+**Manual:** [ ] · **Automated UI:** Partial — DocumentNavigator.test.ts, ResizeHandle.test.ts, ResumeWorkspace.test.ts
+**Covers:** RES-1, RES-3, RES-6, RES-27, RES-36, RES-69, RES-263, RES-327, RES-379–382
 **Setup:** `npm start restest` (new named profile, empty resume folder, empty journal profile); finish onboarding without filling your details.
 
 - [ ] Open Resumes → list shows placeholder rows and the editor area placeholders, then four template folders appear: "Classic Resume", "Classic Cover Letter", "Sans Resume", "Sans Cover Letter".
@@ -1682,6 +1684,8 @@ covers AI off, signed out and a provider that can't list its models.
 - [ ] Click the open resume's row again → its existing tab is focused, no second tab.
 - [ ] Close every tab → document area reads "No documents open".
 - [ ] Drag the panel handle → stops at 200 px and 480 px. Focus it: Left/Right move 16 px, Home/End jump to the limits; double-click → back to 280 px.
+- [ ] With a document open, click "Collapse" under the panel → a rail with a document icon and a chevron, the editors wider; restart → still collapsed. Click the rail → the panel is back.
+- [ ] Shrink the window to its smallest size → the panel collapses by itself and the editor and its tabs are usable. Expand it → the panel fills the page; open a document → back to the document area.
 - [ ] Set a width, pick the "Templates" tab, open two documents in two panes, restart → width, picked tab, tabs, focus, groups and panes come back.
 - [ ] Quit, rename the folder of one open document in Explorer/Finder, start → that tab is dropped, the rest restored.
 - [ ] `npm start restest2`, fill name, email, phone, location and a link in Journal profile first, then open Resumes → starters carry those details.

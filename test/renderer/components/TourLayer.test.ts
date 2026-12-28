@@ -498,6 +498,85 @@ describe('more lit areas and where the card goes', () => {
         expect(stepPopover().style.positionAnchor).toBe('--tour-place')
     })
 
+    describe('a card in the middle (ONB-25)', () => {
+        const at = (anchor: string, rect: DOMRect) => {
+            document.querySelector<HTMLElement>(`[data-tour="${anchor}"]`)!.getBoundingClientRect =
+                () => rect
+        }
+        /** Where the 300x200 card lands: centered on the box it is anchored to. */
+        const cardCorner = () => {
+            const { left, top, width, height } =
+                document.querySelector<HTMLElement>('.tw-tour-place')!.style
+            const px = parseFloat
+            return [px(left) + (px(width) - 300) / 2, px(top) + (px(height) - 200) / 2]
+        }
+
+        beforeEach(() => {
+            STEPS[0].card = { over: 'extra', at: 'center' }
+            // jsdom lays nothing out, so the card's size is given here.
+            vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(300)
+            vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(200)
+        })
+        afterEach(() => {
+            vi.restoreAllMocks()
+            delete STEPS[0].waitsForClick
+        })
+
+        it('stays in the middle with room for it', async () => {
+            at('extra', new DOMRect(200, 100, 500, 400))
+            await startTour()
+            expect(cardCorner()).toEqual([300, 200])
+        })
+
+        it('moves in from the window edge over a sliver of a page', async () => {
+            at('extra', new DOMRect(window.innerWidth - 90, 100, 80, 400))
+            await startTour()
+            expect(cardCorner()).toEqual([window.innerWidth - 8 - 300, 200])
+        })
+
+        it('spreads away from the lit area over something narrower than itself', async () => {
+            at('extra', new DOMRect(400, 100, 60, 400))
+            at('first', new DOMRect(480, 100, 400, 400))
+            await startTour()
+            // Its right edge on the narrow box's, 6px of padding included.
+            expect(cardCorner()).toEqual([466 - 300, 200])
+        })
+
+        it('goes above the lit area when spreading away is not enough', async () => {
+            at('extra', new DOMRect(80, 100, 60, 400))
+            at('first', new DOMRect(200, 306, 400, 300))
+            await startTour()
+            // 8px above the lit box, which starts 6px above its element.
+            expect(cardCorner()).toEqual([8, 300 - 8 - 200])
+        })
+
+        it('goes above a button too wide to go beside', async () => {
+            document.querySelector('[data-tour="second"]')!.remove()
+            const button = document.createElement('button')
+            button.dataset.tour = 'press'
+            document.body.append(button)
+            at('extra', new DOMRect(200, 100, 500, 400))
+            at('press', new DOMRect(60, 330, window.innerWidth - 120, 50))
+            STEPS[0].waitsForClick = 'press'
+            await startTour()
+            expect(cardCorner()).toEqual([300, 330 - 18 - 200])
+        })
+
+        it('moves off the button it asks for, the shortest way', async () => {
+            // Gone, or the tour takes it as the click already done and moves on.
+            document.querySelector('[data-tour="second"]')!.remove()
+            const button = document.createElement('button')
+            button.dataset.tour = 'press'
+            document.body.append(button)
+            at('extra', new DOMRect(200, 100, 500, 400))
+            at('press', new DOMRect(550, 250, 100, 50))
+            STEPS[0].waitsForClick = 'press'
+            await startTour()
+            // Its right edge 18px short of the button: the rings' 10px and 8px more.
+            expect(cardCorner()).toEqual([550 - 18 - 300, 200])
+        })
+    })
+
     it('without a card, sits beside the stop', async () => {
         await startTour()
         expect(stepPopover().style.positionAnchor).toBe('--tour-target')

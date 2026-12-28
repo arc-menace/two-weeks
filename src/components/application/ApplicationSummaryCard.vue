@@ -6,6 +6,7 @@
          the star's z-index stays inside the card and pinned headers cover it. -->
     <div
         class="tw-card-link bg-card rounded-card shadow-card isolate w-full overflow-hidden text-start"
+        :class="{ 'tw-shut': slide === 'shut' }"
         draggable="true"
         :style="{ border: `2px solid ${borderColor}` }"
         @click="(e: MouseEvent) => emit('select', applicationTracker.id, e.ctrlKey || e.metaKey)"
@@ -15,11 +16,29 @@
         @dragstart="startTabDrag($event, applicationTracker.id)"
         @dragend="endDrag"
     >
-        <div class="flex flex-col gap-3 p-4">
+        <button
+            v-if="collapsed"
+            type="button"
+            class="tw-card-target flex h-[52px] w-full items-center justify-center"
+            :aria-label="collapsedLabel"
+            :title="collapsedLabel"
+            @keydown.enter.prevent="onKey"
+            @keydown.space.prevent="onKey"
+        >
+            <CompanyLogo v-if="company" :company="company" :size="40" aria-hidden="true" />
+            <span
+                v-else
+                class="bg-paper text-ink-faint flex h-10 w-10 items-center justify-center rounded-lg"
+                aria-hidden="true"
+            >
+                <IconBuilding class="h-5 w-5" />
+            </span>
+        </button>
+        <div v-else class="tw-contents flex flex-col gap-3 p-4" :class="{ 'tw-sliding': slide }">
             <!-- Identity: what the job is, and how much the user wants it. -->
             <div class="flex items-start gap-3">
                 <!-- Beside the text rather than inline, so it's big enough to recognise at a glance. -->
-                <CompanyLogo v-if="company" :company="company" :size="40" />
+                <CompanyLogo v-if="company" :company="company" :size="40" class="tw-logo" />
                 <div class="min-w-0 flex-1">
                     <!-- The title on the heading, not the button, so it isn't read again as the button's description. -->
                     <component
@@ -133,6 +152,8 @@ import { computed, useId } from 'vue'
 import ApplicationTimelineSummary from './ApplicationTimelineSummary.vue'
 import CompanyLogo from '../company/CompanyLogo.vue'
 import FavoriteToggle from './FavoriteToggle.vue'
+import IconBuilding from '../../assets/icons/building.svg?component'
+import type { ListSlide } from '../../composables/collapsibleList'
 import { endDrag, startTabDrag } from '../../composables/tabDrag'
 import { formatNumber, t, type MessageKey } from '../../i18n'
 import {
@@ -154,8 +175,12 @@ const props = withDefaults(
         now?: Date
         /** Deeper when the cards sit under group headings, so each group's cards nest under it. */
         headingLevel?: 3 | 4
+        /** Only the logo, for the applications page's collapsed list. */
+        collapsed?: boolean
+        /** The list's edge is moving over the cards; `shut` shrinks each one into its logo. */
+        slide?: ListSlide
     }>(),
-    { now: undefined, headingLevel: 3 },
+    { now: undefined, headingLevel: 3, collapsed: false, slide: undefined },
 )
 
 const emit = defineEmits<{ select: [trackerId: string, pin: boolean] }>()
@@ -189,6 +214,15 @@ const jobTitle = computed(
 )
 const company = computed(() => companyStore.companyOf(listing.value.company))
 const companyName = computed(() => listing.value.company?.name.trim() ?? '')
+/** What the logo alone can't say; reads like the application's tab. */
+const collapsedLabel = computed(() =>
+    companyName.value
+        ? t('application.summaryCard.collapsedLabel', {
+              title: jobTitle.value,
+              company: companyName.value,
+          })
+        : jobTitle.value,
+)
 const hirerName = computed(() => listing.value.hirer?.name.trim() ?? '')
 
 const proCon = computed(() => {
@@ -215,3 +249,52 @@ const pay = computed(() => {
     return { base, total, tag: tag && t(tag) }
 })
 </script>
+
+<style scoped>
+/* The card follows the list's edge while its text keeps the open list's width, so nothing rewraps.
+   4px for the card's border. */
+.tw-sliding {
+    width: calc(var(--slide-width) - var(--spacing-bar-gap) - var(--list-bar-width, 0px) - 4px);
+}
+
+/* Ends exactly as the collapsed card is drawn, so the swap at the end can't be seen. */
+.tw-shut,
+.tw-shut .tw-logo,
+.tw-shut .tw-contents > *,
+.tw-shut .tw-contents > :first-child > * {
+    animation: 200ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.tw-shut {
+    interpolate-size: allow-keywords;
+    animation-name: shut;
+}
+
+.tw-shut .tw-contents > :not(:first-child),
+.tw-shut .tw-contents > :first-child > :not(.tw-logo) {
+    animation-name: fade;
+}
+
+/* From the card's 16px padding to the middle of the 52px button. */
+.tw-shut .tw-contents > :first-child > .tw-logo {
+    animation-name: logo;
+}
+
+@keyframes shut {
+    to {
+        height: 56px;
+    }
+}
+
+@keyframes fade {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes logo {
+    to {
+        transform: translate(-10px, -10px);
+    }
+}
+</style>

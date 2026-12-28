@@ -6,6 +6,7 @@
     >
         <!-- Its own row when compact, so the search box shrinks before the toggle wraps. -->
         <div :class="compact ? 'flex min-w-0 basis-full items-center gap-page-gap' : 'contents'">
+            <slot name="before-search" />
             <div
                 class="tw-field bg-card flex h-10 min-w-0 items-center gap-2 rounded-lg border-[1px] border-solid px-3"
                 :class="[searchClass, { 'shrink-0': !compact }]"
@@ -249,7 +250,7 @@ import AppButton from '../ui/AppButton.vue'
 withDefaults(
     defineProps<{
         /** Sizes the search box, so it can line up with the cards under it. */
-        searchClass?: string
+        searchClass?: string | string[]
     }>(),
     { searchClass: 'flex-1' },
 )

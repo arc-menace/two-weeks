@@ -171,7 +171,7 @@ import {
     type TabColumn,
     type TabLayout,
 } from '../../composables/tabLayout'
-import { useShortcuts, type ShortcutHandlers } from '../../composables/shortcuts'
+import { useShortcuts } from '../../composables/shortcuts'
 import {
     acceptAnyDrag,
     acceptGroupDrag,
@@ -433,7 +433,14 @@ onBeforeUnmount(() => {
     window.removeEventListener('blur', resetWalk)
 })
 
-const shortcuts: ShortcutHandlers = {
+/** A page's list can have the page to itself (sc-783), and a tab no one sees shouldn't switch or close. */
+function hidden() {
+    const el = root.value
+    // jsdom lacks checkVisibility.
+    return typeof el?.checkVisibility === 'function' && !el.checkVisibility()
+}
+
+const shortcuts: Record<string, () => void> = {
     'tabs.close': () => {
         if (focusedId.value) void props.actions.close(focusedId.value)
     },
@@ -449,7 +456,11 @@ for (let n = 1; n <= 9; n++) {
 for (let n = 1; n <= MAX_TAB_PANES; n++) {
     shortcuts[`tabs.focusPane${n}`] = () => void activate(paneTab(layout.value, n - 1))
 }
-useShortcuts(shortcuts)
+useShortcuts(
+    Object.fromEntries(
+        Object.entries(shortcuts).map(([action, run]) => [action, () => void (hidden() || run())]),
+    ),
+)
 
 defineExpose({ activate })
 </script>
