@@ -1,6 +1,7 @@
 // An open linked-PDF tab's watch on its attached copy (sc-323): a change, a swap or a
 // delete is one debounced notice, a touch that changes nothing is quiet, and a released
 // watch says nothing more.
+import { writeFileSync } from 'node:fs'
 import { mkdir, rename, rm, utimes, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -42,8 +43,9 @@ afterEach(() => {
 describe('watching a linked PDF', () => {
     it('says once when the file is written over', async () => {
         await watchLinkedPdf(LINK, file)
-        await writeFile(file, '%PDF-1 second, longer')
-        await writeFile(file, '%PDF-1 third, longer still')
+        // Sync, so a slow machine can't fit the debounce between the two writes.
+        writeFileSync(file, '%PDF-1 second, longer')
+        writeFileSync(file, '%PDF-1 third, longer still')
 
         await vi.waitFor(() => expect(heard).toEqual([LINK]), { timeout: 3000 })
         await settle()
