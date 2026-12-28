@@ -35,6 +35,8 @@ export function isModifierKey(event: Pick<KeyboardEvent, 'key'>): boolean {
 }
 
 function keyName({ key, code }: KeyInput): string | null {
+    // Chromium's autofill fires a plain Event named keydown, with no key or code.
+    if (code === undefined) return null
     let m: RegExpMatchArray | null
     if ((m = code.match(/^Key([A-Z])$/))) return m[1]
     if ((m = code.match(/^Digit(\d)$/))) return m[1]

@@ -197,6 +197,10 @@ describe('dispatching', () => {
         expect(add).not.toHaveBeenCalled()
     })
 
+    it('ignores a keydown that carries no key, as browser autofill sends', () => {
+        expect(dispatchShortcut(new Event('keydown') as KeyboardEvent, bindings, false)).toBe(false)
+    })
+
     it('does nothing while a dialog is open', () => {
         const add = vi.fn()
         register({ 'applications.add': add })
