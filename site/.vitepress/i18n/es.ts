@@ -16,6 +16,7 @@ const es: Catalog = {
         footerNav: 'Pie de página',
         download: 'Descargar',
         docs: 'Documentación',
+        faq: 'FAQ',
         menu: 'Menú',
         language: 'Idioma',
         darkTheme: 'Cambiar al tema oscuro',
