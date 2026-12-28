@@ -2,6 +2,7 @@
 import { getDomain } from 'tldts'
 import { scrubText } from './scrub'
 import { AI_PROMPT_TASKS, type AiPromptTaskId } from '../../shared/aiPrompts'
+import { SUPPORTED_LOCALES } from '../../i18n/messages'
 import { STATUS_KINDS } from '../../shared/applicationStatus'
 import { JOB_SEARCH_ACTIVITY_KINDS } from '../../shared/jobSearchActivity'
 
@@ -23,6 +24,7 @@ export const SETTINGS = [
     'ai-features',
     'ai-provider',
     'theme',
+    'language',
     'auto-complete',
     'autosave',
     'goal',
@@ -39,6 +41,7 @@ export const SETTING_VALUE = [
     'light',
     'dark',
     'system',
+    ...SUPPORTED_LOCALES,
     'none',
     ...GOAL_RANGE,
     ...GHOSTING_RANGE,
@@ -69,7 +72,7 @@ export const USAGE_EVENTS = {
     },
     'update installed': {},
     'cli used': { group: TEXT },
-    'onboarding finished': { ai: ['on', 'off'] },
+    'onboarding finished': { ai: ['on', 'off'], language: SUPPORTED_LOCALES },
     'activity logged': { type: JOB_SEARCH_ACTIVITY_KINDS },
     'work report saved': { activities: ['0', '1-5', '6-20', '21+'], weeks: ['1', '2-4', '5+'] },
     'events exported': { count: COUNT },

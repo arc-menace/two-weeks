@@ -45,6 +45,9 @@ AI edits, and `app launched` (Aptabase already counts daily users, versions and 
   would be one more list to keep in step with `STATUS_KINDS`. A step with no kind is `other`.
 - **`setting changed` replaces per-setting events**, with `during: onboarding|later` from
   `user.onboardingCompletedAt`, so no caller passes it. Numbers (goal, ghosting days) go as ranges.
+- **`onboarding finished` carries the language the app shows**, English when none was picked. Onboarding's
+  language list is on its first step, so a pick made before the terms never goes as `setting changed`; one made
+  by going Back after them goes as both. Only the app's own locale id goes, never the system's locale.
 - **Counts are ranges** (`2-5`), labelled by their low end so `bucket` reads the bounds from the labels.
 - **`provider` is on every AI event**, so unused providers show; the privacy page names them.
 - **`ai session started` is one event for every AI feature**, so pages don't each add a "started" event.

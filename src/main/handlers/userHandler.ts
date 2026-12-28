@@ -30,7 +30,7 @@ import {
     rewordDefaultStatusOptions,
 } from './applicationStatusOptionHandler'
 import { DEFAULT_STATUS_OPTIONS } from '../../shared/applicationStatus'
-import { isLocale, setLanguage } from '../../i18n'
+import { DEFAULT_LOCALE, isLocale, setLanguage } from '../../i18n'
 import { isAiEffort } from '../../shared/ai'
 import { AI_EFFORT_FIELDS, AI_MODEL_FIELDS } from '../../shared/aiTaskSettings'
 import { aiProviderById, checkModel, isAiProviderId } from '../ai/providers'
@@ -156,6 +156,8 @@ type TrackedSetting<Row> = {
     value: (row: Row) => SettingEvent['value']
 }
 const onOff = (on: boolean) => (on ? 'on' : 'off')
+/** The language the app shows, which is English until one is picked. */
+const shownLanguage = (d: DeviceSettings) => d.language ?? DEFAULT_LOCALE
 
 const DEVICE_SETTINGS: TrackedSetting<DeviceSettings>[] = [
     {
@@ -165,6 +167,7 @@ const DEVICE_SETTINGS: TrackedSetting<DeviceSettings>[] = [
     },
     { setting: 'ai-provider', column: 'aiProvider', value: (d) => usageProvider(d.aiProvider) },
     { setting: 'theme', column: 'theme', value: (d) => d.theme ?? 'system' },
+    { setting: 'language', column: 'language', value: shownLanguage },
     {
         setting: 'auto-update',
         column: 'updateChecksEnabled',
@@ -394,7 +397,12 @@ export async function UpdateUser(patch: UserPatch) {
     trackSettingChanges(before, after, USER_SETTINGS, onboarding ? 'onboarding' : 'later')
     if (onboarding && after.onboardingCompletedAt !== null) {
         const device = await readForUsage(GetDeviceSettings)
-        if (device) track('onboarding finished', { ai: onOff(device.aiFeaturesEnabled) })
+        if (device) {
+            track('onboarding finished', {
+                ai: onOff(device.aiFeaturesEnabled),
+                language: shownLanguage(device),
+            })
+        }
     }
     return after
 }

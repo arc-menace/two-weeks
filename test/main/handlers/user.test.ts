@@ -804,6 +804,9 @@ describe('a patch', () => {
 })
 
 describe('usage events', () => {
+    // Saving a language moves main to it.
+    afterEach(() => setLanguage(null))
+
     // Consent saved on, as UpdateDeviceSettings sets it from the row.
     const later = {
         telemetryEnabled: true,
@@ -815,6 +818,7 @@ describe('usage events', () => {
         const usage = recordUsage()
         await UpdateDeviceSettings({
             theme: null,
+            language: 'es-MX',
             aiProvider: 'codex',
             aiFeaturesEnabled: false,
             updateChecksEnabled: false,
@@ -831,6 +835,7 @@ describe('usage events', () => {
             { setting: 'ai-features', value: 'off', during: 'later', origin: 'app' },
             { setting: 'ai-provider', value: 'codex', during: 'later', origin: 'app' },
             { setting: 'theme', value: 'system', during: 'later', origin: 'app' },
+            { setting: 'language', value: 'es-MX', during: 'later', origin: 'app' },
             { setting: 'auto-update', value: 'off', during: 'later', origin: 'app' },
             { setting: 'auto-complete', value: 'off', during: 'later', origin: 'app' },
             { setting: 'autosave', value: 'on', during: 'later', origin: 'app' },
@@ -874,7 +879,7 @@ describe('usage events', () => {
         ])
     })
 
-    it('sends onboarding finished once, with whether AI is on', async () => {
+    it('sends onboarding finished once, with whether AI is on and the language shown', async () => {
         await makeUser({
             telemetryEnabled: true,
             onboardingCompletedAt: null,
@@ -883,7 +888,23 @@ describe('usage events', () => {
         const usage = recordUsage()
         await UpdateUser({ onboardingCompletedAt: new Date() })
         await UpdateUser({ onboardingCompletedAt: new Date() })
-        expect(usage.named('onboarding finished')).toEqual([{ ai: 'off', origin: 'app' }])
+        expect(usage.named('onboarding finished')).toEqual([
+            { ai: 'off', language: 'en', origin: 'app' },
+        ])
+    })
+
+    it('sends a language picked before the terms only once onboarding finishes', async () => {
+        await makeUser({ telemetryEnabled: false, onboardingCompletedAt: null })
+        const usage = recordUsage()
+        setTelemetryConsent(false)
+        await UpdateDeviceSettings({ language: 'de' })
+        expect(usage.sent()).toEqual([])
+        await UpdateDeviceSettings({ telemetryEnabled: true })
+        await UpdateUser({ onboardingCompletedAt: new Date() })
+        expect(usage.named('setting changed')).toEqual([])
+        expect(usage.named('onboarding finished')).toEqual([
+            expect.objectContaining({ language: 'de' }),
+        ])
     })
 
     it('counts a provider picked in the save that turns telemetry on', async () => {

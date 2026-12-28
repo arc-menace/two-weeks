@@ -161,7 +161,9 @@ When it's on:
   never the model's messages. The one piece of text sent is when you add an application: the
   website its listing link is on, by domain only (`greenhouse.io`, `acme.com`), never the rest of the
   link. It tells us which job sites are worth reading listings from. Each event also carries the app
-  version and the name of your operating system.
+  version and the name of your operating system. Versions after 1.0.0-beta.4 also send which of the
+  app's languages you use (such as English or German) when you finish setup or change it, not the
+  language your computer is set to.
 
 Neither carries an id. There is no account, install or device id, and nothing saved on your computer
 ties one report to another. Your notes, contacts, resumes, job titles and company names are never
