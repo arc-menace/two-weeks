@@ -214,6 +214,8 @@ ever shows straight after onboarding, so nothing needs remembering, and Settings
 - The dim is one layer with a `clip-path` cutout per lit box, rather than the spotlight's own spread
   shadow, which could only ever light one box. A stop's `card` places the popover inside another element's
   box (anchored to a second, invisible box), for a stop where beside the lit element covers what it shows.
+- A `center` card can't rely on fallbacks (`position-try` judges overflow before transforms, and knows nothing
+  of the button to keep clear of), so `measure()` moves the invisible box it is anchored to instead.
 - The `above` card is set with `top: anchor(top)` and lifted by its own height with `translate`, with no
   fallbacks. `bottom: anchor(top)` with a `flip-block` fallback, the obvious way, crashed Electron's
   renderer on the "Interview me" stop. Fallbacks couldn't rescue it anyway: `position-try` judges overflow

@@ -275,7 +275,7 @@ them after the per-page flows.
 **Manual:** [ ] · **Automated UI:** Partial — TourLayer.test.ts
 **Covers:** ONB-22, ONB-25, ONB-26
 
-- [ ] Shrink the window to its smallest size, run the tour → every popover stays fully on screen, flipping above or to the other side of its element.
+- [ ] Shrink the window to its smallest size, run the tour → every popover stays fully on screen, flipping above or to the other side of its element. On "Add an event" the card doesn't cover the ringed part of "Add event".
 - [ ] On a stop taller than the window (e.g. the whole Home page at minimum size) → only the on-screen part is lit; the popover sits inside the lit area's bottom-left corner.
 - [ ] Dev tools "Slow data" "3 s", run the tour → a stop whose element takes over 3 s to appear is skipped forward; going Back over it skips it backward; on the first stop with nothing earlier, Back stays put.
 

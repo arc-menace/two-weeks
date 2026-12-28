@@ -235,6 +235,7 @@ slide in the direction of travel.
   the user to click (ONB-28).
 - ONB-25: At the smallest window size the popover stays fully on screen, flipping above or to the other
   side of its element as APP-9 describes. A card placed over part of the page (ONB-34) never flips;
+  one in the middle moves just far enough to stay on screen and off the button it asks for (sc-781);
   "Interview me"'s stays on screen because the stop scrolls the button to the middle of the page.
 - ONB-26: A stop taller than the window is lit only where it is on screen, and its popover sits inside
   the lit area's bottom-left corner when there is no room above or below it.
