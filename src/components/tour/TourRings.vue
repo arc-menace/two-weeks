@@ -6,13 +6,15 @@
 // The two rings the tour puts round a button it asks for: they fill the positioned box they're placed in
 // and keep growing out of it and fading. Script-driven rather than CSS keyframes, since the timing is
 // adjustable and keyframe offsets can't come from a variable.
-import { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
 import { prefersReducedMotion } from '../../composables/reducedMotion'
 import { TOUR_RINGS, type TourRingTiming } from './tourRingTiming'
 
 const props = defineProps<{
     /** Dev preview only; TOUR_RINGS otherwise. */
     timing?: Partial<TourRingTiming>
+    /** Caps how far the rings grow, in px, for a button too near the window's edge for the full spread. */
+    maxSpread?: number
 }>()
 
 const rings = useTemplateRef<HTMLElement[]>('ring')
@@ -22,6 +24,11 @@ let animations: Animation[] = []
 // "Add event") still gets soft rings. Next sets 0, so its rings follow its own corners.
 const CORNER = 'max(var(--tour-pulse-radius), var(--tour-pulse-min, var(--radius-card)))'
 
+/** Capped here, so a cap that moves without changing it doesn't restart the rings. */
+const spread = computed(() =>
+    Math.min(props.timing?.spreadPx ?? TOUR_RINGS.spreadPx, props.maxSpread ?? Infinity),
+)
+
 function play() {
     animations.forEach((a) => a.cancel())
     animations = []
@@ -29,7 +36,10 @@ function play() {
     if (typeof HTMLElement.prototype.animate !== 'function' || prefersReducedMotion()) return
     const t = { ...TOUR_RINGS, ...props.timing }
     const cycle = Math.max(t.cycleMs, t.gapMs + t.growMs + t.fadeMs)
-    const grown = { inset: `-${t.spreadPx}px`, borderRadius: `calc(${CORNER} + ${t.spreadPx}px)` }
+    const grown = {
+        inset: `-${spread.value}px`,
+        borderRadius: `calc(${CORNER} + ${spread.value}px)`,
+    }
     rings.value?.forEach((ring, i) => {
         const timing = { duration: cycle, iterations: Infinity, delay: i * t.gapMs }
         animations.push(
@@ -54,7 +64,7 @@ function play() {
 }
 
 onMounted(play)
-watch(() => ({ ...props.timing }), play, { deep: true })
+watch(() => ({ ...props.timing, spread: spread.value }), play, { deep: true })
 onBeforeUnmount(() => animations.forEach((a) => a.cancel()))
 </script>
 

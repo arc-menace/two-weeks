@@ -322,6 +322,40 @@ describe('a stop that waits for a click', () => {
         expect(pulse.querySelectorAll('.tw-tour-pulse__ring')).toHaveLength(2)
     })
 
+    describe('how far its rings grow (ONB-41)', () => {
+        const animate = vi.fn((_frames: Keyframe[]) => ({ cancel: vi.fn() }))
+        // jsdom has no Web Animations, nor matchMedia for the reduced motion check.
+        beforeEach(() => {
+            Object.assign(HTMLElement.prototype, { animate })
+            vi.stubGlobal('matchMedia', () => ({ matches: false }))
+        })
+        afterEach(() => {
+            vi.unstubAllGlobals()
+            delete (HTMLElement.prototype as Partial<HTMLElement>).animate
+            animate.mockClear()
+        })
+
+        /** How far the last rings drawn grow: Next's have no place on a stop that waits. */
+        const grown = () =>
+            animate.mock.calls
+                .map(([frames]) => frames[1].inset)
+                .filter((inset) => inset !== undefined)
+                .at(-1)
+
+        it('grow 10px with room around the button', async () => {
+            clickTarget().getBoundingClientRect = () => new DOMRect(100, 200, 80, 40)
+            await startTour()
+            expect(grown()).toBe('-10px')
+        })
+
+        it('stop 2px short of a window edge nearer than that', async () => {
+            clickTarget().getBoundingClientRect = () =>
+                new DOMRect(100, window.innerHeight - 58, 80, 50)
+            await startTour()
+            expect(grown()).toBe('-6px')
+        })
+    })
+
     it('rings what the stop suggests in a list, and any of the list still counts', async () => {
         STEPS[0].suggests = '.card'
         const list = document.createElement('div')
