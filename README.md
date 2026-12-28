@@ -47,6 +47,9 @@ when a newer version is out and links to it.
 
 Bugs and ideas are welcome as [issues](https://github.com/arc-menace/two-weeks/issues).
 
+Using the CLI or an AI agent with two weeks? Say what you're doing with it in
+[Show and tell](https://github.com/arc-menace/two-weeks/discussions/categories/show-and-tell).
+
 When run from source, a database made by one commit may not open in a later one.
 
 ## Run from source
