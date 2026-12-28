@@ -205,6 +205,7 @@
             "unknownCompany": "Unknown company",
             "company": "{company}",
             "companyViaHirer": "{company} via {hirer}",
+            "collapsedLabel": "{title} — {company}",
             "pros": "{count} pro | {count} pros",
             "cons": "{count} con | {count} cons",
             "score": "Score {score}",
@@ -2070,7 +2071,9 @@
             "arrivedAt": "{title} page"
         },
         "applications": {
-            "heading": "Applications"
+            "heading": "Applications",
+            "collapseList": "Collapse the application list",
+            "expandList": "Expand the application list"
         },
         "companies": {
             "heading": "Companies",
@@ -2841,6 +2844,9 @@
             "heading": "Documents",
             "documents": "Documents",
             "resize": "Resize documents",
+            "collapse": "Collapse",
+            "collapsePanel": "Collapse the documents panel",
+            "expandPanel": "Expand the documents panel",
             "cantRender": "Resumes can't be rendered to PDF.",
             "toolCantRun": "{tool} can't run: {error}",
             "checkAgain": "Check again"

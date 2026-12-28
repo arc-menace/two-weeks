@@ -6,6 +6,7 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type * as Monaco from 'monaco-editor/editor/editor.api'
 import DocumentNavigator from '../../../src/components/resume/DocumentNavigator.vue'
+import NewFromTemplateDialog from '../../../src/components/resume/NewFromTemplateDialog.vue'
 import type { OpenFolder } from '../../../src/composables/openFolder'
 import type { DocumentEntry, DocumentFile } from '../../../src/shared/documents'
 import { fakeApi, type FakeApi } from '../helpers/api'
@@ -83,6 +84,9 @@ const entry: DocumentEntry = {
     modified: new Date(2026, 0, 1),
 }
 
+/** The workspace putting the document area back in a narrow window. */
+const showDocument = vi.fn()
+
 /** The answer to "Delete document?". */
 let confirmed = true
 let api: FakeApi
@@ -123,10 +127,13 @@ async function mountPage() {
         global: {
             stubs: {
                 ResumeWorkspace: defineComponent({
-                    setup:
-                        (_, { slots }) =>
-                        () =>
-                            h('div', [slots.navigator?.(), slots.default?.()]),
+                    name: 'ResumeWorkspace',
+                    props: { documentOpen: Boolean },
+                    setup(_, { slots, expose }) {
+                        expose({ showDocument })
+                        return () =>
+                            h('div', [slots.navigator?.(), slots.notices?.(), slots.default?.()])
+                    },
                 }),
                 DocumentNavigator: true,
                 UnsavedDocumentsDialog: true,
@@ -300,6 +307,60 @@ describe('leaving the page', () => {
         mounted = false
 
         expect(monaco.editor.getModels().filter((m) => m.uri.path === `/${PATH}`)).toEqual([])
+    })
+})
+
+// covers RES-381
+describe('picking something in the panel (sc-783)', () => {
+    it.each(['open', 'editStyle', 'history', 'openGuide'])(
+        '%s shows the document area',
+        async (event) => {
+            showDocument.mockClear()
+            wrapper.findComponent(DocumentNavigator).vm.$emit(event, entry)
+            await settle()
+            expect(showDocument).toHaveBeenCalledOnce()
+        },
+    )
+
+    it('a document written by a dialog shows the document area', async () => {
+        showDocument.mockClear()
+        wrapper.findComponent(NewFromTemplateDialog).vm.$emit('created', file(PATH, ''))
+        await settle()
+        expect(showDocument).toHaveBeenCalledOnce()
+    })
+
+    it.each([
+        ['from the panel', DocumentNavigator, 'open', { ...entry, path: 'Other' }],
+        ['from a dialog', NewFromTemplateDialog, 'created', file('Other', '')],
+    ])(
+        'a failed open %s leaves the panel up, with the error above it',
+        async (_, from, event, what) => {
+            showDocument.mockClear()
+            api.readDocument.mockRejectedValue(new Error('gone'))
+            wrapper.findComponent(from).vm.$emit(event, what)
+            await settle()
+            expect(showDocument).not.toHaveBeenCalled()
+            expect(wrapper.find('[role="alert"]').exists()).toBe(true)
+        },
+    )
+
+    // covers RES-380
+    it('says when nothing is open', async () => {
+        const documentOpen = () =>
+            wrapper.findComponent({ name: 'ResumeWorkspace' }).props('documentOpen') as boolean
+        expect(documentOpen()).toBe(true)
+        await folderProp.value!.tabs.close(`pdf:${PATH}`)
+        await folderProp.value!.tabs.close(`markdown:${PATH}`)
+        await settle()
+        expect(documentOpen()).toBe(false)
+    })
+
+    it('renaming leaves the panel up', async () => {
+        showDocument.mockClear()
+        api.renameDocument.mockResolvedValue('Renamed')
+        wrapper.findComponent(DocumentNavigator).vm.$emit('rename', entry, 'Renamed')
+        await settle()
+        expect(showDocument).not.toHaveBeenCalled()
     })
 })
 

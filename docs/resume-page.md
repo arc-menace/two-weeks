@@ -6,8 +6,8 @@ The editor UI. Files and history are in `documents.md`, the render pipeline and 
 It owns the route, the resizable Documents panel and the tools-missing message; the navigator
 and document tabs go in its slots. The panel doesn't scroll; each navigator section scrolls its own rows under
 the Documents / Templates tabs (`NavigatorSection.vue`), so headings never move when one collapses; open
-sections shrink with `flex: 0 1 auto` rather than splitting the height evenly, so a short one stays short. The panel has no header or collapse of its own, so the tabs sit at the top. Panel width is per machine, in localStorage
-like the sidebar. Its handle (`ui/ResizeHandle.vue`) is the AI chat's too. Its main area draws no card, since the tabs draw their own like the applications page's.
+sections shrink with `flex: 0 1 auto` rather than splitting the height evenly, so a short one stays short. The panel has no header, so the tabs sit at the top, and it collapses to a rail from its bottom edge ("A page's list
+collapses to a rail", `renderer.md`). Panel width is per machine, in localStorage like the sidebar. Its handle (`ui/ResizeHandle.vue`) is the AI chat's too. Its main area draws no card, since the tabs draw their own like the applications page's.
 
 **The navigator finds documents by application, not by their place on disk** (sc-255,
 `components/resume/DocumentNavigator.vue`, rules in `composables/documentNavigator.ts`). It mirrors no

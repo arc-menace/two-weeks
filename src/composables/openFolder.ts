@@ -358,19 +358,19 @@ export function useOpenFolder(api: OpenFolderApi, ports: OpenFolderPorts) {
         const file = await documentStore.makeDocument(entry.path)
         // Its folder in the navigator follows it to its new key.
         await folderStore.rekeyDocument(documentKey(entry), documentKey(file))
-        await tabs.open('markdown', file.path)
+        return tabs.open('markdown', file.path)
     }
 
     /** A kind's starter as a new template, opened. */
     async function addTemplate(kind: DocumentKind) {
         const file = await documentStore.createStarter(kind)
-        await tabs.open('markdown', file.path)
+        return tabs.open('markdown', file.path)
     }
 
     /** A file a dialog wrote, which the index hasn't seen; one from an application is linked already. */
     async function openCreated(file: DocumentFile) {
         await reread()
-        await tabs.open('markdown', file.path)
+        return tabs.open('markdown', file.path)
     }
 
     /** Runs `action` on the saved file, asking to save edits first; null when declined or the save failed. */

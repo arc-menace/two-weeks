@@ -233,9 +233,11 @@ slide in the direction of travel.
   back. Tab stays inside the popover. App shortcuts don't run while the tour has focus.
 - ONB-24: Clicks outside the popover do nothing while the tour runs, except on what a waiting stop asks
   the user to click (ONB-28).
-- ONB-25: At the smallest window size the popover stays fully on screen, flipping above or to the other
+- ONB-25: In a small window the popover stays fully on screen, flipping above or to the other
   side of its element as APP-9 describes. A card placed over part of the page (ONB-34) never flips;
-  one in the middle moves just far enough to stay on screen and off the button it asks for (sc-781);
+  one in the middle moves just far enough to stay on screen and off the button it asks for, unless no side
+  of the button has room (sc-781). One wider than what it goes over (the collapsed list, APPS-CARD-14) spreads
+  away from the lit area, and goes above it when that isn't enough and there is room (sc-783);
   "Interview me"'s stays on screen because the stop scrolls the button to the middle of the page.
 - ONB-26: A stop taller than the window is lit only where it is on screen, and its popover sits inside
   the lit area's bottom-left corner when there is no room above or below it.
@@ -265,7 +267,7 @@ slide in the direction of travel.
   scrolled into view on this stop and the one before.
 - ONB-34: Some cards sit over part of the page instead of beside what is lit: Home's at the page's right
   edge, halfway down; the Applications "Add" stop's in the middle of the details pane; both event
-  stops' in the middle of the application list; the company page stop's in the page's bottom-right
+  stops' in the middle of the application list, or beside it when it is collapsed (ONB-25); the company page stop's in the page's bottom-right
   corner; the "Research with AI" stop's beside the button on its left, centered on it; "Interview me"'s above the button.
 - ONB-35: Each stop outside the new application dialog lights the sidebar item of its page too: Home,
   Applications, Companies (also on a company's page), Documents, "Career Journal", lit exactly in its own
@@ -531,6 +533,22 @@ filters over the tabbed details panes.
 - APPS-CARD-13: With no job search at all, the list reads "No job search yet." with a "Start a job
   search" button in place of the import link. It makes a default search (APPS-ADD-22) and makes it
   current; a failure shows the error under the button.
+- APPS-CARD-14: A chevron button left of the search box ("Collapse the application list") collapses the cards
+  to a rail of company logos (a building icon with no company), with a plus in place of "Add" under them; the
+  button is then "Expand the application list". When filters hide everything, the rail shows a magnifying glass with
+  the tooltip "No applications match." The rail scrolls without a scrollbar. A logo's tooltip and accessible name read "<title> — <company>", or the
+  title alone; it opens, pins, drags and is bordered as its card is (APPS-CARD-8 to APPS-CARD-10). The choice is
+  kept per machine. (sc-783)
+- APPS-CARD-15: With no application open the list is never collapsed and the chevron button is hidden. (sc-783)
+- APPS-CARD-16: When the page is too narrow for the cards beside a usable details pane (under 768px, so a window
+  under about 1000px with the sidebar expanded), the list starts collapsed whatever the choice in
+  APPS-CARD-14. Expanding it there gives the cards the whole page and hides the details, unsaved edits kept, until
+  an application is picked or added, or the list is collapsed again. Until then the tab shortcuts do nothing
+  and cards have no pane to be dragged to. With no application open the cards have the whole
+  page. Widening the window goes back to that choice. (sc-783)
+- APPS-CARD-17: Collapsing and expanding with the button, and picking a card in a list that has the page to itself,
+  slides the list's edge over 0.2 s. As it closes, each card shrinks into its logo while its text fades. It switches at once when the window is
+  resized, when the card picked is the first application open, and with the system's reduced motion setting. (sc-783)
 
 ### Add an application
 
@@ -1934,7 +1952,19 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   nothing open the document area shows "No documents open".
 - RES-3: Dragging the handle between the panel and the document area resizes the panel between 200
   and 480 px. With the handle focused, Left/Right change it by 16 px and Home/End jump to the limits;
-  a double-click resets it to 280 px. The width survives restarts (per machine).
+  a double-click resets it to 280 px. The width survives restarts (per machine). In a smaller window a wide
+  panel narrows to leave the document area 360 px, and gets its width back in a larger one. (sc-783)
+- RES-379: "Collapse" at the bottom of the panel ("Collapse the documents panel") collapses it to a rail with
+  a document icon and a chevron. Clicking anywhere on the rail, "Expand the documents panel", brings it back with its
+  search, scroll and picked tab as they were. The choice is kept per machine. (sc-783)
+- RES-380: With nothing open the panel is never collapsed and "Collapse" is hidden. (sc-783)
+- RES-381: When the page is too narrow for the panel beside a usable document (under 664px, so a window under
+  about 880px with the sidebar expanded), the panel starts collapsed whatever the choice in RES-379.
+  Expanding it there gives it the whole page and hides the document area, open editors kept, until
+  something is opened from it or it is collapsed again; the tab shortcuts do nothing until then. With nothing open the panel has the whole page. The
+  messages above the document area (RES-4, a failed open, an export) then show above the panel. Widening the
+  window goes back to that choice. (sc-783)
+- RES-382: The panel slides as the application list does (APPS-CARD-17). (sc-783)
 - RES-4: When pandoc or typst can't run, the document area shows "Resumes can't be rendered to PDF."
   with a line per failing tool ("pandoc can't run: <error>") and "Check again", which reruns the check
   and hides the message once both run.

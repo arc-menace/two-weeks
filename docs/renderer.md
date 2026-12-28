@@ -215,7 +215,9 @@ ever shows straight after onboarding, so nothing needs remembering, and Settings
   shadow, which could only ever light one box. A stop's `card` places the popover inside another element's
   box (anchored to a second, invisible box), for a stop where beside the lit element covers what it shows.
 - A `center` card can't rely on fallbacks (`position-try` judges overflow before transforms, and knows nothing
-  of the button to keep clear of), so `measure()` moves the invisible box it is anchored to instead.
+  of the button to keep clear of), so `measure()` moves the invisible box it is anchored to instead. Over
+  something narrower than itself it lines up with the side away from the lit box, not the middle, and goes
+  above that box if it still covers it.
 - The `above` card is set with `top: anchor(top)` and lifted by its own height with `translate`, with no
   fallbacks. `bottom: anchor(top)` with a `flip-block` fallback, the obvious way, crashed Electron's
   renderer on the "Interview me" stop. Fallbacks couldn't rescue it anyway: `position-try` judges overflow
@@ -301,6 +303,17 @@ a close request only once per user activation, so a second Escape after "Keep ed
 **Changes from outside a page go through `composables/leaveGuard.ts`.** The page on screen registers one
 guard (the applications page registers its prompt over every dirty tab), and the sidebar's job search switch awaits it.
 Route changes still use `onBeforeRouteLeave`. The sidebar's collapsed state is per machine, in localStorage.
+
+**A page's list collapses to a rail, by itself in a narrow window** (`composables/collapsibleList.ts`, sc-783:
+the application cards, the documents panel). At the 720px minimum the cards' 400px left the details about 80px,
+and an editor beside the panel about 200px. Shrinking both left neither usable, and raising the minimum
+would take split-screen windows away. So a narrow window shows one at a time. Narrow is measured on the page,
+not the window, so collapsing the sidebar counts. Expanding the list there isn't saved: the saved choice is for
+windows with room for both. The other side is hidden, not removed, so drafts and editors survive.
+A toggle or a pick slides the list's width with a script animation, not a CSS transition, which would also run on
+a resize. The list's contents keep one width for the whole slide and are clipped, so cards don't rewrap on every frame.
+Closing, the cards also shrink to exactly how their logos are then drawn (`ApplicationSummaryCard.vue`), since swapping
+200px cards for 56px ones in one frame was jarring; a change to either size has to be made to both.
 
 **localStorage goes through `composables/persisted.ts` (sc-356).** Every key is JSON and every read goes through a
 `parse(stored: unknown)` that returns a valid value, so missing, corrupt and denied storage all fall back in one

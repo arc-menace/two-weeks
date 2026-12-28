@@ -1,5 +1,11 @@
 <template>
-    <ResumeWorkspace :tools="tools" :checking="checking" @recheck="checkTools">
+    <ResumeWorkspace
+        ref="workspace"
+        :tools="tools"
+        :checking="checking"
+        :document-open="!tabs.restored.value || !!tabs.focusedId.value"
+        @recheck="checkTools"
+    >
         <template #navigator>
             <DocumentNavigator
                 :entries="entries"
@@ -17,69 +23,71 @@
                 @add-template="addTemplate"
                 @new-from-template="newFromTemplateOpen = true"
                 @new-with-ai="newWithAi"
-                @tailor="(entry) => void tailor(entry.path)"
+                @tailor="(entry) => void show(tailor(entry.path))"
                 @new-document="newDocument"
                 @link-file="linkFile"
                 @open-listing="openListing"
                 @make-document="makeDocument"
                 @export-document="exportDocument"
-                @edit-style="(entry) => void tabs.openStyle(entry.path)"
+                @edit-style="(entry) => void show(tabs.openStyle(entry.path))"
                 @import-template="importTemplate"
-                @open-guide="tabs.openGuide()"
-                @open-journal="tabs.openJournal()"
-                @history="(entry) => void tabs.openHistory(entry.path)"
+                @open-guide="void show(tabs.openGuide())"
+                @open-journal="void show(tabs.openJournal())"
+                @history="(entry) => void show(tabs.openHistory(entry.path))"
                 @restore-deleted="restoreDeletedDialog?.open()"
                 @save-pdf="(entry, tracker) => savePdf(entry.path, tracker.id)"
                 @mark-sent="markSent"
-                @open-sent="(link) => void tabs.open('sent', link.id)"
-                @open-question="(id) => void tabs.open('question', id)"
+                @open-sent="(link) => void show(tabs.open('sent', link.id))"
+                @open-question="(id) => void show(tabs.open('question', id))"
                 @new-question="newQuestion"
             />
         </template>
-        <p
-            v-if="documentError"
-            role="alert"
-            class="text-danger bg-card rounded-card shadow-card m-0 mb-page-gap px-4 py-2 text-sm"
-        >
-            {{ $t('pages.resumes.openDocumentError', { error: documentError }) }}
-        </p>
-        <p
-            v-if="styleError"
-            role="alert"
-            class="text-danger bg-card rounded-card shadow-card m-0 mb-page-gap px-4 py-2 text-sm"
-        >
-            {{ $t('pages.resumes.openStyleError', { error: styleError }) }}
-        </p>
-        <p
-            v-if="exportNotice"
-            role="status"
-            class="bg-card rounded-card shadow-card m-0 mb-page-gap flex items-center gap-2 px-4 py-2 text-sm"
-        >
-            <span class="flex-1">{{ exportNotice }}</span>
-            <button
-                type="button"
-                class="text-ink-soft hover:text-ink -me-1 cursor-pointer rounded-md border-0 bg-transparent p-1.5"
-                :aria-label="$t('pages.resumes.dismiss')"
-                @click="exportNotice = null"
+        <template #notices>
+            <p
+                v-if="documentError"
+                role="alert"
+                class="text-danger bg-card rounded-card shadow-card m-0 mb-page-gap px-4 py-2 text-sm"
             >
-                <IconXmark class="h-4 w-4" aria-hidden="true" />
-            </button>
-        </p>
-        <p
-            v-if="historyNotice"
-            role="status"
-            class="bg-card rounded-card shadow-card m-0 mb-page-gap flex items-center gap-2 px-4 py-2 text-sm"
-        >
-            <span class="flex-1">{{ historyNotice }}</span>
-            <button
-                type="button"
-                class="text-ink-soft hover:text-ink -me-1 cursor-pointer rounded-md border-0 bg-transparent p-1.5"
-                :aria-label="$t('pages.resumes.dismiss')"
-                @click="historyNotice = null"
+                {{ $t('pages.resumes.openDocumentError', { error: documentError }) }}
+            </p>
+            <p
+                v-if="styleError"
+                role="alert"
+                class="text-danger bg-card rounded-card shadow-card m-0 mb-page-gap px-4 py-2 text-sm"
             >
-                <IconXmark class="h-4 w-4" aria-hidden="true" />
-            </button>
-        </p>
+                {{ $t('pages.resumes.openStyleError', { error: styleError }) }}
+            </p>
+            <p
+                v-if="exportNotice"
+                role="status"
+                class="bg-card rounded-card shadow-card m-0 mb-page-gap flex items-center gap-2 px-4 py-2 text-sm"
+            >
+                <span class="flex-1">{{ exportNotice }}</span>
+                <button
+                    type="button"
+                    class="text-ink-soft hover:text-ink -me-1 cursor-pointer rounded-md border-0 bg-transparent p-1.5"
+                    :aria-label="$t('pages.resumes.dismiss')"
+                    @click="exportNotice = null"
+                >
+                    <IconXmark class="h-4 w-4" aria-hidden="true" />
+                </button>
+            </p>
+            <p
+                v-if="historyNotice"
+                role="status"
+                class="bg-card rounded-card shadow-card m-0 mb-page-gap flex items-center gap-2 px-4 py-2 text-sm"
+            >
+                <span class="flex-1">{{ historyNotice }}</span>
+                <button
+                    type="button"
+                    class="text-ink-soft hover:text-ink -me-1 cursor-pointer rounded-md border-0 bg-transparent p-1.5"
+                    :aria-label="$t('pages.resumes.dismiss')"
+                    @click="historyNotice = null"
+                >
+                    <IconXmark class="h-4 w-4" aria-hidden="true" />
+                </button>
+            </p>
+        </template>
         <DocumentTabs
             ref="documentTabs"
             class="min-h-0 flex-1"
@@ -93,13 +101,13 @@
     <ConfirmDialog ref="confirm" />
     <NewDefaultDialog ref="newDefault" />
     <NewQuestionDialog ref="newQuestionDialog" />
-    <ImportTemplateDialog ref="importTemplateDialog" @installed="folder.openCreated" />
+    <ImportTemplateDialog ref="importTemplateDialog" @installed="openCreated" />
     <ExportFontsDialog ref="exportFontsDialog" />
-    <RestoreDeletedDialog ref="restoreDeletedDialog" @restored="folder.openCreated" />
+    <RestoreDeletedDialog ref="restoreDeletedDialog" @restored="openCreated" />
     <NewFromTemplateDialog
         v-model="newFromTemplateOpen"
         :dirty-paths="dirtyPaths"
-        @created="folder.openCreated"
+        @created="openCreated"
     />
     <ResumeBuildDialog
         v-model="buildOpen"
@@ -112,7 +120,7 @@
         :tracker="newFor.tracker"
         :kind="newFor.kind"
         :dirty-paths="dirtyPaths"
-        @created="folder.openCreated"
+        @created="openCreated"
     />
 </template>
 
@@ -153,6 +161,7 @@ import {
     isPdfName,
     templateName,
     type DocumentEntry,
+    type DocumentFile,
     type DocumentKind,
     type TemplateRole,
 } from '../shared/documents'
@@ -289,6 +298,17 @@ const { documents, styles, tabs, entries, indexError, dirtyPaths } = folder
 const documentError = computed(() => documents.openError.value ?? folder.readErrors.value.document)
 const styleError = computed(() => styles.openError.value ?? folder.readErrors.value.style)
 
+const workspace = useTemplateRef<InstanceType<typeof ResumeWorkspace>>('workspace')
+
+/** Opens something picked in the panel, which a narrow window shows in the panel's place. Not when it
+ *  answers false: a failed open's error shows above the panel. */
+async function show<T>(opening: T): Promise<Awaited<T>> {
+    const opened = await opening
+    if (opened !== false) workspace.value?.showDocument()
+    return opened
+}
+const openCreated = (file: DocumentFile) => show(folder.openCreated(file))
+
 watch(
     () => layout.autoRender,
     (on) => on && documents.renderOutOfDate(),
@@ -326,11 +346,11 @@ const exportDocument = (entry: DocumentEntry) =>
         await documentStore.exportDocument(entry.path, include)
     })
 
-const makeDocument = (entry: DocumentEntry) => run(() => folder.makeDocument(entry))
+const makeDocument = (entry: DocumentEntry) => run(() => show(folder.makeDocument(entry)))
 
 /** A linked PDF opens in a tab (sc-300); other files with the OS. */
 function openLinkedFile(link: ApplicationDocument) {
-    if (isLinkedPdf(link)) return tabs.open('linked', link.id)
+    if (isLinkedPdf(link)) return show(tabs.open('linked', link.id))
     return run(() => window.api.openApplicationFile(link.id))
 }
 async function unlink(
@@ -409,7 +429,7 @@ async function newQuestion(tracker: ApplicationTracker) {
             applicationTrackerId: tracker.id,
             question,
         })
-        await tabs.open('question', id)
+        await show(tabs.open('question', id))
     } catch (err) {
         actionError.value = ipcErrorMessage(err)
     }
@@ -443,7 +463,7 @@ const unmounted = new AbortController()
 async function tailor(path: string) {
     // The tabs load with Monaco, after the page, so one from the route waits for them.
     await until(() => !!documentTabs.value, unmounted.signal)
-    await documentTabs.value?.startTailor(path)
+    return documentTabs.value?.startTailor(path)
 }
 
 function newWithAi(tracker: ApplicationTracker | null) {
@@ -453,7 +473,7 @@ function newWithAi(tracker: ApplicationTracker | null) {
 
 /** The new resume opens with its chat, whose first message builds it (sc-297). */
 async function onBuilt({ file, message }: ResumeBuildResult) {
-    await folder.openCreated(file)
+    await openCreated(file)
     await documentTabs.value?.startBuild(file.path, message)
 }
 
@@ -472,7 +492,7 @@ const focusedPath = computed(() => {
 /** Beside the focused markdown tab, so the two can be read side by side. */
 function openListing(tracker: ApplicationTracker) {
     const focused = tabs.focused.value
-    tabs.openListing(tracker.id, focused?.kind === 'markdown' ? focused.path : undefined)
+    void show(tabs.openListing(tracker.id, focused?.kind === 'markdown' ? focused.path : undefined))
 }
 
 async function openEntry(entry: DocumentEntry) {
@@ -485,7 +505,7 @@ async function openEntry(entry: DocumentEntry) {
         if (yes) await makeDocument(entry)
         return
     }
-    void tabs.open(entry.type === 'document' ? 'markdown' : 'file', entry.path)
+    void show(tabs.open(entry.type === 'document' ? 'markdown' : 'file', entry.path))
 }
 
 const rename = (entry: DocumentEntry, name: string) => run(() => folder.rename(entry, name))
@@ -511,7 +531,7 @@ async function remove(
     await settleFocus?.(removed)
 }
 
-const addTemplate = (kind: DocumentKind) => run(() => folder.addTemplate(kind))
+const addTemplate = (kind: DocumentKind) => run(() => show(folder.addTemplate(kind)))
 
 useShortcuts({
     'documents.save': () => {

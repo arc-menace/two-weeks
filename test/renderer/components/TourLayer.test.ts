@@ -500,6 +500,34 @@ describe('more lit areas and where the card goes', () => {
             expect(cardCorner()).toEqual([window.innerWidth - 8 - 300, 200])
         })
 
+        it('spreads away from the lit area over something narrower than itself', async () => {
+            at('extra', new DOMRect(400, 100, 60, 400))
+            at('first', new DOMRect(480, 100, 400, 400))
+            await startTour()
+            // Its right edge on the narrow box's, 6px of padding included.
+            expect(cardCorner()).toEqual([466 - 300, 200])
+        })
+
+        it('goes above the lit area when spreading away is not enough', async () => {
+            at('extra', new DOMRect(80, 100, 60, 400))
+            at('first', new DOMRect(200, 306, 400, 300))
+            await startTour()
+            // 8px above the lit box, which starts 6px above its element.
+            expect(cardCorner()).toEqual([8, 300 - 8 - 200])
+        })
+
+        it('goes above a button too wide to go beside', async () => {
+            document.querySelector('[data-tour="second"]')!.remove()
+            const button = document.createElement('button')
+            button.dataset.tour = 'press'
+            document.body.append(button)
+            at('extra', new DOMRect(200, 100, 500, 400))
+            at('press', new DOMRect(60, 330, window.innerWidth - 120, 50))
+            STEPS[0].waitsForClick = 'press'
+            await startTour()
+            expect(cardCorner()).toEqual([300, 330 - 18 - 200])
+        })
+
         it('moves off the button it asks for, the shortest way', async () => {
             // Gone, or the tour takes it as the click already done and moves on.
             document.querySelector('[data-tour="second"]')!.remove()

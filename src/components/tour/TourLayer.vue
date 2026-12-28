@@ -366,17 +366,25 @@ const PRESS_GAP = TOUR_RINGS.spreadPx + 8
 
 /**
  * A `center` card's box, moved so the card centered on it is inside the window and off `press`. In a
- * narrow window the page it goes over is a sliver, or runs under the button the card asks for.
+ * narrow window what it goes over is a sliver, or runs under the button the card asks for. Over a sliver
+ * it spreads away from `lit`, the box the stop is about, and above it where that isn't enough.
  */
-function keepCardClear(b: Box, press: DOMRect | undefined): Box {
+function keepCardClear(b: Box, press: DOMRect | undefined, lit: Box | null): Box {
     const card = popover.value?.$el as HTMLElement | undefined
     const width = card?.offsetWidth ?? 0
     const height = card?.offsetHeight ?? 0
     const maxLeft = window.innerWidth - EDGE - width
     const maxTop = window.innerHeight - EDGE - height
+    let wanted = b.left + (b.width - width) / 2
+    if (lit && width > b.width) wanted = lit.left > b.left ? b.left + b.width - width : b.left
     // The card's own corner, from here on.
-    const left = Math.max(EDGE, Math.min(b.left + (b.width - width) / 2, maxLeft))
-    const top = Math.max(EDGE, Math.min(b.top + (b.height - height) / 2, maxTop))
+    const left = Math.max(EDGE, Math.min(wanted, maxLeft))
+    let top = Math.max(EDGE, Math.min(b.top + (b.height - height) / 2, maxTop))
+    // Still over what the stop is about, so above it with room there.
+    if (lit && width > b.width && left < lit.left + lit.width && left + width > lit.left) {
+        const aboveLit = lit.top - EDGE - height
+        if (aboveLit >= EDGE) top = Math.min(top, aboveLit)
+    }
     let to = { left, top }
     if (
         press &&
@@ -427,7 +435,7 @@ function measure() {
         pulse.value = nextPulse
     const card = tour.step.value?.card
     const over = card ? (card.over ? boxOf(card.over) : next) : null
-    const nextPlace = over && card?.at === 'center' ? keepCardClear(over, pressRect) : over
+    const nextPlace = over && card?.at === 'center' ? keepCardClear(over, pressRect, next) : over
     if (!sameBox(nextPlace, placeBox.value)) placeBox.value = nextPlace
 }
 

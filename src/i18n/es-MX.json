@@ -205,6 +205,7 @@
             "unknownCompany": "Empresa desconocida",
             "company": "{company}",
             "companyViaHirer": "{company} vía {hirer}",
+            "collapsedLabel": "{title} — {company}",
             "pros": "{count} pro | {count} pros",
             "cons": "{count} contra | {count} contras",
             "score": "Puntuación {score}",
@@ -2070,7 +2071,9 @@
             "arrivedAt": "Página: {title}"
         },
         "applications": {
-            "heading": "Postulaciones"
+            "heading": "Postulaciones",
+            "collapseList": "Contraer la lista de postulaciones",
+            "expandList": "Expandir la lista de postulaciones"
         },
         "companies": {
             "heading": "Empresas",
@@ -2841,6 +2844,9 @@
             "heading": "Documentos",
             "documents": "Documentos",
             "resize": "Ajustar el tamaño de los documentos",
+            "collapse": "Contraer",
+            "collapsePanel": "Contraer el panel de documentos",
+            "expandPanel": "Expandir el panel de documentos",
             "cantRender": "No se puede generar el PDF de los CV.",
             "toolCantRun": "{tool} no se puede ejecutar: {error}",
             "checkAgain": "Volver a revisar"

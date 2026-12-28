@@ -1,4 +1,4 @@
-// The resume page's per-machine layout: the left panel's width, the preview's auto-render and zoom, the AI chat's
+// The resume page's per-machine layout: the left panel's width and whether it is collapsed, the preview's auto-render and zoom, the AI chat's
 // height and whether it is open, and how its proposed edits show. In localStorage like the sidebar, rather than on the user row.
 import { persisted, storedRecord } from './persisted'
 
@@ -31,6 +31,7 @@ export function steppedPdfScale(scale: number, way: 'in' | 'out') {
 
 export type ResumeLayout = {
     navWidth: number
+    navCollapsed: boolean
     autoRender: boolean
     pdfZoom: PdfZoom
     /** The preview's list of resume checks is open (sc-368). */
@@ -60,6 +61,7 @@ export function parseResumeLayout(stored: unknown): ResumeLayout {
             typeof value.navWidth === 'number' && Number.isFinite(value.navWidth)
                 ? clampNavWidth(value.navWidth)
                 : NAV_DEFAULT_WIDTH,
+        navCollapsed: value.navCollapsed === true,
         autoRender: value.autoRender !== false,
         pdfZoom: PDF_ZOOMS.find((z) => z === value.pdfZoom) ?? 'width',
         showChecks: value.showChecks === true,

@@ -11,6 +11,7 @@ import {
 
 const DEFAULTS = {
     navWidth: NAV_DEFAULT_WIDTH,
+    navCollapsed: false,
     autoRender: true,
     pdfZoom: 'width',
     showChecks: false,
@@ -62,6 +63,7 @@ describe('parseResumeLayout', () => {
     it('reads back a saved layout', () => {
         const layout = {
             navWidth: 333,
+            navCollapsed: true,
             autoRender: false,
             pdfZoom: 'page',
             showChecks: true,

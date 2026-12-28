@@ -7,7 +7,7 @@
         :dirty-ids="tabs.dirtyIds.value"
         :title="tabTitle"
         :tooltip="tabTooltip"
-        :min-pane-width="MIN_DOCUMENT_PANE_WIDTH"
+        :min-pane-width="MIN_CONTENT_WIDTH"
     >
         <template #tab-icon="{ id }">
             <component
@@ -360,6 +360,7 @@ import {
     takeQuestionChat,
     takeResumeChat,
 } from '../../composables/keptChats'
+import { MIN_CONTENT_WIDTH } from '../../composables/collapsibleList'
 import { useResumeLayout } from '../../composables/resumeLayout'
 import { claimMarker, createClaimCheck, type ClaimCheck } from '../../composables/claimCheck'
 import { createResumeTailor, whenRendered, type ResumeTailor } from '../../composables/resumeTailor'
@@ -433,9 +434,6 @@ const TAB_ICONS: Record<DocumentTabKind, Component> = {
     question: IconCircleQuestion,
     journal: IconBook,
 }
-
-/** An editor beside a PDF fits in about half a laptop screen. */
-const MIN_DOCUMENT_PANE_WIDTH = 360
 
 const props = withDefaults(
     defineProps<{
@@ -861,16 +859,18 @@ async function startBuild(path: string, message: string) {
     return chat.send(message, { direct: true })
 }
 
-/** "Tailor with AI" from outside the editor (sc-293): opens the tab and chat, then starts the run. */
-async function startTailor(path: string) {
-    if (!(await tabs.open('markdown', path))) return
+/** "Tailor with AI" from outside the editor (sc-293): opens the tab and chat, then starts the run.
+ *  False when the document couldn't be opened. */
+async function startTailor(path: string): Promise<boolean> {
+    if (!(await tabs.open('markdown', path))) return false
     await area.value?.activate(documentTabId('markdown', path))
     // The chat is made by a watcher on the open documents, which may not have run yet.
     await nextTick()
     const tailor = tailorOf(path)
-    if (!tailor) return
+    if (!tailor) return true
     layout.chatOpen = true
     void tailor.start()
+    return true
 }
 
 defineExpose({ startBuild, startTailor })
