@@ -7,6 +7,7 @@ import svgLoader from 'vite-svg-loader'
 import { configDefaults, defineConfig } from 'vitest/config'
 import { iconsModule } from './iconsModule.mjs'
 import { VUE_I18N_FLAGS } from './vueI18nFlags.mjs'
+import { VUE_PLUGIN_OPTIONS } from './vuePluginOptions.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 
@@ -100,7 +101,11 @@ export default defineConfig(({ mode }) => {
                 },
                 {
                     root,
-                    plugins: [vue(), svgLoader(), iconsModule(`${root}src/assets/icons`)],
+                    plugins: [
+                        vue(VUE_PLUGIN_OPTIONS),
+                        svgLoader(),
+                        iconsModule(`${root}src/assets/icons`),
+                    ],
                     define: VUE_I18N_FLAGS,
                     test: {
                         name: 'renderer',

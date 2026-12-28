@@ -148,6 +148,10 @@ Where things live and why. Only the non-obvious parts; file header comments cove
   repo, `out/` and `reports/` included). The harness and Forge share `node_modules/.vite/deps` but hash their
   configs differently (Forge adds a plugin), so switching between them may still re-bundle once.
 
+- **Template comments are stripped in every build** (`config/vuePluginOptions.mts`). Vue strips them itself only if
+  `NODE_ENV` was production when its compiler loaded, and Forge loads it earlier. A kept comment above a
+  component's root makes it a fragment, and only the production runtime then drops the class, style and attributes
+  its parent sets, so the packaged app broke (the interview's squished chat) while dev and the harness looked right.
 - Dev builds skip the onboarding redirect in `App.vue`, so a fresh db opens straight to the app. Reach onboarding
   from the Dev page (`/dev`). It and its Animation tester ship in packaged builds too, behind the per-machine
   "Developer features" switch (`composables/devFeatures.ts`, a router guard), so a packaged copy can be debugged;
