@@ -333,6 +333,7 @@ button {
 
 /* Sticky at every width, so it has to stay one row: see the phone rules under .header-nav. */
 .site-header {
+    --icon-button: 2.25rem;
     position: sticky;
     top: 0;
     z-index: 20;
@@ -416,8 +417,8 @@ button {
 .menu-button {
     display: grid;
     place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: var(--icon-button);
+    height: var(--icon-button);
     padding: 0;
     border: 0;
     border-radius: 50%;
@@ -488,9 +489,15 @@ button {
         visibility 0s 0.2s;
 }
 
-/* The two icon buttons sit together. */
+/* An icon button is wider than its glyph, so each is pulled back by that empty edge: the row's gap is
+   then what shows between the glyphs, as it is between the links. Never by more than the gap, so
+   touch's larger buttons don't overlap. */
+.nav-link + .theme-toggle {
+    margin-inline-start: calc((1rem - var(--icon-button)) / 2);
+}
+
 .theme-toggle + .language-button {
-    margin-inline-start: -1rem;
+    margin-inline-start: max(-1.5rem, calc(1.15rem - var(--icon-button)));
 }
 
 /* The phone's menu and the language menu. In the top layer, so each is placed against the viewport:
@@ -793,11 +800,8 @@ button {
 
 /* A finger needs 44px. The pointer's sizes stay as they are. */
 @media (pointer: coarse) {
-    .theme-toggle,
-    .language-button,
-    .menu-button {
-        width: 2.75rem;
-        height: 2.75rem;
+    .site-header {
+        --icon-button: 2.75rem;
     }
 
     /* The bar grows with the larger buttons. */

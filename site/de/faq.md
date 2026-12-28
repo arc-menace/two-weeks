@@ -7,8 +7,8 @@ description: Was two weeks kostet, wie es sich von Huntr und Teal unterscheidet,
 
 ## Wie verdient two weeks Geld? {#how-does-two-weeks-make-money}
 
-Im Moment gar nicht. two weeks ist komplett kostenlos. Später möchten wir optionale kostenpflichtige Funktionen
-hinzufügen, zum Beispiel die Synchronisierung über die Cloud.
+Im Moment gar nicht. two weeks ist komplett kostenlos. Später fügen wir vielleicht optionale kostenpflichtige Funktionen
+hinzu, zum Beispiel die Synchronisierung über die Cloud.
 
 ## Wie unterscheidet sich two weeks von Huntr? {#how-does-two-weeks-compare-to-huntr}
 

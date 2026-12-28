@@ -90,7 +90,7 @@ const empty = computed(() => !tagline.value && !summary.value && !facts.value.le
 </script>
 
 <template>
-    <article
+    <div
         class="piece profile"
         role="figure"
         :aria-label="sample ? t.lookup.card.exampleLabel : t.lookup.card.liveLabel({ host })"
@@ -166,7 +166,7 @@ const empty = computed(() => !tagline.value && !summary.value && !facts.value.le
                 >
             </template>
         </p>
-    </article>
+    </div>
 </template>
 
 <style scoped>
