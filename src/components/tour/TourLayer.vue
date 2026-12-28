@@ -368,7 +368,7 @@ const PRESS_GAP = TOUR_RINGS.spreadPx + 8
  * A `center` card's box, moved so the card centered on it is inside the window and off `press`. In a
  * narrow window the page it goes over is a sliver, or runs under the button the card asks for.
  */
-function clearBox(b: Box, press: DOMRect | undefined): Box {
+function keepCardClear(b: Box, press: DOMRect | undefined): Box {
     const card = popover.value?.$el as HTMLElement | undefined
     const width = card?.offsetWidth ?? 0
     const height = card?.offsetHeight ?? 0
@@ -427,7 +427,7 @@ function measure() {
         pulse.value = nextPulse
     const card = tour.step.value?.card
     const over = card ? (card.over ? boxOf(card.over) : next) : null
-    const nextPlace = over && card?.at === 'center' ? clearBox(over, pressRect) : over
+    const nextPlace = over && card?.at === 'center' ? keepCardClear(over, pressRect) : over
     if (!sameBox(nextPlace, placeBox.value)) placeBox.value = nextPlace
 }
 
