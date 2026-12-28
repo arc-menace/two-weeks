@@ -30,6 +30,10 @@
   goes to GitHub's latest release, as the site has no changelog page.
   `releases/latest` (the API call and the `/download/` links) skips releases marked pre-release, so a beta
   tagged that way never reaches the download page.
+- `site/faq.md` states Huntr's and Teal's prices and limits, which go stale. The page gives the month they were
+  checked and a comment by each table names the source pages. Recheck both, and the date in all four languages,
+  when either changes. It also restates what `privacy.md` and the guide say about data, AI and importing, and
+  that everything is free, so a change to one of those checks this page too.
 
 ### Changing and deploying the site
 

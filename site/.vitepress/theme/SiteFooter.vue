@@ -17,6 +17,7 @@ const YEAR = new Date().getFullYear()
             <p v-if="locale !== 'en'" class="translation-note">{{ t.site.aiTranslated }}</p>
             <nav class="footer-nav" :aria-label="t.layout.footerNav">
                 <SiteLink to="/guide/">{{ t.layout.docs }}</SiteLink>
+                <SiteLink to="/faq">{{ t.layout.faq }}</SiteLink>
                 <SiteLink to="/privacy">{{ t.layout.privacy }}</SiteLink>
                 <SiteLink to="/license">{{ t.layout.license }}</SiteLink>
                 <a :href="theme.github">GitHub</a>

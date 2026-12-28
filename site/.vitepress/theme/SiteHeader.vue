@@ -60,6 +60,12 @@ function onMenuClick(event: MouseEvent) {
                 <a :href="href('/guide/')" class="nav-link wide-only" :aria-current="docsCurrent">{{
                     t.layout.docs
                 }}</a>
+                <a
+                    :href="href('/faq')"
+                    class="nav-link wide-only"
+                    :aria-current="current('faq.md')"
+                    >{{ t.layout.faq }}</a
+                >
                 <a :href="theme.github" class="nav-link wide-only">GitHub</a>
                 <ThemeToggle class="wide-only" />
                 <button
@@ -93,6 +99,7 @@ function onMenuClick(event: MouseEvent) {
                     @click="onMenuClick"
                 >
                     <a :href="href('/guide/')" :aria-current="docsCurrent">{{ t.layout.docs }}</a>
+                    <a :href="href('/faq')" :aria-current="current('faq.md')">{{ t.layout.faq }}</a>
                     <a :href="theme.github">GitHub</a>
                     <ThemeToggle labelled />
                     <p id="site-menu-language" class="site-menu-label">{{ t.layout.language }}</p>

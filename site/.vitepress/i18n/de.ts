@@ -16,6 +16,7 @@ const de: Catalog = {
         footerNav: 'Fußzeile',
         download: 'Download',
         docs: 'Anleitung',
+        faq: 'FAQ',
         menu: 'Menü',
         language: 'Sprache',
         darkTheme: 'Zum dunklen Design wechseln',

@@ -30,6 +30,8 @@ const en = {
         /** The header's button: a short word, so it fits a phone's row. */
         download: 'Download',
         docs: 'Docs',
+        /** In the header and footer: short, like `download`. */
+        faq: 'FAQ',
         menu: 'Menu',
         language: 'Language',
         darkTheme: 'Switch to dark theme',
