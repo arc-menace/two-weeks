@@ -1,6 +1,6 @@
 // Builds the app and site icons, the mac DMG background and the Windows install splash from the SVG logos in
-// src/assets/logo/. Run with
-// `npm run generate-icons` after changing a logo, and commit the output.
+// src/assets/logo/. Run `npm run generate-icons` after changing a logo, SPLASH_LOADER or the dark theme's page,
+// line, ink or brand-500 color, and commit the output.
 // Every PNG is rendered from the SVG at its own size, never downscaled from a bigger one.
 // The output must be byte-for-byte reproducible: resvg is pinned and loads no installed fonts,
 // and the ICO is packed here because ImageMagick stamps dates into it.
@@ -276,8 +276,8 @@ function installSplash(): Buffer {
     const still =
         `<rect width="${width}" height="${height}" fill="${page}"/>` +
         image(LOGO_DARK, left, top, mark, mark) +
-        // 48 of the 80 down is about the middle of the lowercase letters
-        image(WORDMARK, left + mark + gap, top + mark / 2 - 48 * wordScale, word.width, word.height)
+        // 40 of the 80 down puts the name level with the mark as AppLogo does
+        image(WORDMARK, left + mark + gap, top + mark / 2 - 40 * wordScale, word.width, word.height)
 
     // The splash's bar, scaled from its 72px mark to this one.
     const scale = mark / 72
@@ -299,7 +299,7 @@ function installSplash(): Buffer {
             `${still}${bar(barX, track, line)}<g clip-path="url(#track)">${bar(x, fill, barColor)}</g></svg>`
         return new Resvg(svg, { font: { loadSystemFonts: false } }).render().pixels
     })
-    // Every pixel is one of the art's colors or an antialiased step between two of them.
+    // The art's colors and the antialiased steps between them.
     const palette = [
         ...colorSteps(page, ink, 96),
         ...colorSteps(page, '#F5F7F7', 32),

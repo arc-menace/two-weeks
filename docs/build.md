@@ -336,8 +336,9 @@ config, so the DMG gets Electron's stock background.
 **The Windows install splash comes from the same script too** (`assets/squirrel/install.gif`, `MakerSquirrel`'s
 `loadingGif`): a GIF is all Squirrel can show, in a borderless window the GIF's size, on a `Setup.exe` run and not on an
 update. It copies the app's splash, reading its loading bar from `logoPulse.ts`, so the install leads into the first
-launch. Always dark, and no text but the name, since one file serves every theme and language; opaque and square,
-since GIF transparency has no soft edges. `scripts/gif.ts` encodes it, for the same reason the script packs the ICO.
+launch. Always dark, and no text but the name, since one file serves every theme and language; opaque with square corners,
+since GIF transparency has no soft edges. Squirrel waits about 4 seconds before showing it and has no setting for that, so a
+faster install never does. `scripts/gif.ts` encodes it, for the same reason the script packs the ICO.
 `wordmark-dark.svg` is the name outlined once from Figtree 800; redo it if `AppLogo.vue`'s wordmark changes.
 
 ## Dependencies
