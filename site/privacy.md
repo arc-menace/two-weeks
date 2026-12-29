@@ -101,11 +101,13 @@ With "Local model", a model server running on your computer (Ollama, or one such
 speaks OpenAI's API), the prompt stays on your computer: the app accepts only an address on your
 computer and refuses a redirect to another one.
 
-"Research with AI" on a company is the one AI feature that goes on the web. Claude Code or Antigravity
-searches for the company and reads the pages it finds, so the search provider and those sites see
-the requests. The prompt holds the company's name, website and the facts in its profile, plus the
-reviews link and rating you saved for it. Your notes and applications are not sent.
-It may search the web and read pages and nothing else: no files, no commands.
+"Research with AI" on a company is the one AI feature that goes on the web. It works only after you
+turn on "Allow web search" in Settings, and not with "Local model". Your provider looks the company
+up and reads the pages it finds, so the search provider and those sites see the requests.
+The prompt holds the company's name, website and the facts in its profile, plus the reviews link and
+rating you saved for it. Your notes and applications are not sent.
+Claude Code and Antigravity may search the web and read pages and nothing else: no files, no
+commands. Codex and GitHub Copilot can't be limited as strictly.
 
 ### Things that never go online
 

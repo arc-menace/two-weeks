@@ -58,19 +58,21 @@ Edits are saved when you click "Save". A new name shows at once everywhere the c
 
 ## Fix or replace the logo
 
-<!-- covers CO-2, CO-4 -->
+<!-- covers CO-2, CO-4, CO-39, CO-40 -->
 
 The app picks a logo from the company's own website. When it finds none, or picks the wrong image,
-click "Find logo" to try again or "Choose image…" to use your own. An image you chose is never
-replaced by a lookup, and a logo you removed stays removed until you ask for one again.
+click the logo, then "Find logo" to try again or "Select" to use your own. Click "Done" to save it.
+An image you chose is never replaced by a lookup, and a logo you removed stays removed until you ask
+for one again.
 
 ## Research a company with AI
 
 <!-- covers COMP-LIST-11, CO-26, CO-27, CO-28 -->
 
-Research goes further than the profile, and is useful before an interview. Your AI provider
-searches the web for the company and proposes updates to its page. It needs AI features on and
-Claude Code or Antigravity as your provider. See [AI setup](/guide/ai).
+Research goes further than the profile, and is useful before an interview. Your AI provider looks
+the company up on the web and proposes updates to its page. It needs AI features on, "Allow web
+search" turned on in [Settings](/guide/settings), and any provider but "Local model". See [AI
+setup](/guide/ai#what-each-provider-can-do).
 
 1. On the company page, click "Research with AI". You can leave the page while it runs.
 2. When it reads "Research is ready.", click "Review".
@@ -227,7 +229,9 @@ every company that has not been researched yet. Jobs run one at a time and carry
 
 The research prompt holds the company's name, website and the facts in its profile, plus the
 reviews link and rating you saved for it. Your notes and applications are not sent. The prompt goes
-to your AI provider. The AI may search and read web pages and nothing else.
+to your AI provider, which looks the company up on the web.
+[What each provider can do](/guide/ai#what-each-provider-can-do) says how far each one is limited to
+that.
 
 ### Creating a company from an application
 

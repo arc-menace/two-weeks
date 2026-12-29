@@ -52,7 +52,7 @@ The sidebar lists the app's pages. You will spend most of your time in the first
 - [Applications](/guide/applications) has every job you saved or applied to in the current search.
 - [Companies](/guide/companies) has the companies you track, across all searches.
 - [Journal](/guide/journal) is your work history, which the resume and AI tools draw on.
-- [Resumes](/guide/resumes) has your resumes and cover letters.
+- [Documents](/guide/resumes) has your resumes and cover letters.
 - [Settings](/guide/settings) is at the bottom.
 
 If you set an application goal, the sidebar shows your progress on every page, and the Home item

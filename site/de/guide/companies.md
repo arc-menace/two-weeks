@@ -60,20 +60,21 @@ Unternehmen auftaucht.
 
 ## Das Logo korrigieren oder ersetzen {#fix-or-replace-the-logo}
 
-<!-- covers CO-2, CO-4 -->
+<!-- covers CO-2, CO-4, CO-39, CO-40 -->
 
 Die App wählt ein Logo von der Website des Unternehmens. Wenn sie keines oder das falsche Bild findet, klicke
-auf das Logo. Mit „Logo suchen“ versuchst du es noch einmal, mit „Auswählen“ nimmst du ein eigenes Bild. Ein
-Bild, das du ausgewählt hast, wird nie von der automatischen Suche ersetzt, und ein entferntes Logo bleibt weg,
-bis du wieder eines suchen lässt.
+auf das Logo. Mit „Logo suchen“ versuchst du es noch einmal, mit „Auswählen“ nimmst du ein eigenes Bild. Mit
+„Fertig“ speicherst du es. Ein Bild, das du ausgewählt hast, wird nie von der automatischen Suche ersetzt, und
+ein entferntes Logo bleibt weg, bis du wieder eines suchen lässt.
 
 ## Ein Unternehmen mit KI recherchieren {#research-a-company-with-ai}
 
 <!-- covers COMP-LIST-11, CO-26, CO-27, CO-28 -->
 
-Die Recherche geht weiter als das Profil und hilft vor einem Vorstellungsgespräch. Dein KI-Anbieter durchsucht
-das Web nach dem Unternehmen und schlägt Aktualisierungen für seine Seite vor. Dafür müssen KI-Funktionen
-eingeschaltet sein und dein Anbieter muss Claude Code oder Antigravity sein. Siehe [KI-Einrichtung](/de/guide/ai).
+Die Recherche geht weiter als das Profil und hilft vor einem Vorstellungsgespräch. Dein KI-Anbieter informiert
+sich im Web über das Unternehmen und schlägt Aktualisierungen für seine Seite vor. Dafür müssen KI-Funktionen
+und in den [Einstellungen](/de/guide/settings) „Websuche erlauben“ eingeschaltet sein, und dein Anbieter darf
+nicht „Local model“ sein. Siehe [KI-Einrichtung](/de/guide/ai#what-each-provider-can-do).
 
 1. Klicke auf der Seite des Unternehmens auf „Mit KI recherchieren“. Du kannst die Seite währenddessen
    verlassen.
@@ -237,7 +238,8 @@ und gehen nach einem Neustart weiter.
 
 Der Prompt für die Recherche enthält Name, Website und die Fakten aus dem Profil des Unternehmens sowie den Link
 zu Bewertungen und die Bewertung, die du dazu gespeichert hast. Deine Notizen und Bewerbungen werden nicht
-gesendet. Der Prompt geht an deinen KI-Anbieter. Die KI darf Webseiten suchen und lesen, sonst nichts.
+gesendet. Der Prompt geht an deinen KI-Anbieter, der sich im Web über das Unternehmen informiert. Wie weit sich
+jeder darauf beschränken lässt, steht unter [Was jeder Anbieter kann](/de/guide/ai#what-each-provider-can-do).
 
 ### Ein Unternehmen aus einer Bewerbung heraus anlegen {#creating-a-company-from-an-application}
 

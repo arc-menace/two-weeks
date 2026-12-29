@@ -56,7 +56,7 @@ Las descripciones y las notas son markdown, así que las viñetas que pegues de 
 
 ## Deja que la IA te entreviste {#let-the-ai-interview-you}
 
-<!-- covers JRN-AI-1, JRN-AI-5, JRN-AI-6, JRN-AI-8, JRN-AI-20..22, JRN-AI-25 -->
+<!-- covers JRN-AI-1, JRN-AI-5, JRN-AI-6, JRN-AI-8, JRN-AI-15, JRN-AI-20..22, JRN-AI-25, JRN-AI-38 -->
 
 Describir un trabajo desde una página en blanco es difícil. En una entrevista, la IA te pregunta sobre un trabajo y
 escribe el borrador, con destacados, a partir de tus respuestas. Necesita que las funciones de IA estén activadas.
@@ -64,9 +64,9 @@ escribe el borrador, con destacados, a partir de tus respuestas. Necesita que la
 1. Haz clic en “Entrevístame” en una experiencia laboral nueva, o junto a “Editar” en una guardada.
 2. Haz clic en “Iniciar entrevista” y responde las preguntas. El borrador se va armando junto al chat mientras avanzas.
 3. Corrige tú el borrador en cualquier momento. A la IA se le indica que tu versión es la definitiva.
-4. Termina cuando hayas dicho lo suficiente.
-5. Haz clic en “Guardar cambios”. En un trabajo nuevo, eso pasa el borrador al formulario para que lo revises y
-   guardes. En un trabajo guardado, el borrador se escribe directamente en él, así que léelo primero.
+4. Haz clic en “Guardar cambios” cuando hayas dicho lo suficiente. En un trabajo nuevo, eso pasa el borrador al
+   formulario para que lo revises y guardes. En un trabajo guardado, el borrador se escribe directamente en él, así
+   que léelo primero.
 
 Nada llega a la bitácora hasta que guardas. Puedes cerrar la entrevista y volver a ella después.
 La conversación se conserva con el trabajo, y una entrevista posterior sobre el mismo trabajo parte de lo que

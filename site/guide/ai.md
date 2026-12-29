@@ -40,8 +40,9 @@ If you already use one of these, you are nearly done. Otherwise:
    click "Check again".
 3. Pick the one to use.
 
-Every provider runs every feature except one: company research needs Claude Code or Antigravity.
-[What each provider can do](#what-each-provider-can-do) says why.
+Every provider runs every feature except one: company research needs a provider that can use the
+web, which is any but "Local model", and "Allow web search" turned on.
+[What each provider can do](#what-each-provider-can-do) has the details.
 
 ### Use a local model instead
 
@@ -86,7 +87,7 @@ With a provider picked and signed in, AI buttons appear across the app. Three go
   job and draft the highlights.
 - When [adding an application](/guide/applications), click "Read with AI" to fill in a listing the
   first read got wrong.
-- On the [Resumes](/guide/resumes) page, open the [AI chat](/guide/resume-ai) on a resume and ask
+- On the [Documents](/guide/resumes) page, open the [AI chat](/guide/resume-ai) on a resume and ask
   for a change.
 
 The AI never saves anything on its own. An interview's draft, imported journal items and company
@@ -189,16 +190,24 @@ them, and two weeks doesn't know or control it.
 | [Resume chat](/guide/resume-ai) | Edits a resume or cover letter as you ask. | The document as it is in the editor, its style file, the resume checks you have on, your journal, your default resume template and, for a document linked to an application, that job's listing. Claude Code can also read the other documents in the same resume folder. |
 | [Question chat](/guide/resume-ai) | Drafts or changes an answer to an application question. | The question and your answer so far, the application's listing, what the app knows about the company, and your journal. |
 
-Company research is the only feature that goes on the web. Claude Code or Antigravity searches for
-the company and reads the pages it finds, so the search provider and those sites see the requests.
-It may search the web and read pages and nothing else: no files, no commands.
+Company research is the only feature that goes on the web, and only with "Allow web search" on. Your
+provider looks the company up and reads the pages it finds, so the search provider and those sites
+see the requests. Claude Code and Antigravity may search the web and read pages and nothing else: no
+files, no commands. Codex and GitHub Copilot can't be limited as strictly.
 
 ### What each provider can do
 
-<!-- covers SET-42, CO-26 -->
+<!-- covers SET-42, SET-101, CO-26 -->
 
-The providers differ in one way that matters here: company research works with Claude Code and
-Antigravity only, because it reads web pages and the app can't hold the others to web tools alone.
+The providers differ in one way that matters here: company research works with every provider but
+"Local model", which can't use the web.
+
+It also needs "Allow web search", in the AI group in Settings. That is off until you turn it on, and
+applies to this computer only. With it off, "Research with AI" and the "Research" tab on the
+Companies page are hidden.
+
+Claude Code and Antigravity can be limited to web tools alone. Codex and GitHub Copilot can't, and
+Settings warns you when you use one of them. GitHub Copilot can open web pages but not search.
 
 ### Models and their defaults
 

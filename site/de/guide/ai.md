@@ -40,8 +40,9 @@ Wenn du eines davon schon nutzt, bist du fast fertig. Andernfalls:
    geöffnet war, klicke auf „Erneut prüfen“.
 3. Wähle das Tool aus, das du verwenden möchtest.
 
-Jeder Anbieter kann jede Funktion ausführen, bis auf eine: Die Unternehmensrecherche braucht Claude Code oder
-Antigravity. Warum, steht unter [Was jeder Anbieter kann](#what-each-provider-can-do).
+Jeder Anbieter kann jede Funktion ausführen, bis auf eine: Die Unternehmensrecherche braucht einen Anbieter, der
+das Web nutzen kann, also jeden außer „Local model“, und „Websuche erlauben“ muss eingeschaltet sein. Mehr dazu
+steht unter [Was jeder Anbieter kann](#what-each-provider-can-do).
 
 ### Stattdessen ein lokales Modell verwenden {#use-a-local-model-instead}
 
@@ -190,17 +191,26 @@ Unter [Datenschutz](/privacy) steht vollständig, was deinen Computer verlässt.
 | [Chat zum Lebenslauf](/de/guide/resume-ai) | Bearbeitet einen Lebenslauf oder ein Anschreiben, wie du es wünschst. | Das Dokument, wie es im Editor steht, seine Stildatei, die eingeschalteten Lebenslauf-Checks, dein Journal, deine Standardvorlage für Lebensläufe und bei einem Dokument, das mit einer Bewerbung verknüpft ist, die Anzeige dieses Jobs. Claude Code kann auch die anderen Dokumente im selben Lebenslauf-Ordner lesen. |
 | [Chat zu einer Frage](/de/guide/resume-ai) | Entwirft oder ändert eine Antwort auf eine Frage zur Bewerbung. | Die Frage und deine bisherige Antwort, die Anzeige der Bewerbung, was die App über das Unternehmen weiß, und dein Journal. |
 
-Die Unternehmensrecherche ist die einzige Funktion, die ins Web geht. Claude Code oder Antigravity sucht nach
-dem Unternehmen und liest die gefundenen Seiten. Der Suchanbieter und diese Websites sehen also die Anfragen.
-Das Tool darf im Web suchen und Seiten lesen, sonst nichts: keine Dateien, keine Befehle.
+Die Unternehmensrecherche ist die einzige Funktion, die ins Web geht, und das nur, wenn „Websuche erlauben“
+eingeschaltet ist. Dein Anbieter informiert sich über das Unternehmen und liest die gefundenen Seiten. Der
+Suchanbieter und diese Websites sehen also die Anfragen. Claude Code und Antigravity dürfen im Web suchen und
+Seiten lesen, sonst nichts: keine Dateien, keine Befehle. Codex und GitHub Copilot lassen sich nicht so streng
+beschränken.
 
 ### Was jeder Anbieter kann {#what-each-provider-can-do}
 
-<!-- covers SET-42, CO-26 -->
+<!-- covers SET-42, SET-101, CO-26 -->
 
-Die Anbieter unterscheiden sich in einem Punkt, der hier zählt: Die Unternehmensrecherche funktioniert nur mit
-Claude Code und Antigravity. Sie liest Webseiten, und die App kann die anderen nicht allein auf Web-Tools
-beschränken.
+Die Anbieter unterscheiden sich in einem Punkt, der hier zählt: Die Unternehmensrecherche funktioniert mit jedem
+Anbieter außer „Local model“, das das Web nicht nutzen kann.
+
+Außerdem muss „Websuche erlauben“ eingeschaltet sein, in den Einstellungen in der Gruppe „KI“. Das ist
+ausgeschaltet, bis du es einschaltest, und gilt nur für diesen Computer. Solange es ausgeschaltet ist, sind „Mit
+KI recherchieren“ und der Tab „Recherche“ auf der Seite „Unternehmen“ ausgeblendet.
+
+Claude Code und Antigravity lassen sich allein auf Web-Tools beschränken. Codex und GitHub Copilot nicht, und die
+Einstellungen warnen dich, wenn du eines davon verwendest. GitHub Copilot kann Webseiten öffnen, aber nicht
+suchen.
 
 ### Modelle und ihre Standards {#models-and-their-defaults}
 

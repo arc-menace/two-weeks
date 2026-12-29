@@ -5,7 +5,7 @@ description: Make a resume or cover letter for an application, write it in markd
 
 # Resumes and cover letters
 
-The Resumes page is where you write resumes and cover letters, see them as PDFs and keep a set for
+The Documents page is where you write resumes and cover letters, see them as PDFs and keep a set for
 each application. You write in markdown, and the app turns it into a PDF as you type. This page
 follows one document from creating it to uploading it.
 
@@ -17,7 +17,7 @@ Four more pages go deeper:
   layouts the Style form can't do.
 - [Version history and sent copies](/guide/resume-history): older versions, deleted documents and
   what you sent.
-- [AI chat on the Resumes page](/guide/resume-ai): asking an AI to edit a document or draft an
+- [AI chat on the Documents page](/guide/resume-ai): asking an AI to edit a document or draft an
   answer.
 
 ## Create a resume or cover letter
@@ -57,8 +57,8 @@ header has three things that save typing:
 - The "Insert" menu adds ready-made pieces with placeholders to fill in: a section, a job or
   project entry, a skills line and a page break for a resume, and a greeting and a closing for a
   cover letter.
-- "Insert my details", last in the "Insert" menu, fills your name, email, phone, location and links
-  from your profile in the Journal.
+- "Fill details from Journal", last in the "Insert" menu, fills your name, email, phone, location and
+  links from your profile in the Journal.
 
 If the document is linked to an application, click the briefcase button ("Job description") to open
 that job's description beside it, so you can write against the listing.

@@ -3,7 +3,7 @@ title: Chat IA de la page Documents
 description: Demandez à une IA d’adapter un CV à un poste, d’en créer un depuis votre journal, de modifier un document ou de rédiger une réponse à une question de candidature, puis vérifiez ce qu’elle a fait.
 ---
 
-# Chat IA de la page Documents {#ai-chat-on-the-resumes-page}
+# Chat IA de la page Documents {#ai-chat-on-the-documents-page}
 
 Quand les fonctionnalités d’IA sont activées, chaque document et chaque question de candidature de la page
 Documents a un chat. Vous demandez un changement, et l’IA propose des modifications du document, que vous

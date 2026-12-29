@@ -43,8 +43,9 @@ Si vous utilisez déjà l’un d’eux, c’est presque terminé. Sinon :
 3. Choisissez celui à utiliser.
 
 Tous les fournisseurs prennent en charge toutes les fonctionnalités sauf une : la recherche sur l’entreprise
-demande Claude Code ou Antigravity. [Ce que peut faire chaque fournisseur](#what-each-provider-can-do) explique
-pourquoi.
+demande un fournisseur capable d’utiliser le web, c’est-à-dire tous sauf « Local model », et l’option
+« Autoriser la recherche web » activée. [Ce que peut faire chaque fournisseur](#what-each-provider-can-do) donne
+les détails.
 
 ### Utiliser plutôt un modèle local {#use-a-local-model-instead}
 
@@ -195,17 +196,26 @@ qu’ils gardent dépend d’eux, et two weeks ne le connaît pas et ne le contr
 | [Chat du CV](/fr/guide/resume-ai) | Modifie un CV ou une lettre de motivation à votre demande. | Le document tel qu’il est dans l’éditeur, son fichier de style, les vérifications du CV activées, votre journal, votre modèle de CV par défaut et, pour un document associé à une candidature, l’annonce de ce poste. Claude Code peut aussi lire les autres documents du même dossier de CV. |
 | [Chat des questions](/fr/guide/resume-ai) | Rédige ou modifie une réponse à une question de candidature. | La question et votre réponse actuelle, l’annonce de la candidature, ce que l’application sait de l’entreprise, et votre journal. |
 
-La recherche sur l’entreprise est la seule fonctionnalité qui va sur le web. Claude Code ou Antigravity cherche
-l’entreprise et lit les pages trouvées : le moteur de recherche et ces sites voient donc les requêtes. L’outil
-peut chercher sur le web et lire des pages, et rien d’autre : ni fichiers, ni commandes.
+La recherche sur l’entreprise est la seule fonctionnalité qui va sur le web, et seulement si « Autoriser la
+recherche web » est activé. Votre fournisseur se renseigne sur l’entreprise et lit les pages trouvées : le moteur
+de recherche et ces sites voient donc les requêtes. Claude Code et Antigravity peuvent chercher sur le web et
+lire des pages, et rien d’autre : ni fichiers, ni commandes. Codex et GitHub Copilot ne peuvent pas être limités
+aussi strictement.
 
 ### Ce que peut faire chaque fournisseur {#what-each-provider-can-do}
 
-<!-- covers SET-42, CO-26 -->
+<!-- covers SET-42, SET-101, CO-26 -->
 
-Les fournisseurs diffèrent sur un point qui compte ici : la recherche sur l’entreprise ne fonctionne qu’avec
-Claude Code et Antigravity, car elle lit des pages web et l’application ne peut pas limiter les autres aux seuls
-outils web.
+Les fournisseurs diffèrent sur un point qui compte ici : la recherche sur l’entreprise fonctionne avec tous les
+fournisseurs sauf « Local model », qui ne peut pas utiliser le web.
+
+Elle demande aussi « Autoriser la recherche web », dans le groupe IA des Paramètres. Cette option est désactivée
+tant que vous ne l’activez pas, et ne vaut que pour cet ordinateur. Quand elle est désactivée, « Rechercher avec
+l’IA » et l’onglet « Recherches » de la page Entreprises sont masqués.
+
+Claude Code et Antigravity peuvent être limités aux seuls outils web. Codex et GitHub Copilot ne le peuvent pas,
+et Paramètres vous en avertit quand vous utilisez l’un d’eux. GitHub Copilot peut ouvrir des pages web, mais pas
+faire de recherche.
 
 ### Les modèles et leurs valeurs par défaut {#models-and-their-defaults}
 
