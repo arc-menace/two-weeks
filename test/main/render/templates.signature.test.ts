@@ -32,16 +32,20 @@ const PICTURE = path.join(ROOT, 'site', 'public', 'icon-192.png')
 const letter = (settings: string[], body: string) =>
     ['---', 'kind: cover-letter', 'name: Jane Doe', ...settings, '---', '', body, ''].join('\n')
 
-/** The letter's typst from the real filter, with `SIGNATURE` for the signature block. */
-function bodyOf(markdown: string) {
+/** The letter's typst from the real filter. */
+function typstOf(markdown: string) {
     const run = spawnSync(
         exe('pandoc'),
         ['--from=markdown', '--to=typst', `--lua-filter=${path.join(TEMPLATES, 'two-weeks.lua')}`],
         { input: markdown, encoding: 'utf8' },
     )
     expect(run.stderr).toBe('')
-    return run.stdout
-        .replaceAll('\r', '')
+    return run.stdout.replaceAll('\r', '')
+}
+
+/** Its lines, with `SIGNATURE` for the signature block. */
+function bodyOf(markdown: string) {
+    return typstOf(markdown)
         .replace(/#block\([^)]*sticky: true\)\[\n.*\n\]/g, 'SIGNATURE')
         .replace(/#v\(1fr\)\n.*\[\n#set align\((\w+)\)/g, 'BOTTOM $1')
         .split(/\s*\n\s*/)
@@ -113,6 +117,16 @@ describe.skipIf(!haveTools)('a signature', () => {
             const resume = letter([FONT], 'Jane Doe').replace('cover-letter', 'resume')
             expect(bodyOf(resume)).toEqual(['Jane Doe'])
         })
+    })
+
+    // Windows takes the last byte of "à" for a space.
+    it.each([
+        ['name', letter([FONT], 'Hi.').replace('Jane Doe', 'Nicolà')],
+        ['signature-text', letter([FONT, 'signature-text: Nicolà'], 'Hi.')],
+    ])('keeps a %s ending in "à" whole', (_, markdown) => {
+        const typst = typstOf(markdown)
+        expect(typst).toMatch(/sticky: true\)\[\n.*Nicolà.*\n\]/)
+        expect(typst).not.toContain('\uFFFD')
     })
 
     describe('the closer', () => {

@@ -207,6 +207,15 @@ describe('an image (RES-387)', () => {
         expect(wrapper.text()).toContain('signature.png')
     })
 
+    it('keeps the font and text when "Typed" is picked again without one', async () => {
+        const signed = letter('signature-font: Sacramento', 'signature-text: Joe')
+        await mountPanel(signed)
+        await click(radio('Signature', 'Image'))
+        await click(radio('Signature', 'Typed'))
+        expect(checked('Signature')).toEqual(['Typed'])
+        expect(doc.getValue()).toBe(signed)
+    })
+
     it('stays picked while the letter is edited', async () => {
         await mountPanel(letter())
         await click(radio('Signature', 'Image'))

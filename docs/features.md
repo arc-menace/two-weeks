@@ -3162,8 +3162,8 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   shows the name in itself, or its own name while there is none, with "Add your name above to sign with it."
   over them; a letter with no name or text (RES-396) renders unsigned. The four aren't in the Style form's "Font"
   list, unless the user has the font too. (sc-792)
-- RES-387: "Image" has "Choose image…" and "Draw…", and changes nothing until one gives an image. "Choose
-  image…" opens a dialog titled "Choose your signature" for a PNG, JPEG or WebP up to 5 MB; another file shows "Pick
+- RES-387: "Image" has "Choose image…" and "Draw…", and changes nothing until one gives an image; picking "Typed"
+  again before that keeps its font and text. "Choose image…" opens a dialog titled "Choose your signature" for a PNG, JPEG or WebP up to 5 MB; another file shows "Pick
   a PNG, JPEG or WebP image" or "The signature image is over 5 MB". The image is copied into the letter's folder as `signature.png` (or
   its own type), numbered (`signature-2.png`) rather than written over a different file, its name goes in
   `signature-image` and shows beside the buttons, and `signature-font` is removed. (sc-792)

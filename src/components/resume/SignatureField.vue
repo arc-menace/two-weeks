@@ -168,6 +168,8 @@ function pickWay(next: Way) {
     if (props.locked || next === way.value) return
     error.value = null
     choosing.value = next === 'image'
+    // Back from "Image" with none picked: the letter still says this way.
+    if (next === written.value) return
     if (next === 'typed') write({ ...shown.value, font: SIGNATURE_FONTS[0], text: '', image: '' })
     if (next === 'none') write({ ...shown.value, font: '', image: '' })
 }

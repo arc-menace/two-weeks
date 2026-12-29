@@ -39,10 +39,15 @@ local function typst_string(text)
   return '"' .. text:gsub('\\', '\\\\'):gsub('"', '\\"'):gsub('\r?\n', ' ') .. '"'
 end
 
+-- Not `%s`, which on Windows also matches byte A0 and so cuts the end off "à".
+local function trim_text(text)
+  return text:match('^[ \t\r\n]*(.-)[ \t\r\n]*$')
+end
+
 local function setting(meta, key)
   local value = meta[key]
   if value == nil then return nil end
-  local text = stringify(value):match('^%s*(.-)%s*$')
+  local text = trim_text(stringify(value))
   if text == '' then return nil end
   return text
 end
@@ -198,7 +203,7 @@ end
 
 local function to_typst(content)
   local text = pandoc.write(pandoc.Pandoc({ pandoc.Plain(content) }), 'typst', { wrap_text = 'none' })
-  return '[' .. text:gsub('%s+$', '') .. ']'
+  return '[' .. text:gsub('[ \t\r\n]+$', '') .. ']'
 end
 
 local function trim(parts)
@@ -306,7 +311,7 @@ local function cut_at_line(block, matches)
   for i = 1, #content + 1 do
     local el = content[i]
     if not el or el.t == 'SoftBreak' or el.t == 'LineBreak' then
-      if matches(stringify(line):match('^%s*(.-)%s*$')) then
+      if matches(trim_text(stringify(line))) then
         local before, from = pandoc.Inlines({}), pandoc.Inlines({})
         for j, part in ipairs(content) do
           if j < start - 1 then before:insert(part) elseif j >= start then from:insert(part) end
@@ -424,7 +429,7 @@ local function sign_off_at(block, last)
   end
   local line = pandoc.Inlines({})
   for j = start, last do line:insert(block.content[j]) end
-  return is_sign_off(stringify(line):match('^%s*(.-)%s*$')) and start or nil
+  return is_sign_off(trim_text(stringify(line))) and start or nil
 end
 
 -- The block before `i` that is part of the letter.
