@@ -69,8 +69,15 @@ folder's name is the document's name. Every path the store, IPC and renderer use
   absolute paths are refused, and the deepest existing part is `realpath`ed so a symlink can't lead out.
   The list skips symlinks and dot entries (temp files, `.fonts`). A folder counts as a
   document only when it and its `document.md` are real (lstat), and its insides aren't listed.
-- The app writes only `document.md`, `style.typ`, `pandoc-template.typ` and a full template's `template-settings.json` (sc-324, `rendering.md`). Nothing goes inside a document but what
+- The app writes only `document.md`, `style.typ`, `pandoc-template.typ`, a full template's `template-settings.json` (sc-324, `rendering.md`) and signature images. Nothing goes inside a document but what
   its own operations write: creating, moving or making a folder there is refused, so documents never nest.
+- A cover letter's signature image is one of those files (sc-792, `main/documents/signature.ts`), in the letter's folder rather than on
+  the profile: a letter stays whole when moved or shared by hand, and signing the template signs every copy with no
+  second place to look. It is numbered rather than written over, so undoing the front matter finds the old one; replaced
+  ones stay in the folder. Export leaves out all of them, and the keys, as it does contact details.
+- Signatures to reuse are kept in the primary resume folder's `.signatures/` (sc-792), like `.fonts/`: files the user owns
+  and syncs with their documents, with no table to migrate. Signing copies one into the letter, so removing it there or
+  picking another primary folder breaks no letter. As with the rest of the folder, a backup leaves them out.
 - A loose `.md` (dropped in from outside) lists under Other documents, isn't a template and doesn't open or
   render. "Make document" moves it to `<name>/document.md` (one rename, so its inode and history stay) and
   writes the default look beside it, rather than guessing a look on every render.
@@ -91,7 +98,7 @@ folder's name is the document's name. Every path the store, IPC and renderer use
   would bring a second default per kind), when the resume page opens: one per look and kind,
   Classic's the defaults. Their text is `shared/documentStarters.ts`, header fields from the journal profile,
   placeholders where unset. "New … template" and "Recreate the starter" write Classic. The cover letter's
-  `recipient-title` and `address` are YAML comments (sc-411): an application fills in `company`, `job-title`
+  `recipient`, `recipient-title` and `address` are YAML comments (sc-411): an application fills in `company`, `job-title`
   and `date` but can't know those, and a placeholder street in folded front matter went out unnoticed.
 - Saves write a temp file beside `document.md` and rename over it. A save to a document whose folder is gone
   recreates it with the default look; a folder that is there never gets a template added. Deletes send the

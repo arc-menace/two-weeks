@@ -65,6 +65,13 @@ import { DiscardBackup, OpenBackup, RestoreBackup } from '../backup/restore'
 import { ReadRenderedPdf } from '../render/renderDocument'
 import { AddFontFile, FONT_FILE_EXTENSIONS } from '../render/fonts'
 import {
+    AddSignatureFile,
+    RemoveSavedSignature,
+    SavedSignatures,
+    SaveSignature,
+} from '../documents/signature'
+import { SIGNATURE_EXTENSIONS } from '../../shared/signature'
+import {
     DiscardDocumentImport,
     ExportDocumentAs,
     InstallDocumentPackage,
@@ -352,6 +359,17 @@ export function registerIpc(getWindow: () => BrowserWindow | null) {
         })
         return path ? AddFontFile(path) : null
     })
+    wrap('documents:pickSignature', async (relative) => {
+        const path = await pickPath({
+            title: t('dialogs.pick.signature'),
+            properties: ['openFile'],
+            filters: [{ name: t('dialogs.filters.images'), extensions: [...SIGNATURE_EXTENSIONS] }],
+        })
+        return path ? AddSignatureFile(relative, path) : null
+    })
+    wrap('documents:saveSignature', SaveSignature)
+    wrap('documents:savedSignatures', SavedSignatures)
+    wrap('documents:removeSignature', RemoveSavedSignature)
     wrap('documents:installPackage', InstallDocumentPackage)
     wrap('documents:discardPackage', DiscardDocumentImport)
     wrap('documents:export', (relative, includeLicensedFonts) =>

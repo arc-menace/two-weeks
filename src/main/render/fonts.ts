@@ -12,6 +12,7 @@ import { noteHistory } from '../documents/history'
 import { AppError } from '../handlers/shared'
 import { formatNumber } from '../../i18n'
 import { USER_FONTS_FOLDER } from '../../shared/documents'
+import { SIGNATURE_FONTS } from '../../shared/signature'
 import type { AddedFont, RenamedFont, StyleFormOptions } from '../../shared/styleSettings'
 import { fontLicense } from './fontLicense'
 import { fontPaths, listFontVariants } from './renderDocument'
@@ -144,8 +145,18 @@ export async function FontPreview(family: string): Promise<Uint8Array | null> {
 
 /** What the Style form's font pickers list. */
 export async function StyleOptions(): Promise<StyleFormOptions> {
-    const { fonts, system, installed } = await listFonts()
-    return { fonts, systemFonts: [...system.keys()], installedFonts: installed }
+    const { fonts, system, installed, variants } = await listFonts()
+    // Handwriting for a letter's signature, not text; `FontPreview` still has them. One the
+    // user has too stays, since a style may already use it.
+    const [appFonts] = await fontPaths()
+    const handwriting: readonly string[] = SIGNATURE_FONTS.filter((family) =>
+        variants.get(family)?.every((file) => file !== null && isInside(file, appFonts!)),
+    )
+    return {
+        fonts: fonts.filter((f) => !handwriting.includes(f)),
+        systemFonts: [...system.keys()],
+        installedFonts: installed,
+    }
 }
 
 /** How a family name and a font file name are matched: template export takes files by this prefix. */

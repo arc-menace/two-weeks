@@ -55,6 +55,13 @@ describe('ProposalDiff', () => {
         ])
     })
 
+    // jsdom has no hit testing, so only that they are raised; dev/harness/?fixture=proposalDiff clicks them.
+    it("lifts the buttons over Monaco's text layer, which would take the clicks", async () => {
+        await mountDiff()
+        const zone = buttons('Accept')[0].element.closest<HTMLElement>('[monaco-view-zone]')
+        expect(zone?.style.zIndex).toBe('1')
+    })
+
     it("disables a stale hunk's Accept and says why", async () => {
         await mountDiff([{ start: 8, end: 9 }])
         expect(buttons('Accept').map((b) => b.attributes('disabled') !== undefined)).toEqual([

@@ -45,6 +45,7 @@ import {
     StyleSchemaIn,
     StyleSchemaOf,
 } from '../render/renderDocument'
+import { isSignatureFile, readSignature, SIGNATURE_KEYS } from '../../shared/signature'
 import type { StyleSchema } from '../../shared/styleSettings'
 import { DocumentFolderPath, ReadDocument } from './documentFiles'
 import { GetResumeFolder, UserFontFolders } from './documentRoots'
@@ -136,7 +137,9 @@ export function shareableDocument(content: string, name: string) {
     for (const key of ['id', 'template', 'template-name', 'forkedFrom'])
         next = next === null ? null : withFrontMatterKey(next, key, null)
     const present = placeholderEntries().filter(([key]) => key in front.data!)
-    next = next === null ? null : withFrontMatterEntries(next, present)
+    // A signature is the sender's own, like the contact details (sc-792).
+    const unsigned = SIGNATURE_KEYS.map((key): [string, string[]] => [key, []])
+    next = next === null ? null : withFrontMatterEntries(next, [...present, ...unsigned])
     next = next === null ? null : withFrontMatterKey(next, 'template-name', JSON.stringify(name))
     if (next === null) throw new AppError('errors.documents.documentPackages.settingsBlockLocked')
     return next
@@ -272,6 +275,16 @@ const LOOK_PROBLEMS: Partial<Record<TemplateProblem, MessageKey>> = {
     tooLarge: 'errors.documents.documentPackages.look.tooLarge',
 }
 
+/** Whether `text` names the image file, and not one whose name only ends the same. */
+const mentions = (text: string, image: string) =>
+    [path.posix.basename(image), encodeURI(path.posix.basename(image))].some((name) =>
+        text
+            .toLowerCase()
+            .split(name.toLowerCase())
+            .slice(0, -1)
+            .some((before) => !/[\w-]$/.test(before)),
+    )
+
 async function exportSources(relative: string) {
     const doc = await ReadDocument(relative)
     const folder = await DocumentFolderPath(doc.path)
@@ -280,8 +293,9 @@ async function exportSources(relative: string) {
         name: doc.path.split('/').pop()!,
         templateName: front.templateName,
     })
+    const shared = shareableDocument(doc.content, name)
     const files: Record<string, Uint8Array> = {
-        [DOCUMENT_FILE]: Buffer.from(shareableDocument(doc.content, name)),
+        [DOCUMENT_FILE]: Buffer.from(shared),
     }
     const look = await documentLook(folder).catch((err: unknown) => {
         if (!(err instanceof TemplateError)) throw err
@@ -295,9 +309,18 @@ async function exportSources(relative: string) {
             sources.set(entry.name, path.join(folder, entry.name))
         else if (entry.isFile() && isLicense(entry.name))
             sources.set(entry.name, path.join(folder, entry.name))
+    const lookText = await readFile(look.file, 'utf8')
+    // Unused ones too: the app leaves a replaced signature in the folder. A picture the body
+    // or the look shows stays whatever its name, or the shared copy wouldn't render.
+    const signature = path.posix.normalize(`/${readSignature(front.data).image}`).slice(1)
     for (const image of await imagesIn(folder))
-        sources.set(image, path.join(folder, ...image.split('/')))
-    const families = templateFonts(await readFile(look.file, 'utf8'))
+        if (
+            (!isSignatureFile(image) && image.toLowerCase() !== signature.toLowerCase()) ||
+            mentions(shared, image) ||
+            mentions(lookText, image)
+        )
+            sources.set(image, path.join(folder, ...image.split('/')))
+    const families = templateFonts(lookText)
     for (const family of frontMatterFonts(await StyleSchemaOf(doc.path), front.data ?? {}))
         families.add(family)
     const { open, licensed } = await byLicense(await fontsFor(families))
