@@ -196,6 +196,20 @@
                             {{ $t('resume.documentDetails.addAddressLine') }}
                         </AppButton>
                     </fieldset>
+                    <SignatureField
+                        v-if="kind === 'cover-letter'"
+                        :path="doc.path"
+                        :name="details.values.name"
+                        :signature="signature"
+                        :locked="locked"
+                        @change="(next) => write(signatureEntries(next))"
+                    />
+                    <ClosingField
+                        v-if="kind === 'cover-letter'"
+                        :position="readClosing(front.data)"
+                        :locked="locked"
+                        @change="(next) => write([closingEntry(next)])"
+                    />
                     <AppButton
                         variant="tonal"
                         size="small"
@@ -248,11 +262,14 @@ import {
     type DetailKey,
 } from '../../shared/documentDetails'
 import { profileEntries, starterProfile } from '../../shared/documentStarters'
+import { closingEntry, readClosing, readSignature, signatureEntries } from '../../shared/signature'
 import type { ProfileLink } from '../../models/userModels'
 import { useUserStore } from '../../store/user'
 import { t } from '../../i18n'
 import AppButton from '../ui/AppButton.vue'
 import TextField from '../ui/TextField.vue'
+import ClosingField from './ClosingField.vue'
+import SignatureField from './SignatureField.vue'
 import IconArrowDown from '../../assets/icons/arrow-down.svg?component'
 import IconArrowUp from '../../assets/icons/arrow-up.svg?component'
 import IconChevronDown from '../../assets/icons/chevron-down.svg?component'
@@ -275,6 +292,7 @@ onBeforeUnmount(() => sub.dispose())
 
 const front = computed(() => parseFrontMatter(content.value))
 const details = computed(() => readDetails(front.value.data))
+const signature = computed(() => readSignature(front.value.data))
 const kind = computed(() => front.value.kind)
 const keys = computed(() => detailKeysFor(kind.value))
 const locked = computed(() => !!front.value.error)

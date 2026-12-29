@@ -63,6 +63,7 @@
             "openBackup": "Choose a backup",
             "importTemplate": "Import a template",
             "addFont": "Add a font",
+            "signature": "Choose your signature",
             "exportDocument": "Export document",
             "importApplications": "Import applications",
             "importResume": "Import from resume",
@@ -1959,6 +1960,7 @@
                 "pandocSilent": "pandoc failed without a message",
                 "typstSilent": "typst failed without a message",
                 "fontMissing": "Font “{name}” isn't available, so the style's fallback was used",
+                "signatureImage": "The signature image “{name}” is missing or isn't a picture the PDF can use",
                 "styleMissingExport": "style.typ doesn't define {name}",
                 "styleError": "style.typ: {message}",
                 "kindMismatch": {
@@ -2399,6 +2401,46 @@
             "insertDetailsHint": "Fill the header from your profile",
             "insertDetailsNeedsProfile": "Add your details to your profile in the Journal first",
             "fixSettings": "Fix the settings block at the top of the document to edit its details."
+        },
+        "signatureField": {
+            "title": "Signature",
+            "none": "None",
+            "typed": "Typed",
+            "image": "Image",
+            "needsName": "Add your name above to sign with it.",
+            "text": "Signature text",
+            "sameAsName": "Same as name",
+            "font": "Handwriting",
+            "chooseImage": "Choose image…",
+            "draw": "Draw…",
+            "imageHint": "A PNG with a clear background looks best.",
+            "size": "Signature size",
+            "small": "Small",
+            "medium": "Medium",
+            "large": "Large",
+            "templateHint": "Sign your cover letter template, and new letters made from it are signed too."
+        },
+        "closingField": {
+            "title": "Closing position",
+            "belowText": "Below the text",
+            "bottomLeft": "Bottom left",
+            "bottomRight": "Bottom right",
+            "hint": "Moves your sign-off, signature and name together."
+        },
+        "savedSignatures": {
+            "title": "Saved signatures",
+            "use": "Use saved signature {number}",
+            "remove": "Remove saved signature {number}",
+            "removePrompt": "Remove this saved signature? Letters signed with it stay signed.",
+            "removeConfirm": "Remove"
+        },
+        "signaturePad": {
+            "title": "Draw your signature",
+            "pad": "Signature pad",
+            "hint": "Sign with a mouse, trackpad, finger or pen.",
+            "clear": "Clear",
+            "use": "Use signature",
+            "failed": "Couldn't turn the drawing into an image"
         },
         "documentHeader": {
             "textOptions": "Text options",
@@ -4427,6 +4469,11 @@
                 "styleTooLarge": "the style is too large",
                 "ownStyle": "{path} can't take its own style",
                 "deviceSettingsNotFound": "device settings not found"
+            },
+            "signature": {
+                "tooLarge": "The signature image is over {limit} MB",
+                "notImage": "Pick a PNG, JPEG or WebP image",
+                "notSaved": "That isn't a saved signature"
             },
             "documentVersions": {
                 "unknownVersion": "unknown version",

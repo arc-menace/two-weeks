@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { IpcContract } from '../../../src/shared/ipcContract'
 import { IMPORT_EXTENSIONS } from '../../../src/shared/applicationImport'
+import { SIGNATURE_EXTENSIONS } from '../../../src/shared/signature'
 import { FONT_FILE_EXTENSIONS } from '../../../src/main/render/fonts'
 
 type Handle = (event: unknown, ...args: unknown[]) => Promise<unknown>
@@ -35,6 +36,7 @@ const picked = vi.hoisted(() => ({
     OpenDocumentPackage: vi.fn(),
     ExportDocumentAs: vi.fn(),
     AddFontFile: vi.fn(),
+    AddSignatureFile: vi.fn(),
     OpenImportFile: vi.fn(),
     SavePdfAs: vi.fn(),
     OpenCalendarFile: vi.fn(),
@@ -62,6 +64,10 @@ vi.mock('../../../src/main/documents/documentPackages', async (original) => ({
 vi.mock('../../../src/main/render/fonts', async (original) => ({
     ...(await original()),
     AddFontFile: picked.AddFontFile,
+}))
+vi.mock('../../../src/main/documents/signature', async (original) => ({
+    ...(await original()),
+    AddSignatureFile: picked.AddSignatureFile,
 }))
 vi.mock('../../../src/main/import/table', async (original) => ({
     ...(await original()),
@@ -199,6 +205,18 @@ const openPicks: [
         },
         picked.AddFontFile,
         [PATH],
+        null,
+    ],
+    [
+        'documents:pickSignature',
+        () => invoke('documents:pickSignature', 'jobs/Acme'),
+        {
+            title: 'Choose your signature',
+            properties: ['openFile'],
+            filters: [{ name: 'Images', extensions: [...SIGNATURE_EXTENSIONS] }],
+        },
+        picked.AddSignatureFile,
+        ['jobs/Acme', PATH],
         null,
     ],
     [

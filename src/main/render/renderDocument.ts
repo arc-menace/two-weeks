@@ -33,6 +33,7 @@ import {
     STYLE_FILE,
     type DocumentKind,
 } from '../../shared/documents'
+import { CLOSING_KEY, readSignature, SIGNATURE_KEYS } from '../../shared/signature'
 import { declaredValues, schemaFrom, type StyleSchema } from '../../shared/styleSettings'
 import {
     RENDER_TOOLS,
@@ -501,7 +502,11 @@ async function render(
 
     // Declared settings go to typst as JSON in sys.inputs, so no value is ever typst source.
     const declared: string[] = []
-    const fontKeys = ['font']
+    const fontKeys = ['font', 'signature-font']
+    const metadata: string[] = []
+    // As written: read as markdown, `Jane's.png` gets a curly quote and names no file.
+    const { image } = readSignature(front.data)
+    if (image && front.kind === 'cover-letter') metadata.push(`--metadata=signature-image:${image}`)
     // A converted full template's are saved beside it (sc-324); its glue decode reads them the same way.
     const schema = style
         ? await styleSchemaIn(folder, fonts, signal)
@@ -511,6 +516,12 @@ async function render(
     if (!style && schema.kind === 'error') return failure(key, schema.message, null)
     if (schema.kind === 'declared') {
         for (const s of schema.settings) if (s.type === 'font') fontKeys.push(s.key)
+        // Looks from before the app had signatures may have their own setting by that name.
+        const taken: readonly string[] = SIGNATURE_KEYS
+        if (schema.settings.some((s) => taken.includes(s.key)))
+            metadata.push('--metadata=tw-own-signature:true')
+        if (schema.settings.some((s) => s.key === CLOSING_KEY))
+            metadata.push('--metadata=tw-own-closing:true')
         const checked = declaredValues(schema.settings, front.data)
         if ('key' in checked) return failure(key, checked.message, settingLine(source, checked.key))
         if (Object.keys(checked.values).length > 0)
@@ -528,6 +539,7 @@ async function render(
             `--lua-filter=${path.join(templateFolder, 'two-weeks.lua')}`,
             // Keeps a pandoc setup in the user's home folder out of the output.
             `--data-dir=${templateFolder}`,
+            ...metadata,
         ],
         source,
         signal,
@@ -578,6 +590,11 @@ async function render(
             }
             if (contract) return failure(key, contract.message, null)
             const typstLines = pandoc.stdout.split(/\r?\n/)
+            // The filter's line for a signature image (sc-792), which no markdown line made.
+            if (error.line !== null && typstLines[error.line - 1]?.endsWith('// tw-signature')) {
+                const message = t('main.render.renderDocument.signatureImage', { name: image })
+                return failure(key, message, settingLine(source, 'signature-image'))
+            }
             const line = markdownLine(source, typstLines, error.line)
             // A full template's literal lines reach the source as written.
             const styleLine =

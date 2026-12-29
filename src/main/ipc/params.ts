@@ -1172,6 +1172,13 @@ export const PARAMS: { [K in keyof IpcContract]: ParamChecks<Parameters<IpcContr
     'documents:addSystemFont': [['family', str]],
     'documents:fontPreview': [['family', str]],
     'documents:addFont': [],
+    'documents:pickSignature': [['path', str]],
+    'documents:saveSignature': [
+        ['path', str],
+        ['bytes', bytes],
+    ],
+    'documents:savedSignatures': [],
+    'documents:removeSignature': [['name', str]],
     'documents:styleSchema': [['path', str]],
     'documents:check': [
         ['path', str],

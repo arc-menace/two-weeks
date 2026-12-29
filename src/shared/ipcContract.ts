@@ -147,6 +147,7 @@ import type {
 } from './documents'
 import type { DataChanges } from './dataChanges'
 import type { DocumentImport } from './documentPackages'
+import type { SavedSignature } from './signature'
 import type { TemplateChanges } from './templateChanges'
 import type {
     ResumeFolderChange,
@@ -597,6 +598,14 @@ export type IpcContract = {
     'documents:fontPreview': (family: string) => Promise<Uint8Array | null>
     /** Opens a file dialog for a .ttf/.otf and copies it into `.fonts/`; null when cancelled. */
     'documents:addFont': () => Promise<AddedFont | null>
+    /** Opens an image dialog and copies the pick into the letter's folder as its signature (sc-792); its name there, or null when cancelled. */
+    'documents:pickSignature': (path: string) => Promise<string | null>
+    /** Writes a drawn or saved signature into the letter's folder and keeps it for others; its name there. */
+    'documents:saveSignature': (path: string, bytes: Uint8Array) => Promise<string>
+    /** Every signature kept in the resume folder's `.signatures/`, newest first. */
+    'documents:savedSignatures': () => Promise<SavedSignature[]>
+    /** Moves a kept signature to the trash; letters signed with it keep theirs. */
+    'documents:removeSignature': (name: string) => Promise<void>
     /** The settings the document's saved style.typ declares (sc-320), cached per file stamp. */
     'documents:styleSchema': (path: string) => Promise<StyleSchema>
     /** The resume checks on the saved file's PDF, with the user's settings; `trackerId`'s listing skills feed Listing skills (sc-448). */
@@ -1092,6 +1101,10 @@ export const apiChannels = {
     addSystemFont: 'documents:addSystemFont',
     fontPreview: 'documents:fontPreview',
     addFont: 'documents:addFont',
+    pickSignature: 'documents:pickSignature',
+    saveSignature: 'documents:saveSignature',
+    savedSignatures: 'documents:savedSignatures',
+    removeSignature: 'documents:removeSignature',
     styleSchema: 'documents:styleSchema',
     readRenderedPdf: 'documents:readRenderedPdf',
     readPdf: 'documents:readPdf',

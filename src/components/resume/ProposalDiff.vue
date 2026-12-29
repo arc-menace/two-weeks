@@ -93,6 +93,8 @@ function placeZones(changes: monaco.editor.ILineChange[]) {
         for (const zone of zones.value) accessor.removeZone(zone.id)
         zones.value = changes.map((change) => {
             const node = document.createElement('div')
+            // Monaco draws its text layer over the zones, which would take every click.
+            node.style.zIndex = '1'
             const id = accessor.addZone({
                 // A deletion has no lines of its own, so its zone goes after the line before it.
                 afterLineNumber: change.modifiedEndLineNumber || change.modifiedStartLineNumber,

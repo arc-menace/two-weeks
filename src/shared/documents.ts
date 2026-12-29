@@ -32,6 +32,9 @@ export const DOCUMENT_FILES = [
 /** The user's own fonts, in the resume folder, on typst's font path for every document. */
 export const USER_FONTS_FOLDER = '.fonts'
 
+/** The user's signatures, in the primary resume folder, to sign any letter with (sc-792). */
+export const SIGNATURES_FOLDER = '.signatures'
+
 /** Larger than any resume by far; stops a stray huge file hanging a read. */
 export const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024
 

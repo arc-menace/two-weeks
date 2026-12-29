@@ -244,8 +244,9 @@ export function starterContent(
             : [
                   ...header(profile),
                   '# date: defaults to today',
-                  'recipient: Hiring Manager',
-                  // Commented so a letter can't go out with a made-up title or street (sc-411).
+                  // Commented so a letter can't go out with a made-up title or street (sc-411), or
+                  // "Hiring Manager" over a greeting that says it again.
+                  '# recipient: Jordan Lee',
                   '# recipient-title: Engineering Manager',
                   'company: Company Name',
                   '# address:',

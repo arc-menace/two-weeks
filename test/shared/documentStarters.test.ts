@@ -13,11 +13,15 @@ import {
 describe('the starter cover letter', () => {
     const letter = starterContent('cover-letter', 'x', starterProfile(null))
 
-    it('has the recipient title and address only as comments', () => {
+    it('has the recipient and address only as comments', () => {
         const data = parseFrontMatter(letter).data!
+        expect(data).not.toHaveProperty('recipient')
         expect(data).not.toHaveProperty('recipient-title')
         expect(data).not.toHaveProperty('address')
-        expect(letter).toContain('\n# recipient-title: Engineering Manager\n')
+        expect(letter).toContain(
+            '\n# recipient: Jordan Lee\n# recipient-title: Engineering Manager\n',
+        )
+        expect(letter).toContain('\nDear Hiring Manager,\n')
         expect(letter).toContain('\n# address:\n#   - 100 Main Street\n#   - City, ST 00000\n')
     })
 

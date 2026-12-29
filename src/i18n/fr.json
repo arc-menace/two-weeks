@@ -63,6 +63,7 @@
             "openBackup": "Choisir une sauvegarde",
             "importTemplate": "Importer un modèle",
             "addFont": "Ajouter une police",
+            "signature": "Choisir votre signature",
             "exportDocument": "Exporter le document",
             "importApplications": "Importer des candidatures",
             "importResume": "Importer depuis un CV",
@@ -1959,6 +1960,7 @@
                 "pandocSilent": "pandoc a échoué sans message",
                 "typstSilent": "typst a échoué sans message",
                 "fontMissing": "La police « {name} » n’est pas disponible ; la police de remplacement du style a été utilisée",
+                "signatureImage": "L’image de signature « {name} » est introuvable ou n’est pas une image utilisable dans le PDF",
                 "styleMissingExport": "style.typ ne définit pas {name}",
                 "styleError": "style.typ : {message}",
                 "kindMismatch": {
@@ -2399,6 +2401,46 @@
             "insertDetailsHint": "Remplir l’en-tête depuis votre profil",
             "insertDetailsNeedsProfile": "Ajoutez d’abord vos coordonnées à votre profil dans le journal",
             "fixSettings": "Corrigez le bloc de paramètres en haut du document pour modifier ses détails."
+        },
+        "signatureField": {
+            "title": "Signature",
+            "none": "Aucune",
+            "typed": "Saisie",
+            "image": "Image",
+            "needsName": "Ajoutez votre nom ci-dessus pour signer avec.",
+            "text": "Texte de la signature",
+            "sameAsName": "Identique au nom",
+            "font": "Écriture manuscrite",
+            "chooseImage": "Choisir une image…",
+            "draw": "Dessiner…",
+            "imageHint": "Un PNG à fond transparent donne le meilleur résultat.",
+            "size": "Taille de la signature",
+            "small": "Petite",
+            "medium": "Moyenne",
+            "large": "Grande",
+            "templateHint": "Signez votre modèle de lettre de motivation, et les nouvelles lettres créées à partir de lui seront signées aussi."
+        },
+        "closingField": {
+            "title": "Position de la conclusion",
+            "belowText": "Sous le texte",
+            "bottomLeft": "En bas à gauche",
+            "bottomRight": "En bas à droite",
+            "hint": "Déplace ensemble la formule de politesse, la signature et le nom."
+        },
+        "savedSignatures": {
+            "title": "Signatures enregistrées",
+            "use": "Utiliser la signature enregistrée {number}",
+            "remove": "Retirer la signature enregistrée {number}",
+            "removePrompt": "Retirer cette signature enregistrée ? Les lettres signées avec elle le restent.",
+            "removeConfirm": "Retirer"
+        },
+        "signaturePad": {
+            "title": "Dessiner votre signature",
+            "pad": "Zone de signature",
+            "hint": "Signez à la souris, au trackpad, au doigt ou au stylet.",
+            "clear": "Effacer",
+            "use": "Utiliser la signature",
+            "failed": "Impossible de convertir le dessin en image"
         },
         "documentHeader": {
             "textOptions": "Options de texte",
@@ -4427,6 +4469,11 @@
                 "styleTooLarge": "le style est trop volumineux",
                 "ownStyle": "{path} ne peut pas reprendre son propre style",
                 "deviceSettingsNotFound": "paramètres de l’appareil introuvables"
+            },
+            "signature": {
+                "tooLarge": "L’image de signature dépasse {limit} Mo",
+                "notImage": "Choisissez une image PNG, JPEG ou WebP",
+                "notSaved": "Ce n’est pas une signature enregistrée"
             },
             "documentVersions": {
                 "unknownVersion": "version inconnue",

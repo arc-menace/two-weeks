@@ -63,6 +63,7 @@
             "openBackup": "Elegir un respaldo",
             "importTemplate": "Importar una plantilla",
             "addFont": "Agregar una fuente",
+            "signature": "Elige tu firma",
             "exportDocument": "Exportar documento",
             "importApplications": "Importar postulaciones",
             "importResume": "Importar desde un CV",
@@ -1959,6 +1960,7 @@
                 "pandocSilent": "pandoc falló sin dar un mensaje",
                 "typstSilent": "typst falló sin dar un mensaje",
                 "fontMissing": "La fuente “{name}” no está disponible, así que se usó la alternativa del estilo",
+                "signatureImage": "La imagen de la firma “{name}” no está o no es una imagen que el PDF pueda usar",
                 "styleMissingExport": "style.typ no define {name}",
                 "styleError": "style.typ: {message}",
                 "kindMismatch": {
@@ -2399,6 +2401,46 @@
             "insertDetailsHint": "Completa el encabezado con tu perfil",
             "insertDetailsNeedsProfile": "Primero agrega tus datos a tu perfil en la bitácora",
             "fixSettings": "Corrige el bloque de ajustes al inicio del documento para editar sus detalles."
+        },
+        "signatureField": {
+            "title": "Firma",
+            "none": "Ninguna",
+            "typed": "Escrita",
+            "image": "Imagen",
+            "needsName": "Agrega tu nombre arriba para firmar con él.",
+            "text": "Texto de la firma",
+            "sameAsName": "Igual que el nombre",
+            "font": "Letra manuscrita",
+            "chooseImage": "Elegir imagen…",
+            "draw": "Dibujar…",
+            "imageHint": "Un PNG con fondo transparente se ve mejor.",
+            "size": "Tamaño de la firma",
+            "small": "Pequeña",
+            "medium": "Mediana",
+            "large": "Grande",
+            "templateHint": "Firma tu plantilla de carta de presentación y las cartas nuevas que hagas con ella también irán firmadas."
+        },
+        "closingField": {
+            "title": "Posición del cierre",
+            "belowText": "Debajo del texto",
+            "bottomLeft": "Abajo a la izquierda",
+            "bottomRight": "Abajo a la derecha",
+            "hint": "Mueve juntos la despedida, la firma y el nombre."
+        },
+        "savedSignatures": {
+            "title": "Firmas guardadas",
+            "use": "Usar la firma guardada {number}",
+            "remove": "Quitar la firma guardada {number}",
+            "removePrompt": "¿Quitar esta firma guardada? Las cartas firmadas con ella seguirán firmadas.",
+            "removeConfirm": "Quitar"
+        },
+        "signaturePad": {
+            "title": "Dibuja tu firma",
+            "pad": "Área para firmar",
+            "hint": "Firma con el mouse, el trackpad, el dedo o un lápiz digital.",
+            "clear": "Borrar",
+            "use": "Usar firma",
+            "failed": "No se pudo convertir el dibujo en una imagen"
         },
         "documentHeader": {
             "textOptions": "Opciones de texto",
@@ -4427,6 +4469,11 @@
                 "styleTooLarge": "el estilo es demasiado grande",
                 "ownStyle": "{path} no puede tomar su propio estilo",
                 "deviceSettingsNotFound": "no se encontraron los ajustes del dispositivo"
+            },
+            "signature": {
+                "tooLarge": "La imagen de la firma pesa más de {limit} MB",
+                "notImage": "Elige una imagen PNG, JPEG o WebP",
+                "notSaved": "Esa no es una firma guardada"
             },
             "documentVersions": {
                 "unknownVersion": "versión desconocida",
