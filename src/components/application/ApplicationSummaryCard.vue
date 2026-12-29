@@ -17,7 +17,7 @@
         @dragend="endDrag"
     >
         <button
-            v-if="collapsed"
+            v-if="size === 'logo'"
             type="button"
             class="tw-card-target flex h-[52px] w-full items-center justify-center"
             :aria-label="collapsedLabel"
@@ -34,7 +34,14 @@
                 <IconBuilding class="h-5 w-5" />
             </span>
         </button>
-        <div v-else class="tw-contents flex flex-col gap-3 p-4" :class="{ 'tw-sliding': slide }">
+        <div
+            v-else
+            class="tw-contents flex flex-col gap-3 p-(--card-padding)"
+            :class="[
+                size === 'compact' ? '[--card-padding:12px]' : '[--card-padding:16px]',
+                { 'tw-sliding': slide },
+            ]"
+        >
             <!-- Identity: what the job is, and how much the user wants it. -->
             <div class="flex items-start gap-3">
                 <!-- Beside the text rather than inline, so it's big enough to recognise at a glance. -->
@@ -89,7 +96,7 @@
                         </span>
                     </p>
                     <!-- Counts, then the weighted score in the details pane's colors. -->
-                    <p v-if="proCon" class="mt-1 text-sm">
+                    <p v-if="size === 'large' && proCon" class="mt-1 text-sm">
                         <span class="text-ink-soft">
                             {{
                                 $t(
@@ -126,7 +133,11 @@
                     </p>
                 </div>
                 <!-- Above the title's stretched button, so it's clicked and reached on its own. -->
-                <FavoriteToggle :tracker="applicationTracker" class="relative z-10 -mt-1 -me-1" />
+                <FavoriteToggle
+                    v-if="size === 'large'"
+                    :tracker="applicationTracker"
+                    class="relative z-10 -mt-1 -me-1"
+                />
             </div>
 
             <!-- Where the application stands, under the text it belongs to.
@@ -134,7 +145,7 @@
                  sometimes selects and sometimes completes a step would be a
                  coin toss. Completing happens on the details page. -->
             <ApplicationTimelineSummary
-                v-if="applicationTracker.statuses.length"
+                v-if="size === 'large' && applicationTracker.statuses.length"
                 :statuses="applicationTracker.statuses"
                 :auto-complete="userStore.autoCompleteStatuses"
                 :now="now"
@@ -151,6 +162,7 @@ import { computed, useId } from 'vue'
 
 import ApplicationTimelineSummary from './ApplicationTimelineSummary.vue'
 import CompanyLogo from '../company/CompanyLogo.vue'
+import type { CardSize } from './cardSize'
 import FavoriteToggle from './FavoriteToggle.vue'
 import IconBuilding from '../../assets/icons/building.svg?component'
 import type { ListSlide } from '../../composables/collapsibleList'
@@ -175,12 +187,12 @@ const props = withDefaults(
         now?: Date
         /** Deeper when the cards sit under group headings, so each group's cards nest under it. */
         headingLevel?: 3 | 4
-        /** Only the logo, for the applications page's collapsed list. */
-        collapsed?: boolean
+        /** The applications page's list can show less: `compact` stops at the pay, `logo` is only that. */
+        size?: CardSize
         /** The list's edge is moving over the cards; `shut` shrinks each one into its logo. */
         slide?: ListSlide
     }>(),
-    { now: undefined, headingLevel: 3, collapsed: false, slide: undefined },
+    { now: undefined, headingLevel: 3, size: 'large', slide: undefined },
 )
 
 const emit = defineEmits<{ select: [trackerId: string, pin: boolean] }>()
@@ -275,7 +287,7 @@ const pay = computed(() => {
     animation-name: fade;
 }
 
-/* From the card's 16px padding to the middle of the 52px button. */
+/* From the card's padding to the middle of the 52px button. */
 .tw-shut .tw-contents > :first-child > .tw-logo {
     animation-name: logo;
 }
@@ -294,7 +306,7 @@ const pay = computed(() => {
 
 @keyframes logo {
     to {
-        transform: translate(-10px, -10px);
+        transform: translate(calc(6px - var(--card-padding)), calc(6px - var(--card-padding)));
     }
 }
 </style>

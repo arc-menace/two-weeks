@@ -2083,8 +2083,12 @@
         },
         "applications": {
             "heading": "Candidatures",
-            "collapseList": "Réduire la liste des candidatures",
-            "expandList": "Développer la liste des candidatures"
+            "cardSize": "Taille des cartes",
+            "cardSizes": {
+                "logo": "Logos seuls",
+                "compact": "Cartes compactes",
+                "large": "Grandes cartes"
+            }
         },
         "companies": {
             "heading": "Entreprises",

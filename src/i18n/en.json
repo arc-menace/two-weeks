@@ -2083,8 +2083,12 @@
         },
         "applications": {
             "heading": "Applications",
-            "collapseList": "Collapse the application list",
-            "expandList": "Expand the application list"
+            "cardSize": "Card size",
+            "cardSizes": {
+                "logo": "Logos only",
+                "compact": "Compact cards",
+                "large": "Large cards"
+            }
         },
         "companies": {
             "heading": "Companies",
