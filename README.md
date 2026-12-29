@@ -124,7 +124,7 @@ libSQL, Vitest.
 | `npm run db:migrate`    | apply migrations to the dev database by hand                                                      |
 | `npm run db:studio`     | open drizzle studio                                                                               |
 | `npm run db:seed`       | seed an empty db (`db:seed-force` appends anyway)                                                 |
-| `npm run tools:fetch`   | download pandoc and typst into `vendor/` (`-- --platform darwin --arch arm64` for another target) |
+| `npm run tools:fetch`   | download pandoc, typst and Node into `vendor/` (`-- --platform darwin --arch x64` for another target) |
 | `npm run cli`           | the `two-weeks` command in dev (see [`docs/cli.md`](docs/cli.md))                                 |
 | `npm run make`          | build installers (type-checks first)                                                              |
 

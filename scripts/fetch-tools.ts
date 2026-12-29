@@ -1,5 +1,5 @@
-// Downloads the pinned pandoc and typst into vendor/<platform>-<arch>/ and checks
-// each archive's sha256. `npm run tools:fetch` fetches for this machine; pass
+// Downloads the pinned pandoc, typst and Node (which the shipped CLI runs on, see scripts/build-cli.ts)
+// into vendor/<platform>-<arch>/ and checks each archive's sha256. `npm run tools:fetch` fetches for this machine; pass
 // `--platform darwin --arch x64` (Node's names) to fetch for another build target.
 // `--force` re-downloads a tool whose pinned version is already there.
 import { spawnSync } from 'node:child_process'
@@ -21,15 +21,18 @@ import { fileURLToPath } from 'node:url'
 
 const PANDOC = '3.12.1'
 const TYPST = '0.15.1'
+const NODE = '24.24.0'
 
-type Tool = 'pandoc' | 'typst'
+type Tool = 'pandoc' | 'typst' | 'node'
 type Asset = { url: string; sha256: string }
 
 const PANDOC_URL = `https://github.com/jgm/pandoc/releases/download/${PANDOC}`
 const TYPST_URL = `https://github.com/typst/typst/releases/download/v${TYPST}`
+const NODE_URL = `https://nodejs.org/dist/v${NODE}`
 
-// From the GitHub release pages. Bumping a version means replacing every hash and
-// the matching sections of THIRD_PARTY_NOTICES.txt.
+// From the GitHub release pages and Node's SHASUMS256.txt. Bumping a version means replacing every hash and
+// the matching sections of THIRD_PARTY_NOTICES.txt
+// (Node's license is copied from its archive instead).
 const ASSETS: Record<string, Record<Tool, Asset>> = {
     'win32-x64': {
         pandoc: {
@@ -39,6 +42,10 @@ const ASSETS: Record<string, Record<Tool, Asset>> = {
         typst: {
             url: `${TYPST_URL}/typst-x86_64-pc-windows-msvc.zip`,
             sha256: '19ce3551153c2fe7ee9fa2f95208310c8f4d3209fedb699e0333faf8913f6736',
+        },
+        node: {
+            url: `${NODE_URL}/node-v${NODE}-win-x64.zip`,
+            sha256: '97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc',
         },
     },
     'linux-x64': {
@@ -50,6 +57,10 @@ const ASSETS: Record<string, Record<Tool, Asset>> = {
             url: `${TYPST_URL}/typst-x86_64-unknown-linux-musl.tar.xz`,
             sha256: 'a6d077d0a95eed5a2eba715b2dae06be954f624ccbf85758a03f389ded33118c',
         },
+        node: {
+            url: `${NODE_URL}/node-v${NODE}-linux-x64.tar.xz`,
+            sha256: 'e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17',
+        },
     },
     'darwin-arm64': {
         pandoc: {
@@ -59,6 +70,10 @@ const ASSETS: Record<string, Record<Tool, Asset>> = {
         typst: {
             url: `${TYPST_URL}/typst-aarch64-apple-darwin.tar.xz`,
             sha256: '48f62ed034aa3a7978309579ac6ca00045e2ef0da73114e8af27cfd8e74dc05a',
+        },
+        node: {
+            url: `${NODE_URL}/node-v${NODE}-darwin-arm64.tar.xz`,
+            sha256: 'b44dda7ea8b483f634fc68905757ce3f75f20a52467d748a12dfc364eb605960',
         },
     },
     'darwin-x64': {
@@ -70,10 +85,17 @@ const ASSETS: Record<string, Record<Tool, Asset>> = {
             url: `${TYPST_URL}/typst-x86_64-apple-darwin.tar.xz`,
             sha256: '7f9fdd9584866245de9a79e0add8f9236fae6f40a8a45e2c4771ccc14db4e0fa',
         },
+        node: {
+            url: `${NODE_URL}/node-v${NODE}-darwin-x64.tar.xz`,
+            sha256: '9f749d88dc6e897408052afabe47634f9543b3f79a1e019324cbc8adba4c4862',
+        },
     },
 }
 
-const VERSIONS: Record<Tool, string> = { pandoc: PANDOC, typst: TYPST }
+/** Beside the binaries; packaging ships it as a notices file. */
+const NODE_LICENSE = 'node-LICENSE.txt'
+
+const VERSIONS: Record<Tool, string> = { pandoc: PANDOC, typst: TYPST, node: NODE }
 
 // Thrown rather than exiting so fetchTool's finally still removes its temp folder.
 class FetchError extends Error {}
@@ -149,6 +171,13 @@ async function fetchTool(tool: Tool, asset: Asset, target: string, dest: string)
         if (!binary) fail(`No ${exe} in ${path.basename(archive)}`)
         copyFileSync(binary, path.join(dest, exe))
         chmodSync(path.join(dest, exe), 0o755)
+        if (tool === 'node') {
+            const license = walk(out).find(
+                (file) => path.relative(out, file).split(path.sep).slice(1).join('/') === 'LICENSE',
+            )
+            if (!license) fail(`No LICENSE in ${path.basename(archive)}`)
+            copyFileSync(license, path.join(dest, NODE_LICENSE))
+        }
     } finally {
         rmSync(work, { recursive: true, force: true })
     }
@@ -157,8 +186,7 @@ async function fetchTool(tool: Tool, asset: Asset, target: string, dest: string)
 async function main() {
     const target = `${option('platform') ?? process.platform}-${option('arch') ?? process.arch}`
     const assets = ASSETS[target]
-    if (!assets)
-        fail(`No pinned pandoc/typst for ${target}. Known: ${Object.keys(ASSETS).join(', ')}`)
+    if (!assets) fail(`No pinned tools for ${target}. Known: ${Object.keys(ASSETS).join(', ')}`)
 
     const dest = fileURLToPath(new URL(`../vendor/${target}`, import.meta.url))
     mkdirSync(dest, { recursive: true })
@@ -168,7 +196,7 @@ async function main() {
         : {}
     const force = process.argv.includes('--force')
 
-    for (const tool of ['pandoc', 'typst'] as const) {
+    for (const tool of ['pandoc', 'typst', 'node'] as const) {
         const present = existsSync(path.join(dest, exeName(tool, target)))
         if (!force && present && stamp[tool] === VERSIONS[tool]) {
             console.log(`[tools] ${tool} ${VERSIONS[tool]} already in vendor/${target}`)

@@ -10,6 +10,7 @@ import { FusesPlugin } from '@electron-forge/plugin-fuses'
 import { FuseV1Options, FuseVersion } from '@electron/fuses'
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import { buildCli } from '../scripts/build-cli'
 import { patchDevAppIcon } from '../scripts/dev-app-icon'
 import { DMG_ICON_SIZE, DMG_ICONS, DMG_WINDOW } from '../scripts/dmg-layout'
 import { writeNpmNotices } from '../scripts/generate-notices'
@@ -23,6 +24,7 @@ const canBuildRpm = existsSync('/var/lib/rpm')
 // electron-installer-redhat's spec copies `usr/*` relative to rpmbuild's working directory. That was
 // BUILD/, where it stages the files, until rpm 4.20 moved the working directory a level down, so the
 // copy finds nothing. Same template with the path spelled out, which works on either side of that change.
+// It also turns off rpmbuild's strip, which rewrites binaries and could drop the script injected into the CLI's.
 // This runs for every forge command, so a missing optional package is left for the maker to report.
 function rpmSpecTemplate(): string | undefined {
     const from = path.resolve('node_modules/electron-installer-redhat/resources/spec.ejs')
@@ -33,7 +35,7 @@ function rpmSpecTemplate(): string | undefined {
         throw new Error("electron-installer-redhat's spec no longer copies usr/*")
     const to = path.resolve('.generated/rpm-spec.ejs')
     mkdirSync(path.dirname(to), { recursive: true })
-    writeFileSync(to, fixed)
+    writeFileSync(to, `%global __strip /bin/true\n${fixed}`)
     return to
 }
 
@@ -117,9 +119,11 @@ const config: ForgeConfig = {
         generateAssets: async () => writeNpmNotices(),
         preStart: async () => patchDevAppIcon(),
         // Only the target's pandoc and typst ship, from vendor/<platform>-<arch>/ (see
-        // scripts/fetch-tools.ts) to resources/vendor/. buildPath is resources/app.
+        // scripts/fetch-tools.ts) to resources/vendor/, and the `two-weeks` CLI built around that
+        // folder's Node to resources/cli/. All before signing. buildPath is resources/app.
         // Copies just the two binaries, so the versions.json stamp and strays stay behind.
         packageAfterCopy: async (_config, buildPath, _electronVersion, platform, arch) => {
+            const resources = path.join(buildPath, '..')
             const target = `${platform}-${arch}`
             const binaries = ['pandoc', 'typst'].map((tool) =>
                 platform === 'win32' ? `${tool}.exe` : tool,
@@ -132,10 +136,17 @@ const config: ForgeConfig = {
                     `vendor/${target} has no ${missing.join(' or ')}. Run: npm run tools:fetch -- --platform ${platform} --arch ${arch}`,
                 )
             }
-            const to = path.join(buildPath, '..', 'vendor')
+            const to = path.join(resources, 'vendor')
             mkdirSync(to, { recursive: true })
             for (const exe of binaries)
                 cpSync(path.resolve('vendor', target, exe), path.join(to, exe))
+            // A folder of its own: beside the app's binary the names would clash
+            const outDir = path.join(resources, 'cli')
+            await buildCli({ root: process.cwd(), platform, arch, version, outDir })
+            cpSync(
+                path.resolve('vendor', target, 'node-LICENSE.txt'),
+                path.join(resources, 'node-notices.txt'),
+            )
         },
     },
     makers: [

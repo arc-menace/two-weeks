@@ -60,6 +60,9 @@ export const startingFile = (userData: string) => path.join(userData, 'cli-start
 /** Written on every quit and deleted at startup, so the CLI can say why the app had stopped. */
 export const lastExitFile = (userData: string) => path.join(userData, 'last-exit.json')
 
+/** main.log for an installed app, which the CLI names when a start fails. */
+export const packagedLogFile = (userData: string) => path.join(userData, 'logs', 'main.log')
+
 export type LastExit = {
     reason: 'idle' | 'quit'
     /** ISO. */
