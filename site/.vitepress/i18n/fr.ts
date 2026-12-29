@@ -31,6 +31,17 @@ const fr: Catalog = {
         body: 'Il n’y a rien à cette adresse. <a>Aller à la page d’accueil</a>.',
     },
 
+    search: {
+        button: 'Rechercher',
+        title: 'Rechercher dans la documentation',
+        close: 'Fermer',
+        results: 'Résultats',
+        loading: 'Chargement…',
+        failed: 'La recherche n’a pas pu se charger. Vérifiez votre connexion, puis rechargez la page.',
+        none: ({ query }) => `Aucun résultat pour « ${query} ».`,
+        found: ({ count }) => (count === 1 ? '1 résultat' : `${count} résultats`),
+    },
+
     guide: {
         docs: 'Documentation',
         onThisPage: 'Sur cette page',

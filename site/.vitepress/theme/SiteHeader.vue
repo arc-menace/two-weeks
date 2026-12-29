@@ -6,6 +6,7 @@ import { isGuidePage } from './guide/nav'
 import { heroDownloadInView } from './heroDownload'
 import FaIcon from './home/FaIcon.vue'
 import LanguageLinks from './LanguageLinks.vue'
+import GuideSearch from './search/GuideSearch.vue'
 import SiteLogo from './SiteLogo.vue'
 import ThemeToggle from './ThemeToggle.vue'
 
@@ -15,10 +16,12 @@ const { t, englishPath, href } = useText()
 // Hidden while the home page's own Download button is in view, so there aren't two at once.
 const downloadAway = computed(() => englishPath.value === 'index.md' && heroDownloadInView.value)
 
+const inGuide = computed(() => !page.value.isNotFound && isGuidePage(englishPath.value))
+
 // Every guide page marks the one "Docs" link: as the page on the guide's index, and as the
 // section it is in on the rest, which the sidebar marks as the page.
 const docsCurrent = computed(() => {
-    if (page.value.isNotFound || !isGuidePage(englishPath.value)) return undefined
+    if (!inGuide.value) return undefined
     return englishPath.value === 'guide/index.md' ? 'page' : 'true'
 })
 
@@ -46,6 +49,7 @@ function onMenuClick(event: MouseEvent) {
             <a :href="href('/')" class="brand"
                 ><SiteLogo /><span class="brand-name">two weeks</span></a
             >
+            <GuideSearch v-if="inGuide" />
             <nav class="header-nav" :aria-label="t.layout.mainNav">
                 <a
                     :href="href('/download')"

@@ -22,10 +22,10 @@
   On a phone (any platform without an installer) the download page offers the page's link instead: the
   share sheet where the browser has one, else copy, plus a `mailto:` with no recipient, and the address
   in text for when neither works.
-  The header's phone row holds only the logo, Download and a menu button; Docs, GitHub, the theme
+  The header's phone row holds only the logo, Download, a menu button and, in the guide, the search button; Docs, GitHub, the theme
   toggle and the languages move into the menu, a native `popover`, so it opens and closes before the page hydrates. Four
   items don't fit one row at 375px, and a second row would cover too much once sticky. Where a longer word for
-  Download leaves no room for the name, the logo stands alone.
+  Download, or the guide's search button, leaves no room for the name, the logo stands alone.
   The download page's loader uses `theme/github.ts`, which never runs in the browser; its "Release notes" link
   goes to GitHub's latest release, as the site has no changelog page.
   `releases/latest` (the API call and the `/download/` links) skips releases marked pre-release, so a beta
@@ -123,6 +123,19 @@ UI's word, where `features.md` says "step") and "dialog" for any modal.
 app's own Resume guide (`src/assets/resume-guide.md`: the style
 contract, declared settings, advanced styles, render limits), so a change to one goes in both. Its typst
 examples were compiled with the vendored typst; recompile any that change.
+
+**The guide's search runs in the browser over a static MiniSearch index** (`theme/search/`, sc-568).
+`.vitepress/guideSearch.ts` renders the guide's markdown and splits it at the headings into one index per
+language, a `virtual:guide-index/<language>` module fetched, with MiniSearch, when the search first opens
+(about 95 KB gzipped).
+- VitePress's local search is MiniSearch too, but its index covers every page, keeps no text for excerpts and
+  leaves `&quot;` and the like in it. Changing that goes through private, underscored options. Pagefind
+  indexes the built HTML, so it wouldn't work in `npm run dev` or a test without a build, and it brings a
+  WebAssembly binary.
+- Sections with the words exactly as typed come first, so a piece of UI text finds the section quoting it.
+- Results are `role="option"` links the field points at with `aria-activedescendant`: focus stays in the
+  field, and a result can still be opened in a new tab.
+- No event is sent for a search: `privacy.md` promises that what is typed goes nowhere.
 
 ### Languages
 

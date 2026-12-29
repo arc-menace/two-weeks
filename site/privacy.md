@@ -207,6 +207,9 @@ A content blocker that blocks Umami stops all of this; the site works the same w
 The light or dark theme you pick and the position of the home page's "AI features" switch are
 remembered in your browser's local storage. They are never sent anywhere.
 
+Searching the docs runs in your browser, on an index it downloads from this site when you open the
+search. What you type isn't sent anywhere.
+
 The company lookup on the home page runs in your browser, and only when you press "Look up". It sends
 the website address you typed, or the company's name or registration number found from it, to:
 
