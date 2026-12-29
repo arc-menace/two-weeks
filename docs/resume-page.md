@@ -142,6 +142,9 @@ panes. No preview tab: documents are opened deliberately from the panel, so ever
   It opens by itself while the name is missing or a field it shows holds a starter placeholder, decided at mount so typing the
   name doesn't fold it away, and a toggle is kept per document in localStorage (`documentDetailsOpen`, by
   front matter id else path, the newest 200), since the choice is about that document's header.
+- A drawn signature (sc-792, `composables/signaturePad.ts`) is kept as strokes and drawn again at print size for the PNG,
+  rather than read off the pad's canvas. Drawing saves through the same image path as a picked file, so touch and pen support
+  is only the pad. A PNG rather than an SVG, so there is one kind of signature image to check and export.
 - Both edit helpers find a key's line by scanning lines, with `frontMatterKeyOf` decoding a quoted key the
   way YAML does (sc-704), rather than editing through the `yaml` AST: re-stringifying the block would lose
   the user's comments and formatting. The key line keeps its quotes on write.

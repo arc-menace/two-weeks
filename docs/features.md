@@ -3154,6 +3154,53 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   else of the link before it, else to "Add link".
 - RES-366: Removing a cover letter's address line moves focus to the "Remove address line <n>" button of the
   line that took its place, else of the line before it, else to "Add address line". (sc-720)
+- RES-385: A cover letter's Details panel ends its fields with "Signature": "None", "Typed" or "Image". It starts on
+  what the front matter says, "None" with neither `signature-font` nor `signature-image`. A resume has no
+  such field. (sc-792)
+- RES-386: "Typed" signs with the letter's `name` in a handwriting font, writing `signature-font`: Herr Von
+  Muellerhoff until another of the four is picked (Mrs Saint Delafield, Sacramento, Homemade Apple). Each
+  shows the name in itself, or its own name while there is none, with "Add your name above to sign with it."
+  over them; a letter with no name or text (RES-396) renders unsigned. The four aren't in the Style form's "Font"
+  list, unless the user has the font too. (sc-792)
+- RES-387: "Image" has "Choose image…" and "Draw…", and changes nothing until one gives an image. "Choose
+  image…" opens a dialog titled "Choose your signature" for a PNG, JPEG or WebP up to 5 MB; another file shows "Pick
+  a PNG, JPEG or WebP image" or "The signature image is over 5 MB". The image is copied into the letter's folder as `signature.png` (or
+  its own type), numbered (`signature-2.png`) rather than written over a different file, its name goes in
+  `signature-image` and shows beside the buttons, and `signature-font` is removed. (sc-792)
+- RES-388: "Draw…" opens "Draw your signature", a white pad to sign with a mouse, trackpad, finger or pen; a
+  pen's pressure widens the line, and a second finger or palm doesn't draw. "Clear" empties it. "Use signature" is
+  disabled with nothing drawn; it saves the drawing cropped to its ink, on a clear background, as in RES-387,
+  and closes. When that fails the pad stays open with the reason. "Cancel" and Escape
+  don't sign the letter, even while it saves. (sc-792)
+- RES-389: A signed letter shows "Signature size" ("Small", "Medium", "Large"), written as `signature-size` unless
+  Medium, and "Sign your cover letter template, and new letters made from it are signed too." "None" removes all
+  four keys and leaves the image file. Every change here undoes, renders and saves like typing. (sc-792)
+- RES-390: In the PDF the signature is above the last line that is only the letter's `name` (in any case), between
+  "Sincerely," and the name when they share a paragraph, or at the end with no such line. `\signature` alone
+  on a line, in a paragraph or not, puts it there instead, and prints nothing in an unsigned letter. It shows in every style, advanced
+  ones and letters made before this included, and an image too wide for the page shrinks to fit. (sc-792)
+- RES-391: A `signature-image` that is missing or isn't a picture fails the render on its front matter line with
+  "The signature image “<name>” is missing or isn't a picture the PDF can use". A `signature-size` that is
+  none of the three fails with "signature-size must be small, medium, or large, not "<value>"". (sc-792)
+- RES-392: Copies made with "New from template" keep the signature and its image. "Export…" leaves out the
+  four keys and every signature image in the folder, but keeps a picture the document or its style shows. (sc-792)
+- RES-393: Under a cover letter's signature fields, "Closing position" is "Below the text", "Bottom left" or "Bottom
+  right", signed or not. The last two put the closer (the sign-off line, signature, name and up to four paragraphs after)
+  at the foot of the page, the right one aligned right, and write `closing-position`; "Below the text" removes it.
+  The sign-off is the short line over the signature or name that doesn't end a sentence. Under another name than
+  `name`, the last two short lines move with the signature. A letter with no such ending, more after the name, or a
+  page break in it, is unchanged. Another value fails on its line with "closing-position must be
+  below-text, bottom-left, or bottom-right, not "<value>"". (sc-792)
+- RES-394: Each signature image chosen or drawn is kept once under "Saved signatures", above "Choose image…", newest
+  first, on every cover letter. Clicking one ("Use saved signature <n>") signs the letter with its own copy. Its trash button
+  ("Remove saved signature <n>") asks "Remove this saved signature? Letters signed with it stay signed." and moves it
+  to the trash. With none saved the list isn't there. (sc-792)
+- RES-395: In the PDF a signature image has the alternative text "Signature of <name>", or "Signature" with no `name`.
+  A typed one is real text. (sc-792)
+- RES-396: "Typed" has a "Signature text" box with "Same as name" beside it, checked by default: the box is disabled and shows
+  the letter's `name`. Unchecked, it can be edited, starting from the name; leaving it or Enter writes `signature-text`,
+  which the fonts and the PDF then show instead, with `name` unchanged. Checking it again, or leaving the box empty,
+  removes the key and signs with the name. The signature also goes above a last line that is just this text. (sc-792)
 
 ## Settings
 

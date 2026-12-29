@@ -46,6 +46,26 @@ EB Garamond
   License: SIL Open Font License 1.1, in typst-templates/fonts/EBGaramond-OFL.txt
   Source: https://github.com/octaviopardo/EBGaramond12
 
+Herr Von Muellerhoff (a cover letter signature font)
+  Copyright 2011 Alejandro Paul, with Reserved Font Name "Herr Von Muellerhoff"
+  License: SIL Open Font License 1.1, in typst-templates/fonts/HerrVonMuellerhoff-OFL.txt
+  Source: https://github.com/google/fonts/tree/main/ofl/herrvonmuellerhoff
+
+Mrs Saint Delafield (a cover letter signature font)
+  Copyright 2011 Alejandro Paul, with Reserved Font Name "Mrs Saint Delafield"
+  License: SIL Open Font License 1.1, in typst-templates/fonts/MrsSaintDelafield-OFL.txt
+  Source: https://github.com/google/fonts/tree/main/ofl/mrssaintdelafield
+
+Sacramento (a cover letter signature font)
+  Copyright 2012 Brian J. Bonislawsky DBA Astigmatic (AOETI), with Reserved Font Names 'Sacramento'
+  License: SIL Open Font License 1.1, in typst-templates/fonts/Sacramento-OFL.txt
+  Source: https://github.com/google/fonts/tree/main/ofl/sacramento
+
+Homemade Apple (a cover letter signature font)
+  Copyright Font Diner
+  License: Apache License 2.0, in typst-templates/fonts/HomemadeApple-LICENSE.txt
+  Source: https://github.com/google/fonts/tree/main/apache/homemadeapple
+
 OpenResume's resume parser (the resume checks; modified, in src/shared/openResume)
   Copyright the OpenResume authors
   License: GNU Affero General Public License, version 3, the license of two weeks itself

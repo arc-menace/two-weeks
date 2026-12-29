@@ -31,6 +31,11 @@ links:
 | `date`                                       | Cover letters: the date line, as written. Without it, today's date.                                                  |
 | `recipient`, `recipient-title`, `company`    | Cover letters: who the letter is to.                                                                                 |
 | `address`                                    | Cover letters: a list of address lines.                                                                              |
+| `signature-font`                             | Cover letters: signs with your `name` in this font. Made for it: Herr Von Muellerhoff, Mrs Saint Delafield, Sacramento and Homemade Apple. |
+| `signature-text`                             | Cover letters: what `signature-font` writes, when it isn't your `name`, like a short form of it.                      |
+| `signature-image`                            | Cover letters: signs with a picture in the document's folder instead, like `signature.png`.                          |
+| `signature-size`                             | Cover letters: `small`, `medium` (the default) or `large`.                                                           |
+| `closing-position`                           | Cover letters: where your sign-off, signature and name go: `below-text` (the default), `bottom-left` or `bottom-right`. |
 | `max-pages`                                  | This document's page limit for the Page count check, a whole number from 1 to 20. Without it, or with any other value, the "Page limit" in Settings applies. |
 | `template`, `template-name`                  | Set by "Make template" (see Templates and sharing).                                                                  |
 | `id`, `forkedFrom`                           | Set by the app. Leave them alone.                                                                                    |
@@ -68,6 +73,14 @@ A `|` anywhere in a `###` line splits it, even inside a word, so an entry headin
 - End a line with two spaces to break it without starting a new paragraph.
 - `---` alone on a line, with blank lines around it, draws a line across the page.
 - Tables, block quotes (`>`) and footnotes (`[^1]`) work, though a resume rarely needs them.
+
+### Signing a cover letter
+
+Pick "Typed" or "Image" under "Signature" in the "Details" bar. "Image" takes a picture of your signature, ideally a PNG with a clear background, or lets you draw one. Either way it is kept under "Saved signatures", so you can sign any other letter with a click. Sign your cover letter template and the letters you make from it are signed too. Exporting a template leaves the signature out.
+
+The signature goes above the last line that is just your `name`, or at the end of the letter when there is no such line. To put it somewhere else, write `\signature` alone on a line.
+
+"Closing position" moves your sign-off, signature and name together to the bottom left or bottom right of the page.
 
 ### Page breaks
 

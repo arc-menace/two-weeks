@@ -56,7 +56,7 @@ search this file for its ID to find the flow to rerun. Before a release, walk al
 | [Companies](#companies) | 4 | 1 | 2 | 1 |
 | [Company page](#company-page) | 6 | 0 | 1 | 5 |
 | [Journal](#journal) | 24 | 0 | 13 | 11 |
-| [Resumes](#resumes) | 40 | 2 | 33 | 5 |
+| [Resumes](#resumes) | 41 | 2 | 34 | 5 |
 | [Settings](#settings) | 16 | 0 | 7 | 9 |
 | [Keyboard shortcuts](#keyboard-shortcuts) | 3 | 0 | 2 | 1 |
 | [Accessibility](#accessibility) | 3 | 0 | 2 | 1 |
@@ -1939,6 +1939,28 @@ covers AI off, signed out and a provider that can't list its models.
 
 **Not automated:** remembering open or shut across restarts, renders after a field edit, hiding while comparing.
 
+### T-RES-41: Sign a cover letter
+
+**Manual:** [ ] · **Automated UI:** Partial — SignatureField.test.ts, signaturePad.test.ts
+**Covers:** RES-385–396
+**Setup:** a cover letter with your `name`, ending in "Sincerely," and that name; a PNG of a signature.
+
+- [ ] "Details" → "Signature" at the bottom, "None" picked. A resume has none.
+- [ ] "Typed" → your name in four handwriting fonts, the first picked; the PDF shows it above the typed name. Pick another → the PDF follows. Remove `name` → "Add your name above to sign with it.", PDF unsigned.
+- [ ] "Same as name" is checked and the box shows your name, disabled. Uncheck it, type a short form of your name → the fonts and the PDF's signature change, the name at the top doesn't. Check it → back to your name.
+- [ ] "Signature size" → "Small" and "Large" change the PDF; Mod+Z in the editor takes it back.
+- [ ] "Image", "Choose image…" → pick the PNG; it is copied into the letter's folder and shown in the PDF. Pick a different one → `signature-2.png`. A text file renamed to .png → "Pick a PNG, JPEG or WebP image".
+- [ ] "Draw…" → sign with a mouse, a trackpad, and a finger or pen if you have one; the line follows the pointer. "Clear" empties it; "Cancel" and Escape change nothing; "Use signature" → the drawing in the PDF, with no white box behind it.
+- [ ] Open another cover letter, "Image" → the signatures used so far under "Saved signatures"; click one → signed. Its trash button, "Remove" → gone from the list, both letters still signed.
+- [ ] Write `\signature` alone on a line higher up → the signature moves there.
+- [ ] Delete the image file → the render fails on the `signature-image` line, naming the file.
+- [ ] Sign a cover letter template, "New from template" → the new letter is signed. "Export…" the template → the zip has no `signature-` keys and no signature image.
+- [ ] Style form's "Font" list → none of the four handwriting fonts.
+- [ ] "Closing position" → "Bottom left" and "Bottom right" move "Sincerely,", the signature and the name to the foot of the page; "Below the text" puts them back.
+- [ ] "None" → the keys go, the image file stays.
+
+**Not automated:** the PDF, drawing with real input, the file dialog, copies and export.
+
 **Tabs and panes**
 
 ### T-RES-14: Document tabs, panes and PDF tabs
@@ -3387,7 +3409,8 @@ Every `.vue` file under `src/components/` and `src/pages/`, and the flows that r
 | `pages/ResumesPage.vue` | T-SHELL-3, T-RES-1, T-RES-5, T-RES-7, T-RES-8, T-RES-13, T-RES-24, T-RES-25, T-RES-35, T-RES-36, T-SET-9, T-KEY-1, T-KEY-2, T-BG-4, T-CLI-8 |
 | `pages/SettingsPage.vue` | T-NAV-2, T-TOUR-2, T-SET-1, T-SET-2, T-SET-3, T-SET-4, T-SET-5, T-SET-6, T-SET-7, T-SET-8, T-SET-9, T-SET-10, T-SET-11, T-SET-12, T-SET-13, T-SET-14, T-SET-15, T-SET-16, T-KEY-2, T-KEY-3, T-UNDO-1, T-UNDO-2, T-CLI-3, T-CLI-11 |
 | `resume/ClaimCheckView.vue` | T-RES-33 |
-| `resume/DocumentDetailsPanel.vue` | T-RES-39 |
+| `resume/ClosingField.vue` | T-RES-41 |
+| `resume/DocumentDetailsPanel.vue` | T-RES-39, T-RES-41 |
 | `resume/DocumentDiff.vue` | T-RES-18, T-RES-25 |
 | `resume/DocumentDiskNotice.vue` | T-RES-18, T-RES-19 |
 | `resume/DocumentHeader.vue` | T-RES-9, T-RES-11, T-RES-14, T-RES-20, T-RES-25, T-RES-30 |
@@ -3427,6 +3450,9 @@ Every `.vue` file under `src/components/` and `src/pages/`, and the flows that r
 | `resume/ResumeEmptyState.vue` | T-RES-1 |
 | `resume/ResumeWorkspace.vue` | T-RES-1, T-RES-37 |
 | `resume/StyleEditor.vue` | T-RES-10, T-RES-20 |
+| `resume/SavedSignatures.vue` | T-RES-41 |
+| `resume/SignatureField.vue` | T-RES-41 |
+| `resume/SignaturePadDialog.vue` | T-RES-41 |
 | `resume/StyleForm.vue` | T-RES-21, T-RES-22, T-RES-23 |
 | `resume/StyleHeader.vue` | T-RES-20, T-RES-40 |
 | `resume/TemplateChangesBanner.vue` | T-RES-26 |
@@ -3489,7 +3515,7 @@ Every `.vue` file under `src/components/` and `src/pages/`, and the flows that r
 | `ui/ResizeHandle.vue` | T-RES-1, T-RES-30 |
 | `ui/ScrollToTopButton.vue` | T-APPS-1, T-A11Y-3 |
 | `ui/SearchPicker.vue` | T-ADD-1, T-LIST-4, T-TL-2, T-TL-6, T-PPL-1, T-CO-5, T-JRN-4, T-JRN-12 |
-| `ui/SegmentedControl.vue` | T-TL-2, T-COS-2, T-SET-2, T-A11Y-1 |
+| `ui/SegmentedControl.vue` | T-TL-2, T-COS-2, T-RES-41, T-SET-2, T-A11Y-1 |
 | `ui/SelectField.vue` | T-SHELL-2, T-HOME-5, T-ADD-1, T-IMP-1, T-IMP-2, T-LIST-1, T-LIST-3, T-COMP-1, T-TL-2, T-Q-2, T-CO-4, T-JRN-10, T-JRN-13, T-JAI-1, T-JIMP-1, T-RES-6, T-RES-7, T-RES-8, T-RES-21, T-RES-23, T-RES-30, T-RES-35, T-SET-1, T-SET-5, T-SET-6, T-SET-7, T-SET-8, T-SET-11, T-DEV-3 |
 | `ui/SkillChip.vue` | T-ADD-3, T-LIST-4, T-DET-1, T-JRN-4, T-JRN-11 |
 | `ui/SwapTransition.vue` | T-JRN-2, T-JRN-4 |

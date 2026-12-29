@@ -63,6 +63,7 @@
             "openBackup": "Sicherung auswählen",
             "importTemplate": "Vorlage importieren",
             "addFont": "Schriftart hinzufügen",
+            "signature": "Unterschrift auswählen",
             "exportDocument": "Dokument exportieren",
             "importApplications": "Bewerbungen importieren",
             "importResume": "Aus Lebenslauf importieren"
@@ -1951,6 +1952,7 @@
                 "pandocSilent": "pandoc ist ohne Meldung fehlgeschlagen",
                 "typstSilent": "typst ist ohne Meldung fehlgeschlagen",
                 "fontMissing": "Die Schriftart „{name}“ ist nicht verfügbar, deshalb wurde die Ersatzschrift des Stils verwendet",
+                "signatureImage": "Das Unterschriftsbild „{name}“ fehlt oder ist kein Bild, das die PDF verwenden kann",
                 "styleMissingExport": "style.typ definiert {name} nicht",
                 "styleError": "style.typ: {message}",
                 "kindMismatch": {
@@ -2391,6 +2393,46 @@
             "insertDetailsHint": "Den Kopf aus deinem Profil ausfüllen",
             "insertDetailsNeedsProfile": "Trage deine Daten zuerst in deinem Profil im Journal ein",
             "fixSettings": "Korrigiere den Einstellungsblock am Anfang des Dokuments, um die Details zu bearbeiten."
+        },
+        "signatureField": {
+            "title": "Unterschrift",
+            "none": "Keine",
+            "typed": "Getippt",
+            "image": "Bild",
+            "needsName": "Gib oben deinen Namen ein, um damit zu unterschreiben.",
+            "text": "Text der Unterschrift",
+            "sameAsName": "Wie der Name",
+            "font": "Handschrift",
+            "chooseImage": "Bild auswählen …",
+            "draw": "Zeichnen …",
+            "imageHint": "Am besten sieht ein PNG mit transparentem Hintergrund aus.",
+            "size": "Größe der Unterschrift",
+            "small": "Klein",
+            "medium": "Mittel",
+            "large": "Groß",
+            "templateHint": "Unterschreibe deine Anschreiben-Vorlage, dann sind auch neue Anschreiben daraus unterschrieben."
+        },
+        "closingField": {
+            "title": "Position des Briefschlusses",
+            "belowText": "Unter dem Text",
+            "bottomLeft": "Unten links",
+            "bottomRight": "Unten rechts",
+            "hint": "Verschiebt Grußformel, Unterschrift und Namen zusammen."
+        },
+        "savedSignatures": {
+            "title": "Gespeicherte Unterschriften",
+            "use": "Gespeicherte Unterschrift {number} verwenden",
+            "remove": "Gespeicherte Unterschrift {number} entfernen",
+            "removePrompt": "Diese gespeicherte Unterschrift entfernen? Damit unterschriebene Anschreiben bleiben unterschrieben.",
+            "removeConfirm": "Entfernen"
+        },
+        "signaturePad": {
+            "title": "Unterschrift zeichnen",
+            "pad": "Unterschriftsfeld",
+            "hint": "Unterschreibe mit Maus, Trackpad, Finger oder Stift.",
+            "clear": "Leeren",
+            "use": "Unterschrift verwenden",
+            "failed": "Die Zeichnung konnte nicht in ein Bild umgewandelt werden"
         },
         "documentHeader": {
             "textOptions": "Textoptionen",
@@ -4385,6 +4427,11 @@
                 "styleTooLarge": "Der Stil ist zu groß",
                 "ownStyle": "{path} kann nicht den eigenen Stil übernehmen",
                 "deviceSettingsNotFound": "Geräteeinstellungen nicht gefunden"
+            },
+            "signature": {
+                "tooLarge": "Das Unterschriftsbild ist größer als {limit} MB",
+                "notImage": "Wähle ein PNG-, JPEG- oder WebP-Bild",
+                "notSaved": "Das ist keine gespeicherte Unterschrift"
             },
             "documentVersions": {
                 "unknownVersion": "Unbekannte Version",

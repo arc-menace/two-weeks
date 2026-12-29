@@ -183,6 +183,9 @@ Front matter, all optional:
   link opens). The contact line joins what is set with `|`. No `name`, no header.
 - Cover letter: `date` (else today, long form), `recipient`, `recipient-title`, `company`, `address` (a list of
   lines).
+- Signature (cover letters, sc-792): `signature-font` (a family; signs with `signature-text`, else `name`) or `signature-image` (a file in the
+  document's folder, wins over the font), `signature-size` (`small`, `medium`, `large`).
+- `closing-position` (cover letters, sc-792): `below-text` (default), `bottom-left` or `bottom-right`.
 - Settings: `paper` (`letter` default, or `a4`), `margin` (`0.6in` resume / `1in` letter; in, cm, mm or pt, up
   to 2in), `font-size` (`10.5pt` / `11pt`, 7 to 16, pt only; a bare number is pt), `accent` (`#rrggbb`, default
   `#1f4e79`, for the name, section headings and links).
@@ -250,6 +253,25 @@ Body:
   brackets give a plain image.
 - `contact` is always an array: the filter wraps it in `MetaList`, since an empty Lua table reached the
   template as `true` and a name with no contact details printed "true" (sc-299).
+
+**The Lua filter places a letter's signature, not the style** (sc-792). Each document carries its own `style.typ`, so a
+`signature` argument in the contract would sign only letters made after it, and a style that ignored it would
+drop the signature without a word. In the body it reaches every style and full template. It goes above the last line that
+is just `name`, so nobody has to mark the spot; `\signature` is for the letters that guess is wrong about.
+- It isn't in `STYLE_SETTINGS`: a signature is the sender's, not the look, so "Reset to style defaults" and
+  "Copy style from…" leave it, and the Style form's Font list leaves out its fonts.
+- The four signature fonts (Herr Von Muellerhoff, Mrs Saint Delafield, Sacramento, Homemade Apple; OFL-1.1 but the
+  last, Apache-2.0; 285 KB) sit with the app's other fonts, so any render finds them. They cover Latin only; a name in
+  another script falls back to the style's font.
+- The image's typst line ends in `// tw-signature`, how `renderDocument.ts` knows an error there is about the image and
+  gives the front matter line; no markdown line made it. Its name goes to pandoc as `--metadata`, since pandoc reads
+  front matter as markdown and would turn `Jane's.png` into a name with a curly quote.
+- A style may declare a setting by one of the signature names, since one could before the app used them. The
+  style keeps it, and the app doesn't sign that letter. The same goes for `closing-position`.
+  A full template that reads one straight from the front matter, without declaring it, isn't noticed: both apply.
+- `closing-position` is in the filter for the same reason. It pushes the closer down with `v(1fr)`, not `place`, so a
+  full page moves it to the next one rather than printing over the text. In a style that puts the body in a box of its
+  own height it only aligns.
 
 **Snippets live in `shared/resumeSnippets.ts`** (sc-154), in VS Code snippet syntax since both the Insert menu
 and Monaco completions take it; `snippetText` gives the AI tools the same text with the placeholders filled.

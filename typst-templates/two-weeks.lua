@@ -257,3 +257,278 @@ function RawBlock(el)
   end
   return nil
 end
+
+-- By `signature-size`: an image's height, and the font size that looks about as tall.
+local SIGNATURE_SIZES = {
+  small = { image = '0.4in', font = '24pt' },
+  medium = { image = '0.6in', font = '32pt' },
+  large = { image = '0.85in', font = '44pt' },
+}
+
+-- The letter's signature as a typst block, or nil without one. An image wins over a font.
+local function signature(meta)
+  local font, image = setting(meta, 'signature-font'), setting(meta, 'signature-image')
+  if not font and not image then return nil end
+  -- The look had a setting by one of these names first, so they mean what it says.
+  if meta['tw-own-signature'] then return nil end
+  local size = setting(meta, 'signature-size') or 'medium'
+  local sizes = SIGNATURE_SIZES[size:lower()]
+  if not sizes then fail('signature-size', 'must be small, medium, or large, not "' .. size .. '"') end
+  local mark
+  if image then
+    -- What a screen reader says, and what a tool that reads the PDF's text finds.
+    local name = setting(meta, 'name')
+    local alt = typst_string(name and 'Signature of ' .. name or 'Signature')
+    local call = 'image(' .. typst_string(image) .. ', alt: ' .. alt .. ', '
+    -- Measured, since a wide picture at full height would run off the page. The comment
+    -- tells the render service that an error on this line is about the image.
+    mark = '#layout(space => { let mark = ' .. call .. 'height: ' .. sizes.image
+      .. '); if measure(mark).width > space.width { ' .. call .. 'width: 100%) } else { mark } }) // tw-signature'
+  else
+    local family = CHECKS.font(nil, font)
+    if not family then fail('signature-font', 'must be a font family name, not "' .. font .. '"') end
+    -- Signed as something else ("Joe Hahn" for Joseph), else the name. Nothing to write without either.
+    local written = setting(meta, 'signature-text') and 'signature-text' or 'name'
+    if not setting(meta, written) then return nil end
+    -- By its ink, or a long tail runs into the name below.
+    mark = '#text(font: ' .. family .. ', size: ' .. sizes.font
+      .. ', top-edge: "bounds", bottom-edge: "bounds")' .. to_typst(inlines(meta[written]))
+  end
+  -- Sticky, so a page break can't part it from the name below.
+  return pandoc.RawBlock('typst', '#block(above: 0.8em, below: 0.8em, sticky: true)[\n' .. mark .. '\n]')
+end
+
+-- The inlines before and from the first line of a paragraph that `matches`, or nil.
+local function cut_at_line(block, matches)
+  if block.t ~= 'Para' and block.t ~= 'Plain' then return nil end
+  local content = block.content
+  local start, line = 1, pandoc.Inlines({})
+  for i = 1, #content + 1 do
+    local el = content[i]
+    if not el or el.t == 'SoftBreak' or el.t == 'LineBreak' then
+      if matches(stringify(line):match('^%s*(.-)%s*$')) then
+        local before, from = pandoc.Inlines({}), pandoc.Inlines({})
+        for j, part in ipairs(content) do
+          if j < start - 1 then before:insert(part) elseif j >= start then from:insert(part) end
+        end
+        return before, from, i - start + 1
+      end
+      start, line = i + 1, pandoc.Inlines({})
+    else
+      line:insert(el)
+    end
+  end
+  return nil
+end
+
+-- `\signature` on its own line, which pandoc reads as text since it isn't a TeX command it knows.
+local function is_signature_line(line)
+  return line == '\\signature'
+end
+
+-- Not string.lower, which leaves "É" as it is.
+local function name_matcher(meta)
+  local lower = pandoc.text.lower
+  local names = {}
+  -- The letter may end in the name it is signed with rather than the one at its top.
+  for _, key in ipairs({ 'name', 'signature-text' }) do
+    local name = setting(meta, key)
+    if name then names[lower(name)] = true end
+  end
+  return function(line) return names[lower(line)] == true end
+end
+
+-- Signs a cover letter at its `\signature` line, else above the last line that is just the
+-- sender's name, else at the end. Done here rather than in style.typ, since each letter has
+-- its own copy of that and ones already written would never get it (sc-792). Returns the
+-- blocks, where the signature is among them, if anywhere, and whether it only went at the end.
+local function sign(doc)
+  local mark = signature(doc.meta)
+  local blocks, placed = pandoc.Blocks({}), nil
+  for _, block in ipairs(doc.blocks) do
+    local before, after, length = cut_at_line(block, is_signature_line)
+    while before do
+      for _ = 1, math.min(length, #after) do after:remove(1) end
+      if mark and not placed then
+        if #before > 0 then blocks:insert(pandoc.Para(before)) end
+        blocks:insert(mark)
+        placed = #blocks
+      elseif #before > 0 then
+        -- Only the line goes; the ones around it stay one paragraph.
+        if #after > 0 then before:insert(block.content[#before + 1]) end
+        before:extend(after)
+        after = before
+      end
+      block = #after > 0 and pandoc.Para(after) or nil
+      if not block then break end
+      before, after, length = cut_at_line(block, is_signature_line)
+    end
+    if block then blocks:insert(block) end
+  end
+  if placed or not mark then return blocks, placed end
+  local is_name = name_matcher(doc.meta)
+  for i = #blocks, 1, -1 do
+    local before, from = cut_at_line(blocks[i], is_name)
+    if before then
+      blocks[i] = pandoc.Para(from)
+      blocks:insert(i, mark)
+      -- "Sincerely," and the name on two lines of one paragraph: it goes between them.
+      if #before == 0 then return blocks, i end
+      blocks:insert(i, pandoc.Para(before))
+      return blocks, i + 1
+    end
+  end
+  blocks:insert(mark)
+  return blocks, #blocks, true
+end
+
+local CLOSING_ALIGN = { ['bottom-left'] = 'left', ['bottom-right'] = 'right' }
+
+-- How many blocks may follow the signature or name for it to still end the letter.
+local MAX_AFTER_NAME = 4
+
+-- The reader's `// tw-line:` markers, which aren't part of the letter.
+local function is_marker(block)
+  return block.t == 'RawBlock' and block.text:match('^// tw%-') ~= nil
+end
+
+-- "Sincerely," or "Mit freundlichen Grüßen": a short line that doesn't end a sentence.
+local function is_sign_off(line)
+  local length = utf8.len(line)
+  return length ~= nil and length > 0 and length <= 60 and not line:match('[%.!%?:;]$')
+end
+
+-- Cuts block `i` before inline `at`, and returns where the second half is.
+local function cut_block(blocks, i, at)
+  if at <= 1 then return i end
+  local head, tail = pandoc.Inlines({}), pandoc.Inlines({})
+  for j, el in ipairs(blocks[i].content) do
+    if j < at - 1 then head:insert(el) elseif j >= at then tail:insert(el) end
+  end
+  blocks[i] = pandoc.Para(tail)
+  blocks:insert(i, pandoc.Para(head))
+  return i + 1
+end
+
+-- Where the last line of the first `last` inlines of a block starts, when it is a sign-off.
+local function sign_off_at(block, last)
+  if block.t ~= 'Para' and block.t ~= 'Plain' then return nil end
+  local function is_break(j)
+    local t = block.content[j].t
+    return t == 'SoftBreak' or t == 'LineBreak'
+  end
+  while last > 0 and is_break(last) do last = last - 1 end
+  local start = 1
+  for j = 1, last do
+    if is_break(j) then start = j + 1 end
+  end
+  local line = pandoc.Inlines({})
+  for j = start, last do line:insert(block.content[j]) end
+  return is_sign_off(stringify(line):match('^%s*(.-)%s*$')) and start or nil
+end
+
+-- The block before `i` that is part of the letter.
+local function previous(blocks, i)
+  repeat i = i - 1 until i < 1 or not is_marker(blocks[i])
+  return i >= 1 and i or nil
+end
+
+-- The one or two short lines the blocks before `limit` end in, like "Sincerely," and a name
+-- that isn't `name`, in one paragraph or two. Nil when the letter ends in anything else.
+local function last_lines(blocks, limit)
+  local at_block, at, lines = nil, nil, 0
+  local i = previous(blocks, limit)
+  local last = i and blocks[i].content and #blocks[i].content
+  while last and lines < 2 do
+    local from = sign_off_at(blocks[i], last)
+    if not from then break end
+    at_block, at, lines = i, from, lines + 1
+    if from > 1 then
+      last = from - 2
+    else
+      i = previous(blocks, i)
+      last = i and blocks[i].content and #blocks[i].content
+    end
+  end
+  if not at then return nil end
+  -- Cutting a paragraph takes a "Sincerely," to go by, or the end of a wrapped sentence would move.
+  if at > 1 then
+    local line = pandoc.Inlines({})
+    for j = at, #blocks[at_block].content do
+      local el = blocks[at_block].content[j]
+      if el.t == 'SoftBreak' or el.t == 'LineBreak' then break end
+      line:insert(el)
+    end
+    if lines < 2 or not stringify(line):match(',%s*$') then return nil end
+  end
+  return cut_block(blocks, at_block, at)
+end
+
+-- Where the closer starts: the sign-off over the signature or name. Without either, the short
+-- lines the letter ends in. Nil when there is no telling. `ended` says the signature is only
+-- last for want of a better place, so the sign-off and name are over it.
+local function closer_start(blocks, signed, ended, meta)
+  if ended then return last_lines(blocks, signed) or signed end
+  local anchor, before = signed, 0
+  if not anchor then
+    local is_name = name_matcher(meta)
+    for i = #blocks, 1, -1 do
+      local head = cut_at_line(blocks[i], is_name)
+      if head then
+        anchor, before = i, #head
+        break
+      end
+    end
+  end
+  if not anchor then return last_lines(blocks, #blocks + 1) end
+  local above = before == 0 and previous(blocks, anchor) or nil
+  local at
+  if before > 0 then
+    -- "Sincerely," and the name on two lines of one paragraph
+    at = sign_off_at(blocks[anchor], before)
+  elseif above then
+    at = blocks[above].content and sign_off_at(blocks[above], #blocks[above].content)
+  end
+  local after = 0
+  for i = anchor + 1, #blocks do
+    if not is_marker(blocks[i]) then after = after + 1 end
+  end
+  if after > MAX_AFTER_NAME then
+    -- A name at the top of the letter, not the one it ends in
+    if not signed and not at then return last_lines(blocks, #blocks + 1) end
+    return nil
+  end
+  if before > 0 then return cut_block(blocks, anchor, at or before + 2) end
+  return at and cut_block(blocks, above, at) or anchor
+end
+
+-- Moves the closer to the foot of the page for `closing-position`. In the body, as with the
+-- signature, so that every style gets it.
+local function place_closer(blocks, signed, ended, meta)
+  local position = setting(meta, 'closing-position')
+  if not position or meta['tw-own-closing'] then return blocks end
+  position = position:lower()
+  if position == 'below-text' then return blocks end
+  local align = CLOSING_ALIGN[position]
+  if not align then
+    fail('closing-position', 'must be below-text, bottom-left, or bottom-right, not "' .. position .. '"')
+  end
+  local start = closer_start(blocks, signed, ended, meta)
+  -- A name typed at the top of a short letter would take the whole letter along.
+  if not start or not previous(blocks, start) then return blocks end
+  for i = start, #blocks do
+    -- Typst refuses one inside a block.
+    if blocks[i].t == 'RawBlock' and blocks[i].text:find('pagebreak', 1, true) then return blocks end
+  end
+  blocks:insert(start, pandoc.RawBlock('typst',
+    '#v(1fr)\n#block(width: 100%, breakable: false)[\n#set align(' .. align .. ')'))
+  blocks:insert(pandoc.RawBlock('typst', ']'))
+  return blocks
+end
+
+function Pandoc(doc)
+  if stringify(doc.meta.kind or '') ~= 'cover-letter' then return nil end
+  local blocks, signed, ended = sign(doc)
+  doc.blocks = place_closer(blocks, signed, ended, doc.meta)
+  return doc
+end

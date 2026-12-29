@@ -479,6 +479,32 @@ describe('export', () => {
         expect(await readFile(path.join(folder, 'jobs/Acme/document.md'), 'utf8')).toBe(doc)
     })
 
+    it("leaves out the sender's signature and every image of it (sc-792)", async () => {
+        await tree(folder, {
+            'jobs/Acme/document.md': doc.replace(
+                '---\n\n',
+                'signature-image: ./img/me.png\nsignature-size: large\nsignature-font: Sacramento\n---\n\n',
+            ),
+            'jobs/Acme/img/me.png': 'png',
+            'jobs/Acme/signature.png': 'an earlier one',
+            'jobs/Acme/signature-2.jpg': 'another',
+        })
+        const files = unzipSync(await ExportDocument('jobs/Acme'))
+        expect(Object.keys(files).filter((f) => /\.(png|jpg)$/.test(f))).toEqual(['photo.png'])
+        expect(Buffer.from(files['document.md']!).toString()).not.toContain('signature')
+    })
+
+    it('keeps a picture the document shows, even one named like a signature (sc-792)', async () => {
+        await tree(folder, {
+            'jobs/Acme/document.md': `${doc}\n![](signature.png)\n![](my-signature-2.png)\n`,
+            'jobs/Acme/signature.png': 'shown',
+            'jobs/Acme/signature-2.png': 'not shown',
+        })
+        const files = unzipSync(await ExportDocument('jobs/Acme'))
+        expect(Object.keys(files)).toContain('signature.png')
+        expect(Object.keys(files)).not.toContain('signature-2.png')
+    })
+
     it('refuses a document without its template', async () => {
         await rm(path.join(folder, 'jobs/Acme/pandoc-template.typ'))
         await expect(ExportDocument('jobs/Acme')).rejects.toThrow(
