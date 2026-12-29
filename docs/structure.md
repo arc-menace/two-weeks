@@ -101,7 +101,7 @@ Where things live and why. Only the non-obvious parts; file header comments cove
   - `app.ts` — `initStore`/`reloadScopes`, which load all of them at once and assign only when every read succeeds.
   - `undoable.ts` — builds the create/delete undo entries.
   - Stores call each other inside actions, never at module top level, so their circular imports are safe.
-  - Data reads and writes go through a store. Components call `window.api` directly only for what no other view shares: window and push-event plumbing, opening or revealing a file in the OS, one-off status reads (version, notices, render tools, the resolved folder), streams owned by a composable (interview, listing parse, resume chat), a file main builds and saves through its own dialog (the .ics export, the work search report, the bug report zip, a backup and its restore), the bug report's diagnostics, and spellcheck.
+  - Data reads and writes go through a store. Components call `window.api` directly only for what no other view shares: window and push-event plumbing, opening or revealing a file in the OS, one-off status reads (version, notices, render tools, the resolved folder), streams owned by a composable (interview, listing parse, resume chat), a file main builds and saves through its own dialog (the .ics export, the work search report, the bug report zip, a backup and its restore), opening the log folder, the bug report's diagnostics, and spellcheck.
 - `src/drafts/` — each form's editable shape and its conversions to and from the model (`statusDraft.ts`,
   `journalDraft.ts`, `compensationDraft.ts`, ...). Plain modules, no Vue, since `<script setup>` cannot export a
   type and the rules are tested without mounting the form. `src/composables/` holds the renderer logic that
@@ -132,6 +132,15 @@ Where things live and why. Only the non-obvious parts; file header comments cove
   window reads. Not `main/logs/`: `.gitignore`'s `logs` rule would swallow it. The log window loads the same
   renderer with `#logs`, which `renderer.ts` mounts as `LogWindow.vue` instead of App, so it gets preload and
   styles without another Vite entry.
+- What a log line may hold is an allowlist (`main/logging/safeLog.ts`, sc-139), not the telemetry scrubber: that
+  only removes what a pattern can spot, so an unquoted name would stay. A console call's first argument must start
+  with a `[tag]` and hold no user text; put a path, URL, name or CLI output in a later argument, where only a dev
+  run's own terminal shows it. Error messages quote data too (Drizzle's the row, V8's a value), and redacting an unknown one
+  can't be sure to find a bare name. So only messages of a known form are kept, rebuilt from their fixed wording
+  (`KNOWN_MESSAGES`, Node's error table, a query's SQL without its values), and any other is withheld, leaving the
+  type, code, frames and causes. To see a new error of the app's own in the log, add its form there.
+- Logs without `LOG_HEADER` as their first line came from a version that logged raw text, and are deleted on start.
+  No library (`electron-log`): one file, one size check and the allowlist are all it needs.
 - `.claude/launch.json` + `dev/harness/` — the renderer alone on Vite (port 5199); `site` and `site-dev` run the site. App.vue needs Electron's
   preload, so check components through `/dev/harness/?fixture=<name>&theme=dark`; a fixture is a file in
   `dev/harness/fixtures/` default-exporting a component. Nothing that calls `window.api` works there.

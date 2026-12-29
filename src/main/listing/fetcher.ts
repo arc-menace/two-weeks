@@ -92,7 +92,8 @@ export function createFetcher(
             if (!bytes) throw new AppError('errors.listing.fetcher.tooLarge')
             try {
                 return JSON.parse(new TextDecoder().decode(bytes)) as unknown
-            } catch {
+            } catch (err) {
+                console.warn('[listing] an answer was not JSON:', err)
                 throw new AppError('errors.listing.fetcher.unreadableAnswer')
             }
         },

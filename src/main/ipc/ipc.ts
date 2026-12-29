@@ -89,7 +89,7 @@ import {
     SetUpdatePreview,
 } from '../app/autoUpdate'
 import { emit, openLogWindow } from '../app/window'
-import { GetLogs } from '../logging/logStore'
+import { GetLogs, OpenLogFolder } from '../logging/logStore'
 import { captureErrorParts, captureException } from '../telemetry/telemetry'
 import { applyCpuThrottle, getDevThrottle, replyDelay, setDevThrottle } from '../app/devThrottle'
 
@@ -301,6 +301,7 @@ export function registerIpc(getWindow: () => BrowserWindow | null) {
             }),
         ),
     )
+    wrap('logs:openFolder', () => OpenLogFolder((folder) => shell.openPath(folder)))
     wrap('backup:save', () =>
         SaveBackup(
             pickSavePath({

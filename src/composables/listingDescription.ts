@@ -22,7 +22,7 @@ export function useListingDescription(listingId: () => string | null | undefined
             const id = listingId()
             if (!key || !id) return
             store.loadListingDescription(id).catch((err: unknown) => {
-                console.error('Could not load the listing description', err)
+                console.error('[listing] description not loaded:', err)
             })
         },
         { immediate: true },

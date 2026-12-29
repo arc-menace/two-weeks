@@ -96,9 +96,8 @@ AI edits, and `app launched` (Aptabase already counts daily users, versions and 
 "Report a bug" in the sidebar (sc-86, `main/bugReport.ts`) is not telemetry: nothing leaves unless the user opens
 the issue, copies or saves it, so it needs no consent. It still holds to the same rule.
 
-- **Log lines go through `scrubText`, one line at a time**, the same residual risk as crash reports: an
-  unquoted name in a line still leaves. Raw logs would help more, but `console.*` in main can quote listing or
-  note text. The scrubber's 300-character cap cuts long lines too.
+- **Log lines hold no user text to begin with** (`structure.md`, Logs), and still go through `scrubText`, one line
+  at a time, as a second net. The scrubber's 300-character cap cuts long lines too.
 - **The issue url carries diagnostics only.** Log lines would push it past GitHub's ~8k limit; the zip carries
   them instead, and the user attaches it.
 - It files against `REPO_URL`, like the Star link, so it follows the public repo; until that repo exists the

@@ -2990,6 +2990,9 @@
             "purgedNone": "Kein Gespräch war älter als 30 Tage.",
             "purged": "{count} Gespräch gelöscht. | {count} Gespräche gelöscht.",
             "purgeFailed": "Sie konnten nicht gelöscht werden: {error}",
+            "logTitle": "App-Protokoll",
+            "logHint": "Was die App getan hat und welche Fehler auftraten, für Fehlerberichte. Deine Angaben und alles, was du schreibst, bleiben draußen.",
+            "logButton": "Protokollordner öffnen",
             "telemetryTitle": "Anonyme Nutzungsdaten teilen"
         },
         "ghostDaysField": {
@@ -4708,6 +4711,9 @@
             },
             "bugReport": {
                 "saveFailed": "Der Fehlerbericht konnte nicht in {file} gespeichert werden."
+            },
+            "logs": {
+                "openFailed": "Der Protokollordner konnte nicht geöffnet werden."
             }
         },
         "import": {

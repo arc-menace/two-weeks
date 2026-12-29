@@ -2990,6 +2990,9 @@
             "purgedNone": "No conversations were older than 30 days.",
             "purged": "Deleted {count} conversation. | Deleted {count} conversations.",
             "purgeFailed": "Couldn't delete them: {error}",
+            "logTitle": "App log",
+            "logHint": "What the app did and any errors, for bug reports. It leaves out your details and anything you write.",
+            "logButton": "Open log folder",
             "telemetryTitle": "Share anonymous usage data"
         },
         "ghostDaysField": {
@@ -4708,6 +4711,9 @@
             },
             "bugReport": {
                 "saveFailed": "Couldn't save the bug report to {file}."
+            },
+            "logs": {
+                "openFailed": "Couldn't open the log folder."
             }
         },
         "import": {

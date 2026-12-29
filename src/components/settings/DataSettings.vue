@@ -86,6 +86,29 @@
             />
         </section>
 
+        <section class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+                <h3 class="text-base font-semibold">
+                    {{ $t('settings.dataSettings.logTitle') }}
+                </h3>
+                <p class="text-ink-soft mt-0.5 text-sm">
+                    {{ $t('settings.dataSettings.logHint') }}
+                </p>
+                <p v-if="logs.error.value" class="text-danger mt-1 text-sm" role="alert">
+                    {{ logs.error.value }}
+                </p>
+            </div>
+            <AppButton
+                variant="text"
+                size="small"
+                class="shrink-0"
+                :loading="logs.busy.value"
+                @click="openLogs"
+            >
+                {{ $t('settings.dataSettings.logButton') }}
+            </AppButton>
+        </section>
+
         <section class="tw-setting-row flex items-start justify-between gap-4">
             <div class="min-w-0">
                 <h3 class="text-base font-semibold">
@@ -153,6 +176,9 @@ async function restoreBackup() {
         else await window.api.discardBackup()
     })
 }
+
+const logs = useBusy()
+const openLogs = () => logs.run(() => window.api.openLogFolder())
 
 const purging = ref(false)
 const purgeMessage = ref<string | null>(null)

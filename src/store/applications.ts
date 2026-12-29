@@ -457,7 +457,7 @@ export const useApplicationStore = defineStore('applications', {
             this.trackers[trackerId] = { ...row, celebratedAt: stamp }
             this.celebrating = trackerId
             window.api.markApplicationTrackerCelebrated(trackerId).catch((err: unknown) => {
-                console.error('Could not record the celebration', err)
+                console.error('[celebration] not recorded:', err)
                 const current = this.trackers[trackerId]
                 // Match the DB so the store doesn't claim a stamp that never saved; leave a newer one alone
                 if (current?.celebratedAt === stamp)

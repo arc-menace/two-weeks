@@ -186,7 +186,7 @@ async function healthy(gitdir: string) {
 }
 
 function tellOnce(reason: string, repo: Repo) {
-    console.warn(`[history] ${reason} for ${repo.folder}; starting a new history at ${repo.gitdir}`)
+    console.warn(`[history] ${reason}; starting a new history:`, repo.folder, repo.gitdir)
     if (!current || current.told) return
     current.told = true
     current.notice = HISTORY_RESET_NOTICE
@@ -313,7 +313,7 @@ async function commit(repo: Repo): Promise<string | null> {
 
 function commitQuietly(repo: Repo) {
     return commit(repo).catch((err: unknown) =>
-        console.warn(`[history] commit failed for ${repo.folder}:`, err),
+        console.warn('[history] commit failed:', err, repo.folder),
     )
 }
 
@@ -401,7 +401,7 @@ export async function TrySnapshot(folder: string) {
     const repo = repoFor(folder)
     if (!repo) return null
     return commit(repo).catch((err: unknown) => {
-        console.warn(`[history] commit failed for ${repo.folder}:`, err)
+        console.warn('[history] commit failed:', err, repo.folder)
         return null
     })
 }

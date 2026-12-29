@@ -2817,6 +2817,7 @@ says so.
 - [ ] "Open log window" → "two weeks Logs" window with this run's lines (time, level, "[main]"/"[renderer]"), new ones appended; click again → same window focused.
 - [ ] "Filter" narrows case-insensitively; level menu ("All levels", "Info and up", "Warnings and errors", "Errors only") and source menu ("Main and renderer", "Main", "Renderer") narrow further; "Clear" empties only the window; scrolled up it stays put on new lines; footer "Also written to <path>" (or "Not written to a file" with no log file).
 - [ ] Open `logs/main.log` (repo, dev) → same lines; restart → last run's moved to `main.previous.log`.
+- [ ] Settings > Data > "App log" > "Open log folder" → the folder opens in Explorer/Finder; `main.log` starts with the version, "database opened", "services ready" and "ready", and names no company, path or email.
 - [ ] With the app running from `npm start`, add a blank line to a file under `src/main/` and save → a red warning icon shows in the title strip, hover "Main process code changed. Restart the app to apply it."; undo the edit and save → it goes away. Edit a renderer file → no icon.
 - [ ] Visit Applications, then Dev page > "Reset timings" → button reads "Timings reset", disabled; Chromium DevTools > Application > Local Storage shows `pageRenderTimes` as `{}`. Reload the window and visit Applications → `pageRenderTimes` has an `applications` time again.
 - [ ] Turn developer features off → Dev item gone and Dev, Onboarding and Animation tester pages don't open.

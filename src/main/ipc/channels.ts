@@ -280,6 +280,7 @@ export type WindowChannel =
     | 'calendar:saveIcs'
     | 'report:saveWorkSearch'
     | 'bugReport:save'
+    | 'logs:openFolder'
     | 'backup:save'
     | 'backup:openFile'
     | 'backup:restore'
@@ -626,7 +627,11 @@ export function isSocketChannel(name: string): name is SocketChannel {
  * in main that catches it — it does not cross IPC or the socket.
  */
 export function safeError(channel: string, err: unknown): Error {
-    if (err instanceof AppError) return err
+    if (err instanceof AppError) {
+        // The key only: the message can quote what the user typed.
+        console.info(`[ipc] ${channel} refused: ${err.key}`)
+        return err
+    }
     console.error(`[ipc] ${channel} failed:`, err)
     return new Error(`${channel} failed`, { cause: err })
 }

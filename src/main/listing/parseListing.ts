@@ -150,7 +150,7 @@ async function parseUrl(
         if (err instanceof DOMException && err.name === 'TimeoutError')
             throw new AppError('errors.listing.parseListing.timedOut')
         if (isNetworkError(err)) throw new AppError('errors.listing.parseListing.unreachable')
-        console.error('[listing] could not read', url.href, err)
+        console.error('[listing] could not read a page:', err, url.href)
         throw new AppError('errors.listing.parseListing.unreadable')
     } finally {
         if (inFlight.get(requestId) === controller) inFlight.delete(requestId)

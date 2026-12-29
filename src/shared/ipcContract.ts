@@ -491,6 +491,8 @@ export type IpcContract = {
     'bugReport:details': () => Promise<BugReportDetails>
     /** Saves the report zip through a dialog; false when it is cancelled. */
     'bugReport:save': () => Promise<boolean>
+    /** Shows the folder main.log is in. */
+    'logs:openFolder': () => Promise<void>
 
     //Backup (sc-141) — see docs/data.md, "Backups"
     /** Saves everything the app stores as a zip through a dialog; false when it is cancelled. */
@@ -1033,6 +1035,7 @@ export const apiChannels = {
     //Bug report
     getBugReportDetails: 'bugReport:details',
     saveBugReport: 'bugReport:save',
+    openLogFolder: 'logs:openFolder',
     //Backup
     saveBackup: 'backup:save',
     openBackup: 'backup:openFile',

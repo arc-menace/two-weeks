@@ -298,7 +298,7 @@ export async function watchFolder(
                 schedule()
             })
             fsWatcher.on('error', (err) => {
-                console.warn(`[documents] watching ${folder} stopped:`, err)
+                console.warn('[documents] watching a folder stopped:', err, folder)
                 fsWatcher?.close()
                 fsWatcher = null
                 dropPending()
@@ -309,7 +309,7 @@ export async function watchFolder(
             settleWalks = 0
             return true
         } catch (err) {
-            console.warn(`[documents] can't watch ${folder}:`, err)
+            console.warn("[documents] can't watch a folder:", err, folder)
             restartLater()
             return false
         }

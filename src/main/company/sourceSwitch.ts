@@ -58,7 +58,7 @@ async function load(file: string): Promise<{ rules: SourceSwitch; expires: numbe
         )
         return { rules, expires: fresh.fetchedAt + MAX_AGE_MS }
     } catch (err) {
-        console.warn('[sources]', err instanceof Error ? err.message : err)
+        console.warn('[sources] switch not fetched:', err)
         return { rules: saved?.rules ?? {}, expires: Date.now() + RETRY_MS }
     }
 }

@@ -46,7 +46,8 @@ export async function migrateWithBackup() {
     const pending = knownMigrations(migrationsFolder).filter((name) => !applied.has(name))
     // A new database has nothing to lose.
     const backup = applied.size > 0 && pending.length > 0 ? await backUpDatabase() : null
-    if (backup) console.log(`[backup] ${pending.length} migration(s) to run; saved ${backup}`)
+    if (backup)
+        console.log(`[backup] ${pending.length} migration(s) to run; saved a copy first:`, backup)
     try {
         await runMigrations(migrationsFolder)
     } catch (err) {
@@ -55,6 +56,7 @@ export async function migrateWithBackup() {
         const failed = pending.some((name) => !now.has(name))
         throw backup && failed ? new MigrationFailedError(backup, err) : err
     }
+    console.log(`[startup] migrations done, ${pending.length} applied`)
     if ((await lastVersion()) !== version)
         await writeAtomic(appVersionFile, version).catch((err: unknown) =>
             console.warn('[backup] app version not saved:', err),
