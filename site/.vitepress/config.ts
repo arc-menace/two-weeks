@@ -9,7 +9,8 @@ import {
     translationsOf,
     withoutLocale,
 } from './i18n/locales'
-import { markEnglishOnlyLinks, textOf } from './markdown'
+import { guideSearchIndex } from './guideSearch'
+import { markdownOptions } from './markdown'
 import { mirrorSecTickers } from './secTickers'
 import { catalogFiles, CATALOGS, findCatalogFiles } from './catalogs'
 import { writeSiteTexts } from './siteTexts'
@@ -172,29 +173,16 @@ export default defineConfig({
         })
         await mirrorSecTickers(site.outDir)
     },
-    markdown: {
-        // Each page's h2s land in its page data, for the guide's "On this page" list.
-        headers: { level: [2] },
-        // VitePress's default github-light has tokens under 4.5:1 on the code block's background.
-        theme: { light: 'github-light-high-contrast', dark: 'github-dark' },
-        // A table scrolls sideways on a phone, so it sits in a focusable, named region. VitePress's
-        // own `<table tabindex="0">` is focusable but neither named nor a region.
-        config(md) {
-            md.renderer.rules.table_open = (_tokens, _at, _options, env) =>
-                `<div class="table-scroll" role="region" aria-label="${md.utils.escapeHtml(textOf(env).table)}" tabindex="0"><table>\n`
-            md.renderer.rules.table_close = () => '</table></div>\n'
-            markEnglishOnlyLinks(md)
-        },
-    },
+    markdown: markdownOptions,
     // <search> is newer than Vue's list of HTML elements, which would look for a component.
     vue: { template: { compilerOptions: { isCustomElement: (tag) => tag === 'search' } } },
     vite: {
-        plugins: [browserLookupRequests(), findCatalogFiles()],
+        plugins: [browserLookupRequests(), findCatalogFiles(), guideSearchIndex()],
         // Resolved from site/, whichever file imports them.
         resolve: { dedupe: APP_SOURCE_PACKAGES },
-        // The lookup is imported on first use, so the dev server only finds tldts then and
-        // reloads the page to bundle it, wiping the lookup the visitor just started.
-        optimizeDeps: { include: ['tldts'] },
+        // The lookup and the guide's search are imported on first use, so the dev server only finds
+        // their packages then and reloads the page to bundle them, wiping what the visitor started.
+        optimizeDeps: { include: ['tldts', 'minisearch'] },
         // The site imports the app's logo, icons and lookup sources directly, so there is one copy.
         server: {
             fs: {
