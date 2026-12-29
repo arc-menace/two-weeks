@@ -1,11 +1,11 @@
 ---
-title: AI chat on the Resumes page
+title: AI chat on the Documents page
 description: Ask an AI to tailor a resume to a job, build one from your journal, edit a document or draft an answer to an application question, then review what it did.
 ---
 
-# AI chat on the Resumes page
+# AI chat on the Documents page
 
-With AI features on, each document and each application question on the Resumes page has a chat.
+With AI features on, each document and each application question on the Documents page has a chat.
 You ask for a change, and the AI proposes edits to the document for you to accept or reject.
 
 The chat uses the AI tool you set up. Choosing and installing one is on [AI setup](/guide/ai).
@@ -182,5 +182,5 @@ A document's conversation is kept when you close the chat, close the tab or rest
 your next message carries it on. Renaming or moving the document keeps it. "Tailor Resume" and
 "Draft answer" start over before they send their message, as "New chat" does.
 
-The model and thinking level are the Resumes chat's own settings, separate from the Journal
+The model and thinking level are the Documents chat's own settings, separate from the Journal
 interview's.

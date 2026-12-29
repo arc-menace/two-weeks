@@ -3,7 +3,7 @@ title: Chat de IA en la página Documentos
 description: Pídele a una IA que adapte un CV a un puesto, arme uno desde tu bitácora, edite un documento o redacte la respuesta a una pregunta de la postulación, y luego revisa lo que hizo.
 ---
 
-# Chat de IA en la página Documentos {#ai-chat-on-the-resumes-page}
+# Chat de IA en la página Documentos {#ai-chat-on-the-documents-page}
 
 Con las funciones de IA activadas, cada documento y cada pregunta de la postulación en la página Documentos tiene un chat.
 Tú pides un cambio y la IA propone cambios al documento para que los aceptes o los rechaces.

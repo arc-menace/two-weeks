@@ -33,7 +33,7 @@ A shortcut runs only on its own page, and never while a dialog is open.
 | Search applications | Ctrl+F | Cmd+F |
 | Save application | Ctrl+S | Cmd+S |
 
-**Resumes**
+**Documents**
 
 | Action | Windows and Linux | macOS |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ A shortcut runs only on its own page, and never while a dialog is open.
 | Italic | Ctrl+I | Cmd+I |
 | Insert link | Ctrl+K | Cmd+K |
 
-**Tabs, on both the Applications page and the Resumes page**
+**Tabs, on both the Applications page and the Documents page**
 
 | Action | Windows and Linux | macOS |
 | --- | --- | --- |
@@ -151,7 +151,7 @@ company is one undo, and so is closing several tabs at once.
 - Deleting a job search, a status or an automatic pro and con rule in Settings, and "Reset to
   defaults" on the status list.
 - Closing, pinning and unpinning tabs.
-- Creating, moving or deleting a folder in the Documents panel on the Resumes page, and dragging
+- Creating, moving or deleting a folder in the Documents panel on the Documents page, and dragging
   something into one.
 - Removing pay from a listing or from an event.
 

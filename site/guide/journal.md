@@ -56,7 +56,7 @@ Descriptions and notes are markdown, so bullets pasted from an old resume keep t
 
 ## Let the AI interview you
 
-<!-- covers JRN-AI-1, JRN-AI-5, JRN-AI-6, JRN-AI-8, JRN-AI-20..22, JRN-AI-25 -->
+<!-- covers JRN-AI-1, JRN-AI-5, JRN-AI-6, JRN-AI-8, JRN-AI-15, JRN-AI-20..22, JRN-AI-25, JRN-AI-38 -->
 
 Writing up a job from a blank page is hard. In an interview, the AI asks you about one job and
 writes the draft, with highlights, from your answers. It needs AI features on.
@@ -64,9 +64,8 @@ writes the draft, with highlights, from your answers. It needs AI features on.
 1. Click "Interview me" on a new work experience, or beside "Edit" on a saved one.
 2. Click "Start interview" and answer the questions. The draft builds up beside the chat as you go.
 3. Correct the draft yourself at any point. The AI is told your version is final.
-4. Click "Wrap up" when you have said enough.
-5. Save. For a new job, "Fill in the form" puts the draft in the form for you to check and save. For
-   a saved job, "Save changes" writes the draft straight to it, so read it first.
+4. Click "Save changes" when you have said enough. For a new job, that puts the draft in the form for
+   you to check and save. For a saved job, it writes the draft straight to it, so read it first.
 
 Nothing reaches the journal until you save. You can close the interview and come back to it later.
 The conversation is kept with the job, and a later interview on the same job picks up from what is

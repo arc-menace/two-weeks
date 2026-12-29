@@ -137,7 +137,7 @@ so you can always see what this company has from you. The "Add" menu for each ki
 choices:
 
 - "New resume" or "New cover letter" creates a document from a template and opens it on the
-  [Resumes](/guide/resumes) page. Use this to write one for this job.
+  [Documents](/guide/resumes) page. Use this to write one for this job.
 - "Pick from resumes" links a document that is already in your resume folder.
 - "Attach file…" attaches a copy of a file from your computer, for a resume you made somewhere else.
 
@@ -168,7 +168,7 @@ questions" lets you draft the answers next to the listing and keep them afterwar
 3. If the form caps the length of an answer, turn on "Character limit" and enter the number of
    characters allowed. A counter shows how many you have used.
 
-With AI features on, "Answer with AI" on an open question opens it on the Resumes page beside an AI
+With AI features on, "Answer with AI" on an open question opens it on the Documents page beside an AI
 chat. See [AI chat](/guide/resume-ai).
 
 ## Delete an application
@@ -258,7 +258,7 @@ writes when the document has none. The link follows the document when you rename
 An attached file can be up to 50 MB. The app keeps its own copy, so the attachment still opens
 after you move, rename or delete the original.
 
-Resume folder documents and attached PDFs open on the Resumes page. Any other attached file opens in
+Resume folder documents and attached PDFs open on the Documents page. Any other attached file opens in
 your computer's default app for that file type.
 
 ### What marking as sent keeps

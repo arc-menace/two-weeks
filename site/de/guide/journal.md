@@ -60,7 +60,7 @@ deshalb ihre Form.
 
 ## Dich von der KI interviewen lassen {#let-the-ai-interview-you}
 
-<!-- covers JRN-AI-1, JRN-AI-5, JRN-AI-6, JRN-AI-8, JRN-AI-20..22, JRN-AI-25 -->
+<!-- covers JRN-AI-1, JRN-AI-5, JRN-AI-6, JRN-AI-8, JRN-AI-15, JRN-AI-20..22, JRN-AI-25, JRN-AI-38 -->
 
 Einen Job vom leeren Blatt aus zu beschreiben, ist schwer. In einem Interview fragt dich die KI nach einem Job
 und schreibt aus deinen Antworten den Entwurf samt Highlights. Dafür müssen KI-Funktionen eingeschaltet sein.
@@ -68,10 +68,9 @@ und schreibt aus deinen Antworten den Entwurf samt Highlights. Dafür müssen KI
 1. Klicke bei einem neuen Job auf „KI-Interview“, oder bei einem gespeicherten neben „Bearbeiten“.
 2. Klicke auf „Interview starten“ und beantworte die Fragen. Der Entwurf entsteht nebenbei neben dem Chat.
 3. Korrigiere den Entwurf jederzeit selbst. Der KI wird gesagt, dass deine Fassung gilt.
-4. Klicke auf „Änderungen speichern“, wenn du genug erzählt hast.
-5. Prüfe das Ergebnis. Bei einem neuen Job steht der Entwurf jetzt im Formular, wo du ihn noch prüfst und
-   speicherst. Bei einem gespeicherten Job schreibt „Änderungen speichern“ den Entwurf direkt hinein. Lies ihn
-   also vorher durch.
+4. Klicke auf „Änderungen speichern“, wenn du genug erzählt hast. Bei einem neuen Job steht der Entwurf dann im
+   Formular, wo du ihn prüfst und speicherst. Bei einem gespeicherten Job wird er direkt hineingeschrieben. Lies
+   ihn also vorher durch.
 
 Ins Journal kommt nichts, bevor du speicherst. Du kannst das Interview schließen und später darauf zurückkommen.
 Das Gespräch bleibt beim Job, und ein späteres Interview zum selben Job knüpft an das an, was schon da ist, und
