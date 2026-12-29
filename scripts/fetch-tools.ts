@@ -21,7 +21,8 @@ import { fileURLToPath } from 'node:url'
 
 const PANDOC = '3.12.1'
 const TYPST = '0.15.1'
-const NODE = '24.24.0'
+// The Intel Mac build needs 152 bytes free after its Mach-O header, or the injected CLI won't start (docs/cli.md)
+const NODE = '26.15.1'
 
 type Tool = 'pandoc' | 'typst' | 'node'
 type Asset = { url: string; sha256: string }
@@ -45,7 +46,7 @@ const ASSETS: Record<string, Record<Tool, Asset>> = {
         },
         node: {
             url: `${NODE_URL}/node-v${NODE}-win-x64.zip`,
-            sha256: '97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc',
+            sha256: 'd2547f11d5f9b9d227c73ae32ce7c47ea9acfdf1fe77421268909c5e0c37de1e',
         },
     },
     'linux-x64': {
@@ -59,7 +60,7 @@ const ASSETS: Record<string, Record<Tool, Asset>> = {
         },
         node: {
             url: `${NODE_URL}/node-v${NODE}-linux-x64.tar.xz`,
-            sha256: 'e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17',
+            sha256: '382e7f8a496c242fcfa2063d23d7904cb5b0629a6cb059e26548f047511e41ae',
         },
     },
     'darwin-arm64': {
@@ -73,7 +74,7 @@ const ASSETS: Record<string, Record<Tool, Asset>> = {
         },
         node: {
             url: `${NODE_URL}/node-v${NODE}-darwin-arm64.tar.xz`,
-            sha256: 'b44dda7ea8b483f634fc68905757ce3f75f20a52467d748a12dfc364eb605960',
+            sha256: '6c0bb15defe2f5ce840456c1fbb47a9e53a5783ae6a6da0014b73bb81f0d2d20',
         },
     },
     'darwin-x64': {
@@ -87,7 +88,7 @@ const ASSETS: Record<string, Record<Tool, Asset>> = {
         },
         node: {
             url: `${NODE_URL}/node-v${NODE}-darwin-x64.tar.xz`,
-            sha256: '9f749d88dc6e897408052afabe47634f9543b3f79a1e019324cbc8adba4c4862',
+            sha256: 'ebe87985d5839d0a8e44eadaab59b7beb8c06e5f76edd492c3f00c4859311fc9',
         },
     },
 }
