@@ -91,7 +91,7 @@ folder's name is the document's name. Every path the store, IPC and renderer use
   would bring a second default per kind), when the resume page opens: one per look and kind,
   Classic's the defaults. Their text is `shared/documentStarters.ts`, header fields from the journal profile,
   placeholders where unset. "New … template" and "Recreate the starter" write Classic. The cover letter's
-  `recipient-title` and `address` are YAML comments (sc-411): an application fills in `company`, `job-title`
+  `recipient`, `recipient-title` and `address` are YAML comments (sc-411): an application fills in `company`, `job-title`
   and `date` but can't know those, and a placeholder street in folded front matter went out unnoticed.
 - Saves write a temp file beside `document.md` and rename over it. A save to a document whose folder is gone
   recreates it with the default look; a folder that is there never gets a template added. Deletes send the

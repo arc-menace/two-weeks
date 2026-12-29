@@ -3044,10 +3044,10 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
 - RES-204: An entry heading ending in `|` has nothing on the right: `### Title | Company |`
   renders "Title · Company" on the left, and `### Title |` renders the title alone as an entry. A leading
   or doubled `|` still drops its empty part (`### Title || Company` reads as `### Title | Company`).
-- RES-217: A starter cover letter's front matter has `recipient: Hiring Manager` and `company: Company
-  Name`, with `recipient-title` and `address` only as comments (`# recipient-title: Engineering Manager`,
-  `# address:`, `#   - 100 Main Street`, `#   - City, ST 00000`), so its PDF shows no recipient title or
-  address. Uncommented, they print under the recipient as in RES-17. An application's "New cover letter"
+- RES-217: A starter cover letter's front matter has `company: Company Name`, with `recipient`,
+  `recipient-title` and `address` only as comments (`# recipient: Jordan Lee`, `# recipient-title: Engineering Manager`,
+  `# address:`, `#   - 100 Main Street`, `#   - City, ST 00000`), so its PDF shows only the company over
+  "Dear Hiring Manager,". Uncommented, they print as in RES-17. An application's "New cover letter"
   (RES-68) leaves the comments in place.
 - RES-218: Placeholder text reads "No starter placeholders found.", or warns "1 starter placeholder
   is still in the PDF." ("N starter placeholders are") listing each starter string the PDF's text still

@@ -1835,7 +1835,7 @@ covers AI off, signed out and a provider that can't list its models.
 - [ ] Repeat on the same app → "Resume 2". On an app with no company → folder is just the job title; a `/` in the title becomes a space.
 - [ ] On the second app, "New resume" → "Or copy another application's resume" with "None, use the template" and "<Company> - <Job title>: Resume"; picking it unpicks the template; "None, use the template" re-picks the default. Create the copy → it keeps the source's `forkedFrom`.
 - [ ] (edge) With the dialog open, change the listed resume's `kind:` to `cover-letter` on disk, Create → "<path> is a cover letter, not a resume".
-- [ ] "New cover letter" → front matter has the app's `company`, `job-title`, today's `date` ("October 27, 2026" style); `# recipient-title:` and `# address:` comments stay; PDF shows no recipient title or address. Uncomment them → they print under the recipient.
+- [ ] "New cover letter" → front matter has the app's `company`, `job-title`, today's `date` ("October 27, 2026" style); `# recipient:`, `# recipient-title:` and `# address:` comments stay; PDF shows only the company over "Dear Hiring Manager,". Uncomment them → they print under the recipient.
 - [ ] Remove all resume templates, "New resume" → "There is no resume template. Create one on the Documents page.", list labelled "Start from" without "None", first other document picked; with nothing at all → Create disabled.
 - [ ] "Attach resume…" → OS file dialog; the pick is attached as a resume.
 - [ ] On the Applications page, click the linked resume in the app's Documents section → Resumes opens it in a tab after the restored ones and the url has no `?open=`.
