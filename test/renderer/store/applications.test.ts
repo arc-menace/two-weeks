@@ -1818,6 +1818,7 @@ describe('changes that find their tracker in the list', () => {
             id: written.id,
             jobSearchId: written.jobSearchId,
             notes: 'Called back',
+            origin: null,
         })
         expect(applicationStore.applicationTrackers.map((t) => t.notes)).toEqual([
             null,

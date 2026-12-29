@@ -217,6 +217,7 @@ export function buildDemoData(now: Date = new Date()): DemoData {
             favorite: false,
             notes: null,
             folderId: null,
+            origin: null,
             celebratedAt: null,
             ...extra,
         }

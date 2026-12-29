@@ -154,6 +154,9 @@
                             </span>
                         </div>
                     </template>
+                    <template #origin>
+                        <OriginField id="new-application-origin" v-model="origin" />
+                    </template>
                     <template #pay>
                         <CompensationEditor
                             id="new-application-pay"
@@ -214,6 +217,7 @@ import { computed, nextTick, onScopeDispose, ref, useId, useTemplateRef, watch }
 import CompensationEditor from './CompensationEditor.vue'
 import CompensationTotals from './CompensationTotals.vue'
 import JobListingFields from './JobListingFields.vue'
+import OriginField from './OriginField.vue'
 import SelectField from '../ui/SelectField.vue'
 import TextField from '../ui/TextField.vue'
 import IconSparkles from '../../assets/icons/wand-magic-sparkles.svg?component'
@@ -233,6 +237,7 @@ import { useListingParse } from '../../composables/listingParse'
 import { requestError } from '../../composables/request'
 import { fromDateInputValue, toDateInputValue } from '../../drafts/statusDraft'
 import { isAfterToday, startingStepDate } from '../../shared/applicationStats'
+import { originFromText } from '../../shared/applicationTracker'
 import { useNow } from '../../composables/now'
 import { undoBatch } from '../../composables/undo'
 import { findCompanyByName, newCompanyNamed } from '../../shared/companyName'
@@ -313,6 +318,7 @@ const titlePlaceholder = ref(pickTitle())
 /** Typed or filled into the company picker but not picked; created on Add. */
 const companyName = ref('')
 const compensation = ref(compensationDraftOf(null, userStore.user?.currency))
+const origin = ref('')
 const startOptions = computed(() => [
     { value: 'saved', label: t('application.newApplicationModal.saved') },
     { value: 'applied', label: t('application.newApplicationModal.applied') },
@@ -556,6 +562,7 @@ function reset() {
     listing.value = jobListingDraftOf(null)
     companyName.value = ''
     compensation.value = compensationDraftOf(null, userStore.user?.currency)
+    origin.value = ''
     startKind.value = 'saved'
     startDay.value = toDateInputValue(new Date())
     filled = emptyFill()
@@ -579,6 +586,7 @@ const formState = () =>
         listing.value,
         companyName.value,
         compensation.value,
+        origin.value,
         startKind.value,
         startDay.value,
     ])
@@ -637,7 +645,7 @@ async function submit() {
                     compensationId: null,
                 },
                 compensationFromDraft(compensation.value),
-                { ...start, newCompany },
+                { ...start, newCompany, origin: originFromText(origin.value) },
                 record,
             ),
         )

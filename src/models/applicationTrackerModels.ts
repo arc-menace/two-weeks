@@ -29,12 +29,17 @@ export interface ApplicationTracker extends DeletableDbModel {
     favorite: boolean
     /** Markdown. */
     notes: string | null
+    /** How the user found the job: a known origin's value or their own text; read via `originLabel`. */
+    origin: string | null
     /** When the offer-accepted celebration showed; it shows once. */
     celebratedAt: Date | null
 }
 
 /** What `applicationTracker:update` writes. The rest has its own channels. */
-export type ApplicationTrackerUpdate = Pick<ApplicationTracker, 'id' | 'jobSearchId' | 'notes'>
+export type ApplicationTrackerUpdate = Pick<
+    ApplicationTracker,
+    'id' | 'jobSearchId' | 'notes' | 'origin'
+>
 
 /** An application and the listing it applies to, the only way either is created. */
 export type NewApplication = {
@@ -51,6 +56,7 @@ export type NewApplication = {
     /** A null date means applied on an unknown day, as an import's future date becomes. */
     applied?: { eventDate: Date | null } | null
     notes?: string | null
+    origin?: string | null
 }
 
 /** Named as on `ApplicationTracker`, so the handler can reuse the tracker read's clauses (sc-451). */

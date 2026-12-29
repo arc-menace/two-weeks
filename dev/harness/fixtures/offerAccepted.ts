@@ -97,6 +97,7 @@ function tracker(id: string, jobTitle: string, accepted = false): ApplicationTra
         folderId: null,
         favorite: false,
         notes: null,
+        origin: null,
         celebratedAt: accepted ? now : null,
     }
 }

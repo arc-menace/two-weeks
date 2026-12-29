@@ -143,6 +143,7 @@ function tracker(
         favorite: false,
         notes: null,
         folderId: null,
+        origin: null,
         celebratedAt: null,
     }
 }

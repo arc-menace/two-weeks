@@ -185,12 +185,17 @@
             "listed": "Listed",
             "pay": "Pay",
             "benefits": "Benefits",
+            "origin": "Origin",
             "editDetails": "Edit details",
             "onsiteDays": "{workplace}, {count} day onsite | {workplace}, {count} days onsite",
             "contractMonths": "{engagement}, {count} month | {engagement}, {count} months",
             "noTravel": "No travel",
             "travelUpTo": "Up to {percent}% travel",
             "posted": "Posted {date}"
+        },
+        "originField": {
+            "label": "Origin",
+            "placeholder": "How you found it"
         },
         "questionsSection": {
             "title": "Application questions",
@@ -3208,6 +3213,16 @@
         }
     },
     "shared": {
+        "applicationTracker": {
+            "origins": {
+                "jobBoard": "Online job board",
+                "recruiter": "Recruiter",
+                "referral": "Referral",
+                "event": "Event",
+                "coldEmailSent": "Cold email you sent",
+                "coldEmailReceived": "Cold email you received"
+            }
+        },
         "telemetry": {
             "description": "Crash reports go to Sentry, and which features you use and which job sites your listings come from go to Aptabase. Nothing that identifies you, and none of your notes, contacts or resumes."
         },
@@ -4570,6 +4585,7 @@
                     "location": "location must be text",
                     "note": "note must be text",
                     "notes": "notes must be text",
+                    "origin": "origin must be text",
                     "phone": "phone must be text",
                     "profileUrl": "profile url must be text",
                     "quantityUnit": "quantity unit must be text",

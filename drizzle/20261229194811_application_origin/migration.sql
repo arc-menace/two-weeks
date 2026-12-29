@@ -1,0 +1,1 @@
+ALTER TABLE `applicationTracker_table` ADD `origin` text;

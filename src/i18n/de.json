@@ -185,12 +185,17 @@
             "listed": "Laut Anzeige",
             "pay": "Gehalt",
             "benefits": "Benefits",
+            "origin": "Herkunft",
             "editDetails": "Details bearbeiten",
             "onsiteDays": "{workplace}, {count} Tag vor Ort | {workplace}, {count} Tage vor Ort",
             "contractMonths": "{engagement}, {count} Monat | {engagement}, {count} Monate",
             "noTravel": "Keine Reisetätigkeit",
             "travelUpTo": "Bis zu {percent} % Reisetätigkeit",
             "posted": "Veröffentlicht: {date}"
+        },
+        "originField": {
+            "label": "Herkunft",
+            "placeholder": "Wie du die Stelle gefunden hast"
         },
         "questionsSection": {
             "title": "Bewerbungsfragen",
@@ -3208,6 +3213,16 @@
         }
     },
     "shared": {
+        "applicationTracker": {
+            "origins": {
+                "jobBoard": "Online-Jobbörse",
+                "recruiter": "Recruiter/in",
+                "referral": "Empfehlung",
+                "event": "Veranstaltung",
+                "coldEmailSent": "Initiativ-E-Mail von dir",
+                "coldEmailReceived": "Unaufgeforderte E-Mail an dich"
+            }
+        },
         "telemetry": {
             "description": "Absturzberichte gehen an Sentry. An Aptabase geht, welche Funktionen du nutzt und von welchen Jobseiten deine Anzeigen stammen. Nichts, was dich identifiziert, und nichts aus deinen Notizen, Kontakten oder Lebensläufen."
         },
@@ -4570,6 +4585,7 @@
                     "location": "Ort muss Text sein",
                     "note": "Notiz muss Text sein",
                     "notes": "Notizen müssen Text sein",
+                    "origin": "Herkunft muss Text sein",
                     "phone": "Telefon muss Text sein",
                     "profileUrl": "Profil-URL muss Text sein",
                     "quantityUnit": "Einheit muss Text sein",
