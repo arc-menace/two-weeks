@@ -277,7 +277,7 @@ describe('closing', () => {
 
         expect(await tabs.close(md('master.md'))).toBe(true)
 
-        expect(api.writeDocument).toHaveBeenCalledWith('master.md', `${CONTENT}edit`)
+        expect(api.writeDocument).toHaveBeenCalledWith('master.md', `${CONTENT}edit`, ['hand'])
     })
 
     it('keeps the document while its history tab is open, and frees it with the last tab', async () => {
@@ -338,7 +338,7 @@ describe('closing', () => {
         expect(await tabs.close(pdf('master.md'))).toBe(true)
 
         expect(ask).toHaveBeenCalledWith('“master.md” has edits that have not been saved.')
-        expect(api.writeDocument).toHaveBeenCalledWith('master.md', `${CONTENT}edit`)
+        expect(api.writeDocument).toHaveBeenCalledWith('master.md', `${CONTENT}edit`, ['hand'])
         expect(documents.docs).toHaveLength(0)
     })
 
@@ -691,7 +691,7 @@ describe('the style tab (sc-318)', () => {
             expect(await tabs.close(style('master.md'))).toBe(true)
 
             expect(ask).toHaveBeenCalledWith('“master.md” has edits that have not been saved.')
-            expect(api.writeDocument).toHaveBeenCalledWith('master.md', `${CONTENT}x`)
+            expect(api.writeDocument).toHaveBeenCalledWith('master.md', `${CONTENT}x`, ['hand'])
             expect(api.writeDocumentStyle).not.toHaveBeenCalled()
         })
 
@@ -1016,7 +1016,9 @@ describe('leaving the page (RES-12, RES-152)', () => {
         })
 
         expect(await tabs.confirmAll()).toBe(true)
-        expect(api.writeDocument).toHaveBeenCalledExactlyOnceWith('jobs/acme.md', CONTENT + 'two')
+        expect(api.writeDocument).toHaveBeenCalledExactlyOnceWith('jobs/acme.md', CONTENT + 'two', [
+            'hand',
+        ])
         expect(api.writeDocumentStyle).not.toHaveBeenCalled()
     })
 
@@ -1089,7 +1091,9 @@ describe('leaving the page (RES-12, RES-152)', () => {
             '“master.md” has edits that have not been saved.',
             '“acme.md” has edits that have not been saved.',
         ])
-        expect(api.writeDocument).toHaveBeenCalledExactlyOnceWith('jobs/acme.md', CONTENT + 'two')
+        expect(api.writeDocument).toHaveBeenCalledExactlyOnceWith('jobs/acme.md', CONTENT + 'two', [
+            'hand',
+        ])
     })
 
     it('asks once about a document open in two tabs', async () => {
@@ -1226,7 +1230,7 @@ describe('the save shortcut (save)', () => {
 
         expect(await tabs.save(md('master.md'))).toBe(true)
 
-        expect(api.writeDocument).toHaveBeenCalledWith('master.md', `${CONTENT}edit`)
+        expect(api.writeDocument).toHaveBeenCalledWith('master.md', `${CONTENT}edit`, ['hand'])
     })
 
     it('saves the document from its PDF tab', async () => {
@@ -1276,7 +1280,7 @@ describe('the save shortcut (save)', () => {
 
         expect(await tabs.save(documentTabId('history', 'master.md'))).toBe(true)
 
-        expect(api.writeDocument).toHaveBeenCalledWith('master.md', `${CONTENT}edit`)
+        expect(api.writeDocument).toHaveBeenCalledWith('master.md', `${CONTENT}edit`, ['hand'])
         expect(api.writeDocumentStyle).toHaveBeenCalledWith('master.md', `${STYLE}// edit`)
         expect(tabs.dirtyIds.value).toEqual(new Set())
     })

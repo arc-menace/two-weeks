@@ -165,7 +165,9 @@ When it's on:
   link. It tells us which job sites are worth reading listings from. Each event also carries the app
   version and the name of your operating system. Versions after 1.0.0-beta.4 also send which of the
   app's languages you use (such as English or German) when you finish setup or change it, not the
-  language your computer is set to.
+  language your computer is set to. Versions after 1.0.0-beta.5 also send, when you quit, one event for
+  each resume or cover letter you edited: whether you edited it by hand, with AI or both. It never
+  includes the document's text or name.
 
 Neither carries an id. There is no account, install or device id, and nothing saved on your computer
 ties one report to another. Your notes, contacts, resumes, job titles and company names are never

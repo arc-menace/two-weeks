@@ -57,6 +57,7 @@ import {
     captureProcessGone,
     initTelemetry,
     osName,
+    sendDocumentEdits,
     setTelemetryConsent,
     telemetryAdapters,
 } from './main/telemetry/telemetry'
@@ -402,6 +403,7 @@ app.on('will-quit', (event) => {
         aiSessionsClosed(),
         transcriptsSettled(),
         chatTranscriptsSettled(),
+        sendDocumentEdits(),
     ]
     holdQuit(event, withTimeout(Promise.all(settled), DB_CLOSE_MS))
 })
