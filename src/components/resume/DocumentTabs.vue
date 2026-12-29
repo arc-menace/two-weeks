@@ -801,7 +801,10 @@ watch(
                 save: () => void documents.save(doc.path),
                 style: chatStyle(
                     () => doc.path,
-                    () => chat?.bufferChanged(),
+                    () => {
+                        // A Style tab closed as the document's last tab takes the document with it.
+                        if (!model.isDisposed()) chat?.bufferChanged()
+                    },
                 ),
             }
             const kept = takeResumeChat(keptKey(doc))
