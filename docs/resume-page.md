@@ -290,6 +290,9 @@ viewer needs `plugins: true`, goes back to page 1 whenever its source changes, a
 themed. pdf.js draws pages to canvases, so a new render is drawn off screen and swapped in at the same scroll
 offset; resize and zoom keep the same spot proportionally. A resize or zoom while new bytes are still drawing
 restarts that load rather than redrawing the old document, which would supersede it.
+- The size pages are fitted to never depends on whether scrollbars show (a stable gutter for the width,
+  `offsetHeight` for the height). Otherwise the fit adds or removes a bar, which changes the fit, and the preview
+  flickers. The cost is an empty scrollbar's width at the side of a page that needs no bar.
 - Links are plain `<a target="_blank">`s placed over each link annotation (`composables/pdfLinks.ts`), not
   pdf.js's annotation layer, which needs its link service and CSS for what is only web links here. The window's
   open handler sends them to the browser. Only http, https and mailto become hrefs, since a shared document's
