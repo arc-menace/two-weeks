@@ -59,7 +59,8 @@ code as the signed app, with whatever macOS has granted it; needing Node on PATH
 client means a second toolchain. `NODE_OPTIONS` is ignored (`execArgvExtension: 'none'`) for the same reason the
 fuse is off. The folder is `cli/` because the app's own binary is also called `two-weeks`.
 Node documents single executables on macOS for arm64 only, and injected x64 ones have been reported crashing
-(nodejs/node#59553), so the release fails rather than ship an x64 half it couldn't run under Rosetta.
+(nodejs/node#59553), so the release fails rather than ship an x64 half it couldn't run under Rosetta. Node 24.24.0's
+did crash: postject needs 152 bytes free after the Mach-O header and it had 128 (nodejs/postject#111). 26.15.1 has 304.
 
 **A build-time constant makes a CLI the shipped one** (`src/cli/build.ts`): it holds the version, targets the
 install whatever `TWOWEEKS_CLI_APP` says, and may start it. From source the CLI still defaults to the dev app, and

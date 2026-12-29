@@ -49,7 +49,7 @@ export async function bundleCli(root: string, version: string): Promise<string> 
         platform: 'node',
         // A single executable runs CommonJS only
         format: 'cjs',
-        target: 'node24',
+        target: 'node26',
         minifySyntax: true,
         minifyWhitespace: true,
         define: { __SHIPPED_CLI_VERSION__: JSON.stringify(version) },
