@@ -1659,12 +1659,13 @@ covers AI off, signed out and a provider that can't list its models.
 ### T-JIMP-4: Import blocked by open journal edits
 
 **Manual:** [ ] · **Automated UI:** Partial — ResumeImportDialog.test
-**Covers:** JRN-IMP-22
+**Covers:** JRN-IMP-22, JRN-IMP-26
 
 - [ ] Open "Edit profile", then "Import from resume" with a file → "Save or cancel the journal edits you have open first, so they don't overwrite the import."; "Read resume" disabled.
 - [ ] Close the dialog, Cancel the profile edit, reopen → message gone, Read enabled.
 - [ ] Repeat with notes, a saved job, a highlight, an education, a certification and an award open → each blocks; at the review step the Save button is disabled with the message.
-- [ ] Open a saved job's interview (hidden, still running) → blocks.
+- [ ] Answer once in a saved job's interview, hide it, collapse its company card, open the import → "Continue and save this unfinished interview, or discard it, before you import. …" with the job's name; Continue closes the import, expands the card and opens the interview.
+- [ ] Reopen the import, "Discard interview" → asks first; confirm → message gone, Read enabled once a file is chosen.
 - [ ] A "New experience" or "Add highlight" form open → does not block.
 
 ## Resumes

@@ -383,18 +383,46 @@
                     </p>
                 </div>
 
-                <p
-                    v-if="hasOpenEdit && (step === 'file' || step === 'review')"
-                    class="text-warning m-0 mt-4 text-sm"
-                >
-                    {{ $t('journal.resumeImportDialog.openEdits') }}
-                </p>
+                <template v-if="step === 'file' || step === 'review'">
+                    <div v-if="openInterviews.length" class="mt-4 flex flex-col gap-2">
+                        <p class="text-warning m-0 text-sm">
+                            {{
+                                $t(
+                                    'journal.resumeImportDialog.openInterviews',
+                                    openInterviews.length,
+                                )
+                            }}
+                        </p>
+                        <ul data-focus-list class="m-0 flex list-none flex-col gap-1 p-0">
+                            <li
+                                v-for="interview in openInterviews"
+                                :key="interview.key"
+                                :data-focus-row="interview.key"
+                                class="flex flex-wrap items-center gap-x-3 gap-y-1"
+                            >
+                                <span class="min-w-0 text-sm font-medium break-words">
+                                    {{ interview.label.value }}
+                                </span>
+                                <InterviewButtons
+                                    class="ms-auto"
+                                    started
+                                    :answered="interview.answered.value"
+                                    @open="continueInterview(interview)"
+                                    @discard="discardInterview(interview)"
+                                />
+                            </li>
+                        </ul>
+                    </div>
+                    <p v-if="hasOpenForm" class="text-warning m-0 mt-4 text-sm">
+                        {{ $t('journal.resumeImportDialog.openEdits') }}
+                    </p>
+                </template>
                 <p v-if="error" role="alert" class="text-danger m-0 mt-4 text-sm break-words">
                     {{ error }}
                 </p>
             </div>
 
-            <div class="flex items-center justify-end gap-2 px-5 pb-5">
+            <div ref="footer" class="flex items-center justify-end gap-2 px-5 pb-5">
                 <template v-if="step === 'file'">
                     <AppButton variant="text" size="small" @click="close">{{
                         $t('common.cancel')
@@ -462,6 +490,7 @@
 // with the journal, and the review here picks which changes to keep before
 // anything is written.
 import { computed, h, ref, useTemplateRef, watch } from 'vue'
+import InterviewButtons from './InterviewButtons.vue'
 import ResumeChangeList from './ResumeChangeList.vue'
 import MarkdownView from '../ui/MarkdownView.vue'
 import AiModelsError from '../ui/AiModelsError.vue'
@@ -471,8 +500,14 @@ import SelectField from '../ui/SelectField.vue'
 import TextDiff from '../ui/TextDiff.vue'
 import { formatNumber, t } from '../../i18n'
 import { useBusy } from '../../composables/busy'
+import { removeRowById } from '../../composables/deleteFocus'
 import { ipcErrorMessage } from '../../composables/ipcError'
-import { hasOpenEdit } from '../../composables/openEdits'
+import {
+    hasOpenEdit,
+    hasOpenForm,
+    openInterviews,
+    type OpenInterview,
+} from '../../composables/openEdits'
 import {
     checkedCount,
     reviewOf,
@@ -495,6 +530,7 @@ const userStore = useUserStore()
 const deviceStore = useDeviceSettingsStore()
 const journalStore = useJournalStore()
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
+const footer = useTemplateRef<HTMLElement>('footer')
 
 const DuplicateNote = () =>
     h(
@@ -730,6 +766,25 @@ function reset() {
 
 function close() {
     dialog.value?.close()
+}
+
+/** Closes this first: a refused interview save shows its error on the page, which this would cover. */
+function continueInterview(interview: OpenInterview) {
+    close()
+    interview.resume()
+}
+
+function discardInterview(interview: OpenInterview) {
+    return removeRowById(
+        dialog.value,
+        interview.key,
+        async () => {
+            await interview.discard()
+            return true
+        },
+        // The last one gone: the step's main button, or Cancel while that is still held.
+        () => [...(footer.value?.querySelectorAll<HTMLElement>('button:enabled') ?? [])].at(-1),
+    )
 }
 
 /** Escape mid-save would hide a write that still finishes; the summary must show. */

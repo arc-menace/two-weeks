@@ -110,7 +110,7 @@
 // One job: its own fields in view or edit, then its entries and references,
 // each of which edits independently. An interview's Save changes writes the
 // job and its entry changes together.
-import { computed, ref, useTemplateRef } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 
 import InterviewButtons from './InterviewButtons.vue'
 import InterviewDialog from './InterviewDialog.vue'
@@ -155,7 +155,11 @@ import { useJournalStore } from '../../store/journal'
 import AppButton from '../ui/AppButton.vue'
 
 const props = defineProps<{ experience: WorkExperience }>()
-const emit = defineEmits<{ editContact: [contactId: string] }>()
+const emit = defineEmits<{
+    editContact: [contactId: string]
+    /** The interview opened, maybe from outside the card: a collapsed one would hide its dialog. */
+    reveal: []
+}>()
 const journalStore = useJournalStore()
 const companyStore = useCompanyStore()
 
@@ -256,6 +260,9 @@ const {
     answered,
     discard: discardInterview,
 } = useJournalInterview(() => ({ kind: 'job', id: props.experience.id }))
+watch(interviewOpen, (isOpen) => {
+    if (isOpen) emit('reveal')
+})
 
 /** One write, so a refusal saves nothing and keeps the interview to save again. */
 async function saveInterview(copy: InterviewWorkingCopy) {

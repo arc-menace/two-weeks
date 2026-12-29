@@ -280,6 +280,7 @@ import { fullAiMessagesShown, useChatTrace } from '../../composables/aiTrace'
 import { usageText } from '../../composables/aiUsage'
 import { usePinnedScroll } from '../../composables/chatScroll'
 import type { Interview, InterviewOptions } from '../../composables/interview'
+import { savedItemName } from '../../composables/journalInterview'
 import { useTaskModelPicker } from '../../composables/taskModelPicker'
 import {
     AI_EFFORTS,
@@ -295,7 +296,6 @@ import {
 import { INTERVIEW_TASKS } from '../../shared/aiPrompts'
 import { sameCompanyName } from '../../shared/companyName'
 import { experienceLabel } from '../../shared/journal'
-import { useJournalStore } from '../../store/journal'
 import { useDeviceSettingsStore } from '../../store/deviceSettings'
 import AppButton from '../ui/AppButton.vue'
 import ProgressRing from '../ui/ProgressRing.vue'
@@ -394,15 +394,13 @@ function resumeWith(message: string) {
     return options ? props.interview.resume(options, { message }) : Promise.resolve(false)
 }
 
-const journalStore = useJournalStore()
-
 /** Names the item once it has a name: the saved one, or the form so far. */
 const heading = computed(() => {
     const { kind, id } = props.target
     if (isSectionInterviewKind(kind)) return t('journal.interviewDialog.headingOutsideWork')
     if (kind === 'job') {
-        const saved = id ? journalStore.workExperiences.find((e) => e.id === id) : null
-        if (saved) return t('journal.interviewDialog.heading', { job: experienceLabel(saved) })
+        const saved = savedItemName(props.target)
+        if (saved) return t('journal.interviewDialog.heading', { job: saved })
         const form = props.draft as InterviewSubjects['job'] | undefined
         const title = form?.title.trim()
         if (!title) return t('journal.interviewDialog.headingUntitled')
@@ -411,12 +409,10 @@ const heading = computed(() => {
         return t('journal.interviewDialog.heading', { job })
     }
     const item =
-        kind === 'education'
-            ? id
-                ? journalStore.education.find((e) => e.id === id)?.school
-                : (props.draft as InterviewSubjects['education'] | undefined)?.school
-            : id
-              ? journalStore.awards.find((a) => a.id === id)?.name
+        id !== null
+            ? savedItemName(props.target)
+            : kind === 'education'
+              ? (props.draft as InterviewSubjects['education'] | undefined)?.school
               : (props.draft as InterviewSubjects['award'] | undefined)?.name
     return item?.trim()
         ? t('journal.interviewDialog.headingItem', { item: item.trim() })

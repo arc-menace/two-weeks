@@ -115,6 +115,7 @@
                                 : ''
                         "
                         @edit-contact="editContact"
+                        @reveal="setCollapsed(group, false)"
                     />
                 </div>
             </article>
@@ -307,7 +308,7 @@ function closeDraft() {
 
 function cancelNew() {
     closeDraft()
-    discardInterview()
+    void discardInterview()
     error.value = null
 }
 
