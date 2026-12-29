@@ -2598,7 +2598,7 @@ says so.
 
 ### T-SET-16: Support, About and developer features
 
-**Manual:** [ ] · **Automated UI:** Partial — AboutSettings.test.ts`, `SupportLinks.test.ts
+**Manual:** [ ] · **Automated UI:** Partial — AboutSettings.test.ts, SupportLinks.test.ts
 **Covers:** SET-19, SET-20, SET-31–34, SET-46, SET-69, SET-73
 
 - [ ] "Support two weeks": "Star on GitHub", "Sponsor" and "Buy me a coffee" open the repo, GitHub Sponsors and buymeacoffee.com/joehahn in the browser. "Share two weeks" → "Link copied. Paste it wherever you like."; paste shows a line with the site link.
