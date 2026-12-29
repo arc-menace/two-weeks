@@ -263,6 +263,7 @@ export function buildApplicationTracker(
         favorite: false,
         notes: null,
         folderId: null,
+        origin: null,
         celebratedAt: null,
         ...overrides,
     }

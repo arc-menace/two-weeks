@@ -128,6 +128,7 @@ describe('a call that fits', () => {
                 savedAt: new Date(),
                 applied: { eventDate: null },
                 notes: null,
+                origin: 'recruiter',
             }),
         ).toBeNull()
     })

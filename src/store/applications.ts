@@ -297,7 +297,7 @@ export const useApplicationStore = defineStore('applications', {
         async createApplication(
             jobListing: NewJobListing,
             compensation: NewCompensation | null = null,
-            options: Pick<NewApplication, 'savedAt' | 'applied' | 'newCompany'> = {},
+            options: Pick<NewApplication, 'savedAt' | 'applied' | 'newCompany' | 'origin'> = {},
             record = recordUndo,
         ) {
             const jobSearchId = useJobSearchStore().activeJobSearchId

@@ -378,6 +378,7 @@ export function mapApplicationTracker(row: ApplicationTrackerRow): ApplicationTr
         folderId: row.folderId,
         favorite: row.favorite,
         notes: row.notes,
+        origin: row.origin,
         celebratedAt: parseDate(row.celebratedAt),
     }
 }

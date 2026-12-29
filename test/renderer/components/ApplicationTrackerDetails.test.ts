@@ -193,6 +193,7 @@ describe('notes', () => {
             id: 'tracker',
             jobSearchId: TRACKER.jobSearchId,
             notes: 'Ask about **on-call**',
+            origin: null,
         })
         expect(api.updateJobListing).not.toHaveBeenCalled()
         expect(dirty()).toBe(false)
@@ -224,6 +225,62 @@ describe('notes', () => {
         await flushPromises()
         expect(bar().exists()).toBe(true)
         expect(dirty()).toBe(true)
+    })
+})
+
+describe('origin', () => {
+    const dirty = () => (wrapper.vm as unknown as { dirty: boolean }).dirty
+
+    beforeEach(async () => {
+        wrapper.unmount()
+        api.updateApplicationTracker.mockImplementation((input) =>
+            Promise.resolve({ ...TRACKER, ...input }),
+        )
+        seedApplicationTrackers([{ ...TRACKER, origin: 'referral', notes: 'Old' }])
+        mountDetails(['JobListingFields'])
+        await flushPromises()
+    })
+
+    it('shows in the overview by its label', () => {
+        expect(wrapper.find('section[aria-label="Overview"]').text()).toContain('Origin Referral')
+        expect(dirty()).toBe(false)
+    })
+
+    it('saves a picked origin on the tracker alone, keeping the notes', async () => {
+        await button('Edit details').trigger('click')
+        await wrapper.find('#job-origin').setValue('Cold email you sent')
+        expect(dirty()).toBe(true)
+        await button('Save').trigger('click')
+        await flushPromises()
+        expect(api.updateApplicationTracker).toHaveBeenCalledExactlyOnceWith({
+            id: 'tracker',
+            jobSearchId: TRACKER.jobSearchId,
+            notes: 'Old',
+            origin: 'coldEmailSent',
+        })
+        expect(api.updateJobListing).not.toHaveBeenCalled()
+        expect(dirty()).toBe(false)
+        expect(bar().exists()).toBe(false)
+    })
+
+    it('saves an emptied origin as none', async () => {
+        await button('Edit details').trigger('click')
+        await wrapper.find('#job-origin').setValue('')
+        await button('Save').trigger('click')
+        await flushPromises()
+        expect(api.updateApplicationTracker).toHaveBeenCalledWith(
+            expect.objectContaining({ origin: null }),
+        )
+        expect(wrapper.find('section[aria-label="Overview"]').text()).not.toContain('Origin')
+    })
+
+    it('keeps an unsaved origin when it changes outside', async () => {
+        await button('Edit details').trigger('click')
+        await wrapper.find('#job-origin').setValue('Union hall')
+        seedApplicationTrackers([{ ...TRACKER, origin: 'event', notes: 'Old' }])
+        await flushPromises()
+        expect(bar().exists()).toBe(true)
+        expect((wrapper.find('#job-origin').element as HTMLInputElement).value).toBe('Union hall')
     })
 })
 
