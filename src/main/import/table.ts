@@ -40,6 +40,10 @@ export function cellDisplay(cell: Cell): string {
     return String(cell).replace(/\r\n?/g, '\n').trim()
 }
 
+/** Drops the ' our csv export puts before text a spreadsheet would run as a formula (export/exportFiles.ts). */
+const withoutTextMark = (cell: Cell): Cell =>
+    typeof cell === 'string' ? cell.replace(/^'(?=[=+\-@\t\r])/, '') : cell
+
 /** SheetJS fills `!data` only on a dense read; a sparse sheet keeps cells under A1 keys. */
 function sheetCell(sheet: XLSX.WorkSheet, r: number, c: number): XLSX.CellObject | undefined {
     const dense = sheet['!data']
@@ -123,6 +127,9 @@ export function OpenImportBytes(name: unknown, bytes: unknown): ImportFile {
     const summaries: ImportSheet[] = []
     for (const name of workbook.SheetNames) {
         const sheet = readSheet(workbook.Sheets[name]!)
+        if (extension === 'csv') {
+            for (const row of sheet.rows) row.cells = row.cells.map(withoutTextMark)
+        }
         sheets.set(name, sheet)
         summaries.push({
             name,

@@ -42,6 +42,7 @@ const picked = vi.hoisted(() => ({
     SaveWorkSearchReport: vi.fn(),
     SaveBugReport: vi.fn(),
     SaveBackup: vi.fn(),
+    SaveDataExport: vi.fn(),
     OpenBackup: vi.fn(),
 }))
 
@@ -84,6 +85,10 @@ vi.mock('../../../src/main/bugReport', async (original) => ({
     SaveBugReport: picked.SaveBugReport,
 }))
 
+vi.mock('../../../src/main/export/dataExport', async (original) => ({
+    ...(await original()),
+    SaveDataExport: picked.SaveDataExport,
+}))
 vi.mock('../../../src/main/backup/backupFile', async (original) => ({
     ...(await original()),
     SaveBackup: picked.SaveBackup,
@@ -115,6 +120,13 @@ beforeEach(() => {
 })
 
 afterEach(() => vi.restoreAllMocks())
+
+const EXPORT = {
+    tables: ['contacts' as const],
+    format: 'csv' as const,
+    jobSearchId: null,
+    longText: true,
+}
 
 const DOCUMENT_FILTERS = [
     { name: 'Documents', extensions: ['pdf', 'docx', 'doc', 'md', 'odt', 'rtf', 'txt'] },
@@ -290,12 +302,30 @@ const savePicks: [string, () => Promise<unknown>, ReturnType<typeof vi.fn>, obje
         { title: 'Save bug report', filters: [{ name: 'Zip archive', extensions: ['zip'] }] },
     ],
     [
+        'export:save',
+        () => invoke('export:save', EXPORT),
+        picked.SaveDataExport,
+        { title: 'Export data', filters: [{ name: 'Excel workbook', extensions: ['xlsx'] }] },
+    ],
+    [
         'backup:save',
         () => invoke('backup:save'),
         picked.SaveBackup,
         { title: 'Save backup', filters: [{ name: 'Zip archive', extensions: ['zip'] }] },
     ],
 ]
+
+it('export:save opens a folder dialog where the module asks, for csvs', async () => {
+    electron.showOpenDialog.mockResolvedValue({ canceled: false, filePaths: [PATH] })
+    await invoke('export:save', EXPORT)
+    const pickFolder = picked.SaveDataExport.mock.calls[0]![1] as (p: string) => Promise<unknown>
+    expect(await pickFolder('/downloads')).toBe(PATH)
+    expect(electron.showOpenDialog).toHaveBeenCalledExactlyOnceWith(window, {
+        title: 'Choose a folder for the export',
+        defaultPath: '/downloads',
+        properties: ['openDirectory', 'createDirectory'],
+    })
+})
 
 describe.each(savePicks)('%s save dialog', (_name, run, module, options) => {
     /** The PickSavePath the handler gave its module, the module's last argument. */

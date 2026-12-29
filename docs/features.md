@@ -3570,6 +3570,26 @@ All controls write immediately unless they have their own Save.
   from reading whether a restore is waiting: "two weeks could not start" gives the error.
 - SET-114 (sc-139): Data > "App log" > "Open log folder" opens the folder holding `main.log` (DEV-6). If it can't,
   "Couldn't open the log folder." shows in red.
+- SET-115 (sc-67): Data > "Export data" > "Export…" opens "Export data": checkboxes "Applications", "Companies" and
+  "Contacts"; with "Applications" checked and more than one job search, "Applications from" ("All job searches",
+  then each search); "Include descriptions and notes"; and "Format", "Excel" or "CSV". Each open starts with
+  everything checked, all searches and Excel. With nothing checked it reads "Choose at least one thing to export."
+  and "Export…" is disabled.
+- SET-116 (sc-67): "Export…" in the dialog asks where to save, starting in Downloads. Excel saves one workbook, named "two
+  weeks export <yyyy-mm-dd>.xlsx", with a sheet for each thing checked. CSV asks for a folder and makes "two weeks
+  export <yyyy-mm-dd>" in it, or "… (2)" when there is one, with `applications.csv`, `companies.csv` and
+  `contacts.csv`. Cancelling leaves the dialog open; saving closes it and the row reads "Exported 12 applications,
+  5 companies, and 3 contacts." A failure shows "Couldn't save the export to <path>. If a file there is open in
+  another program, close it and try again."
+- SET-117 (sc-67): An application's row has its current status and that step's date but no other steps, and its pay as
+  the text the import reads, minimum, maximum, period, currency, yearly range, and whether it is from the listing or
+  the latest offer. With no base pay stated, the yearly figure stands in. Nothing deleted is in an export.
+- SET-118 (sc-67): In the workbook the header row is filled and stays in view, columns can be filtered, and dates are
+  real dates. "Current status" cells have their status's color and a dropdown of the status options; picking
+  another changes the color, and other text can still be typed. Text over 32,767 characters is cut with "…".
+- SET-119 (sc-67): Importing an exported workbook or `applications.csv` (APPS-IMP-1) maps every column the import has
+  without help, and brings the applications back. In a csv, text starting with =, +, - or @ has a ' before it, which
+  the import drops; phone numbers don't.
 
 ## Keyboard shortcuts
 

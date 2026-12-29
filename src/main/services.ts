@@ -26,6 +26,7 @@ import { initUserAgent } from './http'
 import { initImageStore } from './images/imageStore'
 import { initRenderService } from './render/renderDocument'
 import { initRenderTools } from './render/tools'
+import { initDataExport } from './export/dataExport'
 import { initWorkSearchReport } from './report/workSearchReport'
 
 export type ServicePaths = {
@@ -154,6 +155,7 @@ export async function createServices(paths: ServicePaths, options: ServiceOption
         openFolder: paths.calendarFilesFolder,
         downloadsFolder: paths.downloadsFolder,
     })
+    initDataExport({ downloadsFolder: paths.downloadsFolder })
     initWorkSearchReport({
         templateFolder: paths.typstTemplatesFolder,
         workFolder: paths.reportsFolder,

@@ -15,6 +15,24 @@
         <section class="flex items-start justify-between gap-4">
             <div class="min-w-0">
                 <h3 class="text-base font-semibold">
+                    {{ $t('settings.dataSettings.exportTitle') }}
+                </h3>
+                <p class="text-ink-soft mt-0.5 text-sm">
+                    {{ $t('settings.dataSettings.exportHint') }}
+                </p>
+                <p v-if="exportedText" class="text-ink-soft mt-1 text-sm" role="status">
+                    {{ exportedText }}
+                </p>
+            </div>
+            <AppButton variant="text" size="small" class="shrink-0" @click="openExport">
+                {{ $t('settings.dataSettings.exportButton') }}
+            </AppButton>
+            <DataExportDialog ref="exportDialog" @exported="exported = $event" />
+        </section>
+
+        <section class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+                <h3 class="text-base font-semibold">
                     {{ $t('settings.dataSettings.backupTitle') }}
                 </h3>
                 <p class="text-ink-soft mt-0.5 text-sm">
@@ -129,12 +147,14 @@
 import { computed, ref, useTemplateRef } from 'vue'
 
 import ImportApplicationsModal from '../application/ImportApplicationsModal.vue'
+import DataExportDialog from './DataExportDialog.vue'
 import ConfirmButton from '../ui/ConfirmButton.vue'
 import ConfirmDialog from '../ui/ConfirmDialog.vue'
 import { useBusy } from '../../composables/busy'
 import { ipcErrorMessage } from '../../composables/ipcError'
 import AppButton from '../ui/AppButton.vue'
-import { formatDate, formatNumber, t } from '../../i18n'
+import { EXPORT_TABLES, type DataExportCounts } from '../../shared/dataExport'
+import { formatDate, formatList, formatNumber, t } from '../../i18n'
 import ToggleSwitch from '../ui/ToggleSwitch.vue'
 import { useDeviceSettingsStore } from '../../store/deviceSettings'
 
@@ -145,6 +165,31 @@ const telemetryEnabled = computed({
 })
 
 const importing = ref(false)
+
+const exportDialog = useTemplateRef<InstanceType<typeof DataExportDialog>>('exportDialog')
+const exported = ref<DataExportCounts | null>(null)
+
+function openExport() {
+    exported.value = null
+    exportDialog.value?.open()
+}
+
+const EXPORTED_COUNTS = {
+    applications: 'settings.dataSettings.exportedApplications',
+    companies: 'settings.dataSettings.exportedCompanies',
+    contacts: 'settings.dataSettings.exportedContacts',
+} as const
+
+/** "Exported 12 applications, 5 companies, and 3 contacts." */
+const exportedText = computed(() => {
+    const counts = exported.value
+    if (!counts) return null
+    const tables = EXPORT_TABLES.flatMap((table) => {
+        const n = counts[table]
+        return n === undefined ? [] : [t(EXPORTED_COUNTS[table], { count: formatNumber(n) }, n)]
+    })
+    return t('settings.dataSettings.exported', { tables: formatList(tables) })
+})
 
 const backup = useBusy()
 const backupSaved = ref(false)

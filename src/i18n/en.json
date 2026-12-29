@@ -65,7 +65,9 @@
             "addFont": "Add a font",
             "exportDocument": "Export document",
             "importApplications": "Import applications",
-            "importResume": "Import from resume"
+            "importResume": "Import from resume",
+            "exportFolder": "Choose a folder for the export",
+            "exportWorkbook": "Export data"
         },
         "filters": {
             "images": "Images",
@@ -79,7 +81,8 @@
             "spreadsheets": "Spreadsheets",
             "resumes": "Resumes",
             "zip": "Zip archive",
-            "backups": "Backups"
+            "backups": "Backups",
+            "workbook": "Excel workbook"
         },
         "logWindowTitle": "two weeks Logs"
     },
@@ -2970,9 +2973,33 @@
             "customLinkHint": "A link that adds an event to your calendar.",
             "link": "Link"
         },
+        "dataExportDialog": {
+            "title": "Export data",
+            "include": "What to export",
+            "applications": "Applications",
+            "companies": "Companies",
+            "contacts": "Contacts",
+            "format": "Format",
+            "excel": "Excel",
+            "csv": "CSV",
+            "excelHint": "One workbook with a sheet for each.",
+            "csvHint": "A new folder with a CSV file for each.",
+            "jobSearch": "Applications from",
+            "allSearches": "All job searches",
+            "longText": "Include descriptions and notes",
+            "nothingChosen": "Choose at least one thing to export.",
+            "export": "Export…"
+        },
         "dataSettings": {
             "importTitle": "Import applications",
             "importButton": "Import applications…",
+            "exportTitle": "Export data",
+            "exportHint": "Your applications, companies and contacts as an Excel workbook or CSV files.",
+            "exportButton": "Export…",
+            "exported": "Exported {tables}.",
+            "exportedApplications": "{count} application | {count} applications",
+            "exportedCompanies": "{count} company | {count} companies",
+            "exportedContacts": "{count} contact | {count} contacts",
             "backupTitle": "Back up",
             "backupHint": "Saves everything except your resume folders, which you can copy yourself.",
             "backupButton": "Back up now…",
@@ -4782,6 +4809,12 @@
                     "logo": "That file is not an image the app can use as a logo. Accepted formats: {formats}.",
                     "photo": "That file is not an image the app can use as a photo. Accepted formats: {formats}."
                 }
+            }
+        },
+        "export": {
+            "dataExport": {
+                "nothingChosen": "Choose at least one thing to export.",
+                "saveFailed": "Couldn't save the export to {path}. If a file there is open in another program, close it and try again."
             }
         }
     }

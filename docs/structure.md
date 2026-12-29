@@ -57,6 +57,7 @@ Where things live and why. Only the non-obvious parts; file header comments cove
 - `src/main/report/` — the work search report's PDF (sc-498, `applications.md`); its rules are
   `shared/workSearchReport.ts`, its typst source `typst-templates/report/`. Not `reports/`:
   `.gitignore`'s rule for Stryker's output would swallow it.
+- `src/main/export/` — Data Export's workbook and csvs (sc-67, `applications.md`).
 - `src/main/listing/` — reads a pasted listing url into a `ParsedListing`; `parseListing.ts` is the entry and
   the merge. `src/main/http.ts` has `siteFetch`, the capped body reader both scrapers use, and the site queue.
 - `src/main/atomicWrite.ts` — the files main replaces in place (documents, transcripts, caches, stamps, the
@@ -102,7 +103,7 @@ Where things live and why. Only the non-obvious parts; file header comments cove
   - `app.ts` — `initStore`/`reloadScopes`, which load all of them at once and assign only when every read succeeds.
   - `undoable.ts` — builds the create/delete undo entries.
   - Stores call each other inside actions, never at module top level, so their circular imports are safe.
-  - Data reads and writes go through a store. Components call `window.api` directly only for what no other view shares: window and push-event plumbing, opening or revealing a file in the OS, one-off status reads (version, notices, render tools, the resolved folder), streams owned by a composable (interview, listing parse, resume chat), a file main builds and saves through its own dialog (the .ics export, the work search report, the bug report zip, a backup and its restore), opening the log folder, the bug report's diagnostics, and spellcheck.
+  - Data reads and writes go through a store. Components call `window.api` directly only for what no other view shares: window and push-event plumbing, opening or revealing a file in the OS, one-off status reads (version, notices, render tools, the resolved folder), streams owned by a composable (interview, listing parse, resume chat), a file main builds and saves through its own dialog (the .ics export, the work search report, the data export, the bug report zip, a backup and its restore), opening the log folder, the bug report's diagnostics, and spellcheck.
 - `src/drafts/` — each form's editable shape and its conversions to and from the model (`statusDraft.ts`,
   `journalDraft.ts`, `compensationDraft.ts`, ...). Plain modules, no Vue, since `<script setup>` cannot export a
   type and the rules are tested without mounting the form. `src/composables/` holds the renderer logic that
