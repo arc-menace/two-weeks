@@ -413,7 +413,7 @@ describe('CopilotSession output', () => {
     it('logs a line that is not JSON and carries on', async () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
         const run = await oneTurn([{ out: 'plain warning\n' + chunk('ok') + ended(3) }])
-        expect(warn).toHaveBeenCalledWith('[copilot-cli] plain warning')
+        expect(warn).toHaveBeenCalledWith("[copilot-cli] a line that isn't JSON:", 'plain warning')
         expect(run.events.at(-1)).toMatchObject({ kind: 'turn', end: { isError: false } })
     })
 

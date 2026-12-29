@@ -1,10 +1,22 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+    existsSync,
+    mkdirSync,
+    mkdtempSync,
+    readFileSync,
+    rmSync,
+    statSync,
+    writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
     GetLogs,
     LOG_BUFFER_SIZE,
+    LOG_HEADER,
+    MAX_ENTRY_LENGTH,
+    MAX_LOG_BYTES,
+    OpenLogFolder,
     addLogEntry,
     captureConsole,
     initLogFile,
@@ -26,7 +38,10 @@ afterEach(() => {
     rmSync(dir, { recursive: true, force: true })
 })
 
-const readLines = (file: string) => readFileSync(file, 'utf8').split('\n').filter(Boolean)
+/** Without the header. */
+const readLines = (file: string) =>
+    readFileSync(file, 'utf8').replace(LOG_HEADER, '').split('\n').filter(Boolean)
+const LAST_RUN = `${LOG_HEADER}last run\n`
 
 describe('the log file', () => {
     it('creates its missing folder and receives each entry', () => {
@@ -39,20 +54,62 @@ describe('the log file', () => {
 
     it("moves the last run's file to main.previous.log and starts empty", () => {
         const file = path.join(dir, 'main.log')
-        writeFileSync(file, 'last run\n')
+        writeFileSync(file, LAST_RUN)
         initLogFile(file)
-        expect(readFileSync(path.join(dir, 'main.previous.log'), 'utf8')).toBe('last run\n')
-        expect(existsSync(file)).toBe(false)
+        expect(readFileSync(path.join(dir, 'main.previous.log'), 'utf8')).toBe(LAST_RUN)
+        expect(readLines(file)).toEqual([])
         addLogEntry('info', 'main', 'this run')
         expect(readLines(file)).toEqual([expect.stringContaining('this run')])
     })
 
     it('replaces an older main.previous.log with the newer run', () => {
         const file = path.join(dir, 'main.log')
-        writeFileSync(path.join(dir, 'main.previous.log'), 'two runs ago\n')
-        writeFileSync(file, 'last run\n')
+        writeFileSync(path.join(dir, 'main.previous.log'), `${LOG_HEADER}two runs ago\n`)
+        writeFileSync(file, LAST_RUN)
         initLogFile(file)
-        expect(readFileSync(path.join(dir, 'main.previous.log'), 'utf8')).toBe('last run\n')
+        expect(readFileSync(path.join(dir, 'main.previous.log'), 'utf8')).toBe(LAST_RUN)
+    })
+
+    // Versions before sc-139 logged raw error text.
+    it('deletes logs an older version wrote, which can hold user data', () => {
+        const file = path.join(dir, 'main.log')
+        const previous = path.join(dir, 'main.previous.log')
+        writeFileSync(file, 'saving Acme Robotics failed\n')
+        writeFileSync(previous, '')
+        initLogFile(file)
+        expect(readFileSync(file, 'utf8')).toBe(LOG_HEADER)
+        expect(existsSync(previous)).toBe(false)
+    })
+
+    it('starts a new file at the size cap, keeping one before it', () => {
+        const file = path.join(dir, 'main.log')
+        const previous = path.join(dir, 'main.previous.log')
+        initLogFile(file)
+        const fill = 'é'.repeat(MAX_ENTRY_LENGTH)
+        for (let i = 0; i < 400; i++) addLogEntry('info', 'main', `${i} ${fill}`)
+        expect(statSync(file).size).toBeLessThanOrEqual(MAX_LOG_BYTES)
+        expect(statSync(previous).size).toBeLessThanOrEqual(MAX_LOG_BYTES)
+        // Rotated files start with the header too, so the next launch keeps them.
+        for (const log of [file, previous])
+            expect(readFileSync(log, 'utf8').startsWith(LOG_HEADER)).toBe(true)
+        expect(readLines(file).at(-1)).toContain(' 399 é')
+        const firstKept = Number(/\] (\d+) é/.exec(readLines(file)[0]!)![1])
+        expect(readLines(previous).at(-1)).toContain(` ${firstKept - 1} é`)
+    })
+
+    it("stays under the cap when the full file can't be moved", () => {
+        const file = path.join(dir, 'main.log')
+        initLogFile(file)
+        mkdirSync(path.join(dir, 'main.previous.log', 'in the way'), { recursive: true })
+        const fill = 'x'.repeat(MAX_ENTRY_LENGTH)
+        for (let i = 0; i < 300; i++) addLogEntry('info', 'main', `${i} ${fill}`)
+        expect(statSync(file).size).toBeLessThanOrEqual(MAX_LOG_BYTES)
+        expect(readLines(file).at(-1)).toContain(' 299 x')
+    })
+
+    it('cuts a very long entry', async () => {
+        addLogEntry('info', 'main', 'x'.repeat(MAX_ENTRY_LENGTH * 2))
+        expect((await GetLogs()).entries[0]!.message).toHaveLength(MAX_ENTRY_LENGTH + 1)
     })
 
     it('reports a folder it cannot create instead of throwing, and keeps buffering', async () => {
@@ -82,6 +139,46 @@ describe('the log file', () => {
         rmSync(file)
         expect(() => addLogEntry('info', 'main', 'after')).not.toThrow()
         expect((await GetLogs()).entries.at(-1)?.message).toBe('after')
+        // Still kept by the next launch.
+        initLogFile(file)
+        expect(readLines(path.join(dir, 'main.previous.log'))).toEqual([
+            expect.stringContaining('after'),
+        ])
+    })
+
+    it("adds to the last run's file when it can't be moved at launch, still under the cap", () => {
+        vi.spyOn(console, 'warn').mockImplementation(() => {})
+        const file = path.join(dir, 'main.log')
+        writeFileSync(file, LAST_RUN)
+        mkdirSync(path.join(dir, 'main.previous.log', 'in the way'), { recursive: true })
+        initLogFile(file)
+        addLogEntry('info', 'main', 'this run')
+        expect(readLines(file)).toEqual(['last run', expect.stringContaining('this run')])
+        const fill = 'x'.repeat(MAX_ENTRY_LENGTH)
+        for (let i = 0; i < 300; i++) addLogEntry('info', 'main', `${i} ${fill}`)
+        expect(statSync(file).size).toBeLessThanOrEqual(MAX_LOG_BYTES)
+    })
+})
+
+// covers SET-114
+describe('OpenLogFolder', () => {
+    it('opens the folder the log is in', async () => {
+        const open = vi.fn(() => Promise.resolve(''))
+        initLogFile(path.join(dir, 'logs', 'main.log'))
+        await OpenLogFolder(open)
+        expect(open).toHaveBeenCalledExactlyOnceWith(path.join(dir, 'logs'))
+    })
+
+    it('refuses when the OS reports an error, or nothing is being written', async () => {
+        const open = vi.fn(() => Promise.resolve('No application'))
+        await expect(OpenLogFolder(open)).rejects.toMatchObject({
+            key: 'errors.app.logs.openFailed',
+        })
+        expect(open).not.toHaveBeenCalled()
+        initLogFile(path.join(dir, 'main.log'))
+        await expect(OpenLogFolder(open)).rejects.toMatchObject({
+            key: 'errors.app.logs.openFailed',
+        })
     })
 })
 
@@ -138,39 +235,36 @@ describe('captureConsole', () => {
 
     it('maps each method to its level, from main', async () => {
         const target = fakeConsole()
-        captureConsole(target as unknown as Console)
-        target.log('l')
-        target.info('i')
-        target.debug('d')
-        target.warn('w')
-        target.error('e')
+        captureConsole(target as unknown as Console, { rawOutput: true })
+        target.log('[t] l')
+        target.info('[t] i')
+        target.debug('[t] d')
+        target.warn('[t] w')
+        target.error('[t] e')
         const { entries } = await GetLogs()
         expect(entries.map(({ level, source, message }) => [level, source, message])).toEqual([
-            ['info', 'main', 'l'],
-            ['info', 'main', 'i'],
-            ['debug', 'main', 'd'],
-            ['warn', 'main', 'w'],
-            ['error', 'main', 'e'],
+            ['info', 'main', '[t] l'],
+            ['info', 'main', '[t] i'],
+            ['debug', 'main', '[t] d'],
+            ['warn', 'main', '[t] w'],
+            ['error', 'main', '[t] e'],
         ])
     })
 
-    it('formats the arguments as node does', async () => {
-        const target = fakeConsole()
-        captureConsole(target as unknown as Console)
-        target.log('%d items', 3)
-        target.log('state', { open: true })
-        expect((await GetLogs()).entries.map((entry) => entry.message)).toEqual([
-            '3 items',
-            'state { open: true }',
-        ])
-    })
-
-    it('still calls the original method with the original arguments', () => {
+    it('gives a dev terminal the original arguments, and the log only what is safe', async () => {
         const target = fakeConsole()
         const original = target.warn
-        captureConsole(target as unknown as Console)
-        const detail = { code: 1 }
-        target.warn('careful', detail)
-        expect(original).toHaveBeenCalledWith('careful', detail)
+        captureConsole(target as unknown as Console, { rawOutput: true })
+        target.warn('[t] careful:', 'Acme Robotics')
+        expect(original).toHaveBeenCalledWith('[t] careful:', 'Acme Robotics')
+        expect((await GetLogs()).entries[0]!.message).toBe('[t] careful: (text withheld)')
+    })
+
+    it('gives any other output what the log keeps', () => {
+        const target = fakeConsole()
+        const original = target.warn
+        captureConsole(target as unknown as Console, { rawOutput: false })
+        target.warn('[t] careful:', 'Acme Robotics')
+        expect(original).toHaveBeenCalledExactlyOnceWith('[t] careful: (text withheld)')
     })
 })

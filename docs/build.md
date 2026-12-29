@@ -384,7 +384,7 @@ dependency tree as installed (so only this platform's optional native packages),
 `tailwindcss` and `vite` without their deps, since their code ends up in the build. Forge's
 `generateAssets` hook writes `.generated/npm-notices.txt` on every start and package; About shows it after
 `THIRD_PARTY_NOTICES.txt`. A new dev dependency whose code reaches the renderer bundle belongs in its
-`SHALLOW` list.
+`SHALLOW` list. Node's own license, for the CLI, is copied from its download and shipped as `node-notices.txt`.
 
 ## Updates
 
@@ -482,8 +482,14 @@ most) and the Developer ID certificate after five; a signing failure on an uncha
   `AZURE_CLIENT_SECRET`. Repository variables: `AZURE_SIGNING_ENDPOINT` (the account's region URL, such as
   `https://eus.codesigning.azure.net`), `AZURE_SIGNING_ACCOUNT`, `AZURE_SIGNING_PROFILE`.
 
+**The release workflow runs the packaged CLI on every OS** (`status`, with no Node on PATH), from the signed build
+and from inside the deb and the rpm: signing, the universal merge and the packagers all rewrite binaries, and a CLI
+that lost its injected script would start as plain Node. `rpmSpecTemplate` turns off rpmbuild's strip for that
+reason, and `build-cli.ts` drops the signature node.exe comes with, since injecting breaks it and signtool can
+refuse to sign over a broken one.
+
 **The macOS build is universal, made on an arm64 runner.** Packager builds an x64 and an arm64 app and
-`@electron/universal` merges them, so the job fetches pandoc and typst for both (the merge joins each pair
+`@electron/universal` merges them, so the job fetches pandoc, typst and the CLI's Node for both (the merge joins each pair
 into one fat binary) and adds the x64 twin of every prebuilt native package npm installed for arm64
 (`@libsql/darwin-*`, `@napi-rs/canvas-darwin-*`). Both twins then sit in both slices, identical, which the
 merge only allows for files `osxUniversal.x64ArchFiles` names. A new production dependency with per-arch

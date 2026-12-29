@@ -2,7 +2,7 @@
 // arguments so they stay free of electron.
 import { app } from 'electron'
 import path from 'node:path'
-import { userDataOverride } from '../../rpc/paths'
+import { packagedLogFile, userDataOverride } from '../../rpc/paths'
 import { appIconName, buildChannelFor } from '../../shared/buildChannel'
 import type { ServicePaths } from '../services'
 
@@ -33,13 +33,15 @@ export function licenseFile() {
     return resource('LICENSE')
 }
 
-/** The hand-kept pandoc/typst notices, then the npm ones scripts/generate-notices.ts writes. */
+/** The hand-kept pandoc/typst notices, then the npm ones scripts/generate-notices.ts writes, then
+ *  those of the Node inside the shipped CLI, which only a packaged app carries. */
 export function noticesFiles() {
     return [
         resource('THIRD_PARTY_NOTICES.txt'),
         app.isPackaged
             ? resource('npm-notices.txt')
             : path.join(app.getAppPath(), '.generated', 'npm-notices.txt'),
+        ...(app.isPackaged ? [resource('node-notices.txt')] : []),
     ]
 }
 
@@ -152,7 +154,7 @@ export function cacheDir() {
  *  beside dev-headless.log so `tail -f logs/main.log` works; elsewhere it lives with the profile. */
 export function logFile() {
     return app.isPackaged || userDataOverride()
-        ? path.join(app.getPath('userData'), 'logs', 'main.log')
+        ? packagedLogFile(app.getPath('userData'))
         : path.join(app.getAppPath(), 'logs', 'main.log')
 }
 

@@ -18,7 +18,7 @@ export function reportRendererErrors(app: App) {
     )
     app.config.errorHandler = (err) => {
         // Vue only logs an error itself when there's no handler; this keeps it in the console and main.log.
-        console.error(err)
+        console.error('[vue] uncaught:', err)
         report(err, 'renderer-vue')
     }
 }

@@ -134,6 +134,8 @@ export const USAGE_EVENTS = {
         kind: DOCUMENT_KIND,
         source: ['starter', 'template', 'copy', 'application', 'ai-build', 'attached'],
     },
+    /** One per document a launch, sent at quit (`sendDocumentEdits`). */
+    'document edited': { how: ['hand', 'ai', 'both'] },
     'document exported': {
         format: ['pdf', 'package'],
         route: ['save-dialog', 'drag', 'cli'],

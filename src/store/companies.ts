@@ -231,7 +231,7 @@ export const useCompanyStore = defineStore('companies', {
                 try {
                     await this.resolveCompanyLogo(company.id)
                 } catch (err) {
-                    console.error(`[logo] lookup failed for ${company.name}:`, err)
+                    console.error('[logo] lookup failed:', err)
                 }
             }
         },
@@ -248,7 +248,7 @@ export const useCompanyStore = defineStore('companies', {
                 try {
                     await this.resolveCompanyProfile(company.id)
                 } catch (err) {
-                    console.error(`[profile] lookup failed for ${company.name}:`, err)
+                    console.error('[profile] lookup failed:', err)
                 }
             }
         },

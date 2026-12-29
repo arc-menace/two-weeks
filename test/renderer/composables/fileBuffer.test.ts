@@ -89,7 +89,7 @@ describe('saving', () => {
         await expect(firstSave).resolves.toBe(true)
         await expect(secondSave).resolves.toBe(true)
         expect(write).toHaveBeenCalledTimes(2)
-        expect(write).toHaveBeenLastCalledWith(model.getValue())
+        expect(write).toHaveBeenLastCalledWith(model.getValue(), ['hand'])
         expect(buffer.dirty).toBe(false)
     })
 
@@ -98,7 +98,7 @@ describe('saving', () => {
         await buffer.save(write)
         expect(write).not.toHaveBeenCalled()
         await buffer.save(write, { force: true })
-        expect(write).toHaveBeenCalledWith(CONTENT)
+        expect(write).toHaveBeenCalledWith(CONTENT, [])
     })
 
     it('leaves typing done during the save unsaved, and undoing it reads clean', async () => {
@@ -398,5 +398,77 @@ describe('replacing the text line by line (an accepted AI edit, sc-291)', () => 
 
     it('is false and edits nothing when the text is the same', () => {
         expect(edits('same\n', 'same\n')).toEqual({ changed: false, seen: [], text: 'same\n' })
+    })
+})
+
+describe('whose edits a save holds', () => {
+    const save = async () => {
+        let edits: string[] = []
+        await buffer.save((text, from) => {
+            edits = from
+            return echo(text)
+        })
+        return edits
+    }
+
+    it('starts over after a save, and keeps the edits of one that failed', async () => {
+        type('typed')
+        await buffer.save(() => Promise.reject(new Error('disk full')))
+        expect(await save()).toEqual(['hand'])
+        buffer.replace('ai text\n', 'ai')
+        expect(await save()).toEqual(['ai'])
+    })
+
+    it('keeps an edit made while the save ran for the next one', async () => {
+        const slow = deferred<Disk>()
+        buffer.replace('ai text\n', 'ai')
+        const saving = buffer.save(() => slow.promise)
+        type('typed')
+        slow.resolve({ content: 'ai text\n' })
+        await saving
+        expect(await save()).toEqual(['hand'])
+    })
+
+    it('leaves out an edit undone before the save, and counts it again once redone', async () => {
+        buffer.replace('ai text\n', 'ai')
+        void model.undo()
+        expect(buffer.edits.pending()).toEqual([])
+        void model.redo()
+        expect(buffer.edits.pending()).toEqual(['ai'])
+        void model.undo()
+        type('typed')
+        expect(await save()).toEqual(['hand'])
+    })
+
+    it("leaves out every edit of the reply the chat's Undo took back, but not an earlier reply's", () => {
+        const takeBack = (text: string) => {
+            buffer.edits.tookBack(text)
+            buffer.replace(text)
+        }
+        buffer.replace('reply one\n', 'ai')
+        buffer.replace('reply two\n', 'ai')
+        buffer.replace('reply two, more\n', 'ai')
+        takeBack('reply one\n')
+        expect(buffer.edits.pending()).toEqual(['ai'])
+        takeBack(CONTENT)
+        expect(buffer.edits.pending()).toEqual([])
+    })
+
+    it('counts a change to several lines run as the AI once, as its own', () => {
+        buffer.edits.as('ai', () => replaceLines(model, 'one\ntwo\nthree\n'))
+        expect(buffer.edits.pending()).toEqual(['ai'])
+        type('typed')
+        expect(buffer.edits.pending()).toEqual(['ai', 'hand'])
+    })
+
+    it('forgets edits dropped for the saved file or for their text', async () => {
+        type('typed')
+        await buffer.revert(() => echo(CONTENT))
+        expect(buffer.edits.pending()).toEqual([])
+
+        type('typed')
+        buffer.changedOutside({ content: THEIRS })
+        buffer.takeTheirs()
+        expect(buffer.edits.pending()).toEqual([])
     })
 })

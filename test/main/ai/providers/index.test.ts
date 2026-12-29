@@ -368,7 +368,8 @@ describe('token usage', () => {
             main.last.reply('a', { end: { usage: { inputTokens: 10, outputTokens: 2 } } })
             session.stop()
             expect(info).toHaveBeenCalledWith(
-                '[ai] test on claude fake-large: 1 turns, 10 input and 2 output tokens',
+                '[ai] test on claude: 1 turns, 10 input and 2 output tokens, model:',
+                'fake-large',
             )
         } finally {
             info.mockRestore()

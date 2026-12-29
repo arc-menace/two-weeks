@@ -140,7 +140,11 @@ export async function prepareAiTask(
             // again. Company research starts one per company, so its sessions aren't a user's
             // click; it has `company research ended` instead.
             let failedSent = !!settings.appInitiated
-            const failed = (reason: 'signed-out' | 'stalled' | 'canary-dropped' | 'other') => {
+            const failed = (
+                reason: 'signed-out' | 'stalled' | 'canary-dropped' | 'other',
+                detail?: unknown,
+            ) => {
+                console.error(`[ai] ${id} on ${provider.id} failed (${reason}):`, detail)
                 if (failedSent) return
                 failedSent = true
                 track('ai session failed', { ...usage, reason })
@@ -169,7 +173,7 @@ export async function prepareAiTask(
                         const fixable = end.isError && !end.stalled && signIn(end.message)
                         // The same order as `error` above.
                         if (end.stalled) failed('stalled')
-                        else if (end.isError) failed(fixable ? 'signed-out' : 'other')
+                        else if (end.isError) failed(fixable ? 'signed-out' : 'other', end.message)
                         else if (end.noCanary) failed('canary-dropped')
                         handlers.onTurnEnd({ ...end, error, ...(fixable && { signIn: true }) })
                         // A model that dropped the canary has lost its instructions, so nothing carries on here.
@@ -178,7 +182,7 @@ export async function prepareAiTask(
                     // A login that expired can kill the CLI rather than fail a turn, so it's worded the same.
                     onExit: (error, worded) => {
                         // A null error is an exit that was asked for, not a failure.
-                        if (error !== null) failed(signIn(error) ? 'signed-out' : 'other')
+                        if (error !== null) failed(signIn(error) ? 'signed-out' : 'other', error)
                         handlers.onExit(
                             error === null
                                 ? null
@@ -188,7 +192,10 @@ export async function prepareAiTask(
                     },
                 },
                 stallMs,
-            )
+            ).catch((err: unknown) => {
+                console.error(`[ai] ${id} on ${provider.id} could not start:`, err)
+                throw err
+            })
             if (!settings.appInitiated) track('ai session started', usage)
             return session
         },

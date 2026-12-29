@@ -48,14 +48,20 @@ export type ResumeChatApi = Pick<
     'startResumeChat' | 'sendResumeChatMessage' | 'stopResumeChat' | 'onResumeChatEvent'
 >
 
-/** `accepted`: the text takes in edits the user accepted in review, written line by line (sc-291). */
-export type WriteHow = { accepted?: boolean }
+export type WriteHow = {
+    /** The text takes in edits the user accepted in review, written line by line (sc-291). */
+    accepted?: boolean
+    /** A new resume's first draft: the document being made, not an edit to one, for usage. */
+    draft?: boolean
+    /** The text from before a reply's edits, put back by the chat's Undo. */
+    undo?: boolean
+}
 
 /** How a chat reaches its document's buffers; `attach` swaps them when the page comes back (sc-427). */
 export type ChatAccess = {
     /** The document now: its path, its buffer with `\n` line ends, and the application it is linked to. */
     read: () => { path: string; text: string; trackerId: string | null }
-    /** Puts `text` in the buffer as one undo step; `accepted` when it takes in reviewed edits (sc-291). */
+    /** Puts `text` in the buffer as one undo step. */
     write: (text: string, how?: WriteHow) => void
     /** Saves the buffer, as Save does; run once accepted edits are in it. */
     save?: () => void
@@ -184,7 +190,7 @@ export type ChatQuickAction = { label: string; message: string }
 type Parked = {
     doc: ReturnType<ChatAccess['read']>
     style: string | null
-    pending: { document?: string; style?: string }
+    pending: Partial<Record<ChatFile, { text: string; how?: WriteHow }>>
 }
 
 export const EDITS_SKIPPED: MessageKey = 'composables.resumeChat.editsSkipped'
@@ -222,6 +228,8 @@ export function createResumeChat({
     let unsubscribe: (() => void) | null = null
     /** `runLabel` when the running session started. */
     let startedWith = ''
+    /** The reply under way writes a new resume's first draft. */
+    let drafting = false
     let timer: ReturnType<typeof setInterval> | undefined
     /** "New chat" was pressed, so a saved conversation that loads after is ignored. */
     let cleared = false
@@ -269,7 +277,7 @@ export function createResumeChat({
         saved
             ?.saveReview?.(access.read().text, savedReviewOf(proposal))
             .catch((err: unknown) =>
-                console.warn('[chat] could not save the edits for review', err),
+                console.warn('[chat] could not save the edits for review:', err),
             )
     }
 
@@ -310,7 +318,7 @@ export function createResumeChat({
             if (event.type === 'style' && !prev.proposal?.files.style) access.style?.show?.()
             return
         }
-        writeFile(event.type, event.text)
+        writeFile(event.type, event.text, { draft: drafting })
     }
 
     function writeFile(file: ChatFile, text: string, how?: WriteHow) {
@@ -374,6 +382,7 @@ export function createResumeChat({
             review: !direct && review(),
         }
         if (!dispatch(sent)) return false
+        drafting = direct
         const turn: ResumeChatTurn = {
             message,
             text: proposed.document,
@@ -420,8 +429,8 @@ export function createResumeChat({
     function undo(id: number): boolean {
         const edit = state.value.messages.find((m) => m.id === id)?.edit
         if (!edit || !dispatch({ type: 'undo', id })) return false
-        if (edit.before !== edit.after) access.write(edit.before)
-        if (edit.style) access.style?.write(edit.style.before)
+        if (edit.before !== edit.after) access.write(edit.before, { undo: true })
+        if (edit.style) access.style?.write(edit.style.before, { undo: true })
         bufferChanged()
         return true
     }
@@ -495,13 +504,13 @@ export function createResumeChat({
         parked = held
         if (!keepBuffer) {
             access = {
-                read: () => ({ ...held.doc, text: held.pending.document ?? held.doc.text }),
-                write: (text) => (held.pending.document = text),
+                read: () => ({ ...held.doc, text: held.pending.document?.text ?? held.doc.text }),
+                write: (text, how) => (held.pending.document = { text, how }),
                 style: access.style && {
                     // Nothing sends while parked: no page shows a message box.
                     prepare: () => Promise.resolve(null),
-                    read: () => held.pending.style ?? held.style,
-                    write: (text) => (held.pending.style = text),
+                    read: () => held.pending.style?.text ?? held.style,
+                    write: (text, how) => (held.pending.style = { text, how }),
                 },
             }
         }
@@ -522,12 +531,12 @@ export function createResumeChat({
         const { document, style: look } = held.pending
         const skipped: string[] = []
         if (document !== undefined) {
-            if (next.read().text === held.doc.text) next.write(document)
+            if (next.read().text === held.doc.text) next.write(document.text, document.how)
             else skipped.push(t(editsSkipped))
         }
         if (look !== undefined) {
             const opened = await next.style?.prepare()
-            if (opened && opened.text === held.style) next.style!.write(look)
+            if (opened && opened.text === held.style) next.style!.write(look.text, look.how)
             else skipped.push(t(STYLE_EDITS_SKIPPED))
         }
         if (skipped.length) dispatch({ type: 'notice', error: skipped.join(' ') })

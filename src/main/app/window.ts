@@ -8,6 +8,7 @@ import type { LogLevel } from '../../shared/logs'
 import { THEME_ARGUMENT, effectiveTheme } from '../../shared/theme'
 import { THEME_COLORS, titleBarOverlay } from '../../shared/themeColors'
 import { addLogEntry, onLogEntry } from '../logging/logStore'
+import { safeRendererMessage } from '../logging/safeLog'
 import { captureProcessGone } from '../telemetry/telemetry'
 import { decideLink } from '../navigation'
 import { waitForDevServer } from './devServer'
@@ -248,8 +249,8 @@ const RENDERER_LEVELS: Record<string, LogLevel> = {
 // The renderer's console otherwise only reaches its own DevTools, which a log window or tail can't see.
 function captureRendererConsole(win: BrowserWindow) {
     win.webContents.on('console-message', ({ level, message, sourceId, lineNumber }) => {
-        const where = level === 'warning' || level === 'error' ? ` (${sourceId}:${lineNumber})` : ''
-        addLogEntry(RENDERER_LEVELS[level] ?? 'info', 'renderer', message + where)
+        const text = safeRendererMessage(message, sourceId, lineNumber)
+        addLogEntry(RENDERER_LEVELS[level] ?? 'info', 'renderer', text)
     })
 }
 

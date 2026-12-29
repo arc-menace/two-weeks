@@ -1,40 +1,47 @@
 <template>
     <div
         role="status"
-        class="bg-ai-50 text-ink border-line border-s-ai flex flex-none flex-wrap items-center gap-x-3 gap-y-1 border-t-0 border-e-0 border-b-[1px] border-s-4 border-solid px-3 py-1.5 text-sm"
+        class="bg-ai-50 text-ink border-line border-s-ai flex flex-none flex-wrap items-center justify-end gap-x-3 gap-y-1 border-t-0 border-e-0 border-b-[1px] border-s-4 border-solid px-3 py-1.5 text-sm"
     >
-        <IconSparkles class="text-ai-text h-4 w-4 flex-none" aria-hidden="true" />
-        <span class="min-w-0 flex-1">
-            {{ busy ? $t('resume.proposalBar.busy') : $t('resume.proposalBar.waiting') }}
-            <template v-if="stale"> {{ $t('resume.proposalBar.stale') }}</template>
-        </span>
-        <ToggleSwitch
-            v-if="!editing"
-            v-model="sideBySide"
-            :label="$t('resume.proposalBar.sideBySide')"
-            label-side="end"
-        />
-        <AppButton variant="text" size="small" @click="emit('update:editing', !editing)">
-            {{
-                editing
-                    ? $t('resume.proposalBar.review')
-                    : forStyle
-                      ? $t('resume.proposalBar.editStyle')
-                      : $t('resume.proposalBar.edit')
-            }}
-        </AppButton>
-        <AppButton variant="text" size="small" :disabled="busy" @click="emit('rejectAll')">
-            {{ $t('resume.proposalBar.rejectAll') }}
-        </AppButton>
-        <AppButton
-            variant="tonal"
-            size="small"
-            color="ai"
-            :disabled="busy"
-            @click="emit('acceptAll')"
-        >
-            {{ $t('resume.proposalBar.acceptAll') }}
-        </AppButton>
+        <!-- flex-auto, not flex-1: the row wraps before the label shrinks under the switch. -->
+        <div class="flex min-w-0 flex-auto items-center gap-3">
+            <IconSparkles class="text-ai-text h-4 w-4 flex-none" aria-hidden="true" />
+            <span class="min-w-0">
+                {{ busy ? $t('resume.proposalBar.busy') : $t('resume.proposalBar.waiting') }}
+                <template v-if="stale"> {{ $t('resume.proposalBar.stale') }}</template>
+            </span>
+        </div>
+        <div class="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+            <ToggleSwitch
+                v-if="!editing"
+                v-model="sideBySide"
+                :label="$t('resume.proposalBar.sideBySide')"
+                label-side="end"
+            />
+            <AppButton variant="text" size="small" @click="emit('update:editing', !editing)">
+                {{
+                    editing
+                        ? $t('resume.proposalBar.review')
+                        : forStyle
+                          ? $t('resume.proposalBar.editStyle')
+                          : $t('resume.proposalBar.edit')
+                }}
+            </AppButton>
+        </div>
+        <div class="flex items-center gap-3">
+            <AppButton variant="text" size="small" :disabled="busy" @click="emit('rejectAll')">
+                {{ $t('resume.proposalBar.rejectAll') }}
+            </AppButton>
+            <AppButton
+                variant="tonal"
+                size="small"
+                color="ai"
+                :disabled="busy"
+                @click="emit('acceptAll')"
+            >
+                {{ $t('resume.proposalBar.acceptAll') }}
+            </AppButton>
+        </div>
     </div>
 </template>
 

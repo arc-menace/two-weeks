@@ -54,7 +54,10 @@ describe('app writes while the watchers start', () => {
             await vi.advanceTimersByTimeAsync(20)
 
             await expect(saving).resolves.toBe('saved')
-            expect(warn).toHaveBeenCalledWith(expect.stringContaining('slow to start'))
+            expect(warn).toHaveBeenCalledWith(
+                expect.stringContaining('slow to start'),
+                expect.any(String),
+            )
         } finally {
             vi.useRealTimers()
             warn.mockRestore()

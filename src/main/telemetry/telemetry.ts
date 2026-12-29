@@ -1,5 +1,6 @@
 // One choke point for consent and scrubbing, so no caller or adapter can send around them (docs/telemetry.md).
 import { AsyncLocalStorage } from 'node:async_hooks'
+import type { EditSource } from '../../shared/documents'
 import { errorParts, type ErrorParts } from '../../shared/telemetry'
 import { crashReportOf, type CrashOrigin, type CrashReport } from './scrub'
 import {
@@ -51,6 +52,9 @@ let crashesSent = 0
 let eventsSent = 0
 const seenCrashes = new Set<string>()
 const sentOnce = new Set<string>()
+/** Whose edits each document's saves held this launch, until quit: only then is `both` known. */
+const documentEdits = new Map<string, Set<'hand' | 'ai'>>()
+const sending = new Set<Promise<void>>()
 // The socket server sets it for a request; anything else (the window, a timer it started) is the app.
 const requestOrigin = new AsyncLocalStorage<UsageOrigin>()
 
@@ -73,17 +77,23 @@ export function initTelemetry(adapters: TelemetryAdapters) {
     eventsSent = 0
     seenCrashes.clear()
     sentOnce.clear()
+    documentEdits.clear()
 }
 
 /** From the device settings row, at startup and on every save. Off stops the next send. */
 export function setTelemetryConsent(on: boolean) {
     consent = on
+    // Turned back on, it must not send what was noted before it went off.
+    if (!on) documentEdits.clear()
 }
 
-/** Main's own uncaught errors. Without consent they're dropped, like everything else here. */
+/** Main's own uncaught errors. They always reach the log; without consent nothing is sent. */
 export function captureMainErrors() {
     // The monitor only watches, so Electron's own error dialog still shows.
-    process.on('uncaughtExceptionMonitor', (err) => captureException(err, 'main'))
+    process.on('uncaughtExceptionMonitor', (err) => {
+        console.error('[main] uncaught exception:', err)
+        captureException(err, 'main')
+    })
     // A listener replaces Electron's warning, so this logs the rejection in its place.
     process.on('unhandledRejection', (reason) => {
         console.error('[main] unhandled rejection:', reason)
@@ -143,7 +153,7 @@ export async function readForUsage<T>(read: () => Promise<T>): Promise<T | null>
     try {
         return await read()
     } catch (err) {
-        console.warn('[telemetry] usage read failed:', err instanceof Error ? err.message : err)
+        console.warn('[telemetry] usage read failed:', err)
         return null
     }
 }
@@ -155,9 +165,36 @@ export function trackOnce<E extends UsageEventName>(key: string, name: E, props:
     track(name, props)
 }
 
+/** Call after a document's save. `document` only tells documents apart here and is never sent. */
+export function noteDocumentEdits(document: string, edits: readonly EditSource[]) {
+    if (!consent || !usageAdapter) return
+    for (const source of edits) {
+        // The Style form has `style editor used`.
+        if (source === 'style-form') continue
+        const noted = documentEdits.get(document) ?? new Set()
+        documentEdits.set(document, noted.add(source))
+    }
+}
+
+/** At quit: one event per document edited. Waits up to `ms` for them to leave, or the exit would drop them. */
+export async function sendDocumentEdits(ms = 2000) {
+    const edited = [...documentEdits.values()]
+    documentEdits.clear()
+    if (!edited.length) return
+    for (const [first, second] of edited)
+        track('document edited', { how: second ? 'both' : first! })
+    let timer: NodeJS.Timeout | undefined
+    const timeout = new Promise<void>((resolve) => (timer = setTimeout(resolve, ms)))
+    await Promise.race([Promise.all(sending), timeout])
+    clearTimeout(timer)
+}
+
 // Fire and forget: a vendor that's down must never fail what the user was doing.
 function deliver(send: () => Promise<void>, what: string) {
-    void send().catch((err: unknown) => {
-        console.warn(`[telemetry] ${what} not sent:`, err instanceof Error ? err.message : err)
-    })
+    const sent = send()
+        .catch((err: unknown) => {
+            console.warn(`[telemetry] ${what} not sent:`, err)
+        })
+        .finally(() => sending.delete(sent))
+    sending.add(sent)
 }

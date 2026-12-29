@@ -45,10 +45,37 @@ nothing. A CLI-started app goes back to headless when its window closes and quit
 with no window, request or connection still opening (`TWOWEEKS_IDLE_MINUTES` overrides). A connection counts
 from opening until its first authorized request, so the idle quit can't cut a CLI off between connecting and
 asking, but only for 30 seconds, so a client without the token can't hold the app open. A CLI that starts
-the app writes `cli-starting.json` (its spawn's pid) so a second CLI waits on that start instead of racing
-it for the lock with a second dev build. Every quit writes
+the app first writes `cli-starting.json` (its own pid, then its spawn's) so a second CLI waits on that start
+instead of racing it. Every quit writes
 `last-exit.json` in userData and startup deletes it, so the next CLI call that has to start the app can say why
 it had stopped. The macOS dock shows a headless app in dev only.
+
+**The installed app ships the CLI as its own executable, a Node single executable** (sc-771), at
+`resources/cli/two-weeks` (`Contents/Resources/cli/` on macOS). `scripts/build-cli.ts` bundles `src/cli` to one
+CommonJS file and injects it into the Node that `fetch-tools.ts` pins; Forge's `packageAfterCopy` runs it before
+signing. It costs about 90-125 MB per arch unpacked (36-39 MB compressed), twice that in the universal macOS app.
+The other options: turning the `RunAsNode` fuse back on costs no size, but then any local process can run its own
+code as the signed app, with whatever macOS has granted it; needing Node on PATH leaves out most users; a native
+client means a second toolchain. `NODE_OPTIONS` is ignored (`execArgvExtension: 'none'`) for the same reason the
+fuse is off. The folder is `cli/` because the app's own binary is also called `two-weeks`.
+Node documents single executables on macOS for arm64 only, and injected x64 ones have been reported crashing
+(nodejs/node#59553), so the release fails rather than ship an x64 half it couldn't run under Rosetta.
+
+**A build-time constant makes a CLI the shipped one** (`src/cli/build.ts`): it holds the version, targets the
+install whatever `TWOWEEKS_CLI_APP` says, and may start it. From source the CLI still defaults to the dev app, and
+`TWOWEEKS_CLI_APP=packaged` reaches an open install but refuses to start a closed one, since it can't know where
+the app is and mustn't fall through to the dev app.
+
+**The shipped CLI starts the app it sits in**, found relative to its own path, so two copies can't
+cross. On Windows it starts the newest `app-<version>` beside its own: an update installs there while a CLI from the
+old version may still run, and the old app would open a database the new one has migrated. On macOS it goes through `open`: spawned directly, macOS would put the app's file access down to
+whatever ran the CLI (Terminal, a browser) and ask for the Documents folder again under that name. `open -W`
+lives as long as the app, so its exit stands for the app's. A failed start names the app's own `main.log`.
+
+**A CLI claims the start before it spawns** (`claimStart`): two apps launched in the same instant both got past
+Electron's single instance lock and opened the same database, and agents do make parallel calls. The marker appears
+with its text already in it (a hard link), so exactly one CLI gets it and no other reads half a file. A dead
+CLI's marker is removed under a second one (`.clearing`), so a slow CLI can't remove the claim that replaced it.
 
 **The socket is same-user only.** A Unix socket in userData (a named pipe on Windows, whose default ACL is
 looser), plus a token the app writes to userData at startup and every request carries. The CLI works out
@@ -103,7 +130,7 @@ returns it, with every instruction part since no one session is being started. `
 onto the socket for `prompts set` and `list`, which copy and compare the app's text as Settings does.
 `prompts reset` is the switch turning off, not "Reset to app prompt", so the own text is kept.
 
-Adding it to Claude Code in dev (the packaged command is sc-235's), with the checkout's own tsx rather than
+Adding it to Claude Code in dev (a `two-weeks` on PATH for the installed app is sc-235's), with the checkout's own tsx rather than
 `npm run cli`, whose banner lands on stdout:
 
     claude mcp add two-weeks -- <checkout>/node_modules/.bin/tsx <checkout>/src/cli/index.ts mcp

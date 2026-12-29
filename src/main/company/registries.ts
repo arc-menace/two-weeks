@@ -119,10 +119,7 @@ async function fetchTickers(): Promise<TickerRow[]> {
         if (rows) return rows
         console.warn('[sec] the ticker mirror had no table; asking sec.gov')
     } catch (err) {
-        console.warn(
-            '[sec] no ticker mirror; asking sec.gov:',
-            err instanceof Error ? err.message : err,
-        )
+        console.warn('[sec] no ticker mirror; asking sec.gov:', err)
     }
     const rows = tickerRows(await secJson(SEC_TICKER_URL))
     if (!rows) throw new Error('SEC ticker table unreadable')

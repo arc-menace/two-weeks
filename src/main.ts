@@ -57,6 +57,7 @@ import {
     captureProcessGone,
     initTelemetry,
     osName,
+    sendDocumentEdits,
     setTelemetryConsent,
     telemetryAdapters,
 } from './main/telemetry/telemetry'
@@ -130,9 +131,13 @@ const isPrimaryInstance = app.requestSingleInstanceLock()
 if (!isPrimaryInstance) {
     app.quit()
 } else {
+    // Only a dev run's own terminal gets the raw text: a packaged app's output can end up in a system log.
+    captureConsole(console, { rawOutput: !app.isPackaged && !launchedByCli })
     // As early as the lock allows, so startup lines land too; a losing instance must not rotate the winner's file.
     initLogFile(logFile())
-    captureConsole()
+    console.log(
+        `[startup] two weeks ${app.getVersion()} (${app.isPackaged ? 'packaged' : 'dev'}) on ${osName()}`,
+    )
     initTelemetry(
         telemetryAdapters(
             // Baked in at build time (vite.main.config.mts); unset in dev and tests, so nothing is sent.
@@ -141,9 +146,11 @@ if (!isPrimaryInstance) {
         ),
     )
     captureMainErrors()
-    app.on('child-process-gone', (_event, details) =>
-        captureProcessGone(details.type, details.reason, details.exitCode),
-    )
+    app.on('child-process-gone', (_event, { type, reason, exitCode }) => {
+        if (reason !== 'clean-exit')
+            console.error(`[main] ${type} process gone: ${reason}, exit code ${exitCode}`)
+        captureProcessGone(type, reason, exitCode)
+    })
 }
 
 // A losing instance never leaves booting, so it opens no window and records no exit.
@@ -281,6 +288,7 @@ async function bootstrap() {
         void RestoreResearchJobs((jobs) => emit('ai:researchJobsChanged', jobs))
         await startGhostSweeps()
         sweepCaches()
+        console.log('[startup] ready')
     } catch (err) {
         // Nothing here is recoverable, and a window opened anyway would render
         // against a data layer that cannot answer. Without this the rejection is
@@ -402,6 +410,7 @@ app.on('will-quit', (event) => {
         aiSessionsClosed(),
         transcriptsSettled(),
         chatTranscriptsSettled(),
+        sendDocumentEdits(),
     ]
     holdQuit(event, withTimeout(Promise.all(settled), DB_CLOSE_MS))
 })

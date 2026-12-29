@@ -51,12 +51,13 @@ export async function readOrCreateDeviceId(
         // A new id would split the install's history into two devices, the harm the read-error throw guards against.
         if (recovered && UUID.test(recovered)) {
             console.warn(
-                `[device] ${file} holds no valid id; restoring ${recovered} from the newest stamp`,
+                '[device] no valid id in the file; restoring it from the newest stamp:',
+                file,
             )
             await writeId(file, recovered)
             return recovered
         }
-        console.warn(`[device] ${file} holds no valid id and no stamp names one; writing a new one`)
+        console.warn('[device] no valid id in the file or a stamp; writing a new one:', file)
     }
     const id = randomUUID()
     await writeId(file, id)

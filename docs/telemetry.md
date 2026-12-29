@@ -29,9 +29,9 @@ is sent before the user has passed the terms step, where the switch is. Code in 
 ## Usage events (sc-750)
 
 Which features get used, not a log of every click. The list is `USAGE_EVENTS`; what isn't on it is left out on
-purpose: page views, navigation, search terms, every save and autosave, per-message AI events, token counts,
-model names, shortcuts, undo, automatic lookups, provider polling, the guided tour, sorts and filters, accepting
-AI edits, and `app launched` (Aptabase already counts daily users, versions and OSes).
+purpose: page views, navigation, search terms, each save and autosave, per-message AI events, token counts,
+model names, shortcuts, undo, automatic lookups, provider polling, the guided tour, sorts and filters, each
+accepted AI edit, and `app launched` (Aptabase already counts daily users, versions and OSes).
 
 - **Handlers only, after the commit.** The app and the CLI share each hook, and a save that rolls back sends
   nothing. A feature with no main handler (the tour, list sorts, the renderer-driven tailor run) isn't tracked.
@@ -53,8 +53,20 @@ AI edits, and `app launched` (Aptabase already counts daily users, versions and 
 - **`ai session started` is one event for every AI feature**, so pages don't each add a "started" event.
   Company research skips it (`appInitiated`, one session per company) and has `company research ended`.
 - **Usage-only flags come from the renderer where main can't tell cases apart**: a contact made in the add
-  flow (`createdContact`), "Tailor with AI"'s resume (`via: 'tailor'`), the Applied step's sent mark, a save
-  holding Style form edits. Each is optional and absent means the plain case, so the CLI is unchanged.
+  flow (`createdContact`), "Tailor with AI"'s resume (`via: 'tailor'`), the Applied step's sent mark, whose
+  edits a document's save holds. Each is optional and absent means the plain case, so the CLI is unchanged.
+- **`document edited` goes at quit**, one per document a launch, as `hand`, `ai` or `both`. Sent on the first
+  save it could never say `both`, and on a tab's close it would miss tabs open at quit and repeat for one
+  reopened. Main holds each document's kinds in memory, by document id, and `will-quit` waits up to 2 seconds
+  for the events to leave. Turning sharing off clears them. A crash, a forced quit, a system shutdown that
+  doesn't quit the app or being offline at quit loses that launch's: keeping them on disk would be the queue
+  the rules above rule out.
+- **The editor's buffer says whose edits a save holds** (`editLog.ts`), since main sees only the text. What
+  undo took back before the save isn't counted; an edit saved and then undone is. `hand` is typing, pasting and
+  the toolbar's formatting. Not counted at all: the details fields, "Fill details from Journal", template
+  changes, the Style form (it has `style editor used`), a new resume's AI draft (`ai resume build`), and a
+  deleted document saved again under a new name. Nor are edits made outside the editor, by another program, the
+  CLI or an agent over MCP, whose author main can't tell; `cli used` shows the last two.
 - **The journal's resume import counts as its `ai session started`, not as adds.** Its creates pass
   `imported`, and those handlers send no `journal item added` or `company added`.
 - **Every `step added` kind is tracked**, the busiest event, a few per application. Revisit with volume.
@@ -96,9 +108,8 @@ AI edits, and `app launched` (Aptabase already counts daily users, versions and 
 "Report a bug" in the sidebar (sc-86, `main/bugReport.ts`) is not telemetry: nothing leaves unless the user opens
 the issue, copies or saves it, so it needs no consent. It still holds to the same rule.
 
-- **Log lines go through `scrubText`, one line at a time**, the same residual risk as crash reports: an
-  unquoted name in a line still leaves. Raw logs would help more, but `console.*` in main can quote listing or
-  note text. The scrubber's 300-character cap cuts long lines too.
+- **Log lines hold no user text to begin with** (`structure.md`, Logs), and still go through `scrubText`, one line
+  at a time, as a second net. The scrubber's 300-character cap cuts long lines too.
 - **The issue url carries diagnostics only.** Log lines would push it past GitHub's ~8k limit; the zip carries
   them instead, and the user attaches it.
 - It files against `REPO_URL`, like the Star link, so it follows the public repo; until that repo exists the

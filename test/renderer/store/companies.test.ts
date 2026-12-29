@@ -387,7 +387,7 @@ describe('resolveStaleCompanyLogos', () => {
             'logo.png',
         ])
         expect(error).toHaveBeenCalledOnce()
-        expect(error.mock.calls[0][0]).toContain('B')
+        expect(error).toHaveBeenCalledWith('[logo] lookup failed:', expect.any(Error))
     })
 
     it('ignores a result for a company that has left the list in the meantime', async () => {

@@ -17,10 +17,11 @@ import {
     withoutMarkdownExtension,
     type DocumentKind,
     type DocumentStyle,
+    type EditSource,
 } from '../../shared/documents'
 import { writeAtomic } from '../atomicWrite'
 import { AppError } from '../handlers/shared'
-import { readForUsage, trackOnce } from '../telemetry/telemetry'
+import { noteDocumentEdits, readForUsage, trackOnce } from '../telemetry/telemetry'
 import { documentLook, MAX_TEMPLATE_BYTES, TemplateError } from '../render/documentTemplate'
 import { documentFile, entryAt, isDocumentFolder } from './documentFolder'
 import { checkName, pathSegments, toRelative } from './documentPaths'
@@ -81,7 +82,7 @@ export async function ReadPdf(relative: string): Promise<Uint8Array> {
  * Saves `document.md`, or recreates the document if it was removed: a folder
  * that is gone comes back with the default look. A file with no id gets one.
  */
-export async function WriteDocument(relative: string, content: string, from?: 'style-form') {
+export async function WriteDocument(relative: string, content: string, edits: EditSource[] = []) {
     checkContent(content)
     const { folder, mount, segments, full, label, absolute } = await resolveRelative(relative)
     try {
@@ -97,7 +98,9 @@ export async function WriteDocument(relative: string, content: string, from?: 's
             if (!there) await withDefaultLook(absolute, text)
         })
         const file = await readDocument(full, absolute)
-        if (from === 'style-form')
+        // By id, so a rename or move stays one document.
+        noteDocumentEdits(file.id ?? label, edits)
+        if (edits.includes('style-form'))
             trackOnce('style editor used|form', 'style editor used', {
                 mode: 'form',
                 kind: file.kind,

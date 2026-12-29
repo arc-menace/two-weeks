@@ -100,9 +100,10 @@ export function parseStack(stack: string): CrashFrame[] {
 }
 
 // The stack repeats the message first, and a message line can look like a frame.
-function withoutMessage({ name, message }: ErrorParts, stack: string): string {
-    const head = `${name}: ${message}`
-    return stack.startsWith(head) ? stack.slice(head.length) : stack
+// Found by its text, not `name: message`, since a class that sets its name late has another one in the stack.
+function withoutMessage({ message }: ErrorParts, stack: string): string {
+    const at = message ? stack.indexOf(message) : -1
+    return at === -1 ? stack : stack.slice(at + message.length)
 }
 
 export function crashReportOf(parts: ErrorParts, origin: CrashOrigin): CrashReport {

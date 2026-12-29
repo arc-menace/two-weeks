@@ -60,6 +60,22 @@ describe('Back up now…', () => {
     })
 })
 
+// covers SET-114
+describe('Open log folder', () => {
+    it('opens it', async () => {
+        api.openLogFolder.mockResolvedValue(undefined)
+        await click('Open log folder')
+        expect(api.openLogFolder).toHaveBeenCalledOnce()
+        expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+    })
+
+    it('shows a failure', async () => {
+        api.openLogFolder.mockRejectedValue(new Error("Couldn't open the log folder."))
+        await click('Open log folder')
+        expect(wrapper.find('[role="alert"]').text()).toBe("Couldn't open the log folder.")
+    })
+})
+
 // covers SET-106
 describe('Restore from file…', () => {
     const opened = { token: 'token', createdAt: new Date(2026, 2, 4, 15, 5), databaseOnly: false }

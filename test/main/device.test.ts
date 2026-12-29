@@ -76,7 +76,8 @@ describe('readOrCreateDeviceId', () => {
             expect(await readOrCreateDeviceId(file, () => Promise.resolve(STAMPED))).toBe(STAMPED)
             expect(await stored()).toEqual({ id: STAMPED })
             expect(warn).toHaveBeenCalledWith(
-                `[device] ${file} holds no valid id; restoring ${STAMPED} from the newest stamp`,
+                '[device] no valid id in the file; restoring it from the newest stamp:',
+                file,
             )
         },
     )
@@ -93,7 +94,8 @@ describe('readOrCreateDeviceId', () => {
             expect(id).toMatch(UUID)
             expect(await stored()).toEqual({ id })
             expect(warn).toHaveBeenCalledWith(
-                `[device] ${file} holds no valid id and no stamp names one; writing a new one`,
+                '[device] no valid id in the file or a stamp; writing a new one:',
+                file,
             )
         },
     )

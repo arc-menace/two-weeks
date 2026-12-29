@@ -104,6 +104,7 @@ export async function createServices(paths: ServicePaths, options: ServiceOption
     const undone = await applyPendingRestore()
     if (undone) options.onRestoreUndone?.(undone)
     initDb(`file:${paths.dbFile}`)
+    console.log('[startup] database opened')
     await migrateWithBackup()
     // After the migrations, so a damaged device file can take its id back from the newest stamp.
     const deviceId = await readOrCreateDeviceId(
@@ -158,5 +159,6 @@ export async function createServices(paths: ServicePaths, options: ServiceOption
         workFolder: paths.reportsFolder,
         downloadsFolder: paths.downloadsFolder,
     })
+    console.log('[startup] services ready')
     return { backups, history, documentStore }
 }

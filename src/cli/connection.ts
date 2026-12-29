@@ -2,7 +2,18 @@
 // answers. See docs/cli.md.
 import net from 'node:net'
 import { spawn, type SpawnOptions } from 'node:child_process'
-import { mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+    existsSync,
+    linkSync,
+    mkdirSync,
+    openSync,
+    readdirSync,
+    readFileSync,
+    renameSync,
+    rmSync,
+    writeFileSync,
+} from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { DataChannel, SocketChannel } from '../main/ipc/channels'
@@ -19,6 +30,7 @@ import {
 } from '../rpc/protocol'
 import {
     lastExitFile,
+    packagedLogFile,
     socketPath,
     startingFile,
     tokenFile,
@@ -27,6 +39,8 @@ import {
     type AppFlavor,
     type LastExit,
 } from '../rpc/paths'
+import { isNewerVersion } from '../shared/appUpdate'
+import { SHIPPED_VERSION } from './build'
 
 /** Every channel the socket serves, by name. */
 type SocketServed = Pick<IpcContract, DataChannel> & SocketContract
@@ -183,13 +197,16 @@ export function takeLastExit(userData: string): AppStart {
     }
 }
 
-const REPO = fileURLToPath(new URL('../..', import.meta.url))
+/** Only for the dev app; the shipped CLI is CommonJS, which has no import.meta.url. */
+const REPO = SHIPPED_VERSION === null ? fileURLToPath(new URL('../..', import.meta.url)) : ''
 export const DEV_LOG = path.join(REPO, 'logs', 'dev-headless.log')
 
 /** The started app as the start watches it. */
 export interface StartedApp {
     pid?: number
     once(event: 'exit', listener: () => void): unknown
+    /** The process never started. */
+    once(event: 'error', listener: (err: Error) => void): unknown
     unref(): void
 }
 
@@ -199,10 +216,15 @@ export interface StartDeps {
     spawn: (command: string, args: string[], options: SpawnOptions) => StartedApp
     fs: {
         readText: (file: string) => string
+        /** Whole or not at all, so no reader sees half a file. */
         writeText: (file: string, text: string) => void
+        /** As writeText, but false when the file is already there. */
+        createText: (file: string, text: string) => boolean
         remove: (file: string) => void
         mkdir: (dir: string) => void
         openLog: (file: string) => number
+        exists: (file: string) => boolean
+        list: (dir: string) => string[]
     }
     now: () => number
     sleep: (ms: number) => Promise<unknown>
@@ -211,14 +233,48 @@ export interface StartDeps {
     tryConnect: (target: string) => Promise<net.Socket | null>
 }
 
+function createText(file: string, text: string) {
+    const temp = `${file}.${process.pid}`
+    writeFileSync(temp, text)
+    try {
+        // Unlike writing with the 'wx' flag, the name appears with its text already in it
+        linkSync(temp, file)
+        return true
+    } catch (err) {
+        if ((err as NodeJS.ErrnoException).code === 'EEXIST') return false
+        return createInPlace(file, text)
+    } finally {
+        rmSync(temp, { force: true })
+    }
+}
+
+/** For a disk without hard links. */
+function createInPlace(file: string, text: string) {
+    try {
+        writeFileSync(file, text, { flag: 'wx' })
+        return true
+    } catch (err) {
+        if ((err as NodeJS.ErrnoException).code === 'EEXIST') return false
+        throw err
+    }
+}
+
 export const START_DEPS: StartDeps = {
     spawn,
     fs: {
         readText: (file) => readFileSync(file, 'utf8'),
-        writeText: (file, text) => writeFileSync(file, text),
-        remove: (file) => rmSync(file),
+        writeText: (file, text) => {
+            const temp = `${file}.${process.pid}`
+            writeFileSync(temp, text)
+            renameSync(temp, file)
+        },
+        createText,
+        // Another CLI may have removed it first, which must not read as a failed claim
+        remove: (file) => rmSync(file, { force: true }),
         mkdir: (dir) => mkdirSync(dir, { recursive: true }),
         openLog: (file) => openSync(file, 'a'),
+        exists: existsSync,
+        list: (dir) => readdirSync(dir),
     },
     now: () => Date.now(),
     sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
@@ -242,6 +298,66 @@ export function spawnDevApp(deps: StartDeps = START_DEPS) {
     return child
 }
 
+/** The binary of the app that an executable in its resources/cli/ belongs to. */
+export function installedApp(cliExe: string, platform: NodeJS.Platform): string {
+    const p = platform === 'win32' ? path.win32 : path.posix
+    const parent = p.resolve(cliExe, '..', '..', '..')
+    if (platform === 'darwin') return p.join(parent, 'MacOS', 'two-weeks')
+    return p.join(parent, platform === 'win32' ? 'two-weeks.exe' : 'two-weeks')
+}
+
+/** On Windows an update installs beside the old version, in `app-<version>`, and a CLI from the old one may
+ *  still be running or be what an agent has saved. Starting the old app again would open a database the new
+ *  one has migrated, so this picks the newest. Elsewhere an update replaces the app where it is. */
+function newestInstalled(binary: string, platform: NodeJS.Platform, deps: StartDeps): string {
+    const { win32 } = path
+    const folder = win32.basename(win32.dirname(binary))
+    if (platform !== 'win32' || !folder.startsWith('app-')) return binary
+    const root = win32.resolve(binary, '..', '..')
+    const inFolder = (name: string) => win32.join(root, name, win32.basename(binary))
+    const version = (name: string) => name.slice('app-'.length)
+    const newest = deps.fs
+        .list(root)
+        .filter((name) => name.startsWith('app-') && deps.fs.exists(inFolder(name)))
+        .reduce(
+            (best, name) => (isNewerVersion(version(name), version(best)) ? name : best),
+            folder,
+        )
+    return inFolder(newest)
+}
+
+/** Starts the app this CLI ships in, headless. The app keeps its own log. */
+export function spawnInstalledApp(
+    deps: StartDeps,
+    cliExe = process.execPath,
+    platform = process.platform,
+) {
+    const binary = newestInstalled(installedApp(cliExe, platform), platform, deps)
+    if (!deps.fs.exists(binary)) {
+        throw new CliError(`two weeks is missing from ${binary}`, 3, 'unreachable')
+    }
+    // Not the caller's folder, which Windows would keep locked while the app runs. No windowsHide: Windows
+    // would apply it to the first window the app opens later, and that window would never show.
+    const options: SpawnOptions = { cwd: os.homedir(), detached: true, stdio: 'ignore' }
+    const child =
+        platform === 'darwin'
+            ? deps.spawn('/usr/bin/open', openArgs(binary), options)
+            : deps.spawn(binary, ['--headless'], options)
+    child.unref()
+    return child
+}
+
+/** macOS starts the app through `open`: spawned directly, its file access would count as that of whatever
+ *  ran the CLI (Terminal, a browser). -W keeps `open` alive as long as the app, so its exit is the app's;
+ *  -n lets a start that loses the lock exit instead of surfacing the running app's window. */
+function openArgs(binary: string) {
+    const bundle = path.posix.resolve(binary, '..', '..', '..')
+    return ['-W', '-n', '-g', '-j', bundle, '--args', '--headless']
+}
+
+/** How to start an app, and the log to point at when it doesn't come up. */
+export type Launcher = { spawn: (deps: StartDeps) => StartedApp; log: string }
+
 /** Dev builds compile main and boot Vite first, so this is generous. */
 export const START_TIMEOUT_MS = 90_000
 /** How long to keep polling once the started app exits, for an app that holds
@@ -250,18 +366,26 @@ export const LOCK_LOST_GRACE_MS = 15_000
 /** Between tries at the socket while the app starts. */
 export const POLL_MS = 300
 
-/** Throws when this CLI can't start the app: under a test override, or for an install (sc-235). */
-function assertCanStart(flavor: AppFlavor, target: string) {
+/** Throws when this CLI can't start the app: under a test override, or run from source against an
+ *  install, which must not fall through to starting the dev app. */
+export function launcherFor(
+    flavor: AppFlavor,
+    target: string,
+    userData: string,
+    shipped = SHIPPED_VERSION !== null,
+): Launcher {
     if (userDataOverride()) {
         throw new CliError(`Nothing is serving ${target}`, 3, 'unreachable')
     }
-    if (flavor === 'packaged') {
-        throw new CliError(
-            'two weeks is not running. Open it first; the CLI cannot start the installed app yet.',
-            3,
-            'unreachable',
-        )
+    if (flavor === 'dev') return { spawn: spawnDevApp, log: DEV_LOG }
+    if (shipped) {
+        return { spawn: (deps) => spawnInstalledApp(deps), log: packagedLogFile(userData) }
     }
+    throw new CliError(
+        'two weeks is not running. Open it first; a CLI run from source cannot start the installed app.',
+        3,
+        'unreachable',
+    )
 }
 
 type Starting = { pid: number; at: number }
@@ -275,13 +399,44 @@ function isAlive(pid: number, deps: StartDeps) {
     }
 }
 
-/** Another CLI's start that may still come up: its process alive, inside START_TIMEOUT_MS. */
-function startInProgress(userData: string, deps: StartDeps): boolean {
+/** Whether the CLI that wrote `marker` may still be at it: its process alive, inside START_TIMEOUT_MS. */
+function isLive(marker: string, deps: StartDeps): boolean {
     try {
-        const record = JSON.parse(deps.fs.readText(startingFile(userData))) as Starting
+        const record = JSON.parse(deps.fs.readText(marker)) as Starting
         return deps.now() - record.at < START_TIMEOUT_MS && isAlive(record.pid, deps)
     } catch {
         return false
+    }
+}
+
+/** Takes the start for this CLI, or returns false while another has it. Before the spawn, since two apps
+ *  launched together can both get past the single instance lock and open the same database. */
+function claimStart(userData: string, deps: StartDeps): boolean {
+    const marker = startingFile(userData)
+    const mine = JSON.stringify({ pid: process.pid, at: deps.now() } satisfies Starting)
+    try {
+        deps.fs.mkdir(userData)
+        if (deps.fs.createText(marker, mine)) return true
+        if (!isLive(marker, deps)) clearStaleMarker(marker, mine, deps)
+        return false
+    } catch {
+        // Only costs a second CLI its wait.
+        return true
+    }
+}
+
+/** Removes a marker a dead CLI left. One CLI at a time, looking again once it is alone: otherwise a slower
+ *  one could remove the claim that a faster one had just put in the stale marker's place. */
+function clearStaleMarker(marker: string, mine: string, deps: StartDeps) {
+    const guard = `${marker}.clearing`
+    if (!deps.fs.createText(guard, mine)) {
+        if (!isLive(guard, deps)) deps.fs.remove(guard)
+        return
+    }
+    try {
+        if (deps.fs.exists(marker) && !isLive(marker, deps)) deps.fs.remove(marker)
+    } finally {
+        deps.fs.remove(guard)
     }
 }
 
@@ -303,49 +458,67 @@ export async function pollSocket(
 export async function startApp(
     target: string,
     userData: string,
+    launcher: Launcher,
     deps: StartDeps = START_DEPS,
 ): Promise<net.Socket> {
-    // Waits for a start another CLI made rather than racing it for the lock,
-    // which would cost a second dev build and could outlast the grace below.
-    if (startInProgress(userData, deps)) {
-        const deadline = deps.now() + START_TIMEOUT_MS
-        const socket = await pollSocket(
-            target,
-            deadline,
-            () => !startInProgress(userData, deps),
-            deps,
-        )
-        if (socket) return socket
-    }
-
     const marker = startingFile(userData)
     // Two tries: a start can lose the single instance lock to an app that is
     // just then quitting, and exit without ever serving.
     for (let attempt = 0; attempt < 2; attempt++) {
-        const child = spawnDevApp(deps)
-        const mine: Starting = { pid: child.pid ?? 0, at: deps.now() }
+        while (!claimStart(userData, deps)) {
+            const deadline = deps.now() + START_TIMEOUT_MS
+            const over = () => !isLive(marker, deps)
+            const socket = await pollSocket(target, deadline, over, deps)
+            if (socket) return socket
+        }
+        const at = deps.now()
+        let pid = process.pid
+        // Another CLI's start may have come up, and its marker gone, since the last look
+        const running = await deps.tryConnect(target)
+        if (running) {
+            clearStartMarker(marker, pid, deps)
+            return running
+        }
+        let child: StartedApp
         try {
-            deps.fs.mkdir(userData)
-            deps.fs.writeText(marker, JSON.stringify(mine))
+            child = launcher.spawn(deps)
+        } catch (err) {
+            clearStartMarker(marker, pid, deps)
+            throw err
+        }
+        try {
+            // The app's own pid from here on, so the start still counts if this CLI is killed
+            if (child.pid) {
+                deps.fs.writeText(marker, JSON.stringify({ pid: child.pid, at } satisfies Starting))
+                pid = child.pid
+            }
         } catch {
-            // Only costs a second CLI its wait.
+            // The claim above still stands.
         }
         let exitedAt = 0
+        const failed: Error[] = []
         child.once('exit', () => (exitedAt = deps.now()))
+        child.once('error', (err) => failed.push(err))
         try {
             const socket = await pollSocket(
                 target,
-                mine.at + START_TIMEOUT_MS,
-                () => exitedAt > 0 && deps.now() - exitedAt > LOCK_LOST_GRACE_MS,
+                at + START_TIMEOUT_MS,
+                () =>
+                    failed.length > 0 ||
+                    (exitedAt > 0 && deps.now() - exitedAt > LOCK_LOST_GRACE_MS),
                 deps,
             )
             if (socket) return socket
         } finally {
-            clearStartMarker(marker, mine.pid, deps)
+            clearStartMarker(marker, pid, deps)
+        }
+        if (failed[0]) {
+            const reason = failed[0].message
+            throw new CliError(`two weeks could not be started: ${reason}`, 3, 'unreachable')
         }
         if (!exitedAt) break
     }
-    throw new CliError(`two weeks did not start. See ${DEV_LOG}`, 3, 'unreachable')
+    throw new CliError(`two weeks did not start. See ${launcher.log}`, 3, 'unreachable')
 }
 
 function clearStartMarker(marker: string, pid: number, deps: StartDeps) {
@@ -371,9 +544,9 @@ export async function connect(flavor: AppFlavor, start: boolean): Promise<Connec
     let started: AppStart | null = null
     if (!socket) {
         if (!start) return null
-        assertCanStart(flavor, target)
+        const launcher = launcherFor(flavor, target, userData)
         started = takeLastExit(userData)
-        socket = await startApp(target, userData)
+        socket = await startApp(target, userData, launcher)
     }
     try {
         return { connection: new Connection(socket, readToken(userData)), started }

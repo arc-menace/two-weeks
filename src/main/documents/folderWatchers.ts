@@ -193,9 +193,7 @@ export function createFolderWatchers(options: FolderWatchersOptions = {}) {
                 options.onWriteHeld?.()
                 if (!(await opensWithin(gate, deadline - Date.now()))) {
                     // Unguarded, the watcher may report this write as an outside edit; better than a save that never ends.
-                    console.warn(
-                        `[documents] watcher for ${folder} is slow to start; writing anyway`,
-                    )
+                    console.warn('[documents] a watcher is slow to start; writing anyway:', folder)
                     break
                 }
             }

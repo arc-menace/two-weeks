@@ -165,7 +165,10 @@ describe('sources', () => {
         expect(profile.dns).toBeNull()
         expect(profile.jobs).toMatchObject({ provider: 'greenhouse' })
         expect(profile.jobs?.count).toBeGreaterThan(0)
-        expect(warn).toHaveBeenCalledWith('[profile]', `${DNS}?name=acme.com&type=MX: 500`)
+        expect(warn).toHaveBeenCalledWith(
+            '[profile] a source failed:',
+            expect.objectContaining({ message: `${DNS}?name=acme.com&type=MX: 500` }),
+        )
     })
 
     it('takes a guessed Greenhouse board only when it names this company', async () => {
@@ -179,7 +182,10 @@ describe('sources', () => {
         const warn = expectWarnings()
         fakeWeb()
         expect((await profileOf('apple.com')).outcomes.sec).toBe('error')
-        expect(warn).toHaveBeenCalledWith('[profile]', 'No SEC ticker table on this site')
+        expect(warn).toHaveBeenCalledWith(
+            '[profile] a source failed:',
+            expect.objectContaining({ message: 'No SEC ticker table on this site' }),
+        )
     })
 
     it('skips GLEIF with no identifier or legal name to match', async () => {
@@ -230,7 +236,10 @@ describe('registries', () => {
         const warn = expectWarnings()
         const web = fakeWeb()
         expect((await profileOf('apple.com')).outcomes.sec).toBe('error')
-        expect(warn).toHaveBeenCalledWith('[profile]', 'No SEC ticker table on this site')
+        expect(warn).toHaveBeenCalledWith(
+            '[profile] a source failed:',
+            expect.objectContaining({ message: 'No SEC ticker table on this site' }),
+        )
         Object.assign(web.routes, apple('https://www.apple.com'))
         expect((await profileOf('apple.com')).outcomes.sec).toBe('found')
     })

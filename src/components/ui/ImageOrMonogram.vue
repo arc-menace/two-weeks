@@ -58,7 +58,7 @@ const props = withDefaults(
 const broken = ref(false)
 
 function onImageError() {
-    console.error(`[image] failed to load ${props.src} for ${props.name}`)
+    console.error('[image] failed to load:', props.src)
     broken.value = true
 }
 watch(

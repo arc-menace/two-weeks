@@ -44,6 +44,7 @@ Rules a reviewer checks in a diff. Formatting, lint and types are enforced by `n
 - Every request to a website goes through `siteFetch` (`renderer.md`).
 - Main takes no file path from the renderer: the renderer sends ids or tokens, and main resolves the path (`documents.md`).
 - CLIs and bundled tools are spawned directly, never through a shell (`ai.md`).
+- A console call's first argument starts with a `[tag]` and never holds user text; a name, path, URL or other tool's output is a later argument, which the log withholds (`structure.md`).
 - Timeouts, exit errors and tool lists for AI sessions live in `startAiSession` or the provider, not in features (`ai.md`).
 
 ## Tests

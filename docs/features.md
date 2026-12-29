@@ -135,8 +135,8 @@ UI text is quoted as it appears on screen, with the app's curly quotes written a
 - NAV-15: The dialog offers "Open a GitHub issue", "Copy diagnostics" and "Save as zip", and "Close"
   closes it. Every option carries the app version and whether it is packaged or dev, the OS, its
   version and architecture, and the Electron, Chrome and Node versions. Nothing is read from the
-  database. Log lines have quoted text, links, emails, file paths and ids replaced (`<quoted>`,
-  `<url>`, `<email>`, `<path>`, `<id>`) and are cut at 300 characters. If the details fail to load,
+  database. Log lines hold no user data to begin with (DEV-30), and any quoted text, links, emails,
+  file paths and ids are replaced (`<quoted>`, `<url>`, `<email>`, `<path>`, `<id>`) and are cut at 300 characters. If the details fail to load,
   the error shows and the issue and copy options stay disabled.
 - NAV-16: "Open a GitHub issue" opens the repo's bug report form in the browser with its
   "Diagnostics" field filled in. It carries no log lines and stays under 8,000 characters.
@@ -2957,6 +2957,9 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   A style edit waiting for review doesn't show until accepted.
 - RES-359: "Edit the document" in the bar shows the editor in place of the diff, keeping the bar, and
   reads "Review the edits", which shows the diff again. The next review starts on the diff.
+- RES-384: In a narrow pane the bar over proposed edits (RES-352) wraps: from 360px wide, in every
+  language, its text never runs under the "Side by side" switch, and "Reject all" and "Accept all" stay
+  on one line together. (sc-767)
 - RES-360: Edits a reply makes while the Documents page is away (RES-240) wait for review when the page
   opens the document again; if the file changed meanwhile (a Discard, another program), the diff
   follows it as RES-357.
@@ -3238,7 +3241,7 @@ All controls write immediately unless they have their own Save.
   row each for pandoc and typst showing its version, or "Can't run: <reason>" in red when the tool is missing
   or fails, or on both rows when the check itself fails. Rows read "Checking…" until the check answers, and
   the check reruns each time the page opens.
-- SET-20: "Third-party notices" opens a "Third-party notices" dialog with pandoc's and typst's licenses,
+- SET-20: "Third-party notices" opens a "Third-party notices" dialog with pandoc's and typst's licenses, (sc-771) Node's in an installed app,
   pandoc's source offer, then the license of every npm package the app ships. Close or Escape closes it.
 - SET-21: "Company links", under General, lists LinkedIn, X, Facebook, Instagram, YouTube, GitHub, Crunchbase, Glassdoor
   and Wikipedia, each with a toggle labeled "Show <site> links", all on by default. Turning one off hides
@@ -3536,6 +3539,10 @@ All controls write immediately unless they have their own Save.
   outcome value instead. Every field is one of the event's fixed values, never text the user typed.
 - SET-103: Every usage event carries `origin`: `cli` when it came from the `two-weeks` command, `mcp`
   from its MCP server, `app` otherwise.
+- SET-113: With "Share anonymous usage data" on, quitting sends one "document edited" for each document
+  whose saves since the app started held typed edits (`hand`), the AI chat's (`ai`) or `both`, and nothing
+  else about it. Edits undone before a save, the details fields, the Style form and a new resume's AI draft
+  don't count. Turning the switch off drops what was waiting for the quit.
 - SET-104: Under "AI provider" it reads "AI features run through this tool, using your account with it.",
   except with "Local model", which has no account.
 - SET-105: Data > "Back up" > "Back up now…" opens a save dialog in Downloads, named "two weeks backup
@@ -3569,6 +3576,8 @@ All controls write immediately unless they have their own Save.
   as it was, and the app opens on it. If the undo fails too, the app doesn't open, the dialog has the backup
   of the replaced data, and the next start tries again. It doesn't open either while another program keeps it
   from reading whether a restore is waiting: "two weeks could not start" gives the error.
+- SET-114 (sc-139): Data > "App log" > "Open log folder" opens the folder holding `main.log` (DEV-6). If it can't,
+  "Couldn't open the log folder." shows in red.
 
 ## Keyboard shortcuts
 
@@ -3732,7 +3741,9 @@ Mod is Ctrl on Windows and Linux, Cmd on macOS. Shortcuts run only on their page
 
 ## CLI and headless
 
-Dev only for now (the packaged CLI is sc-235): `npm run cli -- <command>`. The CLI talks to the
+From source, `npm run cli -- <command>` talks to the dev app. The installed app carries its own copy, run by its
+full path until sc-235 puts it on PATH: `Contents/Resources/cli/two-weeks` on macOS, `resources\cli\two-weeks.exe`
+on Windows, `resources/cli/two-weeks` on Linux (CLI-195). Either way the CLI talks to the
 running app and never opens the database. `TWOWEEKS_USER_DATA` points it at a test server and stops
 it starting the app. Messages about the app starting go to stderr; a command's output goes to stdout.
 
@@ -3745,6 +3756,16 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   A connection that hasn't sent a valid token stops holding the app open after 30 seconds.
 - CLI-169: With `TWOWEEKS_USER_DATA` set and nothing serving it, a data command prints "Nothing is serving
   <pipe>" (exit 3) instead of starting the app.
+- CLI-195: (sc-771) The installed app's `two-weeks` runs with no Node installed and talks to that installed app.
+  With the app closed, a data command starts it headless as in CLI-1.
+- CLI-196: (sc-771) A CLI run from source with `TWOWEEKS_CLI_APP=packaged` works while the installed app is open.
+  With it closed, a data command prints "two weeks is not running. Open it first; a CLI run from source cannot
+  start the installed app." (exit 3) and starts nothing.
+- CLI-197: (sc-771) Several commands run at once with the app closed start it once, and each gets its answer.
+- CLI-198: (sc-771) A start that fails prints "two weeks did not start. See <log>" (exit 3), naming the installed
+  app's `main.log`, or `logs/dev-headless.log` in dev. An app that can't be run at all prints "two weeks could
+  not be started: <reason>" instead.
+- CLI-199: (sc-771) On Windows, a CLI left from before an update starts the newest installed version.
 - CLI-3: Launching the app normally while it runs headless opens its window. In dev the dock shows a
   headless app.
 - CLI-4: `status` never starts the app. Running, it prints "Running headless (pid N)," or "Running
@@ -4447,7 +4468,20 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   further. "Clear" empties the window only. New lines keep it scrolled to the bottom unless scrolled up. The
   footer reads "Also written to <path>", or "Not written to a file" when there is no log file.
 - DEV-6: Every run writes the same lines to `main.log` (`logs/` in the repo in dev, `logs/` in the profile
-  folder when packaged or under `TWOWEEKS_USER_DATA`), moving the last run's to `main.previous.log` on start.
+  folder when packaged or under `TWOWEEKS_USER_DATA`), moving the last run's to `main.previous.log` on start
+  and whenever `main.log` would pass 2 MB, so the two stay under 4 MB (sc-139). If another
+  program keeps the last run's from being moved on start, this run's lines follow it in `main.log`, until 2 MB if it still can't be moved then. The first start after updating from a
+  version that logged raw text deletes its logs (sc-139).
+- DEV-30 (sc-139): Log lines never hold a user's name, email, phone, file paths, model names or anything they
+  typed or imported, and say nothing of the computer but its OS name (DEV-31). A line is the app's own text,
+  starting with a `[tag]`; an error shows its type, code and place in the app's code, and those of its causes,
+  with a message it recognizes kept and its values replaced (`<redacted>`, `<path>`), and "(message withheld)"
+  for any other; numbers and true/false show, and any other
+  value reads "(text withheld)".
+- DEV-31 (sc-139): Each run logs the app version, "packaged" or "dev" and the OS name, then "database opened",
+  "migrations done, N applied", "services ready" and "ready". Uncaught errors, a failed IPC call with its cause
+  (one refused with a message for the user, by that message's key), and an AI session that fails or whose CLI
+  exits unasked are logged too, whether or not usage data is shared.
 - DEV-7: Dev builds only: Ctrl+D (macOS Cmd+D) or the sidebar's "Dev tools" button (above Settings) opens
   and closes the "Dev tools" panel at the bottom left, on every page including onboarding. It shows the
   route, the open page's options, and an "App" section with "Pretend no AI tools are installed" (DEV-4). A
