@@ -34,6 +34,7 @@ export function llmsTxt({ origin, description }: SiteInfo): string {
         '',
         `- [Download](${origin}/download): Installers for macOS, Windows and Linux.`,
         `- [FAQ](${origin}/faq): What two weeks costs, how it compares to Huntr and Teal, and other common questions.`,
+        `- [Support two weeks](${origin}/support): Ways to help keep two weeks going, with or without money.`,
         `- [Privacy](${origin}/privacy): What two weeks stores, where, and every time it connects to the internet.`,
         `- [License](${origin}/license): GNU Affero General Public License, version 3 or later.`,
         '',

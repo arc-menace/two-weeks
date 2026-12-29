@@ -23,6 +23,7 @@ const fr: Catalog = {
         lightTheme: 'Passer au thème clair',
         privacy: 'Confidentialité',
         license: 'Licence',
+        support: 'Soutenir two weeks',
     },
 
     notFound: {

@@ -34,6 +34,8 @@
   checked and a comment by each table names the source pages. Recheck both, and the date in all four languages,
   when either changes. It also restates what `privacy.md` and the guide say about data, AI and importing, and
   that everything is free, so a change to one of those checks this page too.
+- `site/support.md` holds the ways to give, and its links repeat `src/shared/support.ts`, so change both, in all four languages. Its
+  footer link says "Support two weeks", since "Support" alone reads as getting help.
 
 ### Changing and deploying the site
 

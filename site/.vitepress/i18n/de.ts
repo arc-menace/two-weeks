@@ -23,6 +23,7 @@ const de: Catalog = {
         lightTheme: 'Zum hellen Design wechseln',
         privacy: 'Datenschutz',
         license: 'Lizenz',
+        support: 'two weeks unterstützen',
     },
 
     notFound: {

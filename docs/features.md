@@ -3298,9 +3298,10 @@ All controls write immediately unless they have their own Save.
   (3-letter code, blank for the most common one). Invalid values show "Enter a yearly amount, like
   150k" or "Use a 3-letter code, like USD." and are not saved. Used by Home's pay spread.
 - SET-46: "Support two weeks" (rail label "Support", before About): "Star on GitHub" opens the
-  repository and "Sponsor" opens GitHub Sponsors, both in the browser. "Share two weeks" copies a short
-  line with the site link and shows "Link copied. Paste it wherever you like.", or "Couldn't copy.
-  The site is https://two-weeks.net." when the clipboard refuses.
+  repository, "Sponsor" opens GitHub Sponsors and "Buy me a coffee" opens
+  https://buymeacoffee.com/joehahn, all in the browser. "Share two weeks" copies a short line with the
+  site link and shows "Link copied. Paste it wherever you like.", or "Couldn't copy. The site is
+  https://two-weeks.net." when the clipboard refuses.
 - SET-47: "Data" has "Old AI conversations" with "Delete old conversations". It asks "Delete AI
   conversations not touched in 30 days?" with "Delete" and "Cancel", then deletes every interview
   conversation and every kept AI chat (RES-212) not updated in 30 days, unfinished ones included but
