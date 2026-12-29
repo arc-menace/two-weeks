@@ -324,6 +324,19 @@ describe('what a write is, for usage', () => {
         chat.undo(lastReply().id)
         expect(write).toHaveBeenLastCalledWith(EDITED, { undo: true })
     })
+
+    it('still tells a first draft that landed while the page was away', async () => {
+        await chat.send('Build it.', { direct: true })
+        chat.detach()
+        emit({ type: 'document', text: EDITED })
+        emit({ type: 'turnEnd' })
+        const write = vi.fn((text: string, _how?: WriteHow) => type(text))
+        await chat.attach({
+            read: () => ({ path: 'jobs/Acme/Resume', text: buffer, trackerId }),
+            write,
+        })
+        expect(write).toHaveBeenCalledExactlyOnceWith(EDITED, { draft: true })
+    })
 })
 
 describe('undo', () => {

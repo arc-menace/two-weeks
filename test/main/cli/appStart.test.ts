@@ -11,6 +11,7 @@ import {
     DEV_LOG,
     LOCK_LOST_GRACE_MS,
     POLL_MS,
+    START_DEPS,
     START_TIMEOUT_MS,
     installedApp,
     launcherFor,
@@ -184,7 +185,7 @@ describe('spawnInstalledApp', () => {
         expect(deps.spawn).toHaveBeenCalledExactlyOnceWith(
             '/usr/lib/two-weeks/two-weeks',
             ['--headless'],
-            { cwd: os.homedir(), detached: true, stdio: 'ignore', windowsHide: true },
+            { cwd: os.homedir(), detached: true, stdio: 'ignore' },
         )
         expect(child.unref).toHaveBeenCalledOnce()
     })
@@ -305,6 +306,26 @@ describe('startApp', () => {
         expect(await startApp(TARGET, USER_DATA, LAUNCHER, deps)).toBe(SOCKET)
         expect(deps.spawn).not.toHaveBeenCalled()
         expect([...deps.files]).toEqual([[MARKER, live]])
+    })
+
+    it("doesn't start a second app when another CLI finishes clearing first", async () => {
+        const deps = fakeDeps((_now, tries) => tries >= 2)
+        const guard = `${MARKER}.clearing`
+        const live = JSON.stringify({ pid: 555, at: deps.clock.now })
+        deps.alive.add(555)
+        deps.files.set(MARKER, JSON.stringify({ pid: 556, at: deps.clock.now }))
+        // The other CLI holds the guard, then has let it go and claimed the start by the next look
+        const create = vi.mocked(deps.fs.createText).getMockImplementation()!
+        vi.mocked(deps.fs.createText).mockImplementation((file, text) => {
+            if (file !== guard) return create(file, text)
+            deps.files.set(MARKER, live)
+            return false
+        })
+        // The real one: what it does with a missing file is the point
+        vi.mocked(deps.fs.remove).mockImplementation(START_DEPS.fs.remove)
+        expect(await startApp(TARGET, USER_DATA, LAUNCHER, deps)).toBe(SOCKET)
+        expect(deps.fs.remove).toHaveBeenCalledWith(guard)
+        expect(deps.spawn).not.toHaveBeenCalled()
     })
 
     it('clears a dead CLI that was itself clearing a marker', async () => {

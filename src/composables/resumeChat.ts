@@ -190,7 +190,7 @@ export type ChatQuickAction = { label: string; message: string }
 type Parked = {
     doc: ReturnType<ChatAccess['read']>
     style: string | null
-    pending: { document?: string; style?: string }
+    pending: Partial<Record<ChatFile, { text: string; how?: WriteHow }>>
 }
 
 export const EDITS_SKIPPED: MessageKey = 'composables.resumeChat.editsSkipped'
@@ -504,13 +504,13 @@ export function createResumeChat({
         parked = held
         if (!keepBuffer) {
             access = {
-                read: () => ({ ...held.doc, text: held.pending.document ?? held.doc.text }),
-                write: (text) => (held.pending.document = text),
+                read: () => ({ ...held.doc, text: held.pending.document?.text ?? held.doc.text }),
+                write: (text, how) => (held.pending.document = { text, how }),
                 style: access.style && {
                     // Nothing sends while parked: no page shows a message box.
                     prepare: () => Promise.resolve(null),
-                    read: () => held.pending.style ?? held.style,
-                    write: (text) => (held.pending.style = text),
+                    read: () => held.pending.style?.text ?? held.style,
+                    write: (text, how) => (held.pending.style = { text, how }),
                 },
             }
         }
@@ -531,12 +531,12 @@ export function createResumeChat({
         const { document, style: look } = held.pending
         const skipped: string[] = []
         if (document !== undefined) {
-            if (next.read().text === held.doc.text) next.write(document)
+            if (next.read().text === held.doc.text) next.write(document.text, document.how)
             else skipped.push(t(editsSkipped))
         }
         if (look !== undefined) {
             const opened = await next.style?.prepare()
-            if (opened && opened.text === held.style) next.style!.write(look)
+            if (opened && opened.text === held.style) next.style!.write(look.text, look.how)
             else skipped.push(t(STYLE_EDITS_SKIPPED))
         }
         if (skipped.length) dispatch({ type: 'notice', error: skipped.join(' ') })

@@ -219,7 +219,8 @@ jobs:
                           if arch -x86_64 /usr/bin/true 2>/dev/null; then
                               check arch -x86_64 "$cli"
                           else
-                              echo "::warning::No Rosetta here, so the x64 CLI was not run"
+                              echo "::error::No Rosetta here, so the x64 CLI can't be checked"
+                              exit 1
                           fi
                           ;;
                       linux)

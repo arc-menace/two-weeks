@@ -269,7 +269,8 @@ export const START_DEPS: StartDeps = {
             renameSync(temp, file)
         },
         createText,
-        remove: (file) => rmSync(file),
+        // Another CLI may have removed it first, which must not read as a failed claim
+        remove: (file) => rmSync(file, { force: true }),
         mkdir: (dir) => mkdirSync(dir, { recursive: true }),
         openLog: (file) => openSync(file, 'a'),
         exists: existsSync,
@@ -335,13 +336,9 @@ export function spawnInstalledApp(
     if (!deps.fs.exists(binary)) {
         throw new CliError(`two weeks is missing from ${binary}`, 3, 'unreachable')
     }
-    // Not the caller's folder, which Windows would keep locked while the app runs
-    const options: SpawnOptions = {
-        cwd: os.homedir(),
-        detached: true,
-        stdio: 'ignore',
-        windowsHide: true,
-    }
+    // Not the caller's folder, which Windows would keep locked while the app runs. No windowsHide: Windows
+    // would apply it to the first window the app opens later, and that window would never show.
+    const options: SpawnOptions = { cwd: os.homedir(), detached: true, stdio: 'ignore' }
     const child =
         platform === 'darwin'
             ? deps.spawn('/usr/bin/open', openArgs(binary), options)
