@@ -661,7 +661,7 @@ filters over the tabbed details panes.
   limiting requests. Try again in <n> seconds."; while that wait lasts, Retry fails the same way at
   once without asking the site. Reads of one site are spaced 2 seconds apart, so pasting several of
   its links in a row can take a moment each.
-- APPS-ADD-34: (sc-793) The Listing section ends with "Origin" (APPS-DET-16), blank on every open. It saves
+- APPS-ADD-34: The Listing section ends with "Origin" (APPS-DET-16), blank on every open. It saves
   with Add; a read never fills it.
 
 ### Import from a spreadsheet
@@ -1001,7 +1001,7 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   shows the edit. An empty title shows "Add a job title." and disables Save. Save and Revert close the field.
 - APPS-DET-14: The description is read when the pane opens and after any change to the listing; its
   field shows once it has loaded. A Save that did not change the description leaves it as stored.
-- APPS-DET-16: (sc-793) "Origin" (placeholder "How you found it"), after Date posted in the "Details" form, is how
+- APPS-DET-16: "Origin" (placeholder "How you found it"), after Date posted in the "Details" form, is how
   the user found the job, saved on the application. It suggests "Online job board", "Recruiter", "Referral",
   "Event", "Cold email you sent" and "Cold email you received", and takes any other text; blank saves as none.
   A suggestion typed in any case saves as that suggestion, and shows in the app's language after a language
@@ -1966,7 +1966,7 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   "Continue interview". Continue closes the import and opens that interview, expanding its section and
   company card if collapsed. Discard asks "Discard this interview? The conversation will
   be lost." first once the user has answered, and the import carries on in place once none is left. A
-  new item's interview doesn't count. (sc-787)
+  new item's interview doesn't count.
 
 ## Documents
 
@@ -2962,7 +2962,7 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   reads "Review the edits", which shows the diff again. The next review starts on the diff.
 - RES-384: In a narrow pane the bar over proposed edits (RES-352) wraps: from 360px wide, in every
   language, its text never runs under the "Side by side" switch, and "Reject all" and "Accept all" stay
-  on one line together. (sc-767)
+  on one line together.
 - RES-360: Edits a reply makes while the Documents page is away (RES-240) wait for review when the page
   opens the document again; if the file changed meanwhile (a Discard, another program), the diff
   follows it as RES-357.
@@ -3167,51 +3167,51 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   line that took its place, else of the line before it, else to "Add address line". (sc-720)
 - RES-385: A cover letter's Details panel ends its fields with "Signature": "None", "Typed" or "Image". It starts on
   what the front matter says, "None" with neither `signature-font` nor `signature-image`. A resume has no
-  such field. (sc-792)
+  such field.
 - RES-386: "Typed" signs with the letter's `name` in a handwriting font, writing `signature-font`: Herr Von
   Muellerhoff until another of the four is picked (Mrs Saint Delafield, Sacramento, Homemade Apple). Each
   shows the name in itself, or its own name while there is none, with "Add your name above to sign with it."
   over them; a letter with no name or text (RES-396) renders unsigned. The four aren't in the Style form's "Font"
-  list, unless the user has the font too. (sc-792)
+  list, unless the user has the font too.
 - RES-387: "Image" has "Choose image…" and "Draw…", and changes nothing until one gives an image; picking "Typed"
   again before that keeps its font and text. "Choose image…" opens a dialog titled "Choose your signature" for a PNG, JPEG or WebP up to 5 MB; another file shows "Pick
   a PNG, JPEG or WebP image" or "The signature image is over 5 MB". The image is copied into the letter's folder as `signature.png` (or
   its own type), numbered (`signature-2.png`) rather than written over a different file, its name goes in
-  `signature-image` and shows beside the buttons, and `signature-font` is removed. (sc-792)
+  `signature-image` and shows beside the buttons, and `signature-font` is removed.
 - RES-388: "Draw…" opens "Draw your signature", a white pad to sign with a mouse, trackpad, finger or pen; a
   pen's pressure widens the line, and a second finger or palm doesn't draw. "Clear" empties it. "Use signature" is
   disabled with nothing drawn; it saves the drawing cropped to its ink, on a clear background, as in RES-387,
   and closes. When that fails the pad stays open with the reason. "Cancel" and Escape
-  don't sign the letter, even while it saves. (sc-792)
+  don't sign the letter, even while it saves.
 - RES-389: A signed letter shows "Signature size" ("Small", "Medium", "Large"), written as `signature-size` unless
   Medium, and "Sign your cover letter template, and new letters made from it are signed too." "None" removes all
-  four keys and leaves the image file. Every change here undoes, renders and saves like typing. (sc-792)
+  four keys and leaves the image file. Every change here undoes, renders and saves like typing.
 - RES-390: In the PDF the signature is above the last line that is only the letter's `name` (in any case), between
   "Sincerely," and the name when they share a paragraph, or at the end with no such line. `\signature` alone
   on a line, in a paragraph or not, puts it there instead, and prints nothing in an unsigned letter. It shows in every style, advanced
-  ones and letters made before this included, and an image too wide for the page shrinks to fit. (sc-792)
+  ones and letters made before this included, and an image too wide for the page shrinks to fit.
 - RES-391: A `signature-image` that is missing or isn't a picture fails the render on its front matter line with
   "The signature image “<name>” is missing or isn't a picture the PDF can use". A `signature-size` that is
-  none of the three fails with "signature-size must be small, medium, or large, not "<value>"". (sc-792)
+  none of the three fails with "signature-size must be small, medium, or large, not "<value>"".
 - RES-392: Copies made with "New from template" keep the signature and its image. "Export…" leaves out the
-  four keys and every signature image in the folder, but keeps a picture the document or its style shows. (sc-792)
+  four keys and every signature image in the folder, but keeps a picture the document or its style shows.
 - RES-393: Under a cover letter's signature fields, "Closing position" is "Below the text", "Bottom left" or "Bottom
   right", signed or not. The last two put the closer (the sign-off line, signature, name and up to four paragraphs after)
   at the foot of the page, the right one aligned right, and write `closing-position`; "Below the text" removes it.
   The sign-off is the short line over the signature or name that doesn't end a sentence. Under another name than
   `name`, the last two short lines move with the signature. A letter with no such ending, more after the name, or a
   page break in it, is unchanged. Another value fails on its line with "closing-position must be
-  below-text, bottom-left, or bottom-right, not "<value>"". (sc-792)
+  below-text, bottom-left, or bottom-right, not "<value>"".
 - RES-394: Each signature image chosen or drawn is kept once under "Saved signatures", above "Choose image…", newest
   first, on every cover letter. Clicking one ("Use saved signature <n>") signs the letter with its own copy. Its trash button
   ("Remove saved signature <n>") asks "Remove this saved signature? Letters signed with it stay signed." and moves it
-  to the trash. With none saved the list isn't there. (sc-792)
+  to the trash. With none saved the list isn't there.
 - RES-395: In the PDF a signature image has the alternative text "Signature of <name>", or "Signature" with no `name`.
-  A typed one is real text. (sc-792)
+  A typed one is real text.
 - RES-396: "Typed" has a "Signature text" box with "Same as name" beside it, checked by default: the box is disabled and shows
   the letter's `name`. Unchecked, it can be edited, starting from the name; leaving it or Enter writes `signature-text`,
   which the fonts and the PDF then show instead, with `name` unchanged. Checking it again, or leaving the box empty,
-  removes the key and signs with the name. The signature also goes above a last line that is just this text. (sc-792)
+  removes the key and signs with the name. The signature also goes above a last line that is just this text.
 
 ## Settings
 
@@ -3291,7 +3291,7 @@ All controls write immediately unless they have their own Save.
   row each for pandoc and typst showing its version, or "Can't run: <reason>" in red when the tool is missing
   or fails, or on both rows when the check itself fails. Rows read "Checking…" until the check answers, and
   the check reruns each time the page opens.
-- SET-20: "Third-party notices" opens a "Third-party notices" dialog with pandoc's and typst's licenses, (sc-771) Node's in an installed app,
+- SET-20: "Third-party notices" opens a "Third-party notices" dialog with pandoc's and typst's licenses, Node's in an installed app,
   pandoc's source offer, then the license of every npm package the app ships. Close or Escape closes it.
 - SET-21: "Company links", under General, lists LinkedIn, X, Facebook, Instagram, YouTube, GitHub, Crunchbase, Glassdoor
   and Wikipedia, each with a toggle labeled "Show <site> links", all on by default. Turning one off hides
@@ -3626,27 +3626,27 @@ All controls write immediately unless they have their own Save.
   as it was, and the app opens on it. If the undo fails too, the app doesn't open, the dialog has the backup
   of the replaced data, and the next start tries again. It doesn't open either while another program keeps it
   from reading whether a restore is waiting: "two weeks could not start" gives the error.
-- SET-114 (sc-139): Data > "App log" > "Open log folder" opens the folder holding `main.log` (DEV-6). If it can't,
+- SET-114: Data > "App log" > "Open log folder" opens the folder holding `main.log` (DEV-6). If it can't,
   "Couldn't open the log folder." shows in red.
-- SET-115 (sc-67): Data > "Export data" > "Export…" opens "Export data": checkboxes "Applications", "Companies" and
+- SET-115: Data > "Export data" > "Export…" opens "Export data": checkboxes "Applications", "Companies" and
   "Contacts"; with "Applications" checked and more than one job search, "Applications from" ("All job searches",
   then each search); "Include descriptions and notes"; and "Format", "Excel" or "CSV". Each open starts with
   everything checked, all searches and Excel. With nothing checked it reads "Choose at least one thing to export."
   and "Export…" is disabled.
-- SET-116 (sc-67): "Export…" in the dialog asks where to save, starting in Downloads. Excel saves one workbook, named "two
+- SET-116: "Export…" in the dialog asks where to save, starting in Downloads. Excel saves one workbook, named "two
   weeks export <yyyy-mm-dd>.xlsx", with a sheet for each thing checked. CSV asks for a folder and makes "two weeks
   export <yyyy-mm-dd>" in it, or "… (2)" when there is one, with `applications.csv`, `companies.csv` and
   `contacts.csv`. Cancelling leaves the dialog open; saving closes it and the row reads "Exported 12 applications,
   5 companies, and 3 contacts." A failure shows "Couldn't save the export to <path>. If a file there is open in
   another program, close it and try again."
-- SET-117 (sc-67): An application's row has its current status and that step's date but no other steps, the date of its
+- SET-117: An application's row has its current status and that step's date but no other steps, the date of its
   earliest done "Applied" step (blank when that has none), its origin, and its pay as
   the text the import reads, minimum, maximum, period, currency, yearly range, and whether it is from the listing or
   the latest offer. With no base pay stated, the yearly figure stands in. Nothing deleted is in an export.
-- SET-118 (sc-67): In the workbook the header row is filled and stays in view, columns can be filtered, and dates are
+- SET-118: In the workbook the header row is filled and stays in view, columns can be filtered, and dates are
   real dates. "Current status" cells have their status's color and a dropdown of the status options; picking
   another changes the color, and other text can still be typed. Text over 32,767 characters is cut with "…".
-- SET-119 (sc-67): Importing an exported workbook or `applications.csv` (APPS-IMP-1) maps every column the import has
+- SET-119: Importing an exported workbook or `applications.csv` (APPS-IMP-1) maps every column the import has
   without help, and brings the applications back. In a csv, text starting with =, +, - or @ has a ' before it, phone
   numbers included, which the import drops.
 
@@ -3827,16 +3827,16 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   A connection that hasn't sent a valid token stops holding the app open after 30 seconds.
 - CLI-169: With `TWOWEEKS_USER_DATA` set and nothing serving it, a data command prints "Nothing is serving
   <pipe>" (exit 3) instead of starting the app.
-- CLI-195: (sc-771) The installed app's `two-weeks` runs with no Node installed and talks to that installed app.
+- CLI-195: The installed app's `two-weeks` runs with no Node installed and talks to that installed app.
   With the app closed, a data command starts it headless as in CLI-1.
-- CLI-196: (sc-771) A CLI run from source with `TWOWEEKS_CLI_APP=packaged` works while the installed app is open.
+- CLI-196: A CLI run from source with `TWOWEEKS_CLI_APP=packaged` works while the installed app is open.
   With it closed, a data command prints "two weeks is not running. Open it first; a CLI run from source cannot
   start the installed app." (exit 3) and starts nothing.
-- CLI-197: (sc-771) Several commands run at once with the app closed start it once, and each gets its answer.
-- CLI-198: (sc-771) A start that fails prints "two weeks did not start. See <log>" (exit 3), naming the installed
+- CLI-197: Several commands run at once with the app closed start it once, and each gets its answer.
+- CLI-198: A start that fails prints "two weeks did not start. See <log>" (exit 3), naming the installed
   app's `main.log`, or `logs/dev-headless.log` in dev. An app that can't be run at all prints "two weeks could
   not be started: <reason>" instead.
-- CLI-199: (sc-771) On Windows, a CLI left from before an update starts the newest installed version.
+- CLI-199: On Windows, a CLI left from before an update starts the newest installed version.
 - CLI-3: Launching the app normally while it runs headless opens its window. In dev the dock shows a
   headless app.
 - CLI-4: `status` never starts the app. Running, it prints "Running headless (pid N)," or "Running
@@ -3936,7 +3936,7 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   `--description ""` clears it.
 - CLI-28: `--notes` saves the application's notes as typed; blank notes save as none (APPS-DET-8).
   Giving both `--notes` and `--notes-file` prints "Give --notes or --notes-file, not both" (exit 2).
-- CLI-200: (sc-793) `apps add --origin <text>` and `apps edit --origin <text>` set the origin (APPS-DET-16).
+- CLI-200: `apps add --origin <text>` and `apps edit --origin <text>` set the origin (APPS-DET-16).
   `jobBoard`, `recruiter`, `referral`, `event`, `coldEmailSent` and `coldEmailReceived`, or their English labels, are
   taken in any case; other text saves as given, and `--origin ""` clears it. `apps show` prints the saved
   value as "origin" after "listed by". `apps edit` with no flags lists `--origin` before `--notes`.
@@ -4540,16 +4540,16 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   footer reads "Also written to <path>", or "Not written to a file" when there is no log file.
 - DEV-6: Every run writes the same lines to `main.log` (`logs/` in the repo in dev, `logs/` in the profile
   folder when packaged or under `TWOWEEKS_USER_DATA`), moving the last run's to `main.previous.log` on start
-  and whenever `main.log` would pass 2 MB, so the two stay under 4 MB (sc-139). If another
+  and whenever `main.log` would pass 2 MB, so the two stay under 4 MB. If another
   program keeps the last run's from being moved on start, this run's lines follow it in `main.log`, until 2 MB if it still can't be moved then. The first start after updating from a
-  version that logged raw text deletes its logs (sc-139).
-- DEV-30 (sc-139): Log lines never hold a user's name, email, phone, file paths, model names or anything they
+  version that logged raw text deletes its logs.
+- DEV-30: Log lines never hold a user's name, email, phone, file paths, model names or anything they
   typed or imported, and say nothing of the computer but its OS name (DEV-31). A line is the app's own text,
   starting with a `[tag]`; an error shows its type, code and place in the app's code, and those of its causes,
   with a message it recognizes kept and its values replaced (`<redacted>`, `<path>`), and "(message withheld)"
   for any other; numbers and true/false show, and any other
   value reads "(text withheld)".
-- DEV-31 (sc-139): Each run logs the app version, "packaged" or "dev" and the OS name, then "database opened",
+- DEV-31: Each run logs the app version, "packaged" or "dev" and the OS name, then "database opened",
   "migrations done, N applied", "services ready" and "ready". Uncaught errors, a failed IPC call with its cause
   (one refused with a message for the user, by that message's key), and an AI session that fails or whose CLI
   exits unasked are logged too, whether or not usage data is shared.
