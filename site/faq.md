@@ -7,8 +7,9 @@ description: What two weeks costs, how it compares to Huntr and Teal, where your
 
 ## How does two weeks make money?
 
-It doesn't right now. two weeks is completely free. We may add optional paid features later, such as
-syncing through the cloud.
+Only from people who choose to chip in. two weeks is free, with no ads and no subscription. It is community
+supported, so if it helps you, you can [help keep it going](/support). We may add optional paid features later, such
+as syncing through the cloud.
 
 ## How does two weeks compare to Huntr?
 

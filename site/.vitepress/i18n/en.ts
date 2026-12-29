@@ -38,6 +38,8 @@ const en = {
         lightTheme: 'Switch to light theme',
         privacy: 'Privacy',
         license: 'License',
+        /** The footer's link to the support page: helping two weeks, not getting help. */
+        support: 'Support two weeks',
     },
 
     notFound: {
