@@ -263,6 +263,10 @@ string, since a CHECK means a table rebuild per new value and a scraper or AI pa
 values in `shared/jobListing.ts` feed the selects; a saved unknown value is added to its select so a save
 doesn't erase it.
 
+**An application's `origin` holds a known key or the user's own words in one column.** It is on the tracker, not
+the listing, since it is about the user, not the job. A suggestion saves as its key, unlike a contact's role,
+which saves the translated text: origins can then be counted together whatever the UI language was.
+
 **Journal tags are rows; key metrics and the other lists are JSON text columns** (sc-334). Tags are the
 list users edit most, so under per-field sync a JSON column would lose one of two tags added on two devices.
 `journalTag_table` has one nullable FK per owner kind (job, entry, education, certification, award), each an

@@ -40,6 +40,7 @@
                     type="date"
                     :label="$t('application.jobListingFields.datePosted')"
                 />
+                <slot name="origin" />
             </div>
         </section>
 
@@ -151,8 +152,8 @@
 // its own url field (it reads a pasted listing) through the `url` slot, the
 // details pane edits the title in its header and the description in its own
 // section (hideTitle, hideDescription), and either caller puts a
-// CompensationEditor in the `pay` slot. Columns go two
-// wide when the container has the room.
+// CompensationEditor in the `pay` slot and an OriginField, which saves on the
+// application, in `origin`. Columns go two wide when the container has the room.
 import { computed } from 'vue'
 
 import CommuteField from './CommuteField.vue'

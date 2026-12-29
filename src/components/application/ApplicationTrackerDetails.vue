@@ -133,6 +133,9 @@
                                     hide-title
                                     hide-description
                                 >
+                                    <template #origin>
+                                        <OriginField id="job-origin" v-model="originDraft" />
+                                    </template>
                                     <template #pay>
                                         <CompensationEditor id="job-pay" v-model="payDraft" />
                                     </template>
@@ -145,6 +148,7 @@
                             :tracker="applicationTracker"
                             :draft="draft"
                             :pay-draft="payDraft"
+                            :origin="originDraft"
                             :company="company"
                             :hirer="hirer"
                             :now="now"
@@ -242,6 +246,7 @@ import ConfirmButton from '../ui/ConfirmButton.vue'
 import FavoriteToggle from './FavoriteToggle.vue'
 import CompensationEditor from './CompensationEditor.vue'
 import JobListingFields from './JobListingFields.vue'
+import OriginField from './OriginField.vue'
 import MarkdownField from '../ui/MarkdownField.vue'
 import PaneSection from '../ui/PaneSection.vue'
 import PayComparison from './PayComparison.vue'
@@ -268,6 +273,7 @@ import { ipcErrorMessage } from '../../composables/ipcError'
 import { useListingDescription } from '../../composables/listingDescription'
 import { useNow } from '../../composables/now'
 import { t } from '../../i18n'
+import { originFromText, originLabel } from '../../shared/applicationTracker'
 import { toSiteUrl } from '../../shared/externalLink'
 import { useApplicationStore } from '../../store/applications'
 import { useCompanyStore } from '../../store/companies'
@@ -320,6 +326,7 @@ const draft = ref<JobListingDraft | null>(null)
 const payDraft = ref(compensationDraftOf(null, userStore.user?.currency))
 const notesDraft = ref('')
 const notesRevision = ref(0)
+const originDraft = ref('')
 const saving = ref(false)
 const saveError = ref<string | null>(null)
 /** The listing form is open in place of the overview. */
@@ -335,6 +342,7 @@ const baseline = computed(() =>
 )
 const payValue = () => JSON.stringify(compensationFromDraft(payDraft.value))
 const notesBaseline = computed(() => applicationTracker.value?.notes ?? '')
+const originBaseline = computed(() => originLabel(applicationTracker.value?.origin ?? null))
 const payBaseline = computed(() =>
     JSON.stringify(
         compensationFromDraft(
@@ -351,13 +359,19 @@ const listingStamp = computed(() => {
     const pay = listing.compensation
     const at = (row: { objectCreated: Date; objectUpdated: Date | null }) =>
         (row.objectUpdated ?? row.objectCreated).getTime()
-    return `${at(listing)}:${pay ? `${pay.id}@${at(pay)}` : ''}:${notesBaseline.value}`
+    return `${at(listing)}:${pay ? `${pay.id}@${at(pay)}` : ''}:${originBaseline.value}:${notesBaseline.value}`
 })
 let draftStamp: string | null = null
-let draftStart: { draft: JobListingDraft | null; pay: string; notes: string } = {
+let draftStart: {
+    draft: JobListingDraft | null
+    pay: string
+    notes: string
+    origin: string
+} = {
     draft: null,
     pay: '',
     notes: '',
+    origin: '',
 }
 const changedOutside = ref(false)
 
@@ -369,11 +383,13 @@ function resetDraft() {
     )
     notesDraft.value = notesBaseline.value
     notesRevision.value++
+    originDraft.value = originBaseline.value
     draftStamp = listingStamp.value
     draftStart = {
         draft: draft.value && { ...draft.value },
         pay: payValue(),
         notes: notesDraft.value,
+        origin: originDraft.value,
     }
     changedOutside.value = false
     descriptionReady.value = description.value !== undefined
@@ -408,7 +424,8 @@ watch(listingStamp, (stamp) => {
         !start ||
         !sameListingDraft(draft.value, start) ||
         payValue() !== draftStart.pay ||
-        notesDraft.value !== draftStart.notes
+        notesDraft.value !== draftStart.notes ||
+        originDraft.value !== draftStart.origin
     if (edited) changedOutside.value = true
     else resetDraft()
 })
@@ -421,6 +438,9 @@ const listingDirty = computed(() => {
     return !sameListingDraft(edited, base) || payDirty.value
 })
 const notesDirty = computed(() => !!draft.value && notesDraft.value !== notesBaseline.value)
+const originDirty = computed(
+    () => !!draft.value && originDraft.value.trim() !== originBaseline.value,
+)
 
 // Their forms write on their own Save; these count an open, changed one as an edit too.
 const timeline = useTemplateRef<InstanceType<typeof ApplicationTimelineDetails>>('timeline')
@@ -429,7 +449,9 @@ const questions = useTemplateRef<InstanceType<typeof ApplicationQuestionsSection
 const sections = () => [timeline.value, prosCons.value, questions.value].filter((s) => !!s)
 const sectionsDirty = computed(() => sections().some((s) => s.dirty))
 
-const dirty = computed(() => listingDirty.value || notesDirty.value || sectionsDirty.value)
+const dirty = computed(
+    () => listingDirty.value || notesDirty.value || originDirty.value || sectionsDirty.value,
+)
 
 const problem = computed(() =>
     draft.value
@@ -476,9 +498,15 @@ async function save(): Promise<boolean> {
                 payEdited ? compensationFromDraft(payDraft.value) : undefined,
             )
         }
-        if (notesDirty.value && notesDraft.value !== draftStart.notes) {
+        const notesEdited = notesDirty.value && notesDraft.value !== draftStart.notes
+        const originEdited = originDirty.value && originDraft.value !== draftStart.origin
+        if (notesEdited || originEdited) {
             const notes = notesDraft.value.trim() ? notesDraft.value : null
-            await applicationStore.updateApplicationTracker({ ...tracker, notes })
+            await applicationStore.updateApplicationTracker({
+                ...tracker,
+                ...(notesEdited && { notes }),
+                ...(originEdited && { origin: originFromText(originDraft.value) }),
+            })
         }
         resetDraft()
         for (const section of sections()) {

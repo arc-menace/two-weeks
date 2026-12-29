@@ -279,6 +279,14 @@ describe('adding an application', () => {
         expect(tracker?.statuses[0]?.eventDate?.getTime()).toBeGreaterThanOrEqual(before)
     })
 
+    it('saves the origin by label or as given, and none without one', async () => {
+        for (const origin of ['Online job board', 'Union hall', undefined])
+            await addApp(app, { title: 'Engineer', origin })
+        const origins = (await app.call('applicationTracker:getAll')).map((t) => t.origin)
+        expect(origins).toHaveLength(3)
+        expect(origins).toEqual(expect.arrayContaining(['jobBoard', 'Union hall', null]))
+    })
+
     it('adds Saved then Applied on --date with --applied, and says so', async () => {
         const output = await addApp(app, { title: 'Engineer', applied: true, date: '2026-01-05' })
         const [tracker] = await trackers()

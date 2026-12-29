@@ -10,7 +10,15 @@ import {
     stepsUpdatedOf,
 } from '../../db/mappers'
 import { applicationTrackerWith, trackerPartsWith } from './hydration'
-import { assertLive, deleteOwnedIn, notFound, restoreDeleted, AppError, type Tx } from './shared'
+import {
+    assertLive,
+    deleteOwnedIn,
+    notFound,
+    optionalText,
+    restoreDeleted,
+    AppError,
+    type Tx,
+} from './shared'
 import { insertCompensation } from './compensationHandler'
 import { insertJobListing } from './jobListingHandler'
 import { linkedCompanyId } from './companyHandler'
@@ -158,7 +166,12 @@ export async function insertApplication(
 
     const [row] = await tx
         .insert(schema.applicationTrackerTable)
-        .values({ jobSearchId: input.jobSearchId, jobListingId, notes: input.notes ?? null })
+        .values({
+            jobSearchId: input.jobSearchId,
+            jobListingId,
+            notes: input.notes ?? null,
+            origin: optionalText(input.origin, 'origin'),
+        })
         .returning()
     if (!row) throw new Error('applicationTracker insert returned no row')
 
@@ -211,6 +224,7 @@ export async function UpdateApplicationTracker(input: ApplicationTrackerUpdate) 
                 // A folder belongs to one search, so moving to another leaves it at the top.
                 folderId: sql`case when ${schema.applicationTrackerTable.jobSearchId} = ${input.jobSearchId} then ${schema.applicationTrackerTable.folderId} else null end`,
                 notes: input.notes,
+                origin: optionalText(input.origin, 'origin'),
                 objectUpdated: nowIso(),
             })
             .where(

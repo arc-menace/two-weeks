@@ -817,11 +817,12 @@ them after the per-page flows.
 ### T-DET-2: Edit title, details, notes and description; Save and Revert
 
 **Manual:** [ ] · **Automated UI:** Partial — ApplicationTrackerDetails.test
-**Covers:** APPS-DET-1, APPS-DET-2, APPS-DET-4, APPS-DET-8, APPS-DET-10, APPS-DET-14, APPS-DET-15, LIST-1
+**Covers:** APPS-DET-1, APPS-DET-2, APPS-DET-4, APPS-DET-8, APPS-DET-10, APPS-DET-14, APPS-DET-15, APPS-DET-16, LIST-1
 
 - [ ] Click the pen → title becomes a focused "Job title" field with "Done", and the star and "View listing" hide; clear it → "Add a job title." shows and Save is disabled; type a new title, press Enter → title shows again, Revert and Save enabled.
 - [ ] Click Revert → the old title is back, Revert and Save disabled.
 - [ ] Click "Edit details" → overview is replaced by the "Details" form, with no Job title field (Listing URL, Company, "Listed by (agency)", Date posted, Position fields, Skills, Compensation).
+- [ ] In "Origin", pick "Recruiter", click "Done" → overview shows "Origin Recruiter"; Save. Type "Union hall" instead and Save → it shows as typed. Clear it and Save → the line is gone.
 - [ ] Put a bad value in a Position field (e.g. "Onsite days per week" 9) → "Done" is disabled (tooltip shows the problem) and Save is disabled. Fix it.
 - [ ] Change the base pay and a skill, click "Done" → overview shows the new pay and skill (draft, unsaved); Revert and Save still enabled.
 - [ ] Open "Edit details" again, click Revert → form closes and the overview shows the stored values.
@@ -2987,6 +2988,7 @@ Keep the window open beside the shell where a step says "window".
 - [ ] `--listed-by "Robert Half"` → agency created; "Listed by" shows in the window. `--company "Ghost Co Q" --title ""` → "job title is required"; Companies has no "Ghost Co Q".
 - [ ] `--skills "TypeScript:3, Go, ISO 27001:2022 cert"` → three skills, the last one name; `--skills "Go:999"` → "skills must be a list of names with valid years"; `--skills ""` clears.
 - [ ] `printf '# Role\n\nBuild things.' > /tmp/desc.md; two-weeks apps edit $A --description /tmp/desc.md` → description set; `echo "From stdin" | two-weeks apps edit $A --description -` → replaced; `--description ""` clears.
+- [ ] `two-weeks apps edit $A --origin "cold email you sent"` → "Origin Cold email you sent" in the window, `coldEmailSent` in `apps show`; `--origin ""` → none.
 - [ ] `--notes "Call back Friday"` → notes in the window; `--notes "   "` → none; `echo hi | two-weeks apps edit $A --notes-file -` → "hi"; `--notes a --notes-file b` → "Give --notes or --notes-file, not both", exit 2.
 - [ ] With an unsaved draft edit open in the window, run an edit → behaves as APPS-DET-7.
 

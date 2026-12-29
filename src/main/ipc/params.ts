@@ -747,13 +747,19 @@ export const PARAMS: { [K in keyof IpcContract]: ParamChecks<Parameters<IpcContr
                     ),
                 ),
                 notes: optional(nullableText),
+                origin: optional(nullableText),
             }),
         ],
     ],
     'applicationTracker:update': [
         [
             'input',
-            object<ApplicationTrackerUpdate>({ id: str, jobSearchId: str, notes: nullableText }),
+            object<ApplicationTrackerUpdate>({
+                id: str,
+                jobSearchId: str,
+                notes: nullableText,
+                origin: nullableText,
+            }),
         ],
     ],
     'applicationTracker:setFavorite': [id, ['favorite', bool]],

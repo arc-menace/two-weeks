@@ -1,6 +1,10 @@
-// `apps edit`: an application's listing fields and notes.
+// `apps edit`: an application's listing fields, origin and notes.
 import type { Company, CompanyLocation, JobListingSkill, JobListingUpdate } from '../../../models'
-import { applicationTrackerUpdateOf } from '../../../shared/applicationTracker'
+import {
+    APPLICATION_ORIGINS,
+    applicationTrackerUpdateOf,
+    originFromText,
+} from '../../../shared/applicationTracker'
 import { hasCommute } from '../../../shared/commute'
 import { findCompanyByName, newCompanyNamed } from '../../../shared/companyName'
 import {
@@ -98,11 +102,13 @@ const LISTING_FLAGS = [
     'skills',
     'description',
 ]
+/** Written on the application rather than its listing. */
+const TRACKER_FLAGS = ['origin', 'notes', 'notes-file']
 
 export async function editApp(app: Connection, id: string, values: Values): Promise<Output> {
-    if (![...LISTING_FLAGS, 'notes', 'notes-file'].some((f) => values[f] !== undefined))
+    if (![...LISTING_FLAGS, ...TRACKER_FLAGS].some((f) => values[f] !== undefined))
         usageError(
-            `Nothing to change. Give ${[...LISTING_FLAGS, 'notes'].map((f) => `--${f}`).join(', ')}`,
+            `Nothing to change. Give ${[...LISTING_FLAGS, 'origin', 'notes'].map((f) => `--${f}`).join(', ')}`,
         )
     // Every flag is parsed before anything is written.
     const title = textValue(values, 'title')
@@ -121,6 +127,7 @@ export async function editApp(app: Connection, id: string, values: Values): Prom
     const officeGiven = textValue(values, 'office')
     const skills = skillsValue(values)
     const description = await textFileValue(values, 'description')
+    const originGiven = textValue(values, 'origin')
     const notes = await notesValue(values)
 
     const [tracker, companies, locations] = await Promise.all([
@@ -197,10 +204,14 @@ export async function editApp(app: Connection, id: string, values: Values): Prom
         const savedListing = await app.call('jobListing:update', next)
         updated = { ...updated, jobListing: savedListing }
     }
-    if (notes !== undefined) {
+    if (notes !== undefined || originGiven !== undefined) {
         updated = await app.call(
             'applicationTracker:update',
-            applicationTrackerUpdateOf({ ...updated, notes }),
+            applicationTrackerUpdateOf({
+                ...updated,
+                ...(notes !== undefined && { notes }),
+                ...(originGiven !== undefined && { origin: originFromText(originGiven ?? '') }),
+            }),
         )
     }
     const lines = [`Updated ${shortId(tracker.id)}  ${describeTracker(updated)}`]
@@ -210,7 +221,7 @@ export async function editApp(app: Connection, id: string, values: Values): Prom
 
 export const editCommand: Command = {
     usage: 'apps edit <id>',
-    summary: 'Change the listing and notes; an empty value ("") clears a field',
+    summary: 'Change the listing, origin and notes; an empty value ("") clears a field',
     help:
         '--title <text>  --company <name>  --listed-by <name>  --url <url>  --date-posted yyyy-mm-dd\n' +
         `--employment ${EMPLOYMENT_TYPES.map((t) => t.value).join('|')}\n` +
@@ -218,9 +229,10 @@ export const editCommand: Command = {
         `--workplace ${WORKPLACE_TYPES.map((t) => t.value).join('|')}  --onsite-days <n>  --office <name|id>\n` +
         `--seniority ${SENIORITY_LEVELS.map((t) => t.value).join('|')}\n` +
         '--location <text>  --travel <percent>  --skills <name[:years],...>\n' +
+        `--origin ${APPLICATION_ORIGINS.map((o) => o.value).join('|')}|<text>\n` +
         '--description <path|->  --notes <text> | --notes-file <path|->',
     options: Object.fromEntries(
-        [...LISTING_FLAGS, 'notes', 'notes-file'].map((f) => [f, { type: 'string' }]),
+        [...LISTING_FLAGS, ...TRACKER_FLAGS].map((f) => [f, { type: 'string' }]),
     ),
     run: (app, [id], v) => editApp(app, id!, v),
 }

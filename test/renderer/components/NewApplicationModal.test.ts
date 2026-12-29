@@ -826,3 +826,24 @@ describe('duplicate link', () => {
         expect(warning().exists()).toBe(false)
     })
 })
+
+describe('origin', () => {
+    const sentOrigin = () => api.createApplication.mock.calls[0][0].origin
+
+    beforeEach(() => wrapper.find('#new-application-title').setValue('Engineer'))
+
+    it('starts blank and saves as none', async () => {
+        expect(fieldValue('#new-application-origin')).toBe('')
+        await add()
+        expect(sentOrigin()).toBeNull()
+    })
+
+    it.each([
+        ['Recruiter', 'recruiter'],
+        ['Union hall', 'Union hall'],
+    ])('saves %s as %s', async (typed, saved) => {
+        await wrapper.find('#new-application-origin').setValue(typed)
+        await add()
+        expect(sentOrigin()).toBe(saved)
+    })
+})

@@ -1,7 +1,11 @@
 // `apps`: applications themselves: list, show, add, star, move and delete.
 import { randomUUID } from 'node:crypto'
 import { contactFullName, type NewJobListing } from '../../../models'
-import { applicationTrackerUpdateOf } from '../../../shared/applicationTracker'
+import {
+    APPLICATION_ORIGINS,
+    applicationTrackerUpdateOf,
+    originFromText,
+} from '../../../shared/applicationTracker'
 import { countAgainstLimit } from '../../../shared/applicationQuestion'
 import { compareStatuses, isStatusComplete } from '../../../shared/applicationStatus'
 import { isAfterToday, startingStepDate } from '../../../shared/applicationStats'
@@ -100,6 +104,7 @@ export async function showApp(app: Connection, id: string): Promise<Output> {
         ['url', listing.jobListingUrl],
         ['posted', listing.datePosted && day(listing.datePosted)],
         ['listed by', listing.hirer?.name ?? null],
+        ['origin', tracker.origin],
         ['engagement', listing.engagementType],
         ['contract', listing.contractLengthMonths && `${listing.contractLengthMonths} months`],
         [
@@ -185,6 +190,7 @@ export async function addApp(
         search?: string
         applied?: boolean
         date?: string
+        origin?: string
     },
 ): Promise<Output> {
     if (!options.url && !options.title) throw new CliError('Give --url or --title', 2, 'usage')
@@ -250,6 +256,7 @@ export async function addApp(
         newCompany,
         savedAt: startedAt,
         applied: options.applied ? { eventDate: startedAt } : null,
+        origin: originFromText(options.origin ?? ''),
     })
     const tracker = await app.call('applicationTracker:get', id)
     if (!tracker) throw new CliError(`Application ${id} not found after create`)
@@ -347,7 +354,8 @@ export const commands: Command[] = [
         summary: 'Add an application',
         help:
             '--url <url> | --title <title>  --company <name>  --location <text>  --search <name|id>\n' +
-            '--applied (adds an Applied step)  --date yyyy-mm-dd (saved or applied; default today)',
+            '--applied (adds an Applied step)  --date yyyy-mm-dd (saved or applied; default today)\n' +
+            `--origin ${APPLICATION_ORIGINS.map((o) => o.value).join('|')}|<text>`,
         options: {
             url: { type: 'string' },
             title: { type: 'string' },
@@ -356,6 +364,7 @@ export const commands: Command[] = [
             search: { type: 'string' },
             applied: { type: 'boolean' },
             date: { type: 'string' },
+            origin: { type: 'string' },
         },
         run: (app, _args, v) =>
             addApp(app, {
@@ -366,6 +375,7 @@ export const commands: Command[] = [
                 search: v.search as string | undefined,
                 applied: v.applied as boolean | undefined,
                 date: v.date as string | undefined,
+                origin: v.origin as string | undefined,
             }),
     },
     {

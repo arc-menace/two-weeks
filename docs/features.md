@@ -658,6 +658,8 @@ filters over the tabbed details panes.
   limiting requests. Try again in <n> seconds."; while that wait lasts, Retry fails the same way at
   once without asking the site. Reads of one site are spaced 2 seconds apart, so pasting several of
   its links in a row can take a moment each.
+- APPS-ADD-34: (sc-793) The Listing section ends with "Origin" (APPS-DET-16), blank on every open. It saves
+  with Add; a read never fills it.
 
 ### Import from a spreadsheet
 
@@ -947,11 +949,11 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
 
 - APPS-DET-1: Header: star, title (or "Untitled application"), a pen ("Edit job title"),
   "View listing" (APPS-DET-9), then Revert, Save (primary) and a trash button ("Delete") at the right.
-  Revert and Save are disabled until the listing, its pay or the notes change, or an open event,
+  Revert and Save are disabled until the listing, its pay, the origin or the notes change, or an open event,
   event-pay or pro/con form is changed (APPS-DET-5); Save also while the draft has a problem.
   The header stays put while the body scrolls. When the pane is under 42rem wide, the header takes two
   rows: star, title and pen on the first; "View listing", Revert, Save and Delete on the second.
-- APPS-DET-2: Save (or Mod+S) writes the listing, its stated pay and the notes. A failure shows under the header
+- APPS-DET-2: Save (or Mod+S) writes the listing, its stated pay, the origin and the notes. A failure shows under the header
   and keeps the draft.
 - APPS-DET-3: Delete asks "Delete this application, its job listing and its timeline? Linked files stay
   where they are.". Confirming removes the application, its listing, steps, pay, pros/cons, people
@@ -966,7 +968,7 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   "Benefits <names>"; and the skills as chips with their years. Lines with nothing to show are left
   out. It reflects the draft before saving.
 - APPS-DET-10: "Edit details" replaces the overview with the "Details" form: Listing URL, Company,
-  "Listed by (agency)", Date posted, the Position fields (LIST-2 to LIST-6, LIST-14, LIST-15), Skills and Compensation.
+  "Listed by (agency)", Date posted, Origin (APPS-DET-16), the Position fields (LIST-2 to LIST-6, LIST-14, LIST-15), Skills and Compensation.
   "Done" shows the overview again, keeping the edits unsaved; it is disabled while the draft has a
   problem. Save, Revert and Reload close the form too.
 - APPS-DET-11: Below the overview: Timeline, Description, Notes, People, Documents, Application
@@ -996,6 +998,12 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   shows the edit. An empty title shows "Add a job title." and disables Save. Save and Revert close the field.
 - APPS-DET-14: The description is read when the pane opens and after any change to the listing; its
   field shows once it has loaded. A Save that did not change the description leaves it as stored.
+- APPS-DET-16: (sc-793) "Origin" (placeholder "How you found it"), after Date posted in the "Details" form, is how
+  the user found the job, saved on the application. It suggests "Online job board", "Recruiter", "Referral",
+  "Event", "Cold email you sent" and "Cold email you received", and takes any other text; blank saves as none.
+  A suggestion typed in any case saves as that suggestion, and shows in the app's language after a language
+  change; other text stays as typed. The overview shows "Origin <origin>" under the benefits, and nothing for
+  none. An unsaved origin makes the tab dirty, and a change from outside is handled like APPS-DET-7.
 
 ### Timeline
 
@@ -3793,7 +3801,7 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   filter. Nothing matching prints "No applications."
 - CLI-7: `apps show <id>` prints "<title> — <company>" ("no company" without one, "★ " first when
   starred), then the fields that are set out of id, search, status, pay (with its source), location,
-  workplace, type, url, posted, listed by, engagement, contract ("<n> months"), onsite ("<n> days a
+  workplace, type, url, posted, listed by, origin, engagement, contract ("<n> months"), onsite ("<n> days a
   week"), office, travel ("<n>%"), seniority and skills ("name:years"), one per line with its name
   padded to 11 characters. "Timeline" follows with each step as its id, ✓ (done) or ·, its date or
   "undated", its status and " — <title>". The sections in CLI-48 follow, and the description comes
@@ -3877,6 +3885,10 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   `--description ""` clears it.
 - CLI-28: `--notes` saves the application's notes as typed; blank notes save as none (APPS-DET-8).
   Giving both `--notes` and `--notes-file` prints "Give --notes or --notes-file, not both" (exit 2).
+- CLI-200: (sc-793) `apps add --origin <text>` and `apps edit --origin <text>` set the origin (APPS-DET-16).
+  `jobBoard`, `recruiter`, `referral`, `event`, `coldEmailSent` and `coldEmailReceived`, or their English labels, are
+  taken in any case; other text saves as given, and `--origin ""` clears it. `apps show` prints the saved
+  value as "origin" after "listed by". `apps edit` with no flags lists `--origin` before `--notes`.
 - CLI-29: Out-of-range numbers are refused by the app with its own error (e.g. `--onsite-days 9`
   prints "onsite days 9 is out of range"), and nothing is saved.
 - CLI-30: `apps move <id> --search <name|id>` moves an application to another job search, printing

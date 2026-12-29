@@ -62,6 +62,7 @@ function tracker(...statuses: ApplicationTrackerStatus[]): ApplicationTracker {
         favorite: false,
         notes: null,
         folderId: null,
+        origin: null,
         celebratedAt: null,
     }
 }
