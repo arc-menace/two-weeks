@@ -114,7 +114,8 @@ export function OpenImportBytes(name: unknown, bytes: unknown): ImportFile {
             raw: extension === 'csv',
             dense: true,
         })
-    } catch {
+    } catch (err) {
+        console.warn('[import] could not read a spreadsheet:', err)
         throw new AppError('errors.import.table.unreadable')
     }
 

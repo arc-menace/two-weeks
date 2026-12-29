@@ -22,7 +22,7 @@ export async function newestVersion(): Promise<Hlc | null> {
     if (!newest) return null
     const last = parseHlc(newest)
     // Only a row written outside the app gets here; all the clock can do then is start from the wall.
-    if (!last) console.warn(`[clock] newest version ${JSON.stringify(newest)} is not a stamp`)
+    if (!last) console.warn('[clock] newest version is not a stamp:', newest)
     return last
 }
 

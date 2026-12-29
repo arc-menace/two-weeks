@@ -59,7 +59,7 @@ export async function startCliSocket({ showWindow, lifecycle, flushBeforeQuit }:
     const userData = app.getPath('userData')
     const expected = userDataDir(app.isPackaged ? 'packaged' : 'dev', app.getAppPath())
     if (path.resolve(expected) !== path.resolve(userData)) {
-        console.warn(`[cli] userData is ${userData} but the CLI looks in ${expected}`)
+        console.warn('[cli] userData is not where the CLI looks:', userData, expected)
     }
     const rpc = await startRpcServer(userData, {
         status: () => ({

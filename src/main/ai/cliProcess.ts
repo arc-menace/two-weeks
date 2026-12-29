@@ -50,15 +50,17 @@ export class CliProcess {
         })
         // A write after the process died; the exit handler reports it.
         this.child.stdin.on('error', () => {})
-        this.child.on('error', (err) =>
+        this.child.on('error', (err) => {
+            console.error(`[${options.logPrefix}] process error:`, err)
             this.finish(`Could not start the ${options.cli} CLI: ${err.message}`, {
                 key: options.cantStart,
                 params: { detail: err.message },
-            }),
-        )
+            })
+        })
         onCliEnd(this.child, (code, signal) => {
             if (this.current === 'stopping') return this.finish(null)
             this.readLastLine()
+            console.error(`[${options.logPrefix}] exited unasked (${exitedHow(code, signal)})`)
             const { text, worded } = exitError(options.cli, code, signal, this.stderrTail)
             this.finish(text, worded)
         })
@@ -143,6 +145,9 @@ function onCliEnd(
     })
 }
 
+const exitedHow = (code: number | null, signal: NodeJS.Signals | null) =>
+    signal ? `signal ${signal}` : `code ${code ?? 'unknown'}`
+
 /**
  * What to say when a CLI process ended without being asked to: `text` for the provider's sign-in
  * check and the log, `worded` for the user. `cli` is the brand name ("Claude").
@@ -153,7 +158,7 @@ function exitError(
     signal: NodeJS.Signals | null,
     stderrTail: string,
 ): { text: string; worded: Message } {
-    const how = signal ? `signal ${signal}` : `code ${code ?? 'unknown'}`
+    const how = exitedHow(code, signal)
     const detail = stderrTail.trim()
     const text = `The ${cli} CLI exited unexpectedly (${how})` + (detail ? `: ${detail}` : '.')
     const kind = signal ? 'signal' : code === null ? 'unknown' : 'code'
@@ -167,7 +172,7 @@ function exitError(
 // A stray line could be huge (a dumped payload); the start is enough to say what it was.
 const MAX_LOGGED_LINE = 500
 
-/** Logs a stdout line that isn't JSON: the CLIs print some warnings as plain lines, and one may explain a problem. */
+/** Logs a stdout line that isn't JSON: the CLIs print some warnings as plain lines. Only a dev terminal shows its text. */
 function logStrayLine(prefix: string, line: string) {
-    console.warn(`[${prefix}] ${line.slice(0, MAX_LOGGED_LINE)}`)
+    console.warn(`[${prefix}] a line that isn't JSON:`, line.slice(0, MAX_LOGGED_LINE))
 }

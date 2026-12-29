@@ -313,15 +313,15 @@ describe('AgySession output', () => {
             { out: result() },
         ])
         expect(warn.mock.calls).toEqual([
-            ['[agy-cli] warning: plain text'],
-            ['[agy-cli] {"event":"step_update",'],
+            ["[agy-cli] a line that isn't JSON:", 'warning: plain text'],
+            ["[agy-cli] a line that isn't JSON:", '{"event":"step_update",'],
         ])
     })
 
     it('logs only the start of a long plain line', async () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
         await oneTurn([{ out: `${'x'.repeat(600)}\n` }, { out: result() }])
-        expect(warn).toHaveBeenCalledWith(`[agy-cli] ${'x'.repeat(500)}`)
+        expect(warn).toHaveBeenCalledWith("[agy-cli] a line that isn't JSON:", 'x'.repeat(500))
     })
 
     describe('turn end', () => {

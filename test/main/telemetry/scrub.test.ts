@@ -122,6 +122,13 @@ describe('crashReportOf', () => {
         expect(JSON.stringify(report.frames)).not.toContain('Acme')
     })
 
+    it('ignores such a line when the class set its name after the stack was made', () => {
+        const error = new Error('first line\n    at Acme (app.asar/x.js:1:1)')
+        error.name = 'LateNameError'
+        const report = crashReportOf(errorParts(error), 'main')
+        expect(JSON.stringify(report.frames)).not.toContain('Acme')
+    })
+
     it('reports a thrown non-error by its text, scrubbed', () => {
         expect(crashReportOf(errorParts("lost 'Acme'"), 'renderer')).toEqual({
             type: 'NonError',

@@ -119,7 +119,7 @@ export async function applyCpuThrottle(contents: WebContents): Promise<void> {
         reapplying.add(contents)
         contents.on('did-finish-load', () => {
             applyCpuThrottle(contents).catch((err) =>
-                console.warn('CPU throttle not re-applied', err),
+                console.warn('[dev] CPU throttle not re-applied:', err),
             )
         })
     }

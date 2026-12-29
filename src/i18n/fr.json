@@ -2991,6 +2991,9 @@
             "purgedNone": "Aucune conversation ne datait de plus de 30 jours.",
             "purged": "{count} conversation supprimée. | {count} conversations supprimées.",
             "purgeFailed": "Impossible de les supprimer : {error}",
+            "logTitle": "Journal de l’application",
+            "logHint": "Ce que l’application a fait et ses erreurs, pour les rapports de bug. Vos informations et ce que vous écrivez n’y figurent pas.",
+            "logButton": "Ouvrir le dossier du journal",
             "telemetryTitle": "Partager des données d’utilisation anonymes"
         },
         "ghostDaysField": {
@@ -4710,6 +4713,9 @@
             },
             "bugReport": {
                 "saveFailed": "Impossible d’enregistrer le rapport de bug dans {file}."
+            },
+            "logs": {
+                "openFailed": "Impossible d’ouvrir le dossier du journal."
             }
         },
         "import": {

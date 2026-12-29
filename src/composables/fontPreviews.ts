@@ -34,6 +34,6 @@ async function register(family: string, fetch: (family: string) => Promise<Uint8
         registered.set(family, name)
     } catch (err) {
         // The name just stays in the UI font.
-        console.warn(`[font preview] ${family}:`, err)
+        console.warn('[font preview] not loaded:', err)
     }
 }

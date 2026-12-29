@@ -104,9 +104,9 @@ export async function checkRenderTools() {
     for (const tool of RENDER_TOOLS) {
         const result = status[tool]
         if (result.ok) {
-            console.log(`[tools] ${tool} ${result.version}`)
+            console.log(`[tools] ${tool} runs:`, result.version)
         } else {
-            console.error(`[tools] ${tool} unavailable: ${result.error} (run npm run tools:fetch)`)
+            console.error(`[tools] ${tool} unavailable (run npm run tools:fetch):`, result.error)
         }
     }
 }

@@ -48,7 +48,7 @@ export async function runSource<T>(
         const value = await read()
         return { value, outcome: value ? 'found' : 'none' }
     } catch (err) {
-        console.warn('[profile]', err instanceof Error ? err.message : err)
+        console.warn('[profile] a source failed:', err)
         return { value: null, outcome: 'error' }
     }
 }

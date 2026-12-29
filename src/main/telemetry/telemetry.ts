@@ -87,10 +87,13 @@ export function setTelemetryConsent(on: boolean) {
     if (!on) documentEdits.clear()
 }
 
-/** Main's own uncaught errors. Without consent they're dropped, like everything else here. */
+/** Main's own uncaught errors. They always reach the log; without consent nothing is sent. */
 export function captureMainErrors() {
     // The monitor only watches, so Electron's own error dialog still shows.
-    process.on('uncaughtExceptionMonitor', (err) => captureException(err, 'main'))
+    process.on('uncaughtExceptionMonitor', (err) => {
+        console.error('[main] uncaught exception:', err)
+        captureException(err, 'main')
+    })
     // A listener replaces Electron's warning, so this logs the rejection in its place.
     process.on('unhandledRejection', (reason) => {
         console.error('[main] unhandled rejection:', reason)
@@ -150,7 +153,7 @@ export async function readForUsage<T>(read: () => Promise<T>): Promise<T | null>
     try {
         return await read()
     } catch (err) {
-        console.warn('[telemetry] usage read failed:', err instanceof Error ? err.message : err)
+        console.warn('[telemetry] usage read failed:', err)
         return null
     }
 }
@@ -190,7 +193,7 @@ export async function sendDocumentEdits(ms = 2000) {
 function deliver(send: () => Promise<void>, what: string) {
     const sent = send()
         .catch((err: unknown) => {
-            console.warn(`[telemetry] ${what} not sent:`, err instanceof Error ? err.message : err)
+            console.warn(`[telemetry] ${what} not sent:`, err)
         })
         .finally(() => sending.delete(sent))
     sending.add(sent)

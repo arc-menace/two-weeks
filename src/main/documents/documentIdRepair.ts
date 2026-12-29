@@ -145,7 +145,7 @@ async function repairGroups(groups: IdHolder[][], store: IdRepairStore) {
                 const id = await giveFreshId(copy, original!, store)
                 if (id) idByPath.set(copy.path, id)
             } catch (err) {
-                console.warn(`[documents] couldn't give ${copy.path} its own id:`, err)
+                console.warn("[documents] couldn't give a copy its own id:", err, copy.path)
             }
         }
     }

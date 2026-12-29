@@ -1,5 +1,5 @@
-// "Report a bug" (sc-86): the diagnostics and the log a report carries. Log lines can quote
-// job-search text, so every one goes through the telemetry scrubber before it leaves main.
+// "Report a bug" (sc-86): the diagnostics and the log a report carries. The log holds no user
+// data (logging/safeLog.ts); the telemetry scrubber over each line is a second net.
 import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { strToU8, zipSync } from 'fflate'
@@ -106,7 +106,8 @@ export async function SaveBugReport(pickSavePath: PickSavePath): Promise<boolean
     )
     try {
         await writeFile(target, zip)
-    } catch {
+    } catch (err) {
+        console.warn('[bug report] not saved:', err)
         // A locked or read-only target is the user's to fix, not a bug to report.
         throw new AppError('errors.app.bugReport.saveFailed', { file: target })
     }

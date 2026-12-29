@@ -31,7 +31,7 @@ function noteFailure(shell: string | null) {
     // Once, so a broken shell doesn't log on every retry.
     if (warned) return
     warned = true
-    console.warn(`[login-shell] no PATH read from ${shell ?? 'an unknown shell'}`)
+    console.warn('[login-shell] no PATH read from the shell:', shell)
 }
 
 /** The flags that make `shell` read the user's startup files, then run `command`. */

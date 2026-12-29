@@ -216,8 +216,10 @@ export async function startAiSession(
             live.delete(stop)
             if (usage) {
                 console.info(
-                    `[ai] ${options.feature} on ${provider.id} ${options.model}: ${turns} turns, ` +
-                        `${usage.inputTokens} input and ${usage.outputTokens} output tokens`,
+                    `[ai] ${options.feature} on ${provider.id}: ${turns} turns, ` +
+                        `${usage.inputTokens} input and ${usage.outputTokens} output tokens, model:`,
+                    // The user names their own local models.
+                    options.model,
                 )
             }
             handlers.onExit(error, worded)

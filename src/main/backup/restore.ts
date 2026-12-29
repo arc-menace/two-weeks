@@ -456,7 +456,7 @@ export async function applyPendingRestore(): Promise<Error | null> {
     if (ready) {
         try {
             await putInPlace(ready.token)
-            console.log(`[backup] restored a backup; what it replaced is in ${ready.previous}`)
+            console.log('[backup] restored a backup; what it replaced is in', ready.previous)
         } catch (err) {
             failure = err instanceof Error ? err : new Error(String(err))
             console.error('[backup] restore failed, undoing it:', err)

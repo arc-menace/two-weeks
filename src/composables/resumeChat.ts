@@ -277,7 +277,7 @@ export function createResumeChat({
         saved
             ?.saveReview?.(access.read().text, savedReviewOf(proposal))
             .catch((err: unknown) =>
-                console.warn('[chat] could not save the edits for review', err),
+                console.warn('[chat] could not save the edits for review:', err),
             )
     }
 

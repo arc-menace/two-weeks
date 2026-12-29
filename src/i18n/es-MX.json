@@ -2991,6 +2991,9 @@
             "purgedNone": "No había conversaciones de más de 30 días.",
             "purged": "Se eliminó {count} conversación. | Se eliminaron {count} conversaciones.",
             "purgeFailed": "No se pudieron eliminar: {error}",
+            "logTitle": "Registro de la app",
+            "logHint": "Lo que hizo la app y los errores que hubo, para los reportes de error. No incluye tus datos ni nada de lo que escribes.",
+            "logButton": "Abrir carpeta del registro",
             "telemetryTitle": "Compartir datos de uso anónimos"
         },
         "ghostDaysField": {
@@ -4710,6 +4713,9 @@
             },
             "bugReport": {
                 "saveFailed": "No se pudo guardar el reporte de error en {file}."
+            },
+            "logs": {
+                "openFailed": "No se pudo abrir la carpeta del registro."
             }
         },
         "import": {

@@ -619,8 +619,8 @@ describe('ClaudeSession output', () => {
                 { kind: 'turn', end: { isError: false, message: 'done', usage: null } },
             ])
             expect(warn.mock.calls).toEqual([
-                ['[claude-cli] warning: something plain'],
-                ['[claude-cli] {"type":"stream_event","event":'],
+                ["[claude-cli] a line that isn't JSON:", 'warning: something plain'],
+                ["[claude-cli] a line that isn't JSON:", '{"type":"stream_event","event":'],
             ])
         })
 
@@ -628,7 +628,10 @@ describe('ClaudeSession output', () => {
             const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
             onTestFinished(() => warn.mockRestore())
             await oneTurn([{ out: `${'x'.repeat(600)}\n` }, { out: result() }])
-            expect(warn).toHaveBeenCalledWith(`[claude-cli] ${'x'.repeat(500)}`)
+            expect(warn).toHaveBeenCalledWith(
+                "[claude-cli] a line that isn't JSON:",
+                'x'.repeat(500),
+            )
         })
 
         it('waits for the newline before acting on a line', async () => {

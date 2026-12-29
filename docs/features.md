@@ -135,8 +135,8 @@ UI text is quoted as it appears on screen, with the app's curly quotes written a
 - NAV-15: The dialog offers "Open a GitHub issue", "Copy diagnostics" and "Save as zip", and "Close"
   closes it. Every option carries the app version and whether it is packaged or dev, the OS, its
   version and architecture, and the Electron, Chrome and Node versions. Nothing is read from the
-  database. Log lines have quoted text, links, emails, file paths and ids replaced (`<quoted>`,
-  `<url>`, `<email>`, `<path>`, `<id>`) and are cut at 300 characters. If the details fail to load,
+  database. Log lines hold no user data to begin with (DEV-30), and any quoted text, links, emails,
+  file paths and ids are replaced (`<quoted>`, `<url>`, `<email>`, `<path>`, `<id>`) and are cut at 300 characters. If the details fail to load,
   the error shows and the issue and copy options stay disabled.
 - NAV-16: "Open a GitHub issue" opens the repo's bug report form in the browser with its
   "Diagnostics" field filled in. It carries no log lines and stays under 8,000 characters.
@@ -2949,7 +2949,7 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   A style edit waiting for review doesn't show until accepted.
 - RES-359: "Edit the document" in the bar shows the editor in place of the diff, keeping the bar, and
   reads "Review the edits", which shows the diff again. The next review starts on the diff.
-- RES-383: In a narrow pane the bar over proposed edits (RES-352) wraps: from 360px wide, in every
+- RES-384: In a narrow pane the bar over proposed edits (RES-352) wraps: from 360px wide, in every
   language, its text never runs under the "Side by side" switch, and "Reject all" and "Accept all" stay
   on one line together. (sc-767)
 - RES-360: Edits a reply makes while the Documents page is away (RES-240) wait for review when the page
@@ -3568,6 +3568,8 @@ All controls write immediately unless they have their own Save.
   as it was, and the app opens on it. If the undo fails too, the app doesn't open, the dialog has the backup
   of the replaced data, and the next start tries again. It doesn't open either while another program keeps it
   from reading whether a restore is waiting: "two weeks could not start" gives the error.
+- SET-114 (sc-139): Data > "App log" > "Open log folder" opens the folder holding `main.log` (DEV-6). If it can't,
+  "Couldn't open the log folder." shows in red.
 
 ## Keyboard shortcuts
 
@@ -4454,7 +4456,20 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   further. "Clear" empties the window only. New lines keep it scrolled to the bottom unless scrolled up. The
   footer reads "Also written to <path>", or "Not written to a file" when there is no log file.
 - DEV-6: Every run writes the same lines to `main.log` (`logs/` in the repo in dev, `logs/` in the profile
-  folder when packaged or under `TWOWEEKS_USER_DATA`), moving the last run's to `main.previous.log` on start.
+  folder when packaged or under `TWOWEEKS_USER_DATA`), moving the last run's to `main.previous.log` on start
+  and whenever `main.log` would pass 2 MB, so the two stay under 4 MB (sc-139). If another
+  program keeps the last run's from being moved on start, this run's lines follow it in `main.log`, until 2 MB if it still can't be moved then. The first start after updating from a
+  version that logged raw text deletes its logs (sc-139).
+- DEV-30 (sc-139): Log lines never hold a user's name, email, phone, file paths, model names or anything they
+  typed or imported, and say nothing of the computer but its OS name (DEV-31). A line is the app's own text,
+  starting with a `[tag]`; an error shows its type, code and place in the app's code, and those of its causes,
+  with a message it recognizes kept and its values replaced (`<redacted>`, `<path>`), and "(message withheld)"
+  for any other; numbers and true/false show, and any other
+  value reads "(text withheld)".
+- DEV-31 (sc-139): Each run logs the app version, "packaged" or "dev" and the OS name, then "database opened",
+  "migrations done, N applied", "services ready" and "ready". Uncaught errors, a failed IPC call with its cause
+  (one refused with a message for the user, by that message's key), and an AI session that fails or whose CLI
+  exits unasked are logged too, whether or not usage data is shared.
 - DEV-7: Dev builds only: Ctrl+D (macOS Cmd+D) or the sidebar's "Dev tools" button (above Settings) opens
   and closes the "Dev tools" panel at the bottom left, on every page including onboarding. It shows the
   route, the open page's options, and an "App" section with "Pretend no AI tools are installed" (DEV-4). A

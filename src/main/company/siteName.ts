@@ -27,7 +27,7 @@ export async function ReadCompanySiteName(
         return read.site?.siteName ?? read.site?.legalName ?? null
     } catch (err) {
         if (!controller.signal.aborted) {
-            console.warn('[siteName]', err instanceof Error ? err.message : err)
+            console.warn('[siteName] site not read:', err)
         }
         return null
     } finally {

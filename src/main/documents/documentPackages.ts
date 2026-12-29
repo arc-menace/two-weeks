@@ -315,7 +315,8 @@ function listEntries(bytes: Uint8Array) {
                 return false
             },
         })
-    } catch {
+    } catch (err) {
+        console.warn('[template import] not a zip:', err)
         throw new AppError('errors.documents.documentPackages.notZip')
     }
     const names = [...sizes.keys()].filter(
@@ -380,6 +381,7 @@ function inflateEntries(bytes: Uint8Array, wanted: Map<string, string>) {
             )
     } catch (err) {
         if (err instanceof AppError) throw err
+        console.warn('[template import] could not unpack:', err)
         throw new AppError('errors.documents.documentPackages.notZip')
     }
     return files

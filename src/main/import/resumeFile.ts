@@ -63,7 +63,7 @@ export async function ReadResumeFile(path: string): Promise<ResumeFile> {
     try {
         text = tidy(await textOf(path, extension))
     } catch (err) {
-        console.error('[resume import] could not read', path, err)
+        console.error('[resume import] could not read a file:', err, path)
         throw new AppError(UNREADABLE[extension] ?? 'errors.import.resumeFile.unreadableText')
     }
     if (!text) {
