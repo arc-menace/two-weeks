@@ -51,6 +51,8 @@
         "../src/i18n/wire.ts",
         // Form rules the CLI shares with the renderer; they import only models and shared.
         "../src/drafts/**/*.ts",
+        // Plain numbers, read by scripts/generate-icons.ts for the install splash
+        "../src/components/layout/logoPulse.ts",
         "../scripts/**/*.ts",
         // Hooks run before npm ci, as node runs them: .mts, since package.json has no "type": "module"
         "../scripts/**/*.mts",

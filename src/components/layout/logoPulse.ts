@@ -17,7 +17,8 @@ export const WORDMARK_DELAY_MS = 0
 
 export const LOADER_EASINGS = ['ease-in-out', 'ease', 'ease-in', 'ease-out', 'linear'] as const
 
-/** The loading bar SplashScreen shows under the logo when startup outlasts the reveal. */
+/** The loading bar SplashScreen shows under the logo when startup outlasts the reveal. The Windows install
+ *  splash copies it: run `npm run generate-icons` after a change. */
 export type SplashLoader = {
     /** How long the fill takes to cross the track once. */
     sweepMs: number
