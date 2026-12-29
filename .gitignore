@@ -107,7 +107,7 @@ reports/
 # npm license notices, from scripts/generate-notices.ts
 .generated/
 
-# Bundled pandoc and typst, fetched by `npm run tools:fetch`
+# Bundled pandoc, typst and Node, fetched by `npm run tools:fetch`
 vendor/
 # A vendor/ copy into a new worktree cut short (scripts/worktree-vendor.mts)
 vendor.partial/

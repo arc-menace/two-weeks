@@ -3,25 +3,35 @@
 // wait on a start instead of racing it. No app is ever spawned here.
 import { EventEmitter } from 'node:events'
 import type net from 'node:net'
+import os from 'node:os'
 import path from 'node:path'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
     CliError,
     DEV_LOG,
     LOCK_LOST_GRACE_MS,
     POLL_MS,
     START_TIMEOUT_MS,
+    installedApp,
+    launcherFor,
     pollSocket,
     spawnDevApp,
+    spawnInstalledApp,
     startApp,
+    type Launcher,
     type StartDeps,
 } from '../../../src/cli/connection'
-import { startingFile } from '../../../src/rpc/paths'
+import { packagedLogFile, startingFile } from '../../../src/rpc/paths'
 
 const USER_DATA = path.join('fake', 'userData')
 const MARKER = startingFile(USER_DATA)
 const TARGET = 'fake-socket'
 const SOCKET = { fake: 'socket' } as unknown as net.Socket
+const LAUNCHER: Launcher = { spawn: (deps) => deps.spawn('app', [], {}), log: 'the.log' }
+
+afterEach(() => {
+    vi.unstubAllEnvs()
+})
 
 class FakeChild extends EventEmitter {
     unref = vi.fn()
@@ -62,9 +72,16 @@ function fakeDeps(answers: (now: number, tries: number) => boolean = () => false
                 return text
             }),
             writeText: vi.fn((file: string, text: string) => void files.set(file, text)),
+            createText: vi.fn((file: string, text: string) => {
+                if (files.has(file)) return false
+                files.set(file, text)
+                return true
+            }),
             remove: vi.fn((file: string) => void files.delete(file)),
             mkdir: vi.fn(),
             openLog: vi.fn(() => 7),
+            exists: vi.fn((file: string) => files.has(file) || !file.includes('.json')),
+            list: vi.fn(() => []),
         },
         now: () => clock.now,
         sleep: vi.fn((ms: number) => {
@@ -144,19 +161,110 @@ describe('spawnDevApp', () => {
     })
 })
 
+describe('spawnInstalledApp', () => {
+    const MAC_CLI = '/Applications/two-weeks.app/Contents/Resources/cli/two-weeks'
+
+    it('finds the app from resources/cli/ on each platform', () => {
+        expect(installedApp(MAC_CLI, 'darwin')).toBe(
+            '/Applications/two-weeks.app/Contents/MacOS/two-weeks',
+        )
+        expect(installedApp('/usr/lib/two-weeks/resources/cli/two-weeks', 'linux')).toBe(
+            '/usr/lib/two-weeks/two-weeks',
+        )
+        const windows = 'C:\\Users\\a b\\AppData\\Local\\two_weeks\\app-1.0.0'
+        expect(installedApp(`${windows}\\resources\\cli\\two-weeks.exe`, 'win32')).toBe(
+            `${windows}\\two-weeks.exe`,
+        )
+    })
+
+    it("runs the app's binary headless and detached, outside the caller's folder", () => {
+        const deps = fakeDeps()
+        const cli = '/usr/lib/two-weeks/resources/cli/two-weeks'
+        const child = spawnInstalledApp(deps, cli, 'linux') as unknown as FakeChild
+        expect(deps.spawn).toHaveBeenCalledExactlyOnceWith(
+            '/usr/lib/two-weeks/two-weeks',
+            ['--headless'],
+            { cwd: os.homedir(), detached: true, stdio: 'ignore', windowsHide: true },
+        )
+        expect(child.unref).toHaveBeenCalledOnce()
+    })
+
+    it('goes through open on macOS, waiting on a new instance in the background', () => {
+        const deps = fakeDeps()
+        spawnInstalledApp(deps, MAC_CLI, 'darwin')
+        const [command, args] = vi.mocked(deps.spawn).mock.calls[0]!
+        expect(command).toBe('/usr/bin/open')
+        expect(args).toEqual([
+            ...['-W', '-n', '-g', '-j'],
+            ...['/Applications/two-weeks.app', '--args', '--headless'],
+        ])
+    })
+
+    it("starts the newest version on Windows, so an old CLI can't bring back an app since updated", () => {
+        const root = 'C:\\Local\\two_weeks'
+        const cli = `${root}\\app-1.0.0-beta5\\resources\\cli\\two-weeks.exe`
+        const deps = fakeDeps()
+        // 1.1.0 is still being unpacked
+        vi.mocked(deps.fs.list).mockReturnValue([
+            ...['app-1.0.0', 'app-1.0.0-beta5', 'app-1.0.0-beta6', 'app-1.1.0'],
+            ...['packages', 'Update.exe'],
+        ])
+        vi.mocked(deps.fs.exists).mockImplementation((file) => !file.includes('app-1.1.0'))
+        spawnInstalledApp(deps, cli, 'win32')
+        expect(deps.fs.list).toHaveBeenCalledWith(root)
+        expect(vi.mocked(deps.spawn).mock.calls[0]![0]).toBe(`${root}\\app-1.0.0\\two-weeks.exe`)
+    })
+
+    it('starts nothing when there is no app around it', async () => {
+        const deps = fakeDeps()
+        vi.mocked(deps.fs.exists).mockReturnValue(false)
+        const err = await failure(() =>
+            Promise.resolve().then(() => spawnInstalledApp(deps, '/tmp/x/cli/two-weeks', 'linux')),
+        )
+        expect(err.message).toBe('two weeks is missing from /tmp/two-weeks')
+        expect(err.kind).toBe('unreachable')
+        expect(deps.spawn).not.toHaveBeenCalled()
+    })
+})
+
+describe('launcherFor', () => {
+    it('starts the dev app from source, and the install only from the shipped CLI', async () => {
+        vi.stubEnv('TWOWEEKS_USER_DATA', '')
+        expect(launcherFor('dev', TARGET, USER_DATA, false).log).toBe(DEV_LOG)
+        expect(launcherFor('packaged', TARGET, USER_DATA, true).log).toBe(
+            packagedLogFile(USER_DATA),
+        )
+        const err = await failure(() =>
+            Promise.resolve().then(() => launcherFor('packaged', TARGET, USER_DATA, false)),
+        )
+        expect(err.message).toBe(
+            'two weeks is not running. Open it first; a CLI run from source cannot start the installed app.',
+        )
+        expect(err.exitCode).toBe(3)
+    })
+
+    it('starts nothing under a test override', async () => {
+        vi.stubEnv('TWOWEEKS_USER_DATA', USER_DATA)
+        const err = await failure(() =>
+            Promise.resolve().then(() => launcherFor('packaged', TARGET, USER_DATA, true)),
+        )
+        expect(err.message).toBe(`Nothing is serving ${TARGET}`)
+    })
+})
+
 describe('startApp', () => {
     it('spawns the app, marks the start while it runs and clears the mark once it answers', async () => {
-        const deps = fakeDeps((_now, tries) => tries === 2)
+        const deps = fakeDeps()
         let markedWhilePolling: string | undefined
         vi.mocked(deps.tryConnect).mockImplementation(() => {
-            markedWhilePolling ??= deps.files.get(MARKER)
+            markedWhilePolling = deps.files.get(MARKER) ?? markedWhilePolling
             return Promise.resolve(
-                vi.mocked(deps.tryConnect).mock.calls.length === 2 ? SOCKET : null,
+                vi.mocked(deps.tryConnect).mock.calls.length === 3 ? SOCKET : null,
             )
         })
         const at = deps.clock.now
 
-        expect(await startApp(TARGET, USER_DATA, deps)).toBe(SOCKET)
+        expect(await startApp(TARGET, USER_DATA, LAUNCHER, deps)).toBe(SOCKET)
 
         expect(deps.spawn).toHaveBeenCalledOnce()
         expect(deps.fs.mkdir).toHaveBeenCalledWith(USER_DATA)
@@ -164,26 +272,110 @@ describe('startApp', () => {
         expect(deps.files.has(MARKER)).toBe(false)
     })
 
-    it('marks a start with no pid as pid 0', async () => {
+    it('claims the start before spawning, so of two CLIs at once only one starts the app', async () => {
+        const first = fakeDeps((_now, tries) => tries >= 3)
+        const second: Fake = { ...first, spawn: vi.fn() }
+        first.alive.add(process.pid).add(100)
+        vi.mocked(first.spawn).mockImplementation(() => {
+            expect(JSON.parse(first.files.get(MARKER)!)).toMatchObject({ pid: process.pid })
+            return new FakeChild(100)
+        })
+
+        const sockets = await Promise.all([
+            startApp(TARGET, USER_DATA, LAUNCHER, first),
+            startApp(TARGET, USER_DATA, LAUNCHER, second),
+        ])
+
+        expect(sockets).toEqual([SOCKET, SOCKET])
+        expect(first.spawn).toHaveBeenCalledOnce()
+        expect(second.spawn).not.toHaveBeenCalled()
+    })
+
+    it("keeps a claim another CLI makes while this one is clearing a dead CLI's marker", async () => {
+        const deps = fakeDeps((_now, tries) => tries >= 2)
+        const live = JSON.stringify({ pid: 555, at: deps.clock.now })
+        deps.alive.add(555)
+        deps.files.set(MARKER, JSON.stringify({ pid: 556, at: deps.clock.now }))
+        // The other CLI replaces the dead marker once this one has judged it, before it is alone
+        const create = vi.mocked(deps.fs.createText).getMockImplementation()!
+        vi.mocked(deps.fs.createText).mockImplementation((file, text) => {
+            if (file !== MARKER) deps.files.set(MARKER, live)
+            return create(file, text)
+        })
+        expect(await startApp(TARGET, USER_DATA, LAUNCHER, deps)).toBe(SOCKET)
+        expect(deps.spawn).not.toHaveBeenCalled()
+        expect([...deps.files]).toEqual([[MARKER, live]])
+    })
+
+    it('clears a dead CLI that was itself clearing a marker', async () => {
+        const deps = fakeDeps((_now, tries) => tries >= 6)
+        const dead = JSON.stringify({ pid: 556, at: deps.clock.now })
+        deps.files.set(MARKER, dead).set(`${MARKER}.clearing`, dead)
+        await startApp(TARGET, USER_DATA, LAUNCHER, deps)
+        expect(deps.spawn).toHaveBeenCalledOnce()
+        expect(deps.files.size).toBe(0)
+    })
+
+    it('says why at once when the app cannot be spawned', async () => {
+        const deps = fakeDeps()
+        vi.mocked(deps.spawn).mockImplementation(() => {
+            const child = new FakeChild(undefined)
+            queueMicrotask(() => child.emit('error', new Error('spawn EACCES')))
+            return child
+        })
+        const err = await failure(() => startApp(TARGET, USER_DATA, LAUNCHER, deps))
+        expect(err.message).toBe('two weeks could not be started: spawn EACCES')
+        expect(err.exitCode).toBe(3)
+        expect(deps.spawn).toHaveBeenCalledOnce()
+        expect(deps.files.has(MARKER)).toBe(false)
+    })
+
+    it('waits when another CLI claims the start between the look and the claim', async () => {
+        const deps = fakeDeps((_now, tries) => tries === 2)
+        deps.alive.add(555)
+        vi.mocked(deps.fs.createText).mockImplementation(() => {
+            deps.files.set(MARKER, JSON.stringify({ pid: 555, at: deps.clock.now }))
+            return false
+        })
+        expect(await startApp(TARGET, USER_DATA, LAUNCHER, deps)).toBe(SOCKET)
+        expect(deps.spawn).not.toHaveBeenCalled()
+    })
+
+    it('uses an app that came up just before the claim', async () => {
         const deps = fakeDeps((_now, tries) => tries === 1)
-        vi.mocked(deps.spawn).mockImplementation(() => new FakeChild(undefined))
-        await startApp(TARGET, USER_DATA, deps)
-        expect(JSON.parse(vi.mocked(deps.fs.writeText).mock.calls[0]![1])).toMatchObject({ pid: 0 })
+        expect(await startApp(TARGET, USER_DATA, LAUNCHER, deps)).toBe(SOCKET)
+        expect(deps.spawn).not.toHaveBeenCalled()
+        expect(deps.files.has(MARKER)).toBe(false)
+    })
+
+    it('gives the claim up when the spawn throws', async () => {
+        const deps = fakeDeps()
+        const launcher: Launcher = {
+            log: '',
+            spawn: () => {
+                throw new CliError('no app')
+            },
+        }
+        const err = await failure(() => startApp(TARGET, USER_DATA, launcher, deps))
+        expect(err.message).toBe('no app')
+        expect(deps.files.has(MARKER)).toBe(false)
     })
 
     it('still starts when the marker cannot be written', async () => {
-        const deps = fakeDeps((_now, tries) => tries === 1)
-        vi.mocked(deps.fs.writeText).mockImplementation(() => {
+        const deps = fakeDeps((_now, tries) => tries === 2)
+        const denied = () => {
             throw new Error('EACCES')
-        })
-        expect(await startApp(TARGET, USER_DATA, deps)).toBe(SOCKET)
+        }
+        vi.mocked(deps.fs.createText).mockImplementation(denied)
+        vi.mocked(deps.fs.writeText).mockImplementation(denied)
+        expect(await startApp(TARGET, USER_DATA, LAUNCHER, deps)).toBe(SOCKET)
     })
 
     it("leaves another CLI's marker in place", async () => {
-        const deps = fakeDeps((_now, tries) => tries === 1)
+        const deps = fakeDeps((_now, tries) => tries === 2)
         const theirs = JSON.stringify({ pid: 999, at: deps.clock.now })
         vi.mocked(deps.fs.writeText).mockImplementation(() => void deps.files.set(MARKER, theirs))
-        await startApp(TARGET, USER_DATA, deps)
+        await startApp(TARGET, USER_DATA, LAUNCHER, deps)
         expect(deps.files.get(MARKER)).toBe(theirs)
         expect(deps.fs.remove).not.toHaveBeenCalled()
     })
@@ -193,7 +385,7 @@ describe('startApp', () => {
         deps.alive.add(555)
         deps.files.set(MARKER, JSON.stringify({ pid: 555, at: deps.clock.now - 1_000 }))
 
-        expect(await startApp(TARGET, USER_DATA, deps)).toBe(SOCKET)
+        expect(await startApp(TARGET, USER_DATA, LAUNCHER, deps)).toBe(SOCKET)
 
         expect(deps.spawn).not.toHaveBeenCalled()
         expect(deps.kill).toHaveBeenCalledWith(555, 0)
@@ -202,17 +394,17 @@ describe('startApp', () => {
     })
 
     it("counts a start whose process this user can't signal as alive", async () => {
-        const deps = fakeDeps((_now, tries) => tries === 1)
+        const deps = fakeDeps((_now, tries) => tries === 2)
         vi.mocked(deps.kill).mockImplementation(() => {
             throw Object.assign(new Error('EPERM'), { code: 'EPERM' })
         })
         deps.files.set(MARKER, JSON.stringify({ pid: 555, at: deps.clock.now }))
-        await startApp(TARGET, USER_DATA, deps)
+        await startApp(TARGET, USER_DATA, LAUNCHER, deps)
         expect(deps.spawn).not.toHaveBeenCalled()
     })
 
     it('spawns its own once the other start dies without serving', async () => {
-        const deps = fakeDeps((_now, tries) => tries === 4)
+        const deps = fakeDeps((_now, tries) => tries === 5)
         deps.alive.add(555)
         deps.files.set(MARKER, JSON.stringify({ pid: 555, at: deps.clock.now }))
         vi.mocked(deps.sleep).mockImplementation((ms: number) => {
@@ -221,7 +413,7 @@ describe('startApp', () => {
             return Promise.resolve()
         })
 
-        expect(await startApp(TARGET, USER_DATA, deps)).toBe(SOCKET)
+        expect(await startApp(TARGET, USER_DATA, LAUNCHER, deps)).toBe(SOCKET)
         expect(deps.spawn).toHaveBeenCalledOnce()
     })
 
@@ -230,18 +422,18 @@ describe('startApp', () => {
             { pid: 555, at: 1_000_000 - START_TIMEOUT_MS },
             { pid: 556, at: 1_000_000 },
         ]) {
-            const deps = fakeDeps((_now, tries) => tries === 1)
+            const deps = fakeDeps((_now, tries) => tries === 3)
             deps.alive.add(555)
             deps.files.set(MARKER, JSON.stringify(record))
-            await startApp(TARGET, USER_DATA, deps)
+            await startApp(TARGET, USER_DATA, LAUNCHER, deps)
             expect(deps.spawn).toHaveBeenCalledOnce()
         }
     })
 
     it('ignores a marker that is not JSON', async () => {
-        const deps = fakeDeps((_now, tries) => tries === 1)
+        const deps = fakeDeps((_now, tries) => tries === 3)
         deps.files.set(MARKER, '{broken')
-        await startApp(TARGET, USER_DATA, deps)
+        await startApp(TARGET, USER_DATA, LAUNCHER, deps)
         expect(deps.spawn).toHaveBeenCalledOnce()
     })
 
@@ -257,7 +449,7 @@ describe('startApp', () => {
             return Promise.resolve(deps.children.length === 2 ? SOCKET : null)
         })
 
-        expect(await startApp(TARGET, USER_DATA, deps)).toBe(SOCKET)
+        expect(await startApp(TARGET, USER_DATA, LAUNCHER, deps)).toBe(SOCKET)
 
         expect(deps.spawn).toHaveBeenCalledTimes(2)
         const second = JSON.parse(vi.mocked(deps.fs.writeText).mock.calls[1]![1]) as { at: number }
@@ -271,12 +463,12 @@ describe('startApp', () => {
         const deps = fakeDeps()
         vi.mocked(deps.tryConnect).mockImplementation(() => {
             const tries = vi.mocked(deps.tryConnect).mock.calls.length
-            if (tries === 1) deps.children[0]!.emit('exit', 0)
+            if (tries === 2) deps.children[0]!.emit('exit', 0)
             return Promise.resolve(
-                tries === 1 + Math.floor(LOCK_LOST_GRACE_MS / POLL_MS) ? SOCKET : null,
+                tries === 2 + Math.floor(LOCK_LOST_GRACE_MS / POLL_MS) ? SOCKET : null,
             )
         })
-        expect(await startApp(TARGET, USER_DATA, deps)).toBe(SOCKET)
+        expect(await startApp(TARGET, USER_DATA, LAUNCHER, deps)).toBe(SOCKET)
         expect(deps.spawn).toHaveBeenCalledOnce()
     })
 
@@ -289,9 +481,9 @@ describe('startApp', () => {
             return child
         })
 
-        const err = await failure(() => startApp(TARGET, USER_DATA, deps))
+        const err = await failure(() => startApp(TARGET, USER_DATA, LAUNCHER, deps))
 
-        expect(err.message).toBe(`two weeks did not start. See ${DEV_LOG}`)
+        expect(err.message).toBe(`two weeks did not start. See ${LAUNCHER.log}`)
         expect(err.exitCode).toBe(3)
         expect(err.kind).toBe('unreachable')
         expect(deps.spawn).toHaveBeenCalledTimes(2)
@@ -302,9 +494,9 @@ describe('startApp', () => {
         const deps = fakeDeps()
         const at = deps.clock.now
 
-        const err = await failure(() => startApp(TARGET, USER_DATA, deps))
+        const err = await failure(() => startApp(TARGET, USER_DATA, LAUNCHER, deps))
 
-        expect(err.message).toBe(`two weeks did not start. See ${DEV_LOG}`)
+        expect(err.message).toBe(`two weeks did not start. See ${LAUNCHER.log}`)
         expect(deps.spawn).toHaveBeenCalledOnce()
         expect(deps.clock.now).toBeGreaterThanOrEqual(at + START_TIMEOUT_MS)
         expect(deps.clock.now).toBeLessThan(at + START_TIMEOUT_MS + POLL_MS)

@@ -3220,7 +3220,7 @@ All controls write immediately unless they have their own Save.
   row each for pandoc and typst showing its version, or "Can't run: <reason>" in red when the tool is missing
   or fails, or on both rows when the check itself fails. Rows read "Checking…" until the check answers, and
   the check reruns each time the page opens.
-- SET-20: "Third-party notices" opens a "Third-party notices" dialog with pandoc's and typst's licenses,
+- SET-20: "Third-party notices" opens a "Third-party notices" dialog with pandoc's and typst's licenses, (sc-771) Node's in an installed app,
   pandoc's source offer, then the license of every npm package the app ships. Close or Escape closes it.
 - SET-21: "Company links", under General, lists LinkedIn, X, Facebook, Instagram, YouTube, GitHub, Crunchbase, Glassdoor
   and Wikipedia, each with a toggle labeled "Show <site> links", all on by default. Turning one off hides
@@ -3713,7 +3713,9 @@ Mod is Ctrl on Windows and Linux, Cmd on macOS. Shortcuts run only on their page
 
 ## CLI and headless
 
-Dev only for now (the packaged CLI is sc-235): `npm run cli -- <command>`. The CLI talks to the
+From source, `npm run cli -- <command>` talks to the dev app. The installed app carries its own copy, run by its
+full path until sc-235 puts it on PATH: `Contents/Resources/cli/two-weeks` on macOS, `resources\cli\two-weeks.exe`
+on Windows, `resources/cli/two-weeks` on Linux (CLI-195). Either way the CLI talks to the
 running app and never opens the database. `TWOWEEKS_USER_DATA` points it at a test server and stops
 it starting the app. Messages about the app starting go to stderr; a command's output goes to stdout.
 
@@ -3726,6 +3728,16 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   A connection that hasn't sent a valid token stops holding the app open after 30 seconds.
 - CLI-169: With `TWOWEEKS_USER_DATA` set and nothing serving it, a data command prints "Nothing is serving
   <pipe>" (exit 3) instead of starting the app.
+- CLI-195: (sc-771) The installed app's `two-weeks` runs with no Node installed and talks to that installed app.
+  With the app closed, a data command starts it headless as in CLI-1.
+- CLI-196: (sc-771) A CLI run from source with `TWOWEEKS_CLI_APP=packaged` works while the installed app is open.
+  With it closed, a data command prints "two weeks is not running. Open it first; a CLI run from source cannot
+  start the installed app." (exit 3) and starts nothing.
+- CLI-197: (sc-771) Several commands run at once with the app closed start it once, and each gets its answer.
+- CLI-198: (sc-771) A start that fails prints "two weeks did not start. See <log>" (exit 3), naming the installed
+  app's `main.log`, or `logs/dev-headless.log` in dev. An app that can't be run at all prints "two weeks could
+  not be started: <reason>" instead.
+- CLI-199: (sc-771) On Windows, a CLI left from before an update starts the newest installed version.
 - CLI-3: Launching the app normally while it runs headless opens its window. In dev the dock shows a
   headless app.
 - CLI-4: `status` never starts the app. Running, it prints "Running headless (pid N)," or "Running
