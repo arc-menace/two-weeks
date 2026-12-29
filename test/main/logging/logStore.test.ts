@@ -160,7 +160,7 @@ describe('the log file', () => {
     })
 })
 
-// covers SET-113
+// covers SET-114
 describe('OpenLogFolder', () => {
     it('opens the folder the log is in', async () => {
         const open = vi.fn(() => Promise.resolve(''))

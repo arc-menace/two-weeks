@@ -74,6 +74,7 @@ Where things live and why. Only the non-obvious parts; file header comments cove
   the client), `paths.ts` (userData, socket, token, last-exit record).
 - `src/cli/` — the `two-weeks` command line (`npm run cli -- <command>`, usage in `run.ts`). Node only; reaches
   the app through `connection.ts`, never the database. A dev start logs to `logs/dev-headless.log`.
+  `scripts/build-cli.ts` builds the executable the installed app ships (cli.md).
   `TWOWEEKS_USER_DATA` points it at a test server and stops it starting the app. The app honors it too: userData,
   the database and the default resume folder all go inside it, so its instance lock is its own. A dev CLI reaches
   the demo profile only; a named profile needs `TWOWEEKS_USER_DATA` and an app already running there.
@@ -91,7 +92,7 @@ Where things live and why. Only the non-obvious parts; file header comments cove
   - `taggedBlocks.ts` — hides a model's tagged blocks from streamed text.
 - `src/main/render/` — the bundled pandoc and typst (`tools.ts`: paths, `--version` check), the render
   service and a document's template checks (`documentTemplate.ts`). `scripts/fetch-tools.ts` pins the tools'
-  versions and checksums.
+  versions and checksums, and those of the Node the shipped CLI runs on.
 - `src/store/` — one Pinia store per area:
   - `user`; `deviceSettings` (this machine's: AI, theme, shortcuts, folders, active search); `jobSearches`; `settings` (status options, pros/cons rules).
   - `applications` — trackers, listings, their steps, pros/cons and documents, one map per table in `applicationTables.ts`.

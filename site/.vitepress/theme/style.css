@@ -580,7 +580,7 @@ button {
     vertical-align: -0.125em;
 }
 
-/* A phone's row holds the logo, Download and the menu. The text links and the theme toggle don't
+/* A phone's row holds the logo, Download, the menu and, in the guide, its search. The text links and the theme toggle don't
    fit beside them, and a second row would cover too much of the screen once sticky. */
 .menu-button {
     display: none;
@@ -613,8 +613,12 @@ button {
     }
 }
 
-/* The narrowest phones keep the mark and drop the name. */
+/* The narrowest phones keep the mark and drop the name, and French's Download needs the gap's room. */
 @media (max-width: 21rem) {
+    .header-bar {
+        gap: 0.5rem;
+    }
+
     .brand-name {
         display: none;
     }
@@ -703,7 +707,7 @@ button {
     color: var(--ink-soft);
 }
 
-/* A wide table scrolls inside its wrapper (written by `markdown.config` in config.ts), so the
+/* A wide table scrolls inside its wrapper (written by `markdownOptions` in markdown.ts), so the
    page never scrolls sideways on a phone and the table keeps its own display and semantics. */
 .prose .table-scroll {
     max-width: 100%;

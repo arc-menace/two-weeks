@@ -100,7 +100,7 @@ import type { CompanyResearchSave } from '../../shared/companyResearch'
 import { CLAIM_CHECK_FROM, type ClaimAnswer } from '../../shared/claimCheck'
 import { CPU_LEVELS, DATA_LEVELS, NETWORK_LEVELS, type DevThrottle } from '../../shared/devThrottle'
 import { UPDATE_PREVIEW_IDS } from '../../shared/appUpdate'
-import { DOCUMENT_KINDS, STYLE_FILE, TEMPLATE_FILE } from '../../shared/documents'
+import { DOCUMENT_KINDS, EDIT_SOURCES, STYLE_FILE, TEMPLATE_FILE } from '../../shared/documents'
 import { NAVIGATOR_FOLDER_SECTIONS, type DocumentKey } from '../../shared/navigatorFolders'
 import type { ProConCondition } from '../../shared/prosCons'
 import type { QuestionChatStartOptions, QuestionChatTurn } from '../../shared/questionChat'
@@ -1091,7 +1091,7 @@ export const PARAMS: { [K in keyof IpcContract]: ParamChecks<Parameters<IpcContr
     'documents:write': [
         ['path', str],
         ['content', str],
-        ['from', optional(oneOf('style-form'))],
+        ['edits', optional(array(oneOf(...EDIT_SOURCES)))],
     ],
     'documents:create': [
         ['path', str],

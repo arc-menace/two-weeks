@@ -1,4 +1,4 @@
-import type { MarkdownRenderer } from 'vitepress'
+import type { MarkdownOptions, MarkdownRenderer } from 'vitepress'
 import { CATALOGS } from './catalogs'
 import { isEnglishOnly, LOCALES, localeOf } from './i18n/locales'
 
@@ -26,4 +26,20 @@ export function markEnglishOnlyLinks(md: MarkdownRenderer) {
             })
         }
     })
+}
+
+/** How the pages are rendered, and the search index built from them (guideSearch.ts). */
+export const markdownOptions: MarkdownOptions = {
+    // Each page's h2s land in its page data, for the guide's "On this page" list.
+    headers: { level: [2] },
+    // VitePress's default github-light has tokens under 4.5:1 on the code block's background.
+    theme: { light: 'github-light-high-contrast', dark: 'github-dark' },
+    // A table scrolls sideways on a phone, so it sits in a focusable, named region. VitePress's
+    // own `<table tabindex="0">` is focusable but neither named nor a region.
+    config(md) {
+        md.renderer.rules.table_open = (_tokens, _at, _options, env) =>
+            `<div class="table-scroll" role="region" aria-label="${md.utils.escapeHtml(textOf(env).table)}" tabindex="0"><table>\n`
+        md.renderer.rules.table_close = () => '</table></div>\n'
+        markEnglishOnlyLinks(md)
+    },
 }

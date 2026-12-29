@@ -5,6 +5,10 @@ import { parseDocument } from 'yaml'
 export const DOCUMENT_KINDS = ['resume', 'cover-letter'] as const
 export type DocumentKind = (typeof DOCUMENT_KINDS)[number]
 
+/** Who made an edit a save holds: the user in the editor, the AI chat, or the Style form. Usage only. */
+export const EDIT_SOURCES = ['hand', 'ai', 'style-form'] as const
+export type EditSource = (typeof EDIT_SOURCES)[number]
+
 export const MARKDOWN_EXTENSIONS = ['.md', '.markdown'] as const
 
 /**

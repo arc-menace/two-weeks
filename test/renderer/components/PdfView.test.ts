@@ -171,3 +171,22 @@ describe('zooming with the wheel', () => {
         expect(scales).not.toContain(0.5)
     })
 })
+
+describe('fitting the page', () => {
+    it('fits a whole page to the same height whether or not a horizontal scrollbar shows (RES-383)', async () => {
+        vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1024)
+        vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(304)
+        const clientHeight = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get')
+        for (const visible of [304, 289]) {
+            clientHeight.mockReturnValue(visible)
+            const scales = onePager()
+            wrapper = mount(PdfView, {
+                props: { data: new Uint8Array([1]), viewKey: 'a.pdf', zoom: 'page' },
+            })
+            await flushPromises()
+            // 304 less the padding is the page's own 280pt height.
+            expect(scales.at(-1)).toBe(1)
+            wrapper.unmount()
+        }
+    })
+})

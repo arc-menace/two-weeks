@@ -1858,6 +1858,7 @@
             "failures": "No se pudieron guardar:",
             "undoHint": "Deshacer regresa la bitácora, el perfil y las notas a como estaban.",
             "openEdits": "Primero guarda o cancela los cambios de la bitácora que tienes abiertos, para que no sobrescriban lo importado.",
+            "openInterviews": "Continúa y guarda esta entrevista sin terminar, o descártala, antes de importar. Guardarla después sobrescribiría lo importado. | Continúa y guarda estas entrevistas sin terminar, o descártalas, antes de importar. Guardarlas después sobrescribiría lo importado.",
             "readResume": "Leer CV",
             "stop": "Detener",
             "nothingToSave": "No hay nada que guardar.",
@@ -3865,6 +3866,7 @@
             "star": "Dar una estrella en GitHub",
             "share": "Compartir two weeks",
             "sponsor": "Patrocinar",
+            "coffee": "Invitar un café",
             "copied": "Enlace copiado. Pégalo donde quieras.",
             "copyFailed": "No se pudo copiar. El sitio es {url}."
         },

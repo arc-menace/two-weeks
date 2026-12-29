@@ -59,20 +59,22 @@ partout où figure l’entreprise.
 
 ## Corriger ou remplacer le logo {#fix-or-replace-the-logo}
 
-<!-- covers CO-2, CO-4 -->
+<!-- covers CO-2, CO-4, CO-39, CO-40 -->
 
 L’application choisit un logo sur le site de l’entreprise. Si elle n’en trouve pas ou se trompe d’image, cliquez
-sur « Rechercher le logo » pour réessayer ou sur « Sélectionner » pour utiliser la vôtre. Une image que vous
-avez choisie n’est jamais remplacée par une recherche, et un logo que vous avez retiré le reste tant que vous
-n’en demandez pas un nouveau.
+sur le logo, puis sur « Rechercher le logo » pour réessayer ou sur « Sélectionner » pour utiliser la vôtre.
+Cliquez sur « Terminé » pour l’enregistrer. Une image que vous avez choisie n’est jamais remplacée par une
+recherche, et un logo que vous avez retiré le reste tant que vous n’en demandez pas un nouveau.
 
 ## Faire une recherche sur une entreprise avec l’IA {#research-a-company-with-ai}
 
 <!-- covers COMP-LIST-11, CO-26, CO-27, CO-28 -->
 
-La recherche va plus loin que le profil, et elle est utile avant un entretien. Votre fournisseur d’IA cherche
-l’entreprise sur le web et propose des mises à jour de sa page. Il faut que les fonctionnalités d’IA soient
-activées et que votre fournisseur soit Claude Code ou Antigravity. Consultez [Configuration de l’IA](/fr/guide/ai).
+La recherche va plus loin que le profil, et elle est utile avant un entretien. Votre fournisseur d’IA se
+renseigne sur l’entreprise sur le web et propose des mises à jour de sa page. Il faut que les fonctionnalités
+d’IA soient activées, que « Autoriser la recherche web » soit activé dans [Paramètres](/fr/guide/settings) et
+que votre fournisseur ne soit pas « Local model ». Consultez [Configuration de
+l’IA](/fr/guide/ai#what-each-provider-can-do).
 
 1. Sur la page de l’entreprise, cliquez sur « Rechercher avec l’IA ». Vous pouvez quitter la page pendant la
    recherche.
@@ -235,8 +237,9 @@ s’exécutent une à la fois et continuent après un redémarrage.
 
 Le prompt de recherche contient le nom de l’entreprise, son site web et les informations de son profil, ainsi
 que le lien d’avis et la note que vous avez enregistrés. Vos notes personnelles et vos candidatures ne sont pas
-envoyées. Le prompt est transmis à votre fournisseur d’IA. L’IA peut chercher et lire des pages web, et rien
-d’autre.
+envoyées. Le prompt est transmis à votre fournisseur d’IA, qui se renseigne sur l’entreprise sur le web. [Ce que
+peut faire chaque fournisseur](/fr/guide/ai#what-each-provider-can-do) explique dans quelle mesure chacun est
+limité à cela.
 
 ### Créer une entreprise depuis une candidature {#creating-a-company-from-an-application}
 

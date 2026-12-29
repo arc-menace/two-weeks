@@ -3,21 +3,35 @@
 // checked and what gets written are covered in composables/resumeImport.test.ts.
 import { flushPromises, mount, shallowMount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { effectScope, nextTick, ref } from 'vue'
+import { effectScope, h, nextTick, ref } from 'vue'
+import AwardSection from '../../../src/components/journal/AwardSection.vue'
+import EducationSection from '../../../src/components/journal/EducationSection.vue'
 import ResumeImportDialog from '../../../src/components/journal/ResumeImportDialog.vue'
+import StandaloneEntriesSection from '../../../src/components/journal/StandaloneEntriesSection.vue'
+import WorkExperienceSection from '../../../src/components/journal/WorkExperienceSection.vue'
 import { trackOpenEdit } from '../../../src/composables/openEdits'
 import JournalPage from '../../../src/pages/JournalPage.vue'
 import type { ResumeImportProposal } from '../../../src/shared/resumeImport'
+import { useJournalStore } from '../../../src/store/journal'
 import { useUserStore } from '../../../src/store/user'
 import { useDeviceSettingsStore } from '../../../src/store/deviceSettings'
 import { fakeApi, type FakeApi, savedUserPatch, savedDevicePatch } from '../helpers/api'
-import { buildAiProvider, buildDeviceSettings, buildUser } from '../helpers/models'
+import {
+    buildAiProvider,
+    buildAward,
+    buildCompany,
+    buildDeviceSettings,
+    buildEducation,
+    buildUser,
+    buildWorkExperience,
+} from '../helpers/models'
 import { usePiniaPerTest } from '../helpers/pinia'
 
 usePiniaPerTest()
 
 beforeAll(() => {
-    // jsdom has no modal dialogs.
+    // jsdom has no modal dialogs or element scrolling.
+    HTMLElement.prototype.scrollTo = () => {}
     Object.assign(HTMLDialogElement.prototype, {
         showModal(this: HTMLDialogElement) {
             this.setAttribute('open', '')
@@ -481,6 +495,150 @@ describe('with a journal edit open', () => {
         editor.stop()
         await nextTick()
         expect(button('Read resume').attributes('disabled')).toBeUndefined()
+    })
+})
+
+// covers JRN-IMP-26
+describe('with an unfinished interview', () => {
+    const BLOCKED = 'Continue and save this unfinished interview, or discard it, before you import.'
+    const EDITS = 'Save or cancel the journal edits you have open first'
+    const job = buildWorkExperience({ id: 'job', title: 'Engineer', company: buildCompany() })
+    const JOB = `Engineer at ${job.company!.name}`
+
+    /** The journal's sections with the import over them, as on the page. */
+    async function openOver(open: { kind: string; id: string | null }[], answered = true) {
+        api.getOpenInterview.mockImplementation((target) =>
+            Promise.resolve(
+                open.some((o) => o.kind === target.kind && o.id === target.id)
+                    ? {
+                          id: `${target.kind}-interview`,
+                          draft: null,
+                          messages: [
+                              { role: 'assistant', text: 'What did you build?' },
+                              ...(answered ? [{ role: 'user' as const, text: 'Billing.' }] : []),
+                          ],
+                          workingCopy: null,
+                          usage: null,
+                      }
+                    : null,
+            ),
+        )
+        api.deleteInterview.mockResolvedValue(undefined)
+        const journal = useJournalStore()
+        journal.workExperiences = [job]
+        journal.education = [buildEducation({ id: 'school', school: 'State University' })]
+        journal.awards = [buildAward({ id: 'prize', name: 'Best Paper' })]
+        const importOpen = ref(false)
+        wrapper = mount(
+            () => [
+                h(WorkExperienceSection),
+                h(StandaloneEntriesSection),
+                h(EducationSection),
+                h(AwardSection),
+                h(ResumeImportDialog, {
+                    modelValue: importOpen.value,
+                    'onUpdate:modelValue': (value: boolean) => (importOpen.value = value),
+                }),
+            ],
+            {
+                attachTo: document.body,
+                global: { stubs: { RouterLink: { template: '<a><slot /></a>' } } },
+            },
+        )
+        await flushPromises()
+        importOpen.value = true
+        await flushPromises()
+    }
+
+    const importDialog = () => wrapper.find('dialog[aria-labelledby="resume-import-title"]')
+    const importText = () => importDialog().text().replace(/\s+/g, ' ')
+    function inImport(label: string) {
+        const found = importDialog()
+            .findAll('button')
+            .filter((b) => b.text().trim() === label)
+        expect(found, label).toHaveLength(1)
+        return found[0]
+    }
+    async function clickInImport(label: string) {
+        await inImport(label).trigger('click')
+        await flushPromises()
+    }
+
+    it('names it instead of blaming an edit, and holds Read', async () => {
+        await openOver([{ kind: 'job', id: 'job' }])
+        await clickInImport('Choose file…')
+        expect(importText()).toContain(BLOCKED)
+        expect(importText()).toContain(JOB)
+        expect(importText()).not.toContain(EDITS)
+        expect(inImport('Read resume').attributes('disabled')).toBeDefined()
+    })
+
+    it('lists every one by name', async () => {
+        await openOver([
+            { kind: 'job', id: 'job' },
+            { kind: 'outsideWork', id: null },
+            { kind: 'education', id: 'school' },
+        ])
+        const names = importDialog()
+            .findAll('[data-focus-row]')
+            .map((row) => row.find('span').text())
+        expect(names.toSorted()).toEqual([JOB, 'Outside work', 'State University'].toSorted())
+        expect(importText()).toContain('these unfinished interviews')
+    })
+
+    it("doesn't count a new item's", async () => {
+        await openOver([{ kind: 'job', id: null }])
+        expect(importText()).not.toContain('unfinished interview')
+    })
+
+    it('Continue closes the import and opens the interview, expanding what hides it', async () => {
+        await openOver([{ kind: 'job', id: 'job' }])
+        const journal = useJournalStore()
+        journal.setJournalCollapsed('section:work-experience', true)
+        journal.setJournalCollapsed(`group:company-${job.company!.id}`, true)
+        await clickInImport('Continue interview')
+        expect(importDialog().attributes('open')).toBeUndefined()
+        const shown = wrapper
+            .findAll('dialog[aria-labelledby="interview-title"]')
+            .filter((d) => d.attributes('open') !== undefined)
+        expect(shown).toHaveLength(1)
+        expect(shown[0].text()).toContain(`Interview: ${JOB}`)
+        expect([...journal.journalCollapsed]).toEqual([])
+    })
+
+    it.each([
+        { kind: 'outsideWork', id: null, section: 'outside-work' },
+        { kind: 'education', id: 'school', section: 'education' },
+        { kind: 'award', id: 'prize', section: 'awards' },
+    ])('Continue expands the section of a $kind interview', async ({ kind, id, section }) => {
+        await openOver([{ kind, id }])
+        const body = wrapper.find(`#journal-${section}-body`)
+        useJournalStore().setJournalCollapsed(`section:${section}`, true)
+        await nextTick()
+        expect(body.attributes('style')).toContain('display: none')
+        await clickInImport('Continue interview')
+        expect(body.attributes('style') ?? '').not.toContain('display: none')
+    })
+
+    it('Discard asks first, then frees the import where it stands', async () => {
+        await openOver([{ kind: 'job', id: 'job' }])
+        await clickInImport('Choose file…')
+        await clickInImport('Discard interview')
+        expect(importText()).toContain('Discard this interview? The conversation will be lost.')
+        expect(api.deleteInterview).not.toHaveBeenCalled()
+        await clickInImport('Discard')
+        expect(api.deleteInterview).toHaveBeenCalledExactlyOnceWith('job-interview')
+        expect(importText()).not.toContain('unfinished interview')
+        expect(importText()).toContain(FILE.fileName)
+        const read = inImport('Read resume')
+        expect(read.attributes('disabled')).toBeUndefined()
+        expect(document.activeElement).toBe(read.element)
+    })
+
+    it('discards one the user never answered without asking', async () => {
+        await openOver([{ kind: 'job', id: 'job' }], false)
+        await clickInImport('Discard interview')
+        expect(api.deleteInterview).toHaveBeenCalledExactlyOnceWith('job-interview')
     })
 })
 

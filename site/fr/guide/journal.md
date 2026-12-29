@@ -59,7 +59,7 @@ Les descriptions et les notes sont en markdown : les puces collées depuis un a
 
 ## Laisser l’IA vous interviewer {#let-the-ai-interview-you}
 
-<!-- covers JRN-AI-1, JRN-AI-5, JRN-AI-6, JRN-AI-8, JRN-AI-20..22, JRN-AI-25 -->
+<!-- covers JRN-AI-1, JRN-AI-5, JRN-AI-6, JRN-AI-8, JRN-AI-15, JRN-AI-20..22, JRN-AI-25, JRN-AI-38 -->
 
 Décrire un poste en partant d’une page blanche est difficile. Dans une interview, l’IA vous pose des questions
 sur un poste et rédige le brouillon, avec des faits marquants, à partir de vos réponses. Il faut que les
@@ -70,10 +70,9 @@ fonctionnalités d’IA soient activées.
 2. Cliquez sur « Démarrer l’interview » et répondez aux questions. Le brouillon se construit à côté du chat au
    fur et à mesure.
 3. Corrigez vous-même le brouillon à tout moment. L’IA est informée que votre version fait foi.
-4. Terminez l’interview quand vous en avez assez dit.
-5. Enregistrez. Pour un nouveau poste, le brouillon est placé dans le formulaire, où vous le vérifiez avant de
-   l’enregistrer. Pour un poste enregistré, « Enregistrer les modifications » y écrit directement le
-   brouillon : relisez-le donc d’abord.
+4. Cliquez sur « Enregistrer les modifications » quand vous en avez assez dit. Pour un nouveau poste, le
+   brouillon est placé dans le formulaire, où vous le vérifiez avant de l’enregistrer. Pour un poste enregistré,
+   le brouillon y est écrit directement : relisez-le donc d’abord.
 
 Rien n’arrive dans le journal tant que vous n’enregistrez pas. Vous pouvez fermer l’interview et y revenir plus
 tard. La conversation est conservée avec le poste, et une interview ultérieure sur le même poste repart de ce

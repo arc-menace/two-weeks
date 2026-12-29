@@ -23,11 +23,23 @@ const de: Catalog = {
         lightTheme: 'Zum hellen Design wechseln',
         privacy: 'Datenschutz',
         license: 'Lizenz',
+        support: 'two weeks unterstützen',
     },
 
     notFound: {
         title: 'Seite nicht gefunden',
         body: 'Unter dieser Adresse gibt es nichts. <a>Zur Startseite</a>.',
+    },
+
+    search: {
+        button: 'Suchen',
+        title: 'Anleitung durchsuchen',
+        close: 'Schließen',
+        results: 'Ergebnisse',
+        loading: 'Wird geladen …',
+        failed: 'Die Suche konnte nicht geladen werden. Prüfe deine Verbindung und lade die Seite neu.',
+        none: ({ query }) => `Nichts gefunden für „${query}“.`,
+        found: ({ count }) => (count === 1 ? '1 Ergebnis' : `${count} Ergebnisse`),
     },
 
     guide: {

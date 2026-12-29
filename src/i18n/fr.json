@@ -1858,6 +1858,7 @@
             "failures": "Ces éléments n’ont pas pu être enregistrés :",
             "undoHint": "« Annuler » remet le journal, le profil et les notes dans leur état précédent.",
             "openEdits": "Enregistrez ou annulez d’abord vos modifications ouvertes dans le journal, pour qu’elles n’écrasent pas l’import.",
+            "openInterviews": "Continuez et enregistrez cette interview inachevée, ou abandonnez-la, avant d’importer. L’enregistrer plus tard écraserait l’import. | Continuez et enregistrez ces interviews inachevées, ou abandonnez-les, avant d’importer. Les enregistrer plus tard écraserait l’import.",
             "readResume": "Lire le CV",
             "stop": "Arrêter",
             "nothingToSave": "Rien à enregistrer.",
@@ -3865,6 +3866,7 @@
             "star": "Mettre une étoile sur GitHub",
             "share": "Partager two weeks",
             "sponsor": "Soutenir",
+            "coffee": "Offrir un café",
             "copied": "Lien copié. Collez-le où vous voulez.",
             "copyFailed": "Copie impossible. L’adresse du site est {url}."
         },

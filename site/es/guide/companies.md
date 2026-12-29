@@ -59,20 +59,21 @@ aparece la empresa.
 
 ## Corrige o reemplaza el logo {#fix-or-replace-the-logo}
 
-<!-- covers CO-2, CO-4 -->
+<!-- covers CO-2, CO-4, CO-39, CO-40 -->
 
 La app elige un logo del propio sitio web de la empresa. Cuando no encuentra ninguno, o elige la imagen equivocada,
-haz clic en “Editar logo” y luego en “Buscar logo” para intentarlo de nuevo o en “Seleccionar” para usar una imagen tuya.
-Una búsqueda nunca reemplaza una imagen que tú elegiste, y un logo que quitaste sigue sin aparecer hasta que vuelvas a
-pedir uno.
+haz clic en “Editar logo” y luego en “Buscar logo” para intentarlo de nuevo o en “Seleccionar” para usar una imagen
+tuya. Haz clic en “Listo” para guardarlo. Una búsqueda nunca reemplaza una imagen que tú elegiste, y un logo que
+quitaste sigue sin aparecer hasta que vuelvas a pedir uno.
 
 ## Investiga una empresa con IA {#research-a-company-with-ai}
 
 <!-- covers COMP-LIST-11, CO-26, CO-27, CO-28 -->
 
-La investigación va más allá del perfil y es útil antes de una entrevista. Tu proveedor de IA
-busca la empresa en la web y propone actualizaciones a su página. Necesita las funciones de IA activadas y
-Claude Code o Antigravity como proveedor. Consulta [Configuración de la IA](/es/guide/ai).
+La investigación va más allá del perfil y es útil antes de una entrevista. Tu proveedor de IA consulta información de
+la empresa en la web y propone actualizaciones a su página. Necesita las funciones de IA activadas, “Permitir búsqueda
+web” activado en [Configuración](/es/guide/settings) y cualquier proveedor menos “Local model”. Consulta
+[Configuración de la IA](/es/guide/ai#what-each-provider-can-do).
 
 1. En la página de la empresa, haz clic en “Investigar con IA”. Puedes salir de la página mientras trabaja.
 2. Cuando diga “La investigación está lista.”, haz clic en “Revisar”.
@@ -229,7 +230,8 @@ en espera a todas las empresas que aún no se han investigado. Se hacen una a la
 
 El prompt de la investigación contiene el nombre, el sitio web y los datos del perfil de la empresa, además del
 enlace a reseñas y la calificación que guardaste. Tus notas y postulaciones no se envían. El prompt va
-a tu proveedor de IA. La IA puede buscar y leer páginas web, y nada más.
+a tu proveedor de IA, que consulta información de la empresa en la web. [Qué puede hacer cada
+proveedor](/es/guide/ai#what-each-provider-can-do) explica hasta qué punto cada uno está limitado a eso.
 
 ### Crear una empresa desde una postulación {#creating-a-company-from-an-application}
 

@@ -38,11 +38,27 @@ const en = {
         lightTheme: 'Switch to light theme',
         privacy: 'Privacy',
         license: 'License',
+        /** The footer's link to the support page: helping two weeks, not getting help. */
+        support: 'Support two weeks',
     },
 
     notFound: {
         title: 'Page not found',
         body: 'There is nothing at this address. <a>Go to the home page</a>.',
+    },
+
+    search: {
+        button: 'Search',
+        /** The dialog's name and its empty field's text. */
+        title: 'Search the docs',
+        close: 'Close',
+        /** What a screen reader calls the list of results. */
+        results: 'Results',
+        loading: 'Loading…',
+        failed: 'The search couldn’t load. Check your connection, then reload the page.',
+        none: ({ query }: { query: string }) => `Nothing found for “${query}”.`,
+        /** Only read out, as the list changes. */
+        found: ({ count }: { count: number }) => (count === 1 ? '1 result' : `${count} results`),
     },
 
     guide: {

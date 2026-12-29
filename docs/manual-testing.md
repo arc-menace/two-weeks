@@ -1659,12 +1659,13 @@ covers AI off, signed out and a provider that can't list its models.
 ### T-JIMP-4: Import blocked by open journal edits
 
 **Manual:** [ ] · **Automated UI:** Partial — ResumeImportDialog.test
-**Covers:** JRN-IMP-22
+**Covers:** JRN-IMP-22, JRN-IMP-26
 
 - [ ] Open "Edit profile", then "Import from resume" with a file → "Save or cancel the journal edits you have open first, so they don't overwrite the import."; "Read resume" disabled.
 - [ ] Close the dialog, Cancel the profile edit, reopen → message gone, Read enabled.
 - [ ] Repeat with notes, a saved job, a highlight, an education, a certification and an award open → each blocks; at the review step the Save button is disabled with the message.
-- [ ] Open a saved job's interview (hidden, still running) → blocks.
+- [ ] Answer once in a saved job's interview, hide it, collapse its company card, open the import → "Continue and save this unfinished interview, or discard it, before you import. …" with the job's name; Continue closes the import, expands the card and opens the interview.
+- [ ] Reopen the import, "Discard interview" → asks first; confirm → message gone, Read enabled once a file is chosen.
 - [ ] A "New experience" or "Add highlight" form open → does not block.
 
 ## Resumes
@@ -2598,10 +2599,10 @@ says so.
 
 ### T-SET-16: Support, About and developer features
 
-**Manual:** [ ] · **Automated UI:** Partial — AboutSettings.test.ts
+**Manual:** [ ] · **Automated UI:** Partial — AboutSettings.test.ts, SupportLinks.test.ts
 **Covers:** SET-19, SET-20, SET-31–34, SET-46, SET-69, SET-73
 
-- [ ] "Support two weeks": "Star on GitHub" and "Sponsor" open the repo and GitHub Sponsors in the browser. "Share two weeks" → "Link copied. Paste it wherever you like."; paste shows a line with the site link.
+- [ ] "Support two weeks": "Star on GitHub", "Sponsor" and "Buy me a coffee" open the repo, GitHub Sponsors and buymeacoffee.com/joehahn in the browser. "Share two weeks" → "Link copied. Paste it wherever you like."; paste shows a line with the site link.
 - [ ] About: "Checking…" on the pandoc and typst rows, then "two weeks <version>" with each version.
 - [ ] Rename `vendor/<target>/pandoc(.exe)`, reopen Settings → pandoc row "Can't run: <reason>" in red, typst still OK. Restore it, reopen → version back (rechecked on each visit).
 - [ ] "Free software under the GNU Affero General Public License, version 3 or later." then a "Source code" link to the GitHub repo at tag `v<version>`.

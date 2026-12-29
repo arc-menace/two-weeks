@@ -101,11 +101,13 @@ With "Local model", a model server running on your computer (Ollama, or one such
 speaks OpenAI's API), the prompt stays on your computer: the app accepts only an address on your
 computer and refuses a redirect to another one.
 
-"Research with AI" on a company is the one AI feature that goes on the web. Claude Code or Antigravity
-searches for the company and reads the pages it finds, so the search provider and those sites see
-the requests. The prompt holds the company's name, website and the facts in its profile, plus the
-reviews link and rating you saved for it. Your notes and applications are not sent.
-It may search the web and read pages and nothing else: no files, no commands.
+"Research with AI" on a company is the one AI feature that goes on the web. It works only after you
+turn on "Allow web search" in Settings, and not with "Local model". Your provider looks the company
+up and reads the pages it finds, so the search provider and those sites see the requests.
+The prompt holds the company's name, website and the facts in its profile, plus the reviews link and
+rating you saved for it. Your notes and applications are not sent.
+Claude Code and Antigravity may search the web and read pages and nothing else: no files, no
+commands. Codex and GitHub Copilot can't be limited as strictly.
 
 ### Things that never go online
 
@@ -163,7 +165,9 @@ When it's on:
   link. It tells us which job sites are worth reading listings from. Each event also carries the app
   version and the name of your operating system. Versions after 1.0.0-beta.4 also send which of the
   app's languages you use (such as English or German) when you finish setup or change it, not the
-  language your computer is set to.
+  language your computer is set to. Versions after 1.0.0-beta.5 also send, when you quit, one event for
+  each resume or cover letter you edited: whether you edited it by hand, with AI or both. It never
+  includes the document's text or name.
 
 Neither carries an id. There is no account, install or device id, and nothing saved on your computer
 ties one report to another. Your notes, contacts, resumes, job titles and company names are never
@@ -204,6 +208,9 @@ A content blocker that blocks Umami stops all of this; the site works the same w
 
 The light or dark theme you pick and the position of the home page's "AI features" switch are
 remembered in your browser's local storage. They are never sent anywhere.
+
+Searching the docs runs in your browser, on an index it downloads from this site when you open the
+search. What you type isn't sent anywhere.
 
 The company lookup on the home page runs in your browser, and only when you press "Look up". It sends
 the website address you typed, or the company's name or registration number found from it, to:

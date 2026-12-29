@@ -3,7 +3,7 @@ title: KI-Chat auf der Seite „Dokumente“
 description: Lass eine KI einen Lebenslauf an einen Job anpassen, einen aus deinem Journal erstellen, ein Dokument bearbeiten oder eine Antwort auf eine Frage zur Bewerbung entwerfen, und prüfe dann, was sie getan hat.
 ---
 
-# KI-Chat auf der Seite „Dokumente“ {#ai-chat-on-the-resumes-page}
+# KI-Chat auf der Seite „Dokumente“ {#ai-chat-on-the-documents-page}
 
 Mit eingeschalteten KI-Funktionen hat jedes Dokument und jede Frage zur Bewerbung auf der Seite „Dokumente“
 einen Chat. Du bittest um eine Änderung, und die KI schlägt Änderungen am Dokument vor, die du annimmst oder

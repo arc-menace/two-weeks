@@ -1932,10 +1932,10 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   Antigravity's models." with "Try again" in place of Model and Thinking, and "Read resume" is disabled
   until "Try again" lists them.
 - JRN-IMP-22: While any saved journal item (profile, notes, a job, a highlight, education, a
-  certification or an award) is open for editing, or a saved job has an interview open, the dialog shows "Save or cancel the journal edits
+  certification or an award) is open for editing, the dialog shows "Save or cancel the journal edits
   you have open first, so they don't overwrite the import." on the file and review steps, and "Read
   resume" and the Save button ("Save 1 change", "Save N changes") are disabled. A form for a new item
-  doesn't count.
+  doesn't count. An unfinished interview disables them too, with its own message (JRN-IMP-26).
 - JRN-IMP-23: A profile field or the notes edited after the import keeps its edit when the import is
   undone, while the rest of the import is undone; redo likewise skips one edited since the undo. Links
   are one field: with a link added by hand after the import, undo keeps every link.
@@ -1948,6 +1948,14 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   and that was edited after it keeps its edit when the import is undone, while its other fields are
   undone; redo likewise skips one edited since the undo. A journal item's edit form open across the
   undo writes only the fields edited in it on Save, so it doesn't put the import's values back.
+- JRN-IMP-26: While a saved job, education, award or Outside work has an unfinished interview, the file
+  and review steps show "Continue and save this unfinished interview, or discard it, before you import.
+  Saving it later would overwrite the import." ("these unfinished interviews" for several) and list each
+  by name ("Engineer at Acme", the school, the award, "Outside work") with "Discard interview" and
+  "Continue interview". Continue closes the import and opens that interview, expanding its section and
+  company card if collapsed. Discard asks "Discard this interview? The conversation will
+  be lost." first once the user has answered, and the import carries on in place once none is left. A
+  new item's interview doesn't count. (sc-787)
 
 ## Documents
 
@@ -2030,6 +2038,8 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   icon buttons named by their tooltips, the one in use shown pressed, after the zoom buttons (RES-376) at
   the left end of the preview header, before the status and every other control. The choice survives
   restarts (per machine).
+- RES-383: At any pane size the preview settles on one page size, never flickering between having scrollbars
+  and not. At 100%, a one-page PDF that fits the pane shows none, and "Fit page" shows none for one page.
 - RES-376: Ctrl+scroll over the preview (⌘+scroll or a pinch on macOS) zooms it in or out from the fit,
   between 25% and 400%, keeping the spot under the pointer in place, instead of zooming the window.
   Before "Fit width" are "Zoom out" and "Zoom in" buttons (tooltips "Zoom out" / "Zoom in") with the
@@ -2939,6 +2949,9 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   A style edit waiting for review doesn't show until accepted.
 - RES-359: "Edit the document" in the bar shows the editor in place of the diff, keeping the bar, and
   reads "Review the edits", which shows the diff again. The next review starts on the diff.
+- RES-383: In a narrow pane the bar over proposed edits (RES-352) wraps: from 360px wide, in every
+  language, its text never runs under the "Side by side" switch, and "Reject all" and "Accept all" stay
+  on one line together. (sc-767)
 - RES-360: Edits a reply makes while the Documents page is away (RES-240) wait for review when the page
   opens the document again; if the file changed meanwhile (a Discard, another program), the diff
   follows it as RES-357.
@@ -3220,7 +3233,7 @@ All controls write immediately unless they have their own Save.
   row each for pandoc and typst showing its version, or "Can't run: <reason>" in red when the tool is missing
   or fails, or on both rows when the check itself fails. Rows read "Checking…" until the check answers, and
   the check reruns each time the page opens.
-- SET-20: "Third-party notices" opens a "Third-party notices" dialog with pandoc's and typst's licenses,
+- SET-20: "Third-party notices" opens a "Third-party notices" dialog with pandoc's and typst's licenses, (sc-771) Node's in an installed app,
   pandoc's source offer, then the license of every npm package the app ships. Close or Escape closes it.
 - SET-21: "Company links", under General, lists LinkedIn, X, Facebook, Instagram, YouTube, GitHub, Crunchbase, Glassdoor
   and Wikipedia, each with a toggle labeled "Show <site> links", all on by default. Turning one off hides
@@ -3298,9 +3311,10 @@ All controls write immediately unless they have their own Save.
   (3-letter code, blank for the most common one). Invalid values show "Enter a yearly amount, like
   150k" or "Use a 3-letter code, like USD." and are not saved. Used by Home's pay spread.
 - SET-46: "Support two weeks" (rail label "Support", before About): "Star on GitHub" opens the
-  repository and "Sponsor" opens GitHub Sponsors, both in the browser. "Share two weeks" copies a short
-  line with the site link and shows "Link copied. Paste it wherever you like.", or "Couldn't copy.
-  The site is https://two-weeks.net." when the clipboard refuses.
+  repository, "Sponsor" opens GitHub Sponsors and "Buy me a coffee" opens
+  https://buymeacoffee.com/joehahn, all in the browser. "Share two weeks" copies a short line with the
+  site link and shows "Link copied. Paste it wherever you like.", or "Couldn't copy. The site is
+  https://two-weeks.net." when the clipboard refuses.
 - SET-47: "Data" has "Old AI conversations" with "Delete old conversations". It asks "Delete AI
   conversations not touched in 30 days?" with "Delete" and "Cancel", then deletes every interview
   conversation and every kept AI chat (RES-212) not updated in 30 days, unfinished ones included but
@@ -3517,6 +3531,10 @@ All controls write immediately unless they have their own Save.
   outcome value instead. Every field is one of the event's fixed values, never text the user typed.
 - SET-103: Every usage event carries `origin`: `cli` when it came from the `two-weeks` command, `mcp`
   from its MCP server, `app` otherwise.
+- SET-113: With "Share anonymous usage data" on, quitting sends one "document edited" for each document
+  whose saves since the app started held typed edits (`hand`), the AI chat's (`ai`) or `both`, and nothing
+  else about it. Edits undone before a save, the details fields, the Style form and a new resume's AI draft
+  don't count. Turning the switch off drops what was waiting for the quit.
 - SET-104: Under "AI provider" it reads "AI features run through this tool, using your account with it.",
   except with "Local model", which has no account.
 - SET-105: Data > "Back up" > "Back up now…" opens a save dialog in Downloads, named "two weeks backup
@@ -3550,7 +3568,7 @@ All controls write immediately unless they have their own Save.
   as it was, and the app opens on it. If the undo fails too, the app doesn't open, the dialog has the backup
   of the replaced data, and the next start tries again. It doesn't open either while another program keeps it
   from reading whether a restore is waiting: "two weeks could not start" gives the error.
-- SET-113 (sc-139): Data > "App log" > "Open log folder" opens the folder holding `main.log` (DEV-6). If it can't,
+- SET-114 (sc-139): Data > "App log" > "Open log folder" opens the folder holding `main.log` (DEV-6). If it can't,
   "Couldn't open the log folder." shows in red.
 
 ## Keyboard shortcuts
@@ -3715,7 +3733,9 @@ Mod is Ctrl on Windows and Linux, Cmd on macOS. Shortcuts run only on their page
 
 ## CLI and headless
 
-Dev only for now (the packaged CLI is sc-235): `npm run cli -- <command>`. The CLI talks to the
+From source, `npm run cli -- <command>` talks to the dev app. The installed app carries its own copy, run by its
+full path until sc-235 puts it on PATH: `Contents/Resources/cli/two-weeks` on macOS, `resources\cli\two-weeks.exe`
+on Windows, `resources/cli/two-weeks` on Linux (CLI-195). Either way the CLI talks to the
 running app and never opens the database. `TWOWEEKS_USER_DATA` points it at a test server and stops
 it starting the app. Messages about the app starting go to stderr; a command's output goes to stdout.
 
@@ -3728,6 +3748,16 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   A connection that hasn't sent a valid token stops holding the app open after 30 seconds.
 - CLI-169: With `TWOWEEKS_USER_DATA` set and nothing serving it, a data command prints "Nothing is serving
   <pipe>" (exit 3) instead of starting the app.
+- CLI-195: (sc-771) The installed app's `two-weeks` runs with no Node installed and talks to that installed app.
+  With the app closed, a data command starts it headless as in CLI-1.
+- CLI-196: (sc-771) A CLI run from source with `TWOWEEKS_CLI_APP=packaged` works while the installed app is open.
+  With it closed, a data command prints "two weeks is not running. Open it first; a CLI run from source cannot
+  start the installed app." (exit 3) and starts nothing.
+- CLI-197: (sc-771) Several commands run at once with the app closed start it once, and each gets its answer.
+- CLI-198: (sc-771) A start that fails prints "two weeks did not start. See <log>" (exit 3), naming the installed
+  app's `main.log`, or `logs/dev-headless.log` in dev. An app that can't be run at all prints "two weeks could
+  not be started: <reason>" instead.
+- CLI-199: (sc-771) On Windows, a CLI left from before an update starts the newest installed version.
 - CLI-3: Launching the app normally while it runs headless opens its window. In dev the dock shows a
   headless app.
 - CLI-4: `status` never starts the app. Running, it prints "Running headless (pid N)," or "Running
@@ -4428,7 +4458,7 @@ it starting the app. Messages about the app starting go to stderr; a command's o
 - DEV-6: Every run writes the same lines to `main.log` (`logs/` in the repo in dev, `logs/` in the profile
   folder when packaged or under `TWOWEEKS_USER_DATA`), moving the last run's to `main.previous.log` on start
   and whenever `main.log` would pass 2 MB, so the two stay under 4 MB (sc-139). If another
-  program keeps the last run's from being moved on start, this run's lines follow it in `main.log`. The first start after updating from a
+  program keeps the last run's from being moved on start, this run's lines follow it in `main.log`, until 2 MB if it still can't be moved then. The first start after updating from a
   version that logged raw text deletes its logs (sc-139).
 - DEV-30 (sc-139): Log lines never hold a user's name, email, phone, file paths, model names or anything they
   typed or imported, and say nothing of the computer but its OS name (DEV-31). A line is the app's own text,

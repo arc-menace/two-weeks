@@ -792,16 +792,23 @@ watch(
                     trackerId: trackerFor(doc.path)?.id ?? null,
                 }),
                 // Accepted review edits go in line by line; direct edits and undo as one span, as before.
-                write: (text, how) =>
-                    how?.accepted
-                        ? void replaceLines(model, text)
-                        : void doc.replace(
-                              model.getEOL() === '\n' ? text : text.replace(/\n/g, model.getEOL()),
-                          ),
+                write(text, how) {
+                    if (how?.accepted) {
+                        doc.edits.as('ai', () => replaceLines(model, text))
+                        return
+                    }
+                    const next =
+                        model.getEOL() === '\n' ? text : text.replace(/\n/g, model.getEOL())
+                    if (how?.undo) doc.edits.tookBack(next)
+                    doc.replace(next, how?.undo || how?.draft ? undefined : 'ai')
+                },
                 save: () => void documents.save(doc.path),
                 style: chatStyle(
                     () => doc.path,
-                    () => chat?.bufferChanged(),
+                    () => {
+                        // A Style tab closed as the document's last tab takes the document with it.
+                        if (!model.isDisposed()) chat?.bufferChanged()
+                    },
                 ),
             }
             const kept = takeResumeChat(keptKey(doc))

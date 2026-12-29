@@ -12,6 +12,7 @@ import {
     savedChat,
     STYLE_EDITS_SKIPPED,
     type ResumeChat,
+    type WriteHow,
 } from '../../../src/composables/resumeChat'
 import type { ResumeChatEventBody } from '../../../src/shared/resumeChat'
 import { fakeApi, type FakeApi } from '../helpers/api'
@@ -299,6 +300,29 @@ describe('edits', () => {
         emit({ type: 'document', text: EDITED })
         emit({ type: 'document', text: `${EDITED}- More\n` })
         expect(buffer).toBe('Changed by hand.')
+    })
+})
+
+describe('what a write is, for usage', () => {
+    it("tells a new resume's first draft and an undo from the AI's edits to a document", async () => {
+        const write = vi.fn((text: string, _how?: WriteHow) => type(text))
+        chat.dispose()
+        chat = createResumeChat({
+            read: () => ({ path: 'jobs/Acme/Resume', text: buffer, trackerId }),
+            write,
+        })
+        await chat.send('Build it.', { direct: true })
+        emit({ type: 'document', text: EDITED })
+        emit({ type: 'turnEnd' })
+        expect(write.mock.lastCall![1]).toMatchObject({ draft: true })
+
+        await chat.send('Tighten it.')
+        emit({ type: 'document', text: DOC })
+        emit({ type: 'turnEnd' })
+        expect(write.mock.lastCall![1]).toMatchObject({ draft: false })
+
+        chat.undo(lastReply().id)
+        expect(write).toHaveBeenLastCalledWith(EDITED, { undo: true })
     })
 })
 

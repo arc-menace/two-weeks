@@ -60,7 +60,7 @@ describe('Back up now…', () => {
     })
 })
 
-// covers SET-113
+// covers SET-114
 describe('Open log folder', () => {
     it('opens it', async () => {
         api.openLogFolder.mockResolvedValue(undefined)

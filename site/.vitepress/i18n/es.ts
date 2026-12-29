@@ -23,11 +23,23 @@ const es: Catalog = {
         lightTheme: 'Cambiar al tema claro',
         privacy: 'Privacidad',
         license: 'Licencia',
+        support: 'Apoya a two weeks',
     },
 
     notFound: {
         title: 'Página no encontrada',
         body: 'No hay nada en esta dirección. <a>Ir a la página de inicio</a>.',
+    },
+
+    search: {
+        button: 'Buscar',
+        title: 'Buscar en la documentación',
+        close: 'Cerrar',
+        results: 'Resultados',
+        loading: 'Cargando…',
+        failed: 'No se pudo cargar la búsqueda. Revisa tu conexión y vuelve a cargar la página.',
+        none: ({ query }) => `No se encontró nada para “${query}”.`,
+        found: ({ count }) => (count === 1 ? '1 resultado' : `${count} resultados`),
     },
 
     guide: {

@@ -1858,6 +1858,7 @@
             "failures": "Diese konnten nicht gespeichert werden:",
             "undoHint": "„Rückgängig“ setzt Journal, Profil und Notizen auf den vorherigen Stand zurück.",
             "openEdits": "Speichere zuerst deine offenen Änderungen im Journal oder brich sie ab, damit sie den Import nicht überschreiben.",
+            "openInterviews": "Setze dieses unfertige Interview fort und speichere es oder verwirf es, bevor du importierst. Würdest du es später speichern, würde es den Import überschreiben. | Setze diese unfertigen Interviews fort und speichere sie oder verwirf sie, bevor du importierst. Würdest du sie später speichern, würden sie den Import überschreiben.",
             "readResume": "Lebenslauf lesen",
             "stop": "Stoppen",
             "nothingToSave": "Nichts zu speichern.",
@@ -3865,6 +3866,7 @@
             "star": "Stern auf GitHub geben",
             "share": "two weeks teilen",
             "sponsor": "Sponsern",
+            "coffee": "Einen Kaffee spendieren",
             "copied": "Link kopiert. Füge ihn ein, wo du möchtest.",
             "copyFailed": "Kopieren nicht möglich. Die Website ist {url}."
         },

@@ -496,6 +496,11 @@ some templates keep the contact line; the profile is then filled by hand.
   the import's. Blocking was cheaper than merging the import into open drafts. Drafts for new items don't
   count, since the import can't overwrite them. Read waits too, since the dialog is modal and a draft found
   only at Save would mean closing it and paying for the read again.
+- An unfinished interview holds the import the same way, but often comes back from disk with nothing open
+  on the page, so the dialog names it and offers Continue and Discard itself (sc-787). Letting the import
+  through and having the interview catch up was the alternative: its working copy is the whole job as the
+  model saw it, with no rebase, and the model would have to be told what changed. Continue closes the
+  import rather than stacking on it, since a refused interview save shows its error on the page.
 - Gap: the whole journal is sent, with no cap; a very large one makes a slow, costly read.
 - Gap: a job's interview open across the import's undo saves the job and its entries whole, as the
   interview saw them, so its Save puts the import's values back; it has no rebase (sc-724 left it).

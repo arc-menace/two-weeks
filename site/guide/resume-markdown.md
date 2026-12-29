@@ -20,7 +20,7 @@ you add sit beside them.
 
 `document.md` starts with a settings block (front matter) between two `---` lines. It holds one
 `key: value` per line. This is where your name and contact details go, so start here. In the
-editor, "Insert my details" in the "Insert" menu fills them from your profile in the
+editor, "Fill details from Journal" in the "Insert" menu fills them from your profile in the
 [Journal](/guide/journal).
 
 ```markdown

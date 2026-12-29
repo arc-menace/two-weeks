@@ -40,8 +40,9 @@ Si ya usas una de ellas, casi terminas. Si no:
    haz clic en “Volver a revisar”.
 3. Elige la que quieras usar.
 
-Todos los proveedores ejecutan todas las funciones excepto una: la investigación de empresas necesita Claude Code o
-Antigravity. [Qué puede hacer cada proveedor](#what-each-provider-can-do) explica por qué.
+Todos los proveedores ejecutan todas las funciones excepto una: la investigación de empresas necesita un proveedor
+que pueda usar la web, es decir, cualquiera menos “Local model”, y tener activado “Permitir búsqueda web”.
+[Qué puede hacer cada proveedor](#what-each-provider-can-do) tiene los detalles.
 
 ### Usa un modelo local {#use-a-local-model-instead}
 
@@ -189,16 +190,24 @@ depende de ellos, y two weeks no lo sabe ni lo controla.
 | [Chat del CV](/es/guide/resume-ai) | Edita un CV o una carta de presentación según lo que pidas. | El documento como está en el editor, su archivo de estilo, las revisiones del CV que tienes activadas, tu bitácora, tu plantilla de CV predeterminada y, si el documento está vinculado a una postulación, la vacante de ese puesto. Claude Code también puede leer los demás documentos de la misma carpeta de CV. |
 | [Chat de preguntas](/es/guide/resume-ai) | Redacta o cambia la respuesta a una pregunta de la postulación. | La pregunta y tu respuesta hasta ahora, la vacante de la postulación, lo que la app sabe de la empresa y tu bitácora. |
 
-La investigación de empresas es la única función que entra a la web. Claude Code o Antigravity busca
-la empresa y lee las páginas que encuentra, así que el servicio de búsqueda y esos sitios ven las solicitudes.
-Puede buscar en la web y leer páginas, y nada más: ni archivos ni comandos.
+La investigación de empresas es la única función que entra a la web, y solo con “Permitir búsqueda web” activado.
+Tu proveedor consulta información de la empresa y lee las páginas que encuentra, así que el servicio de búsqueda y
+esos sitios ven las solicitudes. Claude Code y Antigravity pueden buscar en la web y leer páginas, y nada más: ni
+archivos ni comandos. Codex y GitHub Copilot no se pueden limitar de forma tan estricta.
 
 ### Qué puede hacer cada proveedor {#what-each-provider-can-do}
 
-<!-- covers SET-42, CO-26 -->
+<!-- covers SET-42, SET-101, CO-26 -->
 
-Los proveedores difieren en algo que importa aquí: la investigación de empresas solo funciona con Claude Code y
-Antigravity, porque lee páginas web y la app no puede limitar a los demás a usar solo herramientas web.
+Los proveedores difieren en algo que importa aquí: la investigación de empresas funciona con todos los proveedores
+menos “Local model”, que no puede usar la web.
+
+También necesita “Permitir búsqueda web”, en el grupo IA de Configuración. Está desactivado hasta que lo activas y
+se aplica solo a esta computadora. Si está desactivado, “Investigar con IA” y la pestaña “Investigación” de la
+página Empresas no aparecen.
+
+Claude Code y Antigravity se pueden limitar solo a herramientas web. Codex y GitHub Copilot no, y Configuración te
+lo advierte cuando usas uno de ellos. GitHub Copilot puede abrir páginas web, pero no hacer búsquedas.
 
 ### Modelos y sus valores predeterminados {#models-and-their-defaults}
 

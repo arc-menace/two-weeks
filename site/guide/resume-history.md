@@ -48,7 +48,7 @@ went out and the date, so you can later see exactly what that employer received.
 before an interview, when the resume has moved on since. You can keep editing the document, and the
 sent copy does not change.
 
-To mark one, open the application in the Documents panel on the Resumes page, right-click the
+To mark one, open the application in the Documents panel on the Documents page, right-click the
 document or attached file under it and pick "Mark as sent". The app asks you to save first if there
 are unsaved edits. You can do the same from the application itself. See
 [Application details](/guide/application-details).
@@ -81,7 +81,7 @@ Nothing is written into your resume folder. The history lives in the app's data 
 resume folder, so a sync client never sees it. That also means a backup of the resume folder holds
 your documents but not their history.
 
-If a history is damaged and can't be read, the app starts a new one and says so on the Resumes
+If a history is damaged and can't be read, the app starts a new one and says so on the Documents
 page. Your files are untouched. Only the older versions are gone.
 
 ### What a restore writes

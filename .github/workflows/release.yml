@@ -80,10 +80,10 @@ jobs:
                       fi
                   done
 
-            - name: Fetch pandoc and typst
+            - name: Fetch pandoc, typst and Node
               if: matrix.name != 'macos'
               run: npm run tools:fetch
-            - name: Fetch pandoc and typst for both arches
+            - name: Fetch pandoc, typst and Node for both arches
               if: matrix.name == 'macos'
               run: |
                   npm run tools:fetch -- --platform darwin --arch arm64
@@ -198,6 +198,50 @@ jobs:
                           ;;
                   esac
                   ls -l release
+
+            # The packaged `two-weeks` CLI must run after signing (and, on macOS, the universal merge), with no
+            # app or Node behind it. The deb and rpm copies, too: their tools may rewrite binaries.
+            - name: Check the CLI runs
+              run: |
+                  check() { echo "== $*"; env PATH=/usr/bin:/bin "$@" status; }
+                  # Where the CLI looks for the app it starts (installedApp in src/cli/connection.ts)
+                  app_at() { test -f "$(dirname "$1")/../../$2" || { echo "::error::No app at $2 from $1"; exit 1; }; }
+                  case "${{ matrix.name }}" in
+                      windows)
+                          cli="$(find out -path '*/resources/cli/two-weeks.exe' | head -1)"
+                          check "$cli"
+                          app_at "$cli" two-weeks.exe
+                          ;;
+                      macos)
+                          cli="$(find out -path '*universal*/Resources/cli/two-weeks' | head -1)"
+                          check arch -arm64 "$cli"
+                          app_at "$cli" MacOS/two-weeks
+                          if arch -x86_64 /usr/bin/true 2>/dev/null; then
+                              check arch -x86_64 "$cli"
+                          else
+                              echo "::warning::No Rosetta here, so the x64 CLI was not run"
+                          fi
+                          ;;
+                      linux)
+                          dpkg-deb -x release/two-weeks-linux-amd64.deb "$RUNNER_TEMP/deb"
+                          mkdir "$RUNNER_TEMP/rpm"
+                          (cd "$RUNNER_TEMP/rpm" && rpm2cpio "$GITHUB_WORKSPACE/release/two-weeks-linux-x86_64.rpm" | cpio -idm --quiet)
+                          for package in deb rpm; do
+                              cli="$RUNNER_TEMP/$package/usr/lib/two-weeks/resources/cli/two-weeks"
+                              check "$cli"
+                              app_at "$cli" two-weeks
+                          done
+                          ;;
+                  esac
+
+            - name: Check the CLI's Windows signature
+              if: matrix.name == 'windows' && env.HAS_WINDOWS_SIGNING == 'true'
+              shell: pwsh
+              run: |
+                  $cli = Get-ChildItem out -Recurse -Filter two-weeks.exe |
+                      Where-Object { $_.FullName -match 'resources\\cli\\' } | Select-Object -First 1
+                  $signature = Get-AuthenticodeSignature $cli.FullName
+                  if ($signature.Status -ne 'Valid') { throw "$($cli.FullName): $($signature.StatusMessage)" }
 
             - name: Check the macOS signature
               if: matrix.name == 'macos' && env.HAS_MAC_SIGNING == 'true'

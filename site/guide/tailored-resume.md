@@ -35,7 +35,7 @@ It is a good way to get past a blank page. See [Journal](/guide/journal).
 
 ## 2. Create a resume for the application
 
-1. Open Resumes. On the "Documents" tab, find the application under "Applications".
+1. Open Documents. On the "Documents" tab, find the application under "Applications".
 2. Click its "Add" (+) button and pick "New resume".
 3. Pick a template to start from, or a resume you made for another application.
 4. Click "Create".
@@ -72,7 +72,7 @@ Two checks matter most here. The page count check warns when the resume is longe
 which starts at 1 page. The "Listing skills" check names the skills on this job's listing that
 aren't in the resume. Add the ones you have.
 
-[Resumes](/guide/resumes#check-a-resume-before-you-send-it) lists every check.
+[Resumes and cover letters](/guide/resumes#check-a-resume-before-you-send-it) lists every check.
 
 ## 5. Export and send
 

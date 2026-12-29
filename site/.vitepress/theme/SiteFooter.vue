@@ -20,6 +20,7 @@ const YEAR = new Date().getFullYear()
                 <SiteLink to="/faq">{{ t.layout.faq }}</SiteLink>
                 <SiteLink to="/privacy">{{ t.layout.privacy }}</SiteLink>
                 <SiteLink to="/license">{{ t.layout.license }}</SiteLink>
+                <SiteLink to="/support">{{ t.layout.support }}</SiteLink>
                 <a :href="theme.github">GitHub</a>
                 <a :href="`mailto:${theme.email}`">{{ theme.email }}</a>
             </nav>

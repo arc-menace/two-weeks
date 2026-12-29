@@ -1,5 +1,11 @@
 <template>
-    <div ref="scroller" class="bg-card h-full overflow-auto" @wheel="onWheel">
+    <!-- The gutter keeps the width the pages fit from changing with the scrollbar: without it a page
+         that only just overflows shrinks, loses the bar, grows and overflows again, forever. -->
+    <div
+        ref="scroller"
+        class="bg-card h-full overflow-auto [scrollbar-gutter:stable]"
+        @wheel="onWheel"
+    >
         <div ref="pages" class="flex w-fit min-w-full flex-col items-center gap-3 p-3"></div>
     </div>
 </template>
@@ -126,7 +132,8 @@ async function draw(doc: PDFDocumentProxy, gen: number, keep: Keep): Promise<boo
     const el = scroller.value
     if (!el) return false
     const width = Math.max(el.clientWidth - PADDING * 2, 50)
-    const height = Math.max(el.clientHeight - PADDING * 2, 50)
+    // Not clientHeight: a horizontal bar would shrink a zoomed page until the bar goes, then loop.
+    const height = Math.max(el.offsetHeight - PADDING * 2, 50)
     const dpr = window.devicePixelRatio || 1
     const zoomed = zoomBy
     const shownPages: HTMLElement[] = []

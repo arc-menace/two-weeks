@@ -22,10 +22,10 @@
   On a phone (any platform without an installer) the download page offers the page's link instead: the
   share sheet where the browser has one, else copy, plus a `mailto:` with no recipient, and the address
   in text for when neither works.
-  The header's phone row holds only the logo, Download and a menu button; Docs, GitHub, the theme
+  The header's phone row holds only the logo, Download, a menu button and, in the guide, the search button; Docs, GitHub, the theme
   toggle and the languages move into the menu, a native `popover`, so it opens and closes before the page hydrates. Four
   items don't fit one row at 375px, and a second row would cover too much once sticky. Where a longer word for
-  Download leaves no room for the name, the logo stands alone.
+  Download, or the guide's search button, leaves no room for the name, the logo stands alone.
   The download page's loader uses `theme/github.ts`, which never runs in the browser; its "Release notes" link
   goes to GitHub's latest release, as the site has no changelog page.
   `releases/latest` (the API call and the `/download/` links) skips releases marked pre-release, so a beta
@@ -34,6 +34,8 @@
   checked and a comment by each table names the source pages. Recheck both, and the date in all four languages,
   when either changes. It also restates what `privacy.md` and the guide say about data, AI and importing, and
   that everything is free, so a change to one of those checks this page too.
+- `site/support.md` holds the ways to give, and its links repeat `src/shared/support.ts`, so change both, in all four languages. Its
+  footer link says "Support two weeks", since "Support" alone reads as getting help.
 
 ### Changing and deploying the site
 
@@ -121,6 +123,19 @@ UI's word, where `features.md` says "step") and "dialog" for any modal.
 app's own Resume guide (`src/assets/resume-guide.md`: the style
 contract, declared settings, advanced styles, render limits), so a change to one goes in both. Its typst
 examples were compiled with the vendored typst; recompile any that change.
+
+**The guide's search runs in the browser over a static MiniSearch index** (`theme/search/`, sc-568).
+`.vitepress/guideSearch.ts` renders the guide's markdown and splits it at the headings into one index per
+language, a `virtual:guide-index/<language>` module fetched, with MiniSearch, when the search first opens
+(about 95 KB gzipped).
+- VitePress's local search is MiniSearch too, but its index covers every page, keeps no text for excerpts and
+  leaves `&quot;` and the like in it. Changing that goes through private, underscored options. Pagefind
+  indexes the built HTML, so it wouldn't work in `npm run dev` or a test without a build, and it brings a
+  WebAssembly binary.
+- Sections with the words exactly as typed come first, so a piece of UI text finds the section quoting it.
+- Results are `role="option"` links the field points at with `aria-activedescendant`: focus stays in the
+  field, and a result can still be opened in a new tab.
+- No event is sent for a search: `privacy.md` promises that what is typed goes nowhere.
 
 ### Languages
 
@@ -369,7 +384,7 @@ dependency tree as installed (so only this platform's optional native packages),
 `tailwindcss` and `vite` without their deps, since their code ends up in the build. Forge's
 `generateAssets` hook writes `.generated/npm-notices.txt` on every start and package; About shows it after
 `THIRD_PARTY_NOTICES.txt`. A new dev dependency whose code reaches the renderer bundle belongs in its
-`SHALLOW` list.
+`SHALLOW` list. Node's own license, for the CLI, is copied from its download and shipped as `node-notices.txt`.
 
 ## Updates
 
@@ -467,8 +482,14 @@ most) and the Developer ID certificate after five; a signing failure on an uncha
   `AZURE_CLIENT_SECRET`. Repository variables: `AZURE_SIGNING_ENDPOINT` (the account's region URL, such as
   `https://eus.codesigning.azure.net`), `AZURE_SIGNING_ACCOUNT`, `AZURE_SIGNING_PROFILE`.
 
+**The release workflow runs the packaged CLI on every OS** (`status`, with no Node on PATH), from the signed build
+and from inside the deb and the rpm: signing, the universal merge and the packagers all rewrite binaries, and a CLI
+that lost its injected script would start as plain Node. `rpmSpecTemplate` turns off rpmbuild's strip for that
+reason, and `build-cli.ts` drops the signature node.exe comes with, since injecting breaks it and signtool can
+refuse to sign over a broken one.
+
 **The macOS build is universal, made on an arm64 runner.** Packager builds an x64 and an arm64 app and
-`@electron/universal` merges them, so the job fetches pandoc and typst for both (the merge joins each pair
+`@electron/universal` merges them, so the job fetches pandoc, typst and the CLI's Node for both (the merge joins each pair
 into one fat binary) and adds the x64 twin of every prebuilt native package npm installed for arm64
 (`@libsql/darwin-*`, `@napi-rs/canvas-darwin-*`). Both twins then sit in both slices, identical, which the
 merge only allows for files `osxUniversal.x64ArchFiles` names. A new production dependency with per-arch

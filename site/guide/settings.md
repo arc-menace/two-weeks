@@ -115,7 +115,7 @@ between your computers.
 
 "Resume folders" in General lists the folders. "Change…" picks a different primary folder, and a
 folder that already has files in it is fine. "Add folder…" adds another folder to the list. The
-[Resumes](/guide/resumes) page works with the files in every listed folder, and everything the app
+[Documents](/guide/resumes) page works with the files in every listed folder, and everything the app
 creates goes in the one marked "Primary".
 
 "Make primary" swaps a folder with the primary, and "Remove" takes one off the list. Changing this
@@ -147,7 +147,7 @@ marked yourself keep your marking.
 and Wikipedia. Turning one off hides that site's link on every company page.
 
 "Resume checks" has a switch for each check that a document's preview runs on the
-[Resumes](/guide/resumes#check-a-resume-before-you-send-it) page. Two have a limit you can change:
+[Documents](/guide/resumes#check-a-resume-before-you-send-it) page. Two have a limit you can change:
 "Page limit" starts at 1 page and "Size limit" at 1024 KB.
 
 "Guided tour" has "Take the tour", which runs the tour of the app again, on an example search.
