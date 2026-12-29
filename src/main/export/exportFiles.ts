@@ -59,15 +59,15 @@ export function workbookBytes(sheets: ExportSheet[]): Uint8Array {
 }
 
 // A listing's text comes from a website, and a spreadsheet runs a csv cell starting with one of these as a
-// formula. A leading ' marks it as text; the import drops it again (`withoutTextMark`). Phone numbers are left alone.
+// formula. A leading ' marks it as text; the import drops it again (`withoutTextMark`). Phone numbers
+// get it too: +1-555-010-9999 is a sum.
 const FORMULA_START = /^[=+\-@\t\r]/
-const PHONE_LIKE = /^\+[\d\s().-]+$/
 
 function csvText(cell: ExportCell): string {
     if (cell === null) return ''
     if (cell instanceof Date) return localDate(cell, '-')
     if (typeof cell === 'number') return String(cell)
-    return FORMULA_START.test(cell) && !PHONE_LIKE.test(cell) ? `'${cell}` : cell
+    return FORMULA_START.test(cell) ? `'${cell}` : cell
 }
 
 const csvField = (text: string) => (/[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text)

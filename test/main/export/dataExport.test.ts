@@ -14,6 +14,7 @@ import { GetAllApplicationTrackers } from '../../../src/main/handlers/applicatio
 import { GetJobListingDescription } from '../../../src/main/handlers/jobListingHandler'
 import { CommitImport } from '../../../src/main/import/applicationImport'
 import { autoMapHeaders, IMPORT_FIELDS } from '../../../src/shared/applicationImport'
+import { APPLICATION_ORIGINS } from '../../../src/shared/applicationTracker'
 import {
     EMPLOYMENT_TYPES,
     ENGAGEMENT_TYPES,
@@ -140,6 +141,36 @@ describe('the applications table', () => {
             'Job search': 'Fall',
             'Employment type': 'Full-time, Contract to hire',
         })
+    })
+
+    it('leaves the date applied blank for an undated Applied step or one not done', async () => {
+        const undated = await makeApplicationTracker()
+        await makeApplicationTrackerStatus({
+            applicationTrackerId: undated.id,
+            status: 'Applied',
+            kind: 'applied',
+            eventDate: null,
+            completed: true,
+        })
+        const notDone = await makeApplicationTracker()
+        await makeApplicationTrackerStatus({
+            applicationTrackerId: notDone.id,
+            status: 'Applied',
+            kind: 'applied',
+            eventDate: new Date(2026, 9, 3).toISOString(),
+            completed: false,
+        })
+        const rows = await rowsOf('applications')
+        expect(rows.map((r) => r['Date applied'])).toEqual([null, null])
+    })
+
+    it('names every known origin and keeps custom text', async () => {
+        for (const { value } of APPLICATION_ORIGINS) await makeApplicationTracker({ origin: value })
+        await makeApplicationTracker({ origin: 'A friend' })
+        const written = (await rowsOf('applications')).map((r) => r['Origin'])
+        expect(written).toContain('Cold email sent')
+        expect(written).toContain('A friend')
+        for (const { value } of APPLICATION_ORIGINS) expect(written).not.toContain(value)
     })
 
     it('gives pay as numbers with a currency and period', async () => {
@@ -396,14 +427,14 @@ describe('the csv folder', () => {
         expect(await readFile(path.join(first, 'contacts.csv'), 'utf8')).toBe('edited')
     })
 
-    it('marks text a spreadsheet would run as a formula, but not phone numbers', () => {
+    it('marks text a spreadsheet would run as a formula, phone numbers too', () => {
         const csv = csvContent({
             name: 'T',
             header: ['A'],
-            rows: [['=1+1'], ['@x'], ['- a'], ["+cmd|' /C calc'!A0"], ['+1 (555) 010-9999'], [-3]],
+            rows: [['=1+1'], ['@x'], ['- a'], ["+cmd|' /C calc'!A0"], ['+1-555-010-9999'], [-3]],
         })
         expect(csv).toBe(
-            "\uFEFFA\r\n'=1+1\r\n'@x\r\n'- a\r\n'+cmd|' /C calc'!A0\r\n+1 (555) 010-9999\r\n-3\r\n",
+            "\uFEFFA\r\n'=1+1\r\n'@x\r\n'- a\r\n'+cmd|' /C calc'!A0\r\n'+1-555-010-9999\r\n-3\r\n",
         )
     })
 })

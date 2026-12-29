@@ -8,8 +8,11 @@ import type {
     Contact,
 } from '../../models'
 import { contactFullName } from '../../models'
-import { appliedDate } from '../../shared/applicationStats'
-import { currentStatus, DEFAULT_STATUS_COLOR } from '../../shared/applicationStatus'
+import {
+    currentStatus,
+    DEFAULT_STATUS_COLOR,
+    isStatusComplete,
+} from '../../shared/applicationStatus'
 import { IMPORT_FIELDS, type ImportFieldKey } from '../../shared/applicationImport'
 import { summaryCompensation } from '../../shared/compensation'
 import type { StatusColor } from './workbookStyle'
@@ -59,6 +62,12 @@ const TYPE_NAMES: Record<string, string> = {
     lead: 'Lead',
     director: 'Director',
     executive: 'Executive',
+    jobBoard: 'Online job board',
+    recruiter: 'Recruiter',
+    referral: 'Referral',
+    event: 'Event',
+    coldEmailSent: 'Cold email sent',
+    coldEmailReceived: 'Cold email received',
     email: 'Email',
     phone: 'Phone',
     linkedin: 'LinkedIn',
@@ -130,6 +139,19 @@ export function payCells(pkg: Compensation | null): PayCells {
 
 // ---- applications ----
 
+/** The earliest done "Applied" step's own date. Not the stats' `appliedDate`, which stands in the day an
+ *  undated step was logged: importing the file would make that a real date. */
+function statedAppliedDate(
+    { statuses }: ApplicationTracker,
+    autoComplete: boolean,
+    now: Date,
+): Date | null {
+    const dates = statuses
+        .filter((s) => s.kind === 'applied' && isStatusComplete(s, autoComplete, now))
+        .flatMap((s) => s.eventDate ?? [])
+    return dates.length ? new Date(Math.min(...dates.map((d) => d.getTime()))) : null
+}
+
 export type ApplicationExport = {
     tracker: ApplicationTracker
     /** Model reads leave it out (sc-474). */
@@ -152,6 +174,7 @@ const APPLICATION_COLUMNS: Column<ApplicationRow>[] = [
     { header: importHeader('status'), cell: (r) => r.status?.status ?? null },
     { header: 'Status date', cell: (r) => r.status?.eventDate ?? null },
     { header: importHeader('dateApplied'), cell: (r) => r.applied },
+    { header: 'Origin', cell: (r) => typeName(r.tracker.origin) },
     { header: importHeader('location'), cell: (r) => listing(r).location },
     { header: importHeader('workplaceType'), cell: (r) => typeName(listing(r).workplaceType) },
     {
@@ -257,7 +280,7 @@ export function applicationSheet(
         return {
             ...application,
             status: currentStatus(tracker.statuses, autoComplete, now),
-            applied: appliedDate(tracker, now),
+            applied: statedAppliedDate(tracker, autoComplete, now),
             pay: payCells(summary?.compensation ?? null),
             paySource: summary && (summary.source === 'offer' ? 'Offer' : 'Listing'),
         }

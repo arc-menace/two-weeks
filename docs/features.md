@@ -3589,15 +3589,16 @@ All controls write immediately unless they have their own Save.
   `contacts.csv`. Cancelling leaves the dialog open; saving closes it and the row reads "Exported 12 applications,
   5 companies, and 3 contacts." A failure shows "Couldn't save the export to <path>. If a file there is open in
   another program, close it and try again."
-- SET-117 (sc-67): An application's row has its current status and that step's date but no other steps, and its pay as
+- SET-117 (sc-67): An application's row has its current status and that step's date but no other steps, the date of its
+  earliest done "Applied" step (blank when that has none), its origin, and its pay as
   the text the import reads, minimum, maximum, period, currency, yearly range, and whether it is from the listing or
   the latest offer. With no base pay stated, the yearly figure stands in. Nothing deleted is in an export.
 - SET-118 (sc-67): In the workbook the header row is filled and stays in view, columns can be filtered, and dates are
   real dates. "Current status" cells have their status's color and a dropdown of the status options; picking
   another changes the color, and other text can still be typed. Text over 32,767 characters is cut with "…".
 - SET-119 (sc-67): Importing an exported workbook or `applications.csv` (APPS-IMP-1) maps every column the import has
-  without help, and brings the applications back. In a csv, text starting with =, +, - or @ has a ' before it, which
-  the import drops; phone numbers don't.
+  without help, and brings the applications back. In a csv, text starting with =, +, - or @ has a ' before it, phone
+  numbers included, which the import drops.
 
 ## Keyboard shortcuts
 
