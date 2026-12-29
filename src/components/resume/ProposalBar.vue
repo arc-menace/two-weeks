@@ -1,7 +1,7 @@
 <template>
     <div
         role="status"
-        class="bg-ai-50 text-ink border-line border-s-ai flex flex-none flex-wrap items-center gap-x-3 gap-y-1 border-t-0 border-e-0 border-b-[1px] border-s-4 border-solid px-3 py-1.5 text-sm"
+        class="bg-ai-50 text-ink border-line border-s-ai flex flex-none flex-wrap items-center justify-end gap-x-3 gap-y-1 border-t-0 border-e-0 border-b-[1px] border-s-4 border-solid px-3 py-1.5 text-sm"
     >
         <!-- flex-auto, not flex-1: the row wraps before the label shrinks under the switch. -->
         <div class="flex min-w-0 flex-auto items-center gap-3">
@@ -11,7 +11,7 @@
                 <template v-if="stale"> {{ $t('resume.proposalBar.stale') }}</template>
             </span>
         </div>
-        <div class="ms-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+        <div class="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
             <ToggleSwitch
                 v-if="!editing"
                 v-model="sideBySide"
@@ -28,7 +28,7 @@
                 }}
             </AppButton>
         </div>
-        <div class="ms-auto flex items-center gap-3">
+        <div class="flex items-center gap-3">
             <AppButton variant="text" size="small" :disabled="busy" @click="emit('rejectAll')">
                 {{ $t('resume.proposalBar.rejectAll') }}
             </AppButton>
