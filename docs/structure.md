@@ -126,8 +126,8 @@ Where things live and why. Only the non-obvious parts; file header comments cove
 
 - `site/` — the public site (two-weeks.net), VitePress with its own `package.json`. See `build.md`.
 
-- `assets/app-icon/` (desktop) and `site/public/` (favicon, touch icon, manifest, OG image) — generated from
-  `src/assets/logo/` by `npm run generate-icons` (`scripts/generate-icons.ts`) and committed. Don't edit them
+- `assets/app-icon/` (desktop), `assets/squirrel/` (the Windows install splash) and `site/public/`
+  (favicon, touch icon, manifest, OG image) — generated from `src/assets/logo/` by `npm run generate-icons` (`scripts/generate-icons.ts`) and committed. Don't edit them
   by hand. The exception is `icon.icon`, made in Icon Composer: the script only copies it into the tagged beta and dev ones.
 - Logs: `main/logging/logStore.ts` tees main's `console.*` and the window's console messages (`window.ts`) into
   `main.log` (`logs/` in the repo in dev, beside `dev-headless.log`; the profile otherwise) and a buffer the log
