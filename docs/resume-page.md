@@ -180,6 +180,7 @@ than locking the buffer: typing lines the proposal up again.
   and a hunk needs both. Hunks are the diff editor's own (`getLineChanges`), so the buttons sit on the
   blocks it draws; the zones clear on any change until the diff catches up, since a stale hunk would
   name the wrong lines. `ignoreTrimWhitespace` is off, so a change of spaces shows before it lands.
+  Monaco draws its text layer over view zones, so a zone with controls needs a `z-index` or it gets no clicks.
 
 **Leaving the page parks the chats rather than ending them** (sc-427, `composables/keptChats.ts`). The
 page drops every model on leave, so a chat held by model went with it, a reply in progress included.
