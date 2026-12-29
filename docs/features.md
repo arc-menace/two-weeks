@@ -2949,7 +2949,7 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   A style edit waiting for review doesn't show until accepted.
 - RES-359: "Edit the document" in the bar shows the editor in place of the diff, keeping the bar, and
   reads "Review the edits", which shows the diff again. The next review starts on the diff.
-- RES-383: In a narrow pane the bar over proposed edits (RES-352) wraps: from 360px wide, in every
+- RES-384: In a narrow pane the bar over proposed edits (RES-352) wraps: from 360px wide, in every
   language, its text never runs under the "Side by side" switch, and "Reject all" and "Accept all" stay
   on one line together. (sc-767)
 - RES-360: Edits a reply makes while the Documents page is away (RES-240) wait for review when the page
