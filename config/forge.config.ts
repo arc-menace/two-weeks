@@ -152,6 +152,8 @@ const config: ForgeConfig = {
     makers: [
         new MakerSquirrel({
             setupIcon: `${appIcon}.ico`,
+            // From `npm run generate-icons`
+            loadingGif: './assets/squirrel/install.gif',
             ...(windowsSign ? { windowsSign } : {}),
         }),
         new MakerZIP({}, ['darwin']),

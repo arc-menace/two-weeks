@@ -1,4 +1,5 @@
-// Builds the app and site icons and the mac DMG background from the SVG logos in src/assets/logo/. Run with
+// Builds the app and site icons, the mac DMG background and the Windows install splash from the SVG logos in
+// src/assets/logo/. Run with
 // `npm run generate-icons` after changing a logo, and commit the output.
 // Every PNG is rendered from the SVG at its own size, never downscaled from a bigger one.
 // The output must be byte-for-byte reproducible: resvg is pinned and loads no installed fonts,
@@ -18,19 +19,24 @@ import {
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { SPLASH_LOADER } from '../src/components/layout/logoPulse'
 import { appIconName, type BuildChannel } from '../src/shared/buildChannel'
-import { LIGHT_COLORS } from '../src/shared/themeColors'
+import { LIGHT_COLORS, THEME_COLORS } from '../src/shared/themeColors'
 import { DMG_ICON_SIZE, DMG_ICONS, DMG_WINDOW } from './dmg-layout'
+import { encodeGif, type Rgb } from './gif'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const LOGO_DIR = path.join(ROOT, 'src/assets/logo')
 // Forge reads these through config/forge.config.ts. The site serves site/public/ from its root.
 const DESKTOP_DIR = path.join(ROOT, 'assets/app-icon')
 const DMG_DIR = path.join(ROOT, 'assets/dmg')
+const SQUIRREL_DIR = path.join(ROOT, 'assets/squirrel')
 const WEB_DIR = path.join(ROOT, 'site/public')
 
 const LOGO_LIGHT = 'logo-light.svg'
 const LOGO_DARK = 'logo-dark.svg'
+// "two weeks" outlined in AppLogo's type (Figtree 800, -0.01em): its package ships only woff2, which resvg can't read.
+const WORDMARK = 'wordmark-dark.svg'
 // The light-ink logo, which sits on the dark plate.
 const ICON_LOGO = LOGO_DARK
 // Optional simplified mark for SMALL_MAX px and under. Falls back to ICON_LOGO.
@@ -231,6 +237,80 @@ function dmgBackground(scale: number): Buffer {
     )
 }
 
+// CSS's `ease`, cubic-bezier(0.25, 0.1, 0.25, 1), solved for x by bisection.
+function ease(x: number): number {
+    const curve = (t: number, a: number, b: number) =>
+        3 * (1 - t) ** 2 * t * a + 3 * (1 - t) * t ** 2 * b + t ** 3
+    let [low, high] = [0, 1]
+    for (let i = 0; i < 30; i++) {
+        const mid = (low + high) / 2
+        if (curve(mid, 0.25, 0.25) < x) low = mid
+        else high = mid
+    }
+    return curve(low, 0.1, 1)
+}
+
+function colorSteps(from: string, to: string, count: number): Rgb[] {
+    const channels = [1, 3, 5].map((at) =>
+        [from, to].map((hex) => parseInt(hex.slice(at, at + 2), 16)),
+    )
+    return Array.from(
+        { length: count },
+        (_, i) => channels.map(([a, b]) => Math.round(a! + ((b! - a!) * i) / (count - 1))) as Rgb,
+    )
+}
+
+// What Setup.exe shows while it installs: the app's own splash (SplashScreen.vue) in the dark theme with its
+// loading bar sweeping. Squirrel's window is as big as the GIF. No other text, since it can't be translated.
+function installSplash(): Buffer {
+    const [width, height, mark] = [440, 240, 88]
+    const { page, line, ink, 'brand-500': barColor } = THEME_COLORS.dark
+    // The wordmark's size and gap are AppLogo's shares of the mark. Its file is drawn at font size 100.
+    const wordScale = (mark * 0.42) / 100
+    const word = { width: 498 * wordScale, height: 80 * wordScale }
+    const gap = mark * 0.16
+    const left = Math.round((width - mark - gap - word.width) / 2)
+    const top = Math.round((height - mark) / 2) - 10
+    const image = (name: string, x: number, y: number, w: number, h: number) =>
+        `<image href="data:image/svg+xml;base64,${Buffer.from(logo(name)).toString('base64')}" x="${x}" y="${y}" width="${w}" height="${h}"/>`
+    const still =
+        `<rect width="${width}" height="${height}" fill="${page}"/>` +
+        image(LOGO_DARK, left, top, mark, mark) +
+        // 48 of the 80 down is about the middle of the lowercase letters
+        image(WORDMARK, left + mark + gap, top + mark / 2 - 48 * wordScale, word.width, word.height)
+
+    // The splash's bar, scaled from its 72px mark to this one.
+    const scale = mark / 72
+    const track = Math.round(SPLASH_LOADER.trackWidthPx * scale)
+    const thickness = Math.round(SPLASH_LOADER.thicknessPx * scale)
+    const fill = (track * SPLASH_LOADER.fillPct) / 100
+    const barX = (width - track) / 2
+    const barY = top + mark + Math.round(SPLASH_LOADER.gapPx * scale)
+    const bar = (x: number, w: number, color: string) =>
+        `<rect x="${x}" y="${barY}" width="${w}" height="${thickness}" rx="${thickness / 2}" fill="${color}"/>`
+
+    const delay = 4
+    const count = Math.round(SPLASH_LOADER.sweepMs / (delay * 10))
+    const frames = Array.from({ length: count }, (_, i) => {
+        const x = barX - fill + ease(i / count) * (track + fill)
+        const svg =
+            `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
+            `<clipPath id="track">${bar(barX, track, line)}</clipPath>` +
+            `${still}${bar(barX, track, line)}<g clip-path="url(#track)">${bar(x, fill, barColor)}</g></svg>`
+        return new Resvg(svg, { font: { loadSystemFonts: false } }).render().pixels
+    })
+    // Every pixel is one of the art's colors or an antialiased step between two of them.
+    const palette = [
+        ...colorSteps(page, ink, 96),
+        ...colorSteps(page, '#F5F7F7', 32),
+        ...colorSteps(page, '#1FD6B4', 64),
+        ...colorSteps(page, line, 16),
+        ...colorSteps(line, barColor, 32),
+        ...colorSteps(page, barColor, 16),
+    ]
+    return encodeGif({ width, height, frames, palette, delay })
+}
+
 const plated = (tag?: Tag) => memo((size) => onPlate(size, 0, 0, tag))
 // Pre-26 macOS shows the .icns unmasked, so it carries Apple's grid itself: an 824px
 // rounded rect on a 1024 canvas.
@@ -382,6 +462,7 @@ writeDesktopIcons('dev', TAGS.dev)
 // appdmg picks up the @2x file next to the 1x one for Retina screens.
 write(path.join(DMG_DIR, 'background.png'), dmgBackground(1))
 write(path.join(DMG_DIR, 'background@2x.png'), dmgBackground(2))
+write(path.join(SQUIRREL_DIR, 'install.gif'), installSplash())
 
 write(path.join(WEB_DIR, 'favicon.ico'), packIco(FAVICON_SIZES, icon))
 write(path.join(WEB_DIR, 'icon.svg'), themedSvg())

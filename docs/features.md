@@ -100,6 +100,8 @@ UI text is quoted as it appears on screen, with the app's curly quotes written a
   pre-release build and "dev" in a dev build. A stable build has none. Like the logo it is hidden until the
   splash is gone. In macOS full screen it shows with the sidebar's logo (APP-18), under it when the
   sidebar is collapsed.
+- APP-21: While `Setup.exe` installs on Windows, a borderless dark window shows the logo, "two weeks" and a
+  looping progress bar, like the launch splash (APP-1). An update shows nothing.
 
 ### Sidebar
 
