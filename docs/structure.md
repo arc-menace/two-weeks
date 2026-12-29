@@ -163,6 +163,8 @@ Where things live and why. Only the non-obvious parts; file header comments cove
   `NODE_ENV` was production when its compiler loaded, and Forge loads it earlier. A kept comment above a
   component's root makes it a fragment, and only the production runtime then drops the class, style and attributes
   its parent sets, so the packaged app broke (the interview's squished chat) while dev and the harness looked right.
+- **An `animation` shorthand needs a name in it.** The build's CSS minifier turns one without into `animation: none`,
+  so sharing only the timing between rules works in dev and stops the animation in the packaged app. Use the longhands.
 - Dev builds skip the onboarding redirect in `App.vue`, so a fresh db opens straight to the app. Reach onboarding
   from the Dev page (`/dev`). It and its Animation tester ship in packaged builds too, behind the per-machine
   "Developer features" switch (`composables/devFeatures.ts`, a router guard), so a packaged copy can be debugged;
