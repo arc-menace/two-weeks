@@ -3865,7 +3865,7 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   `--description ""` clears it.
 - CLI-28: `--notes` saves the application's notes as typed; blank notes save as none (APPS-DET-8).
   Giving both `--notes` and `--notes-file` prints "Give --notes or --notes-file, not both" (exit 2).
-- CLI-196: (sc-793) `apps add --origin <text>` and `apps edit --origin <text>` set the origin (APPS-DET-16).
+- CLI-200: (sc-793) `apps add --origin <text>` and `apps edit --origin <text>` set the origin (APPS-DET-16).
   `jobBoard`, `recruiter`, `referral`, `event`, `coldEmailSent` and `coldEmailReceived`, or their English labels, are
   taken in any case; other text saves as given, and `--origin ""` clears it. `apps show` prints the saved
   value as "origin" after "listed by". `apps edit` with no flags lists `--origin` before `--notes`.
