@@ -1858,6 +1858,7 @@
             "failures": "These couldn't be saved:",
             "undoHint": "Undo puts the journal, profile and notes back as they were.",
             "openEdits": "Save or cancel the journal edits you have open first, so they don't overwrite the import.",
+            "openInterviews": "Continue and save this unfinished interview, or discard it, before you import. Saving it later would overwrite the import. | Continue and save these unfinished interviews, or discard them, before you import. Saving them later would overwrite the import.",
             "readResume": "Read resume",
             "stop": "Stop",
             "nothingToSave": "Nothing to save.",

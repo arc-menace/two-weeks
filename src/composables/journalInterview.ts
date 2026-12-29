@@ -4,6 +4,7 @@
 // the card, so its conversation stays open on disk until the card's Save or Cancel.
 import { computed, onMounted, ref } from 'vue'
 
+import { t } from '../i18n'
 import {
     isSectionInterviewKind,
     type InterviewSubjects,
@@ -11,10 +12,32 @@ import {
     type InterviewWorkingCopy,
     type SavedInterview,
 } from '../shared/ai'
+import { experienceLabel } from '../shared/journal'
 import { useDeviceSettingsStore } from '../store/deviceSettings'
+import { useJournalStore } from '../store/journal'
 import { useInterview } from './interview'
 import { ipcErrorMessage } from './ipcError'
 import { trackOpenEdit } from './openEdits'
+
+/** The journal section each kind's items sit in, as its collapse key names it. */
+const SECTION: Record<InterviewTarget['kind'], string> = {
+    job: 'work-experience',
+    outsideWork: 'outside-work',
+    education: 'education',
+    award: 'awards',
+}
+
+/** The saved item an interview is about, by name; null for a new item, a section or an item that is gone. */
+export function savedItemName({ kind, id }: InterviewTarget): string | null {
+    const journal = useJournalStore()
+    if (kind === 'job') {
+        const job = journal.workExperiences.find((e) => e.id === id)
+        return job ? experienceLabel(job) : null
+    }
+    if (kind === 'education') return journal.education.find((e) => e.id === id)?.school ?? null
+    if (kind === 'award') return journal.awards.find((a) => a.id === id)?.name ?? null
+    return null
+}
 
 /**
  * Call during setup. `restoring` sees an unfinished interview found on mount before it is
@@ -34,7 +57,22 @@ export function useJournalInterview(
     const { kind, id } = target()
     // Its Save writes what is saved as the interview saw it, which would undo a resume import.
     if (id !== null || isSectionInterviewKind(kind)) {
-        trackOpenEdit(computed(() => (started.value ? interview : null)))
+        trackOpenEdit(
+            computed(() => (started.value ? interview : null)),
+            {
+                key: `${kind}:${id}`,
+                label: computed(
+                    () => savedItemName(target()) ?? t('journal.standaloneEntriesSection.title'),
+                ),
+                answered,
+                resume: () => {
+                    // A collapsed section would hide the dialog with the rest of it.
+                    useJournalStore().setJournalCollapsed(`section:${SECTION[kind]}`, false)
+                    open.value = true
+                },
+                discard,
+            },
+        )
     }
 
     onMounted(async () => {
@@ -64,10 +102,10 @@ export function useJournalInterview(
     }
 
     /** Stops it and deletes the conversation, and any a new item's Save changes ended. */
-    function discard() {
+    async function discard() {
         open.value = false
         for (const id of ended.splice(0)) void window.api.deleteInterview(id).catch(() => {})
-        void interview.discard()
+        await interview.discard()
     }
 
     return { aiEnabled, interview, open, started, answered, end, finish, discard }
@@ -134,7 +172,7 @@ export function useNewItemInterview<K extends FieldsKind>(
 
     function cancelNew() {
         card.cancel()
-        base.discard()
+        void base.discard()
     }
 
     function applyInterview(copy: InterviewWorkingCopy) {

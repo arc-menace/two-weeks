@@ -1932,10 +1932,10 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   Antigravity's models." with "Try again" in place of Model and Thinking, and "Read resume" is disabled
   until "Try again" lists them.
 - JRN-IMP-22: While any saved journal item (profile, notes, a job, a highlight, education, a
-  certification or an award) is open for editing, or a saved job has an interview open, the dialog shows "Save or cancel the journal edits
+  certification or an award) is open for editing, the dialog shows "Save or cancel the journal edits
   you have open first, so they don't overwrite the import." on the file and review steps, and "Read
   resume" and the Save button ("Save 1 change", "Save N changes") are disabled. A form for a new item
-  doesn't count.
+  doesn't count. An unfinished interview disables them too, with its own message (JRN-IMP-26).
 - JRN-IMP-23: A profile field or the notes edited after the import keeps its edit when the import is
   undone, while the rest of the import is undone; redo likewise skips one edited since the undo. Links
   are one field: with a link added by hand after the import, undo keeps every link.
@@ -1948,6 +1948,14 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   and that was edited after it keeps its edit when the import is undone, while its other fields are
   undone; redo likewise skips one edited since the undo. A journal item's edit form open across the
   undo writes only the fields edited in it on Save, so it doesn't put the import's values back.
+- JRN-IMP-26: While a saved job, education, award or Outside work has an unfinished interview, the file
+  and review steps show "Continue and save this unfinished interview, or discard it, before you import.
+  Saving it later would overwrite the import." ("these unfinished interviews" for several) and list each
+  by name ("Engineer at Acme", the school, the award, "Outside work") with "Discard interview" and
+  "Continue interview". Continue closes the import and opens that interview, expanding its section and
+  company card if collapsed. Discard asks "Discard this interview? The conversation will
+  be lost." first once the user has answered, and the import carries on in place once none is left. A
+  new item's interview doesn't count. (sc-787)
 
 ## Documents
 
