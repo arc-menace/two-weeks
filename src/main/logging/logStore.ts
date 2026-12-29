@@ -10,6 +10,7 @@ import {
     readSync,
     renameSync,
     rmSync,
+    statSync,
     writeFileSync,
 } from 'node:fs'
 import path from 'node:path'
@@ -48,8 +49,11 @@ export function initLogFile(target: string) {
         const previous = previousLogFile(target)
         attempt(() => isRawLog(previous) && rmSync(previous))
         // A raw one isn't kept: startFile overwrites it.
-        attempt(() => existsSync(target) && !isRawLog(target) && renameSync(target, previous))
-        startFile(target)
+        const keep = attempt(() => existsSync(target) && !isRawLog(target))
+        if (keep) attempt(() => renameSync(target, previous))
+        // Couldn't be moved: this run goes on after it, since the last one may have crashed.
+        if (keep && existsSync(target)) fileBytes = statSync(target).size
+        else startFile(target)
         file = target
     } catch (err) {
         // Runs before startup's own error handling; the app works without the file.
@@ -58,11 +62,12 @@ export function initLogFile(target: string) {
 }
 
 /** For a file another program may hold open: the log goes on without the step. */
-function attempt(step: () => unknown) {
+function attempt<T>(step: () => T): T | undefined {
     try {
-        step()
+        return step()
     } catch (err) {
         console.warn('[logs] an old log was not moved or deleted:', err)
+        return undefined
     }
 }
 

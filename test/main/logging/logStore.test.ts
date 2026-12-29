@@ -146,14 +146,17 @@ describe('the log file', () => {
         ])
     })
 
-    it("still logs when the last run's file can't be moved at launch", () => {
+    it("adds to the last run's file when it can't be moved at launch, still under the cap", () => {
         vi.spyOn(console, 'warn').mockImplementation(() => {})
         const file = path.join(dir, 'main.log')
         writeFileSync(file, LAST_RUN)
         mkdirSync(path.join(dir, 'main.previous.log', 'in the way'), { recursive: true })
         initLogFile(file)
         addLogEntry('info', 'main', 'this run')
-        expect(readLines(file)).toEqual([expect.stringContaining('this run')])
+        expect(readLines(file)).toEqual(['last run', expect.stringContaining('this run')])
+        const fill = 'x'.repeat(MAX_ENTRY_LENGTH)
+        for (let i = 0; i < 300; i++) addLogEntry('info', 'main', `${i} ${fill}`)
+        expect(statSync(file).size).toBeLessThanOrEqual(MAX_LOG_BYTES)
     })
 })
 

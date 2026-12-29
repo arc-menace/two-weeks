@@ -4427,7 +4427,8 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   footer reads "Also written to <path>", or "Not written to a file" when there is no log file.
 - DEV-6: Every run writes the same lines to `main.log` (`logs/` in the repo in dev, `logs/` in the profile
   folder when packaged or under `TWOWEEKS_USER_DATA`), moving the last run's to `main.previous.log` on start
-  and whenever `main.log` would pass 2 MB, so the two stay under 4 MB (sc-139). The first start after updating from a
+  and whenever `main.log` would pass 2 MB, so the two stay under 4 MB (sc-139). If another
+  program keeps the last run's from being moved on start, this run's lines follow it in `main.log`. The first start after updating from a
   version that logged raw text deletes its logs (sc-139).
 - DEV-30 (sc-139): Log lines never hold a user's name, email, phone, file paths, model names or anything they
   typed or imported, and say nothing of the computer but its OS name (DEV-31). A line is the app's own text,
