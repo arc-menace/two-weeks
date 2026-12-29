@@ -663,6 +663,14 @@
             "tomorrow": "Morgen",
             "dayAndTime": "{day}, {time}"
         },
+        "layoutMenu": {
+            "label": "Layout der Unternehmen",
+            "button": "Layout: {layout}",
+            "small": "Kleine Karten",
+            "medium": "Mittlere Karten",
+            "large": "Große Karten",
+            "list": "Liste"
+        },
         "listControls": {
             "show": "Anzeigen",
             "sortBy": "Sortieren nach:",

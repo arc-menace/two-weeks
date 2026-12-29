@@ -36,6 +36,7 @@
                     v-model:sort="view.sort"
                     :counts="counts"
                 />
+                <CompanyLayoutMenu v-if="companies.length > 0" v-model="layout" />
 
                 <AppButton
                     variant="flat"
@@ -52,12 +53,14 @@
 
             <div :class="SCROLLER" data-tour="companies-list">
                 <!-- A search is one ranked list: sections would put a weak match above the best one. -->
-                <div v-if="searching && results.length > 0" :class="GRID">
-                    <CompanyCard
+                <div v-if="searching && results.length > 0" :class="CONTAINER[layout]">
+                    <component
+                        :is="layout === 'list' ? CompanyRow : CompanyCard"
                         v-for="company in results"
                         :key="company.id"
                         :company="company"
                         :applications="applicationsAt(company)"
+                        v-bind="sizeProp"
                     />
                 </div>
 
@@ -73,13 +76,15 @@
                                 }}
                             </span>
                         </h2>
-                        <div :class="GRID">
-                            <CompanyInPlayCard
+                        <div :class="CONTAINER[layout]">
+                            <component
+                                :is="layout === 'list' ? CompanyInPlayRow : CompanyInPlayCard"
                                 v-for="{ company, inPlay } in shownInPlay"
                                 :key="company.id"
                                 :company="company"
                                 :in-play="inPlay"
                                 :now="now"
+                                v-bind="sizeProp"
                             />
                         </div>
                         <AppButton
@@ -106,12 +111,14 @@
                                 {{ sections.applied.length }}
                             </span>
                         </h2>
-                        <div :class="GRID">
-                            <CompanyCard
+                        <div :class="CONTAINER[layout]">
+                            <component
+                                :is="layout === 'list' ? CompanyRow : CompanyCard"
                                 v-for="company in sections.applied"
                                 :key="company.id"
                                 :company="company"
                                 :applications="applicationsAt(company)"
+                                v-bind="sizeProp"
                             />
                         </div>
                     </section>
@@ -126,7 +133,7 @@
                                 {{ sections.notApplied.length }}
                             </span>
                         </h2>
-                        <div class="bg-card rounded-card shadow-card overflow-hidden">
+                        <div :class="CONTAINER.list">
                             <CompanyRow
                                 v-for="company in sections.notApplied"
                                 :key="company.id"
@@ -152,10 +159,13 @@ import { useRoute, useRouter } from 'vue-router'
 
 import CompanyCard from '../components/company/CompanyCard.vue'
 import CompanyInPlayCard from '../components/company/CompanyInPlayCard.vue'
+import CompanyInPlayRow from '../components/company/CompanyInPlayRow.vue'
+import CompanyLayoutMenu from '../components/company/CompanyLayoutMenu.vue'
 import CompanyListControls from '../components/company/CompanyListControls.vue'
 import CompanyResearchQueue from '../components/company/CompanyResearchQueue.vue'
 import CompanyRow from '../components/company/CompanyRow.vue'
 import NewCompanyModal from '../components/company/NewCompanyModal.vue'
+import { useCompanyLayout, type CompanyLayout } from '../composables/companyLayout'
 import { useDevOptions } from '../composables/devTools'
 import { useNow } from '../composables/now'
 import { formatNumber, t } from '../i18n'
@@ -180,7 +190,13 @@ import PageTabs from '../components/ui/PageTabs.vue'
 // The top padding is inside it, so the list scrolls up to the header's line, not short of it.
 const SCROLLER =
     '-ms-page-gap ps-page-gap -mb-page-gap pt-3 pb-6 min-h-0 flex-1 overflow-y-auto pe-bar-gap'
-const GRID = 'grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4'
+// The list is the @container its rows drop columns by.
+const CONTAINER: Record<CompanyLayout, string> = {
+    small: 'grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3',
+    medium: 'grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4',
+    large: 'grid grid-cols-[repeat(auto-fill,minmax(min(400px,100%),1fr))] gap-4',
+    list: '@container bg-card rounded-card shadow-card overflow-hidden',
+}
 const HEADING = 'mb-2 flex items-baseline gap-2 px-1 text-sm font-semibold'
 // Two rows at most window widths: past that the highlight is a wall of its own.
 const IN_PLAY_LIMIT = 6
@@ -219,6 +235,9 @@ const adding = ref(false)
 const search = ref('')
 const allInPlay = ref(false)
 const view = companyStore.listView
+const layout = useCompanyLayout()
+/** Rows have no size, and would put one on their button as an attribute. */
+const sizeProp = computed(() => (layout.value === 'list' ? {} : { size: layout.value }))
 
 const dev = useDevOptions(t('pages.companies.dev.title'), {
     empty: { toggle: t('pages.companies.dev.showEmpty') },

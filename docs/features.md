@@ -279,7 +279,7 @@ slide in the direction of travel.
 - ONB-36: The tour's popover has a 2px border in the brand color.
 - ONB-37: What the tour asks the user to press is ringed: two rings in its shape (on the page, with corners at least as
   round as a card's) keep growing out of it and fading. That is "Next" ("Done") on every stop that has one,
-  "Add" and "Add event" on the stops waiting for them, and on the Companies stop the first company card
+  "Add" and "Add event" on the stops waiting for them, and on the Companies stop the first company card or row
   (Lumen Robotics in the example), though any company still moves the tour on. With reduced motion, one
   still ring marks each instead.
 - ONB-41: The rings stay whole: near the window's edge they grow only as far as 2px short of it ("Add" on
@@ -1291,8 +1291,8 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   instead, when it has one that is a web address. The tooltip is the name, the url and "Ctrl+click to
   open the website" ("⌘-click to open the website" on macOS), or the name alone without a website.
 - COMP-LIST-2: Search ranks by name (3), notes (2) and website (1) matches, best first, ties in the
-  chosen sort's order (COMP-LIST-19). Results are one grid of cards with no sections, within the
-  chosen Show filter. Empty states: "No companies yet." and "No companies match "<term>"."
+  chosen sort's order (COMP-LIST-19). Results are one grid of cards (rows in the List layout) with no
+  sections, within the chosen Show filter. Empty states: "No companies yet." and "No companies match "<term>"."
 - COMP-LIST-3: The primary + button ("Add company") opens a modal with Website and Name. Create is disabled until a name or a
   valid website is entered. A website needs no scheme: "google.com" and "www.google.com" are valid. Creating goes to the new company's page, and saves the website so the
   profile and logo lookups run.
@@ -1307,7 +1307,7 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   name is replaced when the website changes.
 - COMP-LIST-8: With Name blank, the placeholder shows the host's name and Create uses it, without
   waiting for the site. Create or closing the modal cancels a read still running.
-- COMP-LIST-9: Each card (not an In play card or a row) shows how many applications the user has at
+- COMP-LIST-9: Each card (not an In play card; for rows see COMP-LIST-24) shows how many applications the user has at
   that company in any job search, as the company or the agency: "No applications" (a search result
   only), "1 application" or "<n> applications".
 - COMP-LIST-11: With AI features on, "Allow web search" on (SET-101) and a provider that can search the web (any but Local model),
@@ -1355,10 +1355,24 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   last until the app restarts. A choice that lists no companies reads "No companies with
   applications yet." or "Every company has an application."
 - COMP-LIST-20: The page has no visible title. One row above the list holds, left to right, search
-  ("Search companies"), the groups (COMP-LIST-19) and the + button right after them; it never wraps.
-- COMP-LIST-21: When that row is narrower than 72rem, the groups become two dropdowns: "All (<n>)",
+  ("Search companies"), the groups (COMP-LIST-19), the layout button (COMP-LIST-22) and the + button right
+  after them; it never wraps.
+- COMP-LIST-21: When that row is narrower than 75rem, the groups become two dropdowns: "All (<n>)",
   "With applications (<n>)", "No applications (<n>)" and "Sort: Recent activity", "Sort: Name",
   "Sort: Rating", "Sort: Open roles". They hold the same choices as the groups.
+- COMP-LIST-22: (sc-799) The layout button, hidden with no companies, shows the current layout's icon and is
+  named "Layout: Medium cards" (or the current one). Its menu holds "Small cards", "Medium cards" (the
+  default), "Large cards" and "List", the current one ticked. Picking one closes the menu and applies at
+  once. The choice survives restarts (per machine).
+- COMP-LIST-23: (sc-799) The card layouts size the "In play", "Other applications" and search result cards.
+  Medium is as COMP-LIST-9, COMP-LIST-17 and COMP-LIST-18 describe. A small card leaves out the second line
+  and the open roles; a large one adds up to two lines of the company's own description (its site's, else
+  Wikidata's) when the profile has one. An In play card says the same at every size, with a 36, 48 or 64px
+  logo. "No applications yet" is rows in every layout.
+- COMP-LIST-24: (sc-799) In List every section and the search results are rows. An In play row holds what its
+  card does; the others hold COMP-LIST-18's columns and the application count, which "No applications yet"
+  leaves out. In play rows drop the job title when the list is narrower than 50rem, and how long ago the
+  step was under 44rem, where rows with a count drop the open roles.
 
 ### Company page
 
@@ -3717,7 +3731,7 @@ Mod is Ctrl on Windows and Linux, Cmd on macOS. Shortcuts run only on their page
 - A11Y-10: Shift+F10 or the Menu key on a focused element opens its context menu under that element. Up
   and Down move through items (wrapping), Home and End jump to the ends, Tab closes the menu, and Escape
   returns focus to where it was.
-- A11Y-11: A popover menu (Add to calendar, Documents "Add") focuses its first item on open; Up and Down
+- A11Y-11: A popover menu (Add to calendar, Documents "Add", the Companies layout) focuses its first item on open; Up and Down
   move, and Escape returns focus to the button that opened it.
 - A11Y-12: Opening a ConfirmButton's popover focuses its cancel button.
 - A11Y-13: Company cards, In play cards and company rows are buttons: Tab reaches each and Enter opens the

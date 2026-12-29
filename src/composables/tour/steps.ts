@@ -134,7 +134,7 @@ const STEPS: StepFields[] = [
         route: '/companies',
         waitsForClick: 'companies-list',
         // The first is Lumen Robotics in the example, the company the later stops open on Back.
-        suggests: '.tw-card-link',
+        suggests: '.tw-card-link, .company-row',
     },
     {
         id: 'companyDetails',

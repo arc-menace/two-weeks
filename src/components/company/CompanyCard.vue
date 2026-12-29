@@ -4,12 +4,12 @@
         class="tw-card-link bg-card rounded-card shadow-card text-ink w-full overflow-hidden text-start"
         @click="open"
     >
-        <div class="flex flex-col gap-3 p-4">
+        <div class="flex flex-col" :class="CARD_LOOK[size].body">
             <div class="flex items-center gap-3">
-                <CompanyLogo :company="company" :size="40" />
+                <CompanyLogo :company="company" :size="LOGO[size]" />
 
                 <div class="min-w-0">
-                    <h3 class="text-base leading-snug font-semibold">
+                    <h3 class="leading-snug font-semibold" :class="CARD_LOOK[size].name">
                         <!-- Enter taken on keydown, as a native click from Ctrl/Cmd+Enter isn't reliable. -->
                         <button
                             type="button"
@@ -20,11 +20,15 @@
                             {{ company.name }}
                         </button>
                     </h3>
-                    <p v-if="summary" class="truncate text-sm text-ink-soft">
+                    <p v-if="summary && size !== 'small'" class="truncate text-sm text-ink-soft">
                         {{ summary }}
                     </p>
                 </div>
             </div>
+
+            <p v-if="size === 'large' && tagline" class="text-ink-soft line-clamp-2 text-sm">
+                {{ tagline }}
+            </p>
 
             <div class="text-ink-soft flex items-center gap-3 text-xs whitespace-nowrap">
                 <span v-if="company.reviewsRating !== null" class="flex items-center gap-1">
@@ -32,7 +36,7 @@
                     <span class="sr-only">{{ $t('company.card.rated') }}</span>
                     {{ formatRating(company.reviewsRating) }}
                 </span>
-                <span v-if="roles">{{ roles }}</span>
+                <span v-if="roles && size !== 'small'">{{ roles }}</span>
                 <span class="ms-auto truncate">{{ applicationCountLabel(applications) }}</span>
             </div>
         </div>
@@ -45,19 +49,30 @@ import { computed } from 'vue'
 
 import CompanyLogo from './CompanyLogo.vue'
 import IconStar from '../../assets/icons/star.svg?component'
+import { CARD_LOOK, type CompanyCardSize } from '../../composables/companyLayout'
 import { useCompanyOpen } from '../../composables/companyOpen'
 import type { Company } from '../../models'
-import { applicationCountLabel, companySummary, openRolesLabel } from '../../shared/companyList'
+import {
+    applicationCountLabel,
+    companySummary,
+    companyTagline,
+    openRolesLabel,
+} from '../../shared/companyList'
 import { formatRating } from '../../shared/companyRating'
 
 const props = defineProps<{
     company: Company
     /** Applications there in any job search, as the company or the agency. */
     applications: number
+    /** Small drops the summary and open roles, which don't fit; large adds the tagline. */
+    size: CompanyCardSize
 }>()
+
+const LOGO: Record<CompanyCardSize, number> = { small: 32, medium: 40, large: 56 }
 
 const { open, hint } = useCompanyOpen(() => props.company)
 
 const summary = computed(() => companySummary(props.company))
+const tagline = computed(() => companyTagline(props.company))
 const roles = computed(() => openRolesLabel(props.company))
 </script>
