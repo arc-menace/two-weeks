@@ -184,12 +184,17 @@
             "listed": "Publicado",
             "pay": "Sueldo",
             "benefits": "Prestaciones",
+            "origin": "Origen",
             "editDetails": "Editar detalles",
             "onsiteDays": "{workplace}, {count} día presencial | {workplace}, {count} días presenciales",
             "contractMonths": "{engagement}, {count} mes | {engagement}, {count} meses",
             "noTravel": "Sin viajes",
             "travelUpTo": "Hasta {percent}% de viajes",
             "posted": "Publicada el {date}"
+        },
+        "originField": {
+            "label": "Origen",
+            "placeholder": "Cómo la encontraste"
         },
         "questionsSection": {
             "title": "Preguntas de la postulación",
@@ -3166,6 +3171,16 @@
         }
     },
     "shared": {
+        "applicationTracker": {
+            "origins": {
+                "jobBoard": "Bolsa de trabajo en línea",
+                "recruiter": "Reclutador(a)",
+                "referral": "Recomendación",
+                "event": "Evento",
+                "coldEmailSent": "Correo en frío que enviaste",
+                "coldEmailReceived": "Correo en frío que recibiste"
+            }
+        },
         "telemetry": {
             "description": "Los reportes de fallas van a Sentry; las funciones que usas y los sitios de empleo de donde vienen tus vacantes van a Aptabase. Nada que te identifique, y nada de tus notas, contactos ni CV."
         },
@@ -4523,6 +4538,7 @@
                     "location": "la ubicación debe ser texto",
                     "note": "la nota debe ser texto",
                     "notes": "las notas deben ser texto",
+                    "origin": "el origen debe ser texto",
                     "phone": "el teléfono debe ser texto",
                     "profileUrl": "la URL del perfil debe ser texto",
                     "quantityUnit": "la unidad de la cantidad debe ser texto",

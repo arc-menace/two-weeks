@@ -352,6 +352,16 @@ describe('CreateApplication', () => {
         expect(without.notes).toBeNull()
     })
 
+    it('saves the origin when given, and none otherwise', async () => {
+        const search = await makeJobSearch()
+        const create = async (origin?: string) =>
+            live(await CreateApplication({ jobSearchId: search.id, jobListing: listing, origin }))
+        expect((await create('recruiter')).origin).toBe('recruiter')
+        expect((await create(' A sign in the window ')).origin).toBe('A sign in the window')
+        expect((await create('  ')).origin).toBeNull()
+        expect((await create()).origin).toBeNull()
+    })
+
     it('copies text, icon and colour off the live "saved" kind option', async () => {
         const search = await makeJobSearch()
         await makeApplicationStatusOption({
@@ -585,6 +595,17 @@ describe('UpdateApplicationTracker', () => {
 
         const cleared = await UpdateApplicationTracker({ ...updated, notes: null })
         expect((await live(cleared.id)).notes).toBeNull()
+    })
+
+    it('writes the origin, with blank as none', async () => {
+        const tracker = await live((await makeApplicationTracker()).id)
+        expect(tracker.origin).toBeNull()
+
+        const updated = await UpdateApplicationTracker({ ...tracker, origin: 'referral' })
+        expect(updated.origin).toBe('referral')
+
+        const cleared = await UpdateApplicationTracker({ ...updated, origin: ' ' })
+        expect((await live(cleared.id)).origin).toBeNull()
     })
 
     it('refuses a deleted tracker', async () => {

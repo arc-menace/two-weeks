@@ -31,6 +31,8 @@ export const applicationTrackerTable = sqliteTable(
 
         favorite: integer({ mode: 'boolean' }).notNull().default(false),
         notes: text(),
+        // How the user found the job: a value of APPLICATION_ORIGINS, or their own text.
+        origin: text(),
         //When the offer-accepted celebration showed, so it shows once. Cleared when the last accepted step is deleted.
         celebratedAt: text(), //datetime
     },

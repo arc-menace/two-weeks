@@ -184,12 +184,17 @@
             "listed": "Annonce",
             "pay": "Rémunération",
             "benefits": "Avantages",
+            "origin": "Origine",
             "editDetails": "Modifier les détails",
             "onsiteDays": "{workplace}, {count} jour sur site | {workplace}, {count} jours sur site",
             "contractMonths": "{engagement}, {count} mois | {engagement}, {count} mois",
             "noTravel": "Aucun déplacement",
             "travelUpTo": "Jusqu’à {percent} % de déplacements",
             "posted": "Publiée le {date}"
+        },
+        "originField": {
+            "label": "Origine",
+            "placeholder": "Comment vous l’avez trouvée"
         },
         "questionsSection": {
             "title": "Questions de candidature",
@@ -3166,6 +3171,16 @@
         }
     },
     "shared": {
+        "applicationTracker": {
+            "origins": {
+                "jobBoard": "Site d’emploi en ligne",
+                "recruiter": "Recruteur",
+                "referral": "Recommandation",
+                "event": "Événement",
+                "coldEmailSent": "E-mail spontané envoyé",
+                "coldEmailReceived": "E-mail spontané reçu"
+            }
+        },
         "telemetry": {
             "description": "Les rapports de plantage vont à Sentry ; les fonctionnalités que vous utilisez et les sites d’emploi d’où viennent vos annonces vont à Aptabase. Rien qui permette de vous identifier, et aucun contenu de vos notes, contacts ou CV."
         },
@@ -4523,6 +4538,7 @@
                     "location": "le lieu doit être du texte",
                     "note": "la note doit être du texte",
                     "notes": "les notes doivent être du texte",
+                    "origin": "l’origine doit être du texte",
                     "phone": "le téléphone doit être du texte",
                     "profileUrl": "l’URL du profil doit être du texte",
                     "quantityUnit": "l’unité de quantité doit être du texte",

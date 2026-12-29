@@ -118,6 +118,7 @@ function tracker(
         favorite: seq % 3 === 1,
         notes: null,
         folderId: null,
+        origin: null,
         celebratedAt: null,
     }
 }

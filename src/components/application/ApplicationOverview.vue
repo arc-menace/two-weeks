@@ -50,6 +50,11 @@
                 {{ benefits.join(' · ') }}
             </p>
 
+            <p v-if="origin.trim()" class="mt-0.5 text-sm">
+                <span class="text-ink-soft">{{ $t('application.overview.origin') }}</span>
+                {{ origin }}
+            </p>
+
             <ul v-if="draft.skills.length" class="m-0 mt-2 flex list-none flex-wrap gap-1 p-0">
                 <li v-for="skill in draft.skills" :key="skill.name">
                     <SkillChip :name="skill.name" :years="skill.years" at-least tone="neutral" />
@@ -109,6 +114,8 @@ const props = defineProps<{
     tracker: ApplicationTracker
     draft: JobListingDraft
     payDraft: CompensationDraft
+    /** As the user reads it, not as stored. */
+    origin: string
     company: Company | null
     hirer: Company | null
     now: Date

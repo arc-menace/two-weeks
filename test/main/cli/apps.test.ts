@@ -228,6 +228,18 @@ describe('editing an application', () => {
         expect((await read(tracker.id)).notes).toBeNull()
     })
 
+    it('saves the origin by value or label, else as given, and leaves the notes alone', async () => {
+        await editApp(app, tracker.id, { notes: 'Call back' })
+        await editApp(app, tracker.id, { origin: 'Online job board' })
+        expect(await read(tracker.id)).toMatchObject({ origin: 'jobBoard', notes: 'Call back' })
+        await editApp(app, tracker.id, { origin: 'Union hall' })
+        expect((await read(tracker.id)).origin).toBe('Union hall')
+        await editApp(app, tracker.id, { notes: 'Called' })
+        expect((await read(tracker.id)).origin).toBe('Union hall')
+        await editApp(app, tracker.id, { origin: '' })
+        expect(await read(tracker.id)).toMatchObject({ origin: null, notes: 'Called' })
+    })
+
     it('refuses no flags, and the handler refuses an empty title', async () => {
         const none = await failure(() => editApp(app, tracker.id, {}))
         expect(none.message).toMatch(/^Nothing to change\. Give --title, --company, /)
