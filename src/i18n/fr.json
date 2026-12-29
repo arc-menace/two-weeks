@@ -66,7 +66,9 @@
             "signature": "Choisir votre signature",
             "exportDocument": "Exporter le document",
             "importApplications": "Importer des candidatures",
-            "importResume": "Importer depuis un CV"
+            "importResume": "Importer depuis un CV",
+            "exportFolder": "Choisir un dossier pour l’export",
+            "exportWorkbook": "Exporter les données"
         },
         "filters": {
             "images": "Images",
@@ -80,7 +82,8 @@
             "spreadsheets": "Feuilles de calcul",
             "resumes": "CV",
             "zip": "Archive ZIP",
-            "backups": "Sauvegardes"
+            "backups": "Sauvegardes",
+            "workbook": "Classeur Excel"
         },
         "logWindowTitle": "Journaux de two weeks"
     },
@@ -3017,9 +3020,33 @@
             "customLinkHint": "Un lien qui ajoute un événement à votre calendrier.",
             "link": "Lien"
         },
+        "dataExportDialog": {
+            "title": "Exporter les données",
+            "include": "Éléments à exporter",
+            "applications": "Candidatures",
+            "companies": "Entreprises",
+            "contacts": "Contacts",
+            "format": "Format",
+            "excel": "Excel",
+            "csv": "CSV",
+            "excelHint": "Un classeur avec une feuille pour chacun.",
+            "csvHint": "Un nouveau dossier avec un fichier CSV pour chacun.",
+            "jobSearch": "Candidatures de",
+            "allSearches": "Toutes les recherches d’emploi",
+            "longText": "Inclure les descriptions et les notes",
+            "nothingChosen": "Choisissez au moins un élément à exporter.",
+            "export": "Exporter…"
+        },
         "dataSettings": {
             "importTitle": "Importer des candidatures",
             "importButton": "Importer des candidatures…",
+            "exportTitle": "Exporter les données",
+            "exportHint": "Vos candidatures, entreprises et contacts dans un classeur Excel ou des fichiers CSV.",
+            "exportButton": "Exporter…",
+            "exported": "Exporté : {tables}.",
+            "exportedApplications": "{count} candidature | {count} candidatures",
+            "exportedCompanies": "{count} entreprise | {count} entreprises",
+            "exportedContacts": "{count} contact | {count} contacts",
             "backupTitle": "Sauvegarder",
             "backupHint": "Sauvegarde tout sauf vos dossiers de CV, que vous pouvez copier vous-même.",
             "backupButton": "Sauvegarder maintenant…",
@@ -4845,6 +4872,12 @@
                     "logo": "Ce fichier n’est pas une image utilisable comme logo. Formats acceptés : {formats}.",
                     "photo": "Ce fichier n’est pas une image utilisable comme photo. Formats acceptés : {formats}."
                 }
+            }
+        },
+        "export": {
+            "dataExport": {
+                "nothingChosen": "Choisissez au moins un élément à exporter.",
+                "saveFailed": "Impossible d’enregistrer l’export dans {path}. Si un fichier s’y trouve ouvert dans un autre programme, fermez-le et réessayez."
             }
         }
     }

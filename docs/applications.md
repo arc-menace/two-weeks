@@ -443,3 +443,31 @@ dates and numbers as their cell types. A stop or a CLI error keeps the batches d
 **One transaction per row.** A bad row fails alone. New status options are created before any row; a new
 company is created inside the first row that names it and reused after that row commits, so a failed row
 leaves no company behind.
+
+## Data export
+
+Applications, companies and contacts for use in a spreadsheet (sc-67, SET-115 to SET-119): `main/export/`
+(`dataExport.ts` reads and saves, `exportTables.ts` the columns, `exportFiles.ts` the bytes, `workbookStyle.ts` the
+colors), `components/settings/DataExportDialog.vue`. A backup (data.md) is the copy to restore from.
+
+**Headers and type names are English in every language**, since the import matches English only. `exportTables.ts`
+takes the shared fields' headers from `IMPORT_FIELDS`, and a test maps them back.
+
+**The status is the current one, not the timeline.** Steps don't fit one row per application.
+
+**Pay is in the file twice**: as numbers to sort and sum, and as one "Pay" text the import reads. The text is
+unformatted ("120000-150000 USD / year") so it doesn't depend on the format locale.
+
+**SheetJS writes the workbook and `workbookStyle.ts` edits its XML.** The free build writes no fills, frozen rows,
+conditional formats or dropdowns, and a second spreadsheet library for those wasn't worth it. Each edit throws when
+the XML it expects is missing, so a SheetJS upgrade fails the tests rather than losing the styling. Status colors are
+conditional formats, so they follow the dropdown. Its options are on a hidden "Statuses" sheet, since a list written
+in the rule itself stops at 255 characters.
+
+**A csv marks text that would run as a formula with a leading '.** Listing text comes from websites. The import drops
+the mark. The csv has a BOM, without which Excel garbles accents.
+
+**Known gaps:** pay in a currency the import doesn't read (`CODE` in `listing/pay.ts`, so JPY) and one-time base pay
+export but don't import, and pay with only a minimum comes back with it as the maximum too. An
+application with an offer exports the offer's pay, which the import saves as the listing's. Origin exports but the
+import doesn't read it. Status history, work experience, the journal and resumes aren't exported.

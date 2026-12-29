@@ -114,6 +114,7 @@ import {
 import type { ResumeBuildInput } from '../../shared/resumeBuild'
 import type { ResumeValidationChange, ResumeValidationPatch } from '../../shared/resumeValidation'
 import type { ShortcutsChange, ShortcutsPatch } from '../../shared/shortcuts'
+import { EXPORT_FORMATS, EXPORT_TABLES, type DataExportOptions } from '../../shared/dataExport'
 import type { WorkSearchRange } from '../../shared/workSearchReport'
 import { RENDERER_CRASH_ORIGINS, type ErrorParts } from '../../shared/telemetry'
 import { chatReviewCheck } from '../ai/chatTranscripts'
@@ -1083,6 +1084,18 @@ export const PARAMS: { [K in keyof IpcContract]: ParamChecks<Parameters<IpcContr
     'bugReport:details': [],
     'bugReport:save': [],
     'logs:openFolder': [],
+
+    'export:save': [
+        [
+            'options',
+            object<DataExportOptions>({
+                tables: array(oneOf(...EXPORT_TABLES)),
+                format: oneOf(...EXPORT_FORMATS),
+                jobSearchId: nullableText,
+                longText: bool,
+            }),
+        ],
+    ],
 
     'backup:save': [],
     'backup:openFile': [],

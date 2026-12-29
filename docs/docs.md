@@ -6,7 +6,7 @@ Structure, decisions and known gaps, one file per area. Record why, not what the
 - `testing.md` — test layout, helpers, rules, smoke subset, verify, CI, the pre-commit and post-checkout hooks, mutation testing
 - `data.md` — the database and models; `db-model-changes.md` is the checklist for a schema change
 - `home.md` — the week board, the goal in the sidebar, what waits on the user
-- `applications.md` — the applications list, the timeline, calendar export, the work search report, listing and spreadsheet import
+- `applications.md` — the applications list, the timeline, calendar export, the work search report, listing and spreadsheet import, data export
 - `companies.md` — logos and images, the profile lookup, the company page
 - `renderer.md` — tabs, shortcuts, undo, drafts and other mechanisms shared across pages
 - `i18n.md` — the message catalog, where text goes, errors across IPC, formatting, the rules for translation

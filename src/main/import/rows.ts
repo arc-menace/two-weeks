@@ -80,12 +80,14 @@ const figure = (digits: string | undefined, k: string | undefined) =>
 function numericPay(value: string): ParsedPay | null {
     const symbol = value.match(/[$£€]/)?.[0]
     const currency = CODE_MATCH.exec(value)?.[1]?.toUpperCase() ?? (symbol ? SYMBOLS[symbol] : null)
-    const stripped = value.replace(/[$£€]/g, '').replace(CODE_MATCH, '').trim()
+    const upTo = /^up\s+to\s+/i
+    const stripped = value.replace(upTo, '').replace(/[$£€]/g, '').replace(CODE_MATCH, '').trim()
     const match = BARE_PAY.exec(stripped)
     if (!match) return null
     const low = figure(match[1], match[2])
     const high = figure(match[3], match[4]) ?? low
-    return payFromNumbers(low, high, currency, match[5] ?? null)
+    const pay = payFromNumbers(low, high, currency, match[5] ?? null)
+    return pay && upTo.test(value) && match[3] === undefined ? { ...pay, min: null } : pay
 }
 
 /** Null for a blank cell, undefined for one that can't be read as pay. */

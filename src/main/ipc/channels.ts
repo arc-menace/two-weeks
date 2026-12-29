@@ -281,6 +281,7 @@ export type WindowChannel =
     | 'report:saveWorkSearch'
     | 'bugReport:save'
     | 'logs:openFolder'
+    | 'export:save'
     | 'backup:save'
     | 'backup:openFile'
     | 'backup:restore'

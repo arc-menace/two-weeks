@@ -329,8 +329,8 @@ a NOT NULL key (a live tracker's listing) is kept. Hard deletes announce nothing
   every page through the WAL, hence the `wal_checkpoint(TRUNCATE)` after; a reader still open can make that
   busy (logged; a later checkpoint finishes it). Measured on a 100 MB test db: 60k rows purged in ~1s, a
   no-op purge 25ms, VACUUM of 50 MB ~0.15s. Nothing waits on it but later writes in the queue.
-- Exports (the .ics files, `journal export`, an exported PDF's name) build only from live reads, so none
-  carries a deleted row inside the window either; a test pins each. Data Export (sc-67) must do the same, and
+- Exports (the .ics files, `journal export`, an exported PDF's name, Data Export) build only from live reads, so none
+  carries a deleted row inside the window either; a test pins each, and
   "Back up now" does; the automatic backups keep them, and expire instead (Backups).
 - The FK check on a hard delete can't use a partial index, so `applicationTracker.jobListingId` and both
   `compensationId` keys have a plain index beside their partial unique one (5s to 0.4s for 30k rows).

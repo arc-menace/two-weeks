@@ -66,7 +66,9 @@
             "signature": "Unterschrift auswählen",
             "exportDocument": "Dokument exportieren",
             "importApplications": "Bewerbungen importieren",
-            "importResume": "Aus Lebenslauf importieren"
+            "importResume": "Aus Lebenslauf importieren",
+            "exportFolder": "Ordner für den Export auswählen",
+            "exportWorkbook": "Daten exportieren"
         },
         "filters": {
             "images": "Bilder",
@@ -80,7 +82,8 @@
             "spreadsheets": "Tabellen",
             "resumes": "Lebensläufe",
             "zip": "Zip-Archiv",
-            "backups": "Sicherungen"
+            "backups": "Sicherungen",
+            "workbook": "Excel-Arbeitsmappe"
         },
         "logWindowTitle": "two weeks Logs"
     },
@@ -3017,9 +3020,33 @@
             "customLinkHint": "Ein Link, der einen Termin zu deinem Kalender hinzufügt.",
             "link": "Link"
         },
+        "dataExportDialog": {
+            "title": "Daten exportieren",
+            "include": "Was exportiert wird",
+            "applications": "Bewerbungen",
+            "companies": "Unternehmen",
+            "contacts": "Kontakte",
+            "format": "Format",
+            "excel": "Excel",
+            "csv": "CSV",
+            "excelHint": "Eine Arbeitsmappe mit je einem Blatt.",
+            "csvHint": "Ein neuer Ordner mit je einer CSV-Datei.",
+            "jobSearch": "Bewerbungen aus",
+            "allSearches": "Alle Jobsuchen",
+            "longText": "Beschreibungen und Notizen einschließen",
+            "nothingChosen": "Wähle mindestens einen Bereich zum Exportieren aus.",
+            "export": "Exportieren …"
+        },
         "dataSettings": {
             "importTitle": "Bewerbungen importieren",
             "importButton": "Bewerbungen importieren …",
+            "exportTitle": "Daten exportieren",
+            "exportHint": "Deine Bewerbungen, Unternehmen und Kontakte als Excel-Arbeitsmappe oder CSV-Dateien.",
+            "exportButton": "Exportieren …",
+            "exported": "Exportiert: {tables}.",
+            "exportedApplications": "{count} Bewerbung | {count} Bewerbungen",
+            "exportedCompanies": "{count} Unternehmen | {count} Unternehmen",
+            "exportedContacts": "{count} Kontakt | {count} Kontakte",
             "backupTitle": "Sichern",
             "backupHint": "Sichert alles außer deinen Lebenslauf-Ordnern. Die kannst du selbst kopieren.",
             "backupButton": "Jetzt sichern …",
@@ -4845,6 +4872,12 @@
                     "logo": "Diese Datei ist kein Bild, das die App als Logo verwenden kann. Unterstützte Formate: {formats}.",
                     "photo": "Diese Datei ist kein Bild, das die App als Foto verwenden kann. Unterstützte Formate: {formats}."
                 }
+            }
+        },
+        "export": {
+            "dataExport": {
+                "nothingChosen": "Wähle mindestens einen Bereich zum Exportieren aus.",
+                "saveFailed": "Der Export konnte nicht unter {path} gespeichert werden. Falls dort eine Datei in einem anderen Programm geöffnet ist, schließe sie und versuche es erneut."
             }
         }
     }

@@ -2605,13 +2605,15 @@ says so.
 - [ ] Start an interview reply and suspend the CLI (`kill -STOP <pid>`, Windows: Resource Monitor > Suspend process) for 3 minutes → "The AI sent nothing for 3 minutes, so the app stopped waiting for this reply. <Retry>."; resume the process → late text never shows; Send works again in the same session. Repeat the stall on the next reply → after that error the next message starts a new session.
 - [ ] (packaged build) Launch from Finder / desktop launcher with Claude Code installed via npm under Homebrew Node, nvm, fnm or Volta (macOS/Linux) or npm/pnpm global (Windows, also off the app's PATH) → "Claude Code" listed with its version in onboarding and Settings; AI tasks run without "The Claude CLI exited unexpectedly (code 127)".
 
-### T-SET-15: Data: import, backup, old AI conversations, usage data
+### T-SET-15: Data: import, export, backup, old AI conversations, usage data
 
-**Manual:** [ ] · **Automated UI:** Partial — DataSettings.test.ts (backup and restore only)
-**Covers:** SET-24, SET-47, SET-80–82, SET-105–109
+**Manual:** [ ] · **Automated UI:** Partial — DataSettings.test.ts (backup and restore only), DataExportDialog.test.ts
+**Covers:** SET-24, SET-47, SET-80–82, SET-105–109, SET-115–119
 **Setup:** some AI interviews / kept AI chats, one untouched for 30+ days (back-date the system clock or edit `updatedAt` in `npm run db:studio`).
 
 - [ ] "Data" > "Import applications" > "Import applications…" → the import dialog opens (APPS-IMP-1); Escape closes it.
+- [ ] "Export data" > "Export…" → everything checked, Excel. Export → save dialog in Downloads; open the file in Excel with no repair prompt: a sheet each, header filled and frozen, statuses colored; pick another status from a cell's dropdown → its color changes. Export again over the open file → the "Couldn't save the export" message.
+- [ ] Same with "CSV" → pick a folder → "two weeks export <date>" in it with three files; accents read right in Excel. Import `applications.csv` into an empty search → same applications.
 - [ ] "Back up now…" → save dialog in Downloads named "two weeks backup <date>.zip"; Cancel → nothing. Save → "Backup saved."
 - [ ] Delete an application and change a company logo, then "Restore from file…" with that zip → "Restore this backup?" names its date; Cancel → nothing. "Restore and restart" → a packaged build comes back by itself (start a dev build again); the application and logo are back, and `backups/` in the profile has a `before-restore-….zip`.
 - [ ] Again with unsaved edits in a resume tab, and keep them at the quit's prompt → the app stays open; quit and relaunch → nothing was restored.
@@ -3466,6 +3468,7 @@ Every `.vue` file under `src/components/` and `src/pages/`, and the flows that r
 | `settings/AboutSettings.vue` | T-ONB-1, T-ONB-3, T-SET-16 |
 | `settings/AiPromptSettings.vue` | T-SET-13 |
 | `settings/CalendarSettings.vue` | T-SET-7, T-CLI-11 |
+| `settings/DataExportDialog.vue` | T-SET-15 |
 | `settings/DataSettings.vue` | T-SET-15 |
 | `settings/GhostDaysField.vue` | T-ONB-1, T-SET-5 |
 | `settings/GoalAndGhostSettings.vue` | T-NAV-3, T-HOME-1, T-SET-5, T-BG-1, T-CLI-11 |

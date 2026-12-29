@@ -27,7 +27,9 @@ let wrapper: VueWrapper
 beforeEach(() => {
     api = fakeApi()
     useDeviceSettingsStore().settings = buildDeviceSettings()
-    wrapper = mount(DataSettings, { global: { stubs: { ImportApplicationsModal: true } } })
+    wrapper = mount(DataSettings, {
+        global: { stubs: { ImportApplicationsModal: true, DataExportDialog: true } },
+    })
 })
 
 afterEach(() => wrapper.unmount())

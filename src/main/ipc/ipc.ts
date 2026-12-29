@@ -58,6 +58,7 @@ import { encodeWireMessage } from '../../i18n/wire'
 import { t, uiLocale } from '../../i18n'
 import { LANGUAGE_CHANNEL } from '../../shared/language'
 import { OpenCalendarFile, SaveCalendarFile } from '../handlers/calendarHandler'
+import { SaveDataExport } from '../export/dataExport'
 import { SaveWorkSearchReport } from '../report/workSearchReport'
 import { SaveBugReport } from '../bugReport'
 import { SaveBackup } from '../backup/backupFile'
@@ -309,6 +310,21 @@ export function registerIpc(getWindow: () => BrowserWindow | null) {
         ),
     )
     wrap('logs:openFolder', () => OpenLogFolder((folder) => shell.openPath(folder)))
+    wrap('export:save', (options) =>
+        SaveDataExport(
+            options,
+            (defaultPath) =>
+                pickPath({
+                    title: t('dialogs.pick.exportFolder'),
+                    defaultPath,
+                    properties: ['openDirectory', 'createDirectory'],
+                }),
+            pickSavePath({
+                title: t('dialogs.pick.exportWorkbook'),
+                filters: [{ name: t('dialogs.filters.workbook'), extensions: ['xlsx'] }],
+            }),
+        ),
+    )
     wrap('backup:save', () =>
         SaveBackup(
             pickSavePath({

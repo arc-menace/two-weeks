@@ -156,6 +156,7 @@ import type {
     ResumeFolderRole,
 } from './resumeFolders'
 import type { LogEntry, LogSnapshot } from './logs'
+import type { DataExportCounts, DataExportOptions } from './dataExport'
 import type { WorkSearchRange } from './workSearchReport'
 import type { Message } from '../i18n'
 import type { ValidationResult } from './resumeValidation'
@@ -495,6 +496,10 @@ export type IpcContract = {
     'bugReport:save': () => Promise<boolean>
     /** Shows the folder main.log is in. */
     'logs:openFolder': () => Promise<void>
+
+    //Data Export (sc-67)
+    /** Saves a workbook, or a folder of csvs, where its dialog says; rows per table, or null when cancelled. */
+    'export:save': (options: DataExportOptions) => Promise<DataExportCounts | null>
 
     //Backup (sc-141) — see docs/data.md, "Backups"
     /** Saves everything the app stores as a zip through a dialog; false when it is cancelled. */
@@ -1046,6 +1051,9 @@ export const apiChannels = {
     getBugReportDetails: 'bugReport:details',
     saveBugReport: 'bugReport:save',
     openLogFolder: 'logs:openFolder',
+    //Data Export
+    saveDataExport: 'export:save',
+
     //Backup
     saveBackup: 'backup:save',
     openBackup: 'backup:openFile',
