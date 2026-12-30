@@ -101,7 +101,7 @@ The rules behind the importer, for when a row didn't come out the way you expect
 A file can be up to 20 MB and 5,000 rows a sheet.
 
 The fields are Job title, Company, Listing URL, Date applied, Current status, Location, Pay,
-Description, Notes, Employment type, Workplace type, Date posted, Travel and Seniority.
+Description, Notes, Employment type, Workplace type, Date posted, Travel, Seniority and Origin.
 
 ### How cells are read
 
@@ -114,6 +114,7 @@ Description, Notes, Employment type, Workplace type, Date posted, Travel and Sen
 | Employment type, Workplace type | Text is matched to the app's own values |
 | Travel | "25%", "up to 25%" and "10-20%" (the upper figure, 20). "none" and "no travel" are 0 |
 | Seniority | Labels such as "Senior", "Sr." and "Entry level" become the app's levels. A value the app doesn't know ("Band 4") is kept as written |
+| Origin | A value naming one of the Origin field's suggestions, such as "Referral", saves as that suggestion. Other text is kept as written |
 
 A value that can't be read is left empty, and the row has a warning in the review step.
 

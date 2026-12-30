@@ -260,6 +260,23 @@ describe('timeline', () => {
         expect(byTitle.B).toMatchObject({ travelPercent: null, seniority: null })
     })
 
+    // covers APPS-IMP-35
+    it('saves the origin on the application', async () => {
+        const search = await makeJobSearch()
+        const file = await csvFile([
+            ['Title', 'Origin'],
+            ['A', 'Referral'],
+            ['B', 'A friend'],
+            ['C', ''],
+        ])
+        const { token, choices } = await open(file, search.id)
+        await CommitImport(token, choices, [])
+        const origins = Object.fromEntries(
+            (await trackers()).map((t) => [t.jobListing.jobTitle, t.origin]),
+        )
+        expect(origins).toEqual({ A: 'referral', B: 'A friend', C: null })
+    })
+
     it('reads a percent-formatted xlsx cell by its percent, so 100% is not 1%', async () => {
         const search = await makeJobSearch()
         const sheet = XLSX.utils.aoa_to_sheet([

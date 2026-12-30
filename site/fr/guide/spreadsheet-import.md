@@ -105,8 +105,8 @@ Les règles derrière l’import, pour quand une ligne n’a pas donné ce que v
 Un fichier peut faire jusqu’à 20 Mo et 5 000 lignes par feuille.
 
 Les champs sont Intitulé du poste, Entreprise, URL de l’annonce, Date de candidature, Statut actuel, Lieu,
-Rémunération, Description, Notes, Temps de travail, Mode de travail, Date de publication, Déplacements et Niveau
-d’expérience.
+Rémunération, Description, Notes, Temps de travail, Mode de travail, Date de publication, Déplacements, Niveau
+d’expérience et Origine.
 
 ### Comment les cellules sont lues {#how-cells-are-read}
 
@@ -119,6 +119,7 @@ d’expérience.
 | Temps de travail, Mode de travail | Le texte est rapproché des valeurs de l’application |
 | Déplacements | « 25% », « up to 25% » et « 10-20% » (la valeur haute, 20). « none » et « no travel » donnent 0 |
 | Niveau d’expérience | Les libellés comme « Senior », « Sr. » et « Entry level » deviennent les niveaux de l’application. Une valeur que l’application ne connaît pas (« Band 4 ») est gardée telle quelle |
+| Origine | Une valeur qui nomme une suggestion du champ Origine, comme « Recommandation », est enregistrée comme cette suggestion. Tout autre texte est gardé tel quel |
 
 Une valeur qui ne peut pas être lue est laissée vide, et la ligne porte un avertissement à l’étape de
 vérification.

@@ -199,6 +199,17 @@ describe('readImportRow', () => {
         expect(read(['Engineer', 'N/A', null]).seniority).toBeNull()
     })
 
+    // covers APPS-IMP-35
+    it("reads an origin by the export's name or the field's own, and keeps other text", () => {
+        const read = (origin: string | null) =>
+            readShown({ row: 2, cells: ['Engineer', origin] }, { jobTitle: 0, origin: 1 }).origin
+        expect(read('Cold email sent')).toBe('coldEmailSent')
+        expect(read('cold email you sent')).toBe('coldEmailSent')
+        expect(read(' RECRUITER ')).toBe('recruiter')
+        expect(read('A friend')).toBe('A friend')
+        expect(read(null)).toBeNull()
+    })
+
     it('maps employment and workplace text to the app values', () => {
         const row = readShown(
             { row: 2, cells: ['Engineer', null, null, 'Full-time contract', 'Remote (US)'] },

@@ -3333,7 +3333,8 @@
                 "workplaceType": "Workplace type",
                 "datePosted": "Date posted",
                 "travelPercent": "Travel",
-                "seniority": "Seniority"
+                "seniority": "Seniority",
+                "origin": "Origin"
             },
             "blankColumn": "Column {letter}"
         },

@@ -233,6 +233,35 @@
             "untitled": "Candidature sans titre",
             "unsavedEdits": "« {title} » contient des modifications non enregistrées."
         },
+        "viewSwitch": {
+            "label": "Affichage",
+            "list": "Liste",
+            "board": "Tableau"
+        },
+        "boardDrop": {
+            "title": "Déplacer « {title} » vers {status}",
+            "backTitle": "Ramener « {title} » vers {status} ?",
+            "backMessage": "{count} événement suit {status} dans sa chronologie. Le retirer, ou le conserver et ajouter un nouvel événement {status} à la fin ? | {count} événements suivent {status} dans sa chronologie. Les retirer, ou les conserver et ajouter un nouvel événement {status} à la fin ?",
+            "removeLater": "Retirer {count} événement | Retirer {count} événements",
+            "addInstead": "Ajouter un nouvel événement",
+            "dontAsk": "Ne plus demander, définir simplement le statut",
+            "askSwitch": "Demander au dépôt",
+            "askSwitchTitle": "Configurer l’événement lorsqu’une carte est déposée dans une autre colonne"
+        },
+        "boardZoom": {
+            "label": "Zoom du tableau",
+            "out": "Zoom arrière",
+            "in": "Zoom avant",
+            "reset": "Réinitialiser le zoom"
+        },
+        "board": {
+            "label": "Candidatures par statut",
+            "noStatus": "Sans statut",
+            "moveColumn": "Déplacer la colonne {status}",
+            "moveColumnTitle": "Faites glisser pour déplacer cette colonne",
+            "count": "{count} candidature | {count} candidatures",
+            "emptyColumn": "Aucune candidature"
+        },
         "timelineDetails": {
             "noDate": "Sans date",
             "deleteEvent": "Supprimer l’événement",
@@ -1110,6 +1139,10 @@
                 "newEvent": {
                     "title": "D’enregistrée à envoyée",
                     "body": "Indiquez le jour où vous avez postulé et enregistrez. La candidature passe de « Enregistrée » à « Envoyée »."
+                },
+                "board": {
+                    "title": "Vue tableau",
+                    "body": "Vous préférez des colonnes ? Le sélecteur d’affichage à côté du champ de recherche transforme la liste en tableau, avec une colonne par statut. Faites glisser une carte vers une nouvelle colonne à mesure que la candidature avance."
                 },
                 "companies": {
                     "title": "Entreprises",
@@ -3300,7 +3333,8 @@
                 "workplaceType": "Mode de travail",
                 "datePosted": "Date de publication",
                 "travelPercent": "Déplacements",
-                "seniority": "Niveau d’expérience"
+                "seniority": "Niveau d’expérience",
+                "origin": "Origine"
             },
             "blankColumn": "Colonne {letter}"
         },
@@ -4711,7 +4745,8 @@
                 "durationOutOfRange": "La durée doit être de 1 à {max} minutes.",
                 "notOnTimeline": "applicationTrackerStatus {id} ne figure pas dans cette chronologie",
                 "moveClearsDate": "déplacer cette étape hors de l’ordre des dates efface sa date",
-                "hasOtherPay": "Cette étape a maintenant une autre rémunération ({id}). Retirez-la d’abord pour restaurer celle-ci."
+                "hasOtherPay": "Cette étape a maintenant une autre rémunération ({id}). Retirez-la d’abord pour restaurer celle-ci.",
+                "laterStepsChanged": "La chronologie de cette candidature a changé, rien n’a donc été retiré. Annulez et déposez de nouveau la carte pour voir ses événements actuels."
             },
             "calendarHandler": {
                 "eventGone": "Cet événement n’existe plus.",

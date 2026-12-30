@@ -13,7 +13,7 @@ import {
     DEFAULT_STATUS_COLOR,
     isStatusComplete,
 } from '../../shared/applicationStatus'
-import { IMPORT_FIELDS, type ImportFieldKey } from '../../shared/applicationImport'
+import { IMPORT_FIELDS, ORIGIN_NAMES, type ImportFieldKey } from '../../shared/applicationImport'
 import { summaryCompensation } from '../../shared/compensation'
 import type { StatusColor } from './workbookStyle'
 
@@ -62,12 +62,6 @@ const TYPE_NAMES: Record<string, string> = {
     lead: 'Lead',
     director: 'Director',
     executive: 'Executive',
-    jobBoard: 'Online job board',
-    recruiter: 'Recruiter',
-    referral: 'Referral',
-    event: 'Event',
-    coldEmailSent: 'Cold email sent',
-    coldEmailReceived: 'Cold email received',
     email: 'Email',
     phone: 'Phone',
     linkedin: 'LinkedIn',
@@ -76,6 +70,10 @@ const TYPE_NAMES: Record<string, string> = {
 
 /** The columns are open text, so a value with no name is written as stored. */
 const typeName = (value: string | null) => (value === null ? null : (TYPE_NAMES[value] ?? value))
+
+/** Named apart from the types, whose names the user's own origin may spell. */
+const originName = (value: string | null) =>
+    value === null ? null : ((ORIGIN_NAMES as Record<string, string>)[value] ?? value)
 
 // ---- pay ----
 
@@ -174,7 +172,7 @@ const APPLICATION_COLUMNS: Column<ApplicationRow>[] = [
     { header: importHeader('status'), cell: (r) => r.status?.status ?? null },
     { header: 'Status date', cell: (r) => r.status?.eventDate ?? null },
     { header: importHeader('dateApplied'), cell: (r) => r.applied },
-    { header: 'Origin', cell: (r) => typeName(r.tracker.origin) },
+    { header: importHeader('origin'), cell: (r) => originName(r.tracker.origin) },
     { header: importHeader('location'), cell: (r) => listing(r).location },
     { header: importHeader('workplaceType'), cell: (r) => typeName(listing(r).workplaceType) },
     {

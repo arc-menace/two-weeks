@@ -101,7 +101,7 @@ Las reglas detrás del importador, para cuando una fila no salió como esperabas
 Un archivo puede tener hasta 20 MB y 5,000 filas por hoja.
 
 Los campos son Puesto, Empresa, URL de la vacante, Fecha de postulación, Estado actual, Ubicación, Sueldo,
-Descripción, Notas, Jornada, Modalidad, Fecha de publicación, Viajes y Nivel.
+Descripción, Notas, Jornada, Modalidad, Fecha de publicación, Viajes, Nivel y Origen.
 
 ### Cómo se leen las celdas {#how-cells-are-read}
 
@@ -114,6 +114,7 @@ Descripción, Notas, Jornada, Modalidad, Fecha de publicación, Viajes y Nivel.
 | Jornada, Modalidad | El texto se relaciona con los valores propios de la app |
 | Viajes | “25%”, “up to 25%” y “10-20%” (la cifra más alta, 20). “none” y “no travel” son 0 |
 | Nivel | Etiquetas como “Senior”, “Sr.” y “Entry level” se vuelven los niveles de la app. Un valor que la app no conoce (“Band 4”) se conserva como está escrito |
+| Origen | Un valor que nombra una sugerencia del campo Origen, como “Recomendación”, se guarda como esa sugerencia. Otro texto se conserva como está escrito |
 
 Un valor que no se puede leer se deja vacío, y la fila tiene una advertencia en el paso de revisión.
 

@@ -68,6 +68,8 @@ const onBoard = computed(() => (demoView.value ?? view.value) === 'board')
 
 /** Unsaved edits are settled first, since the view being left takes its details with it. */
 async function setView(next: ApplicationsView) {
+    // The tour's view is on screen, so a choice saved now would only show once it ends.
+    if (demoView.value) return
     if (next !== view.value && (await confirmLeave())) view.value = next
 }
 

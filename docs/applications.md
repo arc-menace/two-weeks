@@ -566,5 +566,9 @@ the mark. The csv has a BOM, without which Excel garbles accents.
 
 **Known gaps:** pay in a currency the import doesn't read (`CODE` in `listing/pay.ts`, so JPY) and one-time base pay
 export but don't import, and pay with only a minimum comes back with it as the maximum too. An
-application with an offer exports the offer's pay, which the import saves as the listing's. Origin exports but the
-import doesn't read it. Status history, work experience, the journal and resumes aren't exported.
+application with an offer exports the offer's pay, which the import saves as the listing's. Status history, work experience, the journal and resumes aren't
+exported.
+
+**Origins have their own name table** (`ORIGIN_NAMES` in `shared/applicationImport.ts`), apart from the type
+names: the column is the user's own text, which may spell an employment type or a contact method ("phone") and
+must export as typed. The import reads those names and the Origin field's own labels.
