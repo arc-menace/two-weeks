@@ -52,6 +52,14 @@ describe('the top of the page', () => {
         expect(listing).toMatchObject({ workplaceType: 'remote', employmentType: 'fullTime' })
     })
 
+    it.each([
+        ['Remote Eligible No', null],
+        ['Remote Eligible Yes', 'remote'],
+        ['Remote: No experience needed', 'remote'],
+    ])('reads the workplace of "%s"', (text, workplaceType) => {
+        expect(fromPage(page(`<p>${text}</p>`), NOW).workplaceType).toBe(workplaceType)
+    })
+
     it('keeps words in neighbouring tags apart', () => {
         expect(fromPage(page('<p>Hybrid</p><p>Contract</p>'), NOW)).toMatchObject({
             workplaceType: 'hybrid',

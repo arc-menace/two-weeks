@@ -156,9 +156,9 @@ Las reglas detrás de esta página, para cuando quieras saber por qué la app hi
 <!-- covers APPS-ADD-2..5, APPS-ADD-15, APPS-ADD-23..25 -->
 
 Al pegar un enlace en “URL de la vacante”, la app descarga esa página y lee el puesto de ahí. Con
-Greenhouse, Lever y LinkedIn, lee la misma publicación desde la API pública de vacantes del sitio. El
-sitio ve una solicitud de esa publicación y nada más. Solo pegar inicia una lectura. Escribir un enlace,
-no.
+Greenhouse, Lever, LinkedIn, Workable, ADP y Flo Recruit, lee la misma publicación desde la API
+pública de vacantes del sitio. El sitio ve una solicitud de esa publicación (en Workable, también una
+del nombre del empleador) y nada más. Solo pegar inicia una lectura. Escribir un enlace, no.
 
 Una lectura puede completar el puesto, la descripción, la fecha de publicación, la jornada, el tipo de contrato, la
 modalidad, los días presenciales, la ubicación, los viajes, el nivel, la empresa, el sueldo y las habilidades. Algunos se

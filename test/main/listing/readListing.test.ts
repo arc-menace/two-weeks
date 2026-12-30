@@ -12,6 +12,7 @@ import {
     type ListingAiReader,
 } from '../../../src/main/listing/parseListing'
 import { basePackage } from '../../../src/main/listing/pay'
+import { avature as avatureSource } from '../../../src/main/listing/sources/avature'
 import { linkedin as linkedinSource } from '../../../src/main/listing/sources/linkedin'
 import { trimListingHtml } from '../../../src/main/listing/trimListingHtml'
 import type { NewCompensation, NewCompensationItem } from '../../../src/models'
@@ -53,6 +54,16 @@ const LEVER_PAGE = 'https://jobs.lever.co/zoox/e8a190f0-7a89-4c11-a6a0-452ff6234
 const LEVER_API = 'https://api.lever.co/v0/postings/zoox/e8a190f0-7a89-4c11-a6a0-452ff6234749'
 const LINKEDIN_GUEST = 'https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/4430717030'
 const JOBRIGHT_PAGE = 'https://jobright.ai/jobs/info/6ac00683d9621c5b28395e7f'
+const WORKABLE_JOB = 'https://apply.workable.com/api/v2/accounts/fuseenergy/jobs/5E494FB5A4'
+const WORKABLE_ACCOUNT = 'https://apply.workable.com/api/v1/accounts/fuseenergy'
+const ADP_CENTER = 'cid=73cf368b-04c2-4dcf-a039-8dc3482f9b69&ccId=19000101_000001'
+const ADP_PAGE = `https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?${ADP_CENTER}&type=JS&lang=en_US&jobId=578071`
+const ADP_API = `https://workforcenow.adp.com/mascsr/default/careercenter/public/events/staffing/v1/job-requisitions/578071?${ADP_CENTER}`
+const FLO_JOB = 'crowell/jobs/MjI4MTl-a0pGQVBJcU1Wc1VvMGZvUTZqUlNGV1dtRWJieFoy'
+const FLO_API =
+    'https://florecruit.com/api/v2/public-jobs/crowell/career-page-jobs/MjI4MTl-a0pGQVBJcU1Wc1VvMGZvUTZqUlNGV1dtRWJieFoy/job-details'
+const AVATURE_PAGE =
+    'https://synopsys.avature.net/careers/JobDetail/ASIC-Digital-Design-Sr-Staff-Engineer-SW/19066'
 const WORKDAY_PAGE =
     'https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/US-CA-Santa-Clara/Demand-Planning-Analyst_JR2022819'
 
@@ -127,6 +138,97 @@ describe('each board, end to end', () => {
             location: 'New York City, NY, USA',
             skills: null,
             compensation: yearly(211400, 290600),
+        })
+    })
+
+    it('Workable reads the careers API, not its empty page', async () => {
+        const { listing, requested } = await read(
+            'https://apply.workable.com/fuseenergy/j/5E494FB5A4/apply/',
+            {
+                [WORKABLE_JOB]: fixture('workable.json'),
+                [WORKABLE_ACCOUNT]: fixture('workable-account.json'),
+            },
+        )
+        expect(requested.sort()).toEqual([WORKABLE_ACCOUNT, WORKABLE_JOB])
+        expect(listing).toEqual({
+            ...EMPTY_PARSED_LISTING,
+            jobTitle: 'AI Inference Engineer',
+            companyName: 'Fuse Energy',
+            companyUrl: 'https://www.fuseenergy.com',
+            description:
+                'Fuse Energy is an energy startup.\n\n### Responsibilities\n\n- Own the serving layer\n\n' +
+                '## Requirements\n\n- 4+ years building inference systems\n\n## Benefits\n\n- Competitive salary',
+            datePosted: new Date(2026, 10, 10),
+            employmentType: 'fullTime',
+            workplaceType: 'remote',
+            location: 'London, England, United Kingdom; United States',
+        })
+    })
+
+    it('ADP reads the career center API and leaves the employer empty', async () => {
+        const { listing, requested } = await read(ADP_PAGE, { [ADP_API]: fixture('adp.json') })
+        expect(requested).toEqual([ADP_API])
+        expect(listing).toEqual({
+            ...EMPTY_PARSED_LISTING,
+            jobTitle: 'Branch Senior (San Marcos)',
+            description: '**JOB OBJECTIVE:** Assist the Branch Manager.\n\n- Open accounts',
+            datePosted: new Date(2026, 11, 29),
+            employmentType: 'fullTime',
+            location: 'San Marcos, CA',
+            seniority: 'senior',
+            compensation: basePackage({
+                min: 28.5658,
+                max: 35.7073,
+                currency: 'USD',
+                period: 'hour',
+            }),
+        })
+    })
+
+    it('Flo Recruit reads the careers page API and leaves the firm empty', async () => {
+        const { listing, requested } = await read(
+            `https://www.florecruit.com/v2/app/${FLO_JOB}/apply`,
+            { [FLO_API]: fixture('florecruit.json') },
+        )
+        expect(requested).toEqual([FLO_API])
+        expect(listing).toEqual({
+            ...EMPTY_PARSED_LISTING,
+            jobTitle: 'Litigation Associate Attorney (Health Care Focused)',
+            description:
+                'Crowell & Moring is an international law firm.\n\nThe salary range is $290,000 - $355,000.',
+            datePosted: new Date(2026, 0, 5),
+            employmentType: 'fullTime',
+            location:
+                'San Francisco, California; Los Angeles, California; Orange County, California',
+            compensation: yearly(290000, 355000),
+        })
+    })
+
+    it('Avature reads its labeled fields, where "Remote Eligible: No" is not remote', async () => {
+        const { listing } = await read(AVATURE_PAGE, { [AVATURE_PAGE]: fixture('avature.html') })
+        expect(listing).toMatchObject({
+            jobTitle: 'ASIC Digital Design, Sr Staff Engineer - SW',
+            companyName: 'Synopsys',
+            datePosted: new Date(2026, 8, 29),
+            workplaceType: null,
+            location: 'Boxborough, Massachusetts',
+            seniority: 'staff',
+            compensation: yearly(144000, 216000),
+        })
+    })
+
+    it('Adecco needs no source: its JSON-LD has everything, escaped by number', async () => {
+        const url =
+            'https://www.adecco.com/en-us/job-search/manufacturing-engineer-corry-pennsylvania/us_en_99_025357_2631583'
+        const { listing } = await read(url, { [url]: fixture('adecco.html') })
+        expect(listing).toMatchObject({
+            jobTitle: 'Manufacturing Engineer',
+            description:
+                'Adecco is seeking a full-time Manufacturing Engineer on 1st shift.\n\n- Lean & Six Sigma',
+            datePosted: new Date(2026, 11, 1),
+            engagementType: 'contract',
+            location: 'Corry, Pennsylvania, US',
+            compensation: basePackage({ min: 23, max: 26, currency: 'USD', period: 'hour' }),
         })
     })
 
@@ -619,6 +721,111 @@ describe('which urls a source claims', () => {
             [api]: '{}',
         })
         expect(requested.sort()).toEqual([api, page])
+    })
+
+    it("Workable keeps the job when its account can't be read", async () => {
+        const { listing } = await read('https://apply.workable.com/fuseenergy/j/5E494FB5A4/', {
+            [WORKABLE_JOB]: fixture('workable.json'),
+        })
+        expect(listing).toMatchObject({ jobTitle: 'AI Inference Engineer', companyName: null })
+    })
+
+    it.each([
+        ['names the account', 'https://apply.workable.com/fuseenergy/j/5E494FB5A4', true],
+        ['has closed', 'https://apply.workable.com/', false],
+    ])('Workable follows a short link that %s', async (_, landed, open) => {
+        const short = 'https://apply.workable.com/j/5E494FB5A4'
+        const { fetcher } = fakeFetcher({
+            [WORKABLE_JOB]: fixture('workable.json'),
+            [WORKABLE_ACCOUNT]: fixture('workable-account.json'),
+        })
+        const redirecting = { ...fetcher, html: () => Promise.resolve({ source: '', url: landed }) }
+        const listing = readListing(new URL(short), redirecting, NOW)
+        if (open) expect(await listing).toMatchObject({ companyName: 'Fuse Energy' })
+        else await expect(listing).rejects.toThrow('That page no longer exists')
+    })
+
+    // The salary keys are absent, not null, from a job without pay, like the fixture's.
+    it('Workable reads stated pay and leaves out a hidden location', async () => {
+        const job = {
+            title: 'Account Executive',
+            type: 'part',
+            workplace: 'on_site',
+            locations: [
+                { city: 'Austin', region: 'Texas', country: 'United States', hidden: false },
+                { city: 'Dallas', region: 'Texas', country: 'United States', hidden: true },
+            ],
+            salary_from: 110000,
+            salary_to: 140000,
+            salary_currency_iso_code: 'USD',
+            salary_frequency: 'year',
+        }
+        const { listing } = await read('https://apply.workable.com/fuseenergy/j/5E494FB5A4/', {
+            [WORKABLE_JOB]: JSON.stringify(job),
+        })
+        expect(listing).toMatchObject({
+            employmentType: 'partTime',
+            workplaceType: 'onsite',
+            location: 'Austin, Texas, United States',
+            compensation: yearly(110000, 140000),
+        })
+    })
+
+    it('ADP reads a closed job, answered with empty lists, as gone', async () => {
+        await expect(read(ADP_PAGE, { [ADP_API]: fixture('adp-closed.json') })).rejects.toThrow(
+            'That page no longer exists',
+        )
+    })
+
+    it('ADP reads a floor of 0 as "up to", and an office by its label', async () => {
+        const job = JSON.parse(fixture('adp.json')) as Record<string, unknown>
+        const { listing } = await read(ADP_PAGE, {
+            [ADP_API]: JSON.stringify({
+                ...job,
+                payGradeRange: {
+                    minimumRate: { amountValue: 0, currencyCode: 'USD' },
+                    maximumRate: { amountValue: 15, currencyCode: 'USD' },
+                },
+                requisitionLocations: [{ nameCode: { shortName: ' Logan Heights' } }],
+            }),
+        })
+        expect(listing).toMatchObject({
+            location: 'Logan Heights',
+            compensation: basePackage({ min: null, max: 15, currency: 'USD', period: 'hour' }),
+        })
+    })
+
+    const avatureField = (label: string, value: string, prose = '') => {
+        const field = 'article__content__view__field'
+        return `<h1>Planner</h1><div class="${field} wide"><div class="${field}__label"> ${label} </div><div class="${field}__value"> ${value} </div></div>${prose}`
+    }
+
+    // The source alone: the page heuristics find the same words again.
+    it.each([
+        ['Company', 'Molex', { companyName: 'Molex' }],
+        ['Location(s)', 'Clatskanie, Oregon', { location: 'Clatskanie, Oregon' }],
+        ['Location:', 'Austin, TX', { location: 'Austin, TX' }],
+        ['Remote Eligible', 'Yes', { workplaceType: 'remote' }],
+        ['Remote Status', 'Not Remote', { workplaceType: null }],
+        ['Workplace Type', 'Hybrid', { workplaceType: 'hybrid' }],
+        ['Hire Type', 'Intern', { engagementType: 'internship' }],
+        ['Posting Date', '17-Dec-2026', { datePosted: new Date(2026, 11, 17) }],
+    ])("Avature's source reads an employer's %s field", async (label, value, expected) => {
+        const { fetcher } = fakeFetcher({ [AVATURE_PAGE]: avatureField(label, value) })
+        const { listing } = await avatureSource.read(new URL(AVATURE_PAGE), fetcher, NOW)
+        expect(listing).toMatchObject(expected)
+    })
+
+    it('Avature ruling out remote outranks the word in its prose', async () => {
+        const prose = '<p>You will support remote teams.</p>'
+        const workplaceOf = async (answer: string) =>
+            (
+                await read(AVATURE_PAGE, {
+                    [AVATURE_PAGE]: avatureField('Remote Eligible', answer, prose),
+                })
+            ).listing.workplaceType
+        expect(await workplaceOf('No')).toBeNull()
+        expect(await workplaceOf('Yes')).toBe('remote')
     })
 
     it('Lever keeps the page when its API fails', async () => {

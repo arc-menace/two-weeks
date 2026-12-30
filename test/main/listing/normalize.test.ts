@@ -42,6 +42,19 @@ describe('descriptionHtml', () => {
         )
     })
 
+    it.each(['&#60;p&#62;Up to 50&#37;&#60;/p&#62;', '&#x3C;p&#x3E;Up to 50&#x25;&#x3C;/p&#x3E;'])(
+        'unescapes markup escaped by number: %s',
+        (value) => {
+            expect(descriptionHtml(value, BASE)).toBe('<p>Up to 50%</p>')
+        },
+    )
+
+    it('keeps the space that an empty inline tag holds between two words', () => {
+        expect(descriptionHtml('<p>Engineer<strong> </strong>on shift</p>', BASE)).toBe(
+            '<p>Engineer on shift</p>',
+        )
+    })
+
     it('turns plain text into a paragraph per line, escaped', () => {
         expect(descriptionHtml('First line\n\n Second: 1 < 2 & more ', BASE)).toBe(
             '<p>First line</p>\n<p>Second: 1 &lt; 2 &amp; more</p>',
