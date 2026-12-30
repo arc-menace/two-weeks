@@ -1907,7 +1907,7 @@ covers AI off, signed out and a provider that can't list its models.
 ### T-RES-10: Editing and saving
 
 **Manual:** [ ] · **Automated UI:** Partial — TabStrip.test.ts, ResumesPage.test.ts
-**Covers:** RES-7–11, RES-242
+**Covers:** RES-7–11, RES-242, RES-399
 
 - [ ] Open a document → long lines wrap; front matter starts folded.
 - [ ] Break the YAML (`name: [`) → line underlined as you type; hover starts "Settings block at the top:". Close and reopen → front matter not folded.
@@ -1915,6 +1915,7 @@ covers AI off, signed out and a provider that can't list its models.
 - [ ] Delete the `id:` line, Mod+S → a new `id` appears in the editor at once; one Mod+Z removes it.
 - [ ] Make `document.md` read-only in the OS, edit, Mod+S → "Couldn't save: <error>", dot stays. Restore write access.
 - [ ] With the PDF tab focused, Mod+S → saves its document.
+- [ ] Edit the markdown → "Save" turns on in the markdown, PDF and Style tabs' headers; click it in any of them → saved, off again in all.
 - [ ] In two tabs, set different cursor, scroll, folds and edits; switch back and forth and move one to another pane → each keeps its own undo history, cursor, scroll and folds.
 - [ ] Focus the editor → bottom right reads "Press Ctrl+M to Tab out of the editor" (macOS "Press ⌃⇧M to Tab out of the editor"). Press it → Tab and Shift+Tab move focus out, hint "Tab moves focus. Press Ctrl+M to indent with Tab"; open a Style tab's "File" → same mode there. Press again → Tab indents. Restart → Tab indents.
 
@@ -3492,6 +3493,7 @@ Every `.vue` file under `src/components/` and `src/pages/`, and the flows that r
 | `resume/DocumentHistoryView.vue` | T-RES-19, T-RES-25, T-BG-4 |
 | `resume/DocumentNavigator.vue` | T-SHELL-3, T-RES-1, T-RES-2, T-RES-3, T-RES-4, T-RES-5, T-RES-6, T-RES-7, T-RES-8, T-RES-28, T-RES-35, T-RES-38, T-A11Y-1, T-UNDO-1, T-CLI-6, T-CLI-8 |
 | `resume/DocumentRow.vue` | T-RES-1, T-RES-5, T-RES-6, T-RES-10, T-RES-38 |
+| `resume/DocumentSaveButton.vue` | T-RES-9 |
 | `resume/DocumentTabs.vue` | T-RES-1, T-RES-9, T-RES-13, T-RES-14, T-RES-20, T-RES-26, T-RES-28, T-RES-35, T-RES-39, T-RES-40 |
 | `resume/EditorTabHint.vue` | T-RES-10, T-KEY-3 |
 | `resume/ExportFontsDialog.vue` | T-RES-24 |

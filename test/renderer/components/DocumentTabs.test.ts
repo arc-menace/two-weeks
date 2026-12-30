@@ -1,4 +1,4 @@
-// The tab area's AI chats over real Monaco models and the real tab rules, with its children stubbed.
+// The tab area's AI chats and Save buttons over real Monaco models and the real tab rules, with its children stubbed.
 import { flushPromises, shallowMount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { OpenFolder } from '../../../src/composables/openFolder'
@@ -81,5 +81,72 @@ describe('closing a document along with its Style tab', () => {
 
         expect(monaco.editor.getModels()).toEqual([])
         expect(thrown).toEqual([])
+    })
+})
+
+describe('Save in a tab’s header', () => {
+    /** The tab's own, though its area and header are stubbed. */
+    const mountTab = (id: string) => {
+        wrapper.unmount()
+        wrapper = shallowMount(DocumentTabs, {
+            props: { folder },
+            global: {
+                stubs: {
+                    TabArea: { setup: () => ({ id }), template: '<slot name="body" :id="id" />' },
+                    DocumentHeader: { template: '<slot name="save" />' },
+                    StyleHeader: { template: '<slot name="save" />' },
+                    RenderPreview: {
+                        props: ['saveError'],
+                        template: '<p>{{ saveError }}</p><slot name="save" />',
+                    },
+                    DocumentSaveButton: false,
+                    AppButton: false,
+                },
+            },
+        })
+    }
+    const saveButton = () => wrapper.findAll('button').find((b) => b.text() === 'Save')!
+
+    beforeEach(async () => {
+        api.writeDocument.mockImplementation((path, content) =>
+            Promise.resolve({ path, content, id: null, kind: 'resume', modified: new Date() }),
+        )
+        api.writeDocumentStyle.mockImplementation((path, content) =>
+            Promise.resolve({ path, name: 'style.typ', content }),
+        )
+        await folder.tabs.open('markdown', PATH)
+        await folder.tabs.openPdf(PATH)
+        await folder.tabs.openStyle(PATH)
+        await flushPromises()
+    })
+
+    it.each(['markdown', 'pdf', 'style'])(
+        'saves the markdown and the style from the %s tab',
+        async (kind) => {
+            mountTab(`${kind}:${PATH}`)
+            expect(saveButton().attributes('disabled')).toBeDefined()
+
+            folder.documents.find(PATH)!.replace('# Me again\n')
+            folder.styles.find(PATH)!.replace('#set text(size: 12pt)\n')
+            await flushPromises()
+            await saveButton().trigger('click')
+            await flushPromises()
+
+            expect(api.writeDocument).toHaveBeenCalledOnce()
+            expect(api.writeDocumentStyle).toHaveBeenCalledOnce()
+        },
+    )
+
+    it('says on the PDF tab when the style could not be saved', async () => {
+        api.writeDocumentStyle.mockRejectedValue(new Error('disk full'))
+        mountTab(`pdf:${PATH}`)
+        folder.styles.find(PATH)!.replace('#set text(size: 12pt)\n')
+        await flushPromises()
+
+        await saveButton().trigger('click')
+        await flushPromises()
+
+        expect(wrapper.text()).toContain("Couldn't save: disk full")
+        expect(saveButton().attributes('disabled')).toBeUndefined()
     })
 })

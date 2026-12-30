@@ -75,6 +75,7 @@
                     <IconEllipsis class="h-3 w-3" aria-hidden="true" />
                 </button>
             </div>
+            <slot name="save" />
             <AnchoredPopover :id="optionsId" :anchor="`--${optionsId}`" align="right">
                 <ToggleSwitch
                     v-model="layout.autoRender"
@@ -87,6 +88,9 @@
             <ValidationPanel v-if="layout.showChecks && checks?.length" :results="checks" />
         </template>
         <template #message>
+            <p v-if="saveError" role="alert" class="text-danger m-0 px-3 py-2 text-sm">
+                {{ saveError }}
+            </p>
             <div
                 v-if="failed"
                 role="alert"
@@ -174,6 +178,8 @@ import { TOOL_BUTTON } from './toolButton'
 const props = defineProps<{
     doc: OpenDocument
     api: PreviewApi
+    /** Why the last save of the document or its style failed. */
+    saveError?: string
     /** Which resume checks run (sc-368); the defaults when unset. */
     validation?: ResumeValidationSettings
     /** The linked application's listing skills; null when nothing links the document. */
