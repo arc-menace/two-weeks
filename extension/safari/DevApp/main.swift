@@ -17,7 +17,7 @@ func ask(enabled: Bool) {
         : "In Safari, open Settings, turn on Developer > Allow unsigned extensions, then turn on two weeks under Extensions."
     alert.addButton(withTitle: "Open Safari Settings")
     alert.addButton(withTitle: "Close")
-    app.activate()
+    if #available(macOS 14, *) { app.activate() } else { app.activate(ignoringOtherApps: true) }
     guard alert.runModal() == .alertFirstButtonReturn else { return app.terminate(nil) }
     SFSafariApplication.showPreferencesForExtension(withIdentifier: extensionId) { _ in
         DispatchQueue.main.async { app.terminate(nil) }

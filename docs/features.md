@@ -4764,7 +4764,8 @@ button is "Save to two weeks". The popup is the same in every browser; "<browser
 - EXT-7 (sc-748): With the host not set up the popup reads "Couldn't reach two weeks. In the app, turn on
   Settings > "Browser extension" > "Firefox", then restart Firefox." followed by Firefox's own error in
   parentheses (sc-776). Chrome and Edge read the same with their own name and no restart. In Safari (sc-775) it
-  reads "Couldn't reach two weeks. Quit two weeks and open it again, then try once more." followed by the error.
+  reads "Couldn't reach two weeks. Check that two weeks is in your Applications folder, quit it and open it again,
+  then try once more." followed by the error.
 - EXT-8 (sc-748): Nothing typed into a form on the page is sent to the app: inputs, text areas and
   selects are left out of the page, and so are rich-text (`contenteditable`) boxes.
 - EXT-9 (sc-748): A LinkedIn or Jobright listing that can't be read isn't saved, and the popup
