@@ -23,6 +23,7 @@ import {
     type Connected,
     type Connection,
 } from './connection'
+import { startedByBrowser } from './nativeHost'
 import { sourceNotice } from './sourceNotice'
 import { checkArity, pathOf, type Command, type Options, type Output, type Values } from './spec'
 
@@ -120,7 +121,8 @@ function joinDashedText(argv: string[], options: Options = {}): string[] {
 const isDashedText = (arg: string) => /^-.*\s/s.test(arg) && !/^--?[\w-]+(=|$)/.test(arg)
 
 /** Runs one CLI invocation and resolves its exit code. */
-export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
+export async function runCli(given: string[], deps: CliDeps): Promise<number> {
+    const argv = startedByBrowser(given) ? ['native-host'] : given
     const all = deps.commands ? [...BUILT_INS, ...deps.commands] : COMMANDS
 
     function usageText(only: Command[] = all): string {

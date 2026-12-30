@@ -9,15 +9,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { connect } from '../../../src/cli/connection'
 import {
     createNativeHostHandler,
-    CHROMIUM_EXTENSION_ID,
-    FIREFOX_EXTENSION_ID,
     frame,
     MAX_MESSAGE_BYTES,
-    NATIVE_HOST_NAME,
     serveNativeHost,
     type HostReply,
 } from '../../../src/cli/nativeHost'
+import { runCli } from '../../../src/cli/run'
 import { startRpcServer, type RpcServer } from '../../../src/rpc/server'
+import {
+    CHROMIUM_EXTENSION_ID,
+    FIREFOX_EXTENSION_ID,
+    NATIVE_HOST_NAME,
+} from '../../../src/shared/browserExtension'
 import { setupTestDb, testDir } from '../helpers/db'
 import {
     makeApplicationTracker,
@@ -112,6 +115,29 @@ describe('framing', () => {
         expect(replies).toEqual([
             { ok: false, error: { kind: 'usage', message: 'message too large' } },
         ])
+    })
+})
+
+describe('started by a browser', () => {
+    // The arguments each one gives the program its host manifest names
+    it.each([
+        ['Chrome', [`chrome-extension://${CHROMIUM_EXTENSION_ID}/`, '--parent-window=0']],
+        ['Firefox', ['/home/ada/.mozilla/net.two_weeks.host.json', FIREFOX_EXTENSION_ID]],
+    ])('serves %s with no command given', async (_, argv) => {
+        const serveNativeHost = vi.fn(() => Promise.resolve())
+        const print = vi.fn()
+        const code = await runCli(argv, {
+            flavor: 'packaged',
+            version: '9.9.9',
+            connect,
+            peekLastExit: () => null,
+            out: print,
+            err: print,
+            serveNativeHost,
+        })
+        expect(code).toBe(0)
+        expect(serveNativeHost).toHaveBeenCalledOnce()
+        expect(print).not.toHaveBeenCalled()
     })
 })
 

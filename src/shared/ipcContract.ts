@@ -161,6 +161,7 @@ import type { WorkSearchRange } from './workSearchReport'
 import type { Message } from '../i18n'
 import type { ValidationResult } from './resumeValidation'
 import type { UpdatePreview, UpdateState } from './appUpdate'
+import type { BrowserChange, BrowserConnections } from './browserExtension'
 import type { CommandLineChange, CommandLineState } from './commandLine'
 
 /** Usage only: set by the journal's resume import, whose saves aren't counted as adds (sc-750). */
@@ -801,6 +802,10 @@ export type IpcContract = {
     'app:commandLine': () => Promise<CommandLineState>
     /** Puts it there or takes it out, and answers with what is true now; a cancelled password prompt changes nothing. */
     'app:setCommandLine': (change: CommandLineChange) => Promise<CommandLineState>
+    /** Which browsers' extensions can reach this app (shared/browserExtension.ts). */
+    'app:browserConnections': () => Promise<BrowserConnections>
+    /** Connects or disconnects one, and answers with what is true now. */
+    'app:setBrowserConnection': (change: BrowserChange) => Promise<BrowserConnections>
     /** Developer features: the recent log lines main keeps; new ones arrive on 'dev:log'. */
     'dev:logs': () => Promise<LogSnapshot>
     /** Developer features: opens the log window, or focuses it. */
@@ -1196,6 +1201,8 @@ export const apiChannels = {
     installUpdate: 'app:installUpdate',
     getCommandLine: 'app:commandLine',
     setCommandLine: 'app:setCommandLine',
+    getBrowserConnections: 'app:browserConnections',
+    setBrowserConnection: 'app:setBrowserConnection',
     getLogs: 'dev:logs',
     openLogWindow: 'dev:openLogWindow',
     getDevThrottle: 'dev:throttle',

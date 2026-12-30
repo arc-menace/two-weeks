@@ -3,18 +3,17 @@
 // See docs/extension.md.
 import type { Readable, Writable } from 'node:stream'
 import type { AppFlavor } from '../rpc/paths'
+import { FIREFOX_EXTENSION_ID } from '../shared/browserExtension'
 import { findByListingUrl } from '../shared/externalLink'
 import { activeJobSearchIdOf } from '../shared/jobSearch'
 import { addApp } from './commands/apps'
 import { errorBody, failureOf, type Connected } from './connection'
 import { loadBasics } from './lookup'
 
-/** The host's name in its manifest, and the extensions allowed to start it. The
- *  extension's own files repeat them (a test pins them). */
-export const NATIVE_HOST_NAME = 'net.two_weeks.host'
-export const FIREFOX_EXTENSION_ID = 'firefox@two-weeks.net'
-/** What Chrome and Edge derive from the `key` in the extension's manifest. */
-export const CHROMIUM_EXTENSION_ID = 'kmhnalhjdnhnnlpkpniibebfljnoedad'
+/** Whether a browser started this process. A host manifest names a program but no arguments, so the shipped CLI
+ *  gets the browser's own: Chrome and Edge give the extension's origin first, Firefox the manifest, then its id. */
+export const startedByBrowser = ([first, second]: string[]) =>
+    first?.startsWith('chrome-extension://') === true || second === FIREFOX_EXTENSION_ID
 
 export type NativeHostDeps = {
     flavor: AppFlavor

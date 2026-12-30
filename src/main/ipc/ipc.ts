@@ -96,6 +96,7 @@ import {
     InstallUpdate,
     SetUpdatePreview,
 } from '../app/autoUpdate'
+import { GetBrowserConnections, SetBrowserConnection } from '../app/browserConnections'
 import { GetCommandLine, SetCommandLine } from '../app/commandLine'
 import { emit, openLogWindow } from '../app/window'
 import { GetLogs, OpenLogFolder } from '../logging/logStore'
@@ -499,6 +500,8 @@ export function registerIpc(getWindow: () => BrowserWindow | null) {
     wrap('app:installUpdate', InstallUpdate)
     wrap('app:commandLine', GetCommandLine)
     wrap('app:setCommandLine', SetCommandLine)
+    wrap('app:browserConnections', GetBrowserConnections)
+    wrap('app:setBrowserConnection', SetBrowserConnection)
     wrap('dev:logs', GetLogs)
     wrap('dev:openLogWindow', () => {
         openLogWindow()

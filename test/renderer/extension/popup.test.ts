@@ -133,15 +133,20 @@ describe('a failure', () => {
         [
             'noHost',
             FIREFOX,
-            'Couldn\'t reach two weeks. Set up the connection with "npm run extension:firefox", then restart Firefox. (why)',
+            'Couldn\'t reach two weeks. In the app, turn on Settings > "Browser extension" > "Firefox", then restart Firefox. (why)',
         ],
         ['page', CHROME, "Chrome doesn't let extensions read this page."],
         ['page', EDGE, "Edge doesn't let extensions read this page."],
-        ...[CHROME, EDGE].map((userAgent) => [
+        [
             'noHost',
-            userAgent,
-            'Couldn\'t reach two weeks. Set up the connection with "npm run extension:chrome". (why)',
-        ]),
+            CHROME,
+            'Couldn\'t reach two weeks. In the app, turn on Settings > "Browser extension" > "Chrome". (why)',
+        ],
+        [
+            'noHost',
+            EDGE,
+            'Couldn\'t reach two weeks. In the app, turn on Settings > "Browser extension" > "Edge". (why)',
+        ],
         ['noAnswer', SAFARI, "two weeks didn't answer. (why)"],
     ])('of kind %s in %s is explained', async (kind, userAgent, status) => {
         const reply = { ok: false, error: { kind, message: 'why' } }

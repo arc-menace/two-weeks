@@ -3840,6 +3840,17 @@ All controls write immediately unless they have their own Save.
 - SET-122: The line under "Use two-weeks in a terminal" starts "Lets you, or an AI agent, work with your job search
   from the command line." with AI features on (SET-6), and "Lets you work with your job search from the command
   line." with them off.
+- SET-124 (sc-776): "Browser extension", after "Command line", has a switch each for "Chrome", "Edge" and "Firefox",
+  all off at first, under "Lets the two weeks extension in a browser save job listings to this app. Turn on each
+  browser you use it in." Turning one on lets the extension there reach the installed app; off removes what that wrote. They stay
+  on through app updates, and uninstalling on Windows removes them. A switch is off when another copy, such as the
+  dev app, has the connection. A failure shows "Couldn't change the browser connection. The app log has the reason."
+  in red under the browser.
+- SET-125 (sc-776): Turning "Firefox" on adds "Restart Firefox to finish connecting." On Windows with "Chrome" on and
+  Edge connected to nothing itself, "Edge connects through Chrome while Chrome is on." shows under "Edge". On Linux the intro adds "A browser
+  installed as a Snap or Flatpak may not be able to connect."
+- SET-126 (sc-776): Instead of switches, a dev build reads "Browsers can only connect to the installed app.", and a
+  macOS copy outside Applications "Move two weeks to your Applications folder to connect a browser."
 
 ## Keyboard shortcuts
 
@@ -4687,12 +4698,14 @@ it starting the app. Messages about the app starting go to stderr; a command's o
 - CLI-209 (sc-748): `native-host` serves the browser extension over native messaging on stdin and
   stdout and prints nothing else there; with an argument it is a usage error, and with `--version`
   it prints the version (CLI-207). `--help` lists it as "still in development".
+- CLI-210 (sc-776): Started with a browser's own arguments (an extension's origin first, or a manifest's path
+  and then the Firefox extension's id), the CLI runs `native-host`.
 
 ## Browser extension
 
-A prototype (sc-748), dev only: Chrome and Edge 148 or later, loaded unpacked after `npm run
-extension:chrome` (sc-772); Firefox, loaded as a temporary add-on after `npm run extension:firefox`; and
-Safari, after `npm run extension:safari` (sc-749) (`docs/extension.md`). Its button is "Save to two
+A prototype (sc-748): Chrome and Edge 148 or later, loaded unpacked (sc-772), and Firefox, loaded as a temporary
+add-on. They reach the installed app once connected in Settings (SET-124), and the dev app after `npm run
+extension:chrome` or `npm run extension:firefox`. Safari is dev only, after `npm run extension:safari` (sc-749) (`docs/extension.md`). Its button is "Save to two
 weeks". The popup is the same in every browser; "<browser>" is "Chrome", "Edge", "Firefox" or "Safari".
 
 - EXT-1 (sc-748): On a web page, the popup shows the tab's title and "Save" and "Save as applied".
@@ -4717,11 +4730,10 @@ weeks". The popup is the same in every browser; "<browser>" is "Chrome", "Edge",
 - EXT-6 (sc-748): On a tab that isn't http or https the popup reads "This tab isn't a web page."
   with no buttons. On a page the browser protects, a save fails with "<browser> doesn't let
   extensions read this page." (sc-749 for the browser's name).
-- EXT-7 (sc-748): With the host not set up the popup reads "Couldn't reach two weeks. Set up the
-  connection with "npm run extension:firefox", then restart Firefox." followed by Firefox's own error
-  in parentheses. In Safari (sc-749) it reads "Couldn't reach two weeks. Set up the connection with
-  "npm run extension:safari"." followed by the error in parentheses, and in Chrome and Edge (sc-772) the
-  same with "npm run extension:chrome".
+- EXT-7 (sc-748): With the host not set up the popup reads "Couldn't reach two weeks. In the app, turn on
+  Settings > "Browser extension" > "Firefox", then restart Firefox." followed by Firefox's own error in
+  parentheses (sc-776). Chrome and Edge read the same with their own name and no restart. In Safari (sc-749) it
+  reads "Couldn't reach two weeks. Set up the connection with "npm run extension:safari"." followed by the error.
 - EXT-8 (sc-748): Nothing typed into a form on the page is sent to the app: inputs, text areas and
   selects are left out of the page, and so are rich-text (`contenteditable`) boxes.
 - EXT-9 (sc-748): A LinkedIn or Jobright listing that can't be read isn't saved, and the popup
@@ -4741,6 +4753,8 @@ weeks". The popup is the same in every browser; "<browser>" is "Chrome", "Edge",
   the extension's page in Safari's settings) and "Close". Either button quits the app.
 - EXT-15 (sc-772): In Chrome and Edge the unpacked extension's ID is `kmhnalhjdnhnnlpkpniibebfljnoedad` on
   every computer.
+- EXT-16 (sc-776): A browser connected in Settings (SET-124) also answers the Edge store's copy, whose ID is
+  `jbmhiooclijlmdgenhbgidblhplpbfji`. One connected by an older version does after the updated app's first start.
 
 ## Background behavior
 

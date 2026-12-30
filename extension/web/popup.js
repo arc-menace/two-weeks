@@ -18,10 +18,12 @@ const [, BROWSER] = [
 
 // Only Firefox needs a restart: the others look the host up again for each message.
 const SETUP = {
-    Firefox: 'with "npm run extension:firefox", then restart Firefox',
-    Edge: 'with "npm run extension:chrome"',
-    Chrome: 'with "npm run extension:chrome"',
-    Safari: 'with "npm run extension:safari"',
+    Firefox:
+        'In the app, turn on Settings > "Browser extension" > "Firefox", then restart Firefox.',
+    Edge: 'In the app, turn on Settings > "Browser extension" > "Edge".',
+    Chrome: 'In the app, turn on Settings > "Browser extension" > "Chrome".',
+    // Dev only until sc-775
+    Safari: 'Set up the connection with "npm run extension:safari".',
 }[BROWSER]
 
 const named = ({ title, company }) => (company ? `${title} — ${company}` : title)
@@ -34,8 +36,7 @@ function say(text, isError = false) {
 function sayFailure({ kind, message }) {
     if (kind === 'notWebPage') return say("This tab isn't a web page.")
     if (kind === 'page') return say(`${BROWSER} doesn't let extensions read this page.`, true)
-    if (kind === 'noHost')
-        return say(`Couldn't reach two weeks. Set up the connection ${SETUP}. (${message})`, true)
+    if (kind === 'noHost') return say(`Couldn't reach two weeks. ${SETUP} (${message})`, true)
     // Safari's handler only: the host started but gave no reply.
     if (kind === 'noAnswer') return say(`two weeks didn't answer. (${message})`, true)
     if (kind === 'extension')

@@ -2325,6 +2325,7 @@
                 "ai": "IA",
                 "data": "Datos",
                 "commandLine": "Línea de comandos",
+                "browserExtension": "Extensión del navegador",
                 "support": "Apoyo",
                 "about": "Acerca de"
             },
@@ -2338,6 +2339,7 @@
                 "ai": "Funciones de IA",
                 "data": "Datos",
                 "commandLine": "Línea de comandos",
+                "browserExtension": "Extensión del navegador",
                 "support": "Apoya a two weeks",
                 "about": "Acerca de"
             },
@@ -3086,6 +3088,14 @@
             "longText": "Incluir descripciones y notas",
             "nothingChosen": "Elige al menos una cosa para exportar.",
             "export": "Exportar…"
+        },
+        "browserExtensionSettings": {
+            "hint": "Permite que la extensión de two weeks en un navegador guarde vacantes en esta app. Activa cada navegador en el que la uses.",
+            "sandboxed": "Es posible que un navegador instalado como Snap o Flatpak no pueda conectarse.",
+            "edgeUsesChrome": "Edge se conecta a través de Chrome mientras Chrome esté activado.",
+            "restartFirefox": "Reinicia Firefox para terminar de conectarlo.",
+            "unsupported": "Los navegadores solo pueden conectarse a la app instalada.",
+            "moveFirst": "Mueve two weeks a tu carpeta Aplicaciones para conectar un navegador."
         },
         "commandLineSettings": {
             "title": "Usar two-weeks en una terminal",
@@ -4877,6 +4887,9 @@
             "logs": {
                 "openFailed": "No se pudo abrir la carpeta del registro."
             }
+        },
+        "browserExtension": {
+            "failed": "No se pudo cambiar la conexión del navegador. El motivo está en el registro de la app."
         },
         "commandLine": {
             "shortName": "Un nombre corto lleva letras minúsculas, números, - y _, empieza con una letra y no puede ser two-weeks.",

@@ -387,6 +387,13 @@
                         <CommandLineSettings />
                     </SettingsGroup>
 
+                    <SettingsGroup
+                        id="browser-extension"
+                        :title="$t('pages.settings.groups.browserExtension')"
+                    >
+                        <BrowserExtensionSettings />
+                    </SettingsGroup>
+
                     <SettingsGroup id="support" :title="$t('pages.settings.groups.support')">
                         <SupportSettings />
                     </SettingsGroup>
@@ -419,6 +426,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import AboutSettings from '../components/settings/AboutSettings.vue'
 import AiPromptSettings from '../components/settings/AiPromptSettings.vue'
+import BrowserExtensionSettings from '../components/settings/BrowserExtensionSettings.vue'
 import CommandLineSettings from '../components/settings/CommandLineSettings.vue'
 import DataSettings from '../components/settings/DataSettings.vue'
 import GoalAndGhostSettings from '../components/settings/GoalAndGhostSettings.vue'
@@ -476,6 +484,7 @@ const GROUPS = [
     { id: 'ai', labelKey: 'pages.settings.rail.ai' },
     { id: 'data', labelKey: 'pages.settings.rail.data' },
     { id: 'command-line', labelKey: 'pages.settings.rail.commandLine' },
+    { id: 'browser-extension', labelKey: 'pages.settings.rail.browserExtension' },
     { id: 'support', labelKey: 'pages.settings.rail.support' },
     { id: 'about', labelKey: 'pages.settings.rail.about' },
 ] as const satisfies readonly { id: string; labelKey: MessageKey }[]

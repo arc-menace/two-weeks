@@ -51,6 +51,10 @@ import { onDataChanges } from './db/changes'
 import { watchForRestart } from './main/app/restartWatch'
 import { setAutomaticUpdates, startUpdates } from './main/app/autoUpdate'
 import { handleInstallerEvent, refreshCommandLine } from './main/app/commandLine'
+import {
+    handleBrowserInstallerEvent,
+    refreshBrowserConnections,
+} from './main/app/browserConnections'
 import { captureConsole, initLogFile } from './main/logging/logStore'
 import { initBugReport } from './main/bugReport'
 import { initLocale, t } from './i18n'
@@ -121,10 +125,14 @@ protocol.registerSchemesAsPrivileged([
     },
 ])
 
-// Handle creating/removing shortcuts and `two-weeks` on PATH on Windows when installing/uninstalling.
+// Handle creating/removing shortcuts, `two-weeks` on PATH and browser connections on Windows when
+// installing/uninstalling.
 if (started) {
     // Synchronous, so it is done before the quit that follows the shortcut
-    handleInstallerEvent(process.argv[1] ?? '')
+    const event = process.argv[1] ?? ''
+    // Before PATH, whose slow edit could use up the hook's time
+    handleBrowserInstallerEvent(event)
+    handleInstallerEvent(event)
     app.quit()
 }
 
@@ -296,6 +304,7 @@ async function bootstrap() {
         registerIpc(getMainWindow)
         startUpdates(device.updateChecksEnabled)
         refreshCommandLine()
+        refreshBrowserConnections()
         void RestoreResearchJobs((jobs) => emit('ai:researchJobsChanged', jobs))
         await startGhostSweeps()
         sweepCaches()

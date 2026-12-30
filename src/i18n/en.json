@@ -2325,6 +2325,7 @@
                 "ai": "AI",
                 "data": "Data",
                 "commandLine": "Command line",
+                "browserExtension": "Browser extension",
                 "support": "Support",
                 "about": "About"
             },
@@ -2338,6 +2339,7 @@
                 "ai": "AI features",
                 "data": "Data",
                 "commandLine": "Command line",
+                "browserExtension": "Browser extension",
                 "support": "Support two weeks",
                 "about": "About"
             },
@@ -3086,6 +3088,14 @@
             "longText": "Include descriptions and notes",
             "nothingChosen": "Choose at least one thing to export.",
             "export": "Export…"
+        },
+        "browserExtensionSettings": {
+            "hint": "Lets the two weeks extension in a browser save job listings to this app. Turn on each browser you use it in.",
+            "sandboxed": "A browser installed as a Snap or Flatpak may not be able to connect.",
+            "edgeUsesChrome": "Edge connects through Chrome while Chrome is on.",
+            "restartFirefox": "Restart Firefox to finish connecting.",
+            "unsupported": "Browsers can only connect to the installed app.",
+            "moveFirst": "Move two weeks to your Applications folder to connect a browser."
         },
         "commandLineSettings": {
             "title": "Use two-weeks in a terminal",
@@ -4877,6 +4887,9 @@
             "logs": {
                 "openFailed": "Couldn't open the log folder."
             }
+        },
+        "browserExtension": {
+            "failed": "Couldn't change the browser connection. The app log has the reason."
         },
         "commandLine": {
             "shortName": "A short name is lowercase letters, numbers, - and _, starting with a letter, and not two-weeks.",

@@ -2325,6 +2325,7 @@
                 "ai": "KI",
                 "data": "Daten",
                 "commandLine": "Befehlszeile",
+                "browserExtension": "Browser-Erweiterung",
                 "support": "Unterstützen",
                 "about": "Über"
             },
@@ -2338,6 +2339,7 @@
                 "ai": "KI-Funktionen",
                 "data": "Daten",
                 "commandLine": "Befehlszeile",
+                "browserExtension": "Browser-Erweiterung",
                 "support": "two weeks unterstützen",
                 "about": "Über"
             },
@@ -3086,6 +3088,14 @@
             "longText": "Beschreibungen und Notizen einschließen",
             "nothingChosen": "Wähle mindestens einen Bereich zum Exportieren aus.",
             "export": "Exportieren …"
+        },
+        "browserExtensionSettings": {
+            "hint": "Damit kann die two-weeks-Erweiterung im Browser Stellenanzeigen in dieser App speichern. Aktiviere jeden Browser, in dem du sie verwendest.",
+            "sandboxed": "Ein als Snap oder Flatpak installierter Browser kann sich möglicherweise nicht verbinden.",
+            "edgeUsesChrome": "Edge verbindet sich über Chrome, solange Chrome aktiviert ist.",
+            "restartFirefox": "Starte Firefox neu, um die Verbindung abzuschließen.",
+            "unsupported": "Browser können sich nur mit der installierten App verbinden.",
+            "moveFirst": "Verschiebe two weeks in deinen Programme-Ordner, um einen Browser zu verbinden."
         },
         "commandLineSettings": {
             "title": "two-weeks im Terminal verwenden",
@@ -4877,6 +4887,9 @@
             "logs": {
                 "openFailed": "Der Protokollordner konnte nicht geöffnet werden."
             }
+        },
+        "browserExtension": {
+            "failed": "Die Browserverbindung konnte nicht geändert werden. Der Grund steht im App-Protokoll."
         },
         "commandLine": {
             "shortName": "Ein Kurzname besteht aus Kleinbuchstaben, Ziffern, - und _, beginnt mit einem Buchstaben und ist nicht two-weeks.",
