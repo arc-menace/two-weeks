@@ -104,8 +104,8 @@ Die Regeln hinter dem Import, falls eine Zeile nicht so angekommen ist, wie du e
 Eine Datei darf bis zu 20 MB groß sein und 5.000 Zeilen pro Tabellenblatt haben.
 
 Die Felder sind „Jobtitel“, „Unternehmen“, „Link zur Anzeige“, „Beworben am“, „Aktueller Status“, „Ort“,
-„Gehalt“, „Beschreibung“, „Notizen“, „Arbeitszeit“, „Arbeitsmodell“, „Veröffentlicht am“, „Reisetätigkeit“ und
-„Karrierestufe“.
+„Gehalt“, „Beschreibung“, „Notizen“, „Arbeitszeit“, „Arbeitsmodell“, „Veröffentlicht am“, „Reisetätigkeit“,
+„Karrierestufe“ und „Herkunft“.
 
 ### So werden Zellen gelesen {#how-cells-are-read}
 
@@ -118,6 +118,7 @@ Die Felder sind „Jobtitel“, „Unternehmen“, „Link zur Anzeige“, „Be
 | Arbeitszeit, Arbeitsmodell | Der Text wird den Werten der App zugeordnet |
 | Reisetätigkeit | „25%“, „up to 25%“ und „10-20%“ (der obere Wert, 20). „none“ und „no travel“ sind 0 |
 | Karrierestufe | Bezeichnungen wie „Senior“, „Sr.“ und „Entry level“ werden zu den Stufen der App. Ein Wert, den die App nicht kennt („Band 4“), bleibt, wie er geschrieben ist |
+| Herkunft | Ein Wert, der einen Vorschlag des Felds „Herkunft“ nennt, etwa „Empfehlung“, wird als dieser Vorschlag gespeichert. Anderer Text bleibt, wie er geschrieben ist |
 
 Ein Wert, der nicht lesbar ist, bleibt leer, und die Zeile bekommt beim Prüfen eine Warnung.
 

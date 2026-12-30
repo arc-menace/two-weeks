@@ -233,6 +233,35 @@
             "untitled": "Bewerbung ohne Titel",
             "unsavedEdits": "„{title}“ hat Änderungen, die noch nicht gespeichert sind."
         },
+        "viewSwitch": {
+            "label": "Ansicht",
+            "list": "Liste",
+            "board": "Board"
+        },
+        "boardDrop": {
+            "title": "„{title}“ nach {status} verschieben",
+            "backTitle": "„{title}“ zurück nach {status} verschieben?",
+            "backMessage": "Auf der Zeitleiste folgt nach {status} noch {count} Ereignis. Entfernen oder behalten und am Ende ein neues Ereignis „{status}“ hinzufügen? | Auf der Zeitleiste folgen nach {status} noch {count} Ereignisse. Entfernen oder behalten und am Ende ein neues Ereignis „{status}“ hinzufügen?",
+            "removeLater": "{count} Ereignis entfernen | {count} Ereignisse entfernen",
+            "addInstead": "Neues Ereignis hinzufügen",
+            "dontAsk": "Nicht mehr fragen, nur den Status setzen",
+            "askSwitch": "Beim Ablegen fragen",
+            "askSwitchTitle": "Das Ereignis einrichten, wenn eine Karte in einer anderen Spalte abgelegt wird"
+        },
+        "boardZoom": {
+            "label": "Board-Zoom",
+            "out": "Verkleinern",
+            "in": "Vergrößern",
+            "reset": "Zoom zurücksetzen"
+        },
+        "board": {
+            "label": "Bewerbungen nach Status",
+            "noStatus": "Kein Status",
+            "moveColumn": "Spalte {status} verschieben",
+            "moveColumnTitle": "Ziehen, um diese Spalte zu verschieben",
+            "count": "{count} Bewerbung | {count} Bewerbungen",
+            "emptyColumn": "Keine Bewerbungen"
+        },
         "timelineDetails": {
             "noDate": "Kein Datum",
             "deleteEvent": "Ereignis löschen",
@@ -1110,6 +1139,10 @@
                 "newEvent": {
                     "title": "Von „Gespeichert“ zu „Beworben“",
                     "body": "Gib den Tag deiner Bewerbung an und speichere. Die Bewerbung wechselt von „Gespeichert“ zu „Beworben“."
+                },
+                "board": {
+                    "title": "Board-Ansicht",
+                    "body": "Lieber Spalten? Der Ansichtsumschalter neben dem Suchfeld macht aus der Liste ein Board mit einer Spalte je Status. Zieh eine Karte in eine neue Spalte, wenn die Bewerbung vorankommt."
                 },
                 "companies": {
                     "title": "Unternehmen",
@@ -3300,7 +3333,8 @@
                 "workplaceType": "Arbeitsmodell",
                 "datePosted": "Veröffentlicht am",
                 "travelPercent": "Reisetätigkeit",
-                "seniority": "Karrierestufe"
+                "seniority": "Karrierestufe",
+                "origin": "Herkunft"
             },
             "blankColumn": "Spalte {letter}"
         },
@@ -4711,7 +4745,8 @@
                 "durationOutOfRange": "Die Dauer muss 1 bis {max} Minuten betragen.",
                 "notOnTimeline": "applicationTrackerStatus {id} steht nicht auf dieser Zeitleiste",
                 "moveClearsDate": "Wird dieser Schritt aus der Datumsreihenfolge verschoben, wird sein Datum entfernt",
-                "hasOtherPay": "Dieser Schritt hat jetzt ein anderes Gehalt ({id}). Entferne es zuerst, um dieses wiederherzustellen."
+                "hasOtherPay": "Dieser Schritt hat jetzt ein anderes Gehalt ({id}). Entferne es zuerst, um dieses wiederherzustellen.",
+                "laterStepsChanged": "Die Zeitleiste dieser Bewerbung hat sich geändert, deshalb wurde nichts entfernt. Brich ab und leg die Karte noch einmal ab, um ihre Ereignisse jetzt zu sehen."
             },
             "calendarHandler": {
                 "eventGone": "Dieses Ereignis gibt es nicht mehr.",

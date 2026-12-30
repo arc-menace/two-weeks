@@ -1051,6 +1051,10 @@ describe('as a board', () => {
             await page()
             expect(wrapper.find('[data-tour="application-details"]').exists()).toBe(true)
 
+            await viewButton('List').trigger('click')
+            await flushPromises()
+            expect(localStorage.getItem('applicationsView')).toBe('"board"')
+
             demoView.value = 'board'
             await flushPromises()
             expect(wrapper.find('[data-tour="applications-board"] section').exists()).toBe(true)

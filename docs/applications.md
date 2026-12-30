@@ -566,5 +566,4 @@ the mark. The csv has a BOM, without which Excel garbles accents.
 
 **Known gaps:** pay in a currency the import doesn't read (`CODE` in `listing/pay.ts`, so JPY) and one-time base pay
 export but don't import, and pay with only a minimum comes back with it as the maximum too. An
-application with an offer exports the offer's pay, which the import saves as the listing's. Origin exports but the
-import doesn't read it. Status history, work experience, the journal and resumes aren't exported.
+application with an offer exports the offer's pay, which the import saves as the listing's. Status history, work experience, the journal and resumes aren't exported.

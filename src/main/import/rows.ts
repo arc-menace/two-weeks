@@ -2,7 +2,12 @@
 // preview and commit read every row the same way.
 import { tm, type Message, type MessageKey } from '../../i18n'
 import type { NewCompensation } from '../../models'
-import type { ImportFieldKey, ImportMapping } from '../../shared/applicationImport'
+import {
+    ORIGIN_NAMES,
+    type ImportFieldKey,
+    type ImportMapping,
+} from '../../shared/applicationImport'
+import { originFromText } from '../../shared/applicationTracker'
 import { isAfterToday } from '../../shared/applicationStats'
 import { companyNameKey } from '../../shared/companyName'
 import { hasOnsiteDays, isValidTravelPercent } from '../../shared/jobListing'
@@ -46,6 +51,8 @@ export type ImportRow = {
     travelPercent: number | null
     /** An app level, or the text as written when it names none. */
     seniority: string | null
+    /** As the Origin field stores it. */
+    origin: string | null
     errors: Message[]
     warnings: Message[]
 }
@@ -159,6 +166,14 @@ export function titleKey(companyName: string | null, jobTitle: string | null): s
     return company && title ? `${company}|${title}` : null
 }
 
+/** An origin by the export's name for it, else as the Origin field takes typed text. */
+function mapOrigin(value: string | null): string | null {
+    if (!value) return null
+    const key = value.trim().toLowerCase()
+    const named = Object.entries(ORIGIN_NAMES).find(([, name]) => name.toLowerCase() === key)
+    return named?.[0] ?? originFromText(value)
+}
+
 export function readImportRow(source: TableRow, mapping: ImportMapping): ImportRow {
     const cell = (key: ImportFieldKey) => {
         const column = mapping[key]
@@ -205,6 +220,7 @@ export function readImportRow(source: TableRow, mapping: ImportMapping): ImportR
         travelPercent: read(cellTravel(cell('travelPercent')), 'main.import.rows.travelUnreadable'),
         // Open text like the listing form, so a level the app doesn't know is kept as written.
         seniority: seniority && (mapSeniority(seniority) ?? seniority),
+        origin: mapOrigin(text(cell('origin'))),
         errors,
         warnings,
     }

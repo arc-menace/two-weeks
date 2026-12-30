@@ -233,6 +233,35 @@
             "untitled": "Postulación sin título",
             "unsavedEdits": "“{title}” tiene cambios sin guardar."
         },
+        "viewSwitch": {
+            "label": "Vista",
+            "list": "Lista",
+            "board": "Tablero"
+        },
+        "boardDrop": {
+            "title": "Mover “{title}” a {status}",
+            "backTitle": "¿Regresar “{title}” a {status}?",
+            "backMessage": "Hay {count} evento después de {status} en su línea de tiempo. ¿Quitarlo, o conservarlo y agregar un nuevo evento {status} al final? | Hay {count} eventos después de {status} en su línea de tiempo. ¿Quitarlos, o conservarlos y agregar un nuevo evento {status} al final?",
+            "removeLater": "Quitar {count} evento | Quitar {count} eventos",
+            "addInstead": "Agregar un nuevo evento",
+            "dontAsk": "No volver a preguntar, solo cambiar el estado",
+            "askSwitch": "Preguntar al soltar",
+            "askSwitchTitle": "Configurar el evento cuando se suelta una tarjeta en otra columna"
+        },
+        "boardZoom": {
+            "label": "Zoom del tablero",
+            "out": "Alejar",
+            "in": "Acercar",
+            "reset": "Restablecer el zoom"
+        },
+        "board": {
+            "label": "Postulaciones por estado",
+            "noStatus": "Sin estado",
+            "moveColumn": "Mover la columna {status}",
+            "moveColumnTitle": "Arrastra para mover esta columna",
+            "count": "{count} postulación | {count} postulaciones",
+            "emptyColumn": "Sin postulaciones"
+        },
         "timelineDetails": {
             "noDate": "Sin fecha",
             "deleteEvent": "Eliminar evento",
@@ -1110,6 +1139,10 @@
                 "newEvent": {
                     "title": "De Guardada a Enviada",
                     "body": "Pon el día en que te postulaste y guarda. La postulación pasa de Guardada a Enviada."
+                },
+                "board": {
+                    "title": "Vista de tablero",
+                    "body": "¿Prefieres columnas? El selector de vista junto al cuadro de búsqueda convierte la lista en un tablero con una columna por estado. Arrastra una tarjeta a otra columna conforme avanza la postulación."
                 },
                 "companies": {
                     "title": "Empresas",
@@ -3300,7 +3333,8 @@
                 "workplaceType": "Modalidad",
                 "datePosted": "Fecha de publicación",
                 "travelPercent": "Viajes",
-                "seniority": "Nivel"
+                "seniority": "Nivel",
+                "origin": "Origen"
             },
             "blankColumn": "Columna {letter}"
         },
@@ -4711,7 +4745,8 @@
                 "durationOutOfRange": "La duración debe ser de 1 a {max} minutos.",
                 "notOnTimeline": "applicationTrackerStatus {id} no está en esta línea de tiempo",
                 "moveClearsDate": "mover este paso fuera del orden por fecha borra su fecha",
-                "hasOtherPay": "Ese paso ahora tiene otro sueldo ({id}). Quítalo primero para restaurar este."
+                "hasOtherPay": "Ese paso ahora tiene otro sueldo ({id}). Quítalo primero para restaurar este.",
+                "laterStepsChanged": "La línea de tiempo de esta postulación cambió, así que no se quitó nada. Cancela y suelta la tarjeta otra vez para ver sus eventos actuales."
             },
             "calendarHandler": {
                 "eventGone": "Ese evento ya no existe.",

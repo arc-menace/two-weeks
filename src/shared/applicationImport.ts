@@ -3,6 +3,7 @@
 // field is the one Data Export (sc-67) writes, so an export imports cleanly.
 // Same import rules as ipcContract.ts.
 import { t, type Message } from '../i18n'
+import type { APPLICATION_ORIGINS } from './applicationTracker'
 
 export const IMPORT_FIELDS = [
     {
@@ -103,12 +104,29 @@ export const IMPORT_FIELDS = [
         },
         headers: ['Seniority', 'Seniority level', 'Level', 'Experience level', 'Career level'],
     },
+    {
+        key: 'origin',
+        get label() {
+            return t('shared.applicationImport.fields.origin')
+        },
+        headers: ['Origin', 'Source', 'Found via', 'How found', 'Referral source'],
+    },
 ] as const
 
 export type ImportFieldKey = (typeof IMPORT_FIELDS)[number]['key']
 
 /** Field → column index. A field left out is not imported. */
 export type ImportMapping = Partial<Record<ImportFieldKey, number>>
+
+/** The English name the export writes for an origin the app offers, which the import reads back. */
+export const ORIGIN_NAMES: Record<(typeof APPLICATION_ORIGINS)[number]['value'], string> = {
+    jobBoard: 'Online job board',
+    recruiter: 'Recruiter',
+    referral: 'Referral',
+    event: 'Event',
+    coldEmailSent: 'Cold email sent',
+    coldEmailReceived: 'Cold email received',
+}
 
 export const MAX_IMPORT_BYTES = 20 * 1024 * 1024
 export const MAX_IMPORT_ROWS = 5000

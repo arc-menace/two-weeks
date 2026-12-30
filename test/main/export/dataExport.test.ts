@@ -173,6 +173,22 @@ describe('the applications table', () => {
         for (const { value } of APPLICATION_ORIGINS) expect(written).not.toContain(value)
     })
 
+    it("writes the user's own origin as typed when it spells another column's value", async () => {
+        for (const origin of ['phone', 'lead', 'remote']) await makeApplicationTracker({ origin })
+        const written = (await rowsOf('applications')).map((r) => r['Origin'])
+        expect(written.sort()).toEqual(['lead', 'phone', 'remote'])
+    })
+
+    it('writes origins the import reads back as stored', async () => {
+        const stored = [...APPLICATION_ORIGINS.map((o) => o.value), 'A friend']
+        for (const origin of stored) await makeApplicationTracker({ origin })
+        const [built] = await DataExportSheets({ ...ALL, tables: ['applications'] })
+        const { header, rows } = built!.sheet
+        const mapping = autoMapHeaders(header)
+        const read = rows.map((cells, i) => readImportRow({ row: i, cells }, mapping).origin)
+        expect(read.sort()).toEqual([...stored].sort())
+    })
+
     it('gives pay as numbers with a currency and period', async () => {
         await makeFullApplication((await makeJobSearch()).id)
         const [row] = await rowsOf('applications')

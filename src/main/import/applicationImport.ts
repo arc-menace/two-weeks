@@ -307,6 +307,7 @@ export async function CommitImport(
                         jobSearchId: choices.jobSearchId,
                         applied: row.applied ? { eventDate: row.dateApplied } : null,
                         notes: row.notes,
+                        origin: row.origin,
                         compensation: row.compensation,
                         jobListing: {
                             jobTitle: row.jobTitle!,
