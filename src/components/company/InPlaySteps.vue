@@ -1,5 +1,5 @@
 <template>
-    <span class="flex min-w-0 items-center gap-2">
+    <span class="flex min-w-0 items-center gap-x-2 gap-y-1" :class="{ 'flex-wrap': wrap }">
         <!-- Tinted with the status's own color, text left as ink so amber stays readable. -->
         <span
             class="flex min-w-0 items-center gap-1.5 rounded-md px-2 py-0.5 font-medium"
@@ -43,7 +43,12 @@ import { statusShade } from '../../composables/statusColor'
 import { DEFAULT_STATUS_COLOR } from '../../shared/applicationStatus'
 import type { InPlay } from '../../shared/companyList'
 
-const props = defineProps<{ inPlay: InPlay; now: Date }>()
+const props = defineProps<{
+    inPlay: InPlay
+    now: Date
+    /** The age goes under a status it doesn't fit beside, rather than cutting its name short. */
+    wrap?: boolean
+}>()
 
 const { since, nextWhen } = useInPlayLabels(props)
 

@@ -3325,6 +3325,8 @@ Every `.vue` file under `src/components/` and `src/pages/`, and the flows that r
 | `company/CompanyContacts.vue` | T-CO-4 |
 | `company/CompanyDetailsLayout.vue` | T-CO-1 |
 | `company/CompanyInPlayCard.vue` | T-COS-1 |
+| `company/CompanyInPlayRow.vue` | T-COS-1 |
+| `company/CompanyLayoutMenu.vue` | T-COS-1 |
 | `company/CompanyListControls.vue` | T-COS-2 |
 | `company/CompanyLocationModal.vue` | T-LIST-3, T-CO-4 |
 | `company/CompanyLocations.vue` | T-CO-4, T-CO-5 |
@@ -3334,9 +3336,11 @@ Every `.vue` file under `src/components/` and `src/pages/`, and the flows that r
 | `company/CompanyResearchQueue.vue` | T-COS-4, T-CO-6 |
 | `company/CompanyResearchStatus.vue` | T-CO-6 |
 | `company/CompanyRow.vue` | T-COS-1 |
+| `company/CompanyRowButton.vue` | T-COS-1 |
 | `company/ContactAvatar.vue` | T-PPL-1, T-CO-4, T-JRN-12, T-JRN-13 |
 | `company/ContactModal.vue` | T-PPL-1, T-CO-4, T-JRN-13 |
 | `company/DeleteCompanyDialog.vue` | T-CO-5 |
+| `company/InPlaySteps.vue` | T-COS-1 |
 | `company/NewCompanyModal.vue` | T-COS-3 |
 | `company/ResearchReviewModal.vue` | T-COS-4, T-CO-6 |
 | `dev/AiTraceToggle.vue` | T-JAI-2, T-RES-30, T-DEV-4 |

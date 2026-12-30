@@ -30,7 +30,7 @@
             </div>
 
             <div class="flex flex-col gap-1.5" :class="size === 'small' ? 'text-xs' : 'text-sm'">
-                <InPlaySteps :in-play="inPlay" :now="now" />
+                <InPlaySteps :in-play="inPlay" :now="now" :wrap="size === 'small'" />
             </div>
         </div>
     </div>
