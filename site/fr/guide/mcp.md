@@ -78,8 +78,8 @@ n’importe qui. Ses changements apparaissent dans la fenêtre comme les vôtres
 
 Annuler dans la fenêtre (Ctrl+Z, ou Cmd+Z sur macOS) ne couvre pas les changements d’un agent. Une suppression
 peut être récupérée pendant 30 jours : demandez à l’agent de la restaurer, ou lancez `two-weeks trash list`
-dans un terminal, puis la commande affichée pour elle. Pour un CV ou une lettre de motivation, lancez plutôt
-`two-weeks docs deleted`. Consultez [Annuler une suppression](/fr/guide/command-line#undo-a-delete). Une
+dans un terminal, puis la commande affichée pour elle. Pour un CV ou une lettre de motivation, trouvez
+son chemin avec `two-weeks docs deleted`, puis donnez-le à `two-weeks docs restore`. Consultez [Annuler une suppression](/fr/guide/command-line#undo-a-delete). Une
 modification n’a pas d’annulation de ce genre : dans ce cas, dites à l’agent ce qu’il doit remettre. Les
 documents gardent [leur historique](/fr/guide/resume-history).
 
@@ -104,7 +104,7 @@ Là où une commande lit du texte dans un fichier, l’agent donne le chemin d�
 
 La connexion entre l’agent et two weeks reste sur votre ordinateur. Ce que l’agent fait faire à l’application
 peut quand même passer par Internet, comme dans la fenêtre : ajouter une candidature par son lien lit cette
-page, par exemple, et les données d’utilisation sont envoyées si vous les avez activées. L’agent demande des
+page, par exemple, et les données d’utilisation sont envoyées sauf si vous les avez désactivées. L’agent demande des
 données sur votre ordinateur et les reçoit. Elles sont ensuite traitées comme tout ce que vous confiez à cet
 agent : ce qu’il lit part en général chez l’entreprise qui fait tourner son modèle. Cela peut inclure les noms
 et coordonnées de vos contacts, vos montants de rémunération et vos notes. Si cela compte pour vous, utilisez

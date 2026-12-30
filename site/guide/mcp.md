@@ -76,7 +76,8 @@ the window like your own.
 
 Undo in the window (Ctrl+Z, or Cmd+Z on macOS) doesn't cover an agent's changes. A delete can be
 brought back for 30 days: ask the agent to restore it, or run `two-weeks trash list` in a terminal
-and then the command printed for it. For a resume or cover letter, run `two-weeks docs deleted` instead. See
+and then the command printed for it. For a resume or cover
+letter, find its path with `two-weeks docs deleted` and run `two-weeks docs restore` with it. See
 [Undo a delete](/guide/command-line#undo-a-delete). An edit has no undo of that kind, so for an
 edit, tell the agent what to put back. Documents keep [their history](/guide/resume-history).
 

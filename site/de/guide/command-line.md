@@ -194,8 +194,7 @@ kannst du auch mit ihrem Namen angeben, in Anführungszeichen, wenn der Name ein
 Kontakt mit `apps contacts` oder `journal refs` zu verknüpfen, brauchst du seine ID.
 
 Bei einem Befehl, der etwas bearbeitet, bleibt ein Feld unverändert, wenn du seine Option weglässt. Eine
-Option mit leerem Wert, zum Beispiel `--location ""`, leert das Feld. Ein Pflichtfeld wie die
-Stellenbezeichnung lässt sich nicht leeren.
+Option mit leerem Wert, zum Beispiel `--location ""`, leert das Feld. Ein Pflichtfeld wie der Jobtitel lässt sich nicht leeren.
 
 ### Befehlsgruppen {#command-groups}
 

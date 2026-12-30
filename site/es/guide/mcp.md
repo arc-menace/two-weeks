@@ -76,8 +76,8 @@ cambios aparecen en la ventana igual que los tuyos.
 
 Deshacer en la ventana (Ctrl+Z, o Cmd+Z en macOS) no cubre los cambios de un agente. Una eliminación se puede
 recuperar durante 30 días: pídele al agente que la restaure, o ejecuta `two-weeks trash list` en una terminal
-y luego el comando que aparece para ella. Para un CV o una carta de presentación, ejecuta
-`two-weeks docs deleted`. Consulta [Deshaz una eliminación](/es/guide/command-line#undo-a-delete). Una edición no tiene un
+y luego el comando que aparece para ella. Para un CV o una carta de presentación, busca su ruta
+con `two-weeks docs deleted` y ejecuta `two-weeks docs restore` con ella. Consulta [Deshaz una eliminación](/es/guide/command-line#undo-a-delete). Una edición no tiene un
 deshacer así. Para una edición, dile al agente qué debe volver a poner. Los documentos conservan
 [su historial](/es/guide/resume-history).
 

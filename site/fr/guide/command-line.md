@@ -228,5 +228,5 @@ vide, comme `--location ""`, l’efface. Un champ obligatoire, comme l’intitul
 ### Ce qui reste dans la fenêtre {#what-stays-in-the-window}
 
 Quelques actions n’ont pas de commande : choisir un fichier de logo ou de photo,
-[importer un tableur](/fr/guide/spreadsheet-import), l’interview par l’IA et les autres chats IA. Utilisez la fenêtre pour
+[importer une feuille de calcul](/fr/guide/spreadsheet-import), l’interview par l’IA et les autres chats IA. Utilisez la fenêtre pour
 celles-là. `two-weeks open` vous y amène.

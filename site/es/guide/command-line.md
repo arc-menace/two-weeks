@@ -194,7 +194,7 @@ los estados también se pueden indicar por nombre, entre comillas cuando el nomb
 vincular un contacto con `apps contacts` o `journal refs` se necesita su id.
 
 En un comando que edita, una opción que no pones deja ese campo como está, y una opción con un
-valor vacío, como `--location ""`, lo borra. Un campo obligatorio, como el título del puesto, no se puede borrar.
+valor vacío, como `--location ""`, lo borra. Un campo obligatorio, como el puesto, no se puede borrar.
 
 ### Grupos de comandos {#command-groups}
 

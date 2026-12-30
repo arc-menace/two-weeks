@@ -79,7 +79,7 @@ Ein Agent kann eine Bitte falsch verstehen. Sieh dir seine Arbeit also an wie di
 „Rückgängig“ im Fenster (Strg+Z oder Cmd+Z auf macOS) gilt nicht für die Änderungen eines Agenten. Gelöschtes
 lässt sich 30 Tage lang zurückholen: Bitte den Agenten, es wiederherzustellen, oder führe im Terminal
 `two-weeks trash list` aus und dann den Befehl, der dort dafür steht. Bei einem Lebenslauf oder Anschreiben
-nimm stattdessen `two-weeks docs deleted`. Siehe
+findest du den Pfad mit `two-weeks docs deleted` und gibst ihn bei `two-weeks docs restore` an. Siehe
 [Ein Löschen rückgängig machen](/de/guide/command-line#undo-a-delete). Für eine Bearbeitung gibt es kein solches Rückgängig. Sag dem
 Agenten dann, was er wieder eintragen soll. Dokumente behalten [ihren Verlauf](/de/guide/resume-history).
 
@@ -103,7 +103,7 @@ Befehl Text aus einer Datei liest, gibt der Agent den Pfad einer Datei an.
 
 Die Verbindung zwischen dem Agenten und two weeks bleibt auf deinem Computer. Was der Agent die App tun lässt,
 kann trotzdem ins Internet gehen, genau wie im Fenster: Fügt er zum Beispiel eine Bewerbung über ihren Link
-hinzu, ruft die App diese Seite ab, und Nutzungsdaten werden gesendet, wenn du sie eingeschaltet hast. Der
+hinzu, ruft die App diese Seite ab, und Nutzungsdaten werden gesendet, solange du sie nicht ausgeschaltet hast. Der
 Agent fragt auf deinem Computer nach Daten und bekommt sie. Von da an werden sie behandelt wie alles andere,
 was du diesem Agenten gibst: Was er liest, geht in der Regel an das Unternehmen, das sein Modell betreibt.
 Dazu können die Namen und Angaben deiner Kontakte, deine Gehaltszahlen und deine Notizen gehören. Wenn dir das
