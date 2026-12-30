@@ -342,6 +342,15 @@ faster install never does. `scripts/gif.ts` encodes it, for the same reason the 
 
 ## Dependencies
 
+**`dependencies` holds only what the main process loads at runtime.** Forge copies that tree into the app's
+`node_modules` (`vite.main.config.mts` leaves it out of the main bundle), so a package there ships whole. What
+only the renderer uses (vue, vue-router, vue-i18n, pinia, monaco-editor, marked, dompurify, the Figtree font) is
+compiled into its bundle and is a dev dependency: as production ones they shipped a second time, 106 MB unpacked,
+76 of it Monaco. Its license still has to ship, so it goes in `BUNDLED` in `scripts/generate-notices.ts`;
+`notices.test.ts` fails on an import under `src/` whose package is in none of the lists. `pdfjs-dist` stays, since
+main reads PDFs with it. The `ignore` filter in `forge.config.ts` also drops `node_modules/.*`: packager
+prunes dev packages but not the caches tools leave there (`.vitest-cache`, `.vite`), 300 MB of a local build.
+
 **drizzle-orm and drizzle-kit are pinned exactly** (sc-179). Drizzle publishes commit-tagged builds like
 `1.0.0-rc.5-5935859`, which a caret range treats as newer than `rc.5`, so `^` drifts onto branch builds.
 
@@ -387,11 +396,12 @@ only. Settings → About shows that date, the bundled `LICENSE` and a source lin
 which assumes releases are tagged that way.
 
 **npm notices are generated, not committed.** `scripts/generate-notices.ts` walks the production
-dependency tree as installed (so only this platform's optional native packages), plus `electron`,
-`tailwindcss` and `vite` without their deps, since their code ends up in the build. Forge's
+dependency tree as installed (so only this platform's optional native packages), plus the renderer's packages
+in `BUNDLED` with their trees, plus `electron`, `tailwindcss` and `vite` without their deps (`SHALLOW`),
+since their code ends up in the build. Forge's
 `generateAssets` hook writes `.generated/npm-notices.txt` on every start and package; About shows it after
-`THIRD_PARTY_NOTICES.txt`. A new dev dependency whose code reaches the renderer bundle belongs in its
-`SHALLOW` list. Node's own license, for the CLI, is copied from its download and shipped as `node-notices.txt`.
+`THIRD_PARTY_NOTICES.txt`. A new dev dependency whose code reaches the renderer bundle belongs in one of the
+two lists. Node's own license, for the CLI, is copied from its download and shipped as `node-notices.txt`.
 
 ## Updates
 

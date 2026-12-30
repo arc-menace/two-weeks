@@ -164,6 +164,21 @@ Where things live and why. Only the non-obvious parts; file header comments cove
   `NODE_ENV` was production when its compiler loaded, and Forge loads it earlier. A kept comment above a
   component's root makes it a fragment, and only the production runtime then drops the class, style and attributes
   its parent sets, so the packaged app broke (the interview's squished chat) while dev and the harness looked right.
+- **Packaged CSS is checked against the CSS as written** (`npm run css:check`, part of a full `npm run verify`).
+  Only a build runs stylesheets through lightningcss (Tailwind's optimize pass, then Vite's minifier), and it has
+  changed what a rule means: an `animation` shorthand with no name came out as `animation: none`, so the card's
+  close animation ran in dev and not in the packaged app. The check builds the renderer with and without that
+  pass (`config/vite.cssCheck.config.mts`) and compares every rule in a hidden Electron window
+  (`scripts/css-check/`), so Chromium decides what is equal: values are compared as computed, and where they
+  hold `var()`, as text with a minifier's respellings evened out. A rule pairs only with one of the same selector
+  under the same condition, so a new respelling fails the check until `page.mjs` learns it, rather than passing.
+  Every run first checks the comparison on known pairs (`selfTest.ts`); add one with each fix to it. It does not
+  see the order different rules cascade in; the specificity a selector gains inside a merged `:is()`; a change between
+  `inherit`, `initial` or `unset` and the value it gives a bare `<div>`; relative and absolute lengths that come out
+  equal there (`2em` as `32px`); or declarations that set a property to its initial value where the source set
+  nothing, which is how a shorthand's resets look. Not in CI: Electron needs a display. A missing display on Linux is
+  the only thing reported as "not run"; any other failure of Electron, or no answer in two minutes, fails. A finding
+  names the built chunk, not the component; search for the selector.
 - **An `animation` shorthand needs a name in it.** The build's CSS minifier turns one without into `animation: none`,
   so sharing only the timing between rules works in dev and stops the animation in the packaged app. Use the longhands.
 - Dev builds skip the onboarding redirect in `App.vue`, so a fresh db opens straight to the app. Reach onboarding

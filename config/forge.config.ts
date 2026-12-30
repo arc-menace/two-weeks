@@ -113,9 +113,11 @@ const config: ForgeConfig = {
         // node_modules entirely. vite.main.config.mts externalizes the runtime deps
         // (@libsql/client has native bindings and cannot be bundled), so they have to
         // exist on disk or the main process throws MODULE_NOT_FOUND before it opens a
-        // window. Packager prunes devDependencies from what we keep here.
+        // window. Packager prunes devDependencies from what we keep here, but not the caches tools
+        // leave in node_modules/.vitest-cache and .vite, which were 300 MB of a local build's asar.
         ignore: (file: string) => {
             if (!file) return false
+            if (file.startsWith('/node_modules/.')) return true
             return !(
                 file.startsWith('/.vite') ||
                 file.startsWith('/node_modules') ||

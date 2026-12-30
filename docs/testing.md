@@ -113,7 +113,7 @@
   lives in verify alone (sc-680). Still local-only: node/npm versions (CI's are pinned by `setup-node`; the check
   is for a stale global npm on a dev machine), the pre-commit hook and git status (about the checkout), the
   secrets scan (see below), and site test+build when `site/` or what it bundles from `src/` differs from main
-  (`site.yml` runs those). `--fast` skips tests and the secrets scan, `--act` runs ci.yml in Docker, `--remote` reports GitHub runs for HEAD. One Node
+  (`site.yml` runs those), and the built CSS check (`structure.md`, needs Electron's window). `--fast` skips tests, the secrets scan and the built CSS check, `--act` runs ci.yml in Docker, `--remote` reports GitHub runs for HEAD. One Node
   script rather than per-OS shell files. Output is colored only in a terminal, so piped runs need no ANSI
   stripping; `.npmrc` (`loglevel=warn`) drops npm 12's "npm notice run" line before every script.
 - Secrets scan: verify runs gitleaks (installed separately, see README) over every commit on every ref plus

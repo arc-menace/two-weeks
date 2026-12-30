@@ -1,7 +1,8 @@
 // Runs everything CI runs plus the local-only checks, and prints one summary. `npm run verify`.
 // Exits 1 if any check fails. Nothing tracked is written.
-//   --fast     skip the test suite and the gitleaks secrets scan
-//   --smoke    run the smoke subset (npm run test:smoke) instead of the full suite, for the dev loop
+//   --fast     skip the test suite, the gitleaks secrets scan and the built CSS check
+//   --smoke    run the smoke subset (npm run test:smoke) instead of the full suite, for the dev loop;
+//              no built CSS check either
 //   --site     also test and build site/ (on by default when site/ differs from main)
 //   --act      also run .github/workflows/ci.yml in Docker through act, as CI would on Linux
 //   --remote   also report GitHub Actions runs for HEAD (needs gh and a pushed commit)
@@ -143,6 +144,16 @@ const worktree: Check = {
             warn: !!status,
             output: status ? `uncommitted changes:\n${status}` : 'clean',
         }
+    },
+}
+
+// Local only: it opens Electron, which CI's Linux runner has no display for
+const builtCss: Check = {
+    name: 'built css',
+    run: async () => {
+        const { code, output } = await sh('npm run css:check')
+        // 3 is "no display", which is not a reason to fail the rest
+        return { ok: code === 0 || code === 3, warn: code === 3, output }
     },
 }
 
@@ -324,7 +335,11 @@ async function local() {
         worktree,
     ])
     if (flag('smoke')) await runAll([npmCheck('smoke test', 'test:smoke'), secrets])
-    else if (!flag('fast')) await runAll([npmCheck('test', 'test'), secrets])
+    else if (!flag('fast')) {
+        await runAll([npmCheck('test', 'test'), secrets])
+        // After the tests: it builds the renderer twice
+        await runAll([builtCss])
+    }
     if (flag('site') || siteChanged()) {
         const site = path.join(ROOT, 'site')
         if (!existsSync(path.join(site, 'node_modules'))) await sh('npm ci', site)
