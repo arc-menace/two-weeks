@@ -295,7 +295,7 @@ async function onDeleted(undo: UndoEntry | null) {
 }
 
 async function openApplication(trackerId: string, pin: boolean) {
-    await tabStore.revealApplicationTracker(trackerId, pin)
+    await tabStore.revealApplicationTracker(trackerId, pin, true)
     await router.push('/applications')
 }
 

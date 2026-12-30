@@ -91,6 +91,8 @@
                             >
                                 <IconTrash class="h-3.5 w-3.5" aria-hidden="true" />
                             </ConfirmButton>
+                            <!-- The board's modal puts its close button here. -->
+                            <slot name="header-end" />
                         </div>
                     </div>
                 </div>
@@ -108,7 +110,10 @@
                  once the pane is wide enough for a side column. Below that the
                  wrappers are display: contents, so the sections interleave by order. -->
             <div class="@container min-h-0 flex-1 overflow-y-auto pt-4 pe-5 pb-6 ps-4">
-                <div class="grid max-w-6xl gap-6 @5xl:grid-cols-[minmax(0,1fr)_22rem] @5xl:gap-x-8">
+                <div
+                    class="grid gap-6 @5xl:grid-cols-[minmax(0,1fr)_22rem] @5xl:gap-x-8"
+                    :class="{ 'max-w-6xl': !fill }"
+                >
                     <template v-if="draft">
                         <PaneSection
                             v-if="editingDetails"
@@ -280,7 +285,12 @@ import { useCompanyStore } from '../../store/companies'
 import AppButton from '../ui/AppButton.vue'
 import { useUserStore } from '../../store/user'
 
-const props = defineProps<{ trackerId: string }>()
+const props = defineProps<{
+    trackerId: string
+    /** No cap on the sections' width, for the board's modal: its own width is the limit, and a
+     *  capped grid left a gap down its right side. A pane caps it, so lines stay readable. */
+    fill?: boolean
+}>()
 
 const applicationStore = useApplicationStore()
 const companyStore = useCompanyStore()
@@ -531,7 +541,7 @@ function discard() {
 const deleting = ref(false)
 const deleteError = ref<string | null>(null)
 
-// Focus goes to the next card in the page's list, as the tab and this pane go with the application.
+// Focus goes to the next card in the page's list or board, as the tab or modal and this pane go with the application.
 function remove() {
     const list = document.querySelector('[data-focus-list="applications"]')
     return removeRowById(list, props.trackerId, async () => {

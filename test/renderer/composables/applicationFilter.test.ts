@@ -2,7 +2,9 @@
 // "now" at noon, so "earlier today" and "later today" both exist.
 import { describe, expect, it } from 'vitest'
 import {
+    boardColumns,
     currentStatus,
+    currentStatusOptions,
     defaultApplicationFilter,
     defaultStatusFilter,
     filterApplications,
@@ -12,6 +14,8 @@ import {
     toggleStatus,
     type StatusFilter,
     isSavedOnly,
+    moveKey,
+    orderStatuses,
     nextEventDate,
     sortDirection,
     sortTitle,
@@ -539,5 +543,137 @@ describe('sortTitle', () => {
     it('sortDirection follows reversed', () => {
         expect(sortDirection('updated', false)).toBe('newest first')
         expect(sortDirection('updated', true)).toBe('oldest first')
+    })
+})
+
+const option = (status: string, kind: StatusKind | null) => ({
+    status,
+    kind,
+    icon: null,
+    color: null,
+})
+const OPTIONS = [
+    option('Saved', 'saved'),
+    option('Applied', 'applied'),
+    option('Followed up', 'followUp'),
+    option('Rejected', 'rejected'),
+]
+const at = (title: string, status: string, kind: StatusKind | null) =>
+    tracker({ title, statuses: [step({ status, kind, completed: true })] })
+
+// covers APPS-HDR-9
+describe('currentStatusOptions', () => {
+    const names = (trackers: ApplicationTracker[]) =>
+        currentStatusOptions(OPTIONS, trackers, true, now).map((o) => o.status)
+
+    it('lists the options in their order, without the ones no application can sit at', () => {
+        expect(names([])).toEqual(['Saved', 'Applied', 'Rejected'])
+    })
+
+    it('adds a status an application sits at that is no longer an option, once', () => {
+        const list = [at('A', 'Coffee chat', null), at('B', 'coffee chat ', null)]
+        expect(names(list)).toEqual(['Saved', 'Applied', 'Rejected', 'Coffee chat'])
+    })
+
+    it("carries the kind a card dropped there is given: the option's, else the step's", () => {
+        const kinds = Object.fromEntries(
+            currentStatusOptions(OPTIONS, [at('A', 'Phone screen', 'interview')], true, now).map(
+                (o) => [o.key, o.kind],
+            ),
+        )
+        expect(kinds).toMatchObject({ applied: 'applied', 'phone screen': 'interview' })
+    })
+
+    it('reads ended from the applications at a status, before the option', () => {
+        const ended = (trackers: ApplicationTracker[]) =>
+            Object.fromEntries(
+                currentStatusOptions(OPTIONS, trackers, true, now).map((o) => [o.key, o.ended]),
+            )
+        expect(ended([])).toEqual({ saved: false, applied: false, rejected: true })
+        expect(
+            ended([at('A', 'Applied', 'rejected'), at('B', 'Applied', 'applied')]),
+        ).toMatchObject({ applied: true })
+        expect(ended([at('A', 'Rejected', null)])).toMatchObject({ rejected: false })
+    })
+})
+
+// covers APPS-BOARD-2, APPS-BOARD-3
+describe('boardColumns', () => {
+    const board = (trackers: ApplicationTracker[], statuses = defaultStatusFilter()) =>
+        boardColumns(
+            currentStatusOptions(OPTIONS, trackers, true, now),
+            filterApplications(trackers, filter({ statuses }), true, now),
+            statuses,
+            true,
+            now,
+        ).map((c) => [c.status?.status ?? null, titles(c.trackers)])
+
+    it('has a column for every status the filter shows, empty ones too', () => {
+        expect(board([at('A', 'Applied', 'applied')])).toEqual([
+            ['Saved', []],
+            ['Applied', ['A']],
+        ])
+    })
+
+    it('shows a hidden status once its box is ticked', () => {
+        const list = [at('A', 'Rejected', 'rejected')]
+        expect(board(list).map(([name]) => name)).toEqual(['Saved', 'Applied'])
+        expect(board(list, showAllStatuses())).toContainEqual(['Rejected', ['A']])
+    })
+
+    it('keeps the column of a hidden status while a shown application sits at it', () => {
+        // The box is unticked for the rejected one; the other is at that text with a kind the filter shows.
+        const list = [at('Hidden', 'Declined', 'rejected'), at('Shown', 'Declined', null)]
+        expect(board(list)).toContainEqual(['Declined', ['Shown']])
+    })
+
+    it('leads with the applications that have no status, only when there are some', () => {
+        const columns = board([tracker({ title: 'New' }), at('A', 'Saved', 'saved')])
+        expect(columns[0]).toEqual([null, ['New']])
+        expect(columns[1]).toEqual(['Saved', ['A']])
+    })
+
+    it('keeps the order the applications were given in within a column', () => {
+        const applied = (title: string, created: Date) =>
+            tracker({ title, created, statuses: [step({ status: 'Applied', completed: true })] })
+        const list = [applied('Older', day(-3)), applied('Newer', day(-1))]
+        expect(board(list)).toContainEqual(['Applied', ['Newer', 'Older']])
+    })
+})
+
+// covers APPS-BOARD-19
+describe("the board's column order", () => {
+    const keyed = (...keys: string[]) => keys.map((key) => ({ key }))
+    const ordered = (keys: string[], order: string[]) =>
+        orderStatuses(keyed(...keys), order).map((s) => s.key)
+
+    it("is the checklist's until a column is moved", () => {
+        expect(ordered(['saved', 'applied', 'offer'], [])).toEqual(['saved', 'applied', 'offer'])
+    })
+
+    it('follows the saved order, ignoring keys that are no longer statuses', () => {
+        expect(
+            ordered(['saved', 'applied', 'offer'], ['offer', 'gone', 'saved', 'applied']),
+        ).toEqual(['offer', 'saved', 'applied'])
+    })
+
+    it('keeps a status added since after the one it follows in the checklist', () => {
+        const keys = ['saved', 'applied', 'screen', 'offer']
+        expect(ordered(keys, ['offer', 'applied', 'saved'])).toEqual([
+            'offer',
+            'applied',
+            'screen',
+            'saved',
+        ])
+        expect(ordered(['new', 'saved'], ['saved'])).toEqual(['new', 'saved'])
+    })
+
+    it('moves a key to either side of another, and leaves the list it was given alone', () => {
+        const keys = ['a', 'b', 'c', 'd']
+        expect(moveKey(keys, 'a', 'c', true)).toEqual(['b', 'c', 'a', 'd'])
+        expect(moveKey(keys, 'd', 'b', false)).toEqual(['a', 'd', 'b', 'c'])
+        expect(moveKey(keys, 'a', 'a', true)).toEqual(keys)
+        expect(moveKey(keys, 'x', 'a', true)).toEqual(keys)
+        expect(keys).toEqual(['a', 'b', 'c', 'd'])
     })
 })

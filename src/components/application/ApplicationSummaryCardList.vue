@@ -71,12 +71,11 @@ import {
     watch,
     type ComponentPublicInstance,
 } from 'vue'
-import { filterApplications } from '../../composables/applicationFilter'
 import type { ListSlide } from '../../composables/collapsibleList'
 import { ipcErrorMessage } from '../../composables/ipcError'
 import { useNow } from '../../composables/now'
+import { useShownApplications } from '../../composables/shownApplications'
 import { formatNumber, t } from '../../i18n'
-import { useUserStore } from '../../store/user'
 import { useApplicationStore } from '../../store/applications'
 import { useJobSearchStore } from '../../store/jobSearches'
 import { useTabStore } from '../../store/tabs'
@@ -92,7 +91,6 @@ const props = defineProps<{
 
 const emit = defineEmits<{ select: [trackerId: string, pin: boolean]; import: [] }>()
 
-const userStore = useUserStore()
 const applicationStore = useApplicationStore()
 const tabStore = useTabStore()
 const jobSearchStore = useJobSearchStore()
@@ -128,16 +126,7 @@ const matchCount = computed(() => {
         : ''
 })
 
-const visible = computed(() =>
-    filterApplications(
-        applicationStore.activeApplicationTrackers,
-        applicationStore.applicationFilter,
-        userStore.autoCompleteStatuses,
-        now.value,
-        (tracker) => applicationStore.prosConsOf(tracker, now.value),
-        applicationStore.payCurrency,
-    ),
-)
+const visible = useShownApplications(now)
 
 const emptyText = computed(() =>
     applicationStore.activeApplicationTrackers.length

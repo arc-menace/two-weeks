@@ -233,6 +233,35 @@
             "untitled": "Untitled application",
             "unsavedEdits": "“{title}” has edits that have not been saved."
         },
+        "viewSwitch": {
+            "label": "View",
+            "list": "List",
+            "board": "Board"
+        },
+        "boardDrop": {
+            "title": "Move “{title}” to {status}",
+            "backTitle": "Move “{title}” back to {status}?",
+            "backMessage": "{count} event comes after {status} on its timeline. Remove it, or keep it and add a new {status} event at the end? | {count} events come after {status} on its timeline. Remove them, or keep them and add a new {status} event at the end?",
+            "removeLater": "Remove {count} event | Remove {count} events",
+            "addInstead": "Add a new event",
+            "dontAsk": "Don't ask again, just set the status",
+            "askSwitch": "Ask on drop",
+            "askSwitchTitle": "Set up the event when a card is dropped on another column"
+        },
+        "boardZoom": {
+            "label": "Board zoom",
+            "out": "Zoom out",
+            "in": "Zoom in",
+            "reset": "Reset zoom"
+        },
+        "board": {
+            "label": "Applications by status",
+            "noStatus": "No status",
+            "moveColumn": "Move the {status} column",
+            "moveColumnTitle": "Drag to move this column",
+            "count": "{count} application | {count} applications",
+            "emptyColumn": "No applications"
+        },
         "timelineDetails": {
             "noDate": "No date",
             "deleteEvent": "Delete event",
@@ -1100,6 +1129,10 @@
                 "newEvent": {
                     "title": "From saved to applied",
                     "body": "Set the day you applied and save. The application moves from Saved to Applied."
+                },
+                "board": {
+                    "title": "Board view",
+                    "body": "Prefer columns? The view switch next to the search box turns the list into a board with a column for each status. Drag a card to a new column as the application moves along."
                 },
                 "companies": {
                     "title": "Companies",

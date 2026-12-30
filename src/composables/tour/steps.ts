@@ -23,7 +23,7 @@ export interface TourStep {
      */
     suggests?: string
     /** What the tour opens to reach the stop when the user's own click didn't. */
-    opens?: 'newApplication' | 'company' | 'savedApplication' | 'newEvent'
+    opens?: 'newApplication' | 'company' | 'savedApplication' | 'newEvent' | 'board'
     /** A form the stop shows; leaving the stop backs out of it with Escape, so nothing is half added. */
     leaveWithEscape?: boolean
     /** More `data-tour` anchors lit along with the target, each exactly its own shape, unpadded. */
@@ -69,6 +69,7 @@ type TourStepId =
     | 'newApplicationCompany'
     | 'addEvent'
     | 'newEvent'
+    | 'board'
     | 'companies'
     | 'companyDetails'
     | 'companyResearch'
@@ -127,6 +128,14 @@ const STEPS: StepFields[] = [
         leaveWithEscape: true,
         card: { over: 'application-list', at: 'center' },
         scrollTo: { anchor: 'application-timeline', block: 'start' },
+    },
+    {
+        id: 'board',
+        target: 'applications-board',
+        route: '/applications',
+        opens: 'board',
+        // Over the columns' lower end, clear of their headers and first cards.
+        card: { at: 'bottom-end' },
     },
     {
         id: 'companies',

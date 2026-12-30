@@ -1,5 +1,7 @@
 // Swaps the tour's example search into the stores and back (sc-124), and its example documents
 // folder into main; why only the stores: docs/renderer.md.
+import { ref } from 'vue'
+import type { ApplicationsView } from '../applicationsView'
 import { DOCUMENT_TABS_KEY } from '../documentTabsHint'
 import { readStored, writeStored } from '../persisted'
 import { useAppStore } from '../../store/app'
@@ -34,6 +36,12 @@ interface RealRows {
 
 let real: RealRows | null = null
 
+/**
+ * The applications view the tour is on while the example is up, null otherwise: its stops need
+ * the list, and one shows the board, whatever the user's own choice.
+ */
+export const demoView = ref<ApplicationsView | null>(null)
+
 export async function showDemo(now: Date = new Date()) {
     if (real) return
     const jobSearches = useJobSearchStore()
@@ -59,6 +67,7 @@ export async function showDemo(now: Date = new Date()) {
         documentTabs: readStored(DOCUMENT_TABS_KEY, (stored) => stored),
     }
     real = rows
+    demoView.value = 'list'
     await useAppStore().holdChanges()
     // Hidden while a running re-read landed: the reload already put the real rows back.
     if (real !== rows) return
@@ -91,6 +100,7 @@ export async function hideDemo() {
     if (!real) return
     const rows = real
     real = null
+    demoView.value = null
     useTabStore().restoreStoredLayouts(rows.tabs)
     try {
         await useDocumentStore().showExample(false)

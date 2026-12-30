@@ -13,7 +13,7 @@
         @dblclick="emit('select', applicationTracker.id, true)"
         @mousedown.middle.prevent
         @auxclick.middle="emit('select', applicationTracker.id, true)"
-        @dragstart="startTabDrag($event, applicationTracker.id)"
+        @dragstart="onDragStart"
         @dragend="endDrag"
     >
         <button
@@ -134,7 +134,7 @@
                  sometimes selects and sometimes completes a step would be a
                  coin toss. Completing happens on the details page. -->
             <ApplicationTimelineSummary
-                v-if="applicationTracker.statuses.length"
+                v-if="!board && applicationTracker.statuses.length"
                 :statuses="applicationTracker.statuses"
                 :auto-complete="userStore.autoCompleteStatuses"
                 :now="now"
@@ -144,7 +144,7 @@
 </template>
 
 <script setup lang="ts">
-// One application, in the applications page's stack and on its company's page.
+// One application, in the applications page's stack or board and on its company's page.
 // Read-only and derived entirely from the tracker it is handed, so the card and
 // the details page cannot end up disagreeing about what they show.
 import { computed, useId } from 'vue'
@@ -179,8 +179,10 @@ const props = withDefaults(
         collapsed?: boolean
         /** The list's edge is moving over the cards; `shut` shrinks each one into its logo. */
         slide?: ListSlide
+        /** On the board: no timeline, since its column is its status, and no tab to be open in or dragged to. */
+        board?: boolean
     }>(),
-    { now: undefined, headingLevel: 3, collapsed: false, slide: undefined },
+    { now: undefined, headingLevel: 3, collapsed: false, slide: undefined, board: false },
 )
 
 const emit = defineEmits<{ select: [trackerId: string, pin: boolean] }>()
@@ -198,9 +200,16 @@ function onKey(e: KeyboardEvent) {
     emit('select', props.applicationTracker.id, e.ctrlKey || e.metaKey)
 }
 
+/** To a tab or pane from the list. On the board the drag is the board's, which hears it bubble. */
+function onDragStart(event: DragEvent) {
+    if (!props.board) return startTabDrag(event, props.applicationTracker.id)
+    if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move'
+}
+
 /** Solid for the focused tab, faint for any other open one. */
 const borderColor = computed(() => {
     const id = props.applicationTracker.id
+    if (props.board) return 'transparent'
     if (tabStore.focusedApplicationTrackerId === id) return 'var(--color-brand-500)'
     if (tabStore.openApplicationTrackerIds.has(id))
         return 'color-mix(in srgb, var(--color-brand-500) 35%, transparent)'

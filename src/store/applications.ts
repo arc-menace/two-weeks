@@ -39,7 +39,7 @@ import { prosConsFor, type ProConEntry } from '../shared/prosCons'
 import { payCurrency as pickPayCurrency, payCurrencyLabel } from '../shared/compensation'
 import { closedTabOf } from '../composables/tabLayout'
 import { defaultApplicationFilter } from '../composables/applicationFilter'
-import { noUndo, recordUndo, type RecordUndo } from '../composables/undo'
+import { noUndo, recordUndo, undoBatch, type RecordUndo, type UndoEntry } from '../composables/undo'
 import { useCompanyStore } from './companies'
 import { useJobSearchStore } from './jobSearches'
 import { useSettingsStore } from './settings'
@@ -599,6 +599,48 @@ export const useApplicationStore = defineStore('applications', {
                 },
             )
             return deleted
+        },
+
+        /**
+         * Takes the timeline back to a step by deleting every step after it, as one undo. One
+         * delete at a time through the single-step channel, which also clears a celebrated accept;
+         * a delete that fails puts back the ones before it. One that can't be put back either is
+         * recorded, so undo can still try: the timeline is never left part cut with no way back.
+         */
+        async deleteApplicationTrackerStatusesAfter(
+            trackerId: string,
+            statusId: string,
+            record = recordUndo,
+        ): Promise<boolean> {
+            const steps = [...(this.trackerById.get(trackerId)?.statuses ?? [])].sort(
+                compareStatuses,
+            )
+            const index = steps.findIndex((s) => s.id === statusId)
+            if (index === -1) return false
+            const done: UndoEntry[] = []
+            try {
+                await undoBatch(async (batch) => {
+                    // Last first, so each restore finds the step it went after.
+                    for (const step of steps.slice(index + 1).reverse()) {
+                        await this.deleteApplicationTrackerStatus(trackerId, step.id, (entry) => {
+                            done.push(entry)
+                            batch(entry)
+                        })
+                    }
+                }, record)
+            } catch (err) {
+                // In deletion order, so undo takes the last deleted first, as the restore needs.
+                const stuck: UndoEntry[] = []
+                for (const entry of done.reverse()) {
+                    const restored = await Promise.resolve()
+                        .then(() => entry.undo())
+                        .catch(() => false)
+                    if (!restored) stuck.unshift(entry)
+                }
+                stuck.forEach((entry) => record(entry))
+                throw err
+            }
+            return true
         },
 
         /** `after` is the step it went after; see RestoreApplicationTrackerStatus. */

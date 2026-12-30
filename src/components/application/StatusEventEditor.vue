@@ -1,7 +1,12 @@
 <template>
-    <form class="flex flex-col gap-4" @submit.prevent="submit" @keydown.esc="cancel">
+    <form
+        :id="formId"
+        class="flex flex-col gap-4"
+        @submit.prevent="submit"
+        @keydown.esc.prevent="cancel"
+    >
         <!-- Up top so saving needs no scroll past the optional fields. -->
-        <div class="flex items-center gap-2">
+        <div v-if="!formId" class="flex items-center gap-2">
             <h3 class="text-ink me-auto text-base font-semibold">
                 {{
                     isNew
@@ -203,8 +208,11 @@ const props = withDefaults(
         isNew?: boolean
         saving?: boolean
         error?: string | null
+        /** Names the form for a caller that draws the heading and the buttons itself, as a dialog
+         *  does in its own title and footer: a button there submits it with `form="<id>"`. */
+        formId?: string
     }>(),
-    { isNew: false, saving: false, error: null },
+    { isNew: false, saving: false, error: null, formId: undefined },
 )
 
 const emit = defineEmits<{ save: []; cancel: [] }>()

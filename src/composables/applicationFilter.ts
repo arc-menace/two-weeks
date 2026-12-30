@@ -1,8 +1,13 @@
 // The applications page header's search, sort and filters, as pure
 // functions over the trackers so the list and its tests agree.
-import type { ApplicationTracker, ApplicationTrackerStatus } from '../models'
+import type {
+    ApplicationStatusOption,
+    ApplicationTracker,
+    ApplicationTrackerStatus,
+} from '../models'
 import { startOfDay } from '../shared/applicationStats'
 import {
+    canBeCurrent,
     currentStatus as currentOf,
     endedByCompany,
     lastUpdated,
@@ -162,6 +167,133 @@ export function currentStatus(
     now: Date,
 ): ApplicationTrackerStatus | null {
     return currentOf(tracker.statuses, autoComplete, now)
+}
+
+/** A status an application can sit at: a box in the header's checklist, a column on the board. */
+export type CurrentStatusOption = {
+    key: string
+    status: string
+    icon: string | null
+    color: string | null
+    /** The option's, else the step's it was found on: what a card dropped on its column is given. */
+    kind: StatusKind | null
+    /** Whether the default filter hides it. */
+    ended: boolean
+}
+
+/**
+ * The user's options, then any status an application is at that is no longer one.
+ * `ended` reads the kinds on the applications at that text, since steps keep the kind
+ * they were picked with; the option's kind is the fallback when none is there.
+ */
+export function currentStatusOptions(
+    options: readonly Pick<ApplicationStatusOption, 'status' | 'icon' | 'color' | 'kind'>[],
+    trackers: readonly ApplicationTracker[],
+    autoComplete: boolean,
+    now: Date,
+): CurrentStatusOption[] {
+    const found = new Map<string, Omit<CurrentStatusOption, 'ended'>>()
+    const optionEnded = new Map<string, boolean>()
+    for (const o of options) {
+        const key = statusKey(o.status)
+        // No application can sit at a follow-up, so it would list nothing.
+        if (found.has(key) || !canBeCurrent(o.kind)) continue
+        found.set(key, { key, status: o.status, icon: o.icon, color: o.color, kind: o.kind })
+        optionEnded.set(key, endedByCompany(o.kind))
+    }
+    // Any hidden application at a text leaves its box unchecked, so ticking it shows them all.
+    const trackerEnded = new Map<string, boolean>()
+    for (const tracker of trackers) {
+        const current = currentStatus(tracker, autoComplete, now)
+        if (!current) continue
+        const key = statusKey(current.status)
+        trackerEnded.set(key, (trackerEnded.get(key) ?? false) || endedByCompany(current.kind))
+        if (!found.has(key)) {
+            found.set(key, {
+                key,
+                status: current.status,
+                icon: current.icon,
+                color: current.color,
+                kind: current.kind,
+            })
+        }
+    }
+    return [...found.values()].map((o) => ({
+        ...o,
+        ended: trackerEnded.get(o.key) ?? optionEnded.get(o.key) ?? false,
+    }))
+}
+
+/**
+ * The statuses in the order the user dragged their columns into (`order`, status keys). One not
+ * in it, a new option say, keeps its place after the status it follows in the checklist.
+ */
+export function orderStatuses<T extends { key: string }>(
+    statuses: readonly T[],
+    order: readonly string[],
+): T[] {
+    const placed = new Map(order.map((key, index) => [key, index]))
+    // An unplaced status sorts just after the last placed one before it.
+    let last = -1
+    return statuses
+        .map((status, index) => {
+            const at = placed.get(status.key)
+            if (at !== undefined) last = at
+            return { status, rank: at ?? last + 0.5, index }
+        })
+        .sort((a, b) => a.rank - b.rank || a.index - b.index)
+        .map((entry) => entry.status)
+}
+
+/** `keys` with `key` moved to just before or after `target`; unchanged when either is missing. */
+export function moveKey(
+    keys: readonly string[],
+    key: string,
+    target: string,
+    after: boolean,
+): string[] {
+    if (key === target || !keys.includes(key) || !keys.includes(target)) return [...keys]
+    const rest = keys.filter((k) => k !== key)
+    rest.splice(rest.indexOf(target) + (after ? 1 : 0), 0, key)
+    return rest
+}
+
+/** One column of the board: a status and the applications sitting at it, in the list's order. */
+export type BoardColumn = {
+    /** Null for the applications with no step that has happened. */
+    status: CurrentStatusOption | null
+    trackers: ApplicationTracker[]
+}
+
+/**
+ * The board's columns for the applications the filter shows (`shown`, from `filterApplications`):
+ * one per status the filter shows, in the checklist's order, empty ones too. A status the
+ * filter hides still gets its column while a card sits there, since a box is unchecked when any
+ * application at its text is hidden, not only when all are. Applications with no current status,
+ * which the filter never hides, lead in a column of their own.
+ */
+export function boardColumns(
+    statuses: readonly CurrentStatusOption[],
+    shown: readonly ApplicationTracker[],
+    filter: StatusFilter,
+    autoComplete: boolean,
+    now: Date,
+): BoardColumn[] {
+    const byKey = new Map<string | null, ApplicationTracker[]>()
+    for (const tracker of shown) {
+        const current = currentStatus(tracker, autoComplete, now)
+        const key = current ? statusKey(current.status) : null
+        byKey.set(key, [...(byKey.get(key) ?? []), tracker])
+    }
+    const columns: BoardColumn[] = []
+    const unplaced = byKey.get(null)
+    if (unplaced) columns.push({ status: null, trackers: unplaced })
+    for (const status of statuses) {
+        const trackers = byKey.get(status.key) ?? []
+        if (trackers.length || !isKeyExcluded(filter, status.key, status.ended))
+            columns.push({ status, trackers })
+    }
+    return columns
 }
 
 export function isSavedOnly(tracker: ApplicationTracker): boolean {

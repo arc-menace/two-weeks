@@ -240,6 +240,73 @@ describe('deleting a timeline step', () => {
     })
 })
 
+// covers APPS-BOARD-18
+describe('taking a timeline back to a step', () => {
+    const step = (id: string, position: number) =>
+        buildApplicationTrackerStatus({ id, position: keyAt(position) })
+
+    function timeline() {
+        const { applicationStore } = storeWith(['t'], {
+            panes: [[['t']]],
+            recent: ['t'],
+            preview: null,
+        })
+        patchTracker('t', { statuses: [step('c', 2), step('a', 0), step('d', 3), step('b', 1)] })
+        api.getApplicationTracker.mockImplementation(() =>
+            Promise.resolve(applicationStore.applicationTrackers[0]),
+        )
+        api.restoreApplicationTrackerStatus.mockResolvedValue(true)
+        return applicationStore
+    }
+
+    it('deletes every step after it, last first, and one undo restores them all', async () => {
+        const applicationStore = timeline()
+        api.deleteApplicationTrackerStatus.mockResolvedValue(true)
+
+        expect(await applicationStore.deleteApplicationTrackerStatusesAfter('t', 'b')).toBe(true)
+        expect(api.deleteApplicationTrackerStatus.mock.calls).toEqual([['d'], ['c']])
+
+        expect(await undo()).toBe(true)
+        expect(api.restoreApplicationTrackerStatus.mock.calls.map(([id]) => id)).toEqual(['c', 'd'])
+        expect(await undo()).toBe(false)
+    })
+
+    it('puts back the steps already deleted when one fails, and records nothing', async () => {
+        const applicationStore = timeline()
+        api.deleteApplicationTrackerStatus
+            .mockResolvedValueOnce(true)
+            .mockRejectedValueOnce(new Error('locked'))
+
+        await expect(
+            applicationStore.deleteApplicationTrackerStatusesAfter('t', 'b'),
+        ).rejects.toThrow('locked')
+        expect(api.restoreApplicationTrackerStatus.mock.calls.map(([id]) => id)).toEqual(['d'])
+        expect(await undo()).toBe(false)
+    })
+
+    it('keeps an undo for a step it could neither delete past nor put back', async () => {
+        const applicationStore = timeline()
+        api.deleteApplicationTrackerStatus
+            .mockResolvedValueOnce(true)
+            .mockRejectedValueOnce(new Error('locked'))
+        api.restoreApplicationTrackerStatus.mockResolvedValueOnce(false)
+
+        await expect(
+            applicationStore.deleteApplicationTrackerStatusesAfter('t', 'b'),
+        ).rejects.toThrow('locked')
+
+        api.restoreApplicationTrackerStatus.mockResolvedValue(true)
+        expect(await undo()).toBe(true)
+        expect(api.restoreApplicationTrackerStatus.mock.calls.map(([id]) => id)).toEqual(['d', 'd'])
+    })
+
+    it('does nothing for a step the application does not have', async () => {
+        const applicationStore = timeline()
+        expect(await applicationStore.deleteApplicationTrackerStatusesAfter('t', 'x')).toBe(false)
+        expect(api.deleteApplicationTrackerStatus).not.toHaveBeenCalled()
+    })
+})
+
 describe('closing a tab', () => {
     it('undo reopens it where it was', async () => {
         const tabs: TabLayout = { panes: [[['a'], ['b']]], recent: ['b', 'a'], preview: null }

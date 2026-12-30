@@ -7,7 +7,7 @@ import { useCompanyStore } from '../../store/companies'
 import { useDeviceSettingsStore } from '../../store/deviceSettings'
 import { useResearchStore } from '../../store/research'
 import { useTabStore } from '../../store/tabs'
-import { hideDemo, showDemo } from './demoMode'
+import { demoView, hideDemo, showDemo } from './demoMode'
 import { createTour, type Tour } from './runner'
 import { tourSelector, tourStepsFor, type TourStep } from './steps'
 
@@ -56,6 +56,8 @@ async function reveal(router: Router, step: TourStep): Promise<HTMLElement | nul
     leaveForm()
     // Back out of the new application dialog, say, leaves it.
     if (step.opens !== 'newApplication') closeTourDialogs()
+    // After the form above is left, since the list's details go with it. Only while the example is up.
+    if (demoView.value) demoView.value = step.opens === 'board' ? 'board' : 'list'
     const route = step.opens === 'company' ? companyRoute(router) : step.route
     if (route && router.currentRoute.value.path !== route) {
         // A leave guard the user answered with Cancel keeps them here; the stop then never shows.

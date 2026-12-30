@@ -28,6 +28,8 @@ vi.mock('../../../src/composables/tour/steps', async (importOriginal) => ({
 
 // The example search swap has its own suite; here it would reload stores with no api behind them.
 vi.mock('../../../src/composables/tour/demoMode', () => ({
+    // Null, as with no example up: the tour then leaves the applications view alone.
+    demoView: { value: null },
     showDemo: vi.fn(),
     hideDemo: vi.fn(() => Promise.resolve()),
 }))
