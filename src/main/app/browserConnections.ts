@@ -17,16 +17,16 @@ import { cliExe } from './commandLine'
 const run = promisify(execFile)
 
 const REG_MS = 5000
-/** Squirrel kills an uninstall hook after 10 seconds, which up to six of these share with the PATH edit. */
-const HOOK_REG_MS = 500
+/** For all of an uninstall hook's calls together: Squirrel kills it after 10 seconds, shared with the PATH edit. */
+const HOOK_REG_MS = 3000
 const regExe = () => path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'reg.exe')
 
 async function reg(args: string[]) {
     try {
-        await run(regExe(), args, { windowsHide: true, timeout: REG_MS })
-        return true
+        const { stdout } = await run(regExe(), args, { windowsHide: true, timeout: REG_MS })
+        return stdout
     } catch {
-        return false
+        return null
     }
 }
 
@@ -54,17 +54,23 @@ export function refreshBrowserConnections() {
 
 /** For the Windows installer's events. Never throws: a failed hook must not fail the install. */
 export function handleBrowserInstallerEvent(event: string) {
+    const deadline = Date.now() + HOOK_REG_MS
     try {
         runBrowserHook(event, {
             platform: process.platform,
             cliExe: cliExe(),
             home: app.getPath('home'),
             reg: (args) => {
-                const options = { windowsHide: true, timeout: HOOK_REG_MS }
-                const { status, error } = spawnSync(regExe(), args, options)
+                // At least 1, since 0 means no limit
+                const timeout = Math.max(1, deadline - Date.now())
+                const { status, error, stdout } = spawnSync(regExe(), args, {
+                    windowsHide: true,
+                    timeout,
+                    encoding: 'utf8',
+                })
                 // A search that finds nothing is no error; one that didn't finish is
                 if (error) console.error('[browsers] reg.exe failed in the installer hook:', error)
-                return status === 0
+                return status === 0 ? stdout : null
             },
         })
     } catch (err) {

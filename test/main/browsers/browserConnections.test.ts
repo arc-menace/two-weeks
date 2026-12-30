@@ -41,13 +41,19 @@ beforeEach(() => {
 })
 afterEach(() => rmSync(root, { recursive: true, force: true }))
 
-/** What reg.exe does with the arguments this feature gives it. */
-function fakeReg([verb, key, ...rest]: string[]): boolean {
-    if (verb === 'add') registry.set(key!, rest[rest.indexOf('/d') + 1]!)
-    else if (verb === 'delete') return registry.delete(key!)
-    else if (!rest.includes('/f')) return registry.has(key!)
-    else return registry.get(key!) === rest[rest.indexOf('/f') + 1]
-    return true
+/** What reg.exe prints for the arguments this feature gives it, or null when it fails. As in the real one, a
+ *  query with /ve ignores a search. */
+function fakeReg([verb, key, ...rest]: string[]): string | null {
+    if (verb === 'delete') return registry.delete(key!) ? '' : null
+    if (verb === 'add') {
+        registry.set(key!, rest[rest.indexOf('/d') + 1]!)
+        return ''
+    }
+    const value = registry.get(key!)
+    if (value === undefined) return null
+    const searched = rest.includes('/f') && !rest.includes('/ve')
+    if (searched && value !== rest[rest.indexOf('/f') + 1]) return null
+    return `\r\n${key}\r\n    (Default)    REG_SZ    ${value}\r\n\r\n`
 }
 
 function shippedCli(...folder: string[]) {
@@ -238,7 +244,7 @@ describe('what Settings is told', () => {
 
     it('that a registry edit failed, with nothing left behind', async () => {
         vi.spyOn(console, 'error').mockImplementation(() => {})
-        const own = { ...windows(), reg: () => Promise.resolve(false) }
+        const own = { ...windows(), reg: () => Promise.resolve(null) }
         await expect(changeBrowser({ browser: 'chrome', on: true }, own)).rejects.toThrow(
             "Couldn't change the browser connection.",
         )
@@ -246,9 +252,14 @@ describe('what Settings is told', () => {
     })
 })
 
-describe.runIf(process.platform === 'win32')('the real reg.exe', () => {
+// Each test starts a dozen or more processes, which a busy machine is slow to do
+describe.runIf(process.platform === 'win32')('the real reg.exe', { timeout: 30_000 }, () => {
     const registryRoot = `HKCU\\Software\\two-weeks-test-${process.pid}`
-    const reg = (args: string[]) => spawnSync('reg.exe', args, { windowsHide: true }).status === 0
+    const reg = (args: string[]) => {
+        const options = { windowsHide: true, encoding: 'utf8' } as const
+        const { status, stdout } = spawnSync('reg.exe', args, options)
+        return status === 0 ? stdout : null
+    }
     afterEach(() => void reg(['delete', registryRoot, '/f']))
 
     it("connects, reads back and disconnects under a folder the console can't print", async () => {
@@ -270,6 +281,38 @@ describe.runIf(process.platform === 'win32')('the real reg.exe', () => {
         const off = await changeBrowser({ browser: 'chrome', on: false }, own)
         expect(off).toMatchObject({ connected: { ...NONE, firefox: true } })
         runBrowserHook('--squirrel-uninstall', { ...own, reg })
-        expect(reg(['query', registryKey('firefox', registryRoot)])).toBe(false)
+        expect(reg(['query', registryKey('firefox', registryRoot)])).toBeNull()
     })
+
+    it.each(['with spaces', 'Zażółć 日本'])(
+        'leaves a key whose default value is another path, under "%s"',
+        async (name) => {
+            const folder = path.join(root, name)
+            mkdirSync(folder)
+            writeFileSync(path.join(folder, 'Update.exe'), '')
+            const own: BrowserDeps = {
+                ...deps('win32', path.join(folder, 'app-1', 'resources', 'cli', 'two-weeks.exe')),
+                reg: (args) => Promise.resolve(reg(args)),
+                registryRoot,
+            }
+            const key = registryKey('chrome', registryRoot)
+            const connected = { ...NONE, chrome: true }
+            await changeBrowser({ browser: 'chrome', on: true }, own)
+            expect(await readBrowsers(own)).toMatchObject({ connected })
+
+            const file = path.join(folder, 'browsers', 'chrome.json')
+            for (const other of [`${file}.old`, 'C:\\checkout\\host.json']) {
+                reg(['add', key, '/ve', '/t', 'REG_SZ', '/d', other, '/f'])
+                expect(await readBrowsers(own)).toMatchObject({ connected: NONE })
+            }
+            // Neither is what a browser reads
+            reg(['add', key, '/v', 'Named', '/t', 'REG_SZ', '/d', file, '/f'])
+            reg(['add', `${key}\\sub`, '/ve', '/t', 'REG_SZ', '/d', file, '/f'])
+            expect(await readBrowsers(own)).toMatchObject({ connected: NONE })
+
+            await changeBrowser({ browser: 'chrome', on: false }, own)
+            runBrowserHook('--squirrel-uninstall', { ...own, reg })
+            expect(reg(['query', key, '/ve'])).toContain('C:\\checkout\\host.json')
+        },
+    )
 })

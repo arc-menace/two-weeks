@@ -10,7 +10,7 @@ import {
 } from '../../shared/browserExtension'
 import { isSquirrelInstall, squirrelRoot } from '../commandLine/windowsCommand'
 import { AppError } from '../handlers/shared'
-import { hostManifest, manifestInHome, regArgs, registryKey } from './hostManifest'
+import { foundDefault, hostManifest, manifestInHome, regArgs, registryKey } from './hostManifest'
 
 export type BrowserDeps = {
     platform: NodeJS.Platform
@@ -20,8 +20,8 @@ export type BrowserDeps = {
     home: string
     /** macOS: whether the app is in an Applications folder. */
     inApplications: () => boolean
-    /** Windows: runs reg.exe; false when it fails, as a search that finds nothing does. */
-    reg: (args: string[]) => Promise<boolean>
+    /** Windows: runs reg.exe and answers what it printed; null when it fails, as a search that finds nothing does. */
+    reg: (args: string[]) => Promise<string | null>
     /** Another place than HKCU\Software, for tests. */
     registryRoot?: string
 }
@@ -49,7 +49,9 @@ async function isConnected(browser: Browser, deps: BrowserDeps): Promise<boolean
     const file = manifestFile(browser, deps)
     if (deps.platform !== 'win32') return programIn(file) === deps.cliExe
     if (!existsSync(file)) return false
-    return deps.reg(regArgs.find(registryKey(browser, deps.registryRoot), file))
+    const key = registryKey(browser, deps.registryRoot)
+    const found = await deps.reg(regArgs.find(key, file))
+    return found !== null && foundDefault(found, (await deps.reg(regArgs.show(key))) ?? '')
 }
 
 /** Why browsers can't be connected, or null when they can. */
@@ -73,7 +75,7 @@ export async function readBrowsers(deps: BrowserDeps): Promise<BrowserConnection
     const edgeUsesChrome =
         deps.platform === 'win32' &&
         chrome &&
-        !(await deps.reg(regArgs.exists(registryKey('edge', deps.registryRoot))))
+        (await deps.reg(regArgs.exists(registryKey('edge', deps.registryRoot)))) === null
     return {
         kind: 'browsers',
         connected: { chrome, edge, firefox },
@@ -109,7 +111,8 @@ async function connect(browser: Browser, deps: BrowserDeps) {
     writeManifest(browser, deps)
     if (deps.platform !== 'win32') return
     const file = manifestFile(browser, deps)
-    if (await deps.reg(regArgs.set(registryKey(browser, deps.registryRoot), file))) return
+    const written = await deps.reg(regArgs.set(registryKey(browser, deps.registryRoot), file))
+    if (written !== null) return
     rmSync(file, { force: true })
     throw new Error('registry key not written')
 }
@@ -117,7 +120,7 @@ async function connect(browser: Browser, deps: BrowserDeps) {
 async function disconnect(browser: Browser, deps: BrowserDeps) {
     if (deps.platform === 'win32') {
         const removed = await deps.reg(regArgs.remove(registryKey(browser, deps.registryRoot)))
-        if (!removed) throw new Error('registry key not removed')
+        if (removed === null) throw new Error('registry key not removed')
     }
     rmSync(manifestFile(browser, deps), { force: true })
 }
@@ -148,15 +151,17 @@ export function refreshBrowsers(deps: Omit<BrowserDeps, 'reg'>) {
 /** The Windows installer's hooks. Synchronous, since they must finish before Electron quits. */
 export function runBrowserHook(
     event: string,
-    deps: Install & { reg: (args: string[]) => boolean; registryRoot?: string },
+    deps: Install & { reg: (args: string[]) => string | null; registryRoot?: string },
 ) {
     if (event === '--squirrel-updated') rewriteManifests(deps)
     if (event !== '--squirrel-uninstall') return
     for (const browser of BROWSERS) {
         const file = manifestFile(browser, deps)
         const key = registryKey(browser, deps.registryRoot)
-        if (!existsSync(file) || !deps.reg(regArgs.find(key, file))) continue
-        if (!deps.reg(regArgs.remove(key)))
+        if (!existsSync(file)) continue
+        const found = deps.reg(regArgs.find(key, file))
+        if (found === null || !foundDefault(found, deps.reg(regArgs.show(key)) ?? '')) continue
+        if (deps.reg(regArgs.remove(key)) === null)
             console.error('[browsers] connection not removed by the installer:', browser)
     }
     rmSync(windowsFolder(deps.cliExe), { recursive: true, force: true })

@@ -67,11 +67,21 @@ export function hostManifest(browser: Browser, program: string): string {
     return JSON.stringify(manifest, null, 4) + '\n'
 }
 
-/** Arguments for reg.exe. `find` succeeds only when the key holds `file`: reg.exe prints paths in the console's
- *  code page, so one with letters outside it can't be read back, but it can be searched for. */
+/** Arguments for reg.exe. It prints paths in the console's code page, so one with letters outside it can't be read
+ *  back, but `find` can search for it. Not with `/ve`, which makes reg.exe ignore the search and always succeed. */
 export const regArgs = {
     exists: (key: string) => ['query', key],
-    find: (key: string, file: string) => ['query', key, '/ve', '/d', '/e', '/f', file],
+    find: (key: string, file: string) => ['query', key, '/d', '/e', '/f', file],
+    show: (key: string) => ['query', key, '/ve'],
     set: (key: string, file: string) => ['add', key, '/ve', '/t', 'REG_SZ', '/d', file, '/f'],
     remove: (key: string) => ['delete', key, '/f'],
+}
+
+/** Whether what `find` printed includes the key's default value, which is all a browser reads. It finds named
+ *  values too, and Windows translates "(Default)", so the line is the one `show` prints. */
+export function foundDefault(found: string, shown: string): boolean {
+    // A value's line is indented; the key's own, which both print, isn't
+    const values = (output: string) => output.split(/\r?\n/).filter((line) => /^\s+\S/.test(line))
+    const [line] = values(shown)
+    return line !== undefined && values(found).includes(line)
 }

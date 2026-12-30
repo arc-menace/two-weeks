@@ -5,6 +5,7 @@ import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:
 import os from 'node:os'
 import path from 'node:path'
 import {
+    foundDefault,
     hostManifest,
     manifestInHome,
     regArgs,
@@ -47,10 +48,12 @@ export function installHost(folder: string, browsers: Browser[]) {
 function isRegistered(browser: Browser, folder: string) {
     const file = manifestPath(browser, folder)
     try {
-        if (WINDOWS)
-            execFileSync('reg', regArgs.find(registryKey(browser), file), { stdio: 'ignore' })
-        else return readFileSync(file, 'utf8').includes(JSON.stringify(wrapperPath(folder)))
-        return true
+        if (!WINDOWS)
+            return readFileSync(file, 'utf8').includes(JSON.stringify(wrapperPath(folder)))
+        const key = registryKey(browser)
+        const query = (args: string[]) =>
+            execFileSync('reg', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+        return foundDefault(query(regArgs.find(key, file)), query(regArgs.show(key)))
     } catch {
         return false
     }
