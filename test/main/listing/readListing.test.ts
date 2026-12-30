@@ -3,12 +3,13 @@
 // source claims and what it requests, and the merge order between layers.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { AppError } from '../../../src/main/handlers/shared'
 import type { Fetcher } from '../../../src/main/listing/fetcher'
 import {
     mergeListings,
     readListing,
+    readSentPage,
     type ListingAiReader,
 } from '../../../src/main/listing/parseListing'
 import { basePackage } from '../../../src/main/listing/pay'
@@ -53,6 +54,11 @@ const GREENHOUSE_API =
 const LEVER_PAGE = 'https://jobs.lever.co/zoox/e8a190f0-7a89-4c11-a6a0-452ff6234749'
 const LEVER_API = 'https://api.lever.co/v0/postings/zoox/e8a190f0-7a89-4c11-a6a0-452ff6234749'
 const LINKEDIN_GUEST = 'https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/4430717030'
+const LINKEDIN_COMPANY = 'https://www.linkedin.com/company/holmanhq'
+// The About block of a public company page, as LinkedIn serves it signed out.
+const LINKEDIN_COMPANY_PAGE = `<html><body><div data-test-id="about-us__website"><dt>Website</dt><dd>
+<a href="https://www.linkedin.com/redir/redirect?url=https%3A%2F%2Fwww%2Eholman%2Ecom%2F&amp;urlhash=mh8I&amp;trk=about_website" rel="noopener">https://www.holman.com/</a>
+</dd></div></body></html>`
 const JOBRIGHT_PAGE = 'https://jobright.ai/jobs/info/6ac00683d9621c5b28395e7f'
 const WORKABLE_JOB = 'https://apply.workable.com/api/v2/accounts/fuseenergy/jobs/5E494FB5A4'
 const WORKABLE_ACCOUNT = 'https://apply.workable.com/api/v1/accounts/fuseenergy'
@@ -280,13 +286,16 @@ describe('each board, end to end', () => {
     it('LinkedIn reads a search url through the guest posting', async () => {
         const { listing, requested } = await read(
             'https://www.linkedin.com/jobs/search-results/?currentJobId=4430717030&keywords=dev',
-            { [LINKEDIN_GUEST]: fixture('linkedin.html') },
+            {
+                [LINKEDIN_GUEST]: fixture('linkedin.html'),
+                [LINKEDIN_COMPANY]: LINKEDIN_COMPANY_PAGE,
+            },
         )
-        expect(requested).toEqual([LINKEDIN_GUEST])
+        expect(requested).toEqual([LINKEDIN_GUEST, LINKEDIN_COMPANY])
         expect(listing).toEqual({
             jobTitle: 'Developer III',
             companyName: 'Holman',
-            companyUrl: null,
+            companyUrl: 'https://www.holman.com',
             description:
                 '**Holman is a family-owned, global automotive services organization.**\n\n- Build and maintain internal services\n- Work with product teams',
             datePosted: new Date(2026, 9, 6),
@@ -317,6 +326,30 @@ describe('LinkedIn details', () => {
         ).listing
     const atLocation = (location: string) =>
         fixture('linkedin.html').replace(/United States\s*<\/span>/, `${location}</span>`)
+
+    it('still reads the listing when the company page that names its site cannot be read', async () => {
+        const { listing, requested } = await linkedin(fixture('linkedin.html'))
+        expect(requested).toEqual([LINKEDIN_GUEST, LINKEDIN_COMPANY])
+        expect(listing).toMatchObject({ companyName: 'Holman', companyUrl: null })
+    })
+
+    it.each([
+        ['no About block', '<html><body><h1>Holman</h1></body></html>'],
+        [
+            'a link that stays on LinkedIn',
+            '<div data-test-id="about-us__website"><a href="/company/holmanhq/about">About</a></div>',
+        ],
+        [
+            'a social profile as its website',
+            '<div data-test-id="about-us__website"><a href="https://www.linkedin.com/redir/redirect?url=https%3A%2F%2Fwww%2Efacebook%2Ecom%2Fholman">Site</a></div>',
+        ],
+    ])('finds no company site in a company page with %s', async (_what, page) => {
+        const { listing } = await read(JOB, {
+            [LINKEDIN_GUEST]: fixture('linkedin.html'),
+            [LINKEDIN_COMPANY]: page,
+        })
+        expect(listing.companyUrl).toBeNull()
+    })
 
     it('reads a listed salary', async () => {
         const source = fixture('linkedin.html').replace(
@@ -1134,5 +1167,59 @@ describe('the AI layer', () => {
         await expect(
             readWith({ [JOB_URL]: '<html><body></body></html>' }, JOB_URL, {}),
         ).rejects.toThrow('There was nothing on that page to read')
+    })
+})
+
+describe('a page the browser sent', () => {
+    const ASHBY = 'https://jobs.ashbyhq.com/ramp/34413f8d-26bf-4bbc-8ade-eb309a0e2245'
+    const GREENHOUSE_PAGE = 'https://job-boards.greenhouse.io/anthropic/jobs/4461450008'
+    const SENT =
+        '<html><head><title>Jobs</title></head><body><h1>Account Executive</h1></body></html>'
+
+    const readSent = (url: string, html: string, routes: Record<string, string> = {}) => {
+        const fake = fakeFetcher(routes)
+        return readSentPage(new URL(url), html, fake.fetcher, NOW).then((listing) => ({
+            listing,
+            ...fake,
+        }))
+    }
+
+    it('is read in place of a request for its url', async () => {
+        const { listing, requested } = await readSent(ASHBY, fixture('ashby.html'))
+        expect(requested).toEqual([])
+        expect(listing).toMatchObject({ jobTitle: 'Security Engineer, Cloud', companyName: 'Ramp' })
+    })
+
+    it("still asks a board's API, which has more than its page", async () => {
+        const { listing, requested } = await readSent(GREENHOUSE_PAGE, SENT, {
+            [GREENHOUSE_API]: fixture('greenhouse.json'),
+        })
+        expect(requested).toEqual([GREENHOUSE_API])
+        expect(listing.jobTitle).toBe('Account Executive, AI Native')
+    })
+
+    it("is passed over for a board's own signed-out page, which is the listing", async () => {
+        const app =
+            '<html><head><meta property="og:site_name" content="Jobright AI"></head><body><h1>Jobs</h1></body></html>'
+        const { listing, requested } = await readSent(JOBRIGHT_PAGE, app, {
+            [JOBRIGHT_PAGE]: fixture('jobright.html'),
+        })
+        expect(requested).toEqual([JOBRIGHT_PAGE])
+        expect(listing.companyName).not.toBe('Jobright AI')
+        expect(listing.jobTitle).not.toBe('Jobs')
+    })
+
+    it("fails rather than read a board's app as the listing (LinkedIn, Jobright)", async () => {
+        const search = 'https://www.linkedin.com/jobs/search-results/?currentJobId=4430717030'
+        await expect(readSent(search, SENT)).rejects.toThrow('That page no longer exists')
+        await expect(readSent(JOBRIGHT_PAGE, SENT)).rejects.toThrow(AppError)
+    })
+
+    it("is read alone when the board's own request fails", async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        const { listing } = await readSent(GREENHOUSE_PAGE, SENT)
+        expect(listing).toMatchObject({ jobTitle: 'Account Executive', companyName: null })
+        expect(warn).toHaveBeenCalledOnce()
+        warn.mockRestore()
     })
 })

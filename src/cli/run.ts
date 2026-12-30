@@ -41,6 +41,11 @@ const BUILT_INS: Command[] = [
         summary: 'Serve the data commands as MCP tools over stdio, for an agent',
         run: notDispatched,
     },
+    {
+        usage: 'native-host',
+        summary: 'Serve the browser extension over native messaging; the browser runs this',
+        run: notDispatched,
+    },
 ]
 
 function notDispatched(): never {
@@ -90,6 +95,8 @@ export type CliDeps = {
     commands?: Command[]
     /** Runs `two-weeks mcp` until its input ends. */
     serveMcp?: () => Promise<void>
+    /** Runs `two-weeks native-host` until its input ends. */
+    serveNativeHost?: () => Promise<void>
 }
 
 /** `--notes "- built"` as `--notes=- built`, since parseArgs takes a value starting with a dash for
@@ -275,7 +282,8 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
                 'usage',
             )
         const path = pathOf(picked)
-        if (picked.usage === 'mcp') usage('mcp takes no arguments', [picked])
+        if (picked.usage === 'mcp' || picked.usage === 'native-host')
+            usage(`${picked.usage} takes no arguments`, [picked])
         const args = positionals.slice(path.length)
         try {
             checkArity(picked, args)
@@ -291,6 +299,17 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
     if (picked?.usage === 'mcp' && positionals.length === 1 && !values.help && !values.version) {
         if (!deps.serveMcp) throw new Error('serveMcp is wired by index.ts')
         await deps.serveMcp()
+        return 0
+    }
+    // Likewise the native messaging stream.
+    if (
+        picked?.usage === 'native-host' &&
+        positionals.length === 1 &&
+        !values.help &&
+        !values.version
+    ) {
+        if (!deps.serveNativeHost) throw new Error('serveNativeHost is wired by index.ts')
+        await deps.serveNativeHost()
         return 0
     }
 

@@ -43,7 +43,7 @@ import {
     SaveJobListingWithPay,
     UpdateJobListing,
 } from '../handlers/jobListingHandler'
-import { CancelParseListingUrl, ParseListingUrl } from '../listing/parseListing'
+import { CancelParseListingUrl, ParseListingPage, ParseListingUrl } from '../listing/parseListing'
 import { CancelReadCompanySiteName, ReadCompanySiteName } from '../company/siteName'
 import { PreviewCompanyLogo } from '../images/logoPreview'
 import { GetLinkIcon } from '../images/linkIcon'
@@ -625,6 +625,7 @@ export const socketHandlers: {
     'documents:proposeFolder': ProposeResumeFolderAt,
     'documents:writePdf': WritePdf,
     'applicationDocument:linkPath': LinkApplicationFile,
+    'jobListing:parsePage': ParseListingPage,
 }
 
 export function isSocketChannel(name: string): name is SocketChannel {

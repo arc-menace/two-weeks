@@ -11,13 +11,14 @@ import { trimListingHtml, type ListingPage } from './trimListingHtml'
 // Truncated rather than rejected: a page past this is mostly scripts, and the
 // listing itself comes before the footer. Parsing is synchronous on main's
 // thread, about 0.35s per MB of markup.
-const MAX_HTML_BYTES = 2 * 1024 * 1024
+export const MAX_HTML_BYTES = 2 * 1024 * 1024
 // JSON can't be read truncated, so past this it is refused.
 export const MAX_JSON_BYTES = 2 * 1024 * 1024
 
 export type Fetcher = {
-    /** The raw markup, and where the redirects landed. */
-    html(url: URL): Promise<{ source: string; url: string }>
+    /** The raw markup, and where the redirects landed. `optional` is for a page the read can
+     *  do without: a rate limit fails it at once, whatever the fetcher does for the others. */
+    html(url: URL, optional?: 'optional'): Promise<{ source: string; url: string }>
     page(url: URL): Promise<ListingPage>
     json(url: URL): Promise<unknown>
 }
@@ -55,11 +56,11 @@ export function createFetcher(
     signal: AbortSignal,
     options: Omit<SiteFetchOptions, 'spacing'> = {},
 ): Fetcher {
-    async function get(url: URL, accept: string, spacing: Spacing) {
+    async function get(url: URL, accept: string, spacing: Spacing, optional = false) {
         const response = await siteFetch(
             url,
             { redirect: 'follow', signal, headers: { accept, 'user-agent': userAgent() } },
-            { ...options, spacing },
+            { ...options, spacing, ...(optional ? { onRateLimit: 'fail' as const } : {}) },
         )
         if (!response.ok) {
             await discard(response)
@@ -68,8 +69,8 @@ export function createFetcher(
         return response
     }
 
-    async function html(url: URL) {
-        const response = await get(url, 'text/html,application/xhtml+xml', 'page')
+    async function html(url: URL, optional?: 'optional') {
+        const response = await get(url, 'text/html,application/xhtml+xml', 'page', !!optional)
         const type = response.headers.get('content-type')
         if (type && !/html/i.test(type)) {
             await discard(response)
