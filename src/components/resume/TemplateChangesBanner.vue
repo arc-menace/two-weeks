@@ -10,16 +10,16 @@
         </span>
         <span v-if="error" role="alert" class="text-danger">{{ error }}</span>
         <!-- Text and style are separate changes with separate fixes (sc-415). -->
-        <span v-if="changes.text" class="flex items-center gap-1">
+        <span v-if="changes.text" class="flex items-center gap-2">
             {{ $t('resume.templateChangesBanner.textChanged') }}
-            <AppButton variant="text" size="small" @click="dialog?.showModal()">{{
+            <AppButton variant="tonal" size="small" @click="dialog?.showModal()">{{
                 $t('resume.templateChangesBanner.review')
             }}</AppButton>
         </span>
-        <span v-if="changes.style" class="flex items-center gap-1">
+        <span v-if="changes.style" class="flex items-center gap-2">
             {{ $t('resume.templateChangesBanner.styleChanged') }}
             <AppButton
-                variant="text"
+                variant="tonal"
                 size="small"
                 :disabled="styleLocked"
                 :title="styleDirty ? $t('resume.styleHeader.saveFirst') : undefined"
@@ -33,7 +33,7 @@
                 >{{ $t('resume.templateChangesBanner.updateStyle') }}</AppButton
             >
         </span>
-        <AppButton color="primary" variant="text" size="small" @click="markUpToDate">
+        <AppButton variant="tonal" size="small" @click="markUpToDate">
             {{ $t('resume.templateChangesBanner.markUpToDate') }}
         </AppButton>
     </div>

@@ -6,11 +6,11 @@
         <span class="min-w-0 flex-auto">
             {{ $t('resume.resumeBuildBanner.message') }}
         </span>
-        <AppButton color="error" variant="text" size="small" @click="emit('discard')">
+        <AppButton color="error" variant="tonal" size="small" @click="emit('discard')">
             <IconTrash class="me-1.5 h-3 w-3" aria-hidden="true" />
             {{ $t('common.discard') }}
         </AppButton>
-        <AppButton color="primary" variant="text" size="small" @click="emit('keep')">
+        <AppButton color="primary" variant="flat" size="small" @click="emit('keep')">
             {{ $t('common.keep') }}
         </AppButton>
     </div>

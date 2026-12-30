@@ -13,22 +13,22 @@
             <span v-if="message" class="min-w-0 wrap-anywhere">{{ message }}</span>
         </span>
         <template v-if="doc.conflict !== null && replacedBy">
-            <AppButton variant="text" size="small" @click="emit('takeTheirs')">{{
+            <AppButton variant="tonal" size="small" @click="emit('takeTheirs')">{{
                 $t('resume.documentDiskNotice.takeTheirs')
             }}</AppButton>
         </template>
         <template v-else-if="doc.conflict !== null">
-            <AppButton variant="text" size="small" @click="emit('update:comparing', !comparing)">
+            <AppButton variant="tonal" size="small" @click="emit('update:comparing', !comparing)">
                 {{
                     comparing
                         ? $t('resume.documentDiskNotice.hideChanges')
                         : $t('resume.documentDiskNotice.compare')
                 }}
             </AppButton>
-            <AppButton variant="text" size="small" @click="emit('takeTheirs')">{{
+            <AppButton variant="tonal" size="small" @click="emit('takeTheirs')">{{
                 $t('resume.documentDiskNotice.takeTheirs')
             }}</AppButton>
-            <AppButton variant="text" size="small" @click="emit('keepMine')">{{
+            <AppButton variant="tonal" size="small" @click="emit('keepMine')">{{
                 $t('resume.documentDiskNotice.keepMine')
             }}</AppButton>
         </template>
@@ -44,19 +44,19 @@
                     class="border-line bg-card text-ink min-w-0 flex-1 rounded border-[1px] border-solid px-2 py-0.5 text-sm"
                     @keydown.escape.prevent="naming = false"
                 />
-                <AppButton variant="text" size="small" type="button" @click="naming = false">
+                <AppButton variant="tonal" size="small" type="button" @click="naming = false">
                     {{ $t('common.cancel') }}
                 </AppButton>
-                <AppButton variant="text" size="small" type="submit" :disabled="!name.trim()">
+                <AppButton variant="tonal" size="small" type="submit" :disabled="!name.trim()">
                     {{ $t('common.save') }}
                 </AppButton>
             </form>
         </template>
         <template v-else>
-            <AppButton variant="text" size="small" @click="startNaming">{{
+            <AppButton variant="tonal" size="small" @click="startNaming">{{
                 $t('resume.documentDiskNotice.saveAs')
             }}</AppButton>
-            <AppButton variant="text" size="small" @click="emit('save')">{{
+            <AppButton variant="tonal" size="small" @click="emit('save')">{{
                 $t('common.save')
             }}</AppButton>
         </template>
