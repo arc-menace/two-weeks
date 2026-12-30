@@ -253,6 +253,32 @@ describe('restoring', () => {
         expect((await DocumentVersions('jobs/Acme'))[0]!.message).toBe('Restored jobs/Acme')
     })
 
+    it('brings back what was written just before the delete (sc-803)', async () => {
+        await WriteDocument('jobs/Acme', '---\nid: a1\n---\n# Last words\n')
+        await DeleteDocument('jobs/Acme')
+
+        const [gone] = await ListDeletedDocuments()
+        await RestoreDeletedDocument(gone!.path, gone!.oid)
+        expect(await readFile(file('jobs/Acme/document.md'), 'utf8')).toContain('# Last words')
+    })
+
+    it('lists a document renamed just before the delete under its new name (sc-803)', async () => {
+        await RenameDocument('jobs/Acme', 'Acme SRE')
+        await DeleteDocument('jobs/Acme SRE')
+
+        expect((await ListDeletedDocuments()).map((d) => d.path)).toEqual(['jobs/Acme SRE'])
+    })
+
+    it("still deletes when what is pending can't be committed", async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        await WriteDocument('jobs/Acme', '# New')
+        failNextCommit()
+        await DeleteDocument('jobs/Acme')
+        expect(existsSync(file('jobs/Acme'))).toBe(false)
+        expect(warn).toHaveBeenCalled()
+        warn.mockRestore()
+    })
+
     it('lists two deletes in the same second newest first, by log order (sc-552)', async () => {
         pinClock(Date.UTC(2026, 0, 1, 12, 0, 0, 100))
         await DeleteDocument('jobs/Acme')

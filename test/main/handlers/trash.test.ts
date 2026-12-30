@@ -108,6 +108,26 @@ describe('ListTrash', () => {
         expect((await ListTrash()).map((e) => e.label)).toEqual(['New', 'Old'])
     })
 
+    it('names each contact and application by its own row, not the first one (sc-803)', async () => {
+        await makeContact({ firstName: 'Live', lastName: 'One' })
+        await makeContact({ firstName: 'Ann', lastName: 'Ash', ...DELETED })
+        await makeContact({ firstName: 'Bo', lastName: 'Birch', ...DELETED })
+        for (const [jobTitle, deleted] of [
+            ['Live job', {}],
+            ['First job', DELETED],
+            ['Second job', DELETED],
+        ] as const) {
+            const listing = await makeJobListing({ jobTitle })
+            await makeApplicationTracker({ jobListingId: listing.id, ...deleted })
+        }
+        expect((await ListTrash()).map((e) => e.label).sort()).toEqual([
+            'Ann Ash',
+            'Bo Birch',
+            'First job',
+            'Second job',
+        ])
+    })
+
     it('leaves out rows deleted with an owner, which come back with it', async () => {
         const tracker = await makeApplicationTracker()
         await makeApplicationTrackerStatus({ applicationTrackerId: tracker.id })

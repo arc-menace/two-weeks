@@ -11,7 +11,7 @@ import { compareStatuses, isStatusComplete } from '../../../shared/applicationSt
 import { isAfterToday, startingStepDate } from '../../../shared/applicationStats'
 import { findCompanyByName, newCompanyNamed } from '../../../shared/companyName'
 import { sentLabel } from '../../../shared/documentExport'
-import { toSiteUrl } from '../../../shared/externalLink'
+import { findByListingUrl, toSiteUrl } from '../../../shared/externalLink'
 import { hasOnsiteDays } from '../../../shared/jobListing'
 import { EMPTY_PARSED_LISTING } from '../../../shared/listingImport'
 import { CliError, type Connection } from '../../connection'
@@ -249,6 +249,10 @@ export async function addApp(
         compensationId: null,
     }
 
+    // Only a warning, as in the Add modal.
+    const duplicate = options.url
+        ? findByListingUrl(await app.call('applicationTracker:getAll'), options.url, search.id)
+        : null
     const id = await app.call('applicationTracker:create', {
         jobSearchId: search.id,
         jobListing,
@@ -268,9 +272,18 @@ export async function addApp(
     const summary = summarize(tracker, basics.autoComplete, new Date())
     const applied = options.applied ? `, applied ${day(startDay)}` : ''
     const added = `Added ${shortId(id)}  ${describeTracker(tracker)}  to ${search.name}${applied}`
+    const lines = [added]
+    if (duplicate) {
+        const other = basics.searches.find((s) => s.id === duplicate.jobSearchId)
+        const where = other && other.id !== search.id ? ` in ${other.name}` : ''
+        lines.push(
+            `That link was already added${where}: ${shortId(duplicate.id)}  ${describeTracker(duplicate)}`,
+        )
+    }
+    if (pageError) lines.push(`The page wasn't read: ${pageError}`)
     return {
-        data: { ...summary, pageError },
-        text: pageError ? `${added}\nThe page wasn't read: ${pageError}` : added,
+        data: { ...summary, pageError, duplicateOf: duplicate?.id ?? null },
+        text: lines.join('\n'),
     }
 }
 

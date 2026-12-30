@@ -8,6 +8,8 @@ export type AppMethod = (typeof APP_METHODS)[number]
 
 export type AppStatus = {
     pid: number
+    /** Missing from an app older than the CLI asking. */
+    version?: string
     packaged: boolean
     /** No window open. */
     headless: boolean

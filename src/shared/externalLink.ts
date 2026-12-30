@@ -47,3 +47,17 @@ export function isExternalLink(url: string): boolean {
         return false
     }
 }
+
+/** An application already holding the listing `url` (APPS-IMP-12's rule), one in `searchId` first. */
+export function findByListingUrl<
+    T extends { jobSearchId: string; jobListing: { jobListingUrl: string | null } },
+>(trackers: readonly T[], url: string | null, searchId: string | null | undefined): T | null {
+    const keyOf = (raw: string | null) => {
+        const site = toSiteUrl(raw)
+        return site ? urlKey(site.toString()) : null
+    }
+    const key = keyOf(url)
+    if (!key) return null
+    const matches = trackers.filter((t) => keyOf(t.jobListing.jobListingUrl) === key)
+    return matches.find((t) => t.jobSearchId === searchId) ?? matches[0] ?? null
+}

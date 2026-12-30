@@ -118,7 +118,7 @@ paths differ, so a dev CLI never reaches the installed app. Dates cross as `{"$d
 **Commands are specs, one file per group** (sc-237). `commands/<group>.ts` exports `Command`s (usage words,
 flags, `run`); a group too big for one file (`apps`, `journal`) is a folder with a file per subcommand group and
 an `index.ts` that lists their commands in help order (sc-684). `run.ts` picks the one whose words are the longest prefix typed, parses only its flags and
-checks positionals before connecting, and builds help from the specs; it takes argv, `connect` and the output streams as arguments, so tests drive it with a fake connection and `index.ts` only wires the process. Edit flags leave a field alone when
+checks positionals before connecting, and builds help from the specs; it takes argv, `connect` and the output streams as arguments, so tests drive it with a fake connection and `index.ts` only wires the process. A command's flag can't take a global one's name (`--json`), which would hide it (a test pins that). Edit flags leave a field alone when
 absent and clear it when empty (`--title ""`). Form rules the window applies before a save (pay figures, status
 presets, contact formatting) come from `src/drafts/`, which the node build includes for this.
 

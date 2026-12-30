@@ -81,7 +81,21 @@ export async function restore(
         restored = await app.call(RESTORE_KINDS[kind], id)
     }
     if (!restored) throw new CliError(`Nothing to restore: no deleted ${kind} with id ${id}`)
-    return { data: { kind, id, restored }, text: `Restored ${kind} ${shortId(id)}` }
+    const twin = kind === 'status' ? await statusNamedAs(app, id) : null
+    const text = `Restored ${kind} ${shortId(id)}`
+    return {
+        data: { kind, id, restored },
+        text: twin
+            ? `${text}\nThere is another status named "${twin.status}". To remove it: two-weeks statuses delete ${shortId(twin.id)}`
+            : text,
+    }
+}
+
+/** Another status with the restored one's name, as after `statuses reset`. */
+async function statusNamedAs(app: Connection, id: string) {
+    const all = await app.call('applicationStatusOption:getAll')
+    const name = all.find((o) => o.id === id)?.status.toLowerCase()
+    return all.find((o) => o.id !== id && o.status.toLowerCase() === name) ?? null
 }
 
 export const commands: Command[] = [

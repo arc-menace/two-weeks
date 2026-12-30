@@ -242,7 +242,7 @@ import { useNow } from '../../composables/now'
 import { undoBatch } from '../../composables/undo'
 import { findCompanyByName, newCompanyNamed } from '../../shared/companyName'
 import { onPasted } from '../../composables/paste'
-import { toSiteUrl, urlKey } from '../../shared/externalLink'
+import { findByListingUrl, toSiteUrl } from '../../shared/externalLink'
 import type { ParsedListing } from '../../shared/listingImport'
 import { useApplicationStore } from '../../store/applications'
 import { useCompanyStore } from '../../store/companies'
@@ -436,22 +436,14 @@ function readUrl() {
 
 const onUrlPaste = onPasted(readUrl)
 
-/** The import's duplicate rule (APPS-IMP-12), so a link matches the same either way. */
-const keyOfUrl = (raw: string | null) => {
-    const url = toSiteUrl(raw)
-    return url ? urlKey(url.toString()) : null
-}
-
 /** An application already holding the url in the field, the current search's first. */
-const duplicate = computed(() => {
-    const key = keyOfUrl(listing.value.jobListingUrl)
-    if (!key) return null
-    const matches = applicationStore.applicationTrackers.filter(
-        (t) => keyOfUrl(t.jobListing.jobListingUrl) === key,
-    )
-    const active = jobSearchStore.activeJobSearchId
-    return matches.find((t) => t.jobSearchId === active) ?? matches[0] ?? null
-})
+const duplicate = computed(() =>
+    findByListingUrl(
+        applicationStore.applicationTrackers,
+        listing.value.jobListingUrl,
+        jobSearchStore.activeJobSearchId,
+    ),
+)
 
 const duplicateWarning = computed(() => {
     const tracker = duplicate.value

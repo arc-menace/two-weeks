@@ -2,7 +2,7 @@
 // stop a bad call before it connects, results that match `--json`, and the
 // JSON-RPC framing an MCP client relies on.
 import { readFileSync } from 'node:fs'
-import { PassThrough } from 'node:stream'
+import { PassThrough, Readable } from 'node:stream'
 import { describe, expect, it, vi } from 'vitest'
 import { CliError, type AppStart, type Connection } from '../../../src/cli/connection'
 import {
@@ -177,6 +177,7 @@ describe('tools/call', () => {
         vi.spyOn(searches, 'run').mockResolvedValue(listing)
         await runCli(['searches', 'list', '--json'], {
             flavor: 'dev',
+            version: '9.9.9',
             connect,
             peekLastExit: () => null,
             out: (t) => out.push(t),
@@ -293,6 +294,26 @@ describe('the protocol', () => {
         expect(JSON.parse(lines[0]!)).toMatchObject({ id: null, error: { code: -32700 } })
         expect(JSON.parse(lines[1]!)).toMatchObject({ id: 7, result: { content: [{}] } })
     })
+
+    it('keeps a character split across two chunks (sc-803)', async () => {
+        const bytes = Buffer.from(`${JSON.stringify(call('echo', { name: '日本語' }))}\n`)
+        const inside = bytes.indexOf(Buffer.from('本')) + 1
+        const run = vi.fn((_app: Connection, [name]: string[]) =>
+            Promise.resolve({ data: name, text: '' }),
+        )
+        const served = serveMcp(
+            {
+                flavor: 'dev',
+                connect: () => Promise.resolve({ connection, started: null }),
+                commands: [{ usage: 'echo <name>', summary: 'Echo', run }],
+                version: '1',
+            },
+            Readable.from([bytes.subarray(0, inside), bytes.subarray(inside)]),
+            new PassThrough().resume(),
+        )
+        await served
+        expect(run.mock.calls[0]![1]).toEqual(['日本語'])
+    })
 })
 
 describe('stdin under mcp', () => {
@@ -309,6 +330,7 @@ describe('stdin under mcp', () => {
 describe('two-weeks mcp', () => {
     const base = {
         flavor: 'dev' as const,
+        version: '9.9.9',
         connect: vi.fn() as never,
         peekLastExit: () => null,
     }

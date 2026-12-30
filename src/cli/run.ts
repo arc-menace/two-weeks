@@ -24,7 +24,7 @@ import {
     type Connection,
 } from './connection'
 import { sourceNotice } from './sourceNotice'
-import { checkArity, pathOf, type Command, type Output, type Values } from './spec'
+import { checkArity, pathOf, type Command, type Options, type Output, type Values } from './spec'
 
 /** Fixed commands that don't go through a data connection the usual way. */
 const BUILT_INS: Command[] = [
@@ -66,14 +66,18 @@ export const DATA_COMMANDS: Command[] = [
 
 const COMMANDS: Command[] = [...BUILT_INS, ...DATA_COMMANDS]
 
-const GLOBAL_OPTIONS = {
+/** Taken by every command, so a command's own flag of the same name would hide one. */
+export const GLOBAL_OPTIONS = {
     json: { type: 'boolean' },
     ui: { type: 'boolean' },
+    version: { type: 'boolean' },
     help: { type: 'boolean', short: 'h' },
 } as const
 
 export type CliDeps = {
     flavor: AppFlavor
+    /** The CLI's own version, for `--version`. */
+    version: string
     connect: {
         (flavor: AppFlavor, start: true): Promise<Connected>
         (flavor: AppFlavor, start: false): Promise<Connected | null>
@@ -86,6 +90,23 @@ export type CliDeps = {
     commands?: Command[]
     /** Runs `two-weeks mcp` until its input ends. */
     serveMcp?: () => Promise<void>
+}
+
+/** `--notes "- built"` as `--notes=- built`, since parseArgs takes a value starting with a dash for
+ *  a flag. Only text with a space in it, which no flag has, so a forgotten value is still caught. */
+function joinDashedText(argv: string[], options: Options = {}): string[] {
+    const args: string[] = []
+    for (let i = 0; i < argv.length; i++) {
+        const arg = argv[i]!
+        if (arg === '--') return [...args, ...argv.slice(i)]
+        const next = argv[i + 1]
+        const takesText = arg.startsWith('--') && options[arg.slice(2)]?.type === 'string'
+        if (takesText && next?.startsWith('-') && /\s/.test(next)) {
+            args.push(`${arg}=${next}`)
+            i++
+        } else args.push(arg)
+    }
+    return args
 }
 
 /** Runs one CLI invocation and resolves its exit code. */
@@ -104,6 +125,7 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
             ...lines,
             '',
             'Ids take any unique prefix of 4 or more characters. An empty value (--title "") clears a field.',
+            ...(only === all ? ['`two-weeks --version` prints the version of this command.'] : []),
         ].join('\n')
     }
 
@@ -117,11 +139,19 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
             .filter(({ path }) => path.every((w, i) => words[i] === w))
             .sort((a, b) => b.path.length - a.path.length)[0]?.c ?? null
 
+    /** Where to look when no command matched, since the whole help would push the error off the screen. */
+    const helpHint = () => {
+        const group = all.some((c) => pathOf(c).length > 1 && pathOf(c)[0] === words[0])
+        return group
+            ? `Run \`two-weeks ${words[0]} --help\` for the ${words[0]} commands.`
+            : 'Run `two-weeks --help` for every command.'
+    }
+
     let positionals: string[]
     let values: Values
     try {
         const parsed = parseArgs({
-            args: argv,
+            args: joinDashedText(argv, picked?.options),
             allowPositionals: true,
             options: { ...GLOBAL_OPTIONS, ...picked?.options },
         })
@@ -135,12 +165,12 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
             deps.out(JSON.stringify({ ok: false, error, appStarted: null }, null, 2))
         } else {
             deps.err(message)
-            deps.err(picked ? usageText([picked]) : usageText())
+            deps.err(picked ? usageText([picked]) : helpHint())
         }
         return 2
     }
 
-    function usage(message: string, only?: Command[]): never {
+    function usage(message: string, only: Command[]): never {
         throw new CliError(`${message}\n\n${usageText(only)}`, 2, 'usage')
     }
 
@@ -168,16 +198,16 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
     /** Checked before connecting, so a typo doesn't start the app. */
     function callCommand(): (app: Connection) => Promise<Output> {
         const channel = positionals[1]
-        if (!channel) usage('Missing channel')
+        if (!channel) usage('Missing channel', [picked!])
         let params: unknown = []
         if (positionals[2] !== undefined) {
             try {
                 params = JSON.parse(positionals[2])
             } catch {
-                usage('Arguments must be a JSON array')
+                usage('Arguments must be a JSON array', [picked!])
             }
         }
-        if (!Array.isArray(params)) usage('Arguments must be a JSON array')
+        if (!Array.isArray(params)) usage('Arguments must be a JSON array', [picked!])
         const args: unknown[] = params
         return async (app) => {
             const result = await app.callUnchecked(channel, args)
@@ -202,7 +232,7 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
                 const how = status.launchedByCli
                     ? `started by the CLI, quits after ${status.idleMinutes} idle minutes without a window`
                     : 'started normally'
-                const text = `Running ${mode} (pid ${status.pid}), ${how}.\nDatabase: ${status.dbFile}`
+                const text = `Running ${mode} (pid ${status.pid}), ${how}.\n${status.version ? `Version: ${status.version}\n` : ''}Database: ${status.dbFile}`
                 return { data: { running: true, ...status }, text }
             } finally {
                 live.connection.close()
@@ -215,7 +245,6 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
             live.connection.close()
             return { data: { running: false }, text: 'Quit.' }
         }
-        if (name === 'mcp') usage('mcp takes no arguments', [picked!])
         if (name === 'open') {
             values.ui = true
             return runData(() => Promise.resolve({ data: null, text: 'Opened.' }))
@@ -224,6 +253,8 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
     }
 
     async function dispatch(): Promise<Output> {
+        if (values.version)
+            return { data: { version: deps.version }, text: `two-weeks ${deps.version}` }
         if (!positionals.length) {
             const text = usageText()
             return { data: text, text }
@@ -234,21 +265,27 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
             const text = usageText(picked ? [picked] : group.length ? group : all)
             return { data: text, text }
         }
-        if (!picked) usage(`Unknown command: ${positionals.join(' ')}`)
+        if (!picked)
+            throw new CliError(
+                `Unknown command: ${positionals.join(' ')}\n${helpHint()}`,
+                2,
+                'usage',
+            )
         const path = pathOf(picked)
-        if (BUILT_INS.includes(picked)) return runBuiltIn(path[0]!)
+        if (picked.usage === 'mcp') usage('mcp takes no arguments', [picked])
         const args = positionals.slice(path.length)
         try {
             checkArity(picked, args)
         } catch (err) {
             usage((err as Error).message, [picked])
         }
+        if (BUILT_INS.includes(picked)) return runBuiltIn(path[0]!)
         const command = picked
         return runData((app) => command.run(app, args, values))
     }
 
     // Stdout is the MCP stream, so nothing else may print on it.
-    if (picked?.usage === 'mcp' && positionals.length === 1 && !values.help) {
+    if (picked?.usage === 'mcp' && positionals.length === 1 && !values.help && !values.version) {
         if (!deps.serveMcp) throw new Error('serveMcp is wired by index.ts')
         await deps.serveMcp()
         return 0

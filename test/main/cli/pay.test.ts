@@ -152,11 +152,11 @@ describe("a listing's stated pay", () => {
         const err = await failure(() => setListingPay(app, tracker.id, {}))
         expect(err.exitCode).toBe(2)
         expect(err.message).toBe(
-            'Nothing to change. Give --base, --bonus, --sign-on, --equity, --period, --currency, --hours, --notes, --yearly, --json or --clear.',
+            'Nothing to change. Give --base, --bonus, --sign-on, --equity, --period, --currency, --hours, --notes, --yearly, --package or --clear.',
         )
     })
 
-    it('sends a --json package whole', async () => {
+    it('sends a --package file whole', async () => {
         const file = path.join(testDir(), `pay-${Date.now()}.json`)
         await writeFile(
             file,
@@ -175,7 +175,7 @@ describe("a listing's stated pay", () => {
                 ],
             }),
         )
-        await setListingPay(app, tracker.id, { json: file })
+        await setListingPay(app, tracker.id, { package: file })
         expect(await listed()).toMatchObject({
             currency: 'EUR',
             hoursPerWeek: 35,
@@ -184,12 +184,12 @@ describe("a listing's stated pay", () => {
         })
     })
 
-    it('refuses --json beside other pay flags', async () => {
+    it('refuses --package beside other pay flags', async () => {
         const err = await failure(() =>
-            setListingPay(app, tracker.id, { json: 'pay.json', base: '1' }),
+            setListingPay(app, tracker.id, { package: 'pay.json', base: '1' }),
         )
         expect(err.exitCode).toBe(2)
-        expect(err.message).toBe('--json is the whole package; leave out the other pay flags')
+        expect(err.message).toBe('--package is the whole package; leave out the other pay flags')
     })
 
     it('removes it with --clear and the printed restore links it back', async () => {
@@ -318,7 +318,7 @@ describe("a step's offer or counter", () => {
         const err = await failure(() => setStepPay(app, step.id, { counter: true }))
         expect(err.exitCode).toBe(2)
         expect(err.message).toBe(
-            'There is no pay to save. Give --base, --bonus, --sign-on, --equity, --period, --currency, --hours, --notes, --yearly, --json or --clear.',
+            'There is no pay to save. Give --base, --bonus, --sign-on, --equity, --period, --currency, --hours, --notes, --yearly, --package or --clear.',
         )
     })
 })

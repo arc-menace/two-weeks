@@ -204,6 +204,8 @@ export async function DeleteDocument(relative: string) {
     try {
         const info = await lstat(absolute)
         if (!info.isDirectory()) assertMarkdown(segments)
+        // Or a restore would miss edits and renames from the last quiet spell.
+        await commitHistorySoon(folder)
         await own(folder, [segments], () => documentStore().options.trash(absolute))
     } catch (err) {
         throw fsError(err, 'delete', label)

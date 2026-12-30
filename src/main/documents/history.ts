@@ -373,7 +373,7 @@ export function noteHistory(folder: string, paths: string[], change?: HistoryCha
 /** Changes the watcher saw other programs make. */
 export function noteOutsideEdits(folder: string, changes: DocumentChange[]) {
     const repo = repoFor(folder)
-    if (!repo) return
+    if (!repo || !changes.length) return
     for (const change of changes) {
         if (change.type === 'renamed')
             repo.notes.push({

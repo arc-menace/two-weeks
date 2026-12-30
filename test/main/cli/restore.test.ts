@@ -7,6 +7,7 @@ import { CliError, connect, type Connection } from '../../../src/cli/connection'
 import { startRpcServer, type RpcServer } from '../../../src/rpc/server'
 import { setupTestDb, testDir } from '../helpers/db'
 import {
+    makeApplicationStatusOption,
     makeApplicationTracker,
     makeApplicationTrackerStatus,
     makeCompany,
@@ -112,5 +113,19 @@ describe('restore', () => {
         await app.call('applicationTrackerStatus:delete', a!.id)
         await restore(app, 'step', a!.id, {})
         expect(await order()).toEqual(['A', 'B', 'C'])
+    })
+
+    it('points out a status with the same name, as a reset leaves (sc-803)', async () => {
+        const old = await makeApplicationStatusOption({ status: 'Applied' })
+        await app.call('applicationStatusOption:delete', old.id)
+        expect((await restore(app, 'status', old.id, {})).text).toBe(
+            `Restored status ${old.id.slice(0, 8)}`,
+        )
+
+        await app.call('applicationStatusOption:delete', old.id)
+        const live = await makeApplicationStatusOption({ status: 'applied' })
+        expect((await restore(app, 'status', old.id, {})).text).toBe(
+            `Restored status ${old.id.slice(0, 8)}\nThere is another status named "applied". To remove it: two-weeks statuses delete ${live.id.slice(0, 8)}`,
+        )
     })
 })

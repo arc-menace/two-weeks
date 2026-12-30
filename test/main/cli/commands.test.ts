@@ -354,6 +354,26 @@ describe('adding an application', () => {
         )
     })
 
+    it('still adds a link an application already has, naming that one (sc-803)', async () => {
+        const url = await servePage(jobPostingPage({ title: 'Platform Engineer' }))
+        const first = (await addApp(app, { url })).data as {
+            id: string
+            duplicateOf: string | null
+        }
+        expect(first.duplicateOf).toBeNull()
+
+        const again = await addApp(app, { url: `${url}?utm_source=x` })
+        expect(again.data).toMatchObject({ duplicateOf: first.id })
+        expect(again.text).toContain(
+            `\nThat link was already added: ${first.id.slice(0, 8)}  Platform Engineer`,
+        )
+
+        await makeJobSearch({ name: 'Next' })
+        const other = await addApp(app, { url, search: 'Next' })
+        expect(other.text).toContain('\nThat link was already added in Current: ')
+        expect(await trackers()).toHaveLength(3)
+    })
+
     it("looks up the logo of a company it makes with the page's site", async () => {
         const url = await servePage(
             jobPostingPage({

@@ -38,7 +38,10 @@ export function targetSearch(basics: Basics, given: string | undefined): JobSear
     if (given) return resolveSearch(basics.searches, given)
     const id = activeJobSearchIdOf(basics.device, basics.searches)
     const search = basics.searches.find((s) => s.id === id)
-    if (!search) throw new CliError('There is no job search yet. Open the app to start one.')
+    if (!search)
+        throw new CliError(
+            'There is no job search yet. Start one with `two-weeks searches add <name>`, or in the app.',
+        )
     return search
 }
 

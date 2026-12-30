@@ -128,8 +128,10 @@ shouldn't cost a walk of all of them.
 - The app's own writes run through `own()` (`folderWatchers.ts`): scans wait for them, and they re-stat their paths into
   the snapshot, so they raise no event while a concurrent outside write to another document still does. Pass
   the document's folder, never a file inside it. Wrap only leaf writes; the lock isn't reentrant.
-- The CLI's writes skip `own()` (`asOutsideWriter`, set by the socket), so the watcher reports them like another
-  program's, renames and deletes included, and history notes them as outside edits.
+- The CLI's writes skip `own()`'s watcher guard (`asOutsideWriter`, set by the socket), so the watcher reports them like another
+  program's, renames and deletes included. History notes them as the app's own: a report that names what a CLI write
+  touched in the last 5 seconds isn't labelled. A real outside edit to the same document in that time loses its label too, and a report later than that (a CLI write
+  that started the app on a slow folder) keeps it.
 - The template menu items reread open documents after them, since their front matter edits are own writes. An open copy
   with unsaved edits gets the conflict bar rather than silently dropping the flag on its next save.
 - The renderer keeps each open document's last known disk text, so a touch that changes nothing is ignored,
@@ -166,7 +168,8 @@ Git only reads the folder: no checkout, merge or push, and the app's writes stay
 - One branch, never switched. Branches per application were considered: a checked-out branch would hide the
   other applications' files from the user, and merging them back would put conflict markers in front of
   users. Forks are tracked by front matter and commits instead (sc-157).
-- Commits batch: 2 minutes after the last noted change, when a document closes (`documents:closed`), on quit
+- Commits batch: 2 minutes after the last noted change, when a document closes (`documents:closed`), before a delete (or a
+  restore would bring back an older version, or not find a new name), on quit
   (`before-quit` waits up to 5s; anything saved during the window's own close prompt waits for the next
   launch), and when the folder is opened at startup or switched to. `statusMatrix` finds the changes, so a commit is a
   snapshot of whatever the folder holds and knows nothing of its layout, and the commit at opening takes
@@ -320,6 +323,9 @@ user's file. A copy made outside the app shares its id until the app gives it it
   `applicationDocument:readPdf` by link id, so the renderer never names a path outside the resume folder;
   `documents:readPdf` stays limited to the folder. Other file types still go to `shell.openPath`, since
   pdf.js is the only viewer the app has.
+- Main loads pdf.js only through `main/pdfjs.ts` (the CLI's `docs check`, PDF resume import). In node it brings
+  `@napi-rs/canvas`, whose font scan crashes Electron on Linux, so the loader turns the scan off. Main can't draw
+  pages with system fonts because of it; it only reads text.
 - An open linked tab rereads when its copy changes (sc-323, `main/documents/linkedPdfWatcher.ts`): the copy
   is the app's, but "Show in file explorer" lets another app edit it. The folder watcher never sees
   `userData/attachments/`, so each open tab asks main to watch its link's folder (a file watch ends when an

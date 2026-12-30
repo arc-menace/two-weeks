@@ -2967,7 +2967,8 @@ Keep the window open beside the shell where a step says "window".
 
 - [ ] `two-weeks` → "Usage: two-weeks <command> [--json] [--ui]" and every command; `two-weeks --help`, `two-weeks -h` → same.
 - [ ] `two-weeks searches --help` → only the searches commands; `two-weeks apps edit --help` → only apps edit.
-- [ ] `two-weeks frobnicate` → "Unknown command: frobnicate" with the usage; exit 2.
+- [ ] `two-weeks frobnicate` → "Unknown command: frobnicate" then "Run `two-weeks --help` for every command."; exit 2. `two-weeks apps frobnicate` → points to `two-weeks apps --help`.
+- [ ] `two-weeks --version` → "two-weeks <version>".
 - [ ] `two-weeks apps show` → "Missing id"; `two-weeks searches use` → "Missing name|id"; exit 2.
 - [ ] `two-weeks apps show abcd extra` → "Unexpected argument: extra"; `two-weeks apps list --bogus` → refused with apps list's usage; exit 2.
 - [ ] `two-weeks apps list --bogus --json` → on stdout `{ "ok": false, "error": { "kind": "usage", … }, "appStarted": null }`.
@@ -2982,7 +2983,7 @@ Keep the window open beside the shell where a step says "window".
 
 - [ ] `two-weeks status` → "Not running." then "Last closed at <time>." (if the app was quit before).
 - [ ] `two-weeks searches list` → stderr "two weeks was closed at <time>; started it headless." (first run ever: "two weeks was not running; started it headless."), then the list; no window. `two-weeks searches list 2>/dev/null` → only the table. (First start can take up to 90 s; log in `logs/dev-headless.log`.)
-- [ ] `two-weeks status` → "Running headless (pid N), started by the CLI, quits after 15 idle minutes without a window." and "Database: <path>".
+- [ ] `two-weeks status` → "Running headless (pid N), started by the CLI, quits after 15 idle minutes without a window.", "Version: <version>" and "Database: <path>".
 - [ ] `two-weeks open` → window appears, "Opened."; `status` → "Running with a window (pid N), …".
 - [ ] Close the window → app keeps running headless (`status`). (macOS dev: the dock still shows it.)
 - [ ] `npm start` in another terminal while headless → the running app opens its window; no second instance.
@@ -3126,11 +3127,11 @@ Keep the window open beside the shell where a step says "window".
 **Covers:** CLI-64–75
 **Setup:** `$A` with no pay; window showing its pay. A Counteroffer status: `two-weeks statuses add Counteroffer`.
 
-- [ ] `two-weeks apps pay $A` → "Nothing to change. Give --base, --bonus, --sign-on, --equity, --period, --currency, --hours, --notes, --yearly, --json or --clear.", exit 2.
+- [ ] `two-weeks apps pay $A` → "Nothing to change. Give --base, --bonus, --sign-on, --equity, --period, --currency, --hours, --notes, --yearly, --package or --clear.", exit 2.
 - [ ] `apps pay $A --base 120k-150k --bonus 10% --currency USD` → "Pay set on <id>  …: <pay headline>"; window shows it.
 - [ ] `--sign-on 20k --equity 50k --hours 40 --notes "plus 401k" --yearly 150k-190k` → those set, base and bonus kept; `--bonus ""` → bonus removed.
 - [ ] `--base abc` → "Base pay: 'abc' isn't a number."; `--period hour` alone → "--period is the base pay's; give --base too" (exit 2); `--base 60 --period hour` → hourly.
-- [ ] `echo nope | two-weeks apps pay $A --json -` → "--json must be a compensation package as JSON"; `--json - --base 1` → "--json is the whole package; leave out the other pay flags" (exit 2). Save another app's package from `two-weeks apps show $B --json` to `/tmp/pay.json`, `apps pay $A --json /tmp/pay.json` → same pay as `$B`.
+- [ ] `echo nope | two-weeks apps pay $A --package -` → "--package must be a compensation package as JSON"; `--package - --base 1` → "--package is the whole package; leave out the other pay flags" (exit 2). Save another app's package from `two-weeks apps show $B --json` to `/tmp/pay.json`, `apps pay $A --package /tmp/pay.json` → same pay as `$B`.
 - [ ] `apps pay $A --clear --base 1` → "Give --clear alone"; `--clear` → "Removed the pay on …" and "Undo with: two-weeks restore pay <package id> --listing <listing id>"; `--clear` again → "There is no pay to remove on …".
 - [ ] Set new pay, then paste the old undo → "That listing has other pay now (<id>). Remove it first to restore this one."; clear, paste again → old pay back.
 - [ ] `two-weeks apps step $A "offer received"`, then `steps pay <offer step> --base 160k` → "Pay set on …" and "Started from the listing." (or "Started from “<step>”." when an earlier step has pay).
@@ -3292,7 +3293,7 @@ Keep the window open beside the shell where a step says "window".
 **Covers:** CLI-6, CLI-11, CLI-13, CLI-81, CLI-86, CLI-95, CLI-116, CLI-126, CLI-129, CLI-130, CLI-135, CLI-141, CLI-147, CLI-149, CLI-151, CLI-155, CLI-167
 **Setup:** `npm start clitest` (new profile, stops at onboarding; don't finish it yet). In the shell: `export TWOWEEKS_USER_DATA="$(cygpath -w "$PWD/profiles/clitest")"` (macOS/Linux: `"$PWD/profiles/clitest"`). With it set the CLI never starts an app.
 
-- [ ] `two-weeks searches list` → "No job searches."; `two-weeks apps list` → "There is no job search yet. Open the app to start one.".
+- [ ] `two-weeks searches list` → "No job searches."; `two-weeks apps list` → "There is no job search yet. Start one with `two-weeks searches add <name>`, or in the app.".
 - [ ] `two-weeks journal profile edit --first Ada` and `journal notes edit --file ""` → "There is no profile yet. Open the app to finish setting up.".
 - [ ] `rules list` → "No rules."; `companies list` → "No companies yet."; `contacts list` → "No contacts."; `journal profile show` → "No profile details yet."; `journal notes show` → "No notes."; `journal jobs list` → "No work experience."; `journal highlights list` → "No highlights outside a job."; `--all` → "No highlights."; `journal education list` → "No education."; `journal certs list` → "No certifications."; `journal awards list` → "No awards."; `journal skills list` → "No skills.".
 - [ ] Finish onboarding in the window → `searches list` shows one "<Mon YYYY> search"; `apps list` → "No applications.".
