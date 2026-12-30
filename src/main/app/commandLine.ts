@@ -18,11 +18,13 @@ import {
 import { AS_ADMIN, wasCancelled } from '../commandLine/macCommand'
 import { userPathEdit } from '../commandLine/windowsCommand'
 import { AppError } from '../handlers/shared'
+import { userDataOverride } from '../../rpc/paths'
 
 const run = promisify(execFile)
 
-/** Squirrel gives a hook 15 seconds in all, and making the shortcut needs some of them. */
-const HOOK_EDIT_MS = 8000
+/** Squirrel 2.0.1 kills an install or update hook after 15 seconds and an uninstall one after 10. Electron's
+ *  start and the shortcut need some of them. */
+const HOOK_EDIT_MS = { install: 8000, uninstall: 5000 }
 const EDIT_MS = 30_000
 
 const cliExe = () =>
@@ -62,6 +64,7 @@ const deps = (): CommandLineDeps => ({
     packaged: app.isPackaged,
     cliExe: cliExe(),
     prefsFile: prefsFile(),
+    otherProfile: userDataOverride() !== null,
     inApplications: () => app.isInApplicationsFolder(),
     searchPath: async () => [...splitPath(await loginShellPath()), ...splitPath(process.env.PATH)],
     editUserPath,
@@ -88,7 +91,8 @@ export function handleInstallerEvent(event: string) {
             searchPath: splitPath(process.env.PATH),
             editUserPath: (bin, on) => {
                 const { command, args, env } = userPathEdit(bin, on)
-                const options = { env, windowsHide: true, timeout: HOOK_EDIT_MS }
+                const timeout = on ? HOOK_EDIT_MS.install : HOOK_EDIT_MS.uninstall
+                const options = { env, windowsHide: true, timeout }
                 const { status, error } = spawnSync(command, args, options)
                 // The next start tries again (refreshCommandLine)
                 if (status !== 0)

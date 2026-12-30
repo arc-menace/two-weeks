@@ -1,6 +1,7 @@
 // Settings > "Command line": the switch, the short name, and what each kind of install shows instead.
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { nextTick } from 'vue'
 import CommandLineSettings from '../../../src/components/settings/CommandLineSettings.vue'
 import type { CommandLineState } from '../../../src/shared/commandLine'
 import { fakeApi, type FakeApi } from '../helpers/api'
@@ -11,6 +12,7 @@ const state = (over: Partial<Switch> = {}): Switch => ({
     on: true,
     shortName: 'tw',
     shortNameTakenBy: null,
+    shortNameLinked: true,
     needsAdmin: false,
     ...over,
 })
@@ -93,6 +95,50 @@ describe('the short name', () => {
             [{ on: true, shortName: 'jobs' }],
             [{ on: false, shortName: 'jobs' }],
         ])
+    })
+
+    /** Without the `change` that setValue() adds, which a browser sends only on Enter or leaving. */
+    async function type(name: string) {
+        input().element.value = name
+        await input().trigger('input')
+    }
+
+    // A browser sends `change` for the same Enter
+    async function pressEnter() {
+        const field = input().element
+        field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+        // Not trigger(), which skips a disabled field, as a save makes it. A browser doesn't
+        await nextTick()
+        field.dispatchEvent(new Event('change', { bubbles: true }))
+        await flushPromises()
+    }
+
+    it('asks once for each Enter when the name is refused', async () => {
+        await open(state())
+        api.setCommandLine.mockRejectedValue(new Error('“jobs” already runs /bin/jobs.'))
+        await type('jobs')
+        await pressEnter()
+        expect(api.setCommandLine).toHaveBeenCalledTimes(1)
+        await pressEnter()
+        expect(api.setCommandLine).toHaveBeenCalledTimes(2)
+    })
+
+    it('asks once when Enter leads to a cancelled password prompt', async () => {
+        await open(state({ needsAdmin: true }))
+        api.setCommandLine.mockResolvedValue(state({ needsAdmin: true }))
+        await type('jobs')
+        await pressEnter()
+        expect(api.setCommandLine).toHaveBeenCalledTimes(1)
+        expect(input().element.value).toBe('tw')
+    })
+
+    it("says when the saved name isn't linked, and links it on Enter", async () => {
+        await open(state({ shortNameLinked: false }))
+        expect(wrapper.text()).toContain("“tw” doesn't run two-weeks yet.")
+        api.setCommandLine.mockResolvedValue(state())
+        await pressEnter()
+        expect(api.setCommandLine).toHaveBeenCalledExactlyOnceWith({ on: true, shortName: 'tw' })
+        expect(wrapper.text()).not.toContain("doesn't run two-weeks yet.")
     })
 
     it('names the program that already has it', async () => {

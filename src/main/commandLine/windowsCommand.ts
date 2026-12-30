@@ -23,11 +23,12 @@ export const isSquirrelInstall = (cliExe: string) =>
     existsSync(path.join(squirrelRoot(cliExe), 'Update.exe'))
 
 const exeIn = (bin: string, name: string) => path.join(bin, `${name}.exe`)
-export const isOnWindows = (cliExe: string) => existsSync(exeIn(windowsBin(cliExe), CLI_COMMAND))
+export const isOnWindows = (cliExe: string, name = CLI_COMMAND) =>
+    existsSync(exeIn(windowsBin(cliExe), name))
 
 /** Whether it is this version's, by size and date: a copy, on a disk without links, keeps both. */
-export function isCurrentOnWindows(cliExe: string) {
-    const placed = statSync(exeIn(windowsBin(cliExe), CLI_COMMAND), { throwIfNoEntry: false })
+export function isCurrentOnWindows(cliExe: string, name: string) {
+    const placed = statSync(exeIn(windowsBin(cliExe), name), { throwIfNoEntry: false })
     const own = statSync(cliExe)
     return placed?.size === own.size && placed.mtimeMs === own.mtimeMs
 }

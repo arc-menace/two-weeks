@@ -85,7 +85,7 @@ unquoted `&` in an argument as a second command (PowerShell passes `--title "R&D
 start one without a shell. A hard link costs no space; a disk without them gets a copy. A running exe can't be
 overwritten but can be renamed, so `two-weeks mcp` carries on through an update as `two-weeks.exe.<time>.old`, removed by
 the next change. From `bin` the CLI starts the newest `app-<version>`. PATH is edited in the registry through
-PowerShell: `setx` cuts it at 1024 characters and expands the variables in it. A hook has 15 seconds and PowerShell can be
+PowerShell: `setx` cuts it at 1024 characters and expands the variables in it. A hook has 15 seconds (10 to uninstall) and PowerShell can be
 slow or blocked, so startup checks the links and PATH again (`refreshWindowsCommand`). That also covers a Settings change
 made in the old version after an update has run its hook, which would link the old CLI.
 

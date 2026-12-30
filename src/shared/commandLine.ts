@@ -17,6 +17,8 @@ export type CommandLineState =
           shortName: string | null
           /** The other program that already has the short name, which was left alone. */
           shortNameTakenBy: string | null
+          /** Whether the short name runs two-weeks. False when it was taken, even once it is free again. */
+          shortNameLinked: boolean
           /** Changing it asks for an administrator's password (macOS). */
           needsAdmin: boolean
       }

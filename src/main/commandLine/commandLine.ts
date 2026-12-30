@@ -31,6 +31,8 @@ export type CommandLineDeps = {
     cliExe: string
     /** What the user picked, kept for the next update: `cli-path.json` in userData. */
     prefsFile: string
+    /** Whether TWOWEEKS_USER_DATA gives this run its own data, which doesn't hold the user's choice. */
+    otherProfile: boolean
     /** macOS: whether the app is in an Applications folder. */
     inApplications: () => boolean
     /** The folders a terminal looks in. */
@@ -88,11 +90,13 @@ export async function readCommandLine(deps: CommandLineDeps): Promise<CommandLin
     if (isWindows && !isSquirrelInstall(cliExe)) return { kind: 'unsupported' }
     if (!isWindows && !deps.inApplications()) return { kind: 'moveToApplications' }
     const { shortName } = readPrefs(deps.prefsFile)
+    const isLinked = isWindows ? isOnWindows : isOnMac
     return {
         kind: 'switch',
         on: isOnPath(platform, cliExe),
         shortName,
         shortNameTakenBy: shortName ? takenBy(shortName, await deps.searchPath(), deps) : null,
+        shortNameLinked: shortName !== null && isLinked(cliExe, shortName),
         needsAdmin: !isWindows,
     }
 }
@@ -129,27 +133,35 @@ async function changeWindows(names: string[], wasOn: boolean, deps: CommandLineD
         removeWindowsCommands(deps.cliExe)
         return
     }
+    if (wasOn) {
+        await deps.editUserPath(bin, true)
+        placeWindowsCommands(deps.cliExe, names)
+        return
+    }
     placeWindowsCommands(deps.cliExe, names)
     try {
         await deps.editUserPath(bin, true)
     } catch (err) {
-        if (!wasOn) removeWindowsCommands(deps.cliExe)
+        removeWindowsCommands(deps.cliExe)
         throw err
     }
 }
 
 /** At startup on Windows: finishes what an installer hook couldn't (it has seconds, and PowerShell can be slow),
- *  and replaces links that a still-running older version remade after the update. */
+ *  replaces links that a still-running older version remade after the update, and adds a short name now free. */
 export async function refreshWindowsCommand(deps: CommandLineDeps) {
     const { platform, packaged, cliExe } = deps
-    if (platform !== 'win32' || !packaged || !isSquirrelInstall(cliExe)) return
+    if (platform !== 'win32' || !packaged || deps.otherProfile) return
+    if (!isSquirrelInstall(cliExe)) return
     const { on, shortName } = readPrefs(deps.prefsFile)
     if (!on) return
     const bin = windowsBin(cliExe)
     const dirs = await deps.searchPath()
-    if (!isCurrentOnWindows(cliExe)) {
+    const isStale = (name: string) => !isCurrentOnWindows(cliExe, name)
+    if (isStale(CLI_COMMAND) || (shortName && isStale(shortName))) {
         const free = shortName && !findCommand(shortName, dirs, bin, platform)
-        placeWindowsCommands(cliExe, [CLI_COMMAND, ...(free ? [shortName] : [])])
+        const names = [CLI_COMMAND, ...(free ? [shortName] : [])]
+        if (names.some(isStale)) placeWindowsCommands(cliExe, names)
     }
     if (!dirs.some((dir) => dir && path.relative(bin, dir) === ''))
         await deps.editUserPath(bin, true)
@@ -167,7 +179,8 @@ async function changeMac(
         throw new AppError('errors.commandLine.taken', { name: CLI_COMMAND, file: conflict })
     const linked = [CLI_COMMAND, ...(before.shortName ? [before.shortName] : [])]
     const stale = linked.filter((name) => !names.includes(name))
-    return deps.runAsAdmin(macLinkScript(deps.cliExe, names, stale))
+    const script = macLinkScript(deps.cliExe, names, stale)
+    return script ? deps.runAsAdmin(script) : true
 }
 
 /** The Windows installer's hooks: an install or update puts the new version's CLI on PATH unless the user

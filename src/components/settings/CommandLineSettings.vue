@@ -46,6 +46,17 @@
                             })
                         }}
                     </p>
+                    <p
+                        v-else-if="state.shortName && !state.shortNameLinked"
+                        class="mt-1 text-sm"
+                        role="status"
+                    >
+                        {{
+                            $t('settings.commandLineSettings.shortNameNotLinked', {
+                                name: state.shortName,
+                            })
+                        }}
+                    </p>
                 </div>
                 <TextField
                     id="command-short-name"
@@ -56,8 +67,9 @@
                     dense
                     input-class="w-28 font-mono"
                     class="flex-none"
-                    @change="saveShortName"
-                    @keydown.enter="saveShortName"
+                    @input="entered = null"
+                    @change="saveOnChange"
+                    @keydown.enter="saveOnEnter"
                 />
             </section>
         </template>
@@ -87,6 +99,11 @@ onMounted(async () => {
     await read.run(undefined, () => window.api.getCommandLine())
     shortName.value = savedShortName()
 })
+
+/** A saved name that isn't linked can be saved again, which links it once it is free. */
+const isDone = (name: string) =>
+    name === savedShortName() &&
+    (!name || (state.value?.kind === 'switch' && state.value.shortNameLinked))
 
 const fixedText = computed(() => {
     const now = state.value
@@ -125,11 +142,20 @@ const on = computed({
     },
 })
 
+/** What Enter last sent. The browser fires `change` for that Enter too, which would ask again after a refusal
+ *  or a cancelled password prompt. */
+let entered: string | null = null
+function saveOnEnter() {
+    entered = shortName.value
+    void saveShortName()
+}
+function saveOnChange() {
+    if (shortName.value !== entered) void saveShortName()
+}
+
 async function saveShortName() {
     const name = shortName.value.trim()
-    const saved = await apply(() =>
-        name === savedShortName() ? null : { on: true, shortName: name || null },
-    )
+    const saved = await apply(() => (isDone(name) ? null : { on: true, shortName: name || null }))
     // A refused name stays in the field to fix, under its error
     if (saved) shortName.value = savedShortName()
 }

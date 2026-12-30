@@ -2,10 +2,12 @@
 // prompt are passed in, so nothing here touches this machine's PATH.
 import {
     existsSync,
+    linkSync,
     mkdirSync,
     mkdtempSync,
     readdirSync,
     readFileSync,
+    rmSync,
     symlinkSync,
     writeFileSync,
 } from 'node:fs'
@@ -21,6 +23,7 @@ import {
     runInstallerHook,
     type CommandLineDeps,
 } from '../../../src/main/commandLine/commandLine'
+import { findCommand } from '../../../src/main/commandLine/findCommand'
 import { macConflict, macLinkScript } from '../../../src/main/commandLine/macCommand'
 import { userPathEdit, windowsBin } from '../../../src/main/commandLine/windowsCommand'
 import { isShortName } from '../../../src/shared/commandLine'
@@ -61,6 +64,7 @@ function windows(cliExe: string, dirs: string[] = []) {
         packaged: true,
         cliExe,
         prefsFile,
+        otherProfile: false,
         inApplications: () => true,
         searchPath: () => Promise.resolve([bin, ...dirs]),
         editUserPath: vi.fn(() => Promise.resolve()),
@@ -155,6 +159,18 @@ describe('Settings on Windows', () => {
         expect(inBin()).toEqual(['two-weeks.exe'])
     })
 
+    it('says when a free short name is not linked, and links it when saved again', async () => {
+        const dir = other('tw.exe')
+        const deps = windows(version('1.0.0'), [dir])
+        await changeCommandLine({ on: true, shortName: 'tw' }, deps)
+        rmSync(path.join(dir, 'tw.exe'))
+        const free = { shortName: 'tw', shortNameTakenBy: null }
+        expect(await readCommandLine(deps)).toMatchObject({ ...free, shortNameLinked: false })
+        const saved = await changeCommandLine({ on: true, shortName: 'tw' }, deps)
+        expect(saved).toMatchObject({ ...free, shortNameLinked: true })
+        expect(inBin()).toEqual(['tw.exe', 'two-weeks.exe'])
+    })
+
     it('offers nothing in dev or in a copy the installer did not place', async () => {
         const deps = windows(version('1.0.0'))
         expect(await readCommandLine({ ...deps, packaged: false })).toEqual({ kind: 'unsupported' })
@@ -177,6 +193,15 @@ describe('a PATH edit that fails', () => {
         expect(inBin()).toEqual([])
         hook('--squirrel-install', cliExe)
         await expect(changeCommandLine({ on: false, shortName: 'tw' }, deps)).rejects.toThrow()
+        expect(inBin()).toEqual(['tw.exe', 'two-weeks.exe'])
+        expect(existsSync(prefsFile)).toBe(false)
+    })
+
+    it('leaves the short name as it was on a rename', async () => {
+        const cliExe = version('1.0.0')
+        hook('--squirrel-install', cliExe)
+        const rename = changeCommandLine({ on: true, shortName: 'jobs' }, failing(cliExe))
+        await expect(rename).rejects.toThrow()
         expect(inBin()).toEqual(['tw.exe', 'two-weeks.exe'])
         expect(existsSync(prefsFile)).toBe(false)
     })
@@ -204,12 +229,59 @@ describe('at startup on Windows', () => {
         ])
     })
 
+    it('replaces a short name left on an older version', async () => {
+        hook('--squirrel-install', version('1.0.0'))
+        const current = version('1.1.0-beta1')
+        rmSync(path.join(bin, 'two-weeks.exe'))
+        linkSync(current, path.join(bin, 'two-weeks.exe'))
+        await refreshWindowsCommand(windows(current))
+        expect(content('tw.exe')).toBe('1.1.0-beta1')
+    })
+
+    it('adds a short name once it is free, and not before', async () => {
+        const cliExe = version('1.0.0')
+        const dir = other('tw.exe')
+        hook('--squirrel-install', cliExe, [dir])
+        await refreshWindowsCommand(windows(cliExe, [dir]))
+        expect(inBin()).toEqual(['two-weeks.exe'])
+        rmSync(path.join(dir, 'tw.exe'))
+        await refreshWindowsCommand(windows(cliExe, [dir]))
+        expect(inBin()).toEqual(['tw.exe', 'two-weeks.exe'])
+    })
+
+    it("changes nothing for another profile, which doesn't hold the user's choice", async () => {
+        const deps = windows(version('1.0.0'))
+        const searchPath = () => Promise.resolve([])
+        await refreshWindowsCommand({ ...deps, searchPath, otherProfile: true })
+        expect(inBin()).toEqual([])
+        expect(deps.editUserPath).not.toHaveBeenCalled()
+    })
+
     it('leaves it off when the user turned it off', async () => {
         writeFileSync(prefsFile, JSON.stringify({ on: false, shortName: null }))
         const deps = windows(version('1.0.0'))
         await refreshWindowsCommand(deps)
         expect(inBin()).toEqual([])
         expect(deps.editUserPath).not.toHaveBeenCalled()
+    })
+})
+
+// Only Windows itself can make an app alias, so this uses one the machine has
+const APP_ALIASES = path.join(process.env.LOCALAPPDATA ?? '', 'Microsoft', 'WindowsApps')
+const alias =
+    process.platform === 'win32' && existsSync(APP_ALIASES)
+        ? readdirSync(APP_ALIASES).find((file) => /^[a-z]+\.exe$/.test(file))
+        : undefined
+
+describe('a name in use', () => {
+    it.skipIf(!alias)("includes Windows' app aliases, such as wt", () => {
+        const name = path.basename(alias!, '.exe')
+        expect(findCommand(name, [APP_ALIASES], bin, 'win32')).toBe(path.join(APP_ALIASES, alias!))
+    })
+
+    it.skipIf(process.platform === 'win32')('leaves out a link to nothing', () => {
+        symlinkSync(path.join(root, 'gone'), path.join(root, 'jobs'))
+        expect(findCommand('jobs', [root], bin, 'linux')).toBeNull()
     })
 })
 
@@ -244,7 +316,7 @@ describe('macOS', () => {
 
     it("neither removes nor replaces a file that isn't the app's", () => {
         writeFileSync(path.join(root, 'tw'), '')
-        expect(macLinkScript(CLI, [], ['tw', 'gone'], root)).toBe(`mkdir -p '${root}'`)
+        expect(macLinkScript(CLI, [], ['tw', 'gone'], root)).toBeNull()
         expect(macConflict('tw', root)).toBe(path.join(root, 'tw'))
         expect(macConflict('gone', root)).toBeNull()
     })
@@ -257,6 +329,14 @@ describe('macOS', () => {
             expect(macLinkScript(CLI, [], ['tw'], root)).toContain(`rm -f '${root}/tw'`)
         },
     )
+
+    it.skipIf(process.platform === 'win32')('asks only for the links that are missing', () => {
+        symlinkSync(CLI, path.join(root, 'two-weeks'))
+        const script = macLinkScript(CLI, ['two-weeks', 'tw'], [], root)
+        expect(script).toContain(`'${root}/tw'`)
+        expect(script).not.toContain(`'${root}/two-weeks'`)
+        expect(macLinkScript(CLI, ['two-weeks'], [], root)).toBeNull()
+    })
 
     it('waits for the app to be in Applications', async () => {
         const deps = { ...windows(CLI), platform: 'darwin' as const, inApplications: () => false }

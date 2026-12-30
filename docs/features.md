@@ -3659,7 +3659,9 @@ All controls write immediately unless they have their own Save.
   A name another program has is refused with "“<name>” already runs <file>.", and one that isn't lowercase letters,
   numbers, - and _ starting with a letter, or is `two-weeks`, with "A short name is lowercase letters, numbers, - and
   _, starting with a letter, and not two-weeks." The refused name stays in the field. When the saved name is another
-  program's, "“tw” already runs <file>, so it was left alone. Pick another name to have one." shows instead.
+  program's, "“tw” already runs <file>, so it was left alone. Pick another name to have one." shows instead. A saved
+  name that doesn't run two-weeks though nothing else has it (that program is gone) shows "“tw” doesn't run two-weeks
+  yet. Press Enter in the field to set it up.", and Enter does. Enter asks once, also when refused or cancelled.
 
 ## Keyboard shortcuts
 
@@ -3863,6 +3865,8 @@ it starting the app. Messages about the app starting go to stderr; a command's o
 - CLI-205: (sc-235) `two-weeks easter-egg`, listed in `--help` as "Meet the two weeks dogs", prints "You found the two
   weeks dogs, Butters and Mollie." and the path of a picture. `--json` has `note` and `image` (the path), and the MCP
   tool `easter-egg` adds the picture itself. It answers the same every time.
+- CLI-206: (sc-235) On Windows, starting the app also links the saved short name when nothing else has it any more or
+  it runs an older version. A start with `TWOWEEKS_USER_DATA` set changes neither the commands nor PATH.
 - CLI-198: A start that fails prints "two weeks did not start. See <log>" (exit 3), naming the installed
   app's `main.log`, or `logs/dev-headless.log` in dev. An app that can't be run at all prints "two weeks could
   not be started: <reason>" instead.

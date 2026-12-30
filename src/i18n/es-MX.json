@@ -3048,6 +3048,7 @@
             "shortName": "Nombre corto",
             "shortNameHint": "Una forma más rápida de escribir two-weeks. Déjalo vacío para no tener ninguno.",
             "shortNameTaken": "“{name}” ya ejecuta {file}, así que no se cambió. Elige otro nombre si quieres tener uno.",
+            "shortNameNotLinked": "“{name}” todavía no ejecuta two-weeks. Presiona Enter en el campo para configurarlo.",
             "unsupported": "El comando two-weeks viene con la app instalada.",
             "moveFirst": "Mueve two weeks a tu carpeta Aplicaciones para usar el comando two-weeks en una terminal.",
             "package": "Tu gestor de paquetes instaló el comando two-weeks.",
