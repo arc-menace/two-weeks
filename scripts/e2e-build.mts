@@ -3,6 +3,7 @@
 // An .mts file, since as .ts (CommonJS here) the build fails inside Vite's manifest plugin.
 // The settings Forge's Vite plugin adds are repeated here, as it exports none of them; keep them in step
 // with @electron-forge/plugin-vite's dist/config. docs/testing.md, "End-to-end tests".
+import { execFileSync } from 'node:child_process'
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -59,6 +60,10 @@ const renderer: InlineConfig = {
 }
 
 async function run() {
+    // Electron downloads itself on first use, and tests starting together would run a half-written binary
+    execFileSync(process.execPath, [path.join(ROOT, 'node_modules', 'electron', 'install.js')], {
+        stdio: 'inherit',
+    })
     rmSync(OUT, { recursive: true, force: true })
     mkdirSync(OUT)
     await Promise.all([build(main), build(preload), build(renderer)])
