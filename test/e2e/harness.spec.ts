@@ -1,4 +1,5 @@
 // What the other suites take for granted from testApp.ts and fixtures.ts. If these fail, look here first.
+import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { expect, test } from './fixtures'
 
@@ -42,6 +43,41 @@ test('file dialogs answer as told, and links are recorded rather than opened', a
         { canceled: true, filePaths: [] },
     ])
     expect(await app.opened()).toEqual(['https://example.com/'])
+})
+
+test('no AI tool on this machine is found', async ({ app, userData }) => {
+    // Planted first on PATH, so this checks the same thing where none is installed
+    const bin = path.join(userData, 'bin')
+    mkdirSync(bin)
+    for (const name of ['claude', 'codex', 'agy', 'copilot'])
+        for (const ext of ['', '.exe']) writeFileSync(path.join(bin, name + ext), '')
+    await app.main.evaluate((_electron, folder) => {
+        process.env.PATH = folder
+    }, bin)
+
+    await app.goTo('Settings')
+    await app.page.getByRole('switch', { name: 'AI features', exact: true }).click()
+    await expect(app.page.getByText('No supported AI tools found.')).toBeVisible()
+    await expect(app.page.getByText("Claude Code isn't installed.")).toBeVisible()
+})
+
+test('starting any program but the bundled tools fails a test', async ({ app, userData }) => {
+    const claude = path.join(userData, 'claude.exe')
+    const started = app.main.evaluate((_electron, file) => {
+        const { spawn, spawnSync } = process.getBuiltinModule('node:child_process')
+        const blocked = (start: () => unknown) => {
+            try {
+                start()
+                return false
+            } catch {
+                return true
+            }
+        }
+        return [blocked(() => spawn(file)), blocked(() => spawnSync(file))]
+    }, claude)
+    expect(await started).toEqual([true, true])
+    await expect(app.finish()).rejects.toThrow(/blocked from starting .*claude\.exe/)
+    app.allowError(/blocked from starting/)
 })
 
 test('an error logged by either side fails a test unless it is allowed', async ({ app }) => {

@@ -37,14 +37,18 @@ export const test = base.extend<{ start: Start; userData: string; app: TestApp; 
                 await use(app)
                 passed = testInfo.status === testInfo.expectedStatus
             } finally {
-                // Best effort: a window that never opened or can't be drawn must not hide why the test failed,
-                // nor skip the cleanup below
-                const picture = passed ? null : await app.screenshot().catch(() => null)
-                if (picture)
-                    await testInfo.attach('window', { body: picture, contentType: 'image/png' })
+                // Before the quit, which can still fail the test. Best effort: a window that never opened or
+                // can't be drawn must not hide why the test failed, nor skip the cleanup below
+                const picture = path.join(userData, 'window.png')
+                await app.screenshot(picture).catch(() => null)
+                let quitClean = false
                 try {
                     await app.finish()
+                    quitClean = true
                 } finally {
+                    // By path, which Playwright copies into the results folder; a body stays in memory
+                    if (!(passed && quitClean) && existsSync(picture))
+                        await testInfo.attach('window', { path: picture })
                     const log = path.join(userData, 'logs', 'main.log')
                     if (existsSync(log)) await testInfo.attach('main.log', { path: log })
                 }

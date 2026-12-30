@@ -33,10 +33,13 @@
     `test.use({ start })` picks `fresh` (default), `blank` or `seeded`. `app.page` is the window,
     `app.relaunch()` proves something was saved, and `site.serve()` stands in for a job board.
   - `launcher.cjs` starts the app with main's `fetch` limited to this machine and DNS lookups failing, and records
-    what would open in the browser or another app. A new way for main to reach the network needs a stub there. File dialogs answer what the test set with `answerSaveDialog` / `answerOpenDialog`.
+    what would open in the browser or another app. A new way for main to reach the network needs a stub there.
+    No AI CLI (or Ollama on its default port) is ever found, since it would run signed in as whoever runs the tests, and
+    starting any program outside `vendor/` throws and fails the test. File dialogs answer what the test set with `answerSaveDialog` / `answerOpenDialog`.
   - A test fails on any `console.error` or uncaught error from launch to exit, in the window or main (the launcher
     writes them to a file, as Playwright isn't connected for all of it), a quit that hangs or a nonzero exit code. One that provokes
-    an error names it with `app.allowError()`.
+    an error names it with `app.allowError()`. A failed test leaves `main.log` and a picture of the window as files in
+    `.e2e-results/`, which CI uploads.
   - Find things by role, label or text, as a user would. The kit's checkboxes are hidden inside their label, so
     click the label's text. No retries and no sleeps: wait with `expect(locator)`.
   - Two run at once. With five apps open during a mutation run, some windows never loaded and quits crashed, so

@@ -184,8 +184,8 @@ export class TestApp {
     }
 
     // async, so having no window rejects rather than throws
-    async screenshot() {
-        return this.page.screenshot({ timeout: 5_000 })
+    async screenshot(file: string) {
+        await this.page.screenshot({ path: file, timeout: 5_000 })
     }
 
     /** For a test that provokes a failure: a logged error matching this doesn't fail it. */
