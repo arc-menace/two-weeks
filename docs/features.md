@@ -3791,6 +3791,9 @@ All controls write immediately unless they have their own Save.
   program's, "“tw” already runs <file>, so it was left alone. Pick another name to have one." shows instead. A saved
   name that doesn't run two-weeks though nothing else has it (that program is gone) shows "“tw” doesn't run two-weeks
   yet. Press Enter in the field to set it up.", and Enter does. Enter asks once, also when refused or cancelled.
+- SET-122: The line under "Use two-weeks in a terminal" starts "Lets you, or an AI agent, work with your job search
+  from the command line." with AI features on (SET-6), and "Lets you work with your job search from the command
+  line." with them off.
 
 ## Keyboard shortcuts
 

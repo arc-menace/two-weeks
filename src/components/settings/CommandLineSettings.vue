@@ -11,7 +11,7 @@
                         {{ $t('settings.commandLineSettings.title') }}
                     </h3>
                     <p class="text-ink-soft mt-0.5 text-sm">
-                        {{ $t('settings.commandLineSettings.hint') }}
+                        {{ hint }}
                     </p>
                     <p v-if="state.needsAdmin" class="text-ink-soft mt-0.5 text-sm">
                         {{ $t('settings.commandLineSettings.adminHint') }}
@@ -83,6 +83,7 @@ import { useBusy } from '../../composables/busy'
 import { requestError, requestValue, useRequest } from '../../composables/request'
 import { t } from '../../i18n'
 import type { CommandLineChange, CommandLineState } from '../../shared/commandLine'
+import { useDeviceSettingsStore } from '../../store/deviceSettings'
 import TextField from '../ui/TextField.vue'
 import ToggleSwitch from '../ui/ToggleSwitch.vue'
 
@@ -113,6 +114,13 @@ const fixedText = computed(() => {
         ? t('settings.commandLineSettings.packageBoth', { name: now.shortName })
         : t('settings.commandLineSettings.package')
 })
+
+const deviceStore = useDeviceSettingsStore()
+const hint = computed(() =>
+    deviceStore.aiEnabled
+        ? t('settings.commandLineSettings.hintWithAi')
+        : t('settings.commandLineSettings.hint'),
+)
 
 const change = useBusy()
 const turnedOn = ref(false)
