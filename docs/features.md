@@ -785,7 +785,7 @@ filters over the tabbed details panes. The header's view switch swaps both for a
   (`*.avature.net/…/JobDetail/…`) link also fills company, location, date posted, employment and workplace from
   the page's labels, and "Remote Eligible: No" leaves Workplace empty unless another label
   states it. Several locations are joined with "; ". Workable or ADP pay with only a maximum reads as "up to".
-  A closed ADP job shows "That page no longer exists". (sc-801)
+  A closed ADP job shows "That page no longer exists".
 
 ### Import from a spreadsheet
 
