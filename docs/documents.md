@@ -169,7 +169,8 @@ Git only reads the folder: no checkout, merge or push, and the app's writes stay
   other applications' files from the user, and merging them back would put conflict markers in front of
   users. Forks are tracked by front matter and commits instead (sc-157).
 - Commits batch: 2 minutes after the last noted change, when a document closes (`documents:closed`), before a delete (or a
-  restore would bring back an older version, or not find a new name), on quit
+  restore would bring back an older version, or not find a new name) and after it (or a new document at that path
+  would read as an edit of the deleted one), on quit
   (`before-quit` waits up to 5s; anything saved during the window's own close prompt waits for the next
   launch), and when the folder is opened at startup or switched to. `statusMatrix` finds the changes, so a commit is a
   snapshot of whatever the folder holds and knows nothing of its layout, and the commit at opening takes

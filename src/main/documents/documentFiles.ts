@@ -210,6 +210,8 @@ export async function DeleteDocument(relative: string) {
     } catch (err) {
         throw fsError(err, 'delete', label)
     }
+    // Or a new document at this path would land in the same commit and read as an edit of this one.
+    await commitHistorySoon(folder)
 }
 
 /** The absolute path of a document or file in the folder, for showing it in the OS file manager. */

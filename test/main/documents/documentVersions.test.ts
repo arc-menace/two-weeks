@@ -290,6 +290,19 @@ describe('restoring', () => {
         expect(await VersionsSince('jobs/Acme', deletion)).toBeNull()
     })
 
+    it('lists a deleted document whose name was reused right away (sc-803)', async () => {
+        await DeleteDocument('jobs/Acme')
+        await doc('jobs/Acme', '---\nid: other\n---\n# Another\n')
+        expect(await DocumentVersions('jobs/Acme')).toHaveLength(1)
+
+        await DeleteDocument('jobs/Acme')
+        await doc('Unrelated', '# Unrelated\n')
+        const [gone] = await ListDeletedDocuments()
+        expect(gone!.path).toBe('jobs/Acme')
+        await RestoreDeletedDocument(gone!.path, gone!.oid)
+        expect(await readFile(file('jobs/Acme/document.md'), 'utf8')).toContain('# Another')
+    })
+
     it('brings back what was written just before the delete (sc-803)', async () => {
         await WriteDocument('jobs/Acme', '---\nid: a1\n---\n# Last words\n')
         await DeleteDocument('jobs/Acme')

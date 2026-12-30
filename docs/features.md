@@ -4081,7 +4081,8 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   interview and window channels aren't served: calling one prints "unknown method <channel>".
 - CLI-13: An id is the full id or a unique prefix of 4 or more characters; lists show the first 8.
   Shorter prints "Give at least 4 characters of the <thing> id", no match "No <thing> with id
-  <given>", and more than one match "<given> matches more than one <thing>:" with each match listed.
+  <given>", and more than one match "<given> matches more than one <thing>:" with each match listed,
+  also for a name that several have, where a command takes a name (sc-803).
   With no job search, commands that need one print "There is no job search yet. Start one with
   `two-weeks searches add <name>`, or in the app." (sc-803)
 - CLI-14: CLI writes get the same validation as the window. A rejected write prints the app's error.
@@ -4614,7 +4615,7 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   DELETED, or "No deleted documents."; `docs restore <path>` brings the newest deleted one at that
   path back from history, printing "Restored <kind> <path>", or "No deleted document at <path>.
   `docs deleted` lists them." (exit 1). Changes and renames made right before the delete are part of what
-  comes back. (sc-803)
+  comes back, and a new document at that path starts its own history. (sc-803)
 - CLI-185: `docs history <path>` lists versions newest first with VERSION (8 characters of the
   commit), DATE (yyyy-mm-dd hh:mm), THEN AT (its path then, when renamed since) and CHANGE, or "No history for <path>
   yet.". `docs history show <path> <version>` prints that version's markdown and `docs history
