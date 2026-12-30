@@ -116,7 +116,7 @@ Chrome's `service_worker` and Firefox's `scripts`; each takes the one it knows. 
 **The manifest's `key` fixes the Chrome and Edge id** (sc-772). The host only accepts ids it lists, and an
 unpacked extension without a key gets one from its folder, so it would differ on every computer. The key is
 the public one the Chrome Web Store gave the item (its Package tab), so the unpacked extension and the store's
-share one id and the host lists it once. Edge's store gives its own id, which joins the list too (sc-774).
+share one id and the host lists it once. Edge's store gives its own id, listed beside it.
 
 **The extension's PNG icons are drawn from its `icon.svg` by `npm run generate-icons`** and committed, since
 Chrome and Safari take no SVG in a manifest.

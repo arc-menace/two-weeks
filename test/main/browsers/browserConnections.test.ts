@@ -24,6 +24,7 @@ import { hostManifest, manifestInHome, registryKey } from '../../../src/main/bro
 import {
     BROWSERS,
     CHROMIUM_EXTENSION_ID,
+    EDGE_STORE_EXTENSION_ID,
     FIREFOX_EXTENSION_ID,
     type Browser,
 } from '../../../src/shared/browserExtension'
@@ -78,7 +79,8 @@ function found(browser: Browser, { platform, home }: BrowserDeps) {
 
 describe('the manifest', () => {
     it("lists each browser's extension under the name it reads", () => {
-        const origins = { allowed_origins: [`chrome-extension://${CHROMIUM_EXTENSION_ID}/`] }
+        const ids = [CHROMIUM_EXTENSION_ID, EDGE_STORE_EXTENSION_ID]
+        const origins = { allowed_origins: ids.map((id) => `chrome-extension://${id}/`) }
         expect(JSON.parse(hostManifest('chrome', '/cli'))).toMatchObject(origins)
         expect(JSON.parse(hostManifest('edge', '/cli'))).toMatchObject(origins)
         expect(JSON.parse(hostManifest('firefox', '/cli'))).toMatchObject({

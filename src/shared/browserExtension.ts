@@ -5,8 +5,10 @@
  *  extension's own files repeat them (a test pins them). */
 export const NATIVE_HOST_NAME = 'net.two_weeks.host'
 export const FIREFOX_EXTENSION_ID = 'firefox@two-weeks.net'
-/** What Chrome and Edge derive from the `key` in the extension's manifest. */
+/** Chrome's store copy, and an unpacked one in Chrome or Edge, which derive it from the `key` in the manifest. */
 export const CHROMIUM_EXTENSION_ID = 'kmhnalhjdnhnnlpkpniibebfljnoedad'
+/** The copy in Edge's store, which gives its own. */
+export const EDGE_STORE_EXTENSION_ID = 'jbmhiooclijlmdgenhbgidblhplpbfji'
 
 export const BROWSERS = ['chrome', 'edge', 'firefox'] as const
 export type Browser = (typeof BROWSERS)[number]

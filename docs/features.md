@@ -4726,6 +4726,8 @@ weeks". The popup is the same in every browser; "<browser>" is "Chrome", "Edge",
   the extension's page in Safari's settings) and "Close". Either button quits the app.
 - EXT-15 (sc-772): In Chrome and Edge the unpacked extension's ID is `kmhnalhjdnhnnlpkpniibebfljnoedad` on
   every computer.
+- EXT-16 (sc-776): A browser connected in Settings (SET-123) also answers the Edge store's copy, whose ID is
+  `jbmhiooclijlmdgenhbgidblhplpbfji`. One connected by an older version does after the updated app's first start.
 
 ## Background behavior
 

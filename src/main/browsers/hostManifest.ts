@@ -3,6 +3,7 @@
 import path from 'node:path'
 import {
     CHROMIUM_EXTENSION_ID,
+    EDGE_STORE_EXTENSION_ID,
     FIREFOX_EXTENSION_ID,
     NATIVE_HOST_NAME,
     type Browser,
@@ -51,7 +52,11 @@ export function hostManifest(browser: Browser, program: string): string {
         browser === 'firefox'
             ? { allowed_extensions: [FIREFOX_EXTENSION_ID] }
             : // The same ids for both, since Edge may read Chrome's
-              { allowed_origins: [`chrome-extension://${CHROMIUM_EXTENSION_ID}/`] }
+              {
+                  allowed_origins: [CHROMIUM_EXTENSION_ID, EDGE_STORE_EXTENSION_ID].map(
+                      (id) => `chrome-extension://${id}/`,
+                  ),
+              }
     const manifest = {
         name: NATIVE_HOST_NAME,
         description: 'two weeks: saves job listings from the browser',
