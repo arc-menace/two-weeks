@@ -5,6 +5,7 @@ import path from 'node:path'
 import { rmSync, writeFileSync } from 'node:fs'
 import { startRpcServer, type RpcServer } from '../../rpc/server'
 import { lastExitFile, userDataDir, type LastExit } from '../../rpc/paths'
+import { easterEgg, officialCli } from './commandLine'
 import { dbFile } from './paths'
 import { getMainWindow } from './window'
 import type { ExitReason, Lifecycle } from './lifecycle'
@@ -74,6 +75,8 @@ export async function startCliSocket({ showWindow, lifecycle, flushBeforeQuit }:
         showWindow,
         quit: () => app.quit(),
         onActivity: markActivity,
+        officialCli,
+        easterEgg,
     })
     watchIdle(rpc, lifecycle, flushBeforeQuit)
 }

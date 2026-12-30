@@ -78,6 +78,38 @@ Electron's single instance lock and opened the same database, and agents do make
 with its text already in it (a hard link), so exactly one CLI gets it and no other reads half a file. A dead
 CLI's marker is removed under a second one (`.clearing`), so a slow CLI can't remove the claim that replaced it.
 
+**On Windows, PATH holds a `bin` folder of hard links to the CLI** (sc-235, `main/commandLine/`), beside Squirrel's
+`app-<version>` folders since those change with each update. Squirrel's install and update hooks remake the links and its
+uninstall hook removes them. A `.cmd` forwarding to the current version is what VS Code does, but cmd.exe reads an
+unquoted `&` in an argument as a second command (PowerShell passes `--title "R&D"` unquoted), and an MCP client can't
+start one without a shell. A hard link costs no space; a disk without them gets a copy. A running exe can't be
+overwritten but can be renamed, so `two-weeks mcp` carries on through an update as `two-weeks.exe.<time>.old`, removed by
+the next change. From `bin` the CLI starts the newest `app-<version>`. PATH is edited in the registry through
+PowerShell: `setx` cuts it at 1024 characters and expands the variables in it. A hook has 15 seconds (10 to uninstall) and PowerShell can be
+slow or blocked, so startup checks the links and PATH again (`refreshWindowsCommand`). That also covers a Settings change
+made in the old version after an update has run its hook, which would link the old CLI.
+
+**On macOS it is a link in `/usr/local/bin`, made from Settings** since that folder needs an administrator. The app
+updates in place, so the link lasts. Deleting the app leaves it dangling, as nothing runs then.
+
+**On Linux `/usr/bin/two-weeks` is the CLI, not the app.** Both packagers link that name to the app's own binary by
+default, and users of either would type it; the app has a menu entry and `two-weeks open`. The packages own the
+links, so Settings only says so, and a deleted `tw` comes back with the next update.
+
+**`tw` is an extra**: never put over another program, and left out of docs, errors and MCP setup, which must work for
+everyone. The user's choice is in `cli-path.json` in userData rather than the database, since an installer hook reads
+it without opening one.
+
+**A CLI from source is pointed at the shipped one, never refused** (sc-235). Each request says which `build` sent it; one
+that doesn't is an older checkout, which drops response fields it doesn't know, so the app puts the note where that
+checkout prints it: in error messages and `status`. A newer one asks for the note through `status` and shows it beside
+the answer. The field is a hint for messages, not a check, as any client can send it.
+
+**`easter-egg` is a listed command, not something added to other answers** (sc-235): an agent finds it in `--help` or the MCP
+tool list and chooses to run it, so no answer carries anything unasked. The app gives the path of `assets/easter-egg.png`,
+since a CLI run through a link on PATH isn't beside it. Keep the picture under 200 KB, as MCP puts it in the agent's
+context, and free of metadata: the repo is public and phone photos carry a location.
+
 **The socket is same-user only.** A Unix socket in userData (a named pipe on Windows, whose default ACL is
 looser), plus a token the app writes to userData at startup and every request carries. The CLI works out
 userData itself (`rpc/paths.ts`) since it has no electron; main warns if the two disagree. Dev and packaged
@@ -131,8 +163,8 @@ returns it, with every instruction part since no one session is being started. `
 onto the socket for `prompts set` and `list`, which copy and compare the app's text as Settings does.
 `prompts reset` is the switch turning off, not "Reset to app prompt", so the own text is kept.
 
-Adding it to Claude Code in dev (a `two-weeks` on PATH for the installed app is sc-235's), with the checkout's own tsx rather than
-`npm run cli`, whose banner lands on stdout:
+Adding it to Claude Code is `claude mcp add two-weeks -- two-weeks mcp`. In dev, with the checkout's own tsx rather
+than `npm run cli`, whose banner lands on stdout:
 
     claude mcp add two-weeks -- <checkout>/node_modules/.bin/tsx <checkout>/src/cli/index.ts mcp
 

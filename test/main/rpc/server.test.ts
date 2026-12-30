@@ -43,7 +43,8 @@ const STATUS: AppStatus = {
 
 let userData: string
 let server: RpcServer | null
-let hooks: { [K in keyof RpcHooks]: Mock<RpcHooks[K]> }
+type Hooks = Required<RpcHooks>
+let hooks: { [K in keyof Hooks]: Mock<Hooks[K]> }
 const sockets: net.Socket[] = []
 
 beforeEach(async () => {
@@ -53,6 +54,8 @@ beforeEach(async () => {
         showWindow: vi.fn<RpcHooks['showWindow']>(),
         quit: vi.fn<RpcHooks['quit']>(),
         onActivity: vi.fn<RpcHooks['onActivity']>(),
+        officialCli: vi.fn<Hooks['officialCli']>(() => null),
+        easterEgg: vi.fn<Hooks['easterEgg']>(() => '/app/easter-egg.png'),
     }
     server = await startRpcServer(userData, hooks)
 })
@@ -94,9 +97,9 @@ async function client() {
     }
 }
 
-async function call(method: string, params: unknown[] = [], withToken = token()) {
+async function call(method: string, params: unknown[] = [], withToken = token(), extra = {}) {
     const { send } = await client()
-    return send(encode({ id: 7, token: withToken, method, params }))
+    return send(encode({ id: 7, token: withToken, method, params, ...extra }))
 }
 
 const errorOf = (reply: RpcResponse) => ('error' in reply ? reply.error : null)
@@ -172,6 +175,10 @@ describe('methods', () => {
     it('opens the window through main', async () => {
         resultOf(await call('app:showWindow'))
         expect(hooks.showWindow).toHaveBeenCalledOnce()
+    })
+
+    it('gives the easter egg picture path', async () => {
+        expect(resultOf(await call('app:easterEgg'))).toBe('/app/easter-egg.png')
     })
 
     it('replies to app:quit before the app goes', async () => {
@@ -380,5 +387,42 @@ describe('usage', () => {
             { group: 'company', origin: 'cli' },
             { group: 'company', origin: 'mcp' },
         ])
+    })
+})
+
+describe('the note for a CLI run from source', () => {
+    const NOTE = 'Use the installed two-weeks.'
+    const REFUSED = ['company:create', [{ name: '' }]] as const
+    const refusal = async (extra = {}) =>
+        errorOf(await call(REFUSED[0], [...REFUSED[1]], token(), extra))!
+
+    it('ends the errors an unmarked request gets, the one place an old checkout shows it', async () => {
+        const plain = await refusal()
+        hooks.officialCli.mockReturnValue(NOTE)
+        const noted = await refusal()
+        expect(noted).toEqual({ ...plain, message: `${plain.message}\n\n${NOTE}` })
+        expect(errorOf(await call('no:such'))!.message).toBe(`unknown method no:such\n\n${NOTE}`)
+    })
+
+    it('leaves the errors of a client that says its build alone', async () => {
+        const plain = await refusal()
+        hooks.officialCli.mockReturnValue(NOTE)
+        expect(await refusal({ build: 'shipped' })).toEqual(plain)
+        expect(await refusal({ build: 'source' })).toEqual(plain)
+    })
+
+    it('never changes a result, except as a field of status', async () => {
+        await makeCompany({ name: 'Initech' })
+        const before = resultOf(await call('company:getAll'))
+        hooks.officialCli.mockReturnValue(NOTE)
+        expect(resultOf(await call('company:getAll'))).toEqual(before)
+        expect(resultOf(await call('app:status'))).toEqual({ ...STATUS, officialCli: NOTE })
+        const shipped = await call('app:status', [], token(), { build: 'shipped' })
+        expect(resultOf(shipped)).toEqual(STATUS)
+    })
+
+    it('tells a caller without the token nothing', async () => {
+        hooks.officialCli.mockReturnValue(NOTE)
+        expect(errorOf(await call('app:status', [], 'x'.repeat(64)))!.message).toBe('bad token')
     })
 })

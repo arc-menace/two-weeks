@@ -9,6 +9,7 @@ import {
     openSync,
     readdirSync,
     readFileSync,
+    realpathSync,
     renameSync,
     rmSync,
     writeFileSync,
@@ -24,6 +25,7 @@ import {
     lineSplitter,
     type AppStatus,
     type RateLimitDetails,
+    type RpcBuild,
     type RpcClient,
     type RpcErrorKind,
     type RpcResponse,
@@ -77,6 +79,8 @@ export type AppStart = {
     idleMinutes: number | null
 }
 
+const BUILD: RpcBuild = SHIPPED_VERSION === null ? 'source' : 'shipped'
+
 const CLOSED: RpcResponse = {
     id: -1,
     error: { kind: 'internal', message: 'two weeks closed the connection' },
@@ -120,7 +124,14 @@ export class Connection {
             if (this.closed) return resolve(CLOSED)
             this.pending.set(id, resolve)
             this.socket.write(
-                encode({ id, token: this.token, method, params, client: this.client }),
+                encode({
+                    id,
+                    token: this.token,
+                    method,
+                    params,
+                    client: this.client,
+                    build: BUILD,
+                }),
             )
         })
         if ('error' in response) {
@@ -156,6 +167,11 @@ export class Connection {
 
     quit() {
         return this.request('app:quit', []) as Promise<null>
+    }
+
+    /** The picture's path on this machine. */
+    easterEgg() {
+        return this.request('app:easterEgg', []) as Promise<string>
     }
 
     close() {
@@ -298,6 +314,10 @@ export function spawnDevApp(deps: StartDeps = START_DEPS) {
     return child
 }
 
+/** Whether it is Windows' copy on PATH, in `bin` beside the `app-<version>` folders (main/commandLine/). */
+const isInBin = (cliExe: string) =>
+    path.win32.basename(path.win32.dirname(cliExe)).toLowerCase() === 'bin'
+
 /** The binary of the app that an executable in its resources/cli/ belongs to. */
 export function installedApp(cliExe: string, platform: NodeJS.Platform): string {
     const p = platform === 'win32' ? path.win32 : path.posix
@@ -309,30 +329,43 @@ export function installedApp(cliExe: string, platform: NodeJS.Platform): string 
 /** On Windows an update installs beside the old version, in `app-<version>`, and a CLI from the old one may
  *  still be running or be what an agent has saved. Starting the old app again would open a database the new
  *  one has migrated, so this picks the newest. Elsewhere an update replaces the app where it is. */
-function newestInstalled(binary: string, platform: NodeJS.Platform, deps: StartDeps): string {
+function newestInstalled(cliExe: string, platform: NodeJS.Platform, deps: StartDeps): string {
     const { win32 } = path
+    const binary = installedApp(cliExe, platform)
+    if (platform !== 'win32') return binary
+    const inBin = isInBin(cliExe)
     const folder = win32.basename(win32.dirname(binary))
-    if (platform !== 'win32' || !folder.startsWith('app-')) return binary
-    const root = win32.resolve(binary, '..', '..')
-    const inFolder = (name: string) => win32.join(root, name, win32.basename(binary))
+    if (!inBin && !folder.startsWith('app-')) return binary
+    const root = inBin ? win32.resolve(cliExe, '..', '..') : win32.resolve(binary, '..', '..')
+    const inFolder = (name: string) => win32.join(root, name, 'two-weeks.exe')
     const version = (name: string) => name.slice('app-'.length)
-    const newest = deps.fs
+    const installed = deps.fs
         .list(root)
         .filter((name) => name.startsWith('app-') && deps.fs.exists(inFolder(name)))
-        .reduce(
-            (best, name) => (isNewerVersion(version(name), version(best)) ? name : best),
-            folder,
-        )
+    const newest = installed.reduce(
+        (best, name) => (isNewerVersion(version(name), version(best)) ? name : best),
+        inBin ? (installed[0] ?? 'app') : folder,
+    )
     return inFolder(newest)
+}
+
+/** Through any link on PATH, since the app is found from where the CLI really is. */
+function ownPath() {
+    try {
+        return realpathSync(process.execPath)
+    } catch {
+        // `two-weeks mcp` still runs after Settings takes its command away; the app is found from the old path
+        return process.execPath
+    }
 }
 
 /** Starts the app this CLI ships in, headless. The app keeps its own log. */
 export function spawnInstalledApp(
     deps: StartDeps,
-    cliExe = process.execPath,
+    cliExe = ownPath(),
     platform = process.platform,
 ) {
-    const binary = newestInstalled(installedApp(cliExe, platform), platform, deps)
+    const binary = newestInstalled(cliExe, platform, deps)
     if (!deps.fs.exists(binary)) {
         throw new CliError(`two weeks is missing from ${binary}`, 3, 'unreachable')
     }

@@ -2284,6 +2284,7 @@
                 "shortcuts": "Atajos",
                 "ai": "IA",
                 "data": "Datos",
+                "commandLine": "Línea de comandos",
                 "support": "Apoyo",
                 "about": "Acerca de"
             },
@@ -2296,6 +2297,7 @@
                 "resumeChecks": "Revisiones del CV",
                 "ai": "Funciones de IA",
                 "data": "Datos",
+                "commandLine": "Línea de comandos",
                 "support": "Apoya a two weeks",
                 "about": "Acerca de"
             },
@@ -3044,6 +3046,21 @@
             "longText": "Incluir descripciones y notas",
             "nothingChosen": "Elige al menos una cosa para exportar.",
             "export": "Exportar…"
+        },
+        "commandLineSettings": {
+            "title": "Usar two-weeks en una terminal",
+            "hint": "Permite que tú o un agente de IA trabajen con tu búsqueda de empleo desde la línea de comandos. Ejecuta “two-weeks --help” para ver lo que puede hacer.",
+            "adminHint": "Cambiar esto pide la contraseña de tu Mac.",
+            "adminPrompt": "two weeks quiere cambiar sus comandos en /usr/local/bin.",
+            "newTerminal": "Abre una terminal nueva para usarlo.",
+            "shortName": "Nombre corto",
+            "shortNameHint": "Una forma más rápida de escribir two-weeks. Déjalo vacío para no tener ninguno.",
+            "shortNameTaken": "“{name}” ya ejecuta {file}, así que no se cambió. Elige otro nombre si quieres tener uno.",
+            "shortNameNotLinked": "“{name}” todavía no ejecuta two-weeks. Presiona Enter en el campo para configurarlo.",
+            "unsupported": "El comando two-weeks viene con la app instalada.",
+            "moveFirst": "Mueve two weeks a tu carpeta Aplicaciones para usar el comando two-weeks en una terminal.",
+            "package": "Tu gestor de paquetes instaló el comando two-weeks.",
+            "packageBoth": "Tu gestor de paquetes instaló el comando two-weeks, y {name} como nombre corto."
         },
         "dataSettings": {
             "importTitle": "Importar postulaciones",
@@ -4815,6 +4832,11 @@
             "logs": {
                 "openFailed": "No se pudo abrir la carpeta del registro."
             }
+        },
+        "commandLine": {
+            "shortName": "Un nombre corto lleva letras minúsculas, números, - y _, empieza con una letra y no puede ser two-weeks.",
+            "taken": "“{name}” ya ejecuta {file}.",
+            "failed": "No se pudo cambiar el comando. El motivo está en el registro de la app."
         },
         "import": {
             "session": {

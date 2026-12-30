@@ -64,7 +64,7 @@ search this file for its ID to find the flow to rerun. Before a release, walk al
 | [Background behavior](#background-behavior) | 5 | 0 | 0 | 5 |
 | [Developer features](#developer-features) | 4 | 0 | 1 | 3 |
 | [Known gaps](#known-gaps) | 1 | 0 | 0 | 1 |
-| [CLI and headless](#cli-and-headless) | 19 | 0 | 0 | 19 |
+| [CLI and headless](#cli-and-headless) | 20 | 0 | 1 | 19 |
 
 The three cross-cutting areas (Keyboard shortcuts, Accessibility, Undo and redo) are passes over every page, so do
 them after the per-page flows.
@@ -3262,6 +3262,23 @@ Keep the window open beside the shell where a step says "window".
 - [ ] Delete every status (`statuses delete <name>` each) → `statuses list` → "No statuses."; Settings shows SET-10's empty text. `statuses reset --yes` to restore.
 - [ ] Quit the clitest app, then `two-weeks status` → "Not running."; `two-weeks searches list` → "Nothing is serving <pipe>" (exit 3), the app is not started. `unset TWOWEEKS_USER_DATA` when done.
 
+### T-CLI-20: Installed command, short name and easter egg
+
+**Manual:** [ ] · **Automated UI:** Partial — CommandLineSettings.test.ts
+**Covers:** CLI-201–205, SET-120–121
+**Setup:** Packaged installs on Windows, macOS and Linux. Needs a release build (the workflow's dry run makes one).
+
+- [ ] Windows: install, open a new terminal → `two-weeks status` and `tw status` answer. With another `tw` on PATH before the install, `tw` still runs that one.
+- [ ] Windows: leave `two-weeks mcp` running, update from the previous release → the update goes through, and `two-weeks apps list` from a new terminal starts the new version.
+- [ ] Settings > "Command line": turn it off → a new terminal has no `two-weeks`; it stays off after an update. Turn it on, change "Short name" to "jobs" → `jobs status` answers and `tw` is gone. "git" is refused with where it is.
+- [ ] Uninstall → the user PATH has no `two_weeks\bin` and every other entry is as it was.
+- [ ] macOS: turn it on and cancel the password prompt → stays off, no error. Turn it on with the password → a new terminal runs both names. Update the app → they still run.
+- [ ] Linux (deb and rpm): the menu entry opens the app; `two-weeks open` does too; removing the package removes `two-weeks` and `tw`.
+- [ ] A source checkout with `TWOWEEKS_CLI_APP=packaged` and the app open: `apps list` → the note on stderr only. The same from a beta 4 checkout reads and writes, and a failing command ends with the note.
+- [ ] `two-weeks easter-egg` → the dogs' names and a path that opens the picture. Over MCP, the agent can describe the picture.
+
+**Not automated:** everything outside the Settings section.
+
 ## Not testable by hand
 
 These IDs have no flow: each needs a state you can't reach from the app or the CLI.
@@ -3474,6 +3491,7 @@ Every `.vue` file under `src/components/` and `src/pages/`, and the flows that r
 | `settings/AboutSettings.vue` | T-ONB-1, T-ONB-3, T-SET-16 |
 | `settings/AiPromptSettings.vue` | T-SET-13 |
 | `settings/CalendarSettings.vue` | T-SET-7, T-CLI-11 |
+| `settings/CommandLineSettings.vue` | T-CLI-20 |
 | `settings/DataExportDialog.vue` | T-SET-15 |
 | `settings/DataSettings.vue` | T-SET-15 |
 | `settings/GhostDaysField.vue` | T-ONB-1, T-SET-5 |

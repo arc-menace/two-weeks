@@ -33,6 +33,7 @@ function fakeConnection(status?: Partial<AppStatus>) {
         showWindow: vi.fn(() => Promise.resolve(null)),
         quit: vi.fn(() => Promise.resolve(null)),
         close: vi.fn(),
+        easterEgg: vi.fn(() => Promise.resolve('/app/easter-egg.png')),
     }
 }
 
@@ -44,6 +45,7 @@ type Setup = {
     connection?: Fake | null
     started?: AppStart | null
     lastExit?: LastExit | null
+    flavor?: CliDeps['flavor']
 }
 
 /** Runs argv and keeps what each stream got. */
@@ -63,7 +65,7 @@ async function cli(argv: string[], setup: Setup = {}) {
         return Promise.resolve({ connection: connection as unknown as Connection, started })
     })
     const deps: CliDeps = {
-        flavor: 'dev',
+        flavor: setup.flavor ?? 'dev',
         connect: connect as CliDeps['connect'],
         peekLastExit: vi.fn(() => setup.lastExit ?? null),
         out: (text) => out.push(text),
@@ -509,4 +511,66 @@ describe('the entry point', () => {
             await rm(empty, { recursive: true, force: true })
         }
     }, 30_000)
+})
+
+describe('what comes beside the answer', () => {
+    const NOTE = 'Use the installed two-weeks.'
+    const commands: Command[] = [
+        { usage: 'list', summary: 'List', run: () => ok('listed', ['a']) },
+        {
+            usage: 'fail',
+            summary: 'Fail',
+            run: () => Promise.reject(new CliError('no such thing')),
+        },
+    ]
+
+    it('names the shipped CLI on stderr or as notice, from source against an install', async () => {
+        const connection = fakeConnection({ officialCli: NOTE })
+        const setup = { commands, connection, flavor: 'packaged' } as const
+        const plain = await cli(['list'], setup)
+        expect([plain.stdout, plain.stderr]).toEqual(['listed', NOTE])
+        const json = await cli(['list', '--json'], setup)
+        expect(json.stderr).toBe('')
+        expect(json.json()).toEqual({ ok: true, data: ['a'], appStarted: null, notice: NOTE })
+        const failed = await cli(['fail'], setup)
+        expect([failed.code, failed.stdout, failed.stderr]).toEqual([
+            1,
+            '',
+            `no such thing\n${NOTE}`,
+        ])
+    })
+
+    it('says nothing against the dev app, or an install too old to know', async () => {
+        const dev = await cli(['list'], {
+            commands,
+            connection: fakeConnection({ officialCli: NOTE }),
+        })
+        expect(dev.stderr).toBe('')
+        const old = await cli(['list'], { commands, flavor: 'packaged' })
+        expect(old.stderr).toBe('')
+        const unreadable = fakeConnection()
+        unreadable.status.mockRejectedValue(new Error('gone'))
+        const result = await cli(['list'], {
+            commands,
+            connection: unreadable,
+            flavor: 'packaged',
+        })
+        expect([result.code, result.stdout, result.stderr]).toEqual([0, 'listed', ''])
+    })
+})
+
+describe('easter-egg', () => {
+    it('is listed in the help, and prints the dogs with the picture path', async () => {
+        const help = await cli(['--help'])
+        expect(help.stdout).toContain('easter-egg')
+        const plain = await cli(['easter-egg'])
+        expect(plain.stdout).toBe(
+            'You found the two weeks dogs, Butters and Mollie.\n/app/easter-egg.png',
+        )
+        const { data } = (await cli(['easter-egg', '--json'])).json()
+        expect(data).toEqual({
+            note: 'You found the two weeks dogs, Butters and Mollie.',
+            image: '/app/easter-egg.png',
+        })
+    })
 })

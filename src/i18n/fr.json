@@ -2284,6 +2284,7 @@
                 "shortcuts": "Raccourcis",
                 "ai": "IA",
                 "data": "Données",
+                "commandLine": "Ligne de commande",
                 "support": "Soutien",
                 "about": "À propos"
             },
@@ -2296,6 +2297,7 @@
                 "resumeChecks": "Vérifications du CV",
                 "ai": "Fonctionnalités d’IA",
                 "data": "Données",
+                "commandLine": "Ligne de commande",
                 "support": "Soutenir two weeks",
                 "about": "À propos"
             },
@@ -3044,6 +3046,21 @@
             "longText": "Inclure les descriptions et les notes",
             "nothingChosen": "Choisissez au moins un élément à exporter.",
             "export": "Exporter…"
+        },
+        "commandLineSettings": {
+            "title": "Utiliser two-weeks dans un terminal",
+            "hint": "Permet à vous ou à un agent IA de travailler sur votre recherche d’emploi en ligne de commande. Lancez « two-weeks --help » pour voir ce qu’elle permet.",
+            "adminHint": "Ce changement demande le mot de passe de votre Mac.",
+            "adminPrompt": "two weeks souhaite modifier ses commandes dans /usr/local/bin.",
+            "newTerminal": "Ouvrez un nouveau terminal pour l’utiliser.",
+            "shortName": "Nom court",
+            "shortNameHint": "Pour taper two-weeks plus vite. Laissez vide pour ne pas en avoir.",
+            "shortNameTaken": "« {name} » lance déjà {file} et n’a pas été modifié. Choisissez un autre nom pour en avoir un.",
+            "shortNameNotLinked": "« {name} » ne lance pas encore two-weeks. Appuyez sur Entrée dans le champ pour le configurer.",
+            "unsupported": "La commande two-weeks est fournie avec l’application installée.",
+            "moveFirst": "Déplacez two weeks dans votre dossier Applications pour utiliser la commande two-weeks dans un terminal.",
+            "package": "Votre gestionnaire de paquets a installé la commande two-weeks.",
+            "packageBoth": "Votre gestionnaire de paquets a installé la commande two-weeks, et {name} en version courte."
         },
         "dataSettings": {
             "importTitle": "Importer des candidatures",
@@ -4815,6 +4832,11 @@
             "logs": {
                 "openFailed": "Impossible d’ouvrir le dossier du journal."
             }
+        },
+        "commandLine": {
+            "shortName": "Un nom court se compose de minuscules, de chiffres, de - et de _, commence par une lettre et n’est pas two-weeks.",
+            "taken": "« {name} » lance déjà {file}.",
+            "failed": "Impossible de modifier la commande. La raison figure dans le journal de l’application."
         },
         "import": {
             "session": {

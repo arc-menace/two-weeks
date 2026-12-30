@@ -5,7 +5,8 @@ import type { ParseArgsConfig } from 'node:util'
 import { CliError, type Connection } from './connection'
 import { parseDay } from './format'
 
-export type Output = { data: unknown; text: string }
+/** `image` is a PNG's path, which MCP sends as a picture. */
+export type Output = { data: unknown; text: string; image?: string }
 
 export type Options = NonNullable<ParseArgsConfig['options']>
 export type Values = Record<string, string | boolean | (string | boolean)[] | undefined>

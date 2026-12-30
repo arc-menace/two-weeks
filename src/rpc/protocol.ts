@@ -3,7 +3,7 @@
 import { StringDecoder } from 'node:string_decoder'
 
 /** Methods the app answers itself, beside the data channels. */
-export const APP_METHODS = ['app:status', 'app:showWindow', 'app:quit'] as const
+export const APP_METHODS = ['app:status', 'app:showWindow', 'app:quit', 'app:easterEgg'] as const
 export type AppMethod = (typeof APP_METHODS)[number]
 
 export type AppStatus = {
@@ -16,10 +16,16 @@ export type AppStatus = {
     startedAt: Date
     idleMinutes: number
     dbFile: string
+    /** Only for a CLI run from source against an install: what to use instead. */
+    officialCli?: string
 }
 
 /** Which client sent it, for usage events; a request without one is the CLI's. */
 export type RpcClient = 'cli' | 'mcp'
+
+/** Which build sent it. A hint for messages only, since any client can send it; a request without one is from a
+ *  checkout or an installed CLI (beta 6) older than this field, or a script. */
+export type RpcBuild = 'shipped' | 'source'
 
 export type RpcRequest = {
     id: number
@@ -27,6 +33,7 @@ export type RpcRequest = {
     method: string
     params: unknown[]
     client?: RpcClient
+    build?: RpcBuild
 }
 
 /** `app` errors are the handlers' own messages (AppError), safe to show as-is. `rateLimited` is
