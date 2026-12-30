@@ -612,7 +612,8 @@ filters over the tabbed details panes. The header's view switch swaps both for a
 - APPS-BOARD-9: With the board showing, an application opened from Home or a company page opens in
   the modal. An undo or redo with the modal closed does not open it.
 - APPS-BOARD-10: During the guided tour the page shows the view each stop is on, whatever the choice:
-  the list, and the board for the tour's board stop (ONB-42). The choice is back when the tour ends, and the view switch changes neither while the tour runs.
+  the list, and the board for the tour's board stop (ONB-42). The choice is back when the tour ends, and
+  the view switch changes neither while the tour runs.
 - APPS-BOARD-11: With no job search, or none of its applications, the board shows the list's empty
   states (APPS-CARD-1, APPS-CARD-13) in place of columns.
 - APPS-BOARD-12: Columns are 18rem wide. A board wider than the page scrolls sideways, and each column
@@ -811,8 +812,8 @@ filters over the tabbed details panes. The header's view switch swaps both for a
   and unreadable ones with "The file couldn't be read as a spreadsheet."
 - APPS-IMP-6: Columns lists each column's header, sample values and a field select: "Don't import",
   "Job title (required)", Company, Listing URL, Date applied, Current status, Location, Pay,
-  Description, Notes, Employment type, Workplace type, Date posted, Travel, Seniority, Origin. Headers that name a field (the
-  field's label or a common alias, ignoring case and punctuation) start mapped.
+  Description, Notes, Employment type, Workplace type, Date posted, Travel, Seniority, Origin. Headers that name a
+  field (the field's label or a common alias, ignoring case and punctuation) start mapped.
 - APPS-IMP-7: A field fills one column: picking a field already used moves it off the other column.
 - APPS-IMP-8: Next on Columns is disabled with "Choose the job title column." until one is mapped.
   Once it is, "Preview" shows the first 3 rows as they'd be created.
@@ -3791,7 +3792,8 @@ All controls write immediately unless they have their own Save.
   5 companies, and 3 contacts." A failure shows "Couldn't save the export to <path>. If a file there is open in
   another program, close it and try again."
 - SET-117: An application's row has its current status and that step's date but no other steps, the date of its
-  earliest done "Applied" step (blank when that has none), its origin (a suggestion by its English name, the user's own text as typed), and its pay as
+  earliest done "Applied" step (blank when that has none), its origin (a suggestion by its English name, the user's
+  own text as typed), and its pay as
   the text the import reads, minimum, maximum, period, currency, yearly range, and whether it is from the listing or
   the latest offer. With no base pay stated, the yearly figure stands in. Nothing deleted is in an export.
 - SET-118: In the workbook the header row is filled and stays in view, columns can be filtered, and dates are

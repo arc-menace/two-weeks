@@ -241,7 +241,7 @@
         "boardDrop": {
             "title": "„{title}“ nach {status} verschieben",
             "backTitle": "„{title}“ zurück nach {status} verschieben?",
-            "backMessage": "Auf der Zeitleiste folgt nach {status} noch {count} Ereignis. Entfernen oder behalten und am Ende ein neues Ereignis „{status}“ hinzufügen? | Auf der Zeitleiste folgen nach {status} noch {count} Ereignisse. Entfernen oder behalten und am Ende ein neues Ereignis „{status}“ hinzufügen?",
+            "backMessage": "Auf der Zeitleiste folgt nach {status} noch {count} Ereignis. Entfernen oder behalten und am Ende ein neues Ereignis {status} hinzufügen? | Auf der Zeitleiste folgen nach {status} noch {count} Ereignisse. Entfernen oder behalten und am Ende ein neues Ereignis {status} hinzufügen?",
             "removeLater": "{count} Ereignis entfernen | {count} Ereignisse entfernen",
             "addInstead": "Neues Ereignis hinzufügen",
             "dontAsk": "Nicht mehr fragen, nur den Status setzen",

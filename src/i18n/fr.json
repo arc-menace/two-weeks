@@ -241,8 +241,8 @@
         "boardDrop": {
             "title": "Déplacer « {title} » vers {status}",
             "backTitle": "Ramener « {title} » vers {status} ?",
-            "backMessage": "{count} événement suit {status} dans sa chronologie. Le supprimer, ou le conserver et ajouter un nouvel événement {status} à la fin ? | {count} événements suivent {status} dans sa chronologie. Les supprimer, ou les conserver et ajouter un nouvel événement {status} à la fin ?",
-            "removeLater": "Supprimer {count} événement | Supprimer {count} événements",
+            "backMessage": "{count} événement suit {status} dans sa chronologie. Le retirer, ou le conserver et ajouter un nouvel événement {status} à la fin ? | {count} événements suivent {status} dans sa chronologie. Les retirer, ou les conserver et ajouter un nouvel événement {status} à la fin ?",
+            "removeLater": "Retirer {count} événement | Retirer {count} événements",
             "addInstead": "Ajouter un nouvel événement",
             "dontAsk": "Ne plus demander, définir simplement le statut",
             "askSwitch": "Demander au dépôt",
@@ -4746,7 +4746,7 @@
                 "notOnTimeline": "applicationTrackerStatus {id} ne figure pas dans cette chronologie",
                 "moveClearsDate": "déplacer cette étape hors de l’ordre des dates efface sa date",
                 "hasOtherPay": "Cette étape a maintenant une autre rémunération ({id}). Retirez-la d’abord pour restaurer celle-ci.",
-                "laterStepsChanged": "La chronologie de cette candidature a changé, rien n’a donc été supprimé. Annulez et déposez de nouveau la carte pour voir ses événements actuels."
+                "laterStepsChanged": "La chronologie de cette candidature a changé, rien n’a donc été retiré. Annulez et déposez de nouveau la carte pour voir ses événements actuels."
             },
             "calendarHandler": {
                 "eventGone": "Cet événement n’existe plus.",
