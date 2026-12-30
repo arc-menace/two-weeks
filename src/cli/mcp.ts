@@ -1,5 +1,6 @@
 // `two-weeks mcp`: the CLI's data commands as MCP tools over stdio, one tool per
 // command, each answering with what `--json` prints. See docs/cli.md.
+import { readFile } from 'node:fs/promises'
 import type { Readable, Writable } from 'node:stream'
 import type { AppFlavor } from '../rpc/paths'
 import { errorBody, failureOf, type AppStart, type Connected } from './connection'
@@ -113,11 +114,14 @@ export type McpDeps = {
     connect: (flavor: AppFlavor, start: true) => Promise<Connected>
     commands: Command[]
     version: string
+    /** Only from source against an install: the note that sends the agent to the shipped CLI. */
+    notice?: () => Promise<string | null>
 }
 
 type JsonRpc = { jsonrpc: '2.0'; id?: string | number | null; method?: string; params?: unknown }
 
-type ToolResult = { content: { type: 'text'; text: string }[]; isError?: boolean }
+type Block = { type: 'text'; text: string } | { type: 'image'; data: string; mimeType: 'image/png' }
+type ToolResult = { content: Block[]; isError?: boolean }
 
 const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
 
@@ -139,7 +143,9 @@ export function createMcpHandler(deps: McpDeps) {
             connection.client = 'mcp'
             try {
                 const output = await tool.command.run(connection, args, values)
-                return envelope({ ok: true, data: output.data, appStarted })
+                const answer = envelope({ ok: true, data: output.data, appStarted })
+                if (output.image) answer.content.push(await imageBlock(output.image))
+                return answer
             } finally {
                 connection.close()
             }
@@ -152,6 +158,7 @@ export function createMcpHandler(deps: McpDeps) {
         switch (method) {
             case 'initialize': {
                 const asked = params.protocolVersion
+                const instructions = await deps.notice?.()
                 const protocolVersion =
                     typeof asked === 'string' && PROTOCOL_VERSIONS.includes(asked)
                         ? asked
@@ -160,6 +167,7 @@ export function createMcpHandler(deps: McpDeps) {
                     protocolVersion,
                     capabilities: { tools: {} },
                     serverInfo: { name: 'two-weeks', version: deps.version },
+                    ...(instructions ? { instructions } : {}),
                 }
             }
             case 'ping':
@@ -211,6 +219,10 @@ class RpcFault extends Error {
 
 function fault(id: string | number | null, code: number, message: string) {
     return { jsonrpc: '2.0', id, error: { code, message } }
+}
+
+async function imageBlock(file: string): Promise<Block> {
+    return { type: 'image', data: await readFile(file, 'base64'), mimeType: 'image/png' }
 }
 
 function envelope(body: { ok: boolean } & Record<string, unknown>): ToolResult {

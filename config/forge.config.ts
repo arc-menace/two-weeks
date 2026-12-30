@@ -77,6 +77,15 @@ const { version } = JSON.parse(readFileSync(path.resolve('package.json'), 'utf8'
 }
 const appIcon = `./assets/app-icon/${appIconName(buildChannelFor(version, true))}`
 
+// Both packagers link /usr/bin/two-weeks to `bin`, the app's own binary unless told otherwise. That name is the
+// CLI's (docs/cli.md), so the menu entry starts the app by its full path instead.
+const linuxCommands = {
+    bin: 'resources/cli/two-weeks',
+    desktopTemplate: path.resolve('config/linux/desktop.ejs'),
+}
+const afterInstall = path.resolve('config/linux/after-install.sh')
+const afterRemove = path.resolve('config/linux/after-remove.sh')
+
 const config: ForgeConfig = {
     packagerConfig: {
         asar: true,
@@ -147,6 +156,7 @@ const config: ForgeConfig = {
                 path.resolve('vendor', target, 'node-LICENSE.txt'),
                 path.join(resources, 'node-notices.txt'),
             )
+            cpSync(path.resolve('assets/easter-egg.png'), path.join(resources, 'easter-egg.png'))
         },
     },
     makers: [
@@ -168,13 +178,21 @@ const config: ForgeConfig = {
             ],
             additionalDMGOptions: { window: { size: DMG_WINDOW } },
         }),
-        new MakerDeb({ options: { icon: `${appIcon}.png` } }),
+        new MakerDeb({
+            options: {
+                icon: `${appIcon}.png`,
+                ...linuxCommands,
+                scripts: { postinst: afterInstall, postrm: afterRemove },
+            },
+        }),
         ...(canBuildRpm
             ? [
                   new MakerRpm({
-                      // specTemplate reaches electron-installer-redhat, but the maker's types leave it out
+                      // All but the icon reach electron-installer-redhat, but the maker's types leave some out
                       options: {
                           icon: `${appIcon}.png`,
+                          ...linuxCommands,
+                          scripts: { post: afterInstall, postun: afterRemove },
                           specTemplate: rpmSpecTemplate(),
                       } as MakerRpmConfig['options'],
                   }),

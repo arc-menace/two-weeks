@@ -96,6 +96,7 @@ import {
     InstallUpdate,
     SetUpdatePreview,
 } from '../app/autoUpdate'
+import { GetCommandLine, SetCommandLine } from '../app/commandLine'
 import { emit, openLogWindow } from '../app/window'
 import { GetLogs, OpenLogFolder } from '../logging/logStore'
 import { captureErrorParts, captureException } from '../telemetry/telemetry'
@@ -496,6 +497,8 @@ export function registerIpc(getWindow: () => BrowserWindow | null) {
     wrap('app:updateState', GetUpdateState)
     wrap('app:checkForUpdates', CheckForUpdates)
     wrap('app:installUpdate', InstallUpdate)
+    wrap('app:commandLine', GetCommandLine)
+    wrap('app:setCommandLine', SetCommandLine)
     wrap('dev:logs', GetLogs)
     wrap('dev:openLogWindow', () => {
         openLogWindow()

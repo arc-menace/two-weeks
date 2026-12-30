@@ -65,7 +65,7 @@ search this file for its ID to find the flow to rerun. Before a release, walk al
 | [Background behavior](#background-behavior) | 5 | 0 | 0 | 5 |
 | [Developer features](#developer-features) | 4 | 0 | 1 | 3 |
 | [Known gaps](#known-gaps) | 1 | 0 | 0 | 1 |
-| [CLI and headless](#cli-and-headless) | 19 | 0 | 0 | 19 |
+| [CLI and headless](#cli-and-headless) | 20 | 0 | 1 | 19 |
 
 The three cross-cutting areas (Keyboard shortcuts, Accessibility, Undo and redo) are passes over every page, so do
 them after the per-page flows.
@@ -125,7 +125,7 @@ them after the per-page flows.
 ### T-NAV-1: Sidebar items, collapse and Companies memory
 
 **Manual:** [ ] · **Automated UI:** Partial — AppSidebar.test.ts
-**Covers:** NAV-1–3, NAV-13
+**Covers:** NAV-1–3, NAV-13, NAV-20
 **Setup:** Demo profile; Settings "Developer features" toggled during the flow.
 
 - [ ] Look at the sidebar → Home, Applications, Companies, Journal, Resumes, (Dev while developer features are on), Settings at the bottom above "Collapse" (dev builds: "Dev tools" button just above Settings). Current page's item is filled.
@@ -133,10 +133,11 @@ them after the per-page flows.
 - [ ] Open a company's page → Companies is highlighted.
 - [ ] Press on a sidebar item and drag the mouse → no link drag starts.
 - [ ] Click "Collapse" → sidebar shrinks to icons; hover each → tooltip with its name. Restart → still collapsed. Expand again.
+- [ ] With an application goal set and "Developer features" on, shrink the window to its minimum height → the items below the divider scroll down to "Collapse", with the switcher and goal staying put. Collapse → they still scroll, with no scrollbar.
 - [ ] Open company A's page, click Home, click Companies → back on A's page. Click Companies again (now inside Companies) → grid. Visit the grid, go Home, click Companies → grid.
 - [ ] Open company A, go Home, run `two-weeks companies delete "<A>" --yes` in a terminal, click Companies → grid.
 
-**Not automated:** item order and Dev item toggle, Companies highlight on company page, no-drag, Companies-link memory and fallback.
+**Not automated:** item order and Dev item toggle, Companies highlight on company page, no-drag, Companies-link memory and fallback, scrolling in a short window.
 
 ### T-NAV-2: Job search switcher
 
@@ -413,7 +414,7 @@ them after the per-page flows.
 ### T-APPS-1: Read the card list
 
 **Manual:** [ ] · **Automated UI:** Partial — ApplicationSummaryCard.test.ts, ApplicationsPage.test.ts
-**Covers:** APPS-CARD-1–7, APPS-CARD-12, APPS-CARD-14–17
+**Covers:** APPS-CARD-1–7, APPS-CARD-12, APPS-CARD-14–18
 **Setup:** Demo profile (`npm start`), Applications page. Some cards should have offer pay, pros/cons and several steps.
 
 - [ ] Look at the layout → search box over a column of cards and an "Add" button on the left; sort and filters over the details area on the right.
@@ -424,8 +425,10 @@ them after the per-page flows.
 - [ ] Card with pros/cons → "N pros · N cons · Score +N", score green above zero; make the score negative (add a heavy con) → red.
 - [ ] Mini timeline → last two happened steps and next two upcoming, in timeline order; hover a step → full status as hover text, the chip doesn't resize; clicking it does nothing beyond opening the card.
 - [ ] A card with no steps (delete all steps of one application) → "No timeline events yet."
-- [ ] Click the chevron left of the search box → the list slides shut, each card shrinking into its logo with no jump at the end, and the details widen; hover a logo → "<title> — <company>"; restart → still collapsed. Expand again.
-- [ ] Shrink the window to its smallest size → the list collapses by itself and "Add event" is fully visible. Resizing never slides. Expand it → cards fill the page; click one → back to its details; double-click one → its tab is pinned.
+- [ ] Open the "Card size" dropdown left of the search box → "Large cards", "Compact cards", "Logos only", each with its icon, the current one ticked. Pick "Logos only" → the list slides shut, each card shrinking into its logo with no jump at the end, and the details widen; hover a logo → "<title> — <company>"; restart → still logos.
+- [ ] Pick "Compact cards" → the list slides open, narrower than before; each card shows only its logo, title, company and pay. "Logos only" from there shrinks each card into its logo with no jump. "Large cards" → star, pros/cons and timeline are back. Restart on compact → still compact.
+- [ ] Close every tab → the dropdown has no "Logos only".
+- [ ] On large cards, shrink the window to its smallest size → the list collapses to logos by itself and "Add event" is fully visible. Resizing never slides. Pick "Large cards" → cards fill the page; click one → back to its details; double-click one → its tab is pinned.
 - [ ] Click the star → toggles favorite without opening the card; aria-label/hover flips between "Add to favorites" and "Remove from favorites".
 - [ ] Scroll the list past half its height → scroll-to-top button ("Scroll to top") appears; click it → list returns to the top and the button hides.
 
@@ -1171,7 +1174,7 @@ them after the per-page flows.
 ### T-COS-1: Browse companies
 
 **Manual:** [ ] · **Automated UI:** Partial — CompaniesPage.test
-**Covers:** COMP-LIST-1, COMP-LIST-4, COMP-LIST-9, COMP-LIST-15, COMP-LIST-16, COMP-LIST-17, COMP-LIST-18
+**Covers:** COMP-LIST-1, COMP-LIST-4, COMP-LIST-9, COMP-LIST-15, COMP-LIST-16, COMP-LIST-17, COMP-LIST-18, COMP-LIST-22, COMP-LIST-23, COMP-LIST-24
 **Setup:** Demo profile (several job searches), plus a company with no applications and one with 7+ open applications across companies in the current search.
 
 - [ ] Open Companies → sections "In play" ("· open applications in your current search"), "Other applications", "No applications yet", each with a count; empty sections left out.
@@ -1182,7 +1185,9 @@ them after the per-page flows.
 - [ ] No applications yet → rows with the same info in columns.
 - [ ] Hover a card → tooltip with name, url and "Ctrl+click to open the website"; Ctrl+click → website in browser; plain click → company page. No website → tooltip is the name; Ctrl+click opens the page.
 
-**Not automated:** COMP-LIST-4, COMP-LIST-9 counts and COMP-LIST-18 second line/rating.
+- [ ] Layout button left of + (tooltip "Layout: Medium cards") → menu "Small cards", "Medium cards" (ticked), "Large cards", "List". Small → more, tighter cards without the second line; Large → bigger logos and the company's description; List → every section and search results as rows, columns lined up. Narrow the window in List → names stay readable. Restart → choice kept.
+
+**Not automated:** the look of each layout, COMP-LIST-4, COMP-LIST-9 counts and COMP-LIST-18 second line/rating.
 
 ### T-COS-2: Filter, sort and search
 
@@ -3294,6 +3299,23 @@ Keep the window open beside the shell where a step says "window".
 - [ ] Delete every status (`statuses delete <name>` each) → `statuses list` → "No statuses."; Settings shows SET-10's empty text. `statuses reset --yes` to restore.
 - [ ] Quit the clitest app, then `two-weeks status` → "Not running."; `two-weeks searches list` → "Nothing is serving <pipe>" (exit 3), the app is not started. `unset TWOWEEKS_USER_DATA` when done.
 
+### T-CLI-20: Installed command, short name and easter egg
+
+**Manual:** [ ] · **Automated UI:** Partial — CommandLineSettings.test.ts
+**Covers:** CLI-201–205, SET-120–121
+**Setup:** Packaged installs on Windows, macOS and Linux. Needs a release build (the workflow's dry run makes one).
+
+- [ ] Windows: install, open a new terminal → `two-weeks status` and `tw status` answer. With another `tw` on PATH before the install, `tw` still runs that one.
+- [ ] Windows: leave `two-weeks mcp` running, update from the previous release → the update goes through, and `two-weeks apps list` from a new terminal starts the new version.
+- [ ] Settings > "Command line": turn it off → a new terminal has no `two-weeks`; it stays off after an update. Turn it on, change "Short name" to "jobs" → `jobs status` answers and `tw` is gone. "git" is refused with where it is.
+- [ ] Uninstall → the user PATH has no `two_weeks\bin` and every other entry is as it was.
+- [ ] macOS: turn it on and cancel the password prompt → stays off, no error. Turn it on with the password → a new terminal runs both names. Update the app → they still run.
+- [ ] Linux (deb and rpm): the menu entry opens the app; `two-weeks open` does too; removing the package removes `two-weeks` and `tw`.
+- [ ] A source checkout with `TWOWEEKS_CLI_APP=packaged` and the app open: `apps list` → the note on stderr only. The same from a beta 4 checkout reads and writes, and a failing command ends with the note.
+- [ ] `two-weeks easter-egg` → the dogs' names and a path that opens the picture. Over MCP, the agent can describe the picture.
+
+**Not automated:** everything outside the Settings section.
+
 ## Not testable by hand
 
 These IDs have no flow: each needs a state you can't reach from the app or the CLI.
@@ -3364,6 +3386,8 @@ Every `.vue` file under `src/components/` and `src/pages/`, and the flows that r
 | `company/CompanyContacts.vue` | T-CO-4 |
 | `company/CompanyDetailsLayout.vue` | T-CO-1 |
 | `company/CompanyInPlayCard.vue` | T-COS-1 |
+| `company/CompanyInPlayRow.vue` | T-COS-1 |
+| `company/CompanyLayoutMenu.vue` | T-COS-1 |
 | `company/CompanyListControls.vue` | T-COS-2 |
 | `company/CompanyLocationModal.vue` | T-LIST-3, T-CO-4 |
 | `company/CompanyLocations.vue` | T-CO-4, T-CO-5 |
@@ -3373,9 +3397,11 @@ Every `.vue` file under `src/components/` and `src/pages/`, and the flows that r
 | `company/CompanyResearchQueue.vue` | T-COS-4, T-CO-6 |
 | `company/CompanyResearchStatus.vue` | T-CO-6 |
 | `company/CompanyRow.vue` | T-COS-1 |
+| `company/CompanyRowButton.vue` | T-COS-1 |
 | `company/ContactAvatar.vue` | T-PPL-1, T-CO-4, T-JRN-12, T-JRN-13 |
 | `company/ContactModal.vue` | T-PPL-1, T-CO-4, T-JRN-13 |
 | `company/DeleteCompanyDialog.vue` | T-CO-5 |
+| `company/InPlaySteps.vue` | T-COS-1 |
 | `company/NewCompanyModal.vue` | T-COS-3 |
 | `company/ResearchReviewModal.vue` | T-COS-4, T-CO-6 |
 | `dev/AiTraceToggle.vue` | T-JAI-2, T-RES-30, T-DEV-4 |
@@ -3509,6 +3535,7 @@ Every `.vue` file under `src/components/` and `src/pages/`, and the flows that r
 | `settings/AboutSettings.vue` | T-ONB-1, T-ONB-3, T-SET-16 |
 | `settings/AiPromptSettings.vue` | T-SET-13 |
 | `settings/CalendarSettings.vue` | T-SET-7, T-CLI-11 |
+| `settings/CommandLineSettings.vue` | T-CLI-20 |
 | `settings/DataExportDialog.vue` | T-SET-15 |
 | `settings/DataSettings.vue` | T-SET-15 |
 | `settings/GhostDaysField.vue` | T-ONB-1, T-SET-5 |

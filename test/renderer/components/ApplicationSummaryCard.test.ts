@@ -6,7 +6,14 @@ import ApplicationSummaryCard from '../../../src/components/application/Applicat
 import type { ApplicationTracker } from '../../../src/models'
 import { fakeApi } from '../helpers/api'
 import { seedApplicationTrackers } from '../helpers/applications'
-import { buildApplicationTracker, buildCompany, buildJobListing } from '../helpers/models'
+import {
+    buildApplicationProCon,
+    buildApplicationTracker,
+    buildApplicationTrackerStatus,
+    buildCompany,
+    buildCompensation,
+    buildJobListing,
+} from '../helpers/models'
 import { usePiniaPerTest } from '../helpers/pinia'
 
 usePiniaPerTest()
@@ -58,6 +65,39 @@ describe('the card for a screen reader', () => {
         const favorite = wrapper.find('[aria-label="Add to favorites"]')
         expect(favorite.exists()).toBe(true)
         expect(control().element.contains(favorite.element)).toBe(false)
+    })
+})
+
+describe('its sizes', () => {
+    // covers APPS-CARD-18
+    it('stops at the title, company and pay when compact', async () => {
+        tracker = buildApplicationTracker({
+            jobListing: buildJobListing({
+                jobTitle: 'Engineer',
+                company: buildCompany({ name: 'Acme' }),
+                compensation: buildCompensation({
+                    annualOverrideMin: 12_000_000,
+                    annualOverrideMax: 12_000_000,
+                    estimatedAnnualMin: 12_000_000,
+                    estimatedAnnualMax: 12_000_000,
+                }),
+            }),
+            statuses: [buildApplicationTrackerStatus({ status: 'Applied' })],
+            prosCons: [buildApplicationProCon()],
+        })
+        seedApplicationTrackers([tracker])
+        await wrapper.setProps({ applicationTracker: tracker })
+        const extras = () => [
+            wrapper.find('[aria-label="Add to favorites"]').exists(),
+            wrapper.text().includes('Score'),
+            wrapper.text().includes('Applied'),
+        ]
+        expect(extras()).toEqual([true, true, true])
+
+        await wrapper.setProps({ size: 'compact' })
+        expect(extras()).toEqual([false, false, false])
+        expect(accessibleName()).toBe('Engineer Acme')
+        expect(wrapper.text()).toContain('$120K')
     })
 })
 

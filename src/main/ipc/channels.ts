@@ -354,6 +354,8 @@ export type WindowChannel =
     | 'app:updateState'
     | 'app:checkForUpdates'
     | 'app:installUpdate'
+    | 'app:commandLine'
+    | 'app:setCommandLine'
     | 'dev:logs'
     | 'dev:openLogWindow'
     | 'dev:throttle'

@@ -100,6 +100,7 @@ import type { CompanyResearchSave } from '../../shared/companyResearch'
 import { CLAIM_CHECK_FROM, type ClaimAnswer } from '../../shared/claimCheck'
 import { CPU_LEVELS, DATA_LEVELS, NETWORK_LEVELS, type DevThrottle } from '../../shared/devThrottle'
 import { UPDATE_PREVIEW_IDS } from '../../shared/appUpdate'
+import type { CommandLineChange } from '../../shared/commandLine'
 import { DOCUMENT_KINDS, EDIT_SOURCES, STYLE_FILE, TEMPLATE_FILE } from '../../shared/documents'
 import { NAVIGATOR_FOLDER_SECTIONS, type DocumentKey } from '../../shared/navigatorFolders'
 import type { ProConCondition } from '../../shared/prosCons'
@@ -1407,6 +1408,10 @@ export const PARAMS: { [K in keyof IpcContract]: ParamChecks<Parameters<IpcContr
     'app:updateState': [],
     'app:checkForUpdates': [],
     'app:installUpdate': [],
+    'app:commandLine': [],
+    'app:setCommandLine': [
+        ['change', object<CommandLineChange>({ on: bool, shortName: nullable(str) })],
+    ],
     'dev:logs': [],
     'dev:openLogWindow': [],
     'dev:throttle': [],

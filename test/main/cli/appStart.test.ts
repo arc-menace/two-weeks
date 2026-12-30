@@ -216,6 +216,17 @@ describe('spawnInstalledApp', () => {
         expect(vi.mocked(deps.spawn).mock.calls[0]![0]).toBe(`${root}\\app-1.0.0\\two-weeks.exe`)
     })
 
+    it('starts the newest version from the copy on PATH, in bin beside the versions', () => {
+        const root = 'C:\\Local\\two_weeks'
+        const deps = fakeDeps()
+        vi.mocked(deps.fs.list).mockReturnValue(['app-1.0.0-beta6', 'app-1.0.0', 'bin'])
+        for (const name of ['two-weeks', 'tw'])
+            spawnInstalledApp(deps, `${root}\\bin\\${name}.exe`, 'win32')
+        expect(vi.mocked(deps.fs.list).mock.calls).toEqual([[root], [root]])
+        for (const [command] of vi.mocked(deps.spawn).mock.calls)
+            expect(command).toBe(`${root}\\app-1.0.0\\two-weeks.exe`)
+    })
+
     it('starts nothing when there is no app around it', async () => {
         const deps = fakeDeps()
         vi.mocked(deps.fs.exists).mockReturnValue(false)

@@ -39,6 +39,10 @@ export type RpcHooks = {
     quit: () => void
     /** On every authorized request, before it runs. */
     onActivity: () => void
+    /** What a CLI run from source should use instead; null where source is expected. */
+    officialCli?: () => string | null
+    /** The path of the picture `two-weeks easter-egg` shows. */
+    easterEgg?: () => string
 }
 
 export type RpcServer = {
@@ -109,12 +113,24 @@ export async function startRpcServer(userData: string, hooks: RpcHooks): Promise
         if (!authorized(request.token)) throw new RpcFailure('auth', 'bad token')
         opening.delete(socket)
         hooks.onActivity()
+        try {
+            return await answer(request)
+        } catch (err) {
+            // An older checkout prints a failure's message and drops any field it doesn't know, so this is
+            // the only place it sees the note. A newer one says which build it is, and asks for the note itself.
+            const notice = request.build ? null : hooks.officialCli?.()
+            if (!notice || !(err instanceof RpcFailure)) throw err
+            throw new RpcFailure(err.kind, `${err.message}\n\n${notice}`, err.extra)
+        }
+    }
+
+    async function answer(request: RpcRequest): Promise<{ result: unknown; after?: () => void }> {
         const { method, params } = request
         if (!isAppMethod(method) && !isDataChannel(method) && !isSocketChannel(method))
             throw new RpcFailure('unknownMethod', `unknown method ${method}`)
         const client = request.client === 'mcp' ? 'mcp' : 'cli'
         try {
-            return await withUsageOrigin(client, () => run(method, params))
+            return await withUsageOrigin(client, () => run(method, params, request.build))
         } catch (err) {
             const safe = safeError(method, err)
             if (safe instanceof RateLimitedError) {
@@ -128,8 +144,13 @@ export async function startRpcServer(userData: string, hooks: RpcHooks): Promise
     async function run(
         method: AppMethod | DataChannel | SocketChannel,
         params: unknown[],
+        build: RpcRequest['build'],
     ): Promise<{ result: unknown; after?: () => void }> {
-        if (method === 'app:status') return { result: hooks.status() }
+        if (method === 'app:status') {
+            const officialCli = build === 'shipped' ? null : hooks.officialCli?.()
+            return { result: { ...hooks.status(), ...(officialCli ? { officialCli } : {}) } }
+        }
+        if (method === 'app:easterEgg') return { result: hooks.easterEgg?.() ?? null }
         if (method === 'app:showWindow') {
             hooks.showWindow()
             return { result: null }

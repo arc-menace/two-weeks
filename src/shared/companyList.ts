@@ -129,6 +129,11 @@ export function applicationCountLabel(count: number): string {
     return t('shared.companyList.applicationCount', { count: formatNumber(count) }, count)
 }
 
+/** How the company describes itself on its site, else Wikidata's line for it. */
+export function companyTagline(company: Company): string | null {
+    return company.profile?.site?.description ?? company.profile?.wikidata?.description ?? null
+}
+
 /** "Fintech · New York" from the profile and kept research, else the site's host, else null. */
 export function companySummary(company: Company): string | null {
     const facts = companyFacts(company)

@@ -155,6 +155,9 @@ UI text is quoted as it appears on screen, with the app's curly quotes written a
   the release's GitHub page in the browser; its tooltip reads "Version <version> is available. Opens its
   download page." Collapsed, each is an arrow icon named by its label. Neither shows while checking,
   after a failed "Check for updates", or in a dev build.
+- NAV-20: In a window too short for every item, everything below the divider (the page links through
+  "Collapse") scrolls, while the job search switcher and goal stay put. Expanded, it has the
+  system's scrollbar; collapsed, it scrolls without one.
 
 ### History navigation
 
@@ -275,11 +278,12 @@ slide in the direction of travel.
   corner; the "Research with AI" stop's beside the button on its left, centered on it; "Interview me"'s above the button.
 - ONB-35: Each stop outside the new application dialog lights the sidebar item of its page too: Home,
   Applications, Companies (also on a company's page), Documents, "Career Journal", lit exactly in its own
-  pill shape with no padding around it.
+  pill shape with no padding around it. In a window too short for the whole sidebar, that item is
+  scrolled into view.
 - ONB-36: The tour's popover has a 2px border in the brand color.
 - ONB-37: What the tour asks the user to press is ringed: two rings in its shape (on the page, with corners at least as
   round as a card's) keep growing out of it and fading. That is "Next" ("Done") on every stop that has one,
-  "Add" and "Add event" on the stops waiting for them, and on the Companies stop the first company card
+  "Add" and "Add event" on the stops waiting for them, and on the Companies stop the first company card or row
   (Lumen Robotics in the example), though any company still moves the tour on. With reduced motion, one
   still ring marks each instead.
 - ONB-41: The rings stay whole: near the window's edge they grow only as far as 2px short of it ("Add" on
@@ -545,22 +549,29 @@ filters over the tabbed details panes. The header's view switch swaps both for a
 - APPS-CARD-13: With no job search at all, the list reads "No job search yet." with a "Start a job
   search" button in place of the import link. It makes a default search (APPS-ADD-22) and makes it
   current; a failure shows the error under the button.
-- APPS-CARD-14: A chevron button left of the search box ("Collapse the application list") collapses the cards
-  to a rail of company logos (a building icon with no company), with a plus in place of "Add" under them; the
-  button is then "Expand the application list". When filters hide everything, the rail shows a magnifying glass with
+- APPS-CARD-14: A "Card size" dropdown left of the search box, an icon with the picked size as its tooltip, offers
+  "Large cards" (the default), "Compact cards" (APPS-CARD-18) and "Logos only" (sc-798). "Logos only" collapses the cards
+  to a rail of company logos (a building icon with no company), with a plus in place of "Add" under them. When filters
+  hide everything, the rail shows a magnifying glass with
   the tooltip "No applications match." The rail scrolls without a scrollbar. A logo's tooltip and accessible name read "<title> — <company>", or the
   title alone; it opens, pins, drags and is bordered as its card is (APPS-CARD-8 to APPS-CARD-10). The choice is
   kept per machine.
-- APPS-CARD-15: With no application open the list is never collapsed and the chevron button is hidden.
-- APPS-CARD-16: When the page is too narrow for the cards beside a usable details pane (under 768px, so a window
-  under about 1000px with the sidebar expanded), the list starts collapsed whatever the choice in
-  APPS-CARD-14. Expanding it there gives the cards the whole page and hides the details, unsaved edits kept, until
-  an application is picked or added, or the list is collapsed again. Until then the tab shortcuts do nothing
+- APPS-CARD-15: With no application open the list is never collapsed and the dropdown has no "Logos only". (sc-798)
+- APPS-CARD-16: When the page is too narrow for the cards beside a usable details pane (under 768px for large cards,
+  so a window under about 1000px with the sidebar expanded; under 648px for compact ones), the list starts as logos
+  whatever the choice in APPS-CARD-14. Picking a size of card that doesn't fit there gives the cards the whole page and
+  hides the details, unsaved edits kept, until
+  an application is picked or added, or "Logos only" is picked. Until then the tab shortcuts do nothing
   and cards have no pane to be dragged to. With no application open the cards have the whole
-  page. Widening the window goes back to that choice.
-- APPS-CARD-17: Collapsing and expanding with the button, and picking a card in a list that has the page to itself,
-  slides the list's edge over 0.2 s. As it closes, each card shrinks into its logo while its text fades. It switches at once when the window is
+  page. Widening the window goes back to that choice. A size of card picked in a narrow window becomes the choice; "Logos only"
+  picked there does not. (sc-798)
+- APPS-CARD-17: Picking a size, and picking a card in a list that has the page to itself,
+  slides the list's edge over 0.2 s. As it closes to logos, each card shrinks into its logo while its text fades. It switches at once when the window is
   resized, when the card picked is the first application open, and with the system's reduced motion setting.
+  Between large and compact cards, each card also grows or shrinks to its new height. (sc-798)
+- APPS-CARD-18: A compact card shows only the logo, title, company (with "via <agency>") and pay line: no star, pros and cons or
+  timeline. It is shorter than a large card, and the list is 280px wide instead of 400px. A company's page always
+  shows large cards. (sc-798)
 
 ### Board
 
@@ -1395,8 +1406,8 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   instead, when it has one that is a web address. The tooltip is the name, the url and "Ctrl+click to
   open the website" ("⌘-click to open the website" on macOS), or the name alone without a website.
 - COMP-LIST-2: Search ranks by name (3), notes (2) and website (1) matches, best first, ties in the
-  chosen sort's order (COMP-LIST-19). Results are one grid of cards with no sections, within the
-  chosen Show filter. Empty states: "No companies yet." and "No companies match "<term>"."
+  chosen sort's order (COMP-LIST-19). Results are one grid of cards (rows in the List layout) with no
+  sections, within the chosen Show filter. Empty states: "No companies yet." and "No companies match "<term>"."
 - COMP-LIST-3: The primary + button ("Add company") opens a modal with Website and Name. Create is disabled until a name or a
   valid website is entered. A website needs no scheme: "google.com" and "www.google.com" are valid. Creating goes to the new company's page, and saves the website so the
   profile and logo lookups run.
@@ -1411,7 +1422,7 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   name is replaced when the website changes.
 - COMP-LIST-8: With Name blank, the placeholder shows the host's name and Create uses it, without
   waiting for the site. Create or closing the modal cancels a read still running.
-- COMP-LIST-9: Each card (not an In play card or a row) shows how many applications the user has at
+- COMP-LIST-9: Each card (not an In play card; for rows see COMP-LIST-24) shows how many applications the user has at
   that company in any job search, as the company or the agency: "No applications" (a search result
   only), "1 application" or "<n> applications".
 - COMP-LIST-11: With AI features on, "Allow web search" on (SET-101) and a provider that can search the web (any but Local model),
@@ -1459,10 +1470,24 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   last until the app restarts. A choice that lists no companies reads "No companies with
   applications yet." or "Every company has an application."
 - COMP-LIST-20: The page has no visible title. One row above the list holds, left to right, search
-  ("Search companies"), the groups (COMP-LIST-19) and the + button right after them; it never wraps.
-- COMP-LIST-21: When that row is narrower than 72rem, the groups become two dropdowns: "All (<n>)",
+  ("Search companies"), the groups (COMP-LIST-19), the layout button (COMP-LIST-22) and the + button right
+  after them; it never wraps.
+- COMP-LIST-21: When that row is narrower than 75rem, the groups become two dropdowns: "All (<n>)",
   "With applications (<n>)", "No applications (<n>)" and "Sort: Recent activity", "Sort: Name",
   "Sort: Rating", "Sort: Open roles". They hold the same choices as the groups.
+- COMP-LIST-22: (sc-799) The layout button, hidden with no companies, shows the current layout's icon and is
+  named "Layout: Medium cards" (or the current one). Its menu holds "Small cards", "Medium cards" (the
+  default), "Large cards" and "List", the current one ticked. Picking one closes the menu and applies at
+  once. The choice survives restarts (per machine).
+- COMP-LIST-23: (sc-799) The card layouts size the "In play", "Other applications" and search result cards.
+  Medium is as COMP-LIST-9, COMP-LIST-17 and COMP-LIST-18 describe. A small card leaves out the second line
+  and the open roles; a large one adds up to two lines of the company's own description (its site's, else
+  Wikidata's) when the profile has one. An In play card says the same at every size, with a 36, 48 or 64px
+  logo. "No applications yet" is rows in every layout.
+- COMP-LIST-24: (sc-799) In List every section and the search results are rows. An In play row holds what its
+  card does; the others hold COMP-LIST-18's columns and the application count, which "No applications yet"
+  leaves out. In play rows drop the job title when the list is narrower than 50rem, and how long ago the
+  step was under 44rem, where rows with a count drop the open roles.
 
 ### Company page
 
@@ -3753,6 +3778,19 @@ All controls write immediately unless they have their own Save.
 - SET-119: Importing an exported workbook or `applications.csv` (APPS-IMP-1) maps every column the import has
   without help, and brings the applications back. In a csv, text starting with =, +, - or @ has a ' before it, phone
   numbers included, which the import drops.
+- SET-120: (sc-235) "Command line" > "Use two-weeks in a terminal" puts the `two-weeks` command on PATH or takes it
+  out. Turning it on adds "Open a new terminal to use it." On Windows it starts on (CLI-201), and off stays off
+  through updates. On macOS it starts off, reads "Changing this asks for your Mac password.", and stays as it was when
+  the password prompt is cancelled; a copy outside Applications shows "Move two weeks to your Applications folder to
+  use the two-weeks command in a terminal." instead. Linux shows "Your package manager installed the two-weeks
+  command, and tw for short." with no switch, and dev "The two-weeks command comes with the installed app."
+- SET-121: (sc-235) With SET-120 on, "Short name" (`tw`) saves when the field is left or on Enter; empty means none.
+  A name another program has is refused with "“<name>” already runs <file>.", and one that isn't lowercase letters,
+  numbers, - and _ starting with a letter, or is `two-weeks`, with "A short name is lowercase letters, numbers, - and
+  _, starting with a letter, and not two-weeks." The refused name stays in the field. When the saved name is another
+  program's, "“tw” already runs <file>, so it was left alone. Pick another name to have one." shows instead. A saved
+  name that doesn't run two-weeks though nothing else has it (that program is gone) shows "“tw” doesn't run two-weeks
+  yet. Press Enter in the field to set it up.", and Enter does. Enter asks once, also when refused or cancelled.
 
 ## Keyboard shortcuts
 
@@ -3822,7 +3860,7 @@ text field has focus; the ones marked "typing" run anyway.
 - A11Y-10: Shift+F10 or the Menu key on a focused element opens its context menu under that element. Up
   and Down move through items (wrapping), Home and End jump to the ends, Tab closes the menu, and Escape
   returns focus to where it was.
-- A11Y-11: A popover menu (Add to calendar, Documents "Add") focuses its first item on open; Up and Down
+- A11Y-11: A popover menu (Add to calendar, Documents "Add", the Companies layout) focuses its first item on open; Up and Down
   move, and Escape returns focus to the button that opened it.
 - A11Y-12: Opening a ConfirmButton's popover focuses its cancel button.
 - A11Y-13: Company cards, In play cards and company rows are buttons: Tab reaches each and Enter opens the
@@ -3917,9 +3955,9 @@ text field has focus; the ones marked "typing" run anyway.
 
 ## CLI and headless
 
-From source, `npm run cli -- <command>` talks to the dev app. The installed app carries its own copy, run by its
-full path until sc-235 puts it on PATH: `Contents/Resources/cli/two-weeks` on macOS, `resources\cli\two-weeks.exe`
-on Windows, `resources/cli/two-weeks` on Linux (CLI-195). Either way the CLI talks to the
+From source, `npm run cli -- <command>` talks to the dev app. The installed app has its own copy, `two-weeks` in a
+terminal (CLI-201 to CLI-203, SET-120), which is `Contents/Resources/cli/two-weeks` on macOS,
+`resources\cli\two-weeks.exe` on Windows and `resources/cli/two-weeks` on Linux (CLI-195). Either way the CLI talks to the
 running app and never opens the database. `TWOWEEKS_USER_DATA` points it at a test server and stops
 it starting the app. Messages about the app starting go to stderr; a command's output goes to stdout.
 
@@ -3938,6 +3976,27 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   With it closed, a data command prints "two weeks is not running. Open it first; a CLI run from source cannot
   start the installed app." (exit 3) and starts nothing.
 - CLI-197: Several commands run at once with the app closed start it once, and each gets its answer.
+- CLI-201: (sc-235) On Windows, installing or updating the app puts `two-weeks`, and `tw` for short, on the user's
+  PATH, unless SET-120 turned it off. A `tw` that something else on PATH already has is left alone. A terminal opened
+  after the install finds it, an update keeps it working (a running `two-weeks mcp` included), the app puts
+  back a missing PATH entry at its next start, and uninstalling the
+  app takes it out.
+- CLI-202: (sc-235) The deb and rpm install `/usr/bin/two-weeks` as the CLI, and `/usr/bin/tw` when nothing else is
+  called that; removing the package removes both. The app menu still opens the app; from a terminal that is
+  `two-weeks open`.
+- CLI-203: (sc-235) On macOS nothing is on PATH until SET-120 is turned on.
+- CLI-204: (sc-235) A CLI run from source against the installed app is told about the installed one: "This two-weeks
+  CLI is from source or an older version. The installed app comes with its own, which always matches it: run `two-weeks`
+  (from a new terminal if it isn't found)." While that isn't on PATH it gives the full path instead and, except on Linux, 'or
+  turn on Settings > "Command line" in the app to run it as `two-weeks`.' It prints on stderr after the output, as
+  `notice` with `--json`, and as `instructions` when an MCP client connects while the app is open. `data` and
+  stdout stay the same, except that `status --json` has it as `officialCli`. A checkout, or an installed CLI, from before this gets it at
+  the end of error messages and in `status --json`. Against the dev app nothing is said.
+- CLI-205: (sc-235) `two-weeks easter-egg`, listed in `--help` as "Meet the two weeks dogs", prints "You found the two
+  weeks dogs, Butters and Mollie." and the path of a picture. `--json` has `note` and `image` (the path), and the MCP
+  tool `easter-egg` adds the picture itself. It answers the same every time.
+- CLI-206: (sc-235) On Windows, starting the app also links the saved short name when nothing else has it any more or
+  it runs an older version. A start with `TWOWEEKS_USER_DATA` set changes neither the commands nor PATH.
 - CLI-198: A start that fails prints "two weeks did not start. See <log>" (exit 3), naming the installed
   app's `main.log`, or `logs/dev-headless.log` in dev. An app that can't be run at all prints "two weeks could
   not be started: <reason>" instead.

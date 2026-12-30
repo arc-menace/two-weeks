@@ -231,6 +231,10 @@ jobs:
                               cli="$RUNNER_TEMP/$package/usr/lib/two-weeks/resources/cli/two-weeks"
                               check "$cli"
                               app_at "$cli" two-weeks
+                              usr="$RUNNER_TEMP/$package/usr"
+                              check "$usr/bin/two-weeks"
+                              grep -qx 'Exec=/usr/lib/two-weeks/two-weeks %U' "$usr/share/applications/two-weeks.desktop" ||
+                                  { echo "::error::The $package menu entry doesn't start the app"; exit 1; }
                           done
                           ;;
                   esac

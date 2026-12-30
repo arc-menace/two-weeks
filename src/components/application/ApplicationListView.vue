@@ -3,35 +3,31 @@
         class="flex h-full min-h-0 w-full flex-col overflow-x-clip ps-page-gap"
         :style="{
             '--list-bar-width': `${barWidth}px`,
-            '--list-width': `${LIST_WIDTH}px`,
-            '--slide-width': slideWidth === null ? undefined : `${slideWidth}px`,
+            '--list-width': `${LIST_WIDTHS[cardSize]}px`,
+            '--search-width': `${LIST_WIDTHS.large}px`,
+            '--slide-width': textWidth === null ? undefined : `${textWidth}px`,
         }"
         :class="{ 'tw-bar-leaving': slide === 'shut' }"
     >
-        <!-- The search box, with the button before it, and the Add button match the cards,
+        <!-- The search box, with the card size before it, and the Add button match the cards,
              which lose the bar gap and any classic scrollbar; the rest of the header starts
-             over the details pane. -->
+             over the details pane. Both hold for large cards, since the search box has no room
+             to follow the smaller ones. -->
         <ApplicationListHeader
             ref="header"
             class="mt-page-top me-page-gap shrink-0"
-            :search-class="searchWidth"
+            :search-class="SEARCH_WIDTH"
         >
             <template #before-search>
-                <button
-                    v-if="canCollapse"
-                    type="button"
-                    class="border-line bg-card text-ink-soft hover:text-ink hover:bg-page flex h-10 w-10 flex-none cursor-pointer items-center justify-center rounded-lg border-[1px] border-solid"
-                    :aria-label="toggleLabel"
-                    :title="toggleLabel"
-                    :aria-expanded="!collapsed"
-                    @click="toggle"
-                >
-                    <IconChevronDown
-                        class="h-3 w-3 transition-transform duration-200 ease-in-out"
-                        :class="collapsed ? '-rotate-90' : 'rotate-90'"
-                        aria-hidden="true"
-                    />
-                </button>
+                <SelectField
+                    id="application-card-size"
+                    :model-value="shownSize"
+                    :options="sizes"
+                    :aria-label="$t('pages.applications.cardSize')"
+                    icon-only
+                    class="w-14 flex-none"
+                    @update:model-value="pickSize($event as CardSize)"
+                />
             </template>
             <template #after-search>
                 <ApplicationsViewSwitch
@@ -79,7 +75,7 @@
                     >
                         <ApplicationSummaryCardList
                             class="pb-4"
-                            :collapsed="railed"
+                            :size="railed ? 'logo' : cardSize"
                             :slide="slide"
                             @select="onSelect"
                             @import="emit('import')"
@@ -128,13 +124,18 @@
 // The applications page as a list: the cards in a column that collapses to a rail, beside the
 // tabbed details of the ones that are open.
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
-import IconChevronDown from '../../assets/icons/chevron-down.svg?component'
+import IconLogos from '../../assets/icons/grip-vertical.svg?component'
+import IconLarge from '../../assets/icons/id-card.svg?component'
 import IconPlus from '../../assets/icons/plus.svg?component'
+import IconCompact from '../../assets/icons/table-list.svg?component'
 import ApplicationListHeader from './ApplicationListHeader.vue'
 import ApplicationSummaryCardList from './ApplicationSummaryCardList.vue'
 import ApplicationTabs from './ApplicationTabs.vue'
 import ApplicationsViewSwitch from './ApplicationsViewSwitch.vue'
+import type { CardSize, TextCardSize } from './cardSize'
 import ScrollToTopButton from '../ui/ScrollToTopButton.vue'
+import SelectField from '../ui/SelectField.vue'
+import type { SelectOption } from '../ui/selectOption'
 import type { ApplicationsView } from '../../composables/applicationsView'
 import { MIN_CONTENT_WIDTH, useCollapsibleList } from '../../composables/collapsibleList'
 import { findRow, focusRow } from '../../composables/deleteFocus'
@@ -162,16 +163,23 @@ onMounted(() => list.value && listObserver.observe(list.value))
 onBeforeUnmount(() => listObserver.disconnect())
 
 /** The cards' column, beside the details. */
-const LIST_WIDTH = 400
+const LIST_WIDTHS: Record<TextCardSize, number> = { compact: 280, large: 400 }
 const PAGE_GAP = 8
 
-const { canCollapse, collapsed, listOnly, railed, slide, slideWidth, toggle, showContent } =
+/** The cards' size while the list isn't collapsed to logos, saved apart from whether it is. */
+const cardSize = persisted<TextCardSize>('applicationListCardSize', (stored) =>
+    stored === 'compact' ? 'compact' : 'large',
+)
+
+const collapsedWhenWide = persisted('applicationListCollapsed', (stored) => stored === true)
+
+const { canCollapse, collapsed, listOnly, railed, slide, slideWidth, setCollapsed, showContent } =
     useCollapsibleList({
         row: columns,
         list: column,
         contents: list,
-        narrowBelow: LIST_WIDTH + PAGE_GAP + MIN_CONTENT_WIDTH,
-        collapsedWhenWide: persisted('applicationListCollapsed', (stored) => stored === true),
+        narrowBelow: () => LIST_WIDTHS[cardSize.value] + PAGE_GAP + MIN_CONTENT_WIDTH,
+        collapsedWhenWide,
         canCollapse: () => tabStore.focusedApplicationTrackerId !== null,
         // The card's logo.
         keepFocus: (focused) => {
@@ -184,22 +192,45 @@ const { canCollapse, collapsed, listOnly, railed, slide, slideWidth, toggle, sho
     })
 // Also opened by other means than a card: added, imported, or brought back by an undo.
 watch(() => tabStore.focusedApplicationTrackerId, showContent)
+/** The width the cards' text keeps while sliding: beside the details, the one it opens to, so it is cut short once. */
+const textWidth = computed(() =>
+    slide.value === 'open' && !listOnly.value ? LIST_WIDTHS[cardSize.value] : slideWidth.value,
+)
 const listWidth = computed(() => {
     if (listOnly.value) return 'min-w-0 flex-1'
     return collapsed.value
         ? 'w-[calc(3.5rem+var(--spacing-bar-gap))] shrink-0'
         : 'w-(--list-width) shrink-0'
 })
-const searchWidth = computed(() => [
-    'me-[calc(var(--spacing-bar-gap)+var(--list-bar-width))]',
-    // Less the button and its gap.
-    canCollapse.value
-        ? 'w-[calc(var(--list-width)-48px-var(--spacing-bar-gap)-var(--list-bar-width))]'
-        : 'w-[calc(var(--list-width)-var(--spacing-bar-gap)-var(--list-bar-width))]',
+// Less the size dropdown's 56px and its gap.
+const SEARCH_WIDTH =
+    'me-[calc(var(--spacing-bar-gap)+var(--list-bar-width))] w-[calc(var(--search-width)-64px-var(--spacing-bar-gap)-var(--list-bar-width))]'
+
+/** No logos with nothing open, when there is nothing to make room for. */
+const sizes = computed<(SelectOption & { value: CardSize })[]>(() => [
+    { value: 'large', label: t('pages.applications.cardSizes.large'), icon: IconLarge },
+    { value: 'compact', label: t('pages.applications.cardSizes.compact'), icon: IconCompact },
+    ...(canCollapse.value
+        ? [
+              {
+                  value: 'logo' as const,
+                  label: t('pages.applications.cardSizes.logo'),
+                  icon: IconLogos,
+              },
+          ]
+        : []),
 ])
-const toggleLabel = computed(() =>
-    collapsed.value ? t('pages.applications.expandList') : t('pages.applications.collapseList'),
-)
+const shownSize = computed<CardSize>(() => (collapsed.value ? 'logo' : cardSize.value))
+
+function pickSize(size: CardSize) {
+    if (size === shownSize.value) return
+    if (size === 'logo') return setCollapsed(true)
+    setCollapsed(false, () => {
+        cardSize.value = size
+        // In a narrow window too. Logos there aren't saved, since picking them is the way back to the details.
+        collapsedWhenWide.value = false
+    })
+}
 
 // A new search, sort or filter starts the list from the top. Not smooth, since
 // typing in the search box changes it on every key.

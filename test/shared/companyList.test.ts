@@ -16,11 +16,12 @@ import {
     companySections,
     companyShowCounts,
     companySummary,
+    companyTagline,
     openRolesLabel,
     searchCompanies,
     type CompanyListView,
 } from '../../src/shared/companyList'
-import type { JobsProfile, WikidataProfile } from '../../src/shared/companyProfile'
+import type { JobsProfile, SiteProfile, WikidataProfile } from '../../src/shared/companyProfile'
 import { buildCompanyProfile } from '../main/helpers/factories'
 
 const at = (year: number, month: number, day: number, hour = 0) =>
@@ -508,6 +509,22 @@ describe('the summary line', () => {
 
         expect(companySummary(withSite)).toBe('acme.com')
         expect(companySummary(company('Acme'))).toBeNull()
+    })
+})
+
+describe('the tagline', () => {
+    const wikidata = { description: 'American software company' } as WikidataProfile
+    const site = { description: 'We make widgets.' } as SiteProfile
+
+    it("is the site's own words, else Wikidata's, else nothing", () => {
+        const tagline = (profile: Company['profile']) =>
+            companyTagline(company('Acme', { profile }))
+
+        expect(tagline(buildCompanyProfile({ site, wikidata }))).toBe('We make widgets.')
+        expect(tagline(buildCompanyProfile({ site: null, wikidata }))).toBe(
+            'American software company',
+        )
+        expect(tagline(null)).toBeNull()
     })
 })
 
