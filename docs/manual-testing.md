@@ -124,7 +124,7 @@ them after the per-page flows.
 ### T-NAV-1: Sidebar items, collapse and Companies memory
 
 **Manual:** [ ] · **Automated UI:** Partial — AppSidebar.test.ts
-**Covers:** NAV-1–3, NAV-13
+**Covers:** NAV-1–3, NAV-13, NAV-20
 **Setup:** Demo profile; Settings "Developer features" toggled during the flow.
 
 - [ ] Look at the sidebar → Home, Applications, Companies, Journal, Resumes, (Dev while developer features are on), Settings at the bottom above "Collapse" (dev builds: "Dev tools" button just above Settings). Current page's item is filled.
@@ -132,10 +132,11 @@ them after the per-page flows.
 - [ ] Open a company's page → Companies is highlighted.
 - [ ] Press on a sidebar item and drag the mouse → no link drag starts.
 - [ ] Click "Collapse" → sidebar shrinks to icons; hover each → tooltip with its name. Restart → still collapsed. Expand again.
+- [ ] With an application goal set and "Developer features" on, shrink the window to its minimum height → the items below the divider scroll down to "Collapse", with the switcher and goal staying put. Collapse → they still scroll, with no scrollbar.
 - [ ] Open company A's page, click Home, click Companies → back on A's page. Click Companies again (now inside Companies) → grid. Visit the grid, go Home, click Companies → grid.
 - [ ] Open company A, go Home, run `two-weeks companies delete "<A>" --yes` in a terminal, click Companies → grid.
 
-**Not automated:** item order and Dev item toggle, Companies highlight on company page, no-drag, Companies-link memory and fallback.
+**Not automated:** item order and Dev item toggle, Companies highlight on company page, no-drag, Companies-link memory and fallback, scrolling in a short window.
 
 ### T-NAV-2: Job search switcher
 

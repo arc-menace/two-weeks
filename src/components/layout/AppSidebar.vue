@@ -28,140 +28,154 @@
             aria-hidden="true"
         ></div>
 
-        <template v-for="item in NAV_ITEMS" :key="item.to">
-            <!-- Only once there is something to do; checking and failures show in Settings > About. -->
-            <button
-                v-if="item.to === '/settings' && update?.kind === 'ready'"
-                type="button"
-                class="text-brand-500 hover:bg-paper mt-auto flex h-8 flex-none cursor-pointer items-center gap-3 rounded-full border-none bg-transparent ps-[14px] transition-colors"
-                :class="collapsed ? 'w-10' : 'w-full pe-3'"
-                :aria-label="collapsed ? $t('layout.appSidebar.restartToUpdate') : undefined"
-                :title="$t('layout.appSidebar.restartToUpdateTitle')"
-                @click="installUpdate"
-            >
-                <IconCircleArrowUp class="h-3 w-3 flex-none" aria-hidden="true" />
-                <span v-if="!collapsed" class="text-xs whitespace-nowrap">{{
-                    $t('layout.appSidebar.restartToUpdate')
-                }}</span>
-            </button>
-            <a
-                v-else-if="item.to === '/settings' && update?.kind === 'available'"
-                :href="update.url"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-brand-500 hover:bg-paper mt-auto flex h-8 flex-none items-center gap-3 rounded-full ps-[14px] no-underline transition-colors"
-                :class="collapsed ? 'w-10' : 'w-full pe-3'"
-                :aria-label="collapsed ? $t('layout.appSidebar.updateAvailable') : undefined"
-                :title="$t('layout.appSidebar.updateAvailableTitle', { version: update.version })"
-            >
-                <IconCircleArrowUp class="h-3 w-3 flex-none" aria-hidden="true" />
-                <span v-if="!collapsed" class="text-xs whitespace-nowrap">{{
-                    $t('layout.appSidebar.updateAvailable')
-                }}</span>
-            </a>
-            <button
-                v-if="item.to === '/settings'"
-                type="button"
-                class="text-ink-faint hover:text-ink hover:bg-paper flex h-8 flex-none cursor-pointer items-center gap-3 rounded-full border-none bg-transparent ps-[14px] transition-colors"
-                :class="[collapsed ? 'w-10' : 'w-full pe-3', { 'mt-auto': !updateShown }]"
-                :aria-label="collapsed ? $t('layout.appSidebar.reportBug') : undefined"
-                :title="collapsed ? $t('layout.appSidebar.reportBug') : undefined"
-                aria-haspopup="dialog"
-                @click="bugReport?.open()"
-            >
-                <IconBug class="h-3 w-3 flex-none" aria-hidden="true" />
-                <span v-if="!collapsed" class="text-xs whitespace-nowrap">{{
-                    $t('layout.appSidebar.reportBug')
-                }}</span>
-            </button>
-
-            <!-- Dev builds only; see components/dev/DevToolsPanel.vue. -->
-            <button
-                v-if="item.to === '/settings' && isDevBuild"
-                type="button"
-                class="text-ink-faint hover:text-ink hover:bg-paper flex h-8 flex-none cursor-pointer items-center gap-3 rounded-full border-none bg-transparent ps-[14px] transition-colors"
-                :class="collapsed ? 'w-10' : 'w-full pe-3'"
-                :aria-label="collapsed ? $t('layout.appSidebar.devTools') : undefined"
-                :title="
-                    $t('layout.appSidebar.devToolsTitle', {
-                        binding: formatBinding(DEV_TOOLS_BINDING),
-                    })
-                "
-                :aria-pressed="devToolsOpen"
-                @click="devToolsOpen = !devToolsOpen"
-            >
-                <IconScrewdriverWrench class="h-3 w-3 flex-none" aria-hidden="true" />
-                <span v-if="!collapsed" class="text-xs whitespace-nowrap">{{
-                    $t('layout.appSidebar.devTools')
-                }}</span>
-            </button>
-
-            <!-- 11px left pad centres the 18px icon in the 40px collapsed box, so it holds still.
-                 Not draggable: a link's native drag lets a click that wobbles pick up the button. -->
-            <RouterLink
-                :to="linkTo(item.to)"
-                :data-tour="item.tour"
-                draggable="false"
-                class="group relative flex h-10 flex-none items-center gap-3 rounded-full ps-[11px] no-underline transition-colors"
-                :class="[
-                    collapsed ? 'w-10' : 'w-full pe-3',
-                    isCurrent(item.to) ? 'bg-brand-500' : 'hover:bg-brand-500',
-                ]"
-                :aria-label="collapsed || item.badge ? labelFor(item) : undefined"
-                :title="collapsed ? labelFor(item) : undefined"
-            >
-                <component
-                    :is="item.icon"
-                    class="h-[18px] w-[18px] flex-none transition-colors"
-                    :class="
-                        isCurrent(item.to) ? 'text-card' : 'text-brand-600 group-hover:text-surface'
+        <!-- Scrolls when the window is too short for every item. The negative margins reach the card's
+             edges, so the scrollbar sits there and the badge's overhang isn't clipped. Collapsed, a
+             scrollbar would push the icons out of the rail, so it is hidden. -->
+        <div
+            class="-m-2 flex min-h-0 flex-1 flex-col gap-2 overflow-x-hidden overflow-y-auto p-2"
+            :class="{ '[scrollbar-width:none]': collapsed }"
+        >
+            <template v-for="item in NAV_ITEMS" :key="item.to">
+                <!-- Only once there is something to do; checking and failures show in Settings > About. -->
+                <button
+                    v-if="item.to === '/settings' && update?.kind === 'ready'"
+                    type="button"
+                    class="text-brand-500 hover:bg-paper mt-auto flex h-8 flex-none cursor-pointer items-center gap-3 rounded-full border-none bg-transparent ps-[14px] transition-colors"
+                    :class="collapsed ? 'w-10' : 'w-full pe-3'"
+                    :aria-label="collapsed ? $t('layout.appSidebar.restartToUpdate') : undefined"
+                    :title="$t('layout.appSidebar.restartToUpdateTitle')"
+                    @click="installUpdate"
+                >
+                    <IconCircleArrowUp class="h-3 w-3 flex-none" aria-hidden="true" />
+                    <span v-if="!collapsed" class="text-xs whitespace-nowrap">{{
+                        $t('layout.appSidebar.restartToUpdate')
+                    }}</span>
+                </button>
+                <a
+                    v-else-if="item.to === '/settings' && update?.kind === 'available'"
+                    :href="update.url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-brand-500 hover:bg-paper mt-auto flex h-8 flex-none items-center gap-3 rounded-full ps-[14px] no-underline transition-colors"
+                    :class="collapsed ? 'w-10' : 'w-full pe-3'"
+                    :aria-label="collapsed ? $t('layout.appSidebar.updateAvailable') : undefined"
+                    :title="
+                        $t('layout.appSidebar.updateAvailableTitle', { version: update.version })
                     "
+                >
+                    <IconCircleArrowUp class="h-3 w-3 flex-none" aria-hidden="true" />
+                    <span v-if="!collapsed" class="text-xs whitespace-nowrap">{{
+                        $t('layout.appSidebar.updateAvailable')
+                    }}</span>
+                </a>
+                <button
+                    v-if="item.to === '/settings'"
+                    type="button"
+                    class="text-ink-faint hover:text-ink hover:bg-paper flex h-8 flex-none cursor-pointer items-center gap-3 rounded-full border-none bg-transparent ps-[14px] transition-colors"
+                    :class="[collapsed ? 'w-10' : 'w-full pe-3', { 'mt-auto': !updateShown }]"
+                    :aria-label="collapsed ? $t('layout.appSidebar.reportBug') : undefined"
+                    :title="collapsed ? $t('layout.appSidebar.reportBug') : undefined"
+                    aria-haspopup="dialog"
+                    @click="bugReport?.open()"
+                >
+                    <IconBug class="h-3 w-3 flex-none" aria-hidden="true" />
+                    <span v-if="!collapsed" class="text-xs whitespace-nowrap">{{
+                        $t('layout.appSidebar.reportBug')
+                    }}</span>
+                </button>
+
+                <!-- Dev builds only; see components/dev/DevToolsPanel.vue. -->
+                <button
+                    v-if="item.to === '/settings' && isDevBuild"
+                    type="button"
+                    class="text-ink-faint hover:text-ink hover:bg-paper flex h-8 flex-none cursor-pointer items-center gap-3 rounded-full border-none bg-transparent ps-[14px] transition-colors"
+                    :class="collapsed ? 'w-10' : 'w-full pe-3'"
+                    :aria-label="collapsed ? $t('layout.appSidebar.devTools') : undefined"
+                    :title="
+                        $t('layout.appSidebar.devToolsTitle', {
+                            binding: formatBinding(DEV_TOOLS_BINDING),
+                        })
+                    "
+                    :aria-pressed="devToolsOpen"
+                    @click="devToolsOpen = !devToolsOpen"
+                >
+                    <IconScrewdriverWrench class="h-3 w-3 flex-none" aria-hidden="true" />
+                    <span v-if="!collapsed" class="text-xs whitespace-nowrap">{{
+                        $t('layout.appSidebar.devTools')
+                    }}</span>
+                </button>
+
+                <!-- 11px left pad centres the 18px icon in the 40px collapsed box, so it holds still.
+                 Not draggable: a link's native drag lets a click that wobbles pick up the button. -->
+                <RouterLink
+                    :to="linkTo(item.to)"
+                    :data-tour="item.tour"
+                    draggable="false"
+                    class="group relative flex h-10 flex-none items-center gap-3 rounded-full ps-[11px] no-underline transition-colors"
+                    :class="[
+                        collapsed ? 'w-10' : 'w-full pe-3',
+                        isCurrent(item.to) ? 'bg-brand-500' : 'hover:bg-brand-500',
+                    ]"
+                    :aria-label="collapsed || item.badge ? labelFor(item) : undefined"
+                    :title="collapsed ? labelFor(item) : undefined"
+                >
+                    <component
+                        :is="item.icon"
+                        class="h-[18px] w-[18px] flex-none transition-colors"
+                        :class="
+                            isCurrent(item.to)
+                                ? 'text-card'
+                                : 'text-brand-600 group-hover:text-surface'
+                        "
+                        aria-hidden="true"
+                    />
+                    <span
+                        v-if="!collapsed"
+                        class="flex-1 truncate text-sm font-medium whitespace-nowrap transition-colors"
+                        :class="
+                            isCurrent(item.to) ? 'text-card' : 'text-ink group-hover:text-surface'
+                        "
+                    >
+                        {{ item.label }}
+                    </span>
+                    <!-- Collapsed, the count rides the icon's corner so the 40px box keeps its size. -->
+                    <span
+                        v-if="item.badge"
+                        class="flex-none rounded-full px-1.5 text-xs font-semibold tabular-nums transition-colors"
+                        :class="[
+                            collapsed ? 'absolute -top-0.5 -right-0.5 text-[10px]' : '',
+                            isCurrent(item.to) && !collapsed
+                                ? 'bg-card text-brand-600'
+                                : 'bg-brand-100 text-brand-700 group-hover:bg-surface',
+                        ]"
+                    >
+                        {{ item.badge }}
+                    </span>
+                </RouterLink>
+            </template>
+
+            <button
+                type="button"
+                class="text-ink-faint hover:text-ink hover:bg-paper flex h-8 flex-none cursor-pointer items-center gap-3 rounded-full border-none bg-transparent ps-[14px] transition-colors"
+                :class="collapsed ? 'w-10' : 'w-full pe-3'"
+                :aria-label="
+                    collapsed
+                        ? $t('layout.appSidebar.expandSidebar')
+                        : $t('layout.appSidebar.collapseSidebar')
+                "
+                :aria-expanded="!collapsed"
+                @click="collapsed = !collapsed"
+            >
+                <IconChevronDown
+                    class="h-3 w-3 flex-none transition-transform duration-300 ease-in-out"
+                    :class="collapsed ? '-rotate-90' : 'rotate-90'"
                     aria-hidden="true"
                 />
-                <span
-                    v-if="!collapsed"
-                    class="flex-1 truncate text-sm font-medium whitespace-nowrap transition-colors"
-                    :class="isCurrent(item.to) ? 'text-card' : 'text-ink group-hover:text-surface'"
-                >
-                    {{ item.label }}
-                </span>
-                <!-- Collapsed, the count rides the icon's corner so the 40px box keeps its size. -->
-                <span
-                    v-if="item.badge"
-                    class="flex-none rounded-full px-1.5 text-xs font-semibold tabular-nums transition-colors"
-                    :class="[
-                        collapsed ? 'absolute -top-0.5 -right-0.5 text-[10px]' : '',
-                        isCurrent(item.to) && !collapsed
-                            ? 'bg-card text-brand-600'
-                            : 'bg-brand-100 text-brand-700 group-hover:bg-surface',
-                    ]"
-                >
-                    {{ item.badge }}
-                </span>
-            </RouterLink>
-        </template>
-
-        <button
-            type="button"
-            class="text-ink-faint hover:text-ink hover:bg-paper flex h-8 flex-none cursor-pointer items-center gap-3 rounded-full border-none bg-transparent ps-[14px] transition-colors"
-            :class="collapsed ? 'w-10' : 'w-full pe-3'"
-            :aria-label="
-                collapsed
-                    ? $t('layout.appSidebar.expandSidebar')
-                    : $t('layout.appSidebar.collapseSidebar')
-            "
-            :aria-expanded="!collapsed"
-            @click="collapsed = !collapsed"
-        >
-            <IconChevronDown
-                class="h-3 w-3 flex-none transition-transform duration-300 ease-in-out"
-                :class="collapsed ? '-rotate-90' : 'rotate-90'"
-                aria-hidden="true"
-            />
-            <span v-if="!collapsed" class="text-xs whitespace-nowrap">{{
-                $t('layout.appSidebar.collapse')
-            }}</span>
-        </button>
+                <span v-if="!collapsed" class="text-xs whitespace-nowrap">{{
+                    $t('layout.appSidebar.collapse')
+                }}</span>
+            </button>
+        </div>
         <BugReportDialog ref="bugReport" />
     </nav>
 </template>
