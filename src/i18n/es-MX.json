@@ -784,7 +784,9 @@
             "researched": "Investigada el {date}",
             "waiting": "En espera de investigación…",
             "researching": "Investigando…",
-            "ready": "La investigación está lista."
+            "ready": "La investigación está lista.",
+            "webSearchOff": "La investigación necesita la búsqueda web, que está desactivada.",
+            "webSearchSettings": "Activar “Permitir búsqueda web” en Configuración"
         },
         "row": {
             "rated": "Calificación"

@@ -1589,6 +1589,11 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   running "Researching…", each with a spinner, Cancel and "Go to research", which opens the Research tab. Done: "Research is ready." and a primary
   Review, disabled with the tooltip "Save or revert your edits first" while the form has unsaved edits.
   Failed: the error, "Try again" and Dismiss.
+- CO-43: With AI on and a provider that can search the web but "Allow web search" off (SET-101), the profile
+  column starts with "Research with AI" (or "Research again" and "Researched <date>") disabled, over
+  "Research needs web search, which is turned off." and a link "Turn on "Allow web search" in Settings" to
+  Settings' AI group. No research job's state shows. With AI off or a provider that can't search the web,
+  there is no button.
 - CO-27: Review opens "Research on <name>": a "Changes" list with a ticked checkbox per change, each
   "<label>: <old, struck through> → <new>" (no old value when there was none), the reason for Website,
   Reviews and Rating changes, and its source as a link. Then "Notes to add" ("Added after your notes.
@@ -3672,7 +3677,7 @@ All controls write immediately unless they have their own Save.
 - SET-101: With AI features on, "Allow web search" (off by default, this device only) has a switch and
   "For tasks like company research. They get only public details like a company's name, never your
   journal, resumes or applications." Off disables "Company
-  research" (SET-44) and hides the Companies page's Research tab (COMP-LIST-11) and "Research with AI" (CO-26), and
+  research" (SET-44) and hides the Companies page's Research tab (COMP-LIST-11), disables "Research with AI" with the reason (CO-43), and
   a research job still queued fails, when its turn comes, with "Web search is turned off. Turn on "Allow web search" in
   Settings to use it." With Codex or GitHub Copilot, a warning under the hint reads "<provider> can't be
   limited to only web tools the way Claude Code and Antigravity can."

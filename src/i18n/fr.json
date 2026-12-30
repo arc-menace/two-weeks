@@ -784,7 +784,9 @@
             "researched": "Recherche faite le {date}",
             "waiting": "Recherche en attente…",
             "researching": "Recherche…",
-            "ready": "La recherche est prête."
+            "ready": "La recherche est prête.",
+            "webSearchOff": "Cette fonctionnalité a besoin de la recherche web, qui est désactivée.",
+            "webSearchSettings": "Activer « Autoriser la recherche web » dans Paramètres"
         },
         "row": {
             "rated": "Note"

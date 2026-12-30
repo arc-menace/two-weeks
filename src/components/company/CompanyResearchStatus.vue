@@ -1,5 +1,19 @@
 <template>
-    <div class="flex flex-wrap items-center gap-3">
+    <!-- Without web search only the reason shows, not a job: its Research tab is hidden too. -->
+    <div v-if="!researchStore.available" class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <AppButton variant="tonal" size="small" color="ai" disabled :aria-describedby="reasonId">
+            {{ researchLabel }}
+        </AppButton>
+        <span v-if="researched" class="text-ink-faint text-xs">{{ researched }}</span>
+        <p :id="reasonId" class="text-ink-soft m-0 basis-full text-xs">
+            {{ $t('company.researchStatus.webSearchOff') }}
+            <RouterLink to="/settings#ai" class="text-brand-600">
+                {{ $t('company.researchStatus.webSearchSettings') }}
+            </RouterLink>
+        </p>
+    </div>
+
+    <div v-else class="flex flex-wrap items-center gap-3">
         <!-- Ordered first so the status text, one element across every state, can stay the live region. -->
         <AppButton
             v-if="!job"
@@ -11,11 +25,7 @@
             :loading="starting"
             @click="start"
         >
-            {{
-                company.researchedAt
-                    ? $t('company.researchStatus.researchAgain')
-                    : $t('company.researchStatus.research')
-            }}
+            {{ researchLabel }}
         </AppButton>
         <ProgressRing
             v-else-if="job.state === 'queued' || job.state === 'running'"
@@ -60,7 +70,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useId } from 'vue'
 
 import { ipcErrorMessage } from '../../composables/ipcError'
 import { formatDate, t, tm } from '../../i18n'
@@ -80,8 +90,15 @@ const researchStore = useResearchStore()
 void researchStore.watchJobs()
 
 const job = computed(() => researchStore.jobFor(props.company.id))
+const reasonId = useId()
 const starting = ref(false)
 const startError = ref<string | null>(null)
+
+const researchLabel = computed(() =>
+    props.company.researchedAt
+        ? t('company.researchStatus.researchAgain')
+        : t('company.researchStatus.research'),
+)
 
 const researched = computed(() => {
     const at = props.company.researchedAt

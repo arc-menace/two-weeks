@@ -67,7 +67,9 @@ describe('available', () => {
     it('is off with web search turned off', () => {
         availableWith(true, buildAiProvider())
         stores.deviceSettings.useDeviceSettingsStore().settings!.aiWebSearchEnabled = false
-        expect(stores.research.useResearchStore().available).toBe(false)
+        const research = stores.research.useResearchStore()
+        expect(research.available).toBe(false)
+        expect(research.supported).toBe(true)
     })
 
     it('is off when the provider is not installed', () => {
