@@ -1,6 +1,6 @@
 # Applications
 
-The applications list, the timeline, and how a listing gets in.
+The applications list and board, the timeline, and how a listing gets in.
 
 ## Timeline
 
@@ -215,6 +215,97 @@ than `--input`, since a long report would pass Windows' command line limit. Ever
 display text built in `buildWorkSearchReport`, so the template only lays out.
 
 Not built: reporting across job searches.
+
+## Board
+
+The page's second view (sc-800, APPS-BOARD-1 to APPS-BOARD-20): `ApplicationBoardView.vue` (header, columns,
+modal), `ApplicationBoard.vue`, `ApplicationDetailsModal.vue`; `pages/ApplicationsPage.vue` picks between it
+and `ApplicationListView.vue` and keeps what both need (add, import, the leave guard).
+
+**Only one view is mounted.** Hiding the list would leave its tabs' details alive behind the board, and the
+modal would then be a second details pane on the same application, each with its own draft. So the switch
+settles the list's unsaved edits like a page leave and unmounts it. The choice is per machine, like the
+collapsed list.
+
+**The columns are the status checklist** (`currentStatusOptions`, shared with the header), so the board and
+the filter can't list different statuses, and unchecking a status removes its column. A hidden status keeps
+its column while a shown card sits at it, since a box is unchecked when any application at its text is
+hidden, not only when all are. Applications with no current status, which the filter never hides, get a
+column of their own rather than being left off.
+
+**A drop changes the timeline; nothing stores a column** (`BoardDropDialog.vue`). A column is the current
+status, which is read off the timeline, so the only way to move a card is to make that status current. A
+drop opens the timeline's own event form filled in for the column (`completed: true` so it is current with
+auto-complete off, like the Saved step; dated today, or undated when a step is dated later, since a dated
+event is slotted before those and would not be the current status), since an interview wants its time and an offer its details, and
+writes through `createApplicationTrackerStatus` like the editor's Add. So it is undoable, celebrates an accept
+and can be ghosted from. Only the event's own failure keeps the dialog up: what follows it (a typed status
+kept as an option, the resume marked sent) reports to the board instead, since the form left open after the
+event was written invited a second one. "Don't ask again" (`boardQuickDrop`, per machine) writes
+that same draft unseen, for people who use the board like a ticket system; the header's switch is the way
+back, since the checkbox goes with the dialog.
+
+**A drop back onto Saved or Applied offers to remove what came after** rather than adding a second
+"Applied" at the end, which reads as applying twice and leaves the interview in the history of an application
+that is not at one. Only those two kinds: a later status met twice (a second interview) is a real new event.
+Adding one at the end stays a choice, for someone who did re-apply. The removal is
+one channel (`applicationTrackerStatus:deleteAfter`), so a failure leaves the timeline whole, and its undo another
+(`restoreAfter`), all or none as well. The dialog sends the ids of the events it counted, and main refuses when
+those after the step are no longer exactly them: the CLI or the ghost sweep can add one while the dialog
+is up, and it would go without the user having seen it.
+
+"No status" takes no drop, since no step puts an application there. A status that is no longer an option
+gives its event the kind of the step it was found on.
+
+**The modal is the details pane, not a copy of it**, with one slot for its close button, so every section
+edits as in a tab. It closes like a tab (`composables/settleEdits.ts`, shared with the tabs): the
+Save/Discard/Cancel prompt, or a silent save with `saveEditsWithoutAsking`. Not the form modals'
+"Discard changes?" (`renderer.md`): that rule is for a form whose Save creates something, and here Save
+writes an application that exists. The details' own Escape handlers (event form, new question) prevent the
+key, so the modal only closes on one nothing inside used. It handles "Save application", Undo and Redo
+itself, since the page's shortcuts are off while a dialog is open and a step deleted by mistake would
+otherwise stay gone until the modal closed.
+
+**The board doesn't touch the tabs.** A card opens the modal and the stored layout stays as the list left
+it. Home and a company page still focus the application's tab, and also set
+`tabs.requestedApplicationTrackerId` for the page to take: focusing a tab that is already focused changes
+nothing a board could watch. An undo's reveal doesn't set it: it runs on any page (Home's follow-up), where
+the request would wait and open the modal on the next visit, and on the board the card moving shows the change.
+
+**Column order is the board's own, per machine** (`boardColumnOrder`, status keys), not the status options'
+`sortOrder`. Moving the options would reorder the checklist, Settings and the status picker on every
+machine from a drag on one board, and a status that is no longer an option has no `sortOrder` to move. The
+whole list is saved on a move, hidden statuses included, so a column unchecked today comes back where it
+was; one added since goes after the status it follows in the checklist (`orderStatuses`). Saved keys that are no
+status here now are kept too, since a status that is no longer an option may be on another job search's board. The grip takes
+Left and Right, so reordering isn't mouse-only. The landing place is a bar in the gap, not a
+column-sized opening: an opening moves the columns under the pointer, so the place it marks shifts as it
+is aimed at, which made it hard to hold. The drag's picture is a copy of the column on a solid backing:
+Chromium drew the see-through column itself together with the columns beside it.
+
+**A drag near the board's edge scrolls it** (`onBoardDragOver`), for cards and columns alike. A native drag
+takes the wheel and the scrollbar away, so a column out of view was hard to reach. It steps on animation frames rather than on `dragover`,
+which stops firing as often once the pointer is still.
+
+**The board zooms with CSS `zoom`, not a transform or smaller text** (`boardZoom`, per machine). `zoom` lays
+out again, so at 70% more columns fit the page and the scroll boxes keep the right extent; a `scale` would
+shrink the picture and leave the layout as wide as before. Fixed levels rather than a slider, so a step is
+one click and the wheel can't land between two. The header stays at full size, since it is the page's, and so
+does the modal, which is the details pane. The drop dialog sits beside the zoomed element, not in it: a top layer
+dialog still takes its parent's zoom, and above 100% its buttons ran off the window.
+
+**The switch between views is `out-in`**, a fade each way, because only one view may be mounted: a
+cross-fade or a card-to-column morph needs both at once, and with both mounted an application's details
+would exist twice.
+
+**The tour picks the view, whatever the choice** (`demoView`, set by each stop's reveal): its stops point at
+the cards column and the details pane, and one shows the board itself rather than describing a switch the
+user would have to find, with the example's applications already spread over the columns. It comes after
+the event stops, which have just moved an application from Saved to Applied, the thing a column shows. The
+user's own choice is never written, so it is back when the tour ends.
+
+Not built: moving a card from the keyboard, reordering cards within a column, and hiding a column other
+than through the status filter.
 
 ## List and details
 

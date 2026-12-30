@@ -227,7 +227,7 @@ slide in the direction of travel.
   (ONB-28) there is no Next and the popover itself has focus.
 - ONB-20: Stops in order: the whole Home page; the Applications list of summary cards with "Add" below it, lit from the cards' left edge to Add's right (short of the scrollbar), 1rem wider on each side, and down off the window's bottom (waits on "Add", ONB-28); in the new
   application dialog, "Listing URL" and then "Company"; the details pane of the example's application
-  that is only saved, scrolled to its timeline (waits on "Add event", ONB-28); its new event form (ONB-33); the whole Companies page
+  that is only saved, scrolled to its timeline (waits on "Add event", ONB-28); its new event form (ONB-33); the applications board (ONB-42); the whole Companies page
   (waits for a company,
   ONB-28); that company's page; its "Research with AI" button (only when company research can run, SET-44); the
   whole Documents page; the open document's "AI chat" button (only with AI features on); the whole
@@ -288,6 +288,12 @@ slide in the direction of travel.
   still ring marks each instead.
 - ONB-41: The rings stay whole: near the window's edge they grow only as far as 2px short of it ("Add" on
   Applications), and "Add event" is scrolled far enough down that its rings clear the line above it.
+- ONB-42 (sc-800): The board stop, after the new event form: the Applications page switches to its board (Board)
+  with the example's applications in their status columns, lit whole, and the popover at the board's
+  bottom right reads "Board view": "Prefer columns? The view switch next to the search box turns the
+  list into a board with a column for each status. Drag a card to a new column as the application
+  moves along." It is look-only, like every stop. Back returns to the list and the new event form;
+  Next goes on to Companies.
 
 ## Home
 
@@ -473,7 +479,7 @@ slide in the direction of travel.
 ## Applications page
 
 Left: the header's search box over a column of cards and an Add button. Right: the header's sort and
-filters over the tabbed details panes.
+filters over the tabbed details panes. The header's view switch swaps both for a board (Board).
 
 ### List header (search, sort, filter)
 
@@ -566,6 +572,104 @@ filters over the tabbed details panes.
 - APPS-CARD-18: A compact card shows only the logo, title, company (with "via <agency>") and pay line: no star, pros and cons or
   timeline. It is shorter than a large card, and the list is 280px wide instead of 400px. A company's page always
   shows large cards. (sc-798)
+
+### Board
+
+- APPS-BOARD-1 (sc-800): The header has a "View" switch after the search box, with "List" and "Board" as icon
+  buttons named by their tooltips. "Board" replaces the cards column and the details panes with the
+  board; "List" brings them back. The choice is kept per machine. Leaving the list first asks about each
+  tab's unsaved edits (APPS-TAB-20) and stays on the list at the first Cancel.
+- APPS-BOARD-2 (sc-800): The board has a column per status, in the status checklist's order (APPS-HDR-9) until
+  a column is moved (APPS-BOARD-19): the
+  user's status options, then any status an application sits at that is not an option. A column's header
+  shows the status's icon in its color (a dot when it has no icon), its name and its number of cards.
+  An application is in the column of its current status (APPS-HDR-9). A column with no cards reads "No
+  applications". Applications with no happened step are in a first column, "No status", which shows
+  only when there are any.
+- APPS-BOARD-3 (sc-800): The header's search, sort and filters apply to the board as to the list (APPS-HDR-1 to
+  APPS-HDR-12), except "Saved only" (APPS-HDR-8): the board's header has no such button, and one left on
+  in the list does not filter the board. Cards in a column are in the sort's order. A status unchecked in "Statuses" has no
+  column unless a shown application sits at it, so by default there are no columns for Rejected- and
+  Ghosted-kind statuses (APPS-HDR-10). Any change to search, sort or filters scrolls every column to
+  its top.
+- APPS-BOARD-4 (sc-800): A board card shows what a list card does (APPS-CARD-2 to APPS-CARD-5, APPS-CARD-7)
+  without the mini timeline, and has no border for open tabs.
+- APPS-BOARD-5 (sc-800): "Add", with a plus, after the view switch opens the Add dialog, as Mod+N does. The new
+  application opens in the modal (APPS-BOARD-6).
+- APPS-BOARD-6 (sc-800): Clicking a card, or Enter or Space on it, opens the application in a modal holding its
+  details as a tab shows them (Application details, Timeline, Pay over time, People, Pros and cons,
+  Documents, Application questions), with a "Close" x button after Delete. The modal is centered in the
+  window and its sections fill its width, with no gap at the right. The modal is named for the
+  job title, or "Untitled application". The list view's tabs are not changed.
+- APPS-BOARD-7 (sc-800): "Close" and Escape close the modal. With unsaved edits they run the unsaved-changes
+  prompt first (APPS-TAB-20, APPS-TAB-21); Cancel, or a Save that fails, keeps the modal open. An Escape
+  that closes a select list, a popover, the event form or the new question field inside the modal does
+  not close it. Deleting the application (APPS-DET-3), here or outside the window, closes the modal, and
+  focus goes to the next card on the board, else the one before, else "Add".
+- APPS-BOARD-8 (sc-800): In the modal the "Save application" shortcut (Mod+S unless remapped) saves the details
+  as the header's Save does, and the modal stays open. Undo and Redo (Mod+Z, Mod+Shift+Z unless
+  remapped) work there as on the page (UNDO-1), outside text fields.
+- APPS-BOARD-9 (sc-800): With the board showing, an application opened from Home or a company page opens in
+  the modal. An undo or redo with the modal closed does not open it.
+- APPS-BOARD-10 (sc-800): During the guided tour the page shows the view each stop is on, whatever the choice:
+  the list, and the board for the tour's board stop (ONB-42). The choice is back when the tour ends.
+- APPS-BOARD-11 (sc-800): With no job search, or none of its applications, the board shows the list's empty
+  states (APPS-CARD-1, APPS-CARD-13) in place of columns.
+- APPS-BOARD-12 (sc-800): Columns are 18rem wide. A board wider than the page scrolls sideways, and each column
+  scrolls its own cards.
+- APPS-BOARD-13 (sc-800): A card can be dragged onto another status's column, which outlines in teal under it.
+  The column the card is in, and "No status", take no drop. What the drop does is APPS-BOARD-17 and
+  APPS-BOARD-18. There is no keyboard way to move a card; the modal's timeline does it.
+- APPS-BOARD-17 (sc-800): A drop opens "Move “<title>” to <status>" with the timeline's "New event" form (TL)
+  without its own heading and buttons, filled in with the column's status, today's date and "Happened:
+  Yes". Under it a footer that stays put while the form scrolls holds a checkbox "Don't ask again, just
+  set the status" at the left and "Cancel" and a primary "Add event" at the right; "Add event" is
+  disabled with no status. When the application has a step dated after today the date starts
+  empty, so the event goes last on the timeline and is its current status. "Add event" adds the event
+  and the card moves; "Cancel" or Escape adds nothing. An Escape that closes an open list or the icon
+  picker leaves the dialog open, and Escape does nothing while the event is being saved. An event that can't be saved shows its error in
+  the dialog. Once the event is saved the dialog closes; if a new status then can't be added to the
+  options, or the resume can't be marked sent, the board's bottom corner says so ("The event was
+  saved, but …"). With the checkbox ticked on "Add event", later
+  drops add the event as the form would open (dated today with no time, happened, no title, pay or
+  note) without the dialog; one that fails shows its error at the board's bottom corner until the next
+  drop. The header's "Ask on drop" switch (tooltip "Set up the event when a card is dropped on another
+  column") is off then, and turning it on brings the dialog back. The choice is kept per machine. The
+  new event can be undone (UNDO-2), and one of Accepted kind shows the offer-accepted dialog.
+- APPS-BOARD-18 (sc-800): A drop on a Saved- or Applied-kind column, when the application already has a
+  happened step with that status and events after it, opens "Move “<title>” back to <status>?" instead:
+  "N events come after <status> on its timeline. Remove them, or keep them and add a new <status> event
+  at the end?" ("1 event comes after …"), with "Cancel", "Add a new event" and a red "Remove N events".
+  Remove deletes every event after that step, happened or not, and one undo brings them all back.
+  "Add a new event" goes on as APPS-BOARD-17. "Remove N events" has a trashcan icon. Escape
+  does nothing while they are being removed. A failed removal shows its error in the dialog and removes
+  none of them. When the events after that step are no longer the ones counted, or the step is gone, it
+  removes nothing and the dialog reads "This application's timeline has changed, so nothing was removed.
+  Cancel and drop the card again to see its events now."
+- APPS-BOARD-19 (sc-800): Each status column has a grip left of its icon and title ("Drag to move this
+  column", named "Move the <status> column"). Dragging it carries a picture of that column alone, cut
+  to 320px tall, and dims the column itself. A teal bar shows in the gap before or after the column
+  under the pointer, by which half the pointer is over; no column moves until the drop, and no bar
+  shows where a drop would leave the order as it is. A drop on the column or on the bar's gap puts the column there, where it settles to
+  full strength over 0.22 s (at once with the system's reduced motion setting). With the grip focused, Left and Right move the column one place past its neighbour, and
+  focus stays on the grip. "No status" has no grip and stays first. The order is the board's own and
+  is kept per machine: the status options in Settings and the "Statuses" checklist keep theirs. A
+  column hidden by the filter keeps its place for when it shows again, as does one only another job
+  search has, and a status added later sits after the one it follows in the checklist.
+- APPS-BOARD-20 (sc-800): While a card or a column is dragged, holding it within 96px of the board's left or
+  right edge scrolls the board that way, faster nearer the edge, also while the pointer is still. It
+  stops when the pointer moves away from the edge or off the board, and when the drag ends.
+- APPS-BOARD-15 (sc-800): The board's header has a zoom group after "Add": "Zoom out" (minus), the level as a
+  percent, and "Zoom in" (plus). Levels are 50%, 60%, 70%, 80%, 90%, 100% (default), 110% and 125%; the
+  button at an end is disabled. Clicking the percent ("Reset zoom") goes back to 100% and is disabled
+  there. Zooming scales the columns and their cards, so more columns fit at a lower level; the header,
+  the modal, the drop dialog and a failed drop's error are not scaled. Ctrl or Cmd with the mouse wheel over the board, but not over a dialog, zooms one level per
+  notch; smaller turns, as a trackpad pinch sends, add up to a notch first. The level is kept per machine.
+- APPS-BOARD-16 (sc-800): Switching between the list and the board fades the old view out over 0.12 s, then
+  fades the new one in over 0.2 s as it grows from 98.5% to full size. With the system's reduced motion
+  setting only the fades show.
+- APPS-BOARD-14 (sc-800): The modal is at most 60rem tall and leaves 3rem of the window above and below it,
+  so the title strip's window controls never cover its header.
 
 ### Add an application
 
@@ -1069,7 +1173,7 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   ("Counter offer", "Counteroffer" or "Countered" guesses Counteroffer; "Followed up" guesses
   Follow-up, but "Follow-up interview" guesses Interview).
 - TL-13: Save / "Add event" is disabled until a status is set. Escape or Cancel closes the editor
-  without saving. With no options it reads "You have no statuses to pick from. Add some in Settings."
+  without saving. An Escape that closes an open list or the icon picker leaves the editor open (sc-800). With no options it reads "You have no statuses to pick from. Add some in Settings."
 - TL-47: The editor opens with a heading, "New event" when adding and "Edit event" when editing, with
   Cancel and Save / "Add event" on its right, above every field. Any save error shows under that row.
   Status is the first field, then Date beside "Time (optional)".
@@ -3691,7 +3795,8 @@ All controls write immediately unless they have their own Save.
 ## Keyboard shortcuts
 
 Mod is Ctrl on Windows and Linux, Cmd on macOS. Shortcuts run only on their page and not while a
-`<dialog>` is open. Most also wait while a text field has focus; the ones marked "typing" run anyway.
+`<dialog>` is open, except "Save application", Undo and Redo in the board's modal (APPS-BOARD-8). Most also wait while a
+text field has focus; the ones marked "typing" run anyway.
 
 | Action | Default | Page | Typing |
 | --- | --- | --- | --- |

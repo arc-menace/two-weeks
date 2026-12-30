@@ -149,6 +149,19 @@ describe('the editor (TL-47)', () => {
     })
 })
 
+describe('Escape in the editor (TL-13)', () => {
+    it('closes an open list first, then the editor', async () => {
+        await mountTimeline('interview')
+        await openEditor()
+        const method = wrapper.find('#status-event-contact-method')
+        await method.trigger('click')
+        await method.trigger('keydown', { key: 'Escape' })
+        expect(wrapper.find('form').exists()).toBe(true)
+        await method.trigger('keydown', { key: 'Escape' })
+        expect(wrapper.find('form').exists()).toBe(false)
+    })
+})
+
 describe('a Saved step (TL-44)', () => {
     it('has no happened toggle or calendar button', async () => {
         await mountTimeline('saved', [], new Date(2026, 0, 1))

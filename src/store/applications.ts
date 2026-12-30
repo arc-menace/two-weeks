@@ -601,6 +601,42 @@ export const useApplicationStore = defineStore('applications', {
             return deleted
         },
 
+        /**
+         * Takes the timeline back to a step by deleting `laterIds`, every step after it as the user
+         * was shown them, as one undo. Rejects, deleting nothing, when the timeline has changed since.
+         */
+        async deleteApplicationTrackerStatusesAfter(
+            trackerId: string,
+            statusId: string,
+            laterIds: readonly string[],
+            record = recordUndo,
+        ): Promise<boolean> {
+            // A copy, since a component's reactive array can't cross to main.
+            const removed = await window.api.deleteApplicationTrackerStatusesAfter(statusId, [
+                ...laterIds,
+            ])
+            // Recorded before the store catches up: the steps are gone even if that read fails.
+            recordDelete(
+                revealingTracker(record, trackerId),
+                removed.length > 0,
+                () => this.restoreApplicationTrackerStatusesAfter(trackerId, statusId, removed),
+                (r) => this.deleteApplicationTrackerStatusesAfter(trackerId, statusId, removed, r),
+            )
+            await this.refreshApplicationTracker(trackerId)
+            return removed.length > 0
+        },
+
+        async restoreApplicationTrackerStatusesAfter(
+            trackerId: string,
+            statusId: string,
+            laterIds: string[],
+        ): Promise<boolean> {
+            if (!(await window.api.restoreApplicationTrackerStatusesAfter(statusId, laterIds)))
+                return false
+            await this.refreshApplicationTracker(trackerId)
+            return true
+        },
+
         /** `after` is the step it went after; see RestoreApplicationTrackerStatus. */
         async restoreApplicationTrackerStatus(
             trackerId: string,

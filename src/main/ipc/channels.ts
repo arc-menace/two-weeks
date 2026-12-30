@@ -67,7 +67,9 @@ import {
     SetApplicationTrackerStatusesCompleted,
     MoveApplicationTrackerStatus,
     DeleteApplicationTrackerStatus,
+    DeleteApplicationTrackerStatusesAfter,
     RestoreApplicationTrackerStatus,
+    RestoreApplicationTrackerStatusesAfter,
 } from '../handlers/applicationTrackerStatusHandler'
 import {
     GetAllApplicationStatusOptions,
@@ -434,7 +436,9 @@ export const dataHandlers: { [K in DataChannel]: Handler<K> } = {
     'applicationTrackerStatus:markComplete': SetApplicationTrackerStatusesCompleted,
     'applicationTrackerStatus:move': MoveApplicationTrackerStatus,
     'applicationTrackerStatus:delete': DeleteApplicationTrackerStatus,
+    'applicationTrackerStatus:deleteAfter': DeleteApplicationTrackerStatusesAfter,
     'applicationTrackerStatus:restore': RestoreApplicationTrackerStatus,
+    'applicationTrackerStatus:restoreAfter': RestoreApplicationTrackerStatusesAfter,
 
     'applicationStatusOption:getAll': GetAllApplicationStatusOptions,
     'applicationStatusOption:get': GetApplicationStatusOption,

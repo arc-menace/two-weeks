@@ -899,7 +899,35 @@ describe('application trackers', () => {
             await tabStore.revealApplicationTracker('missing')
 
             expect(tabStore.tabLayout.recent).toEqual([])
+            expect(tabStore.requestedApplicationTrackerId).toBeNull()
             expect(api.updateDeviceSettings).not.toHaveBeenCalled()
+        })
+
+        // covers APPS-BOARD-9
+        it('asks the page to show it, which a card click does not', async () => {
+            const jobSearchStore = useJobSearchStore()
+            const tabStore = useTabStore()
+            const search = buildJobSearch()
+            jobSearchStore.jobSearches = [search]
+            const [first, second] = [
+                buildApplicationTracker({ jobSearchId: search.id }),
+                buildApplicationTracker({ jobSearchId: search.id }),
+            ]
+            seedApplicationTrackers([first, second])
+
+            tabStore.openApplicationTracker(first.id)
+            expect(tabStore.requestedApplicationTrackerId).toBeNull()
+
+            // An undo's reveal, which can run on any page, asks nothing.
+            await tabStore.revealApplicationTracker(first.id)
+            expect(tabStore.requestedApplicationTrackerId).toBeNull()
+
+            await tabStore.revealApplicationTracker(first.id, false, true)
+            expect(tabStore.requestedApplicationTrackerId).toBe(first.id)
+
+            tabStore.showApplicationTracker(second.id)
+            expect(tabStore.requestedApplicationTrackerId).toBe(second.id)
+            expect(tabStore.focusedApplicationTrackerId).toBe(second.id)
         })
     })
 

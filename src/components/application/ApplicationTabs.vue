@@ -45,17 +45,16 @@ import TabArea from '../ui/TabArea.vue'
 import type { TabActions } from '../ui/tabActions'
 import UnsavedChangesDialog from '../ui/UnsavedChangesDialog.vue'
 import { keyedRefs } from '../../composables/keyedRefs'
+import { settleEdits } from '../../composables/settleEdits'
 import { useShortcuts } from '../../composables/shortcuts'
 import { undoBatch } from '../../composables/undo'
 import { t } from '../../i18n'
-import { useUserStore } from '../../store/user'
 import { useApplicationStore } from '../../store/applications'
 import { useCompanyStore } from '../../store/companies'
 import { useTabStore } from '../../store/tabs'
 
 type Details = InstanceType<typeof ApplicationTrackerDetails>
 
-const userStore = useUserStore()
 const applicationStore = useApplicationStore()
 const companyStore = useCompanyStore()
 const tabStore = useTabStore()
@@ -93,29 +92,11 @@ function tooltip(id: string) {
     return name ? `${title(id)} — ${name}` : title(id)
 }
 
-/** Resolves false when the user stays, or the save failed and its error needs to stay on
- *  screen. With saveEditsWithoutAsking it saves, and asks only if that fails. */
-async function settle(id: string): Promise<boolean> {
-    const d = details.get(id)
-    if (!d?.dirty) return true
-    tabStore.focusApplicationTab(id)
-    if (userStore.user?.saveEditsWithoutAsking && (await d.save())) return true
-    const choice = await unsaved.value?.ask(
-        t('application.tabs.unsavedEdits', { title: title(id) }),
+/** Focuses the tab first, so the prompt is about what the user sees. */
+function settle(id: string): Promise<boolean> {
+    return settleEdits(details.get(id), title(id), unsaved.value, () =>
+        tabStore.focusApplicationTab(id),
     )
-    if (!choice || choice === 'cancel') return false
-    if (choice === 'discard') {
-        d.discard()
-        return true
-    }
-    const saved = await d.save()
-    if (saved && choice === 'alwaysSave') {
-        // Only a preference; the edits are saved either way.
-        await userStore
-            .updateUser({ saveEditsWithoutAsking: true })
-            .catch((err) => console.error('[settle] could not remember the choice:', err))
-    }
-    return saved
 }
 
 const actions: TabActions = {

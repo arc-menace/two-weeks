@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm'
+import { and, eq, inArray, isNotNull } from 'drizzle-orm'
 import { getDb, writeTransaction } from '../../db'
 import { notDeleted, NOT_DELETED } from '../../db/filters'
 import * as schema from '../../db/schema'
@@ -400,32 +400,53 @@ export async function SetApplicationTrackerStatusesCompleted(ids: string[], comp
 /** Removing a tracker's last accepted step clears its celebratedAt, so accepting
  *  again celebrates again. A restore leaves it cleared and doesn't celebrate. */
 export async function DeleteApplicationTrackerStatus(id: string) {
+    return writeTransaction((tx) => deleteStepIn(tx, id))
+}
+
+async function deleteStepIn(tx: Tx, id: string) {
     const t = schema.applicationTrackerStatusTable
+    const [step] = await tx
+        .select({ trackerId: t.applicationTrackerId, kind: t.kind })
+        .from(t)
+        .where(and(eq(t.id, id), notDeleted(t)))
+    if (!(await deleteOwnedIn(tx, t, id))) return false
+    if (step?.kind !== 'accepted') return true
+    const [stillAccepted] = await tx
+        .select({ id: t.id })
+        .from(t)
+        .where(
+            and(eq(t.applicationTrackerId, step.trackerId), eq(t.kind, 'accepted'), notDeleted(t)),
+        )
+        .limit(1)
+    if (!stillAccepted) {
+        await tx
+            .update(schema.applicationTrackerTable)
+            .set({ celebratedAt: null })
+            .where(eq(schema.applicationTrackerTable.id, step.trackerId))
+    }
+    return true
+}
+
+/**
+ * Takes a timeline back to `id` by deleting every step after it, all or none. `laterIds` are the
+ * steps the user agreed to lose: refused when those after `id` are no longer exactly these, so a
+ * step added since is never deleted unseen. Resolves to the deleted ids in timeline order.
+ */
+export async function DeleteApplicationTrackerStatusesAfter(id: string, laterIds: string[]) {
     return writeTransaction(async (tx) => {
-        const [step] = await tx
-            .select({ trackerId: t.applicationTrackerId, kind: t.kind })
-            .from(t)
-            .where(and(eq(t.id, id), notDeleted(t)))
-        if (!(await deleteOwnedIn(tx, t, id))) return false
-        if (step?.kind !== 'accepted') return true
-        const [stillAccepted] = await tx
-            .select({ id: t.id })
-            .from(t)
-            .where(
-                and(
-                    eq(t.applicationTrackerId, step.trackerId),
-                    eq(t.kind, 'accepted'),
-                    notDeleted(t),
-                ),
-            )
-            .limit(1)
-        if (!stillAccepted) {
-            await tx
-                .update(schema.applicationTrackerTable)
-                .set({ celebratedAt: null })
-                .where(eq(schema.applicationTrackerTable.id, step.trackerId))
-        }
-        return true
+        const changed = () =>
+            new AppError('errors.data.applicationTrackerStatusHandler.laterStepsChanged')
+        const step = await tx.query.applicationTrackerStatusTable.findFirst({
+            where: { id, ...NOT_DELETED },
+        })
+        if (!step) throw changed()
+        const later = (await orderedSteps(tx, step.applicationTrackerId, id))
+            .filter((o) => compareStatuses(o, step) > 0)
+            .map((o) => o.id)
+        const agreed = new Set(laterIds)
+        if (later.length !== agreed.size || !later.every((l) => agreed.has(l))) throw changed()
+        for (const laterId of later) await deleteStepIn(tx, laterId)
+        return later
     })
 }
 
@@ -433,22 +454,43 @@ export async function DeleteApplicationTrackerStatus(id: string) {
  *  The old slot is right after `afterId` (null: first) while that step is live, since
  *  that step may have moved since. Otherwise it is where its kept key sorts. */
 export async function RestoreApplicationTrackerStatus(id: string, afterId?: string | null) {
+    return writeTransaction((tx) => restoreStepIn(tx, id, afterId))
+}
+
+async function restoreStepIn(tx: Tx, id: string, afterId?: string | null) {
+    const t = schema.applicationTrackerStatusTable
+    if (!(await restoreDeleted(tx, t, id, 'applicationTrackerStatus'))) return false
+    const step = await readRow(tx, id)
+    const others = await orderedSteps(tx, step.applicationTrackerId, id)
+    const after = afterId ? others.findIndex((o) => o.id === afterId) : -1
+    const old =
+        afterId === null
+            ? 0
+            : after !== -1
+              ? after + 1
+              : others.filter((o) => compareStatuses(o, step) < 0).length
+    const slot = slotKeepsDateOrder(others, step, old)
+        ? old
+        : dateSlot(others, step.eventDate ?? nowDate())
+    await placeAt(tx, id, step.position, others, slot)
+    return true
+}
+
+/** Undoes `DeleteApplicationTrackerStatusesAfter`: `laterIds` go back after `id`, in the order given.
+ *  All or none: false, with nothing written, when any of them is live or missing. */
+export async function RestoreApplicationTrackerStatusesAfter(id: string, laterIds: string[]) {
     return writeTransaction(async (tx) => {
         const t = schema.applicationTrackerStatusTable
-        if (!(await restoreDeleted(tx, t, id, 'applicationTrackerStatus'))) return false
-        const step = await readRow(tx, id)
-        const others = await orderedSteps(tx, step.applicationTrackerId, id)
-        const after = afterId ? others.findIndex((o) => o.id === afterId) : -1
-        const old =
-            afterId === null
-                ? 0
-                : after !== -1
-                  ? after + 1
-                  : others.filter((o) => compareStatuses(o, step) < 0).length
-        const slot = slotKeepsDateOrder(others, step, old)
-            ? old
-            : dateSlot(others, step.eventDate ?? nowDate())
-        await placeAt(tx, id, step.position, others, slot)
+        const deleted = await tx
+            .select({ id: t.id })
+            .from(t)
+            .where(and(inArray(t.id, laterIds), isNotNull(t.objectDeleted)))
+        if (deleted.length !== laterIds.length) return false
+        let after = id
+        for (const laterId of laterIds) {
+            await restoreStepIn(tx, laterId, after)
+            after = laterId
+        }
         return true
     })
 }

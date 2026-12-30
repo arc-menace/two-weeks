@@ -113,7 +113,7 @@
                 :placeholder="$t('application.questionsSection.questionPlaceholder')"
                 :maxlength="MAX_QUESTION_LENGTH"
                 @keydown.enter.exact.prevent="void add()"
-                @keydown.esc="stopAdding"
+                @keydown.esc.prevent="stopAdding"
             ></textarea>
             <div class="flex justify-end gap-1">
                 <AppButton variant="text" size="small" :disabled="busy" @click="stopAdding">

@@ -5,7 +5,7 @@
 import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEMO_ID_PREFIX } from '../../../../src/composables/tour/demoData'
-import { hideDemo, showDemo } from '../../../../src/composables/tour/demoMode'
+import { demoView, hideDemo, showDemo } from '../../../../src/composables/tour/demoMode'
 import { useAppStore } from '../../../../src/store/app'
 import { useApplicationStore } from '../../../../src/store/applications'
 import { useCompanyStore } from '../../../../src/store/companies'
@@ -96,6 +96,14 @@ describe('showing the example', () => {
         await useAppStore().applyChanges({ jobSearch: [SEARCH.id] })
         expect(api.getJobSearch).not.toHaveBeenCalled()
         expect(useJobSearchStore().jobSearches.map((s) => s.name)).toEqual(['Example search'])
+    })
+
+    it('puts the applications page on its list until it is hidden', async () => {
+        expect(demoView.value).toBeNull()
+        await showDemo()
+        expect(demoView.value).toBe('list')
+        await hideDemo()
+        expect(demoView.value).toBeNull()
     })
 
     it('a second show changes nothing', async () => {

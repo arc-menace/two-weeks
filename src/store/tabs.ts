@@ -57,6 +57,9 @@ export const useTabStore = defineStore('tabs', {
         applicationTabs: noTabLayouts(),
         /** Tabs with unsaved edits, which may not become the preview. Set by the page. */
         dirtyApplicationTabs: new Set<string>(),
+        /** An application asked for from outside the page's cards, for the page to take: its
+         *  board has no tab to show it in. */
+        requestedApplicationTrackerId: null as string | null,
     }),
     getters: {
         /** The active search's tabs. */
@@ -156,9 +159,22 @@ export const useTabStore = defineStore('tabs', {
             this.setTabLayout(openTab(this.tabLayout, trackerId, pin))
         },
 
+        /** From outside the page's cards, in the active search (Home): as a card click, and
+         *  the page is asked to show it. */
+        showApplicationTracker(trackerId: string) {
+            this.openApplicationTracker(trackerId)
+            this.requestedApplicationTrackerId = trackerId
+        },
+
         /** Opening from another page: switches to its job search if needed, then focuses
-         *  it where it is open, or opens it in the leftmost pane. */
-        async revealApplicationTracker(trackerId: string, pin = false): Promise<void> {
+         *  it where it is open, or opens it in the leftmost pane. `show` also asks the page to
+         *  show it, for a caller that goes there next: an undo's reveal can run on any page, and
+         *  its request would wait for the next visit. */
+        async revealApplicationTracker(
+            trackerId: string,
+            pin = false,
+            show = false,
+        ): Promise<void> {
             const tracker = useApplicationStore().applicationTrackers.find(
                 (t) => t.id === trackerId,
             )
@@ -167,6 +183,7 @@ export const useTabStore = defineStore('tabs', {
             if (tracker.jobSearchId !== searches.activeJobSearchId)
                 await searches.setActiveJobSearch(tracker.jobSearchId)
             this.setTabLayout(openTab(this.tabLayout, trackerId, pin, 0))
+            if (show) this.requestedApplicationTrackerId = trackerId
         },
 
         /** Doesn't ask about unsaved edits; the page does that first. */

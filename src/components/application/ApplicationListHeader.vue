@@ -32,6 +32,8 @@
                     <IconClear class="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
             </div>
+            <!-- In the first row, so it stays when the filters fold away. -->
+            <slot name="after-search" />
 
             <button
                 v-if="compact"
@@ -122,6 +124,7 @@
                     {{ $t('application.listHeader.favorites') }}
                 </button>
                 <button
+                    v-if="!board"
                     type="button"
                     class="border-line filter-toggle h-10 shrink-0 cursor-pointer rounded-lg border-[1px] border-solid px-3 text-sm"
                     :class="filter.savedOnly ? 'sort-option--active' : 'bg-card text-ink-soft'"
@@ -206,7 +209,7 @@
 </template>
 
 <script setup lang="ts">
-// Search, sort, the skill chip, the favorites and saved-only toggles and status filter for the applications list. Edits the store's
+// Search, sort, the skill chip, the favorites and saved-only toggles and status filter for the applications list and board. Edits the store's
 // filter in place; the list reads it. When the row doesn't fit, the filters move to a
 // second row behind a toggle and the search box stays.
 import {
@@ -227,13 +230,12 @@ import IconStar from '../../assets/icons/star.svg?component'
 import IconStarEmpty from '../../assets/icons/star-empty.svg?component'
 import IconClear from '../../assets/icons/xmark.svg?component'
 import {
-    currentStatus,
+    currentStatusOptions,
     defaultStatusFilter,
     isKeyExcluded,
     showAllStatuses,
     sortDirection,
     sortTitle,
-    statusKey,
     toggleStatus,
     type ApplicationSort,
 } from '../../composables/applicationFilter'
@@ -241,7 +243,7 @@ import { iconComponent } from '../../composables/icons'
 import AnchoredPopover from '../ui/AnchoredPopover.vue'
 import { formatNumber, type MessageKey } from '../../i18n'
 import { statusShade } from '../../composables/statusColor'
-import { canBeCurrent, DEFAULT_STATUS_COLOR, endedByCompany } from '../../shared/applicationStatus'
+import { DEFAULT_STATUS_COLOR } from '../../shared/applicationStatus'
 import { useUserStore } from '../../store/user'
 import { useSettingsStore } from '../../store/settings'
 import { useApplicationStore } from '../../store/applications'
@@ -251,8 +253,10 @@ withDefaults(
     defineProps<{
         /** Sizes the search box, so it can line up with the cards under it. */
         searchClass?: string | string[]
+        /** Over the board, which has no "Saved only": its Saved column is that list already. */
+        board?: boolean
     }>(),
-    { searchClass: 'flex-1' },
+    { searchClass: 'flex-1', board: false },
 )
 
 const SORTS: { value: ApplicationSort; label: MessageKey }[] = [
@@ -337,46 +341,14 @@ function resetStatuses() {
     filter.statuses = defaultStatusFilter()
 }
 
-/**
- * The user's options, then any status an application is at that is no longer one.
- * `ended` reads the kinds on the applications at that text, since steps keep the kind
- * they were picked with; the option's kind is the fallback when none is there.
- */
-const statusOptions = computed(() => {
-    const options = new Map<
-        string,
-        { key: string; status: string; icon: string | null; color: string | null }
-    >()
-    const optionEnded = new Map<string, boolean>()
-    for (const o of settingsStore.applicationStatusOptions) {
-        const key = statusKey(o.status)
-        // No application can sit at a follow-up, so its box would filter nothing.
-        if (options.has(key) || !canBeCurrent(o.kind)) continue
-        options.set(key, { key, status: o.status, icon: o.icon, color: o.color })
-        optionEnded.set(key, endedByCompany(o.kind))
-    }
-    // Any hidden application at a text leaves its box unchecked, so ticking it shows them all.
-    const trackerEnded = new Map<string, boolean>()
-    const now = new Date()
-    for (const tracker of applicationStore.activeApplicationTrackers) {
-        const current = currentStatus(tracker, userStore.autoCompleteStatuses, now)
-        if (!current) continue
-        const key = statusKey(current.status)
-        trackerEnded.set(key, (trackerEnded.get(key) ?? false) || endedByCompany(current.kind))
-        if (!options.has(key)) {
-            options.set(key, {
-                key,
-                status: current.status,
-                icon: current.icon,
-                color: current.color,
-            })
-        }
-    }
-    return [...options.values()].map((o) => ({
-        ...o,
-        ended: trackerEnded.get(o.key) ?? optionEnded.get(o.key) ?? false,
-    }))
-})
+const statusOptions = computed(() =>
+    currentStatusOptions(
+        settingsStore.applicationStatusOptions,
+        applicationStore.activeApplicationTrackers,
+        userStore.autoCompleteStatuses,
+        new Date(),
+    ),
+)
 
 const selectedCount = computed(
     () => statusOptions.value.filter((o) => !isKeyExcluded(filter.statuses, o.key, o.ended)).length,

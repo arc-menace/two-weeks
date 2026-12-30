@@ -17,12 +17,12 @@ export function applicationLabel(tracker: ApplicationTracker): string {
     return company ? `${title} · ${company}` : title
 }
 
-/** Opens the application's tab on the Applications page. Call during setup. */
+/** Opens the application on the Applications page. Call during setup. */
 export function useOpenApplication() {
     const tabStore = useTabStore()
     const router = useRouter()
     return (trackerId: string) => {
-        tabStore.openApplicationTracker(trackerId)
+        tabStore.showApplicationTracker(trackerId)
         void router.push('/applications')
     }
 }

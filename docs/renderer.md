@@ -172,7 +172,7 @@ goes back to the company page last open, unless the user returned to the grid.
 **Keyboard shortcuts are actions in a registry, not keys in components** (`shared/shortcuts.ts`). Pages
 register handlers by action id (`useShortcuts`); one window listener in `AppLayout` runs the handler for the
 pressed binding, skipping while a `<dialog>` is open and, unless the action is `whileTyping`, while a text field
-has focus. Only overrides are stored (`deviceSettings.keyboardShortcuts`, JSON, null unbinds), so new defaults reach
+has focus. The applications board's modal reads `applications.save`, `edit.undo` and `edit.redo` off its own keydown (`applications.md`, Board). Only overrides are stored (`deviceSettings.keyboardShortcuts`, JSON, null unbinds), so new defaults reach
 existing users; a default that collides with a user's binding reads as unbound. Keys are read by `code` for
 letters, digits and punctuation, so Shift and macOS Alt don't change them. Tab defaults follow VS Code
 (Mod+W, Ctrl+PageUp/Down, Ctrl+Tab walks the group's recent tabs while held, Alt+1..9/0, Mod+1..3 panes). Reset only drops the override, never taking the key back.

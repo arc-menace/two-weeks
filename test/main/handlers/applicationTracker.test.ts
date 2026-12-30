@@ -13,6 +13,7 @@ import {
 } from '../../../src/main/handlers/applicationTrackerHandler'
 import {
     DeleteApplicationTrackerStatus,
+    DeleteApplicationTrackerStatusesAfter,
     RestoreApplicationTrackerStatus,
 } from '../../../src/main/handlers/applicationTrackerStatusHandler'
 import { AppError } from '../../../src/main/handlers/shared'
@@ -761,6 +762,20 @@ describe('MarkApplicationTrackerCelebrated', () => {
         expect((await live(id)).celebratedAt).toBeNull()
 
         await RestoreApplicationTrackerStatus(second.id)
+        expect((await live(id)).celebratedAt).toBeNull()
+    })
+
+    it('clears when taking the timeline back to a step deletes every accepted one', async () => {
+        const { id } = await makeApplicationTracker()
+        const step = (kind: string, position: string) =>
+            makeApplicationTrackerStatus({ applicationTrackerId: id, kind, position })
+        const applied = await step('applied', 'a0')
+        const accepted = [await step('accepted', 'a1'), await step('accepted', 'a2')]
+        await MarkApplicationTrackerCelebrated(id)
+        await DeleteApplicationTrackerStatusesAfter(
+            applied.id,
+            accepted.map((s) => s.id),
+        )
         expect((await live(id)).celebratedAt).toBeNull()
     })
 

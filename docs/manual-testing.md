@@ -42,6 +42,7 @@ search this file for its ID to find the flow to rerun. Before a release, walk al
 | [Home](#home) | 7 | 3 | 4 | 0 |
 | [Applications page: List header (search, sort, filter) and Cards](#applications-page-list-header-search-sort-filter-and-cards) | 4 | 0 | 1 | 3 |
 | [Applications page: Cards (empty states)](#applications-page-cards-empty-states) | 1 | 0 | 1 | 0 |
+| [Applications page: Board](#applications-page-board) | 1 | 0 | 1 | 0 |
 | [Applications page: Add an application](#applications-page-add-an-application) | 4 | 0 | 4 | 0 |
 | [Applications page: Import from a spreadsheet](#applications-page-import-from-a-spreadsheet) | 4 | 0 | 0 | 4 |
 | [Applications page: Listing form](#applications-page-listing-form) | 4 | 0 | 1 | 3 |
@@ -479,6 +480,39 @@ them after the per-page flows.
 - [ ] Add a new status option in Settings → it shows checked without opting in.
 - [ ] Uncheck every status → an application with no happened step still shows.
 - [ ] Narrow the window until the header no longer fits → search stays, "Sort & filter" toggle appears; click it → sort and filters show on a second row; widen → single row again.
+
+## Applications page: Board
+
+### T-APPS-6: The board and its modal
+
+**Manual:** [ ] · **Automated UI:** Partial — ApplicationsPage.test.ts, ApplicationDetailsModal.test.ts
+**Covers:** APPS-BOARD-1–20, ONB-42
+**Setup:** Demo profile, Applications page on the list, one tab with an unsaved edit. SET-5 off.
+
+- [ ] Click "Board" in the header's view switch → the unsaved-changes prompt; Cancel → still the list. Again, Discard → the board. Restart → still the board.
+- [ ] Look at the columns → one per status in the "Statuses" checklist's order, each with its icon or dot, name and card count; no Rejected or Ghosted column; an empty column reads "No applications".
+- [ ] Delete every step of one application (in the modal) → it moves to a first "No status" column, which goes when the application gets a step again.
+- [ ] Turn "Saved only" on in the list, switch to the board → no "Saved only" button, and every column still has its cards. Search, sort and filter → cards hide and reorder inside their columns; check "Rejected" in "Statuses" → its column shows. Scroll a column, change the sort → it is back at its top.
+- [ ] Look at a card → logo, title, company, pay, pros/cons and star, no mini timeline. Click the star → toggles without opening.
+- [ ] Click a card → a modal named for its title with the whole details pane and a "Close" x after Delete. Switch to the list → its tabs are as they were.
+- [ ] In the modal add an Interview event dated today → close → the card is in the Interview column.
+- [ ] Drag a card onto another column → the column outlines in teal; drop → "Move “<title>” to <status>" with the event form filled in (status, today, Happened: Yes) and a footer holding the checkbox, "Cancel" and a primary "Add event"; in a short window the form scrolls and the footer stays. Cancel → nothing changes. Drop again, set a time, "Add event" → the card is there and its timeline has the event. Mod+Z → it is back. Its own column and "No status" show no outline and take no drop.
+- [ ] Drop again, tick "Don't ask again, just set the status", "Add event" → the header's "Ask on drop" is off; the next drop moves the card with no dialog. Turn "Ask on drop" on → the dialog is back. Restart → the choice is kept.
+- [ ] Drag a card from Interview onto Applied → "Move “<title>” back to Applied?" with the number of later events. "Remove N events" → the card is in Applied and its timeline ends there; Mod+Z → every event is back. Again, "Add a new event" → the event form (or straight to a new Applied event with "Ask on drop" off).
+- [ ] Drag a card onto an Accepted column and add the event → the offer-accepted dialog.
+- [ ] Make the window as short as it goes and open a card → the modal's header and its buttons are clear of the window controls.
+- [ ] Edit the notes, press Escape → the unsaved-changes prompt; Cancel keeps the modal, Discard closes it. Edit again, Mod+S → saved, modal still open. Open a select or "Add event" and press Escape → only that closes.
+- [ ] Delete the application from the modal → the modal closes and focus is on the next card.
+- [ ] Click "Add" in the header (or Mod+N), add an application → it opens in the modal.
+- [ ] From Home, click an application row → the board, with it open in the modal. In the modal delete one of its events, Mod+Z → the event is back; close, Mod+Z again → the modal stays closed.
+- [ ] Drag a column by the grip left of its title → a picture of that column alone follows the pointer, the column dims, and a teal bar marks the gap where it will land without any column moving; hold it over the column's own neighbour → no bar. Drop → it settles there. With more columns than fit, hold a dragged column, then a dragged card, near the board's right edge → the board scrolls that way, faster nearer the edge, and stops when the pointer moves back; the left edge scrolls back. Focus a grip, press Right and Left → it moves a place each way and keeps focus. "No status" has no grip. Restart → the order is kept; Settings' status list and the "Statuses" checklist are in their own order. Uncheck a moved status, check it again → its column is back in its place.
+- [ ] Narrow the window → the board scrolls sideways; a long column scrolls on its own.
+- [ ] "Zoom out" a few times → columns and cards shrink and more columns fit, the header and an opened modal stay full size; the percent follows, and the minus disables at 50%. Ctrl+wheel over the board zooms too; a plain wheel scrolls. Click the percent → 100%. Zoom out, restart → the level is kept. Drag a card to another column while zoomed out → it lands. At 125%, in a short window, drop a card on another column → the dialog is at normal size with "Add event" in reach; Ctrl+wheel over it leaves the zoom alone. Open its icon picker, press Escape → only the picker closes.
+- [ ] Switch List ↔ Board → the old view fades out and the new one fades in, settling into place; with reduced motion on in the OS, only the fade.
+- [ ] Settings → rerun the tour → the applications stops show the list, then a "Board view" stop shows the example's applications in columns with its popover at the bottom right; Back returns to the list and the new event form, Next goes to Companies. After the tour the board (or the list, if that was the choice) is back.
+- [ ] A fresh profile with no applications, on the board → "No applications yet." with the import link.
+
+**Not automated:** the tour's board stop switching the view and where its popover sits, a real column drag, its picture and bar, how edge scrolling feels, how the zoomed board lays out, the view transition, a real drag and its outline, the modal's clearance under the window controls, column headers and counts in the real layout, scrolling, focus after a delete, popovers taking Escape, the new application opening in the modal.
 
 ## Applications page: Cards (empty states)
 
@@ -3307,17 +3341,24 @@ Every `.vue` file under `src/components/` and `src/pages/`, and the flows that r
 | Component | Flows |
 | --- | --- |
 | `application/AddToCalendarButton.vue` | T-HOME-4, T-TL-3, T-TL-7, T-SET-7, T-A11Y-1 |
+| `application/ApplicationBoard.vue` | T-APPS-6 |
+| `application/ApplicationBoardView.vue` | T-APPS-6 |
 | `application/ApplicationContactsSection.vue` | T-PPL-1 |
+| `application/ApplicationDetailsModal.vue` | T-APPS-6 |
 | `application/ApplicationDocumentsSection.vue` | T-TL-6, T-DOC-1, T-DOC-2, T-DOC-3 |
-| `application/ApplicationListHeader.vue` | T-APPS-2, T-APPS-3, T-APPS-4 |
+| `application/ApplicationListHeader.vue` | T-APPS-2, T-APPS-3, T-APPS-4, T-APPS-6 |
+| `application/ApplicationListView.vue` | T-APPS-1, T-APPS-2, T-APPS-3, T-APPS-4, T-APPS-5, T-TABS-1, T-DET-1 |
 | `application/ApplicationOverview.vue` | T-DET-1, T-DET-2, T-PROS-2 |
 | `application/ApplicationQuestionsSection.vue` | T-Q-1, T-Q-2 |
 | `application/ApplicationSummaryCard.vue` | T-APPS-1, T-APPS-3, T-COMP-2, T-TABS-1, T-TABS-3, T-CO-1, T-CO-4, T-A11Y-1, T-A11Y-2 |
-| `application/ApplicationSummaryCardList.vue` | T-APPS-1, T-APPS-2, T-APPS-5, T-TABS-1 |
+| `application/ApplicationSummaryCardList.vue` | T-APPS-1, T-APPS-2, T-APPS-5, T-APPS-6, T-TABS-1 |
 | `application/ApplicationTabs.vue` | T-TABS-1, T-TABS-2, T-TABS-3, T-TABS-4, T-DET-3, T-Q-1 |
 | `application/ApplicationTimelineDetails.vue` | T-DET-3, T-TL-1, T-TL-2, T-TL-3, T-TL-4, T-TL-5, T-TL-6, T-TL-7, T-TL-8, T-TL-9 |
 | `application/ApplicationTimelineSummary.vue` | T-APPS-1 |
-| `application/ApplicationTrackerDetails.vue` | T-LIST-1, T-LIST-2, T-LIST-3, T-COMP-2, T-TABS-1, T-TABS-2, T-DET-1, T-DET-2, T-DET-3, T-DET-4, T-DET-5 |
+| `application/ApplicationsViewSwitch.vue` | T-APPS-6 |
+| `application/ApplicationTrackerDetails.vue` | T-APPS-6, T-LIST-1, T-LIST-2, T-LIST-3, T-COMP-2, T-TABS-1, T-TABS-2, T-DET-1, T-DET-2, T-DET-3, T-DET-4, T-DET-5 |
+| `application/BoardDropDialog.vue` | T-APPS-6 |
+| `application/BoardZoomControl.vue` | T-APPS-6 |
 | `application/CommuteField.vue` | T-LIST-3, T-CO-4 |
 | `application/CompensationEditor.vue` | T-APPS-3, T-ADD-1, T-COMP-1, T-COMP-2, T-DET-2, T-DET-4, T-TL-5 |
 | `application/CompensationTotals.vue` | T-ADD-1, T-COMP-1, T-COMP-2 |
@@ -3337,7 +3378,7 @@ Every `.vue` file under `src/components/` and `src/pages/`, and the flows that r
 | `application/QuestionEditor.vue` | T-Q-1, T-Q-2, T-RES-36 |
 | `application/QuestionLimitControls.vue` | T-Q-2 |
 | `application/ResumeSentPicker.vue` | T-TL-6 |
-| `application/StatusEventEditor.vue` | T-DET-3, T-TL-2, T-TL-3, T-TL-6 |
+| `application/StatusEventEditor.vue` | T-APPS-6, T-DET-3, T-TL-2, T-TL-3, T-TL-6 |
 | `application/StatusPayForm.vue` | T-DET-3, T-TL-5, T-TL-9 |
 | `application/TimelineMarker.vue` | T-APPS-1, T-TL-1, T-TL-3, T-RES-3 |
 | `application/TimelineRail.vue` | T-TL-1, T-TL-2, T-TL-4 |
@@ -3429,7 +3470,7 @@ Every `.vue` file under `src/components/` and `src/pages/`, and the flows that r
 | `onboarding/ThemeToggle.vue` | T-ONB-1 |
 | `onboarding/WelcomeStep.vue` | T-ONB-1 |
 | `pages/AppLayout.vue` | T-SHELL-3, T-NAV-4, T-TOUR-2, T-A11Y-1, T-A11Y-2, T-UNDO-1 |
-| `pages/ApplicationsPage.vue` | T-NAV-4, T-TOUR-2, T-HOME-2, T-APPS-1, T-APPS-2, T-APPS-3, T-APPS-4, T-APPS-5, T-ADD-1, T-ADD-4, T-TABS-1, T-DET-1, T-DET-5, T-CO-4, T-KEY-1, T-KEY-2, T-A11Y-2, T-CLI-4, T-CLI-5, T-CLI-6, T-CLI-9, T-CLI-10 |
+| `pages/ApplicationsPage.vue` | T-NAV-4, T-TOUR-2, T-HOME-2, T-APPS-1, T-APPS-2, T-APPS-3, T-APPS-4, T-APPS-5, T-APPS-6, T-ADD-1, T-ADD-4, T-TABS-1, T-DET-1, T-DET-5, T-CO-4, T-KEY-1, T-KEY-2, T-A11Y-2, T-CLI-4, T-CLI-5, T-CLI-6, T-CLI-9, T-CLI-10 |
 | `pages/CompaniesPage.vue` | T-NAV-1, T-TOUR-2, T-COS-1, T-COS-2, T-COS-3, T-COS-4, T-CO-1, T-CO-5, T-A11Y-1, T-A11Y-2, T-DEV-2, T-CLI-4, T-CLI-12, T-CLI-13 |
 | `pages/CompanyDetailsPage.vue` | T-NAV-1, T-DET-1, T-CO-1, T-CO-2, T-CO-3, T-CO-4, T-CO-5, T-CO-6, T-SET-2, T-A11Y-2, T-BG-2, T-CLI-12, T-CLI-13 |
 | `pages/DevPage.vue` | T-ONB-3, T-DEV-1, T-DEV-3, T-DEV-4 |

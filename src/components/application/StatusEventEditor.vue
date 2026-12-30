@@ -1,7 +1,7 @@
 <template>
-    <form class="flex flex-col gap-4" @submit.prevent="submit" @keydown.esc="cancel">
+    <form :id="formId" class="flex flex-col gap-4" @submit.prevent="submit" @keydown.esc="onEscape">
         <!-- Up top so saving needs no scroll past the optional fields. -->
-        <div class="flex items-center gap-2">
+        <div v-if="!formId" class="flex items-center gap-2">
             <h3 class="text-ink me-auto text-base font-semibold">
                 {{
                     isNew
@@ -180,6 +180,7 @@ import SegmentedControl from '../ui/SegmentedControl.vue'
 import SelectField from '../ui/SelectField.vue'
 import TextField from '../ui/TextField.vue'
 import { iconComponent } from '../../composables/icons'
+import { hasOpenPopover } from '../../composables/popoverFocus'
 import {
     KIND_SELECT_OPTIONS,
     durationOptions,
@@ -203,8 +204,11 @@ const props = withDefaults(
         isNew?: boolean
         saving?: boolean
         error?: string | null
+        /** Names the form for a caller that draws the heading and the buttons itself, as a dialog
+         *  does in its own title and footer: a button there submits it with `form="<id>"`. */
+        formId?: string
     }>(),
-    { isNew: false, saving: false, error: null },
+    { isNew: false, saving: false, error: null, formId: undefined },
 )
 
 const emit = defineEmits<{ save: []; cancel: [] }>()
@@ -302,6 +306,13 @@ function onStatusCreated(name: string) {
 
 function submit() {
     if (canSave.value && !props.saving) emit('save')
+}
+
+/** A list or popover in the form takes its own Escape; only one nothing used cancels. */
+function onEscape(event: KeyboardEvent) {
+    if (event.defaultPrevented || hasOpenPopover(event.currentTarget as Element)) return
+    event.preventDefault()
+    cancel()
 }
 
 function cancel() {
