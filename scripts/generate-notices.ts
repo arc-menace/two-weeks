@@ -1,7 +1,7 @@
 // Writes .generated/npm-notices.txt: the license of every npm package the packaged app carries.
-// That is the production dependency tree (Forge prunes the rest of node_modules), plus the few
-// dev packages whose code ends up in the build. Run by Forge's generateAssets hook, so start and
-// package both refresh it, or by hand with `npm run notices`.
+// That is the production dependency tree (Forge prunes the rest of node_modules), plus the
+// dev packages whose code ends up in the build (SHALLOW and BUNDLED below). Run by Forge's
+// generateAssets hook, so start and package both refresh it, or by hand with `npm run notices`.
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -12,6 +12,20 @@ export const NPM_NOTICES = path.join(ROOT, '.generated', 'npm-notices.txt')
 // Shipped without their dependencies: tailwindcss's preflight is in the CSS, vite's preload
 // helper in the JS, and electron is the runtime itself.
 const SHALLOW = ['electron', 'tailwindcss', 'vite']
+
+// Dev dependencies compiled into the renderer bundle with everything they import, so their trees are
+// walked like production ones. They stay out of `dependencies` because Forge copies those into the
+// app's node_modules, where the renderer's would ship a second time (monaco-editor alone is 76 MB).
+export const BUNDLED = [
+    '@fontsource-variable/figtree',
+    'dompurify',
+    'marked',
+    'monaco-editor',
+    'pinia',
+    'vue',
+    'vue-i18n',
+    'vue-router',
+]
 
 const HEADER = `two weeks npm package notices
 
@@ -56,7 +70,11 @@ function licenseText(dir: string, declared: string) {
 export function collectPackages(): Pkg[] {
     const root = readJson(path.join(ROOT, 'package.json'))
     const queue = [
-        ...Object.keys(root.dependencies ?? {}).map((name) => ({ name, from: ROOT, deep: true })),
+        ...[...Object.keys(root.dependencies ?? {}), ...BUNDLED].map((name) => ({
+            name,
+            from: ROOT,
+            deep: true,
+        })),
         ...SHALLOW.map((name) => ({ name, from: ROOT, deep: false })),
     ].map((dep) => ({ ...dep, optional: false }))
     const seen = new Map<string, Pkg>()

@@ -163,6 +163,15 @@ Where things live and why. Only the non-obvious parts; file header comments cove
   `NODE_ENV` was production when its compiler loaded, and Forge loads it earlier. A kept comment above a
   component's root makes it a fragment, and only the production runtime then drops the class, style and attributes
   its parent sets, so the packaged app broke (the interview's squished chat) while dev and the harness looked right.
+- **Packaged CSS is checked against the CSS as written** (`npm run css:check`, part of a full `npm run verify`).
+  Only a build runs stylesheets through lightningcss (Tailwind's optimize pass, then Vite's minifier), and it has
+  changed what a rule means: an `animation` shorthand with no name came out as `animation: none`, so the card's
+  close animation ran in dev and not in the packaged app. The check builds the renderer with and without that
+  pass (`config/vite.cssCheck.config.mts`) and compares every rule in a hidden Electron window
+  (`scripts/css-check/`), so Chromium decides what is equal: values are compared as computed, and where they
+  hold `var()`, as text with a minifier's respellings evened out. It does not see the order rules cascade in, or
+  a selector's specificity. Not in CI: Electron needs a display, and without one the check reports that it did
+  not run. A finding names the built chunk, not the component; search for the selector.
 - Dev builds skip the onboarding redirect in `App.vue`, so a fresh db opens straight to the app. Reach onboarding
   from the Dev page (`/dev`). It and its Animation tester ship in packaged builds too, behind the per-machine
   "Developer features" switch (`composables/devFeatures.ts`, a router guard), so a packaged copy can be debugged;
