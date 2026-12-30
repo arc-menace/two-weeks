@@ -12,6 +12,7 @@ import {
     existsSync,
     mkdirSync,
     mkdtempSync,
+    readdirSync,
     readFileSync,
     rmSync,
     writeFileSync,
@@ -32,6 +33,8 @@ const DESKTOP_DIR = path.join(ROOT, 'assets/app-icon')
 const DMG_DIR = path.join(ROOT, 'assets/dmg')
 const SQUIRREL_DIR = path.join(ROOT, 'assets/squirrel')
 const WEB_DIR = path.join(ROOT, 'site/public')
+// One SVG per site language, named by its code.
+const SHARE_DIR = path.join(ROOT, 'assets/share-image')
 
 const LOGO_LIGHT = 'logo-light.svg'
 const LOGO_DARK = 'logo-dark.svg'
@@ -192,9 +195,9 @@ function onPlate(
     )
 }
 
-// Link-preview image: the site's headline, from its own SVG with the text already outlined.
-function shareImage(): Buffer {
-    return render(readFileSync(path.join(ROOT, 'assets/share-image.svg'), 'utf8'), 1200, 630)
+// Link-preview image: the site's headline in one of its languages, from an SVG with the text already outlined.
+function shareImage(svg: string): Buffer {
+    return render(readFileSync(path.join(SHARE_DIR, svg), 'utf8'), 1200, 630)
 }
 
 // The mac DMG window: app on the left, Applications on the right, an arrow between.
@@ -462,5 +465,6 @@ write(path.join(WEB_DIR, 'apple-touch-icon.png'), webPlated(180))
 write(path.join(WEB_DIR, 'icon-192.png'), webPlated(192))
 write(path.join(WEB_DIR, 'icon-512.png'), webPlated(512))
 // A new picture needs a new file name: sites that show link previews keep their copy of the old one.
-write(path.join(WEB_DIR, 'share-headline.png'), shareImage())
+for (const svg of readdirSync(SHARE_DIR))
+    write(path.join(WEB_DIR, `share-headline-${path.parse(svg).name}.png`), shareImage(svg))
 write(path.join(WEB_DIR, 'manifest.webmanifest'), `${JSON.stringify(manifest, null, 4)}\n`)

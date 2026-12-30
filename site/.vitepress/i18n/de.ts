@@ -5,6 +5,8 @@ const de: Catalog = {
     site: {
         description:
             'Eine kostenlose Open-Source-Desktop-App für deine Jobsuche: Bewerbungen verfolgen, Lebensläufe erstellen und Unternehmen nachschlagen. Kein Konto, kein Abo, und KI ist optional.',
+        shareImage:
+            'Jobs verfolgen, Lebensläufe bauen, mit two weeks kündigen. Kostenlose Open-Source-App für deine Jobsuche.',
         inEnglish: '(auf Englisch)',
         aiTranslated: 'Diese Seite wurde mit KI übersetzt und kann Fehler enthalten.',
         table: 'Tabelle',

@@ -15,6 +15,9 @@ const en = {
         /** The search result's and link preview's text, where a page has none of its own. */
         description:
             'A free, open source desktop app for your job search: track applications, build resumes and look up companies. No account, no subscription, and AI is optional.',
+        /** The words in the link-preview image (assets/share-image/), which repeats the home page's headline. */
+        shareImage:
+            'Track applications, build resumes, hand in your two weeks. Free, open source job search app.',
         /** After a link to a page that exists only in English. Never shown on the English site. */
         inEnglish: '(in English)',
         /** The footer of every translated page. Never shown on the English site. */

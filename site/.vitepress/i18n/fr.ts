@@ -5,6 +5,8 @@ const fr: Catalog = {
     site: {
         description:
             'Une application de bureau gratuite et open source pour votre recherche d’emploi : suivez vos candidatures, créez vos CV et renseignez-vous sur les entreprises. Sans compte, sans abonnement, et l’IA est facultative.',
+        shareImage:
+            'Suivez vos pistes, créez vos CV, changez de job avec two weeks. Application gratuite et open source de recherche d’emploi.',
         inEnglish: '(en anglais)',
         aiTranslated: 'Cette page a été traduite par une IA et peut contenir des erreurs.',
         table: 'Tableau',

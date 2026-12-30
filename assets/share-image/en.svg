@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
-    <!-- The link-preview image's source. Its text is Figtree (800 and 600) as outlines, since resvg loads no fonts. -->
+    <!-- A link-preview image's source. Its text is Figtree (800 and 600) as outlines, since resvg loads no fonts. -->
     <rect x="0" y="0" width="1200" height="630" fill="#FFFFFF" />
     <rect x="59" y="0" width="2" height="630" fill="#E3E9E7" />
     <rect x="419" y="0" width="2" height="630" fill="#E3E9E7" />

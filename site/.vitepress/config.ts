@@ -150,15 +150,14 @@ export default defineConfig({
             ['meta', { property: 'og:title', content: title }],
             ['meta', { property: 'og:description', content: description }],
             ['meta', { property: 'og:url', content: url }],
-            ['meta', { property: 'og:image', content: `${ORIGIN}/share-headline.png` }],
+            ['meta', { property: 'og:image', content: `${ORIGIN}/share-headline-${locale}.png` }],
             ['meta', { property: 'og:image:width', content: '1200' }],
             ['meta', { property: 'og:image:height', content: '630' }],
             [
                 'meta',
                 {
                     property: 'og:image:alt',
-                    content:
-                        'Track applications, build resumes, hand in your two weeks. Free, open source job search app.',
+                    content: CATALOGS[locale].site.shareImage,
                 },
             ],
             ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
