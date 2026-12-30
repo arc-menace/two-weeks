@@ -12,6 +12,7 @@ import {
     existsSync,
     mkdirSync,
     mkdtempSync,
+    readdirSync,
     readFileSync,
     rmSync,
     writeFileSync,
@@ -32,6 +33,8 @@ const DESKTOP_DIR = path.join(ROOT, 'assets/app-icon')
 const DMG_DIR = path.join(ROOT, 'assets/dmg')
 const SQUIRREL_DIR = path.join(ROOT, 'assets/squirrel')
 const WEB_DIR = path.join(ROOT, 'site/public')
+// One SVG per site language, named by its code.
+const SHARE_DIR = path.join(ROOT, 'assets/share-image')
 // Chrome and Safari take no SVG icon in a manifest.
 const EXTENSION_DIR = path.join(ROOT, 'extension/web/icons')
 
@@ -195,18 +198,9 @@ function onPlate(
     )
 }
 
-// Link-preview image: the logo on the plate color. No wordmark, since resvg loads no fonts.
-function ogImage(): Buffer {
-    const [width, height, logoSize] = [1200, 630, 560]
-    const href = `data:image/svg+xml;base64,${Buffer.from(logo(ICON_LOGO)).toString('base64')}`
-    return render(
-        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}">` +
-            `<rect width="${width}" height="${height}" fill="${PLATE_COLOR}"/>` +
-            `<image href="${href}" x="${(width - logoSize) / 2}" y="${(height - logoSize) / 2}" width="${logoSize}" height="${logoSize}"/>` +
-            `</svg>`,
-        width,
-        height,
-    )
+// Link-preview image: the site's headline in one of its languages, from an SVG with the text already outlined.
+function shareImage(svg: string): Buffer {
+    return render(readFileSync(path.join(SHARE_DIR, svg), 'utf8'), 1200, 630)
 }
 
 // The mac DMG window: app on the left, Applications on the right, an arrow between.
@@ -473,7 +467,9 @@ const webPlated = plated()
 write(path.join(WEB_DIR, 'apple-touch-icon.png'), webPlated(180))
 write(path.join(WEB_DIR, 'icon-192.png'), webPlated(192))
 write(path.join(WEB_DIR, 'icon-512.png'), webPlated(512))
-write(path.join(WEB_DIR, 'og.png'), ogImage())
+// A new picture needs a new file name: sites that show link previews keep their copy of the old one.
+for (const svg of readdirSync(SHARE_DIR))
+    write(path.join(WEB_DIR, `share-headline-${path.parse(svg).name}.png`), shareImage(svg))
 write(path.join(WEB_DIR, 'manifest.webmanifest'), `${JSON.stringify(manifest, null, 4)}\n`)
 
 const extensionIcon = readFileSync(path.join(EXTENSION_DIR, 'icon.svg'), 'utf8')

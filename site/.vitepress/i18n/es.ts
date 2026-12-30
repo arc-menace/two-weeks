@@ -5,6 +5,8 @@ const es: Catalog = {
     site: {
         description:
             'Una app de escritorio gratuita y de código abierto para tu búsqueda de empleo: registra postulaciones, crea tus CV e investiga empresas. Sin cuenta, sin suscripción y con IA opcional.',
+        shareImage:
+            'Registra postulaciones, arma tus CV y renuncia con two weeks. App gratuita y de código abierto para tu búsqueda de empleo.',
         inEnglish: '(en inglés)',
         aiTranslated: 'Esta página se tradujo con IA y puede contener errores.',
         table: 'Tabla',

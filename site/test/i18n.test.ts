@@ -53,6 +53,15 @@ describe.each(TRANSLATIONS)('the %s catalog', (locale) => {
     })
 })
 
+// The image's text is outlines, so a reworded headline leaves it behind: redraw assets/share-image/ too.
+it.each(LOCALE_CODES)("the %s link-preview image repeats the home page's headline", (locale) => {
+    const { site, home } = CATALOGS[locale]
+    for (const line of Object.values(home.hero.title)) {
+        const words = richParts(line).map(({ text }) => text)
+        expect(site.shareImage).toContain(words.join('').replace(/[.,]$/, ''))
+    }
+})
+
 describe('rich text', () => {
     it('splits a sentence at its tags, wherever they are', () => {
         expect(richParts('<b>A</b> then <a>b</a>.')).toEqual([

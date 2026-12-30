@@ -150,9 +150,16 @@ export default defineConfig({
             ['meta', { property: 'og:title', content: title }],
             ['meta', { property: 'og:description', content: description }],
             ['meta', { property: 'og:url', content: url }],
-            ['meta', { property: 'og:image', content: `${ORIGIN}/og.png` }],
+            ['meta', { property: 'og:image', content: `${ORIGIN}/share-headline-${locale}.png` }],
             ['meta', { property: 'og:image:width', content: '1200' }],
             ['meta', { property: 'og:image:height', content: '630' }],
+            [
+                'meta',
+                {
+                    property: 'og:image:alt',
+                    content: CATALOGS[locale].site.shareImage,
+                },
+            ],
             ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
         ]
     },
