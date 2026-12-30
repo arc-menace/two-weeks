@@ -285,6 +285,7 @@ const folder = useOpenFolder(window.api, {
             title: t('pages.resumes.deleteDocument.title'),
             message: deleteMessage(entry, linked, unsaved),
             confirm: t('common.delete'),
+            danger: true,
         })) ?? false,
     confirmSave: async (name) =>
         (await confirm.value?.ask({

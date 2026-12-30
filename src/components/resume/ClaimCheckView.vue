@@ -156,9 +156,9 @@
                     {{ $t('common.discard') }}
                 </AppButton>
                 <AppButton
-                    variant="tonal"
-                    size="small"
+                    variant="flat"
                     color="primary"
+                    size="small"
                     :loading="busy === 'saving'"
                     :disabled="!!busy || editingIndex !== null || !changes.some((c) => c.checked)"
                     @click="check.save()"

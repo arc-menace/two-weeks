@@ -36,7 +36,7 @@
                         </span>
                     </div>
                     <AppButton
-                        variant="text"
+                        variant="tonal"
                         size="small"
                         :disabled="busy"
                         @click="startEditing(rule)"
@@ -44,7 +44,7 @@
                         {{ $t('common.edit') }}
                     </AppButton>
                     <AppButton
-                        variant="text"
+                        variant="tonal"
                         size="small"
                         color="error"
                         :disabled="busy"

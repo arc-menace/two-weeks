@@ -3,7 +3,7 @@
     <SettingsGroup id="shortcuts" :title="$t('settings.shortcutSettings.title')">
         <template #action>
             <AppButton
-                variant="text"
+                variant="tonal"
                 size="small"
                 :disabled="!hasOverrides || busy"
                 @click="resetAll"
@@ -33,7 +33,7 @@
                             {{ $t('settings.shortcutSettings.unassigned') }}
                         </span>
                         <AppButton
-                            variant="text"
+                            variant="tonal"
                             size="small"
                             :disabled="busy"
                             @click="map(action)"
@@ -41,7 +41,7 @@
                             {{ $t('settings.shortcutSettings.map') }}
                         </AppButton>
                         <AppButton
-                            variant="text"
+                            variant="tonal"
                             size="small"
                             :disabled="!(action.id in overrides) || busy"
                             @click="set(action.id, null)"

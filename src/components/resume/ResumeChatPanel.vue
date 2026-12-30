@@ -278,7 +278,7 @@
                     </span>
                 </ToggleSwitch>
                 <div class="flex justify-end">
-                    <AppButton variant="tonal" size="small" type="submit" color="primary">{{
+                    <AppButton variant="flat" color="primary" size="small" type="submit">{{
                         $t('common.done')
                     }}</AppButton>
                 </div>

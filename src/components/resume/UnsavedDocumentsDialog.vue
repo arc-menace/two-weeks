@@ -75,9 +75,9 @@
                     $t('common.cancel')
                 }}</AppButton>
                 <AppButton
-                    variant="tonal"
-                    size="small"
+                    :variant="saving ? 'flat' : 'tonal'"
                     :color="saving ? 'primary' : 'error'"
+                    size="small"
                     @click="choose({ ...choices })"
                 >
                     {{ confirmLabel }}

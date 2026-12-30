@@ -42,7 +42,13 @@
             <AppButton variant="text" size="small" :disabled="busy" @click="hide">
                 {{ $t('application.earlierEventsPopover.justThisOne') }}
             </AppButton>
-            <AppButton variant="tonal" size="small" :loading="busy" @click="emit('mark')">
+            <AppButton
+                variant="flat"
+                color="primary"
+                size="small"
+                :loading="busy"
+                @click="emit('mark')"
+            >
                 {{ $t('application.earlierEventsPopover.mark', earlier.length) }}
             </AppButton>
         </div>

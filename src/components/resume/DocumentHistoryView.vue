@@ -68,8 +68,8 @@
                     {{ restoreError }}
                 </span>
                 <AppButton
+                    variant="flat"
                     color="primary"
-                    variant="tonal"
                     size="small"
                     :disabled="!selected || restoring"
                     @click="restore"

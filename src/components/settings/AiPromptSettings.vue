@@ -81,14 +81,14 @@
                                     </div>
                                     <div class="flex gap-2">
                                         <AppButton
-                                            variant="text"
+                                            variant="tonal"
                                             size="small"
                                             @click="resetToApp(task.id)"
                                         >
                                             {{ $t('settings.aiPromptSettings.resetToApp') }}
                                         </AppButton>
                                         <AppButton
-                                            variant="text"
+                                            variant="tonal"
                                             size="small"
                                             @click="keepMine(task.id)"
                                         >
@@ -116,7 +116,7 @@
                                     </p>
                                     <div>
                                         <AppButton
-                                            variant="text"
+                                            variant="tonal"
                                             size="small"
                                             :disabled="!appPrompts || matchesApp(task.id)"
                                             @click="resetToApp(task.id)"

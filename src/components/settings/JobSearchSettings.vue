@@ -53,7 +53,7 @@
                     </div>
                     <AppButton
                         v-if="search.id !== jobSearchStore.activeJobSearchId"
-                        variant="text"
+                        variant="tonal"
                         size="small"
                         :disabled="busy"
                         @click="select(search.id)"
@@ -61,7 +61,7 @@
                         {{ $t('settings.jobSearchSettings.select') }}
                     </AppButton>
                     <AppButton
-                        variant="text"
+                        variant="tonal"
                         size="small"
                         :disabled="busy"
                         @click="startEditing(search)"
@@ -118,9 +118,9 @@
             <!-- Only the failed save is an alert; the draft's problem shows as it is typed. -->
             <span v-if="error" class="text-danger text-sm" role="alert">{{ error }}</span>
             <span v-else-if="draftError" class="text-danger text-sm">{{ draftError }}</span>
-            <span v-else-if="deleted" class="text-ink-soft flex items-center gap-1 text-sm">
+            <span v-else-if="deleted" class="text-ink-soft flex items-center gap-2 text-sm">
                 {{ $t('settings.jobSearchSettings.deleted', { name: deleted.name }) }}
-                <AppButton variant="text" size="small" :disabled="busy" @click="undoDelete">
+                <AppButton variant="tonal" size="small" :disabled="busy" @click="undoDelete">
                     {{ $t('settings.jobSearchSettings.undo') }}
                 </AppButton>
             </span>

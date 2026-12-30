@@ -6,7 +6,7 @@
                     {{ $t('settings.dataSettings.importTitle') }}
                 </h3>
             </div>
-            <AppButton variant="text" size="small" class="shrink-0" @click="importing = true">
+            <AppButton variant="tonal" size="small" class="shrink-0" @click="importing = true">
                 {{ $t('settings.dataSettings.importButton') }}
             </AppButton>
             <ImportApplicationsModal v-model="importing" />
@@ -24,7 +24,7 @@
                     {{ exportedText }}
                 </p>
             </div>
-            <AppButton variant="text" size="small" class="shrink-0" @click="openExport">
+            <AppButton variant="tonal" size="small" class="shrink-0" @click="openExport">
                 {{ $t('settings.dataSettings.exportButton') }}
             </AppButton>
             <DataExportDialog ref="exportDialog" @exported="exported = $event" />
@@ -46,7 +46,7 @@
                 </p>
             </div>
             <AppButton
-                variant="text"
+                variant="tonal"
                 size="small"
                 class="shrink-0"
                 :loading="backup.busy.value"
@@ -70,7 +70,7 @@
                 </p>
             </div>
             <AppButton
-                variant="text"
+                variant="tonal"
                 size="small"
                 class="shrink-0"
                 :loading="restore.busy.value"
@@ -95,6 +95,7 @@
                 </p>
             </div>
             <ConfirmButton
+                variant="tonal"
                 :label="$t('settings.dataSettings.purgeButton')"
                 :prompt="$t('settings.dataSettings.purgePrompt')"
                 :confirm-label="$t('common.delete')"
@@ -117,7 +118,7 @@
                 </p>
             </div>
             <AppButton
-                variant="text"
+                variant="tonal"
                 size="small"
                 class="shrink-0"
                 :loading="logs.busy.value"

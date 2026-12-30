@@ -21,7 +21,13 @@
                 <AppButton variant="text" size="small" type="button" @click="choose(null)">
                     {{ $t('common.cancel') }}
                 </AppButton>
-                <AppButton variant="tonal" size="small" type="submit" :disabled="!picked">
+                <AppButton
+                    variant="tonal"
+                    color="error"
+                    size="small"
+                    type="submit"
+                    :disabled="!picked"
+                >
                     {{ request.confirm }}
                 </AppButton>
             </div>

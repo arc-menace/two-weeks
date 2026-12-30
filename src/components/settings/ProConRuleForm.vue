@@ -95,8 +95,8 @@
             <WeightPicker v-model="model.weight" />
             <div class="ms-auto flex items-center gap-2">
                 <AppButton
-                    variant="tonal"
-                    :color="model.side === 'con' ? 'error' : 'primary'"
+                    variant="flat"
+                    color="primary"
                     size="small"
                     type="submit"
                     :loading="busy"

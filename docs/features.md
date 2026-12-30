@@ -103,6 +103,13 @@ UI text is quoted as it appears on screen, with the app's curly quotes written a
 - APP-21: Once `Setup.exe` has been installing on Windows for about 4 seconds, a borderless dark window shows
   the logo, "two weeks" and a looping progress bar, like the launch splash (APP-1), until the install is done.
   A faster install and an update show nothing.
+- APP-22: The button that saves, adds, creates, restores or answers yes is solid teal with white text in both
+  themes, including Save on a con rule. In a dialog that deletes, removes or discards something, that button
+  is red instead ("Delete document?", "Remove from templates?"). The timeline's "Mark as happened" is teal;
+  "Mark as not happened" is grey. The bars over a document (changed outside, template changes) keep grey
+  buttons.
+- APP-23: On the Settings page every text button has a visible fill without hovering, grey, or light red for a
+  red "Remove". Only "Cancel" and "Close" are bare text.
 
 ### Sidebar
 

@@ -36,14 +36,15 @@
             </p>
 
             <div class="flex justify-end gap-2">
-                <AppButton v-if="binding" variant="text" size="small" @click="retry">
+                <AppButton v-if="binding" variant="tonal" size="small" @click="retry">
                     {{ $t('common.retry') }}
                 </AppButton>
                 <AppButton variant="text" size="small" @click="choose(null)">
                     {{ $t('common.cancel') }}
                 </AppButton>
                 <AppButton
-                    variant="tonal"
+                    variant="flat"
+                    color="primary"
                     size="small"
                     :disabled="!binding || !!problem"
                     @click="choose(binding)"

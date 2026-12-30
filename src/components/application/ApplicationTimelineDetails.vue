@@ -119,7 +119,8 @@
             <div class="mt-2 flex flex-wrap items-center gap-2">
                 <AppButton
                     v-if="!savedStep"
-                    variant="tonal"
+                    :variant="isComplete(selected) ? 'tonal' : 'flat'"
+                    :color="isComplete(selected) ? undefined : 'primary'"
                     size="small"
                     :disabled="busy"
                     :style="{ anchorName: EARLIER_ANCHOR }"

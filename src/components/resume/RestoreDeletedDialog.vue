@@ -34,8 +34,8 @@
                         </span>
                     </span>
                     <AppButton
+                        variant="flat"
                         color="primary"
-                        variant="tonal"
                         size="small"
                         :disabled="busy"
                         @click="restore(doc)"

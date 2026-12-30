@@ -165,7 +165,9 @@
                                         >
                                             {{ $t('pages.settings.ai.providerHint') }}
                                         </p>
-                                        <p class="text-ink-faint mt-0.5 text-xs">
+                                        <p
+                                            class="text-ink-faint mt-0.5 flex flex-wrap items-center gap-x-2 text-xs"
+                                        >
                                             <!-- The local server's own section says whether it answers. -->
                                             <template
                                                 v-if="
@@ -188,7 +190,7 @@
                                                 }}
                                             </template>
                                             <AppButton
-                                                variant="text"
+                                                variant="tonal"
                                                 size="x-small"
                                                 :loading="checkingProviders"
                                                 @click="checkProviders"

@@ -11,7 +11,7 @@
             </div>
             <AppButton
                 class="mt-1 shrink-0"
-                variant="text"
+                variant="tonal"
                 size="small"
                 :disabled="busy"
                 @click="pick('other')"
@@ -40,11 +40,11 @@
                         </span>
                     </p>
                 </div>
-                <div class="flex shrink-0 gap-1">
+                <div class="flex shrink-0 gap-2">
                     <template v-if="folder.primary">
                         <AppButton
                             v-if="!folder.isDefault"
-                            variant="text"
+                            variant="tonal"
                             size="small"
                             :disabled="busy"
                             @click="useDefault"
@@ -52,7 +52,7 @@
                             {{ $t('settings.resumeFolderSettings.useDefault') }}
                         </AppButton>
                         <AppButton
-                            variant="text"
+                            variant="tonal"
                             size="small"
                             :disabled="busy"
                             @click="pick('primary')"
@@ -62,7 +62,7 @@
                     </template>
                     <template v-else>
                         <AppButton
-                            variant="text"
+                            variant="tonal"
                             size="small"
                             :disabled="busy || folder.missing"
                             @click="run(() => deviceStore.makePrimaryResumeFolder(folder.path))"
@@ -70,7 +70,7 @@
                             {{ $t('settings.resumeFolderSettings.makePrimary') }}
                         </AppButton>
                         <AppButton
-                            variant="text"
+                            variant="tonal"
                             size="small"
                             :disabled="busy"
                             @click="run(() => deviceStore.removeResumeFolder(folder.path))"
