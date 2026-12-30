@@ -84,7 +84,7 @@ export async function restore(
     const twin = kind === 'status' ? await statusNamedAs(app, id) : null
     const text = `Restored ${kind} ${shortId(id)}`
     return {
-        data: { kind, id, restored },
+        data: { kind, id, restored, ...(twin && { duplicateOf: twin.id }) },
         text: twin
             ? `${text}\nThere is another status named "${twin.status}". To remove it: two-weeks statuses delete ${shortId(twin.id)}`
             : text,

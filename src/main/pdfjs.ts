@@ -3,8 +3,15 @@
 // (sc-803). Main only reads text, so it needs no fonts.
 const NO_FONT_SCAN = 'DISABLE_SYSTEM_FONTS_LOAD'
 
-/** Loaded on first use: pdf.js is large. */
-export async function loadPdfjs() {
+let loading: ReturnType<typeof load> | undefined
+
+/** Loaded on first use: pdf.js is large. One shared load, so overlapping ones can't save each
+ *  other's setting as the one to put back. */
+export function loadPdfjs() {
+    return (loading ??= load())
+}
+
+async function load() {
     const before = process.env[NO_FONT_SCAN]
     process.env[NO_FONT_SCAN] = '1'
     try {

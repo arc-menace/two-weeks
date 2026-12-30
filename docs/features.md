@@ -4029,8 +4029,8 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   not be started: <reason>" instead.
 - CLI-199: On Windows, a CLI left from before an update starts the newest installed version.
 - CLI-207: `two-weeks --version` prints "two-weeks <version>", the CLI's own, without starting the app. (sc-803)
-- CLI-208: A flag's text can start with a dash when it has a space in it (`--description "- built it"`); otherwise
-  it needs `--description=-x`. (sc-803)
+- CLI-208: A flag's text can start with a dash when it has a space in it and doesn't read as a flag itself (`--description "- built it"`);
+  otherwise it needs `--description=-x`. (sc-803)
 - CLI-3: Launching the app normally while it runs headless opens its window. In dev the dock shows a
   headless app.
 - CLI-4: `status` never starts the app. Running, it prints "Running headless (pid N)," or "Running
@@ -4340,7 +4340,7 @@ it starting the app. Messages about the app starting go to stderr; a command's o
 - CLI-93: `restore <kind> <id>` with an unknown kind prints 'Can't restore "<kind>". Kinds: <list>'
   (exit 2), and with an id that isn't deleted "Nothing to restore: no deleted <kind> with id <id>".
   It prints "Restored <kind> <id>", and for a status with the name of another, as after `statuses reset`, "There is
-  another status named "<name>". To remove it: two-weeks statuses delete <id>" on the next line (sc-803).
+  another status named "<name>". To remove it: two-weeks statuses delete <id>" on the next line, with that status's id as `duplicateOf` in `--json` (sc-803).
 - CLI-168: A printed "Undo with: two-weeks restore …" works for 30 days after the delete, across app
   restarts; after that the row is gone (BG-7) and it prints CLI-93's "Nothing to restore: no deleted
   <kind> with id <id>".

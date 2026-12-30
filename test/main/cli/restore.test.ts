@@ -124,7 +124,9 @@ describe('restore', () => {
 
         await app.call('applicationStatusOption:delete', old.id)
         const live = await makeApplicationStatusOption({ status: 'applied' })
-        expect((await restore(app, 'status', old.id, {})).text).toBe(
+        const again = await restore(app, 'status', old.id, {})
+        expect(again.data).toMatchObject({ duplicateOf: live.id })
+        expect(again.text).toBe(
             `Restored status ${old.id.slice(0, 8)}\nThere is another status named "applied". To remove it: two-weeks statuses delete ${live.id.slice(0, 8)}`,
         )
     })

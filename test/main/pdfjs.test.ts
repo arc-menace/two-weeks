@@ -10,20 +10,34 @@ vi.mock('pdfjs-dist/legacy/build/pdf.mjs', () => {
     return { getDocument: vi.fn(), OPS: {} }
 })
 
-import { loadPdfjs } from '../../src/main/pdfjs'
+async function freshLoader() {
+    vi.resetModules()
+    return (await import('../../src/main/pdfjs')).loadPdfjs
+}
 
 afterEach(() => vi.unstubAllEnvs())
 
 describe('loading pdf.js in main', () => {
     it('turns the font scan off for the load only', async () => {
         vi.stubEnv('DISABLE_SYSTEM_FONTS_LOAD', undefined)
-        await loadPdfjs()
+        await (
+            await freshLoader()
+        )()
         expect(seen.flag).toBe('1')
         expect(process.env.DISABLE_SYSTEM_FONTS_LOAD).toBeUndefined()
 
         vi.stubEnv('DISABLE_SYSTEM_FONTS_LOAD', 'mine')
-        await loadPdfjs()
+        await (
+            await freshLoader()
+        )()
         expect(process.env.DISABLE_SYSTEM_FONTS_LOAD).toBe('mine')
+    })
+
+    it('leaves the environment as it was when two first loads overlap', async () => {
+        vi.stubEnv('DISABLE_SYSTEM_FONTS_LOAD', undefined)
+        const loadPdfjs = await freshLoader()
+        await Promise.all([loadPdfjs(), loadPdfjs()])
+        expect(process.env.DISABLE_SYSTEM_FONTS_LOAD).toBeUndefined()
     })
 
     it('happens nowhere else in main', async () => {

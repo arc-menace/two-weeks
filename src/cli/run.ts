@@ -93,7 +93,8 @@ export type CliDeps = {
 }
 
 /** `--notes "- built"` as `--notes=- built`, since parseArgs takes a value starting with a dash for
- *  a flag. Only text with a space in it, which no flag has, so a forgotten value is still caught. */
+ *  a flag. Only text with a space in it that isn't itself a flag (`--title=New title`), so a
+ *  forgotten value is still caught. */
 function joinDashedText(argv: string[], options: Options = {}): string[] {
     const args: string[] = []
     for (let i = 0; i < argv.length; i++) {
@@ -101,13 +102,15 @@ function joinDashedText(argv: string[], options: Options = {}): string[] {
         if (arg === '--') return [...args, ...argv.slice(i)]
         const next = argv[i + 1]
         const takesText = arg.startsWith('--') && options[arg.slice(2)]?.type === 'string'
-        if (takesText && next?.startsWith('-') && /\s/.test(next)) {
+        if (takesText && next !== undefined && isDashedText(next)) {
             args.push(`${arg}=${next}`)
             i++
         } else args.push(arg)
     }
     return args
 }
+
+const isDashedText = (arg: string) => /^-.*\s/s.test(arg) && !/^--?[\w-]+(=|$)/.test(arg)
 
 /** Runs one CLI invocation and resolves its exit code. */
 export async function runCli(argv: string[], deps: CliDeps): Promise<number> {

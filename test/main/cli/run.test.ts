@@ -275,7 +275,8 @@ describe('usage errors', () => {
         const r = await cli(['things', 'list', '--tag', '- built it', '--all'], { commands })
         expect(r.code).toBe(0)
         expect(runs.list.mock.calls[0]![2]).toMatchObject({ tag: ['- built it'], all: true })
-        expect((await cli(['things', 'list', '--tag', '--all'], { commands })).code).toBe(2)
+        for (const flag of ['--all', '--tag=two words', '-t=two words'])
+            expect((await cli(['things', 'list', '--tag', flag], { commands })).code).toBe(2)
     })
 
     it("refuse a flag the command doesn't take, with that command's usage", async () => {
