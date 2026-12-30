@@ -2079,11 +2079,11 @@ covers AI off, signed out and a provider that can't list its models.
 ### T-RES-18: Outside edits, deletes and renames
 
 **Manual:** [ ] · **Automated UI:** Partial — DocumentDiskNotice.test.ts, ResumesPage.test.ts
-**Covers:** RES-58, RES-60–63, RES-97
+**Covers:** RES-58, RES-60–63, RES-97, RES-397
 
 - [ ] In Explorer, add, rename and delete documents → panel updates within about a second.
 - [ ] Edit an open clean document in another editor → tab shows the new text, stays clean, PDF re-renders.
-- [ ] Same with unsaved edits in the app → edits stay; bar "This file was changed outside the app while you had unsaved edits." with "Compare", "Take theirs", "Keep mine".
+- [ ] Same with unsaved edits in the app → edits stay; bar "This file was changed outside the app while you had unsaved edits." with "Compare", "Take theirs", "Keep mine". Narrow the pane → the three buttons drop below the message together.
 - [ ] "Compare" → side-by-side "On disk" / "Your edits", button reads "Hide changes". "Take theirs" → disk text, clean; one undo brings edits back.
 - [ ] Repeat conflict, "Keep mine" → bar hides, dot stays even after undoing all; Mod+S overwrites the file. Next conflict opens on the editor, not the diff.
 - [ ] Delete an open document's folder outside → "This file was deleted or moved outside the app. Your text is still here." with "Save as…" and "Save". "Save" → written back with Classic `style.typ`.

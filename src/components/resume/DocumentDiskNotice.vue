@@ -12,54 +12,63 @@
             <IconWarning class="text-warning h-4 w-4 flex-none" aria-hidden="true" />
             <span v-if="message" class="min-w-0 wrap-anywhere">{{ message }}</span>
         </span>
-        <template v-if="doc.conflict !== null && replacedBy">
-            <AppButton variant="tonal" size="small" @click="emit('takeTheirs')">{{
-                $t('resume.documentDiskNotice.takeTheirs')
-            }}</AppButton>
-        </template>
-        <template v-else-if="doc.conflict !== null">
-            <AppButton variant="tonal" size="small" @click="emit('update:comparing', !comparing)">
-                {{
-                    comparing
-                        ? $t('resume.documentDiskNotice.hideChanges')
-                        : $t('resume.documentDiskNotice.compare')
-                }}
+        <form
+            v-if="doc.conflict === null && naming"
+            class="flex min-w-0 flex-1 items-center gap-2"
+            @submit.prevent="submit"
+        >
+            <label :for="inputId" class="flex-none">{{
+                $t('resume.documentDiskNotice.saveAsLabel')
+            }}</label>
+            <input
+                :id="inputId"
+                ref="input"
+                v-model="name"
+                class="border-line bg-card text-ink min-w-0 flex-1 rounded border-[1px] border-solid px-2 py-0.5 text-sm"
+                @keydown.escape.prevent="naming = false"
+            />
+            <AppButton variant="tonal" size="small" type="button" @click="naming = false">
+                {{ $t('common.cancel') }}
             </AppButton>
-            <AppButton variant="tonal" size="small" @click="emit('takeTheirs')">{{
-                $t('resume.documentDiskNotice.takeTheirs')
-            }}</AppButton>
-            <AppButton variant="tonal" size="small" @click="emit('keepMine')">{{
-                $t('resume.documentDiskNotice.keepMine')
-            }}</AppButton>
-        </template>
-        <template v-else-if="naming">
-            <form class="flex min-w-0 flex-1 items-center gap-2" @submit.prevent="submit">
-                <label :for="inputId" class="flex-none">{{
-                    $t('resume.documentDiskNotice.saveAsLabel')
-                }}</label>
-                <input
-                    :id="inputId"
-                    ref="input"
-                    v-model="name"
-                    class="border-line bg-card text-ink min-w-0 flex-1 rounded border-[1px] border-solid px-2 py-0.5 text-sm"
-                    @keydown.escape.prevent="naming = false"
-                />
-                <AppButton variant="tonal" size="small" type="button" @click="naming = false">
-                    {{ $t('common.cancel') }}
+            <AppButton variant="tonal" size="small" type="submit" :disabled="!name.trim()">
+                {{ $t('common.save') }}
+            </AppButton>
+        </form>
+        <!-- One item, so the buttons wrap below the message together. -->
+        <div v-else class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <template v-if="doc.conflict !== null && replacedBy">
+                <AppButton variant="tonal" size="small" @click="emit('takeTheirs')">{{
+                    $t('resume.documentDiskNotice.takeTheirs')
+                }}</AppButton>
+            </template>
+            <template v-else-if="doc.conflict !== null">
+                <AppButton
+                    variant="tonal"
+                    size="small"
+                    @click="emit('update:comparing', !comparing)"
+                >
+                    {{
+                        comparing
+                            ? $t('resume.documentDiskNotice.hideChanges')
+                            : $t('resume.documentDiskNotice.compare')
+                    }}
                 </AppButton>
-                <AppButton variant="tonal" size="small" type="submit" :disabled="!name.trim()">
-                    {{ $t('common.save') }}
-                </AppButton>
-            </form>
-        </template>
-        <template v-else>
-            <AppButton variant="tonal" size="small" @click="startNaming">{{
-                $t('resume.documentDiskNotice.saveAs')
-            }}</AppButton>
-            <AppButton variant="tonal" size="small" @click="emit('save')">{{
-                $t('common.save')
-            }}</AppButton>
-        </template>
+                <AppButton variant="tonal" size="small" @click="emit('takeTheirs')">{{
+                    $t('resume.documentDiskNotice.takeTheirs')
+                }}</AppButton>
+                <AppButton variant="tonal" size="small" @click="emit('keepMine')">{{
+                    $t('resume.documentDiskNotice.keepMine')
+                }}</AppButton>
+            </template>
+            <template v-else>
+                <AppButton variant="tonal" size="small" @click="startNaming">{{
+                    $t('resume.documentDiskNotice.saveAs')
+                }}</AppButton>
+                <AppButton variant="tonal" size="small" @click="emit('save')">{{
+                    $t('common.save')
+                }}</AppButton>
+            </template>
+        </div>
     </div>
 </template>
 
