@@ -3,16 +3,18 @@
         role="status"
         class="bg-ai-50 border-line flex flex-none flex-wrap items-center gap-x-3 gap-y-1 border-0 border-b-[1px] border-solid px-3 py-1.5 text-sm"
     >
-        <span class="min-w-0 flex-1">
+        <span class="min-w-0 flex-auto">
             {{ $t('resume.resumeBuildBanner.message') }}
         </span>
-        <AppButton color="error" variant="text" size="small" @click="emit('discard')">
-            <IconTrash class="me-1.5 h-3 w-3" aria-hidden="true" />
-            {{ $t('common.discard') }}
-        </AppButton>
-        <AppButton color="primary" variant="text" size="small" @click="emit('keep')">
-            {{ $t('common.keep') }}
-        </AppButton>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <AppButton color="error" variant="tonal" size="small" @click="emit('discard')">
+                <IconTrash class="me-1.5 h-3 w-3" aria-hidden="true" />
+                {{ $t('common.discard') }}
+            </AppButton>
+            <AppButton color="primary" variant="flat" size="small" @click="emit('keep')">
+                {{ $t('common.keep') }}
+            </AppButton>
+        </div>
     </div>
 </template>
 

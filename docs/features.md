@@ -3092,6 +3092,9 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
 - RES-384: In a narrow pane the bar over proposed edits (RES-352) wraps: from 360px wide, in every
   language, its text never runs under the "Side by side" switch, and "Reject all" and "Accept all" stay
   on one line together.
+- RES-397: When a bar over a document (RES-61, RES-62, RES-111, "Keep this new resume?") is too narrow for its
+  message and buttons on one line, the message takes the full width and the buttons wrap below it together. The
+  warning icon on the RES-61 and RES-62 bars stays beside the message.
 - RES-360: Edits a reply makes while the Documents page is away (RES-240) wait for review when the page
   opens the document again; if the file changed meanwhile (a Discard, another program), the diff
   follows it as RES-357.

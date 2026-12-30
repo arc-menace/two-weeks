@@ -4,37 +4,42 @@
         role="status"
         class="bg-brand-50 border-line flex flex-none flex-wrap items-center gap-x-3 gap-y-1 border-0 border-b-[1px] border-solid px-3 py-1.5 text-sm"
     >
-        <span class="min-w-0 flex-1">
+        <!-- Not flex-1: its zero basis squeezes the text beside the buttons instead of wrapping them. -->
+        <span class="min-w-0 flex-auto wrap-anywhere">
             {{ $t('resume.templateChangesBanner.changed', { name: changes.templateName }) }}
         </span>
         <span v-if="error" role="alert" class="text-danger">{{ error }}</span>
-        <!-- Text and style are separate changes with separate fixes (sc-415). -->
-        <span v-if="changes.text" class="flex items-center gap-1">
-            {{ $t('resume.templateChangesBanner.textChanged') }}
-            <AppButton variant="text" size="small" @click="dialog?.showModal()">{{
-                $t('resume.templateChangesBanner.review')
-            }}</AppButton>
-        </span>
-        <span v-if="changes.style" class="flex items-center gap-1">
-            {{ $t('resume.templateChangesBanner.styleChanged') }}
-            <AppButton
-                variant="text"
-                size="small"
-                :disabled="styleLocked"
-                :title="styleDirty ? $t('resume.styleHeader.saveFirst') : undefined"
-                @click="
-                    emit('updateStyle', {
-                        templatePath: changes.templatePath,
-                        templateName: changes.templateName,
-                        edited: changes.styleEdited,
-                    })
-                "
-                >{{ $t('resume.templateChangesBanner.updateStyle') }}</AppButton
-            >
-        </span>
-        <AppButton color="primary" variant="text" size="small" @click="markUpToDate">
-            {{ $t('resume.templateChangesBanner.markUpToDate') }}
-        </AppButton>
+        <!-- One item, so the buttons wrap below the message together. -->
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <!-- Text and style are separate changes with separate fixes (sc-415). -->
+            <span v-if="changes.text" class="flex items-center gap-2">
+                {{ $t('resume.templateChangesBanner.textChanged') }}
+                <AppButton variant="tonal" size="small" @click="dialog?.showModal()">{{
+                    $t('resume.templateChangesBanner.review')
+                }}</AppButton>
+            </span>
+            <span v-if="changes.style" class="flex items-center gap-2">
+                {{ $t('resume.templateChangesBanner.styleChanged') }}
+                <AppButton
+                    variant="tonal"
+                    size="small"
+                    :disabled="styleLocked"
+                    :title="styleDirty ? $t('resume.styleHeader.saveFirst') : undefined"
+                    @click="
+                        emit('updateStyle', {
+                            templatePath: changes.templatePath,
+                            templateName: changes.templateName,
+                            edited: changes.styleEdited,
+                        })
+                    "
+                    >{{ $t('resume.templateChangesBanner.updateStyle') }}</AppButton
+                >
+            </span>
+            <!-- Not primary: its teal nearly disappears on the bar's tint in dark mode. -->
+            <AppButton variant="tonal" size="small" @click="markUpToDate">
+                {{ $t('resume.templateChangesBanner.markUpToDate') }}
+            </AppButton>
+        </div>
     </div>
     <!-- Native <dialog> for the same reasons as NewCompanyModal. -->
     <dialog
