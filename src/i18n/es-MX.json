@@ -2339,6 +2339,7 @@
                 "data": "Datos",
                 "commandLine": "Línea de comandos",
                 "browserExtension": "Extensión del navegador",
+                "safariExtension": "Extensión de Safari",
                 "support": "Apoyo",
                 "about": "Acerca de"
             },
@@ -2353,6 +2354,7 @@
                 "data": "Datos",
                 "commandLine": "Línea de comandos",
                 "browserExtension": "Extensión del navegador",
+                "safariExtension": "Extensión de Safari",
                 "support": "Apoya a two weeks",
                 "about": "Acerca de"
             },
@@ -3125,6 +3127,14 @@
             "moveFirst": "Mueve two weeks a tu carpeta Aplicaciones para usar el comando two-weeks en una terminal.",
             "package": "Tu gestor de paquetes instaló el comando two-weeks.",
             "packageBoth": "Tu gestor de paquetes instaló el comando two-weeks, y {name} como nombre corto."
+        },
+        "safariExtensionSettings": {
+            "title": "Guardar vacantes desde Safari",
+            "hint": "Agrega a Safari un botón de two weeks que guarda la vacante que tienes abierta. Activa two weeks en la configuración de Safari que se abre.",
+            "open": "Abrir la configuración de Safari…",
+            "unsupported": "La extensión de Safari viene con la app instalada.",
+            "moveFirst": "Mueve two weeks a tu carpeta Aplicaciones para usar su extensión de Safari.",
+            "oldSafari": "La extensión de Safari necesita Safari {needed} o posterior, y esta Mac tiene {version}. Actualiza Safari o macOS para usarla."
         },
         "dataSettings": {
             "importTitle": "Importar postulaciones",
@@ -4908,6 +4918,9 @@
             "shortName": "Un nombre corto lleva letras minúsculas, números, - y _, empieza con una letra y no puede ser two-weeks.",
             "taken": "“{name}” ya ejecuta {file}.",
             "failed": "No se pudo cambiar el comando. El motivo está en el registro de la app."
+        },
+        "safariExtension": {
+            "settingsNotOpened": "No se pudo abrir la configuración de Safari. Abre Safari y busca en Configuración > Extensiones."
         },
         "import": {
             "session": {

@@ -163,6 +163,7 @@ import type { ValidationResult } from './resumeValidation'
 import type { UpdatePreview, UpdateState } from './appUpdate'
 import type { BrowserChange, BrowserConnections } from './browserExtension'
 import type { CommandLineChange, CommandLineState } from './commandLine'
+import type { SafariExtensionState } from './safariExtension'
 
 /** Usage only: set by the journal's resume import, whose saves aren't counted as adds (sc-750). */
 type Imported = true
@@ -806,6 +807,10 @@ export type IpcContract = {
     'app:browserConnections': () => Promise<BrowserConnections>
     /** Connects or disconnects one, and answers with what is true now. */
     'app:setBrowserConnection': (change: BrowserChange) => Promise<BrowserConnections>
+    /** macOS: whether this copy's Safari extension can be turned on (shared/safariExtension.ts). */
+    'app:safariExtension': () => Promise<SafariExtensionState>
+    /** Opens Safari's settings at the extension. */
+    'app:openSafariExtensionSettings': () => Promise<void>
     /** Developer features: the recent log lines main keeps; new ones arrive on 'dev:log'. */
     'dev:logs': () => Promise<LogSnapshot>
     /** Developer features: opens the log window, or focuses it. */
@@ -1203,6 +1208,8 @@ export const apiChannels = {
     setCommandLine: 'app:setCommandLine',
     getBrowserConnections: 'app:browserConnections',
     setBrowserConnection: 'app:setBrowserConnection',
+    getSafariExtension: 'app:safariExtension',
+    openSafariExtensionSettings: 'app:openSafariExtensionSettings',
     getLogs: 'dev:logs',
     openLogWindow: 'dev:openLogWindow',
     getDevThrottle: 'dev:throttle',

@@ -2339,6 +2339,7 @@
                 "data": "Data",
                 "commandLine": "Command line",
                 "browserExtension": "Browser extension",
+                "safariExtension": "Safari extension",
                 "support": "Support",
                 "about": "About"
             },
@@ -2353,6 +2354,7 @@
                 "data": "Data",
                 "commandLine": "Command line",
                 "browserExtension": "Browser extension",
+                "safariExtension": "Safari extension",
                 "support": "Support two weeks",
                 "about": "About"
             },
@@ -3125,6 +3127,14 @@
             "moveFirst": "Move two weeks to your Applications folder to use the two-weeks command in a terminal.",
             "package": "Your package manager installed the two-weeks command.",
             "packageBoth": "Your package manager installed the two-weeks command, and {name} for short."
+        },
+        "safariExtensionSettings": {
+            "title": "Save job listings from Safari",
+            "hint": "Adds a two weeks button to Safari that saves the job listing you have open. Turn on two weeks in the Safari settings this opens.",
+            "open": "Open Safari settings…",
+            "unsupported": "The Safari extension comes with the installed app.",
+            "moveFirst": "Move two weeks to your Applications folder to use its Safari extension.",
+            "oldSafari": "The Safari extension needs Safari {needed} or later, and this Mac has {version}. Update Safari or macOS to use it."
         },
         "dataSettings": {
             "importTitle": "Import applications",
@@ -4908,6 +4918,9 @@
             "shortName": "A short name is lowercase letters, numbers, - and _, starting with a letter, and not two-weeks.",
             "taken": "“{name}” already runs {file}.",
             "failed": "Couldn't change the command. The app log has the reason."
+        },
+        "safariExtension": {
+            "settingsNotOpened": "Couldn't open Safari's settings. Open Safari and look under Settings > Extensions."
         },
         "import": {
             "session": {

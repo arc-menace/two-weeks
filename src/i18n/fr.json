@@ -2339,6 +2339,7 @@
                 "data": "Données",
                 "commandLine": "Ligne de commande",
                 "browserExtension": "Extension de navigateur",
+                "safariExtension": "Extension Safari",
                 "support": "Soutien",
                 "about": "À propos"
             },
@@ -2353,6 +2354,7 @@
                 "data": "Données",
                 "commandLine": "Ligne de commande",
                 "browserExtension": "Extension de navigateur",
+                "safariExtension": "Extension Safari",
                 "support": "Soutenir two weeks",
                 "about": "À propos"
             },
@@ -3125,6 +3127,14 @@
             "moveFirst": "Déplacez two weeks dans votre dossier Applications pour utiliser la commande two-weeks dans un terminal.",
             "package": "Votre gestionnaire de paquets a installé la commande two-weeks.",
             "packageBoth": "Votre gestionnaire de paquets a installé la commande two-weeks, et {name} en version courte."
+        },
+        "safariExtensionSettings": {
+            "title": "Enregistrer des offres depuis Safari",
+            "hint": "Ajoute à Safari un bouton two weeks qui enregistre l’offre ouverte. Activez two weeks dans les réglages de Safari qui s’ouvrent.",
+            "open": "Ouvrir les réglages de Safari…",
+            "unsupported": "L’extension Safari est fournie avec l’application installée.",
+            "moveFirst": "Déplacez two weeks dans votre dossier Applications pour utiliser son extension Safari.",
+            "oldSafari": "L’extension Safari nécessite Safari {needed} ou une version ultérieure, et ce Mac a la version {version}. Mettez à jour Safari ou macOS pour l’utiliser."
         },
         "dataSettings": {
             "importTitle": "Importer des candidatures",
@@ -4908,6 +4918,9 @@
             "shortName": "Un nom court se compose de minuscules, de chiffres, de - et de _, commence par une lettre et n’est pas two-weeks.",
             "taken": "« {name} » lance déjà {file}.",
             "failed": "Impossible de modifier la commande. La raison figure dans le journal de l’application."
+        },
+        "safariExtension": {
+            "settingsNotOpened": "Impossible d’ouvrir les réglages de Safari. Ouvrez Safari et regardez dans Réglages > Extensions."
         },
         "import": {
             "session": {

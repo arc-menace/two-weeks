@@ -21,6 +21,7 @@ import {
     FIREFOX_EXTENSION_ID,
     NATIVE_HOST_NAME,
 } from '../../../src/shared/browserExtension'
+import { SAFARI_HOST_SCRIPT } from '../../../src/shared/safariExtension'
 import { setupTestDb, testDir } from '../helpers/db'
 import {
     makeApplicationTracker,
@@ -273,12 +274,12 @@ describe("the Safari build's names, repeated in its Swift", () => {
     const named = (name: string) => new RegExp(`const ${name} = '([^']+)'`).exec(setup)?.[1]
 
     it('opens the settings of the extension the setup builds', () => {
-        const app = read('extension/safari/App/main.swift')
+        const app = read('extension/safari/DevApp/main.swift')
         expect(app).toContain(`let extensionId = "${named('APP_ID')}.extension"`)
     })
 
-    it('runs the host script the setup writes', () => {
+    it('runs the host script the app and the setup write', () => {
         const handler = read('extension/safari/Extension/SafariWebExtensionHandler.swift')
-        expect(handler).toContain(`let hostScript = "${named('HOST_SCRIPT')}"`)
+        expect(handler).toContain(`let hostScript = "${SAFARI_HOST_SCRIPT}"`)
     })
 })

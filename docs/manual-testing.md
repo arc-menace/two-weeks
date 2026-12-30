@@ -2462,7 +2462,7 @@ says so.
 **Covers:** SET-35–41, SET-78, SET-79
 
 - [ ] Open Settings → no visible "Settings" title; the first heading is "General". With a screen reader (or the accessibility tree in DevTools) the page heading is "Settings".
-- [ ] Scroll the page → groups in order General, Job searches, Application statuses, Default calendar, Auto pros and cons, Resume checks, Keyboard shortcuts, AI features, Data, Support two weeks, About.
+- [ ] Scroll the page → groups in order General, Job searches, Application statuses, Default calendar, Auto pros and cons, Resume checks, Keyboard shortcuts, AI features, Data, Command line, Browser extension, Safari extension (macOS only), Support two weeks, About.
 - [ ] Left rail (nav "Settings sections") shows the rail labels as dots on a line; scroll slowly → the filled dot follows the group being read; scroll to the very bottom → "About" is current.
 - [ ] Click "Calendar" in the rail → page scrolls to "Default calendar" and its heading has focus. Click "About" → it stays current although it can't reach the top.
 - [ ] Hover each switch row (General switches, Application goal, Mark quiet applications as ghosted, each resume check, "Use my own prompt", the "AI features" heading, "Developer features", "Share anonymous usage data") → the whole row tints.
@@ -3339,6 +3339,23 @@ Keep the window open beside the shell where a step says "window".
 
 **Not automated:** a real browser, an installed build, an update.
 
+## Browser extension
+
+### T-EXT-1: Safari extension in the installed Mac app
+
+**Manual:** [ ] · **Automated UI:** Partial — SafariExtensionSettings.test.ts, extension/popup.test.ts
+**Not automated:** everything in Safari itself, the signature and the update.
+**Covers:** SET-127, SET-128, EXT-7, EXT-17
+**Setup:** A signed, notarized release build (the workflow's dry run from `main` makes one) in Applications, on a Mac where Safari's Developer > "Allow unsigned extensions" is off. Remove a checkout's extension first: `npm run extension:safari -- --remove`.
+
+- [ ] Run the app from the disk image → Settings > "Safari extension" asks to move it to Applications. Move it and open it → "Open Safari settings…" shows.
+- [ ] Click it → Safari opens its settings at "two weeks". Turn it on, quit and reopen Safari → it is still on.
+- [ ] With the app open, click the two weeks button on a job listing, then "Save" → the application is in the app.
+- [ ] Quit the app, open another listing, "Save" → "Saved …", and "Open two weeks" shows the application.
+- [ ] Update the app to a newer build and open it once → the extension is still on, and both saves above still work.
+- [ ] On an Intel Mac, or with the app opened under Rosetta: turn it on and save once.
+- [ ] On a Mac with Safari older than 18.4 → the group shows the version it needs and no button.
+
 ## Not testable by hand
 
 These IDs have no flow: each needs a state you can't reach from the app or the CLI.
@@ -3575,6 +3592,7 @@ Every `.vue` file under `src/components/` and `src/pages/`, and the flows that r
 | `settings/ProfileLinkSettings.vue` | T-SET-2 |
 | `settings/ResumeFolderSettings.vue` | T-SHELL-3, T-SET-3, T-BG-4 |
 | `settings/ResumeValidationSettings.vue` | T-SET-9, T-CLI-11 |
+| `settings/SafariExtensionSettings.vue` | T-EXT-1 |
 | `settings/SettingsGroup.vue` | T-SET-1 |
 | `settings/SettingsRail.vue` | T-SET-1 |
 | `settings/SettingsSaveStatus.vue` | T-SET-1 |

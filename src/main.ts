@@ -55,6 +55,7 @@ import {
     handleBrowserInstallerEvent,
     refreshBrowserConnections,
 } from './main/app/browserConnections'
+import { refreshSafariExtension } from './main/app/safariExtension'
 import { captureConsole, initLogFile } from './main/logging/logStore'
 import { initBugReport } from './main/bugReport'
 import { initLocale, t } from './i18n'
@@ -305,6 +306,7 @@ async function bootstrap() {
         startUpdates(device.updateChecksEnabled)
         refreshCommandLine()
         refreshBrowserConnections()
+        refreshSafariExtension()
         void RestoreResearchJobs((jobs) => emit('ai:researchJobsChanged', jobs))
         await startGhostSweeps()
         sweepCaches()

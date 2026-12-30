@@ -1420,6 +1420,8 @@ export const PARAMS: { [K in keyof IpcContract]: ParamChecks<Parameters<IpcContr
     'app:setBrowserConnection': [
         ['change', object<BrowserChange>({ browser: oneOf(...BROWSERS), on: bool })],
     ],
+    'app:safariExtension': [],
+    'app:openSafariExtensionSettings': [],
     'dev:logs': [],
     'dev:openLogWindow': [],
     'dev:throttle': [],

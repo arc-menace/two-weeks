@@ -358,6 +358,8 @@ export type WindowChannel =
     | 'app:setCommandLine'
     | 'app:browserConnections'
     | 'app:setBrowserConnection'
+    | 'app:safariExtension'
+    | 'app:openSafariExtensionSettings'
     | 'dev:logs'
     | 'dev:openLogWindow'
     | 'dev:throttle'

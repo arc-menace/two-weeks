@@ -29,7 +29,8 @@ export function macConflict(name: string, bin = MAC_BIN): string | null {
     return exists(file) && !isOurs(file) ? file : null
 }
 
-const quoted = (text: string) => `'${text.replaceAll("'", `'\\''`)}'`
+/** For a POSIX shell. */
+export const quoted = (text: string) => `'${text.replaceAll("'", `'\\''`)}'`
 
 /** One shell command, so macOS asks for the password once: removes our links in `stale`, links each of `names`.
  *  Null when nothing would change, so the user is asked for no password. */

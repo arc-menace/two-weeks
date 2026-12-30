@@ -1,5 +1,6 @@
-// The app Safari requires around its extension. Opening it registers the extension; it says
-// whether Safari has it turned on and offers Safari's settings. See docs/extension.md.
+// The app Safari requires around a checkout's extension; the installed app carries its own.
+// Opening it registers the extension; it says whether Safari has it turned on and offers
+// Safari's settings. See docs/extension.md.
 import AppKit
 import SafariServices
 

@@ -98,6 +98,7 @@ import {
 } from '../app/autoUpdate'
 import { GetBrowserConnections, SetBrowserConnection } from '../app/browserConnections'
 import { GetCommandLine, SetCommandLine } from '../app/commandLine'
+import { GetSafariExtension, OpenSafariExtensionSettings } from '../app/safariExtension'
 import { emit, openLogWindow } from '../app/window'
 import { GetLogs, OpenLogFolder } from '../logging/logStore'
 import { captureErrorParts, captureException } from '../telemetry/telemetry'
@@ -502,6 +503,8 @@ export function registerIpc(getWindow: () => BrowserWindow | null) {
     wrap('app:setCommandLine', SetCommandLine)
     wrap('app:browserConnections', GetBrowserConnections)
     wrap('app:setBrowserConnection', SetBrowserConnection)
+    wrap('app:safariExtension', GetSafariExtension)
+    wrap('app:openSafariExtensionSettings', OpenSafariExtensionSettings)
     wrap('dev:logs', GetLogs)
     wrap('dev:openLogWindow', () => {
         openLogWindow()
