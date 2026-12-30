@@ -137,6 +137,10 @@ search. A board that puts the job in a changing query parameter reads as not sav
 **The background script answers with `sendResponse`, not a returned promise.** Chrome is still rolling out
 promise replies, so in some copies of 148 and later the popup would get no answer.
 
+**The stores get zips made by `npm run extension:package`** (`out/extension/`), not `extension/web/` as it is. Edge's
+refuses the manifest's `key` and `background.scripts`, which the shared one needs for the fixed id and for Firefox, so
+each zip's manifest leaves out what its store has no use for. Raise the manifest's `version` before each upload.
+
 **Plain scripts, no build.** Five small files the browsers load as they are, so trying a change is a
 reload on the browser's extensions page (Safari needs `npm run extension:safari` again). Its text is English in the files, outside the message catalog. Its
 icon is the app's logo on a light tile, so it shows on a dark toolbar; not one of the vendored icons.
