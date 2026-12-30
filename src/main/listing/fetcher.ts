@@ -11,7 +11,7 @@ import { trimListingHtml, type ListingPage } from './trimListingHtml'
 // Truncated rather than rejected: a page past this is mostly scripts, and the
 // listing itself comes before the footer. Parsing is synchronous on main's
 // thread, about 0.35s per MB of markup.
-const MAX_HTML_BYTES = 2 * 1024 * 1024
+export const MAX_HTML_BYTES = 2 * 1024 * 1024
 // JSON can't be read truncated, so past this it is refused.
 export const MAX_JSON_BYTES = 2 * 1024 * 1024
 

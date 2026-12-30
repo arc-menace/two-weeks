@@ -185,7 +185,12 @@ describe('help', () => {
 
 describe('--version', () => {
     it("prints the CLI's version without connecting, after a command too", async () => {
-        for (const argv of [['--version'], ['apps', 'list', '--version'], ['mcp', '--version']]) {
+        for (const argv of [
+            ['--version'],
+            ['apps', 'list', '--version'],
+            ['mcp', '--version'],
+            ['native-host', '--version'],
+        ]) {
             const r = await cli(argv)
             expect(r.code).toBe(0)
             expect(r.stdout).toBe('two-weeks 9.9.9')

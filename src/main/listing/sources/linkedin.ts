@@ -25,6 +25,7 @@ export function linkedInJobId(url: URL): string | null {
 
 export const linkedin: ListingSource = {
     matches: (url) => linkedInJobId(url) !== null,
+    appHost: HOST,
 
     async read(url, fetcher, now) {
         const guest = new URL(

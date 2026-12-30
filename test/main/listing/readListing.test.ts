@@ -3,12 +3,13 @@
 // source claims and what it requests, and the merge order between layers.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { AppError } from '../../../src/main/handlers/shared'
 import type { Fetcher } from '../../../src/main/listing/fetcher'
 import {
     mergeListings,
     readListing,
+    readSentPage,
     type ListingAiReader,
 } from '../../../src/main/listing/parseListing'
 import { basePackage } from '../../../src/main/listing/pay'
@@ -1134,5 +1135,77 @@ describe('the AI layer', () => {
         await expect(
             readWith({ [JOB_URL]: '<html><body></body></html>' }, JOB_URL, {}),
         ).rejects.toThrow('There was nothing on that page to read')
+    })
+})
+
+describe('a page the browser sent', () => {
+    const ASHBY = 'https://jobs.ashbyhq.com/ramp/34413f8d-26bf-4bbc-8ade-eb309a0e2245'
+    const GREENHOUSE_PAGE = 'https://job-boards.greenhouse.io/anthropic/jobs/4461450008'
+    const SENT =
+        '<html><head><title>Jobs</title></head><body><h1>Account Executive</h1></body></html>'
+
+    const readSent = (url: string, html: string, routes: Record<string, string> = {}) => {
+        const fake = fakeFetcher(routes)
+        return readSentPage(new URL(url), html, fake.fetcher, NOW).then((listing) => ({
+            listing,
+            ...fake,
+        }))
+    }
+
+    it('is read in place of a request for its url', async () => {
+        const { listing, requested } = await readSent(ASHBY, fixture('ashby.html'))
+        expect(requested).toEqual([])
+        expect(listing).toMatchObject({ jobTitle: 'Security Engineer, Cloud', companyName: 'Ramp' })
+    })
+
+    it("still asks a board's API, which has more than its page", async () => {
+        const { listing, requested } = await readSent(GREENHOUSE_PAGE, SENT, {
+            [GREENHOUSE_API]: fixture('greenhouse.json'),
+        })
+        expect(requested).toEqual([GREENHOUSE_API])
+        expect(listing.jobTitle).toBe('Account Executive, AI Native')
+    })
+
+    it("is passed over for a board's own signed-out page, which is the listing", async () => {
+        const app =
+            '<html><head><meta property="og:site_name" content="Jobright AI"></head><body><h1>Jobs</h1></body></html>'
+        const { listing, requested } = await readSent(JOBRIGHT_PAGE, app, {
+            [JOBRIGHT_PAGE]: fixture('jobright.html'),
+        })
+        expect(requested).toEqual([JOBRIGHT_PAGE])
+        expect(listing.companyName).not.toBe('Jobright AI')
+        expect(listing.jobTitle).not.toBe('Jobs')
+    })
+
+    it("fails rather than read a board's app as the listing (LinkedIn, Jobright)", async () => {
+        const search = 'https://www.linkedin.com/jobs/search-results/?currentJobId=4430717030'
+        await expect(readSent(search, SENT)).rejects.toThrow('That page no longer exists')
+        await expect(readSent(JOBRIGHT_PAGE, SENT)).rejects.toThrow(AppError)
+    })
+
+    it.each([
+        'https://www.linkedin.com/jobs/collections/recommended/',
+        'https://linkedin.com/jobs/search/?keywords=engineer',
+        'https://de.linkedin.com/jobs/',
+        'https://jobright.ai/jobs/recommend',
+        'https://www.jobright.ai/jobs/recommend',
+    ])("fails on a page of a board's app that names no listing: %s", async (url) => {
+        await expect(readSent(url, SENT)).rejects.toThrow("Couldn't read that page")
+    })
+
+    it.each(['https://notlinkedin.com/jobs/', 'https://jobright.ai.example.com/jobs/recommend'])(
+        "is read on a site whose name only looks like a board's: %s",
+        async (url) => {
+            const { listing } = await readSent(url, SENT)
+            expect(listing.jobTitle).toBe('Account Executive')
+        },
+    )
+
+    it("is read alone when the board's own request fails", async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        const { listing } = await readSent(GREENHOUSE_PAGE, SENT)
+        expect(listing).toMatchObject({ jobTitle: 'Account Executive', companyName: null })
+        expect(warn).toHaveBeenCalledOnce()
+        warn.mockRestore()
     })
 })
