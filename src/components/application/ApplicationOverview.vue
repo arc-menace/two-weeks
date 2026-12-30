@@ -62,7 +62,7 @@
             </ul>
         </div>
 
-        <AppButton variant="text" size="small" class="shrink-0" @click="emit('edit')">
+        <AppButton variant="tonal" size="small" class="shrink-0" @click="emit('edit')">
             <IconPen class="me-1.5 h-3 w-3" aria-hidden="true" />
             {{ $t('application.overview.editDetails') }}
         </AppButton>

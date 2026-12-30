@@ -26,7 +26,6 @@
                         <InterviewButtons
                             v-if="aiEnabled"
                             class="ms-auto"
-                            variant="tonal"
                             :started="started"
                             :answered="answered"
                             @open="interviewOpen = true"

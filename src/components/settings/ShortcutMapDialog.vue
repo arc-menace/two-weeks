@@ -43,7 +43,8 @@
                     {{ $t('common.cancel') }}
                 </AppButton>
                 <AppButton
-                    variant="tonal"
+                    variant="flat"
+                    color="primary"
                     size="small"
                     :disabled="!binding || !!problem"
                     @click="choose(binding)"

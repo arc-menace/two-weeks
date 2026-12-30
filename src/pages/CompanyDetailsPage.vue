@@ -51,7 +51,7 @@
                                 {{ $t('common.save') }}
                             </AppButton>
                             <AppButton
-                                variant="text"
+                                variant="tonal"
                                 size="small"
                                 type="button"
                                 :disabled="!dirty || saving"

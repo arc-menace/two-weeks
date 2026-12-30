@@ -89,7 +89,7 @@
                         </div>
                         <AppButton
                             v-if="sections.inPlay.length > IN_PLAY_LIMIT"
-                            variant="text"
+                            variant="tonal"
                             size="small"
                             class="mt-2"
                             @click="allInPlay = !allInPlay"

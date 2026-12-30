@@ -101,7 +101,8 @@
             <!-- The fields' height, so the shorter buttons center on the inputs, not their labels. -->
             <span class="flex h-11 items-center gap-3">
                 <AppButton
-                    variant="tonal"
+                    variant="flat"
+                    color="primary"
                     size="small"
                     :loading="busy"
                     :disabled="!addDraft.contactId"
@@ -117,7 +118,7 @@
         <AppButton
             v-else
             data-focus-fallback
-            variant="text"
+            variant="tonal"
             size="small"
             class="self-start"
             @click="startAdding"

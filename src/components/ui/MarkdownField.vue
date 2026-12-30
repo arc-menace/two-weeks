@@ -4,7 +4,7 @@
             <label :for="id" class="text-ink" :class="labelClass">{{ label }}</label>
             <!-- Always there, so typing the first character doesn't grow the row; empty has nothing to preview. -->
             <AppButton
-                variant="text"
+                variant="tonal"
                 size="small"
                 class="ms-auto"
                 :disabled="!model.trim()"

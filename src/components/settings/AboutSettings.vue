@@ -7,8 +7,9 @@
                 </p>
                 <p class="text-ink-soft mt-0.5 text-sm">
                     {{ $t('settings.aboutSettings.license') }}
+                </p>
+                <p v-if="version" class="mt-0.5 text-sm">
                     <a
-                        v-if="version"
                         :href="`${REPO_URL}/tree/v${version}`"
                         target="_blank"
                         rel="noopener noreferrer"
@@ -27,11 +28,11 @@
                     </i18n-t>
                 </p>
             </div>
-            <div class="mt-1 flex shrink-0 gap-1">
-                <AppButton variant="text" size="small" @click="open('license')">
+            <div class="mt-1 flex shrink-0 gap-2">
+                <AppButton variant="tonal" size="small" @click="open('license')">
                     {{ $t('settings.aboutSettings.licenseButton') }}
                 </AppButton>
-                <AppButton variant="text" size="small" @click="open('notices')">
+                <AppButton variant="tonal" size="small" @click="open('notices')">
                     {{ $t('settings.aboutSettings.noticesButton') }}
                 </AppButton>
             </div>
@@ -41,7 +42,7 @@
         <template v-if="update">
             <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                 <p class="text-ink-soft text-sm" role="status">{{ updateText }}</p>
-                <div v-if="update.kind !== 'unsupported'" class="flex shrink-0 gap-1">
+                <div v-if="update.kind !== 'unsupported'" class="flex shrink-0 gap-2">
                     <AppButton
                         v-if="update.kind === 'ready'"
                         color="primary"
@@ -62,7 +63,7 @@
                     </AppButton>
                     <AppButton
                         v-else
-                        variant="text"
+                        variant="tonal"
                         size="small"
                         :loading="update.kind === 'checking'"
                         :disabled="update.kind === 'downloading'"

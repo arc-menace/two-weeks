@@ -132,7 +132,7 @@
                         </ul>
                         <AppButton
                             ref="addLink"
-                            variant="text"
+                            variant="tonal"
                             size="small"
                             class="mt-1 self-start"
                             :disabled="locked"
@@ -186,7 +186,7 @@
                         </ul>
                         <AppButton
                             ref="addAddressLine"
-                            variant="text"
+                            variant="tonal"
                             size="small"
                             class="mt-1 self-start"
                             :disabled="locked"

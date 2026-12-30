@@ -276,7 +276,7 @@
                 </div>
             </div>
             <AppButton
-                variant="text"
+                variant="tonal"
                 size="small"
                 class="self-start"
                 @click="add(section.category)"

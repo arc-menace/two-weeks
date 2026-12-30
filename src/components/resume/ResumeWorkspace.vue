@@ -104,7 +104,12 @@
                         }}
                     </p>
                 </div>
-                <AppButton variant="text" size="small" :loading="checking" @click="emit('recheck')">
+                <AppButton
+                    variant="tonal"
+                    size="small"
+                    :loading="checking"
+                    @click="emit('recheck')"
+                >
                     {{ $t('resume.resumeWorkspace.checkAgain') }}
                 </AppButton>
             </div>

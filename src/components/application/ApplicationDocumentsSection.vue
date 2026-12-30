@@ -15,7 +15,7 @@
                     </h3>
                     <AppButton
                         v-if="kind.value === 'resume' && canTailorFromMaster"
-                        variant="text"
+                        variant="tonal"
                         size="small"
                         color="ai"
                         :title="$t('application.documentsSection.tailorTitle')"
@@ -27,7 +27,7 @@
                     </AppButton>
                     <AppButton
                         data-focus-fallback
-                        variant="text"
+                        variant="tonal"
                         size="small"
                         :disabled="busy"
                         :aria-label="$t(kind.add)"
@@ -403,6 +403,7 @@ async function confirmSentChange(link: ApplicationDocument, again: boolean) {
                       title: t('application.documentsSection.confirmClear.title'),
                       message: t(`application.documentsSection.confirmClear.${copy}`, params),
                       confirm: t('application.documentsSection.clearSent'),
+                      danger: true,
                   },
         )) ?? false
     )

@@ -18,9 +18,9 @@
                     {{ request.cancel ?? $t('common.cancel') }}
                 </AppButton>
                 <AppButton
-                    variant="tonal"
+                    :variant="request.danger ? 'tonal' : 'flat'"
+                    :color="request.danger ? 'error' : 'primary'"
                     size="small"
-                    :color="request.danger ? 'error' : undefined"
                     @click="choose(true)"
                 >
                     {{ request.confirm }}

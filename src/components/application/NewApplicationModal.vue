@@ -115,7 +115,7 @@
                                 />
                             </span>
                             <AppButton
-                                variant="text"
+                                variant="tonal"
                                 size="x-small"
                                 type="button"
                                 :disabled="pageLoading"

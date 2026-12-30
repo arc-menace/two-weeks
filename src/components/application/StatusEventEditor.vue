@@ -13,7 +13,8 @@
                 {{ $t('common.cancel') }}
             </AppButton>
             <AppButton
-                variant="tonal"
+                variant="flat"
+                color="primary"
                 size="small"
                 type="submit"
                 :loading="saving"

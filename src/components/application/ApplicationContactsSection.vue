@@ -4,7 +4,7 @@
             <AppButton
                 v-if="!adding"
                 data-focus-fallback
-                variant="text"
+                variant="tonal"
                 size="small"
                 @click="startAdding"
             >

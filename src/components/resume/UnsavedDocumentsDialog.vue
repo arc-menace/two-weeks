@@ -23,11 +23,11 @@
                 </p>
             </div>
 
-            <div class="flex justify-end gap-1 text-xs">
-                <AppButton variant="text" size="x-small" @click="setAll('save')">{{
+            <div class="flex justify-end gap-2 text-xs">
+                <AppButton variant="tonal" size="x-small" @click="setAll('save')">{{
                     $t('resume.unsavedDocumentsDialog.saveAll')
                 }}</AppButton>
-                <AppButton variant="text" size="x-small" @click="setAll('discard')">
+                <AppButton variant="tonal" size="x-small" @click="setAll('discard')">
                     {{ $t('resume.unsavedDocumentsDialog.discardAll') }}
                 </AppButton>
             </div>
@@ -75,9 +75,9 @@
                     $t('common.cancel')
                 }}</AppButton>
                 <AppButton
-                    variant="tonal"
-                    size="small"
+                    :variant="saving ? 'flat' : 'tonal'"
                     :color="saving ? 'primary' : 'error'"
+                    size="small"
                     @click="choose({ ...choices })"
                 >
                     {{ confirmLabel }}

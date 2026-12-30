@@ -27,7 +27,7 @@
                                 "
                                 @keydown.enter.prevent="editingTitle = false"
                             />
-                            <AppButton variant="text" size="small" @click="editingTitle = false">
+                            <AppButton color="primary" size="small" @click="editingTitle = false">
                                 {{ $t('common.done') }}
                             </AppButton>
                         </template>
@@ -62,10 +62,10 @@
                             <IconExternal class="h-3 w-3" aria-hidden="true" />
                         </a>
 
-                        <div class="ms-auto flex shrink-0 items-center gap-1">
+                        <div class="ms-auto flex shrink-0 items-center gap-2">
                             <template v-if="draft">
                                 <AppButton
-                                    variant="text"
+                                    variant="tonal"
                                     size="small"
                                     :disabled="!dirty || saving"
                                     @click="discard"
@@ -118,11 +118,11 @@
                         <PaneSection
                             v-if="editingDetails"
                             :title="$t('application.trackerDetails.details')"
-                            class="min-w-0 @5xl:col-span-2"
+                            class="max-w-4xl min-w-0 @5xl:col-span-2"
                         >
                             <template #actions>
                                 <AppButton
-                                    variant="text"
+                                    color="primary"
                                     size="small"
                                     :disabled="!!problem"
                                     :title="problem ?? undefined"
@@ -131,7 +131,7 @@
                                     {{ $t('common.done') }}
                                 </AppButton>
                             </template>
-                            <form class="flex max-w-4xl flex-col gap-6" @submit.prevent="save">
+                            <form class="flex flex-col gap-6" @submit.prevent="save">
                                 <JobListingFields
                                     id="job"
                                     v-model="draft"

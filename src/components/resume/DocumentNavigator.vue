@@ -34,7 +34,7 @@
                     {{ $t('resume.documentNavigator.importTemplate') }}
                 </AppButton>
                 <AppButton
-                    variant="text"
+                    variant="tonal"
                     size="small"
                     block
                     class="mt-1"
@@ -332,7 +332,7 @@
                     @update:model-value="setColor"
                 />
                 <div class="flex justify-end">
-                    <AppButton variant="text" size="small" @click="coloring = null">{{
+                    <AppButton variant="tonal" size="small" @click="coloring = null">{{
                         $t('common.done')
                     }}</AppButton>
                 </div>

@@ -56,7 +56,7 @@
                         <AppButton
                             v-if="jobSearchId && (trackers.length || logged.length)"
                             :class="reportSaved ? '' : 'ms-auto'"
-                            variant="text"
+                            variant="tonal"
                             size="small"
                             @click="openReport"
                         >

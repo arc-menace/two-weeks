@@ -71,7 +71,8 @@
                     <!-- The field's height, so the shorter button centers on its input, not its label. -->
                     <span class="flex h-11 items-center">
                         <AppButton
-                            variant="tonal"
+                            variant="flat"
+                            color="primary"
                             size="small"
                             :loading="busy === 'mark'"
                             :disabled="!!busy || !markPath"

@@ -9,7 +9,7 @@
         />
         <p v-if="location && summary" class="text-ink-soft m-0 text-sm">{{ summary }}</p>
         <div v-if="location" class="flex flex-wrap items-center gap-1">
-            <AppButton variant="text" size="small" @click="openModal(location.id)">
+            <AppButton variant="tonal" size="small" @click="openModal(location.id)">
                 <IconPen class="me-1.5 h-3 w-3" aria-hidden="true" />
                 {{
                     summary
@@ -18,17 +18,17 @@
                 }}
             </AppButton>
             <template v-if="homeAddress">
-                <AppButton variant="text" size="small" @click="openGoogle('arrive')">
+                <AppButton variant="tonal" size="small" @click="openGoogle('arrive')">
                     <IconRoute class="me-1.5 h-3 w-3" aria-hidden="true" />
                     {{
                         $t('application.commuteField.googleArrive', { time: hourText(ARRIVE_HOUR) })
                     }}
                 </AppButton>
-                <AppButton variant="text" size="small" @click="openGoogle('leave')">
+                <AppButton variant="tonal" size="small" @click="openGoogle('leave')">
                     <IconRoute class="me-1.5 h-3 w-3" aria-hidden="true" />
                     {{ $t('application.commuteField.googleLeave', { time: hourText(LEAVE_HOUR) }) }}
                 </AppButton>
-                <AppButton v-if="isMac" variant="text" size="small" @click="openApple">
+                <AppButton v-if="isMac" variant="tonal" size="small" @click="openApple">
                     <IconRoute class="me-1.5 h-3 w-3" aria-hidden="true" />
                     {{ $t('application.commuteField.appleMaps') }}
                 </AppButton>

@@ -34,9 +34,9 @@
                     {{ $t('common.discard') }}
                 </AppButton>
                 <AppButton
-                    variant="tonal"
-                    size="small"
+                    variant="flat"
                     color="primary"
+                    size="small"
                     @click="choose(always ? 'alwaysSave' : 'save')"
                 >
                     {{ $t('common.save') }}

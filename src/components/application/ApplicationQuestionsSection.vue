@@ -3,7 +3,7 @@
         <template #actions>
             <AppButton
                 v-if="!adding"
-                variant="text"
+                variant="tonal"
                 size="small"
                 :disabled="busy"
                 @click="startAdding"
@@ -66,7 +66,7 @@
                     <div class="flex flex-wrap items-center gap-1">
                         <AppButton
                             v-if="deviceStore.aiEnabled"
-                            variant="text"
+                            variant="tonal"
                             size="small"
                             color="ai"
                             @click="void openOnResumes(question)"

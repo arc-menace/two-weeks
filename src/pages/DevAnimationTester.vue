@@ -33,7 +33,7 @@
                             <IconPlay class="me-1.5 h-3 w-3" aria-hidden="true" />
                             {{ $t('pages.devAnimationTester.replay') }}
                         </AppButton>
-                        <AppButton size="small" variant="text" @click="resetSplash">
+                        <AppButton size="small" variant="tonal" @click="resetSplash">
                             {{ $t('pages.devAnimationTester.resetAll') }}
                         </AppButton>
                     </div>
@@ -144,7 +144,7 @@
                         <AppButton
                             class="ms-auto"
                             size="small"
-                            variant="text"
+                            variant="tonal"
                             @click="reset(tourRings, TOUR_RINGS)"
                         >
                             {{ $t('pages.devAnimationTester.resetAll') }}

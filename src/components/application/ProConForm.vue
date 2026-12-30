@@ -21,7 +21,7 @@
         />
         <div class="flex items-center gap-2">
             <AppButton
-                variant="tonal"
+                variant="flat"
                 color="primary"
                 size="small"
                 type="submit"

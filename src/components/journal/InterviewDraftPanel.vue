@@ -29,7 +29,7 @@
                         </h4>
                         <span class="ms-auto">
                             <AppButton
-                                variant="text"
+                                variant="tonal"
                                 size="small"
                                 :disabled="busy"
                                 @click="editSubject"
@@ -66,7 +66,7 @@
                         </span>
                         <span class="ms-auto">
                             <AppButton
-                                variant="text"
+                                variant="tonal"
                                 size="small"
                                 :disabled="busy"
                                 @click="editSubject"
@@ -108,7 +108,7 @@
                         </span>
                         <span class="ms-auto">
                             <AppButton
-                                variant="text"
+                                variant="tonal"
                                 size="small"
                                 :disabled="busy"
                                 @click="editSubject"
@@ -179,7 +179,7 @@
                                 <template #actions>
                                     <AppButton
                                         v-if="entry.removal"
-                                        variant="text"
+                                        variant="tonal"
                                         size="small"
                                         :disabled="busy"
                                         @click="save({ op: 'keep', ref: entry.ref })"

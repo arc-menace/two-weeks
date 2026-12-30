@@ -123,7 +123,7 @@
                             <!-- Only the latest reply in a review answers for it: later replies refine the same edits. -->
                             <template v-if="proposal?.messageIds.at(-1) === message.id">
                                 <AppButton
-                                    variant="text"
+                                    variant="tonal"
                                     size="x-small"
                                     color="ai"
                                     :disabled="status === 'replying'"
@@ -132,7 +132,7 @@
                                     {{ $t('resume.resumeChatPanel.acceptAll') }}
                                 </AppButton>
                                 <AppButton
-                                    variant="text"
+                                    variant="tonal"
                                     size="x-small"
                                     :disabled="status === 'replying'"
                                     @click="chat.rejectAll()"
@@ -147,7 +147,7 @@
                         <template v-else>
                             {{ editedText(message.edit) }}
                             <AppButton
-                                variant="text"
+                                variant="tonal"
                                 size="x-small"
                                 :disabled="undoableId !== message.id || status === 'replying'"
                                 :title="
@@ -278,7 +278,7 @@
                     </span>
                 </ToggleSwitch>
                 <div class="flex justify-end">
-                    <AppButton variant="tonal" size="small" type="submit" color="primary">{{
+                    <AppButton variant="flat" color="primary" size="small" type="submit">{{
                         $t('common.done')
                     }}</AppButton>
                 </div>

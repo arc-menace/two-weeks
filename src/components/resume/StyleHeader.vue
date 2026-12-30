@@ -14,7 +14,7 @@
             <slot name="status" />
             <AppButton
                 v-if="resettable"
-                variant="text"
+                variant="tonal"
                 size="small"
                 :disabled="!canReset"
                 @click="emit('reset')"
@@ -23,7 +23,7 @@
                 {{ $t('resume.styleHeader.reset') }}
             </AppButton>
             <AppButton
-                variant="text"
+                variant="tonal"
                 size="small"
                 :disabled="locked"
                 :title="lockedTitle"

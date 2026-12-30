@@ -143,7 +143,8 @@
             <div class="mt-2 flex flex-wrap items-center gap-2">
                 <AppButton
                     v-if="!savedStep"
-                    variant="tonal"
+                    :variant="isComplete(selected) ? 'tonal' : 'flat'"
+                    :color="isComplete(selected) ? undefined : 'primary'"
                     size="small"
                     :disabled="busy"
                     :style="{ anchorName: EARLIER_ANCHOR }"
@@ -157,7 +158,7 @@
                     }}
                 </AppButton>
                 <AppButton
-                    variant="text"
+                    variant="tonal"
                     size="small"
                     :disabled="busy"
                     @click="startEdit(selected)"
@@ -167,7 +168,7 @@
                 </AppButton>
                 <AppButton
                     v-if="canCarryPay(selected.kind)"
-                    variant="text"
+                    variant="tonal"
                     size="small"
                     :disabled="busy"
                     @click="startPay(selected)"
@@ -786,6 +787,7 @@ async function move(
                 date: formatEventDate(moving.eventDate!, props.now),
             }),
             confirm: t('application.timelineDetails.confirmClearDate.confirm'),
+            danger: true,
         })
         if (!yes) return
     }

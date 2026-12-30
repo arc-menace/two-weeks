@@ -54,7 +54,8 @@
                          together rather than stranding Cancel on its own line. -->
                     <div class="ms-auto flex items-center gap-2">
                         <AppButton
-                            variant="tonal"
+                            variant="flat"
+                            color="primary"
                             size="small"
                             :loading="busy"
                             :disabled="!editDraft.status.trim()"
@@ -74,7 +75,7 @@
                         {{ STATUS_KIND_LABELS[option.kind] }}
                     </span>
                     <AppButton
-                        variant="text"
+                        variant="tonal"
                         size="small"
                         :disabled="busy"
                         @click="startEditing(option)"
@@ -82,7 +83,7 @@
                         {{ $t('common.edit') }}
                     </AppButton>
                     <AppButton
-                        variant="text"
+                        variant="tonal"
                         size="small"
                         color="error"
                         :disabled="busy"
@@ -126,7 +127,8 @@
             <ColorSwatches v-model="addDraft.color" />
             <div class="ms-auto flex items-center gap-2">
                 <AppButton
-                    variant="tonal"
+                    variant="flat"
+                    color="primary"
                     size="small"
                     :loading="busy"
                     :disabled="!addDraft.status.trim()"
@@ -177,7 +179,7 @@
                 </template>
                 <AppButton
                     v-else
-                    variant="text"
+                    variant="tonal"
                     size="small"
                     :disabled="busy"
                     @click="confirmingReset = true"

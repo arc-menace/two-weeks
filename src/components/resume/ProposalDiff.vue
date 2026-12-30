@@ -3,9 +3,9 @@
         <div ref="host" class="h-full w-full"></div>
         <!-- Each hunk's buttons sit in a view zone under it; Teleport keeps them kit buttons with the app's i18n. -->
         <Teleport v-for="zone in zones" :key="zone.id" :to="zone.node">
-            <div class="flex h-full items-center gap-1 ps-2 text-xs">
+            <div class="flex h-full items-center gap-2 ps-2 text-xs">
                 <AppButton
-                    variant="text"
+                    variant="tonal"
                     size="x-small"
                     color="primary"
                     :disabled="busy || isStale(zone.hunk, proposed.stale)"
@@ -19,7 +19,7 @@
                     {{ $t('resume.proposalDiff.accept') }}
                 </AppButton>
                 <AppButton
-                    variant="text"
+                    variant="tonal"
                     size="x-small"
                     :disabled="busy"
                     :title="$t('resume.proposalDiff.rejectTitle')"

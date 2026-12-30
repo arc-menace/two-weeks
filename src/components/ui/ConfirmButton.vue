@@ -3,7 +3,7 @@
     <span class="inline-flex" :title="disabled ? disabledReason : undefined">
         <!-- Slotted content (an icon) makes it an icon button named by the label. -->
         <AppButton
-            variant="text"
+            :variant="variant"
             size="small"
             :color="color"
             :density="density"
@@ -62,6 +62,8 @@ const props = withDefaults(
         busy?: boolean
         disabled?: boolean
         disabledReason?: string
+        /** The trigger's look; `tonal` gives one named by its text a visible shape. */
+        variant?: 'text' | 'tonal'
         /** The trigger's color; a trash icon is `error`. */
         color?: 'error'
         /** `comfortable` shrinks the icon trigger, to sit close beside another icon button. */
@@ -73,6 +75,7 @@ const props = withDefaults(
         busy: false,
         disabled: false,
         disabledReason: undefined,
+        variant: 'text',
         color: undefined,
         density: undefined,
     },

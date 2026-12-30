@@ -39,9 +39,9 @@
                                 @update:model-value="(value) => pickFont(setting, value)"
                             />
                             <AppButton
-                                variant="text"
+                                variant="tonal"
                                 size="x-small"
-                                class="absolute end-0 -top-0.5 -me-1.5"
+                                class="absolute end-0 -top-0.5"
                                 :disabled="locked || adding"
                                 @click="addFontFile(setting)"
                             >
