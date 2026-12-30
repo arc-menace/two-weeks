@@ -79,6 +79,8 @@ const KEEP = new Set([
     'pre',
 ])
 
+const INLINE = new Set(['strong', 'b', 'em', 'i'])
+
 // Unwrapped, but kept apart from their neighbours by a line break.
 const BLOCK = new Set([
     'div',
@@ -148,7 +150,8 @@ function render(node: Node, context: Context): string {
     if (KEEP.has(tag)) {
         // An empty cell still holds its column; any other empty tag is noise.
         const empty = !inner.replace(/<[^>]*>/g, '').trim()
-        if (empty && tag !== 'td' && tag !== 'th') return ''
+        // `<strong> </strong>` between two words is the space between them.
+        if (empty && tag !== 'td' && tag !== 'th') return INLINE.has(tag) && inner ? ' ' : ''
         return `<${tag}>${inner}</${tag}>`
     }
     if (BLOCK.has(tag)) return `\n${inner}\n`

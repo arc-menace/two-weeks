@@ -164,10 +164,11 @@ Les règles derrière cette page, pour quand vous voulez savoir pourquoi l’app
 
 <!-- covers APPS-ADD-2..5, APPS-ADD-15, APPS-ADD-23..25 -->
 
-Coller un lien dans « URL de l’annonce » amène l’application à télécharger cette page et à y lire le poste.
-Pour Greenhouse, Lever et LinkedIn, elle lit plutôt la même annonce depuis l’API publique d’offres du site. Le
-site voit une demande pour cette annonce et rien d’autre. Seul un collage déclenche une lecture. Saisir un lien
-au clavier n’en déclenche pas.
+Coller un lien dans « URL de l’annonce » amène l’application à télécharger cette page et à y lire le poste. Pour
+Greenhouse, Lever, LinkedIn, Workable, ADP et Flo Recruit, elle lit plutôt la même annonce depuis l’API publique
+d’offres du site. Le site voit une demande pour cette annonce (sur Workable, aussi une pour le nom de
+l’employeur) et rien d’autre. Seul un collage déclenche une lecture. Saisir un lien au clavier n’en déclenche
+pas.
 
 Une lecture peut remplir l’intitulé, la description, la date de publication, le temps de travail, le type de
 contrat, le mode de travail, les jours sur site, le lieu, les déplacements, le niveau d’expérience,

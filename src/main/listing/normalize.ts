@@ -26,6 +26,18 @@ export function siteUrl(value: unknown, notHost?: string): string | null {
     return url.pathname === '/' && !url.search ? url.origin : url.href
 }
 
+/** Each place's parts ("Austin", "TX", "US") as one text, several joined as the
+ *  location column writes them. */
+export function joinPlaces(places: unknown[][]): string | null {
+    const texts = places.map((parts) =>
+        [...new Set(parts.map(cleanText).filter(Boolean))].join(', '),
+    )
+    return [...new Set(texts.filter(Boolean))].join('; ') || null
+}
+
+// Adecco escapes every symbol by number (`&#60;p&#62;`).
+const ESCAPED_TAG = /&(?:lt|#0*60|#x0*3c);[a-z]/i
+
 /**
  * A description as cleaned HTML, whatever it arrived as: markup, markup with
  * its entities escaped (Greenhouse), or plain text (Workday), which becomes a
@@ -34,7 +46,7 @@ export function siteUrl(value: unknown, notHost?: string): string | null {
 export function descriptionHtml(value: unknown, base: string): string | null {
     if (typeof value !== 'string' || !value.trim()) return null
     let source = value
-    if (!/<[a-z]/i.test(source) && /&lt;[a-z]/i.test(source)) source = new TextNode(source).text
+    if (!/<[a-z]/i.test(source) && ESCAPED_TAG.test(source)) source = new TextNode(source).text
     if (!/<[a-z]/i.test(source)) {
         const paragraphs = source
             .split(/\n+/)

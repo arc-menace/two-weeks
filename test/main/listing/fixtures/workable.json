@@ -1,0 +1,41 @@
+{
+  "id": 5971145,
+  "shortcode": "5E494FB5A4",
+  "title": "AI Inference Engineer",
+  "remote": true,
+  "location": {
+    "city": "London",
+    "country": "United Kingdom",
+    "countryCode": "GB",
+    "region": "England"
+  },
+  "locations": [
+    {
+      "city": "London",
+      "country": "United Kingdom",
+      "countryCode": "GB",
+      "hidden": false,
+      "region": "England"
+    },
+    {
+      "city": "",
+      "country": "United States",
+      "countryCode": "US",
+      "hidden": false,
+      "region": null
+    }
+  ],
+  "state": "published",
+  "isInternal": false,
+  "code": "",
+  "published": "2026-11-10T00:00:00.000Z",
+  "type": "full",
+  "language": "en",
+  "department": [],
+  "accountUid": "a67e9f70-48c9-405d-bb22-6989b7b4f50c",
+  "approvalStatus": "approved",
+  "workplace": "remote",
+  "description": "<p>Fuse Energy is an energy startup.</p><h3>Responsibilities</h3><ul><li>Own the serving layer</li></ul>",
+  "requirements": "<ul><li>4+ years building inference systems</li></ul>",
+  "benefits": "<ul><li>Competitive salary</li></ul>"
+}

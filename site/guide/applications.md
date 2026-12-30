@@ -154,9 +154,9 @@ The rules behind this page, for when you want to know why the app did what it di
 <!-- covers APPS-ADD-2..5, APPS-ADD-15, APPS-ADD-23..25 -->
 
 Pasting a link into "Listing URL" makes the app download that page and read the job from it. For
-Greenhouse, Lever and LinkedIn it reads the same posting from the site's public job API instead. The
-site sees a request for that posting and nothing else. Only a paste starts a read. Typing a link
-does not.
+Greenhouse, Lever, LinkedIn, Workable, ADP and Flo Recruit it reads the same posting from the site's
+public job API instead. The site sees a request for that posting (on Workable, also one for the
+employer's name) and nothing else. Only a paste starts a read. Typing a link does not.
 
 A read can fill the title, description, date posted, employment, engagement, workplace, onsite
 days, location, travel, seniority, company, pay and skills. Some of those are judged from the

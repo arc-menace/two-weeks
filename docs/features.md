@@ -778,6 +778,14 @@ filters over the tabbed details panes. The header's view switch swaps both for a
   its links in a row can take a moment each.
 - APPS-ADD-34: The Listing section ends with "Origin" (APPS-DET-16), blank on every open. It saves
   with Add; a read never fills it.
+- APPS-ADD-35: A pasted job link on Workable (`apply.workable.com/<account>/j/<code>` or `/j/<code>`), ADP
+  Workforce Now (`workforcenow.adp.com/…/recruitment.html` with a `cid` and `jobId`) or Flo Recruit
+  (`florecruit.com/v2/app/<firm>/jobs/<id>`) fills title, description, date posted, employment, location and any
+  stated pay; Workable also fills Company and Workplace. ADP and Flo Recruit leave Company empty. An Avature
+  (`*.avature.net/…/JobDetail/…`) link also fills company, location, date posted, employment and workplace from
+  the page's labels, and "Remote Eligible: No" leaves Workplace empty unless another label
+  states it. Several locations are joined with "; ". Workable or ADP pay with only a maximum reads as "up to".
+  A closed ADP job shows "That page no longer exists". (sc-801)
 
 ### Import from a spreadsheet
 

@@ -96,6 +96,18 @@ export function payFromNumbers(
     return { min: low, max: high, currency: code ? currency.trim().toUpperCase() : null, period }
 }
 
+/** `payFromNumbers` where a missing or 0 floor means "up to" the ceiling, not a flat amount. */
+export function payUpTo(
+    min: unknown,
+    max: unknown,
+    currency: unknown,
+    unit: unknown,
+): ParsedPay | null {
+    const low = Number(min) || null
+    const read = payFromNumbers(low, Number(max) || null, currency, unit)
+    return read && low === null ? { ...read, min: null } : read
+}
+
 /** The currency codes pay text is read with, as a regex fragment. */
 export const CODE = '(?:USD|CAD|AUD|NZD|GBP|EUR|CHF|SGD|INR|HKD|MXN|BRL)'
 const PERIOD = String.raw`\s*(?:\/\s*|per\s+|an?\s+|each\s+)?(hourly|hour|hr|yearly|year|yr|annum|annually|annual|monthly|month|mo|weekly|week|wk|daily|day)\b`

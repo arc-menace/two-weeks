@@ -19,17 +19,31 @@ import { fromDescription, fromPage } from './heuristics'
 import { fromJsonLd } from './jsonLd'
 import { seniorityFromTitle } from './normalize'
 import { mergeCompensation } from './pay'
+import { adp } from './sources/adp'
+import { avature } from './sources/avature'
+import { florecruit } from './sources/florecruit'
 import { greenhouse } from './sources/greenhouse'
 import { jobright } from './sources/jobright'
 import { lever } from './sources/lever'
 import { linkedin } from './sources/linkedin'
 import type { ListingSource } from './sources/source'
+import { workable } from './sources/workable'
 import { workday } from './sources/workday'
 import { htmlToMarkdown } from './toMarkdown'
 
 const REQUEST_TIMEOUT_MS = 10_000
 
-const SOURCES: ListingSource[] = [greenhouse, jobright, lever, linkedin, workday]
+const SOURCES: ListingSource[] = [
+    adp,
+    avature,
+    florecruit,
+    greenhouse,
+    jobright,
+    lever,
+    linkedin,
+    workable,
+    workday,
+]
 
 export function mergeListings(parts: (Partial<ParsedListing> | null | undefined)[]): ParsedListing {
     const merged: Record<string, unknown> = { ...EMPTY_PARSED_LISTING }
@@ -84,6 +98,8 @@ export async function readListing(
     const page = read ? read.page : await fetcher.page(url)
     const structured = [read?.listing, page && fromJsonLd(page.structuredData, page.url)]
     const heuristic = page && fromPage(page, now)
+    if (heuristic && read?.notRemote && heuristic.workplaceType === 'remote')
+        heuristic.workplaceType = null
     const found = finish([...structured, heuristic])
     if (!readWithAi) return found
 
