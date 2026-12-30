@@ -1992,7 +1992,7 @@ covers AI off, signed out and a provider that can't list its models.
 - [ ] "Same as name" is checked and the box shows your name, disabled. Uncheck it, type a short form of your name → the fonts and the PDF's signature change, the name at the top doesn't. Check it → back to your name.
 - [ ] "Signature size" → "Small" and "Large" change the PDF; Mod+Z in the editor takes it back.
 - [ ] "Image", "Choose image…" → pick the PNG; it is copied into the letter's folder and shown in the PDF. Pick a different one → `signature-2.png`. A text file renamed to .png → "Pick a PNG, JPEG or WebP image".
-- [ ] "Draw…" → sign with a mouse, a trackpad, and a finger or pen if you have one; the line follows the pointer. "Clear" empties it; "Cancel" and Escape change nothing; "Use signature" → the drawing in the PDF, with no white box behind it.
+- [ ] "Draw…" → sign with a mouse, a trackpad, and a finger or pen if you have one; the line follows the pointer. "Clear" empties it; "Cancel" and Escape change nothing; "Use signature" → the drawing in the PDF, with no white box behind it. Draw one flat line → it stays small in the PDF.
 - [ ] Open another cover letter, "Image" → the signatures used so far under "Saved signatures"; click one → signed, and it gets a teal outline. Its trash button, "Remove" → gone from the list, both letters still signed.
 - [ ] Write `\signature` alone on a line higher up → the signature moves there.
 - [ ] Delete the image file → the render fails on the `signature-image` line, naming the file.

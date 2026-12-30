@@ -3338,7 +3338,8 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
 - RES-388: "Draw…" opens "Draw your signature", a white pad to sign with a mouse, trackpad, finger or pen; a
   pen's pressure widens the line, and a second finger or palm doesn't draw. "Clear" empties it. "Use signature" is
   disabled with nothing drawn; it saves the drawing cropped to its ink, on a clear background, as in RES-387,
-  and closes. When that fails the pad stays open with the reason. "Cancel" and Escape
+  and closes. One shorter than three quarters of the pad keeps blank space above and below to that height, so a
+  small mark stays small in the PDF. When that fails the pad stays open with the reason. "Cancel" and Escape
   don't sign the letter, even while it saves.
 - RES-389: A signed letter shows "Signature size" ("Small", "Medium", "Large"), written as `signature-size` unless
   Medium, and "Sign your cover letter template, and new letters made from it are signed too." "None" removes all
