@@ -14,6 +14,7 @@
                 :size="72"
                 :text-delay-ms="textDelayMs"
                 :pulse-timing="pulseTiming"
+                :entrance-timing="entranceTiming"
                 @done="onAnimationDone"
             />
             <!-- Only shown when startup outlasts the reveal animation, so the
@@ -50,13 +51,14 @@
 // for the real UI.
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import AppLogo from './AppLogo.vue'
-import { SPLASH_LOADER, type LogoPulse, type SplashLoader } from './logoPulse'
+import { SPLASH_LOADER, type LogoEntrance, type LogoPulse, type SplashLoader } from './logoPulse'
 
 const props = defineProps<{
     ready: boolean
     /** Dev preview only, like pulseTiming; AppLogo's default otherwise. */
     textDelayMs?: number
     pulseTiming?: Partial<LogoPulse>
+    entranceTiming?: Partial<LogoEntrance>
     loader?: Partial<SplashLoader>
 }>()
 const emit = defineEmits<{ finished: [] }>()

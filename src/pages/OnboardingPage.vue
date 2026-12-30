@@ -126,6 +126,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import AiFeaturesStep from '../components/onboarding/AiFeaturesStep.vue'
+import { AI_SCAN } from '../components/onboarding/aiScanTiming'
 import FirstJobSearchStep from '../components/onboarding/FirstJobSearchStep.vue'
 import TermsAndTelemetryAgreement from '../components/onboarding/TermsAndTelemetryAgreement.vue'
 import WelcomeStep from '../components/onboarding/WelcomeStep.vue'
@@ -147,6 +148,7 @@ import { useDeviceSettingsStore } from '../store/deviceSettings'
 import { useJobSearchStore } from '../store/jobSearches'
 import AppButton from '../components/ui/AppButton.vue'
 import { t } from '../i18n'
+import { prefersReducedMotion } from '../composables/reducedMotion'
 import { tourOffered } from '../composables/tour/appTour'
 
 const STEP_COUNT = 4
@@ -179,17 +181,27 @@ onMounted(() => {
  *  installed mid-wizard shows up. */
 const aiProviders = ref<AiProviderInfo[] | null>(null)
 
+let latestCheck = 0
+
 async function loadAiProviders() {
+    const check = ++latestCheck
     aiProviders.value = null
+    const shown = new Promise((resolve) =>
+        setTimeout(resolve, prefersReducedMotion() ? 0 : AI_SCAN.minMs),
+    )
+    let found: AiProviderInfo[] = []
     try {
         await deviceStore.loadAiProviders()
-        aiProviders.value = deviceStore.aiProviders
+        found = deviceStore.aiProviders
     } catch (err) {
         console.error('[onboarding] provider check failed:', err)
-        aiProviders.value = []
     }
+    await shown
+    // A newer check started meanwhile, and it answers.
+    if (check !== latestCheck) return
+    aiProviders.value = found
     // Keep the pick if it is still installed, else fall to the first that is.
-    const installed = aiProviders.value.filter((p) => p.installed)
+    const installed = found.filter((p) => p.installed)
     if (!installed.some((p) => p.id === draft.aiProvider)) {
         draft.aiProvider = installed[0]?.id ?? null
     }

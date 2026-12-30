@@ -3,7 +3,14 @@
         <div
             class="logo-mark relative shrink-0"
             :class="{ 'logo-mark--enter': animated }"
-            :style="{ width: `${size}px`, height: `${size}px` }"
+            :style="{
+                width: `${size}px`,
+                height: `${size}px`,
+                '--logo-square-ms': `${entrance.squareMs}ms`,
+                '--logo-spin-delay': `${entrance.spinDelayMs}ms`,
+                '--logo-spin-ms': `${entrance.spinMs}ms`,
+                '--logo-spin-from': `${45 - entrance.spinDeg}deg`,
+            }"
         >
             <!-- Before the (positioned) SVG so the rings paint under both squares. -->
             <span
@@ -14,7 +21,7 @@
                     '--logo-pulse-grow': `${size * ring.spread}px`,
                     '--logo-ring-grow-ms': `${ring.growMs}ms`,
                     '--logo-ring-fade-ms': `${ring.growMs + ring.fadeMs}ms`,
-                    '--logo-ring-delay': `${MARK_ENTER_MS}ms`,
+                    '--logo-ring-delay': `${markMs}ms`,
                     '--logo-ring-gap': `${ring.gapMs}ms`,
                 }"
                 aria-hidden="true"
@@ -42,15 +49,21 @@
 
 <script setup lang="ts">
 // Displays the "pivot" mark (two squares, one rotated) in the theme-correct
-// variant, optionally followed by the "two weeks" wordmark. Ids on the two
-// rects (#logo-square, #logo-pivot) are there for a future animated
-// transition between them.
+// variant, optionally followed by the "two weeks" wordmark. The entrance moves
+// the two rects by class, so the SVGs skip svgo, which would drop those and
+// bake the teal square's rotation into its path.
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { prefersReducedMotion } from '../../composables/reducedMotion'
 import { useEffectiveDark } from '../../composables/theme'
-import LogoLight from '../../assets/logo/logo-light.svg?component'
-import LogoDark from '../../assets/logo/logo-dark.svg?component'
-import { LOGO_PULSE, WORDMARK_DELAY_MS, type LogoPulse } from './logoPulse'
+import LogoLight from '../../assets/logo/logo-light.svg?skipsvgo'
+import LogoDark from '../../assets/logo/logo-dark.svg?skipsvgo'
+import {
+    LOGO_ENTRANCE,
+    LOGO_PULSE,
+    WORDMARK_DELAY_MS,
+    type LogoEntrance,
+    type LogoPulse,
+} from './logoPulse'
 import '@fontsource-variable/figtree'
 
 const props = withDefaults(
@@ -69,8 +82,18 @@ const props = withDefaults(
         pulse?: boolean
         /** Dev preview only; LOGO_PULSE otherwise. */
         pulseTiming?: Partial<LogoPulse>
+        /** Dev preview only; LOGO_ENTRANCE otherwise. */
+        entranceTiming?: Partial<LogoEntrance>
     }>(),
-    { animated: false, size: 56, textDelayMs: WORDMARK_DELAY_MS, wordmark: true, pulse: false },
+    {
+        animated: false,
+        size: 56,
+        textDelayMs: WORDMARK_DELAY_MS,
+        wordmark: true,
+        pulse: false,
+        pulseTiming: undefined,
+        entranceTiming: undefined,
+    },
 )
 
 const emit = defineEmits<{ done: [] }>()
@@ -80,8 +103,11 @@ const isDark = useEffectiveDark()
 // entrance to wait for.
 const revealed = ref(!props.animated)
 
-// Matches the CSS transition/animation durations below.
-const MARK_ENTER_MS = 450
+const entrance = { ...LOGO_ENTRANCE, ...props.entranceTiming }
+/** Until both squares have landed and settled. */
+const markMs =
+    Math.max(entrance.squareMs, entrance.spinDelayMs + entrance.spinMs) + entrance.settleMs
+// Matches the CSS transition below.
 const TEXT_REVEAL_MS = 700
 // The wordmark waits until both rings have faded.
 const ring = { ...LOGO_PULSE, ...props.pulseTiming }
@@ -103,14 +129,14 @@ onMounted(() => {
         () => {
             revealed.value = true
         },
-        MARK_ENTER_MS + pulseMs + props.textDelayMs,
+        markMs + pulseMs + props.textDelayMs,
     )
 
     doneTimer = setTimeout(
         () => {
             emit('done')
         },
-        MARK_ENTER_MS + pulseMs + props.textDelayMs + TEXT_REVEAL_MS,
+        markMs + pulseMs + props.textDelayMs + TEXT_REVEAL_MS,
     )
 })
 
@@ -121,18 +147,37 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.logo-mark--enter {
-    animation: logo-mark-in 450ms cubic-bezier(0.16, 1, 0.3, 1) both;
+/* Scale only, no opacity fade — a partially-transparent icon over a light
+   background reads as washed-out/grey rather than as an entrance. The overshoot
+   curve runs a little past full size and turn, then settles. */
+.logo-mark--enter :deep(rect) {
+    --logo-overshoot: cubic-bezier(0.333, 1.467, 0.667, 1);
+    transform-box: fill-box;
+    transform-origin: center;
 }
 
-/* Scale only, no opacity fade — a partially-transparent icon over a light
-   background reads as washed-out/grey rather than as an entrance. */
-@keyframes logo-mark-in {
+.logo-mark--enter :deep(.logo-square) {
+    animation: logo-grow var(--logo-square-ms) var(--logo-overshoot) backwards;
+}
+
+/* `rotate` replaces the SVG's own transform, whose center would be off with the origin above. */
+.logo-mark--enter :deep(.logo-pivot) {
+    transform: none;
+    rotate: 45deg;
+    animation:
+        logo-grow var(--logo-spin-ms) cubic-bezier(0.25, 1, 0.5, 1) var(--logo-spin-delay) backwards,
+        logo-spin var(--logo-spin-ms) var(--logo-overshoot) var(--logo-spin-delay) backwards;
+}
+
+@keyframes logo-grow {
     from {
-        transform: scale(0.85);
+        scale: 0;
     }
-    to {
-        transform: scale(1);
+}
+
+@keyframes logo-spin {
+    from {
+        rotate: var(--logo-spin-from);
     }
 }
 
@@ -205,7 +250,8 @@ onBeforeUnmount(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .logo-mark--enter {
+    .logo-mark--enter :deep(.logo-square),
+    .logo-mark--enter :deep(.logo-pivot) {
         animation: none;
     }
 

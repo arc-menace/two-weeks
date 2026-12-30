@@ -78,7 +78,7 @@ them after the per-page flows.
 **Covers:** APP-1, APP-4–6, APP-14, APP-19–21
 **Setup:** Demo profile (`npm start`). For the last step, a second run with Windows' regional format changed.
 
-- [ ] Launch → splash plays the logo animation, holds the finished logo ~1 s, then the app shows; the title strip's logo is hidden until the splash is gone, then appears top left (top right on macOS).
+- [ ] Launch → splash plays the logo animation (dark square pops in, teal square spins into place, two ripples, "two weeks" slides out), holds the finished logo ~1 s, then the app shows; the title strip's logo is hidden until the splash is gone, then appears top left (top right on macOS).
 - [ ] Make loading outlast the animation (Dev tools "Slow data" "3 s" on, then reload the renderer, e.g. via the crash dialog's "Reload" in T-SHELL-3) → an indeterminate progress bar shows under the logo until loading finishes. Quick check: Dev > "Animation tester", turn on "Show loader", "Replay" → the bar shows after the reveal.
 - [ ] Look at the top of the window → no native title bar; dragging the strip moves the window; native min/max/close controls sit at the right (Windows).
 - [ ] (macOS) Enter full screen → the strip shrinks so the top gap matches the other edges, and the logo and "two weeks" show centered at the top of the sidebar above the job search switcher; collapse the sidebar → the name folds away, the mark stays centered; leave full screen → it's back in the strip.
@@ -216,10 +216,10 @@ them after the per-page flows.
 ### T-ONB-2: AI features step
 
 **Manual:** [ ] · **Automated UI:** Partial — AiSignIn.test.ts
-**Covers:** ONB-8, ONB-13–15, ONB-17, A11Y-5, DEV-4
+**Covers:** ONB-8, ONB-13–15, ONB-17, ONB-43, A11Y-5, DEV-4
 **Setup:** Fresh named profile (or Dev > "Onboarding" in demo). At least one supported AI CLI installed; for the sign-in card, one installed but signed out. Two installed providers for the provider-change step if possible.
 
-- [ ] Reach step 4, turn on "Use AI features" → "Looking for AI tools on this computer…", then "Pick an AI provider" with a card per installed tool and its version; the saved provider (or first installed)  is preselected.
+- [ ] Reach step 4, turn on "Use AI features" → rings ripple out above "Looking for AI tools on this computer…", then "Pick an AI provider" with a card per installed tool and its version; the saved provider (or first installed)  is preselected.
 - [ ] Tab to the provider cards → one Tab stop; arrows, Home, End move the check.
 - [ ] With the picked provider signed out → the sign-in card shows under the provider cards; Finish still enabled. Sign in there → tools are checked again.
 - [ ] Dev page (or Dev tools panel) "Pretend no AI tools are installed" on, turn AI off/on → "No supported AI tools found. Install one of these, then check again." over every supported provider, each linking to its install page, plus "Check again"; Finish disabled. "Check again" → still none. Turn the pretend switch off, "Check again" → providers show.
