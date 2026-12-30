@@ -195,7 +195,9 @@ Git only reads the folder: no checkout, merge or push, and the app's writes stay
   old path on a "Renamed/Moved X to Y" line, else on a document deleted in the same commit with the same
   `document.md` blob or, failing that, the same front matter `id` (sc-525): a rename while the app was
   closed is a delete and an add, and an edit in the same commit changes the blob. The deleted list skips a
-  delete matched the same way. Trees are cached by oid, so unchanged subtrees cost one read for the whole walk.
+  delete matched the same way. Where the document appears from nothing, the walk goes on back to the last commit
+  that had the path and continues if that holds the same document (blob, else `id`), so a restored document keeps
+  its older versions (sc-803); another document of the same name ends it. Trees are cached by oid, so unchanged subtrees cost one read for the whole walk.
 
 **Old versions are read from history, and restoring is a plain write plus a commit** (sc-156,
 `main/documents/documentVersions.ts`). Nothing is checked out. Listing a timeline or deleted documents

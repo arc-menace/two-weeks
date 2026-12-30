@@ -2525,6 +2525,7 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   documents aren't listed, including one renamed outside the app that kept its `id`; a deleted
   document is listed even when another whose name starts with its own and " to " was renamed in the same
   save. "Restore" recreates the whole folder at its old path, as it was when deleted,
+  its "Version history" still listing the versions from before the delete (sc-803),
   and opens it; a taken path shows "Couldn't restore <path>: something with that name is already
   there". Links to applications aren't restored.
 - RES-110: A resume or cover letter made from a template (New from template, or an application's "New
