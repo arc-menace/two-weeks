@@ -2,10 +2,10 @@
     <AppButton
         color="primary"
         size="small"
-        :disabled="!dirty"
+        :aria-disabled="!dirty || undefined"
         :loading="saving"
         :title="withKey($t('common.save'), 'documents.save')"
-        @click="emit('save')"
+        @click="save"
     >
         {{ $t('common.save') }}
     </AppButton>
@@ -17,7 +17,7 @@
 import { useShortcutLabel } from '../../composables/shortcutLabel'
 import AppButton from '../ui/AppButton.vue'
 
-defineProps<{
+const props = defineProps<{
     /** The markdown or the style has unsaved edits. */
     dirty: boolean
     saving: boolean
@@ -25,4 +25,10 @@ defineProps<{
 const emit = defineEmits<{ save: [] }>()
 
 const withKey = useShortcutLabel()
+
+// Not `disabled`: a field commits its text as this button takes the focus, and a button disabled at
+// the press gets no click. It would also drop the focus after a save.
+function save() {
+    if (props.dirty) emit('save')
+}
 </script>

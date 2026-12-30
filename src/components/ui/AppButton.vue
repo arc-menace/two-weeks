@@ -252,9 +252,14 @@ function swallowWhileLoading(event: MouseEvent) {
         opacity: 0.5;
     }
 
+    /* Looks disabled but keeps its focus and clicks, for a caller that ignores them itself. */
+    .tw-btn[aria-disabled='true'] {
+        cursor: default;
+    }
+
     /* A tint of ink rather than a faded fill, which still reads as clickable. */
-    .tw-btn--flat:disabled,
-    .tw-btn--elevated:disabled {
+    .tw-btn--flat:is(:disabled, [aria-disabled='true']),
+    .tw-btn--elevated:is(:disabled, [aria-disabled='true']) {
         background: color-mix(in srgb, var(--color-ink) 10%, transparent);
         color: var(--color-ink-faint);
         box-shadow: none;

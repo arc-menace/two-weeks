@@ -2164,8 +2164,9 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   front matter, shown in the editor at once; a single undo removes it. A failed save shows "Couldn't
   save: <error>" on the markdown, PDF and Style tabs and keeps the dot.
 - RES-399: The markdown, PDF and Style tabs have "Save" at the right end of their header, which does what Mod+S
-  does (RES-10). It is disabled while neither the markdown nor the style has unsaved edits, and its tooltip gives
-  the shortcut ("Save (Ctrl+S)").
+  does (RES-10). It looks and reads as disabled, and does nothing, while neither the markdown nor the style has
+  unsaved edits, but still takes focus and keeps it after a save. Its tooltip gives the shortcut ("Save (Ctrl+S)").
+  Clicked with text just typed in a "Details" field or a Style setting, it saves that text too.
 - RES-11: Undo history, cursor, scroll and folds are kept per markdown tab across tab switches and moves
   while the page is open.
 - RES-12: Leaving the Documents page with one unsaved document asks "Save your changes?"
