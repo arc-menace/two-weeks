@@ -4,7 +4,8 @@
         role="status"
         class="bg-brand-50 border-line flex flex-none flex-wrap items-center gap-x-3 gap-y-1 border-0 border-b-[1px] border-solid px-3 py-1.5 text-sm"
     >
-        <span class="min-w-0 flex-1">
+        <!-- Not flex-1: its zero basis squeezes the text beside the buttons instead of wrapping them. -->
+        <span class="min-w-0 flex-auto wrap-anywhere">
             {{ $t('resume.templateChangesBanner.changed', { name: changes.templateName }) }}
         </span>
         <span v-if="error" role="alert" class="text-danger">{{ error }}</span>

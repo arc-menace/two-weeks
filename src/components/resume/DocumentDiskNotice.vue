@@ -4,19 +4,20 @@
         role="status"
         class="bg-warning/15 text-ink border-line border-s-warning flex flex-none flex-wrap items-center gap-x-3 gap-y-1 border-t-0 border-e-0 border-b-[1px] border-s-4 border-solid px-3 py-1.5 text-sm"
     >
-        <IconWarning class="text-warning h-4 w-4 flex-none" aria-hidden="true" />
+        <!-- One item, so the icon stays beside the text when the buttons wrap below. -->
+        <span
+            class="flex min-w-0 items-center gap-x-3"
+            :class="message ? 'flex-auto' : 'flex-none'"
+        >
+            <IconWarning class="text-warning h-4 w-4 flex-none" aria-hidden="true" />
+            <span v-if="message" class="min-w-0 wrap-anywhere">{{ message }}</span>
+        </span>
         <template v-if="doc.conflict !== null && replacedBy">
-            <span class="min-w-0 flex-1">
-                {{ $t('resume.documentDiskNotice.replaced', { file: replacedBy }) }}
-            </span>
             <AppButton variant="text" size="small" @click="emit('takeTheirs')">{{
                 $t('resume.documentDiskNotice.takeTheirs')
             }}</AppButton>
         </template>
         <template v-else-if="doc.conflict !== null">
-            <span class="min-w-0 flex-1">
-                {{ $t('resume.documentDiskNotice.changed') }}
-            </span>
             <AppButton variant="text" size="small" @click="emit('update:comparing', !comparing)">
                 {{
                     comparing
@@ -52,9 +53,6 @@
             </form>
         </template>
         <template v-else>
-            <span class="min-w-0 flex-1">
-                {{ $t('resume.documentDiskNotice.deleted') }}
-            </span>
             <AppButton variant="text" size="small" @click="startNaming">{{
                 $t('resume.documentDiskNotice.saveAs')
             }}</AppButton>
@@ -71,8 +69,9 @@
 // ever has the first, or its file swapped for the other kind (sc-388).
 // Warning-tinted, since the brand tint was too faint to notice; its buttons
 // skip the primary color, which clashes with the tint.
-import { nextTick, ref, useId, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
 import type { OpenDocument } from '../../composables/openDocuments'
+import { t } from '../../i18n'
 import IconWarning from '../../assets/icons/triangle-exclamation.svg?component'
 import AppButton from '../ui/AppButton.vue'
 
@@ -95,6 +94,16 @@ const inputId = `save-as-${useId()}`
 const input = useTemplateRef<HTMLInputElement>('input')
 const naming = ref(false)
 const name = ref('')
+
+/** Null while the "save as" form takes its place. */
+const message = computed(() => {
+    if (props.doc.conflict !== null) {
+        return props.replacedBy
+            ? t('resume.documentDiskNotice.replaced', { file: props.replacedBy })
+            : t('resume.documentDiskNotice.changed')
+    }
+    return naming.value ? null : t('resume.documentDiskNotice.deleted')
+})
 
 async function startNaming() {
     name.value = props.doc.path
