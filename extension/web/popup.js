@@ -60,8 +60,7 @@ async function check() {
     page.textContent = reply.title
     page.hidden = false
     actions.hidden = false
-    // A save this page started earlier: asking again joins it.
-    if (reply.saving) return save(reply.applied)
+    if (reply.saving) return joinSave(reply.applied)
     if (reply.saved) {
         say(`Already saved as ${named(reply.saved)}.`)
         saveButton.textContent = 'Save again'
@@ -75,19 +74,30 @@ async function check() {
     }
 }
 
-async function save(applied) {
+async function waitForSave(message) {
     saveButton.disabled = appliedButton.disabled = true
     say('Saving…')
-    const reply = await ask({ type: 'save', applied })
+    const reply = await ask(message)
     saveButton.disabled = appliedButton.disabled = false
+    return reply
+}
+
+/** Shows a save an earlier popup started; one that ended meanwhile is found by checking again. */
+async function joinSave(applied) {
+    const reply = await waitForSave({ type: 'join' })
+    return reply.type === 'ended' ? check() : showSaved(reply, applied)
+}
+
+const save = async (applied) => showSaved(await waitForSave({ type: 'save', applied }), applied)
+
+function showSaved(reply, applied) {
     if (!reply.ok) return sayFailure(reply.error)
     actions.hidden = true
     openButton.hidden = false
-    say(
-        applied
-            ? `Saved ${named(reply)} to ${reply.search}, as applied.`
-            : `Saved ${named(reply)} to ${reply.search}.`,
-    )
+    const saved = applied
+        ? `Saved ${named(reply)} to ${reply.search}, as applied.`
+        : `Saved ${named(reply)} to ${reply.search}.`
+    say(reply.duplicate ? `${saved} It was already saved, so you now have it twice.` : saved)
 }
 
 saveButton.addEventListener('click', () => void save(false))

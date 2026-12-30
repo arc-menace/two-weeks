@@ -12,6 +12,8 @@
   `globalSetup.ts` (per-pid temp dir, safe across worktrees). Electron-dependent files `vi.mock('electron')`.
   `clock.ts`: `clockSetup.ts` gives every main test a fresh clock (`src/db/clock.ts`); `useFakeClock(at)` stamps
   rows at a chosen time instead of faking `Date`, and starts fresh, so it can go back where a running clock wouldn't.
+- `test/renderer/extension/` — the browser extension's plain scripts, run from their files with a fake
+  `browser` (`harness.ts`); here for jsdom, though they share nothing with the renderer.
 - `test/renderer/helpers/` — `fakeApi()` (a `window.api` of `vi.fn()`s derived from the contract, plus
   `emit()` for events), `build*` in-memory models, `usePiniaPerTest()` (a fresh pinia with the user loaded, as `initStore()` leaves it before any page mounts), `seedApplicationTrackers()` (trackers
   with the searches and companies they join), `home.ts` (`useHomeClock()` and a seeded search, for suites
@@ -121,7 +123,7 @@
   public before launch and an old commit leaks as much as a new one. Uncommitted files are scanned one by one
   from the root, since `gitleaks dir` takes a single path and a temp copy would put its own path in the
   fingerprints. False positives: a `gitleaks:allow` comment on the line, or a fingerprint in `.gitleaksignore`
-  (none needed so far). Default rules only; not in CI yet.
+  (one so far, the extension's public key). Default rules only; not in CI yet.
 - Review rules for diffs are in `CODING_STANDARDS.md` (read by `mattpocock-skills:code-review`); mechanical rules go in verify
   or lint instead.
 - `.claude/hooks/inline-script-guard.mjs` (PreToolUse on Bash/PowerShell) blocks `node -e` / `python -c` code

@@ -13,7 +13,7 @@ func ask(enabled: Bool) {
     alert.messageText = enabled ? "two weeks is on in Safari" : "Turn on two weeks in Safari"
     alert.informativeText = enabled
         ? "Open a job listing and click the two weeks button to save it."
-        : "In Safari, turn on Develop > Allow Unsigned Extensions, then turn on two weeks in Settings > Extensions."
+        : "In Safari, open Settings, turn on Developer > Allow unsigned extensions, then turn on two weeks under Extensions."
     alert.addButton(withTitle: "Open Safari Settings")
     alert.addButton(withTitle: "Close")
     app.activate()

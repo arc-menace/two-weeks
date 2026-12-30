@@ -164,6 +164,12 @@ describe('saving the open tab', () => {
         expect(tracker!.statuses.map((s) => s.kind)).toEqual(['saved', 'applied'])
     })
 
+    it('says when the url was already on an application', async () => {
+        const message = { type: 'save', url: LISTING_URL, html: PAGE }
+        expect(await handle(message)).toMatchObject({ ok: true, duplicate: false })
+        expect(await handle(message)).toMatchObject({ ok: true, duplicate: true })
+    })
+
     it('needs the page', async () => {
         expect(await handle({ type: 'save', url: LISTING_URL })).toEqual({
             ok: false,
@@ -197,6 +203,14 @@ describe('checking the open tab', () => {
             type: 'check',
             running: true,
             saved: { id: saved.id, title: 'Platform Engineer', company: 'Initech' },
+        })
+    })
+
+    it('finds a url stored with no scheme', async () => {
+        const listing = await makeJobListing({ jobListingUrl: 'careers.initech.example/jobs/42' })
+        const saved = await makeApplicationTracker({ jobListingId: listing.id })
+        expect(await handle({ type: 'check', url: LISTING_URL })).toMatchObject({
+            saved: { id: saved.id },
         })
     })
 

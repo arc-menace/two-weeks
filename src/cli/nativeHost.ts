@@ -4,9 +4,11 @@
 import type { Readable, Writable } from 'node:stream'
 import type { AppFlavor } from '../rpc/paths'
 import { FIREFOX_EXTENSION_ID } from '../shared/browserExtension'
-import { urlKey } from '../shared/externalLink'
+import { findByListingUrl } from '../shared/externalLink'
+import { activeJobSearchIdOf } from '../shared/jobSearch'
 import { addApp } from './commands/apps'
 import { errorBody, failureOf, type Connected } from './connection'
+import { loadBasics } from './lookup'
 
 /** Whether a browser started this process. A host manifest names a program but no arguments, so the shipped CLI
  *  gets the browser's own: Chrome and Edge give the extension's origin first, Firefox the manifest, then its id. */
@@ -25,19 +27,11 @@ type Saved = { id: string; title: string; company: string | null }
 
 export type HostReply =
     | { ok: true; type: 'check'; running: boolean; saved: Saved | null }
-    | ({ ok: true; type: 'save'; search: string } & Saved)
+    | ({ ok: true; type: 'save'; search: string; duplicate: boolean } & Saved)
     | { ok: true; type: 'open' }
     | { ok: false; error: { kind: string; message: string } }
 
 const usage = (message: string): HostReply => ({ ok: false, error: { kind: 'usage', message } })
-
-function sameListing(a: string, b: string) {
-    try {
-        return urlKey(a) === urlKey(b)
-    } catch {
-        return false
-    }
-}
 
 /** Answers one message from the extension. Never throws: a failure is a reply. */
 export function createNativeHostHandler(deps: NativeHostDeps) {
@@ -47,9 +41,8 @@ export function createNativeHostHandler(deps: NativeHostDeps) {
         if (!live) return { ok: true, type: 'check', running: false, saved: null }
         try {
             const trackers = await live.connection.call('applicationTracker:getAll')
-            const match = trackers.find(
-                (t) => t.jobListing.jobListingUrl && sameListing(t.jobListing.jobListingUrl, url),
-            )
+            const { device, searches } = await loadBasics(live.connection)
+            const match = findByListingUrl(trackers, url, activeJobSearchIdOf(device, searches))
             const saved = match && {
                 id: match.id,
                 title: match.jobListing.jobTitle,
@@ -65,7 +58,7 @@ export function createNativeHostHandler(deps: NativeHostDeps) {
         const { connection } = await deps.connect(deps.flavor, true)
         try {
             const output = await addApp(connection, { url, page, applied })
-            const added = output.data as Saved & { jobSearchId: string }
+            const added = output.data as Saved & { jobSearchId: string; duplicateOf: string | null }
             const searches = await connection.call('jobSearch:getAll')
             return {
                 ok: true,
@@ -74,6 +67,8 @@ export function createNativeHostHandler(deps: NativeHostDeps) {
                 title: added.title,
                 company: added.company,
                 search: searches.find((s) => s.id === added.jobSearchId)?.name ?? '',
+                // The popup's check can't warn when the app was closed, so the save says it.
+                duplicate: added.duplicateOf !== null,
             }
         } finally {
             connection.close()

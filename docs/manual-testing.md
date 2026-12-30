@@ -3322,7 +3322,7 @@ Keep the window open beside the shell where a step says "window".
 ### T-CLI-21: Browsers connected to the installed app
 
 **Manual:** [ ] · **Automated UI:** Partial — BrowserExtensionSettings.test.ts
-**Covers:** SET-124–126, CLI-209, EXT-7
+**Covers:** SET-124–126, CLI-210, EXT-7
 **Setup:** Packaged installs on Windows and macOS, no Node on PATH, the extension loaded as in `docs/extension.md` but without its `npm run` step. Run `npm run extension:chrome -- --remove` and `extension:firefox -- --remove` first if a checkout set them up.
 
 - [ ] Every switch off → the popup in each browser says to turn it on in Settings > "Browser extension".
