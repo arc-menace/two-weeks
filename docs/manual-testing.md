@@ -3302,12 +3302,13 @@ Keep the window open beside the shell where a step says "window".
 ### T-CLI-20: Installed command, short name and easter egg
 
 **Manual:** [ ] · **Automated UI:** Partial — CommandLineSettings.test.ts
-**Covers:** CLI-201–205, SET-120–121
+**Covers:** CLI-201–205, SET-120–122
 **Setup:** Packaged installs on Windows, macOS and Linux. Needs a release build (the workflow's dry run makes one).
 
 - [ ] Windows: install, open a new terminal → `two-weeks status` and `tw status` answer. With another `tw` on PATH before the install, `tw` still runs that one.
 - [ ] Windows: leave `two-weeks mcp` running, update from the previous release → the update goes through, and `two-weeks apps list` from a new terminal starts the new version.
 - [ ] Settings > "Command line": turn it off → a new terminal has no `two-weeks`; it stays off after an update. Turn it on, change "Short name" to "jobs" → `jobs status` answers and `tw` is gone. "git" is refused with where it is.
+- [ ] Turn AI features off → the text under "Use two-weeks in a terminal" doesn't mention an AI agent; on → it does.
 - [ ] Uninstall → the user PATH has no `two_weeks\bin` and every other entry is as it was.
 - [ ] macOS: turn it on and cancel the password prompt → stays off, no error. Turn it on with the password → a new terminal runs both names. Update the app → they still run.
 - [ ] Linux (deb and rpm): the menu entry opens the app; `two-weeks open` does too; removing the package removes `two-weeks` and `tw`.

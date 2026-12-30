@@ -3053,7 +3053,8 @@
         },
         "commandLineSettings": {
             "title": "Utiliser two-weeks dans un terminal",
-            "hint": "Permet à vous ou à un agent IA de travailler sur votre recherche d’emploi en ligne de commande. Lancez « two-weeks --help » pour voir ce qu’elle permet.",
+            "hint": "Vous permet de travailler sur votre recherche d’emploi en ligne de commande. Lancez « two-weeks --help » pour voir ce qu’elle permet.",
+            "hintWithAi": "Permet à vous ou à un agent IA de travailler sur votre recherche d’emploi en ligne de commande. Lancez « two-weeks --help » pour voir ce qu’elle permet.",
             "adminHint": "Ce changement demande le mot de passe de votre Mac.",
             "adminPrompt": "two weeks souhaite modifier ses commandes dans /usr/local/bin.",
             "newTerminal": "Ouvrez un nouveau terminal pour l’utiliser.",
