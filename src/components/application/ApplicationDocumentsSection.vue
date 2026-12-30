@@ -403,6 +403,7 @@ async function confirmSentChange(link: ApplicationDocument, again: boolean) {
                       title: t('application.documentsSection.confirmClear.title'),
                       message: t(`application.documentsSection.confirmClear.${copy}`, params),
                       confirm: t('application.documentsSection.clearSent'),
+                      danger: true,
                   },
         )) ?? false
     )

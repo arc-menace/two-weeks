@@ -110,15 +110,16 @@ describe('the sent mark', () => {
     })
 
     it.each([
-        ['Mark as sent again', 'Mark as sent again?'],
-        ['Clear sent', 'Clear sent?'],
-    ])('asks before "%s" and keeps the mark on Cancel', async (action, title) => {
+        ['Mark as sent again', 'Mark as sent again?', undefined],
+        ['Clear sent', 'Clear sent?', true],
+    ])('asks before "%s" and keeps the mark on Cancel', async (action, title, danger) => {
         ask.mockResolvedValue(false)
         await mountWith(buildApplicationDocument({ id: 'link', ...SENT }))
         const button = action === 'Clear sent' ? textButton(action)! : byLabel(action)
         await button.trigger('click')
         await flushPromises()
         expect(ask).toHaveBeenCalledWith(expect.objectContaining({ title, confirm: action }))
+        expect(ask.mock.calls[0][0].danger).toBe(danger)
         expect(ask.mock.calls[0][0].message).toContain('“resume.pdf” shows “Sent Nov 2, 2026”.')
         expect(api.setApplicationDocumentSent).not.toHaveBeenCalled()
         expect(wrapper.text()).toContain('Sent Nov 2, 2026')

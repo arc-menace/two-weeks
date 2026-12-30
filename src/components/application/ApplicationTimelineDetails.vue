@@ -748,6 +748,7 @@ async function move(
                 date: formatEventDate(moving.eventDate!, props.now),
             }),
             confirm: t('application.timelineDetails.confirmClearDate.confirm'),
+            danger: true,
         })
         if (!yes) return
     }
