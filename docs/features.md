@@ -550,13 +550,13 @@ filters over the tabbed details panes. The header's view switch swaps both for a
   search" button in place of the import link. It makes a default search (APPS-ADD-22) and makes it
   current; a failure shows the error under the button.
 - APPS-CARD-14: A "Card size" dropdown left of the search box, an icon with the picked size as its tooltip, offers
-  "Large cards" (the default), "Compact cards" (APPS-CARD-18) and "Logos only" (sc-798). "Logos only" collapses the cards
+  "Large cards" (the default), "Compact cards" (APPS-CARD-18) and "Logos only". "Logos only" collapses the cards
   to a rail of company logos (a building icon with no company), with a plus in place of "Add" under them. When filters
   hide everything, the rail shows a magnifying glass with
   the tooltip "No applications match." The rail scrolls without a scrollbar. A logo's tooltip and accessible name read "<title> — <company>", or the
   title alone; it opens, pins, drags and is bordered as its card is (APPS-CARD-8 to APPS-CARD-10). The choice is
   kept per machine.
-- APPS-CARD-15: With no application open the list is never collapsed and the dropdown has no "Logos only". (sc-798)
+- APPS-CARD-15: With no application open the list is never collapsed and the dropdown has no "Logos only".
 - APPS-CARD-16: When the page is too narrow for the cards beside a usable details pane (under 768px for large cards,
   so a window under about 1000px with the sidebar expanded; under 648px for compact ones), the list starts as logos
   whatever the choice in APPS-CARD-14. Picking a size of card that doesn't fit there gives the cards the whole page and
@@ -564,14 +564,14 @@ filters over the tabbed details panes. The header's view switch swaps both for a
   an application is picked or added, or "Logos only" is picked. Until then the tab shortcuts do nothing
   and cards have no pane to be dragged to. With no application open the cards have the whole
   page. Widening the window goes back to that choice. A size of card picked in a narrow window becomes the choice; "Logos only"
-  picked there does not. (sc-798)
+  picked there does not.
 - APPS-CARD-17: Picking a size, and picking a card in a list that has the page to itself,
   slides the list's edge over 0.2 s. As it closes to logos, each card shrinks into its logo while its text fades. It switches at once when the window is
   resized, when the card picked is the first application open, and with the system's reduced motion setting.
-  Between large and compact cards, each card also grows or shrinks to its new height. (sc-798)
+  Between large and compact cards, each card also grows or shrinks to its new height.
 - APPS-CARD-18: A compact card shows only the logo, title, company (with "via <agency>") and pay line: no star, pros and cons or
   timeline. It is shorter than a large card, and the list is 280px wide instead of 400px. A company's page always
-  shows large cards. (sc-798)
+  shows large cards.
 
 ### Board
 
@@ -1488,16 +1488,16 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
 - COMP-LIST-21: When that row is narrower than 75rem, the groups become two dropdowns: "All (<n>)",
   "With applications (<n>)", "No applications (<n>)" and "Sort: Recent activity", "Sort: Name",
   "Sort: Rating", "Sort: Open roles". They hold the same choices as the groups.
-- COMP-LIST-22: (sc-799) The layout button, hidden with no companies, shows the current layout's icon and is
+- COMP-LIST-22: The layout button, hidden with no companies, shows the current layout's icon and is
   named "Layout: Medium cards" (or the current one). Its menu holds "Small cards", "Medium cards" (the
   default), "Large cards" and "List", the current one ticked. Picking one closes the menu and applies at
   once. The choice survives restarts (per machine).
-- COMP-LIST-23: (sc-799) The card layouts size the "In play", "Other applications" and search result cards.
+- COMP-LIST-23: The card layouts size the "In play", "Other applications" and search result cards.
   Medium is as COMP-LIST-9, COMP-LIST-17 and COMP-LIST-18 describe. A small card leaves out the second line
   and the open roles; a large one adds up to two lines of the company's own description (its site's, else
   Wikidata's) when the profile has one. An In play card says the same at every size, with a 36, 48 or 64px
   logo. "No applications yet" is rows in every layout.
-- COMP-LIST-24: (sc-799) In List every section and the search results are rows. An In play row holds what its
+- COMP-LIST-24: In List every section and the search results are rows. An In play row holds what its
   card does; the others hold COMP-LIST-18's columns and the application count, which "No applications yet"
   leaves out. In play rows drop the job title when the list is narrower than 50rem, and how long ago the
   step was under 44rem, where rows with a count drop the open roles.
@@ -2525,7 +2525,7 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   documents aren't listed, including one renamed outside the app that kept its `id`; a deleted
   document is listed even when another whose name starts with its own and " to " was renamed in the same
   save. "Restore" recreates the whole folder at its old path, as it was when deleted,
-  its "Version history" still listing the versions from before the delete (sc-803),
+  its "Version history" still listing the versions from before the delete,
   and opens it; a taken path shows "Couldn't restore <path>: something with that name is already
   there". Links to applications aren't restored.
 - RES-110: A resume or cover letter made from a template (New from template, or an application's "New
@@ -4029,14 +4029,14 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   app's `main.log`, or `logs/dev-headless.log` in dev. An app that can't be run at all prints "two weeks could
   not be started: <reason>" instead.
 - CLI-199: On Windows, a CLI left from before an update starts the newest installed version.
-- CLI-207: `two-weeks --version` prints "two-weeks <version>", the CLI's own, without starting the app. (sc-803)
+- CLI-207: `two-weeks --version` prints "two-weeks <version>", the CLI's own, without starting the app.
 - CLI-208: A flag's text can start with a dash when it has a space in it and doesn't read as a flag itself (`--description "- built it"`);
-  otherwise it needs `--description=-x`. (sc-803)
+  otherwise it needs `--description=-x`.
 - CLI-3: Launching the app normally while it runs headless opens its window. In dev the dock shows a
   headless app.
 - CLI-4: `status` never starts the app. Running, it prints "Running headless (pid N)," or "Running
   with a window (pid N),", then "started by the CLI, quits after N idle minutes without a window." or
-  "started normally.", then "Version: <the app's version>" (sc-803) and "Database: <path>" on lines of their own. Stopped, it prints "Not running.",
+  "started normally.", then "Version: <the app's version>" and "Database: <path>" on lines of their own. Stopped, it prints "Not running.",
   followed by "Last quit idle at <time>." or "Last closed at <time>." when the app recorded its exit.
 - CLI-5: `open` shows the window (starting the app if needed) and prints "Opened.". `--ui` on any
   data command opens it after the command. `quit` prints "Quit.", or "Not running." with nothing to
@@ -4061,7 +4061,7 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   isn't a web address prints "That is not a web address" (exit 2). It adds to the current job search, or
   to `--search <name|id>`'s. A url an application already has (APPS-ADD-32's rule) is still added, followed by
   "That link was already added: <id>  <title> — <company>", or "That link was already added in <search>: …" for one in
-  another search; `--json` has its id as `duplicateOf`, else null. (sc-803)
+  another search; `--json` has its id as `duplicateOf`, else null.
 - CLI-19: `apps add` starts at Saved, dated now. `--date yyyy-mm-dd` dates it that day instead, and
   `--applied` adds a happened Applied step on the same date after it (APPS-ADD-27), printing
   ", applied <date>" after the search name. A date after today prints "That date hasn't happened
@@ -4082,9 +4082,9 @@ it starting the app. Messages about the app starting go to stderr; a command's o
 - CLI-13: An id is the full id or a unique prefix of 4 or more characters; lists show the first 8.
   Shorter prints "Give at least 4 characters of the <thing> id", no match "No <thing> with id
   <given>", and more than one match "<given> matches more than one <thing>:" with each match listed,
-  also for a name that several have, where a command takes a name (sc-803).
+  also for a name that several have, where a command takes a name.
   With no job search, commands that need one print "There is no job search yet. Start one with
-  `two-weeks searches add <name>`, or in the app." (sc-803)
+  `two-weeks searches add <name>`, or in the app."
 - CLI-14: CLI writes get the same validation as the window. A rejected write prints the app's error.
 - CLI-15: CLI writes show in an open window without a reload: lists, cards, details, companies,
   journal and statuses. An open form follows them too, or keeps its edits under the reload bar
@@ -4094,7 +4094,7 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   `-h` prints the usage; `<group> --help` (e.g. `searches --help`) lists only that group's commands,
   and `<command> --help` only that command. An unknown command prints "Unknown command: <words>"
   then "Run `two-weeks --help` for every command.", or "Run `two-weeks <group> --help` for the <group> commands." when
-  its first word is a group; an unknown flag with no command ends the same way (sc-803). A missing positional prints "Missing <placeholder>" (e.g. "Missing name|id"), an
+  its first word is a group; an unknown flag with no command ends the same way. A missing positional prints "Missing <placeholder>" (e.g. "Missing name|id"), an
   extra one "Unexpected argument: <value>", and a flag the command doesn't take is refused, all
   before connecting, so they never start the app. Exit codes: 1 a command failed, 2 bad usage, 3 the
   app couldn't be reached.
@@ -4254,7 +4254,7 @@ it starting the app. Messages about the app starting go to stderr; a command's o
 - CLI-68: `apps pay` / `steps pay` with no pay flag prints "Nothing to change. Give --base, --bonus,
   --sign-on, --equity, --period, --currency, --hours, --notes, --yearly, --package or --clear." (exit
   2).
-- CLI-69: `--package <path|->` (sc-803) saves a whole package from a file or stdin; `--json` answers as JSON as
+- CLI-69: `--package <path|->` saves a whole package from a file or stdin; `--json` answers as JSON as
   on every command. With other pay flags it
   prints "--package is the whole package; leave out the other pay flags" (exit 2); text that isn't a
   JSON object prints "--package must be a compensation package as JSON".
@@ -4342,7 +4342,7 @@ it starting the app. Messages about the app starting go to stderr; a command's o
 - CLI-93: `restore <kind> <id>` with an unknown kind prints 'Can't restore "<kind>". Kinds: <list>'
   (exit 2), and with an id that isn't deleted "Nothing to restore: no deleted <kind> with id <id>".
   It prints "Restored <kind> <id>", and for a status with the name of another, as after `statuses reset`, "There is
-  another status named "<name>". To remove it: two-weeks statuses delete <id>" on the next line, with that status's id as `duplicateOf` in `--json` (sc-803).
+  another status named "<name>". To remove it: two-weeks statuses delete <id>" on the next line, with that status's id as `duplicateOf` in `--json`.
 - CLI-168: A printed "Undo with: two-weeks restore …" works for 30 days after the delete, across app
   restarts; after that the row is gone (BG-7) and it prints CLI-93's "Nothing to restore: no deleted
   <kind> with id <id>".
@@ -4605,7 +4605,7 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   rules), each printing "Created <kind> <path>"; `--kind` beside `--from` is refused (exit 2). `docs
   starter [--kind]` writes a starter template at the top of the primary folder.
 - CLI-183: `docs write <path> <file|->` replaces the markdown, printing "Saved <kind> <path>". A missing one prints "Couldn't open <path>: it no longer exists" (exit 1) and makes nothing. Text with no
-  settings block keeps the document's own, and a block with no `id` keeps its id (sc-803). `docs
+  settings block keeps the document's own, and a block with no `id` keeps its id. `docs
   save-as <path> <file|->` makes a new document from it, keeping its id. `docs rename <path> <name>`
   prints "Renamed to <path>" and `docs move <path> <folder>` (`.` for the top of its resume folder)
   "Moved to <path>".
@@ -4615,7 +4615,7 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   DELETED, or "No deleted documents."; `docs restore <path>` brings the newest deleted one at that
   path back from history, printing "Restored <kind> <path>", or "No deleted document at <path>.
   `docs deleted` lists them." (exit 1). Changes and renames made right before the delete are part of what
-  comes back, and a new document at that path starts its own history. (sc-803)
+  comes back, and a new document at that path starts its own history.
 - CLI-185: `docs history <path>` lists versions newest first with VERSION (8 characters of the
   commit), DATE (yyyy-mm-dd hh:mm), THEN AT (its path then, when renamed since) and CHANGE, or "No history for <path>
   yet.". `docs history show <path> <version>` prints that version's markdown and `docs history
@@ -4683,7 +4683,7 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   told about are picked up within 5 minutes, and ones made while it was closed at the next launch. Commit
   messages read
   "Edited jobs/acme.md", "Renamed a.md to b.md", "Moved jobs/a.md to a.md", "Created jobs/x.md from
-  master.md", "Deleted a.md", and "Edited a.md (outside edit)" for another program's change, which a `two-weeks` command's isn't (sc-803). Rendered PDFs,
+  master.md", "Deleted a.md", and "Edited a.md (outside edit)" for another program's change, which a `two-weeks` command's isn't. Rendered PDFs,
   `.DS_Store` and `desktop.ini` are left out. Nothing is written into the folder: the history lives in the
   app's data folder, one per resume folder, so switching back to a folder finds its old history. Each
   resume folder in the list (SET-22, SET-54) has its own history, with paths inside that folder.
