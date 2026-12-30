@@ -3,6 +3,8 @@
     "name": "two weeks",
     "version": "0.1.0",
     "description": "Save the job listing you're looking at to two weeks.",
+    "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArLO+axVKSpK1E1OtLopMsrQqkUmYF8LhmoaH32jnl+nJV0PV1Q2XCMi2lhbBB8ZlfDlgzh3iwzvpScn4YNcWp2CAk3DLDGrbeTi5CVa6B2jLaR0lF1fNEcB0ajHZTlYkI187nsfbf5LEudr539oAzoL+g7Rlupx8kkONAR7JuGyEiAdmr2pcOJDS3XeU9Y2r7R/60jfkoMjb860fO1iiysLltq83Qd+k7E9bqppleZWfi7Kd92mpy7B6PlpRN5MqSLe66K5a8QWLHmKvTWi8a6rpbw6o7sVIv3hm3Te2TChAC6hY6ojSpvdfAggrazq14Vm+J0Uc/ieOKGncplLJywIDAQAB",
+    "minimum_chrome_version": "148",
     "browser_specific_settings": {
         "gecko": {
             "id": "firefox@two-weeks.net",
@@ -11,15 +13,23 @@
     },
     "permissions": ["activeTab", "scripting", "nativeMessaging"],
     "background": {
+        "service_worker": "background.js",
         "scripts": ["background.js"]
     },
     "action": {
         "default_title": "Save to two weeks",
         "default_popup": "popup.html",
-        "default_icon": "icons/icon.svg"
+        "default_icon": {
+            "16": "icons/icon-16.png",
+            "32": "icons/icon-32.png",
+            "48": "icons/icon-48.png"
+        }
     },
     "icons": {
-        "48": "icons/icon.svg",
-        "96": "icons/icon.svg"
+        "16": "icons/icon-16.png",
+        "32": "icons/icon-32.png",
+        "48": "icons/icon-48.png",
+        "96": "icons/icon-96.png",
+        "128": "icons/icon-128.png"
     }
 }

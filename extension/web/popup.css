@@ -5,7 +5,8 @@
     --surface: #ffffff;
     --border: #cfd6d5;
     --brand: #007b67;
-    --danger: #b3261e;
+    --focus: #007b67;
+    --danger: #be251c;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -14,7 +15,8 @@
         --muted: #aab4b3;
         --surface: #16191a;
         --border: #3a4243;
-        --danger: #ff8a80;
+        --focus: #1fbfa2;
+        --danger: #ff8270;
     }
 }
 
@@ -63,19 +65,45 @@ p {
     color: var(--danger);
 }
 
+/* Equal columns, so the pair fills the popup and never wraps. */
 .actions {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 0.5rem;
 }
 
+#open {
+    width: 100%;
+}
+
+#open:not([hidden]) + .actions {
+    margin-block-start: 0.5rem;
+}
+
 button {
-    padding: 0.375rem 0.75rem;
+    box-sizing: border-box;
+    padding: 0.4375rem 0.5rem;
     border: 1px solid var(--border);
     border-radius: 0.375rem;
     font: inherit;
+    font-weight: 500;
+    white-space: nowrap;
     color: var(--text);
     background: transparent;
     cursor: pointer;
+}
+
+button:hover:enabled {
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+button.primary:hover:enabled {
+    background: color-mix(in srgb, var(--brand) 88%, black);
+}
+
+button:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
 }
 
 button.primary {

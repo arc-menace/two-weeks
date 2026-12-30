@@ -1,5 +1,5 @@
 // Builds the app and site icons, the mac DMG background and the Windows install splash from the SVG logos in
-// src/assets/logo/. Run `npm run generate-icons` after changing a logo, SPLASH_LOADER or the dark theme's page,
+// src/assets/logo/, and the browser extension's PNGs from its own icon.svg. Run `npm run generate-icons` after changing a logo, SPLASH_LOADER or the dark theme's page,
 // line, ink or brand-500 color, and commit the output.
 // Every PNG is rendered from the SVG at its own size, never downscaled from a bigger one.
 // The output must be byte-for-byte reproducible: resvg is pinned and loads no installed fonts,
@@ -32,6 +32,8 @@ const DESKTOP_DIR = path.join(ROOT, 'assets/app-icon')
 const DMG_DIR = path.join(ROOT, 'assets/dmg')
 const SQUIRREL_DIR = path.join(ROOT, 'assets/squirrel')
 const WEB_DIR = path.join(ROOT, 'site/public')
+// Chrome and Safari take no SVG icon in a manifest.
+const EXTENSION_DIR = path.join(ROOT, 'extension/web/icons')
 
 const LOGO_LIGHT = 'logo-light.svg'
 const LOGO_DARK = 'logo-dark.svg'
@@ -65,6 +67,7 @@ const TAGS: Record<Exclude<BuildChannel, 'stable'>, Tag> = {
 const ICO_SIZES = [16, 20, 24, 32, 40, 48, 64, 128, 256]
 const FAVICON_SIZES = [16, 32, 48]
 const ICNS_SIZES = [16, 32, 128, 256, 512]
+const EXTENSION_SIZES = [16, 32, 48, 96, 128]
 
 const svgs = new Map<string, string>()
 function logo(name: string): string {
@@ -472,3 +475,7 @@ write(path.join(WEB_DIR, 'icon-192.png'), webPlated(192))
 write(path.join(WEB_DIR, 'icon-512.png'), webPlated(512))
 write(path.join(WEB_DIR, 'og.png'), ogImage())
 write(path.join(WEB_DIR, 'manifest.webmanifest'), `${JSON.stringify(manifest, null, 4)}\n`)
+
+const extensionIcon = readFileSync(path.join(EXTENSION_DIR, 'icon.svg'), 'utf8')
+for (const size of EXTENSION_SIZES)
+    write(path.join(EXTENSION_DIR, `icon-${size}.png`), render(extensionIcon, size))

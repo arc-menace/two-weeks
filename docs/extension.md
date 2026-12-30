@@ -1,14 +1,21 @@
 # Browser extension
 
-A Firefox and Safari toolbar button that saves the job listing in the open tab as an application
-(sc-748, Safari sc-749). A prototype: dev only. `extension/web/` is the extension both browsers load,
-`extension/safari/` the Swift Safari wraps it in, `src/cli/nativeHost.ts` what both talk to,
+A Chrome, Edge, Firefox and Safari toolbar button that saves the job listing in the open tab as an
+application (sc-748, Safari sc-749, Chrome and Edge sc-772). A prototype: dev only. `extension/web/` is
+the extension every browser loads, `extension/safari/` the Swift Safari wraps it in,
+`src/cli/nativeHost.ts` what they all talk to,
 `readSentPage` (`src/main/listing/parseListing.ts`) the read.
 
 ## Trying it
 
 Each setup script has `-- --remove` to undo it. Run it again after moving the checkout or changing
 node versions: the host script it writes holds both paths.
+
+Chrome and Edge, 148 or later:
+
+1. `npm run extension:chrome` registers this checkout's CLI as the extension's native messaging host in both.
+2. In `chrome://extensions` or `edge://extensions`, turn on Developer mode, then "Load unpacked" and pick
+   `extension/web/`. It stays installed; after changing a file, use its reload button there.
 
 Firefox:
 
@@ -31,7 +38,7 @@ app headless when it isn't running.
 
 ## Decisions
 
-**The extension reaches the app by native messaging, through the CLI.** Firefox starts
+**The extension reaches the app by native messaging, through the CLI.** The browser starts
 `two-weeks native-host` and exchanges length-prefixed JSON with it on stdio; the host relays over the
 CLI socket. So the app is still the only process that opens the database, a save gets the CLI's own
 `apps add` (company matching, the Saved step, the job search the app shows), and the host can start
@@ -55,8 +62,8 @@ request is waited out once first (LinkedIn limits after 3-4 quick requests, and 
 row), so the popup can sit on "Saving…" for the hold, at most a minute.
 
 **The page is trimmed in the tab before it leaves** (`capturePage`): no scripts but JSON-LD and
-`__NEXT_DATA__`, no styles, and no `input`, `textarea` or `select`, so nothing typed into an
-application form is sent. `trimListingHtml` drops all of those anyway; doing it first keeps the
+`__NEXT_DATA__`, no styles, and no `input`, `textarea`, `select` or `contenteditable` editor, so nothing typed into an
+application form is sent. `trimListingHtml` drops nearly all of those anyway; doing it first keeps the
 message small and the form answers in the browser.
 
 **Safari's handler runs the same host through `NSUserUnixTask`** (sc-749). Safari has no native
@@ -71,11 +78,21 @@ leave a started app inside the sandbox.
 **The Safari app is built by the setup script with `swiftc`, not an Xcode project.** Two small Swift
 files and two Info.plists the script writes; a `.xcodeproj` would be a large generated file to keep
 in step for no gain while this is dev only. It's signed to run locally, which is why Safari needs
-Allow Unsigned Extensions. The script copies `extension/web/` in, drops Firefox's
-`browser_specific_settings`, and draws the SVG icon as PNGs (`qlmanage`), which Safari wants.
+Allow Unsigned Extensions. The script copies `extension/web/` in and drops the
+manifest keys only Firefox or Chrome reads.
 
-**One web extension for both browsers.** Safari runs `browser.*` and the same MV3 manifest, so the
-popup only names the browser in its messages, by user agent.
+**One web extension for every browser.** They all run `browser.*` and the same MV3 manifest, so the
+popup only names the browser in its messages, by user agent. `background` lists the script twice, as
+Chrome's `service_worker` and Firefox's `scripts`; each takes the one it knows. Chrome has `browser.*` from
+148, set as `minimum_chrome_version` rather than shimmed: browsers update themselves.
+
+**The manifest's `key` fixes the Chrome and Edge id** (sc-772). The host only accepts ids it lists, and an
+unpacked extension without a key gets one from its folder, so it would differ on every computer. The key is
+the public one the Chrome Web Store gave the item (its Package tab), so the unpacked extension and the store's
+share one id and the host lists it once. Edge's store gives its own id, which joins the list too (sc-774).
+
+**The extension's PNG icons are drawn from its `icon.svg` by `npm run generate-icons`** and committed, since
+Chrome and Safari take no SVG in a manifest.
 
 **`activeTab`, not host permissions.** The extension can read a tab only after the user clicks its
 button there, so it asks for no site access at install and can't read pages in the background.
@@ -85,22 +102,25 @@ closes mid-way. It keeps the saves in flight by url, so a popup reopened during 
 than offering Save again. Checking whether the tab is already saved never starts the app: opening a
 popup isn't a reason to.
 
+**On a saved page "Open two weeks" is the primary button**, since "Save again" adds a second application.
+
 **"Already saved" matches by `urlKey`** (host, path and query without `utm_*`), across every job
 search. A board that puts the job in a changing query parameter reads as not saved.
 
-**Plain scripts, no build.** Five small files Firefox loads as they are, so trying a change is a
-reload in `about:debugging` (Safari needs `npm run extension:safari` again). Its text is English in the files, outside the message catalog. Its
+**The background script answers with `sendResponse`, not a returned promise.** Chrome is still rolling out
+promise replies, so in some copies of 148 and later the popup would get no answer.
+
+**Plain scripts, no build.** Five small files the browsers load as they are, so trying a change is a
+reload on the browser's extensions page (Safari needs `npm run extension:safari` again). Its text is English in the files, outside the message catalog. Its
 icon is the app's logo on a light tile, so it shows on a dark toolbar; not one of the vendored icons.
 
 ## Known gaps
 
 - Dev only. A packaged app has to register the host itself, which needs the packaged CLI (sc-235);
   for Safari it would also ship the containing app and write its Application Scripts host.
-- Not signed or listed on addons.mozilla.org, so it can only be loaded temporarily.
-- No Chrome build or host setup script. The scripts themselves run there: in Chrome 159 on Linux, a copy
-  with `background.service_worker` and a manifest `key` (for a fixed id) checked and saved a test page through
-  the host. That run stood in a host permission for the toolbar click, so `activeTab` from a real click is
-  untried, and so are Edge, Windows and macOS. `browser.*` needs Chrome 148.
+- Not in any browser's store, so Chrome and Edge load it unpacked and Firefox only until it restarts (sc-774).
+- Chrome and Edge were tried on Windows only (159), with the toolbar click sent through DevTools
+  (`Extensions.triggerAction`) rather than by hand; Chrome's host was also reached on Linux. macOS is untried.
 - The Safari build is signed to run locally, so Allow Unsigned Extensions has to be turned on again
   each time Safari starts.
 - Safari hasn't been tried by hand yet: that Safari loads the build, the handler's `NSUserUnixTask`
@@ -113,9 +133,9 @@ icon is the app's logo on a light tile, so it shows on a dark toolbar; not one o
   JSON-LD the site's own name can land as the company.
 - "Already saved" needs the app running, since the check never starts it: with the app closed a
   saved url reads as new.
-- A save that outlasts the popup is untested. The background is an event page Firefox may stop when
-  idle, and a cold app start or a rate-limit wait can take longer than that; the host would have to
-  finish on its own.
+- A long save that outlasts the popup is untested. In Chrome a save from a cold app start (about 7 seconds)
+  finished with the popup closed, but every browser may stop the idle background script, and a rate-limit
+  wait can take longer than that; the host would have to finish on its own.
 - Only the top frame is sent, without its iframes, so a careers page that embeds its listing in one
   reads as a page with no listing.
 - A page with no title at all fails with the CLI's wording, "No job title found on the page. Give one

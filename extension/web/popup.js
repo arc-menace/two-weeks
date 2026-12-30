@@ -8,8 +8,21 @@ const saveButton = document.getElementById('save')
 const appliedButton = document.getElementById('save-applied')
 const openButton = document.getElementById('open')
 
-// One popup for both browsers; Safari's user agent names Safari, Firefox's doesn't.
-const BROWSER = navigator.userAgent.includes('Firefox') ? 'Firefox' : 'Safari'
+// One popup for every browser. In this order, since Edge's user agent also names Chrome.
+const [, BROWSER] = [
+    ['Firefox/', 'Firefox'],
+    ['Edg/', 'Edge'],
+    ['Chrome/', 'Chrome'],
+    ['', 'Safari'],
+].find(([mark]) => navigator.userAgent.includes(mark))
+
+// Only Firefox needs a restart: the others look the host up again for each message.
+const SETUP = {
+    Firefox: 'with "npm run extension:firefox", then restart Firefox',
+    Edge: 'with "npm run extension:chrome"',
+    Chrome: 'with "npm run extension:chrome"',
+    Safari: 'with "npm run extension:safari"',
+}[BROWSER]
 
 const named = ({ title, company }) => (company ? `${title} — ${company}` : title)
 
@@ -22,13 +35,7 @@ function sayFailure({ kind, message }) {
     if (kind === 'notWebPage') return say("This tab isn't a web page.")
     if (kind === 'page') return say(`${BROWSER} doesn't let extensions read this page.`, true)
     if (kind === 'noHost')
-        return say(
-            BROWSER === 'Firefox'
-                ? `Couldn't reach two weeks. Set up the connection with "npm run extension:firefox", then restart Firefox. (${message})`
-                : // Safari's handler finds the host afresh for each message, so no restart is needed.
-                  `Couldn't reach two weeks. Set up the connection with "npm run extension:safari". (${message})`,
-            true,
-        )
+        return say(`Couldn't reach two weeks. Set up the connection ${SETUP}. (${message})`, true)
     // Safari's handler only: the host started but gave no reply.
     if (kind === 'noAnswer') return say(`two weeks didn't answer. (${message})`, true)
     if (kind === 'extension')
@@ -57,6 +64,8 @@ async function check() {
     if (reply.saved) {
         say(`Already saved as ${named(reply.saved)}.`)
         saveButton.textContent = 'Save again'
+        // Saving again makes a second application, so opening the app leads instead.
+        saveButton.classList.remove('primary')
         openButton.hidden = false
     } else if (!reply.running) {
         say("two weeks isn't running. Saving starts it in the background, which can take a minute.")

@@ -79,6 +79,7 @@ const UNWATCHED = new Set([
     'coverage',
     'logs',
     'site',
+    'extension',
 ])
 
 // https://vitejs.dev/config
