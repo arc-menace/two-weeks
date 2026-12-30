@@ -49,9 +49,11 @@ Jobright's page is its app with no JSON-LD or listing state (the site's name bec
 LinkedIn's is a search list. Socket-only because the window has no page to send.
 
 **A board's failed read falls back to the sent page, except where that page is the board's app**
-(`APP_PAGES`: Jobright, LinkedIn). A Greenhouse or Workday page in the browser is still the listing,
+(a source with `appHost`: Jobright, LinkedIn). A Greenhouse or Workday page in the browser is still the listing,
 so it beats failing the save; a LinkedIn search list saved as a listing is junk the user then has to
-find and delete, so the save fails with the read's own message. A rate limit on the listing's own
+find and delete, so the save fails with the read's own message. A page there whose url names no job
+(LinkedIn's recommended jobs) fails too, with "Couldn't read that page", rather than being read as any
+other site is. A rate limit on the listing's own
 request is waited out once first (LinkedIn limits after 3-4 quick requests, and saves come in a
 row), so the popup can sit on "Saving…" for up to two minutes: a hold already running, then a fresh one.
 

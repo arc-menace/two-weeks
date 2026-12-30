@@ -4679,7 +4679,7 @@ button is "Save to two weeks". The popup is the same in both browsers; "<browser
   which can take a minute.". Opening the popup never starts the app.
 - EXT-2 (sc-748): "Save" adds an application to the job search the app shows, with a Saved step
   dated today. A listing on a board the app reads itself (APPS-ADD: Greenhouse, Lever, LinkedIn,
-  Jobright, Workday, Workable, ADP, Flo Recruit, Avature) is read as its pasted url is; any other page is read as the browser has it.
+  Jobright, Workday, Workable, ADP, Flo Recruit, Avature) is read as its pasted url is; any other page is read as the browser has it, except as EXT-9 says.
   The popup then reads "Saved <title> — <company> to <search>." (no " — <company>" without one).
   "Save as applied" also adds an Applied step and the message ends ", as applied.". The company is
   matched or made as the Add modal does (APPS-ADD). When the page's url was already on an
@@ -4703,7 +4703,8 @@ button is "Save to two weeks". The popup is the same in both browsers; "<browser
   selects are left out of the page, and so are rich-text (`contenteditable`) boxes.
 - EXT-9 (sc-748): A LinkedIn or Jobright listing that can't be read isn't saved, and the popup
   shows the reason, such as "linkedin.com is limiting requests. Try again in 20 seconds." after
-  waiting up to two minutes for the limit to lift.
+  waiting up to two minutes for the limit to lift. Any other LinkedIn or Jobright page, such as
+  recommended jobs or a search with no job open, isn't saved either: "Couldn't read that page".
 - EXT-10 (sc-748): The popup opens reading "Checking two weeks…" until the app answers.
 - EXT-11 (sc-748): Opened while this page's save is still running, the popup reads "Saving…" with
   both buttons disabled, then shows that save's result. It never starts a second save: one that ended

@@ -169,15 +169,12 @@ async function parseUrl(
     }
 }
 
-// In a signed-in browser these boards' pages are their app around the listing (lists,
-// menus, offers), so the page alone reads as junk and a failed read fails instead.
-const APP_PAGES: ListingSource[] = [jobright, linkedin]
-
 /**
  * Reads the listing a browser has open (the extension's tab). A board with a source is
  * read as a pasted url is: its API or signed-out page is what the source knows, and a
  * signed-in page often lacks it. Any other site is read from the page sent, with no
- * request, and so is a board whose own read fails unless its page is its app.
+ * request, and so is a board whose own read fails. A page of a board's app (`appHost`)
+ * never is: it fails when its own read does, or when its url names no listing.
  */
 export async function readSentPage(
     url: URL,
@@ -190,10 +187,12 @@ export async function readSentPage(
         try {
             return await readListing(url, fetcher, now)
         } catch (err) {
-            if (APP_PAGES.includes(source)) throw err
+            if (source.appHost) throw err
             console.warn('[listing] read only the sent page for', url.href, err)
         }
     }
+    if (SOURCES.some((s) => s.appHost?.test(url.hostname)))
+        throw new AppError('errors.listing.parseListing.unreadable')
     // Cut in characters, near enough to the fetcher's byte cap for the same reason.
     const page = trimListingHtml(html.slice(0, MAX_HTML_BYTES), url.href)
     return finish([fromJsonLd(page.structuredData, page.url), fromPage(page, now)])

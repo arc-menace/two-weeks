@@ -1183,6 +1183,24 @@ describe('a page the browser sent', () => {
         await expect(readSent(JOBRIGHT_PAGE, SENT)).rejects.toThrow(AppError)
     })
 
+    it.each([
+        'https://www.linkedin.com/jobs/collections/recommended/',
+        'https://linkedin.com/jobs/search/?keywords=engineer',
+        'https://de.linkedin.com/jobs/',
+        'https://jobright.ai/jobs/recommend',
+        'https://www.jobright.ai/jobs/recommend',
+    ])("fails on a page of a board's app that names no listing: %s", async (url) => {
+        await expect(readSent(url, SENT)).rejects.toThrow("Couldn't read that page")
+    })
+
+    it.each(['https://notlinkedin.com/jobs/', 'https://jobright.ai.example.com/jobs/recommend'])(
+        "is read on a site whose name only looks like a board's: %s",
+        async (url) => {
+            const { listing } = await readSent(url, SENT)
+            expect(listing.jobTitle).toBe('Account Executive')
+        },
+    )
+
     it("is read alone when the board's own request fails", async () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
         const { listing } = await readSent(GREENHOUSE_PAGE, SENT)
