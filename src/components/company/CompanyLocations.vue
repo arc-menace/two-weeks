@@ -2,7 +2,7 @@
     <section>
         <div class="flex items-center gap-2">
             <h2 class="text-ink-soft text-sm font-medium">{{ $t('company.locations.heading') }}</h2>
-            <AppButton variant="text" size="small" class="ms-auto" @click="openModal(null)">
+            <AppButton variant="tonal" size="small" class="ms-auto" @click="openModal(null)">
                 <IconPlus class="me-1.5 h-3 w-3" aria-hidden="true" />
                 {{ $t('company.locations.add') }}
             </AppButton>

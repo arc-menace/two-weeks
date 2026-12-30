@@ -38,7 +38,7 @@
             </div>
             <AppButton
                 ref="add"
-                variant="text"
+                variant="tonal"
                 size="small"
                 class="self-start"
                 @click="model.push({ value: '', label: '' })"

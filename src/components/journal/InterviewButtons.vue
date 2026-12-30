@@ -1,18 +1,19 @@
 <template>
-    <span class="flex items-center gap-1">
+    <span class="flex items-center gap-2">
         <template v-if="started">
             <ConfirmButton
                 v-if="answered"
+                variant="tonal"
                 :label="$t('journal.interviewButtons.discard')"
                 :prompt="$t('journal.interviewButtons.discardPrompt')"
                 :confirm-label="$t('common.discard')"
                 @confirm="emit('discard')"
             />
-            <AppButton v-else variant="text" size="small" @click="emit('discard')">
+            <AppButton v-else variant="tonal" size="small" @click="emit('discard')">
                 {{ $t('journal.interviewButtons.discard') }}
             </AppButton>
         </template>
-        <AppButton :variant="variant" size="small" color="ai" @click="emit('open')">
+        <AppButton variant="tonal" size="small" color="ai" @click="emit('open')">
             <IconMicrophone class="me-1.5 h-3 w-3" aria-hidden="true" />
             {{
                 started
@@ -30,14 +31,6 @@ import ConfirmButton from '../ui/ConfirmButton.vue'
 import AppButton from '../ui/AppButton.vue'
 import IconMicrophone from '../../assets/icons/microphone.svg?component'
 
-withDefaults(
-    defineProps<{
-        started: boolean
-        answered: boolean
-        /** Tonal on a card being filled in, text beside an item's own buttons. */
-        variant?: 'text' | 'tonal'
-    }>(),
-    { variant: 'text' },
-)
+defineProps<{ started: boolean; answered: boolean }>()
 const emit = defineEmits<{ open: []; discard: [] }>()
 </script>

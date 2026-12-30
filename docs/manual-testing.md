@@ -2671,7 +2671,7 @@ says so.
 - [ ] "Support two weeks": "Star on GitHub", "Sponsor" and "Buy me a coffee" open the repo, GitHub Sponsors and buymeacoffee.com/joehahn in the browser. "Share two weeks" → "Link copied. Paste it wherever you like."; paste shows a line with the site link.
 - [ ] About: "Checking…" on the pandoc and typst rows, then "two weeks <version>" with each version.
 - [ ] Rename `vendor/<target>/pandoc(.exe)`, reopen Settings → pandoc row "Can't run: <reason>" in red, typst still OK. Restore it, reopen → version back (rechecked on each visit).
-- [ ] "Free software under the GNU Affero General Public License, version 3 or later." then a "Source code" link to the GitHub repo at tag `v<version>`.
+- [ ] "Free software under the GNU Affero General Public License, version 3 or later." then, on its own line, a "Source code" link to the GitHub repo at tag `v<version>`.
 - [ ] "Terms accepted on <long date>." (in an unonboarded `npm start <name>` profile: "Terms not accepted yet.").
 - [ ] "Device ID: <8 chars>"; relaunch → same; `npm start other` profile → different.
 - [ ] Quit, overwrite `profiles/demo/device.json` with `garbage`, relaunch → starts normally, same Device ID.

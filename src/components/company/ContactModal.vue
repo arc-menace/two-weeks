@@ -43,7 +43,7 @@
                                 </AppButton>
                                 <AppButton
                                     v-if="contact.photoFileName"
-                                    variant="text"
+                                    variant="tonal"
                                     size="small"
                                     type="button"
                                     :disabled="photoBusy"
@@ -81,7 +81,7 @@
                         </ConfirmButton>
                         <span class="ms-auto flex items-center gap-2">
                             <AppButton
-                                variant="text"
+                                variant="tonal"
                                 size="small"
                                 type="button"
                                 :disabled="!dirty || saving"

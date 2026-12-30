@@ -18,7 +18,7 @@
                 :label="$t('resume.proposalBar.sideBySide')"
                 label-side="end"
             />
-            <AppButton variant="text" size="small" @click="emit('update:editing', !editing)">
+            <AppButton variant="tonal" size="small" @click="emit('update:editing', !editing)">
                 {{
                     editing
                         ? $t('resume.proposalBar.review')
@@ -29,7 +29,7 @@
             </AppButton>
         </div>
         <div class="flex items-center gap-3">
-            <AppButton variant="text" size="small" :disabled="busy" @click="emit('rejectAll')">
+            <AppButton variant="tonal" size="small" :disabled="busy" @click="emit('rejectAll')">
                 {{ $t('resume.proposalBar.rejectAll') }}
             </AppButton>
             <AppButton

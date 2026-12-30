@@ -7,8 +7,9 @@
                 </p>
                 <p class="text-ink-soft mt-0.5 text-sm">
                     {{ $t('settings.aboutSettings.license') }}
+                </p>
+                <p v-if="version" class="mt-0.5 text-sm">
                     <a
-                        v-if="version"
                         :href="`${REPO_URL}/tree/v${version}`"
                         target="_blank"
                         rel="noopener noreferrer"

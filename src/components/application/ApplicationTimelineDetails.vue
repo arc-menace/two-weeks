@@ -134,7 +134,7 @@
                     }}
                 </AppButton>
                 <AppButton
-                    variant="text"
+                    variant="tonal"
                     size="small"
                     :disabled="busy"
                     @click="startEdit(selected)"
@@ -144,7 +144,7 @@
                 </AppButton>
                 <AppButton
                     v-if="canCarryPay(selected.kind)"
-                    variant="text"
+                    variant="tonal"
                     size="small"
                     :disabled="busy"
                     @click="startPay(selected)"

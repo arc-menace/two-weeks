@@ -113,7 +113,7 @@
                                 </div>
                                 <AppButton
                                     ref="addLink"
-                                    variant="text"
+                                    variant="tonal"
                                     size="small"
                                     class="self-start"
                                     :disabled="draft.links.length >= MAX_PROFILE_LINKS"

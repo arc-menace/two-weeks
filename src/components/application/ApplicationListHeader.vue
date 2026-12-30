@@ -192,13 +192,13 @@
                         class="border-line mt-2 flex justify-between border-0 border-t-[1px] border-solid pt-2"
                     >
                         <AppButton
-                            variant="text"
+                            variant="tonal"
                             size="small"
                             @click="filter.statuses = showAllStatuses()"
                         >
                             {{ $t('application.listHeader.showAll') }}
                         </AppButton>
-                        <AppButton variant="text" size="small" @click="resetStatuses">{{
+                        <AppButton variant="tonal" size="small" @click="resetStatuses">{{
                             $t('application.listHeader.default')
                         }}</AppButton>
                     </div>

@@ -44,7 +44,7 @@
             <p class="m-0">{{ emptyText }}</p>
             <AppButton
                 v-if="!applicationStore.activeApplicationTrackers.length"
-                variant="text"
+                variant="tonal"
                 size="small"
                 class="mt-2"
                 @click="emit('import')"

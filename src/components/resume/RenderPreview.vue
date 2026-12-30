@@ -99,7 +99,7 @@
                 </p>
                 <AppButton
                     v-if="failed.line"
-                    variant="text"
+                    variant="tonal"
                     size="small"
                     class="flex-none"
                     @click="emit('goToLine', failed.line)"
@@ -108,7 +108,7 @@
                 </AppButton>
                 <AppButton
                     v-else-if="failed.styleLine"
-                    variant="text"
+                    variant="tonal"
                     size="small"
                     class="flex-none"
                     @click="emit('goToStyleLine', failed.styleLine)"
@@ -125,7 +125,7 @@
                 <p class="text-ink-soft m-0 min-w-0 flex-1 break-words">{{ notice.message }}</p>
                 <AppButton
                     v-if="notice.line"
-                    variant="text"
+                    variant="tonal"
                     size="small"
                     class="flex-none"
                     @click="emit('goToLine', notice.line)"

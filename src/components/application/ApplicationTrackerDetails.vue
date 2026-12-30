@@ -27,7 +27,7 @@
                                 "
                                 @keydown.enter.prevent="editingTitle = false"
                             />
-                            <AppButton variant="text" size="small" @click="editingTitle = false">
+                            <AppButton variant="tonal" size="small" @click="editingTitle = false">
                                 {{ $t('common.done') }}
                             </AppButton>
                         </template>
@@ -62,10 +62,10 @@
                             <IconExternal class="h-3 w-3" aria-hidden="true" />
                         </a>
 
-                        <div class="ms-auto flex shrink-0 items-center gap-1">
+                        <div class="ms-auto flex shrink-0 items-center gap-2">
                             <template v-if="draft">
                                 <AppButton
-                                    variant="text"
+                                    variant="tonal"
                                     size="small"
                                     :disabled="!dirty || saving"
                                     @click="discard"
@@ -122,7 +122,7 @@
                         >
                             <template #actions>
                                 <AppButton
-                                    variant="text"
+                                    variant="tonal"
                                     size="small"
                                     :disabled="!!problem"
                                     :title="problem ?? undefined"

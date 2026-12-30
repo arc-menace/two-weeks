@@ -442,7 +442,12 @@
                         {{ $t('journal.resumeImportDialog.readResume') }}
                     </AppButton>
                 </template>
-                <AppButton v-else-if="step === 'reading'" variant="text" size="small" @click="stop">
+                <AppButton
+                    v-else-if="step === 'reading'"
+                    variant="tonal"
+                    size="small"
+                    @click="stop"
+                >
                     {{ $t('journal.resumeImportDialog.stop') }}
                 </AppButton>
                 <template v-else-if="step === 'review'">

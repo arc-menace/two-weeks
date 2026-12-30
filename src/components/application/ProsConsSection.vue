@@ -19,7 +19,7 @@
                     v-for="side in SIDES"
                     :key="side.value"
                     :data-focus-fallback="side.value"
-                    variant="text"
+                    variant="tonal"
                     size="small"
                     :disabled="busy"
                     @click="startAdding(side.value)"
@@ -129,7 +129,7 @@
                     <AppButton
                         v-else
                         :data-focus-fallback="side.value"
-                        variant="text"
+                        variant="tonal"
                         size="small"
                         class="self-start"
                         :disabled="busy"

@@ -4,7 +4,7 @@
             <h2 class="text-ink-soft text-sm font-medium">{{ $t('company.contacts.heading') }}</h2>
             <AppButton
                 data-focus-fallback
-                variant="text"
+                variant="tonal"
                 size="small"
                 class="ms-auto"
                 @click="openModal(null)"

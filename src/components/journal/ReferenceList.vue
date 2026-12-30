@@ -118,7 +118,7 @@
         <AppButton
             v-else
             data-focus-fallback
-            variant="text"
+            variant="tonal"
             size="small"
             class="self-start"
             @click="startAdding"

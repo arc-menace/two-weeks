@@ -30,7 +30,7 @@
                     ? $t('resume.claimCheckView.checking')
                     : $t('resume.claimCheckView.answering')
             }}
-            <AppButton variant="text" size="x-small" @click="check.stop()">{{
+            <AppButton variant="tonal" size="x-small" @click="check.stop()">{{
                 $t('resume.claimCheckView.stop')
             }}</AppButton>
         </p>
@@ -129,7 +129,7 @@
                     <EntryDraftView :entry="p.change.draft">
                         <template #actions>
                             <AppButton
-                                variant="text"
+                                variant="tonal"
                                 size="small"
                                 :disabled="!!busy || editingIndex !== null"
                                 @click="startEdit(i)"

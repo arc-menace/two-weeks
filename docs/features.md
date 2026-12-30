@@ -108,8 +108,10 @@ UI text is quoted as it appears on screen, with the app's curly quotes written a
   is red instead ("Delete document?", "Remove from templates?"). The timeline's "Mark as happened" is teal;
   "Mark as not happened" is grey. The bars over a document (changed outside, template changes) keep grey
   buttons.
-- APP-23: On the Settings page every text button has a visible fill without hovering, grey, or light red for a
-  red "Remove". Only "Cancel" and "Close" are bare text.
+- APP-23: A button named by its text has a visible fill without hovering: grey, light red for a red "Remove", or a
+  light tint for a colored one ("Tailor", "Interview me", "Accept"). Bare text is for "Cancel", "Close", "Back",
+  "Later", "Not now" and "Dismiss", and for another answer in the same row as a bare "Cancel" or "Later", like
+  "Retry" when mapping a shortcut or "Discard" in "Save your changes?". Icon-only buttons have no fill.
 
 ### Sidebar
 
@@ -3487,7 +3489,7 @@ All controls write immediately unless they have their own Save.
   changes; an invalid one shows its error and saves nothing. The new value applies at the next hourly
   ghosting check or launch. The field slides open and shut with the switch, like SET-29.
 - SET-31: About reads "Free software under the GNU Affero General Public License, version 3 or later."
-  followed, once the version loads, by a "Source code" link to the GitHub repo at tag `v<version>`.
+  Once the version loads, a "Source code" link to the GitHub repo at tag `v<version>` is on its own line below.
 - SET-32: About reads "Terms accepted on <date>." with the long date onboarding saved, or "Terms not
   accepted yet." when there is none.
 - SET-33: "License" opens a "License" dialog with the full AGPL-3.0 text. Close or Escape closes it.

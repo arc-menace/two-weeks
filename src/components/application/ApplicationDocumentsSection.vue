@@ -15,7 +15,7 @@
                     </h3>
                     <AppButton
                         v-if="kind.value === 'resume' && canTailorFromMaster"
-                        variant="text"
+                        variant="tonal"
                         size="small"
                         color="ai"
                         :title="$t('application.documentsSection.tailorTitle')"
@@ -27,7 +27,7 @@
                     </AppButton>
                     <AppButton
                         data-focus-fallback
-                        variant="text"
+                        variant="tonal"
                         size="small"
                         :disabled="busy"
                         :aria-label="$t(kind.add)"

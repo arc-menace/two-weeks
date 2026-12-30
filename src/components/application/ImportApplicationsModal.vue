@@ -223,7 +223,7 @@
                             :indeterminate="!rewrite.progress.done"
                         />
                         <div>
-                            <AppButton variant="text" size="small" @click="wizard.stopRewrite">{{
+                            <AppButton variant="tonal" size="small" @click="wizard.stopRewrite">{{
                                 $t('application.importApplicationsModal.stop')
                             }}</AppButton>
                         </div>
@@ -262,7 +262,7 @@
                             :indeterminate="!listings.progress.total"
                         />
                         <div>
-                            <AppButton variant="text" size="small" @click="wizard.stopListings">{{
+                            <AppButton variant="tonal" size="small" @click="wizard.stopListings">{{
                                 $t('application.importApplicationsModal.stop')
                             }}</AppButton>
                         </div>
