@@ -43,7 +43,7 @@ const BUILT_INS: Command[] = [
     },
     {
         usage: 'native-host',
-        summary: 'Serve the browser extension over native messaging; the browser runs this',
+        summary: 'Serve the browser extension, still in development; the browser runs this',
         run: notDispatched,
     },
 ]

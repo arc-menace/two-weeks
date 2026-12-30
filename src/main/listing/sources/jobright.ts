@@ -32,6 +32,7 @@ const objAt = (node: Obj, key: string): Obj => {
 
 export const jobright: ListingSource = {
     matches: (url) => HOST.test(url.hostname) && PATH.test(url.pathname),
+    appHost: HOST,
 
     async read(url, fetcher) {
         const { source, url: landed } = await fetcher.html(url)

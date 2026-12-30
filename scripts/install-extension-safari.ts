@@ -98,7 +98,15 @@ function build() {
     compile(
         [path.join(SOURCES, 'Extension/SafariWebExtensionHandler.swift')],
         path.join(appex, 'Contents/MacOS/Extension'),
-        ['-application-extension', '-Xlinker', '-e', '-Xlinker', '_NSExtensionMain'],
+        [
+            // Swift takes a lone file for a script and sets its globals in `main`, which an extension never runs
+            '-parse-as-library',
+            '-application-extension',
+            '-Xlinker',
+            '-e',
+            '-Xlinker',
+            '_NSExtensionMain',
+        ],
     )
     writeResources(path.join(appex, 'Contents/Resources'))
 
@@ -112,7 +120,7 @@ function build() {
         [],
     )
 
-    // Signed to run locally: Safari loads it once Allow Unsigned Extensions is on.
+    // Signed to run locally: Safari loads it once Allow unsigned extensions is on.
     run('codesign', ['--force', '--sign', '-', '--entitlements', entitlements('extension'), appex])
     run('codesign', ['--force', '--sign', '-', '--entitlements', entitlements('app'), app])
 }

@@ -16,5 +16,8 @@ export type SourceRead = {
 
 export type ListingSource = {
     matches(url: URL): boolean
+    /** The board's own site, on a board whose pages in a signed-in browser are its app around the
+     *  listing (lists, menus, offers), so a page a browser sent from there is never read itself. */
+    appHost?: RegExp
     read(url: URL, fetcher: Fetcher, now: Date): Promise<SourceRead>
 }

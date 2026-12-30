@@ -51,6 +51,7 @@ async function companySite(link: string | undefined, fetcher: Fetcher): Promise<
 
 export const linkedin: ListingSource = {
     matches: (url) => linkedInJobId(url) !== null,
+    appHost: HOST,
 
     async read(url, fetcher, now) {
         const guest = new URL(

@@ -28,8 +28,9 @@ Safari (macOS, needs Xcode's command line tools):
 1. `npm run extension:safari` builds `profiles/demo/safari/two weeks for Safari.app`, writes the host
    script and opens the app, which registers the extension. Run it again after changing
    `extension/web/` or `extension/safari/`.
-2. In Safari, turn on Develop > Allow Unsigned Extensions (it turns off each time Safari quits), then
-   the extension in Settings > Extensions.
+2. In Safari's settings, turn on Developer > Allow unsigned extensions, then the extension under
+   Extensions. The first turns off each time Safari quits, and its tab needs Advanced > "Show features
+   for web developers".
 
 Then open a job listing and click the two weeks button.
 
@@ -55,16 +56,19 @@ Jobright's page is its app with no JSON-LD or listing state (the site's name bec
 LinkedIn's is a search list. Socket-only because the window has no page to send.
 
 **A board's failed read falls back to the sent page, except where that page is the board's app**
-(`APP_PAGES`: Jobright, LinkedIn). A Greenhouse or Workday page in the browser is still the listing,
+(a source with `appHost`: Jobright, LinkedIn). A Greenhouse or Workday page in the browser is still the listing,
 so it beats failing the save; a LinkedIn search list saved as a listing is junk the user then has to
-find and delete, so the save fails with the read's own message. A rate limit on the listing's own
+find and delete, so the save fails with the read's own message. A page there whose url names no job
+(LinkedIn's recommended jobs) fails too, with "Couldn't read that page", rather than being read as any
+other site is. A rate limit on the listing's own
 request is waited out once first (LinkedIn limits after 3-4 quick requests, and saves come in a
-row), so the popup can sit on "Saving…" for the hold, at most a minute.
+row), so the popup can sit on "Saving…" for up to two minutes: a hold already running, then a fresh one.
 
 **The page is trimmed in the tab before it leaves** (`capturePage`): no scripts but JSON-LD and
-`__NEXT_DATA__`, no styles, and no `input`, `textarea`, `select` or `contenteditable` editor, so nothing typed into an
-application form is sent. `trimListingHtml` drops nearly all of those anyway; doing it first keeps the
-message small and the form answers in the browser.
+`__NEXT_DATA__`, no styles, and no `input`, `textarea` or `select`, so nothing typed into an
+application form is sent. `trimListingHtml` drops all of those anyway; doing it first keeps the
+message small and the form answers in the browser. Rich-text boxes (`contenteditable`) go too, which
+`trimListingHtml` keeps.
 
 **Safari's handler runs the same host through `NSUserUnixTask`** (sc-749). Safari has no native
 messaging manifest: `sendNativeMessage` goes to the app extension inside a containing app, which
@@ -78,7 +82,7 @@ leave a started app inside the sandbox.
 **The Safari app is built by the setup script with `swiftc`, not an Xcode project.** Two small Swift
 files and two Info.plists the script writes; a `.xcodeproj` would be a large generated file to keep
 in step for no gain while this is dev only. It's signed to run locally, which is why Safari needs
-Allow Unsigned Extensions. The script copies `extension/web/` in and drops the
+Allow unsigned extensions. The script copies `extension/web/` in and drops the
 manifest keys only Firefox or Chrome reads.
 
 **One web extension for every browser.** They all run `browser.*` and the same MV3 manifest, so the
@@ -116,23 +120,26 @@ icon is the app's logo on a light tile, so it shows on a dark toolbar; not one o
 
 ## Known gaps
 
-- Dev only. A packaged app has to register the host itself, which needs the packaged CLI (sc-235);
-  for Safari it would also ship the containing app and write its Application Scripts host.
+- Dev only. The installed app ships the CLI with `native-host` in it, but nothing registers it with a
+  browser (sc-776), and for Safari the app would also carry the extension and write its Application
+  Scripts host (sc-775).
 - Not in any browser's store, so Chrome and Edge load it unpacked and Firefox only until it restarts (sc-774).
 - Chrome and Edge were tried on Windows only (159), with the toolbar click sent through DevTools
   (`Extensions.triggerAction`) rather than by hand; Chrome's host was also reached on Linux. macOS is untried.
-- The Safari build is signed to run locally, so Allow Unsigned Extensions has to be turned on again
+- The Safari build is signed to run locally, so Allow unsigned extensions has to be turned on again
   each time Safari starts.
-- Safari hasn't been tried by hand yet: that Safari loads the build, the handler's `NSUserUnixTask`
-  run from the sandbox, and how long Safari waits on a handler during a cold app start or a rate-limit
-  wait. The handler's framing is checked against the real host only by hand.
+- In Safari 27.2 a click has checked a page, and saved a LinkedIn listing with the app closed. How long
+  Safari waits on a handler through a rate-limit wait is untried, and the handler's framing is checked
+  against the real host only by hand.
 - Save writes at once. There is no review of what was read, no job search picker and no AI read.
 - What LinkedIn shows only to signed-in users (workplace type) still isn't read: its signed-in
   page has no JSON-LD and scrambled class names, so the listing comes from the guest page.
 - A job board with no source (Indeed, Glassdoor) is read generically, so where its page has no
   JSON-LD the site's own name can land as the company.
 - "Already saved" needs the app running, since the check never starts it: with the app closed a
-  saved url reads as new.
+  saved url reads as new, and only the save's own message says it is now there twice.
+- What a page draws in shadow roots isn't sent, so a careers site built on web components can read as
+  empty.
 - A long save that outlasts the popup is untested. In Chrome a save from a cold app start (about 7 seconds)
   finished with the popup closed, but every browser may stop the idle background script, and a rate-limit
   wait can take longer than that; the host would have to finish on its own.
@@ -140,5 +147,6 @@ icon is the app's logo on a light tile, so it shows on a dark toolbar; not one o
   reads as a page with no listing.
 - A page with no title at all fails with the CLI's wording, "No job title found on the page. Give one
   with --title."
-- Nothing tests the extension's own scripts or the Swift handler; `nativeHost.test.ts` covers the
-  host and pins the names the two sides share.
+- Nothing tests the Swift handler or how it is built, only that its names match the setup script's
+  (`nativeHost.test.ts`). The popup and background scripts have tests (`test/renderer/extension/`), but
+  against a faked `browser`, so what a real browser allows is checked by hand.
