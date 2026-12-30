@@ -1201,8 +1201,10 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   and "None" steps are passed over for the one before. Once the current status is Accepted, Rejected or
   Withdrawn, no pills show, even with a step still to come.
 - TL-51: Clicking a pill opens the "New event" form with that status, icon and color picked; nothing is
-  saved until "Add event", and leaving it as it is doesn't count as an unsaved edit. The pills hide
-  while the event or pay form is open.
+  saved until "Add event", and leaving it as it is doesn't count as an unsaved edit. For an Accepted,
+  Rejected or Withdrawn status "Happened?" starts on Yes, so saving makes it the current status even with
+  a step still to come or auto-complete off; for others it starts on By date. The pills hide while the
+  event or pay form is open.
 - TL-14: A new or redated step goes before the first step on a later day. An undated new step goes
   last.
 - TL-15: Steps can be dragged along the rail. Moving a dated step past one on another day asks "Clear

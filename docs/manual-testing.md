@@ -937,7 +937,7 @@ them after the per-page flows.
 **Covers:** TL-8, TL-9, TL-10, TL-11, TL-12, TL-13, TL-14, TL-29, TL-30, TL-31, TL-42, TL-45, TL-47, TL-49, TL-50, TL-51
 
 - [ ] On an application whose only step is Saved, click "Add event" → "New event" heading with Cancel and "Add event" on its right; Status prefilled with the first Applied status (its icon and color); Cancel closes without a prompt.
-- [ ] Under the rail: only Saved → an "Applied" pill; after Applied → "Recruiter Screening", "Interview", "Rejected"; after Interview → "Interview", "Offer Received", "Rejected"; after Rejected → none, even with an interview still to come. Click one → "New event" with that status, icon and color; the pills hide until the form closes, and Cancel adds nothing.
+- [ ] Under the rail: only Saved → an "Applied" pill; after Applied → "Recruiter Screening", "Interview", "Rejected"; after Interview → "Interview", "Offer Received", "Rejected"; after Rejected → none, even with an interview still to come. Click one → "New event" with that status, icon and color; the pills hide until the form closes, and Cancel adds nothing. With an interview still to come, click "Rejected" → "Happened?" is on Yes; "Add event" → the application reads Rejected.
 - [ ] Click "Add event" on another application → editor under the rail; other steps and "Add event" disabled; rail previews the draft where it lands. Status first, then Date (today) beside "Time (optional)" (disabled until a date, hint "No time makes it an all-day event.").
 - [ ] Clear Status → "Add event" disabled. Press Escape → editor closes, nothing saved.
 - [ ] Open again, pick a status → its icon and color copy over; change the Color, pick another status → your color stays.

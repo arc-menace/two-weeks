@@ -16,14 +16,16 @@ import type {
     ApplicationTrackerStatus,
 } from '../../../src/models'
 import type { DocumentEntry } from '../../../src/shared/documents'
-import type { StatusKind } from '../../../src/shared/applicationStatus'
+import { currentStatus, type StatusKind } from '../../../src/shared/applicationStatus'
 import { useSettingsStore } from '../../../src/store/settings'
+import { useUserStore } from '../../../src/store/user'
 import { fakeApi, type FakeApi } from '../helpers/api'
 import {
     buildApplicationDocument,
     buildApplicationStatusOption,
     buildApplicationTracker,
     buildApplicationTrackerStatus,
+    buildUser,
 } from '../helpers/models'
 import { usePiniaPerTest } from '../helpers/pinia'
 import { seedApplicationTrackers } from '../helpers/applications'
@@ -258,6 +260,64 @@ describe('next-event pills (TL-49, TL-51)', () => {
         expect(button('Sent it')).toBeUndefined()
         await button('Cancel')!.trigger('click')
         expect(button('Sent it')).toBeDefined()
+    })
+
+    const NOW = new Date(2026, 5, 15, 12)
+    const APPLIED = { kind: 'applied', eventDate: new Date(2026, 5, 1), position: 'a1' } as const
+    const COMING = { kind: 'interview', eventDate: new Date(2026, 5, 20), position: 'a2' } as const
+    const OFFER = { kind: 'offer', eventDate: new Date(2026, 5, 10), position: 'a2' } as const
+
+    /** Picks the pill of this kind and saves the form as it opened: the new step, and the kind then current. */
+    async function addFromPill(
+        kind: StatusKind,
+        steps: readonly Partial<ApplicationTrackerStatus>[],
+        autoCompleteStatuses: boolean,
+    ) {
+        useUserStore().user = buildUser({ autoCompleteStatuses })
+        useSettingsStore().applicationStatusOptions = [
+            buildApplicationStatusOption({ status: 'Picked', kind }),
+        ]
+        api.createApplicationTrackerStatus.mockResolvedValue('new')
+        await mountTimeline(null)
+        const statuses = steps.map((s, i) =>
+            buildApplicationTrackerStatus({ id: `s${i}`, completed: null, ...s }),
+        )
+        await wrapper.setProps({ statuses, now: NOW })
+        await button('Picked')!.trigger('click')
+        await save()
+
+        const input = api.createApplicationTrackerStatus.mock.calls[0][0]
+        const added = buildApplicationTrackerStatus({
+            id: 'new',
+            kind: input.kind,
+            completed: input.completed,
+            eventDate: input.eventDate,
+            position: 'a3',
+        })
+        const current = currentStatus([...statuses, added], autoCompleteStatuses, NOW)
+        return { input, current: current?.kind }
+    }
+
+    it('makes a rejection current with an interview still to come', async () => {
+        const { input, current } = await addFromPill('rejected', [APPLIED, COMING], true)
+        expect(input.eventDate).toBeNull()
+        expect(current).toBe('rejected')
+    })
+
+    it.each([
+        ['accepted', [APPLIED, OFFER]],
+        ['rejected', [APPLIED]],
+        ['withdrawn', [APPLIED, OFFER]],
+    ] as const)('makes %s current with auto-complete off', async (kind, steps) => {
+        expect((await addFromPill(kind, steps, false)).current).toBe(kind)
+    })
+
+    it.each([
+        ['interview', [APPLIED]],
+        ['offer', [APPLIED, COMING]],
+        ['counter', [APPLIED, OFFER]],
+    ] as const)('leaves whether %s happened to its date', async (kind, steps) => {
+        expect((await addFromPill(kind, steps, true)).input.completed).toBeNull()
     })
 })
 

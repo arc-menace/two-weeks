@@ -253,6 +253,7 @@ import {
     canCarryPay,
     compareStatuses,
     dateSlot,
+    isClosed,
     isStatusComplete,
     sameDay,
     newStepSlot,
@@ -501,6 +502,8 @@ function startAdd(picked?: ApplicationStatusOption) {
             kind: preset.kind,
         })
     }
+    // An ending is logged once it happened; by date, it wouldn't count undated or with auto-complete off.
+    if (picked && isClosed(picked.kind)) fresh.completed = true
     // Opens on the resume already sent, so leaving it alone leaves the mark alone.
     const resumeStart = sentResumePick(applicationStore.documentsOf(props.trackerId))
     fresh.resumeSent = resumeStart
