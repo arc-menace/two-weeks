@@ -10,10 +10,9 @@
                 class="flex items-center"
                 :data-focus-row="signature.name"
             >
-                <!-- White in both themes, as the page it is printed on. -->
                 <button
                     type="button"
-                    class="h-14 w-32 cursor-pointer rounded-lg border-[1px] border-solid bg-white p-1.5 disabled:cursor-default disabled:opacity-40"
+                    class="h-14 w-32 cursor-pointer rounded-lg border-[1px] overflow-hidden border-solid bg-transparent p-0 disabled:cursor-default disabled:opacity-40"
                     :class="
                         signature.used
                             ? 'border-brand-500 ring-brand-500 ring-1'
@@ -25,7 +24,9 @@
                     :disabled="disabled || busy"
                     @click="emit('pick', signature.bytes)"
                 >
-                    <img class="h-full w-full object-contain" :src="signature.url" alt="" />
+                    <span class="tw-signature-paper block h-full w-full bg-white p-1.5">
+                        <img class="h-full w-full object-contain" :src="signature.url" alt="" />
+                    </span>
                 </button>
                 <ConfirmButton
                     :label="$t('resume.savedSignatures.remove', { number: i + 1 })"
@@ -112,3 +113,12 @@ onBeforeUnmount(() => {
 
 defineExpose({ load })
 </script>
+
+<style scoped>
+/* Light ink on grey in dark mode, where white paper drowned the picked one's outline. Only this
+   preview: the file and the PDF keep their colors. The paper is filtered along with the image, so
+   a photo of a signature on white matches a drawn one on no background; the hue turn keeps blue ink blue. */
+:root[data-theme='dark'] .tw-signature-paper {
+    filter: invert(0.8) hue-rotate(180deg);
+}
+</style>

@@ -3370,7 +3370,8 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   which the fonts and the PDF then show instead, with `name` unchanged. Checking it again, or leaving the box empty,
   removes the key and signs with the name. The signature also goes above a last line that is just this text.
 - RES-398: The picked "Typed" font, and the saved signature the letter's image is a copy of, have a teal outline. The
-  saved one follows undo and edits to `signature-image`; with an image that isn't saved, none is outlined.
+  saved one follows undo and edits to `signature-image`; with an image that isn't saved, none is outlined. In dark
+  mode the saved ones show as light ink on grey; the image file and the PDF keep their colors.
 
 ## Settings
 
