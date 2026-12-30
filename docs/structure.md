@@ -169,9 +169,15 @@ Where things live and why. Only the non-obvious parts; file header comments cove
   close animation ran in dev and not in the packaged app. The check builds the renderer with and without that
   pass (`config/vite.cssCheck.config.mts`) and compares every rule in a hidden Electron window
   (`scripts/css-check/`), so Chromium decides what is equal: values are compared as computed, and where they
-  hold `var()`, as text with a minifier's respellings evened out. It does not see the order rules cascade in, or
-  a selector's specificity. Not in CI: Electron needs a display, and without one the check reports that it did
-  not run. A finding names the built chunk, not the component; search for the selector.
+  hold `var()`, as text with a minifier's respellings evened out. A rule pairs only with one of the same selector
+  under the same condition, so a new respelling fails the check until `page.mjs` learns it, rather than passing.
+  Every run first checks the comparison on known pairs (`selfTest.ts`); add one with each fix to it. It does not
+  see the order different rules cascade in; the specificity a selector gains inside a merged `:is()`; a change between
+  `inherit`, `initial` or `unset` and the value it gives a bare `<div>`; relative and absolute lengths that come out
+  equal there (`2em` as `32px`); or declarations that set a property to its initial value where the source set
+  nothing, which is how a shorthand's resets look. Not in CI: Electron needs a display. A missing display on Linux is
+  the only thing reported as "not run"; any other failure of Electron, or no answer in two minutes, fails. A finding
+  names the built chunk, not the component; search for the selector.
 - Dev builds skip the onboarding redirect in `App.vue`, so a fresh db opens straight to the app. Reach onboarding
   from the Dev page (`/dev`). It and its Animation tester ship in packaged builds too, behind the per-machine
   "Developer features" switch (`composables/devFeatures.ts`, a router guard), so a packaged copy can be debugged;

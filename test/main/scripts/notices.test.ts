@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { builtinModules } from 'node:module'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { BUNDLED, collectPackages } from '../../../scripts/generate-notices'
+import { BUNDLED, SHALLOW } from '../../../scripts/generate-notices'
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..', '..')
 const IMPORTS = [
@@ -32,19 +32,26 @@ function importedPackages() {
     return names
 }
 
+function dependencies() {
+    const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')) as {
+        dependencies: Record<string, string>
+    }
+    return Object.keys(pkg.dependencies)
+}
+
 describe('npm notices', () => {
-    it('cover every package the app imports, bundled or installed', () => {
-        const noticed = new Set(collectPackages().map((pkg) => pkg.name))
+    // The lists the notices start from, not the packages they end up naming: monaco-editor brings its own
+    // marked and dompurify, so those names are there even when the versions the app imports are not
+    it('start from every package the app imports, bundled or installed', () => {
+        const listed = new Set([...dependencies(), ...BUNDLED, ...SHALLOW])
         const imported = importedPackages()
         // Guards the scan itself: an empty set would pass the check below
         expect(imported).toContain('vue')
-        expect([...imported].filter((name) => !noticed.has(name))).toEqual([])
+        expect([...imported].filter((name) => !listed.has(name))).toEqual([])
     })
 
     it('a bundled package is not also installed into the app', () => {
-        const { dependencies } = JSON.parse(
-            readFileSync(path.join(ROOT, 'package.json'), 'utf8'),
-        ) as { dependencies: Record<string, string> }
-        expect(BUNDLED.filter((name) => name in dependencies)).toEqual([])
+        const installed = dependencies()
+        expect(BUNDLED.filter((name) => installed.includes(name))).toEqual([])
     })
 })

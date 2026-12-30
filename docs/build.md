@@ -348,7 +348,7 @@ faster install never does. `scripts/gif.ts` encodes it, for the same reason the 
 only the renderer uses (vue, vue-router, vue-i18n, pinia, monaco-editor, marked, dompurify, the Figtree font) is
 compiled into its bundle and is a dev dependency: as production ones they shipped a second time, 106 MB unpacked,
 76 of it Monaco. Its license still has to ship, so it goes in `BUNDLED` in `scripts/generate-notices.ts`;
-`notices.test.ts` fails on an import under `src/` whose package the notices miss. `pdfjs-dist` stays, since
+`notices.test.ts` fails on an import under `src/` whose package is in none of the lists. `pdfjs-dist` stays, since
 main reads PDFs with it. The `ignore` filter in `forge.config.ts` also drops `node_modules/.*`: packager
 prunes dev packages but not the caches tools leave there (`.vitest-cache`, `.vite`), 300 MB of a local build.
 

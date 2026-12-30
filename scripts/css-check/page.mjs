@@ -55,6 +55,48 @@ export function compareCss(pairs) {
             .trim()
     }
 
+    // The spellings of one condition: `(max-width: 900px)` is `(width <= 900px)`, and
+    // `not (width >= 900px)` is `(width < 900px)`.
+    const OPPOSITE = { '<': '>=', '>=': '<', '>': '<=', '<=': '>' }
+    function condition(value) {
+        let out = text(value)
+            .replace(/\s*(:|[<>]=?)\s*/g, '$1')
+            .replace(
+                /\((min|max)-([a-z-]+):([^()]+)\)/g,
+                (_, end, feature, size) => `(${feature}${end === 'min' ? '>=' : '<='}${size})`,
+            )
+            .replace(
+                /\bnot ?\(([a-z-]+)([<>]=?)([^()<>]+)\)/g,
+                (_, feature, sign, size) => `(${feature}${OPPOSITE[sign]}${size})`,
+            )
+        for (let before = ''; before !== out;) {
+            before = out
+            out = out.replace(/\((\([^()]*\))\)/g, '$1')
+        }
+        // Text left touching a bracket by a dropped `not` or by one side's spacing
+        return out.replace(/ ?([()]) ?/g, '$1')
+    }
+
+    // What some properties need before they compute to more than one value: a border's width is 0
+    // without a style, and every transform is `none` without a box. The box's sides differ and are
+    // no round number, so a percentage meets neither the other axis nor a length.
+    const STYLED =
+        'display: none; border-style: solid; outline-style: solid; column-rule-style: solid'
+    const BOXED = 'position: fixed; width: 1009px; height: 701px'
+    const DEGREES = { deg: 1, grad: 0.9, rad: 180 / Math.PI, turn: 360 }
+
+    // A matrix is the same for 0deg and 360deg, which a keyframe is not
+    function turns(transform) {
+        const angles = transform.matchAll(
+            /\brotate\w*\((?:[^()]*,)?\s*(-?[\d.]+)(deg|grad|rad|turn)\s*\)/g,
+        )
+        return [...angles]
+            .map(([, n, unit]) => Math.round(Number(n) * DEGREES[unit]))
+            .filter((degrees) => Math.abs(degrees) >= 180)
+            .map((degrees) => ` ${degrees}deg`)
+            .join('')
+    }
+
     const canonical = new Map()
     function canon(property, value) {
         const key = `${property}\n${value}`
@@ -63,11 +105,12 @@ export function compareCss(pairs) {
         const bare = important ? value.slice(0, -' !important'.length) : value
         let out = text(bare)
         if (!property.startsWith('--') && !property.startsWith('~') && !/\bvar\(/.test(bare)) {
-            scratch.style.cssText = 'display: none'
+            scratch.style.cssText = property === 'transform' ? BOXED : STYLED
             scratch.style.setProperty(property, bare)
             // Computed, so `4` and `4px`, `bold` and `700`, `transparent` and its rgba() all meet
             if (scratch.style.getPropertyValue(property))
                 out = text(getComputedStyle(scratch).getPropertyValue(property))
+            if (property === 'transform') out += turns(bare)
             // A place along an axis: the start is `left`, `0%` or `0px` alike
             if (/position|origin/.test(property))
                 out = out
@@ -152,7 +195,7 @@ export function compareCss(pairs) {
             if (!Object.keys(map).length) return
             for (const selector of selectors(selectorList)) {
                 const key = `${context.join(' ')} ${selector}`.trim()
-                const entry = rules.get(key) ?? { context: context.join(' '), selector, map: {} }
+                const entry = rules.get(key) ?? { map: {} }
                 Object.assign(entry.map, map)
                 rules.set(key, entry)
             }
@@ -184,22 +227,19 @@ export function compareCss(pairs) {
                     walk(rule.cssRules, [...context, `@layer ${rule.name}`], parent)
                 } else if (rule instanceof CSSMediaRule || rule instanceof CSSSupportsRule) {
                     const at = rule instanceof CSSMediaRule ? '@media' : '@supports'
-                    walk(rule.cssRules, [...context, `${at} ${text(rule.conditionText)}`], parent)
+                    walk(
+                        rule.cssRules,
+                        [...context, `${at} ${condition(rule.conditionText)}`],
+                        parent,
+                    )
                 } else if (rule.cssRules)
-                    walk(rule.cssRules, [...context, text(rule.cssText.split('{')[0])], parent)
+                    walk(rule.cssRules, [...context, condition(rule.cssText.split('{')[0])], parent)
                 else add(context, text(rule.cssText.split('{')[0]), { '~rule': rule.cssText })
             }
         }
         walk(sheet.cssRules, [], '')
         return { rules, layers }
     }
-
-    const signature = (map) =>
-        JSON.stringify(
-            Object.keys(map)
-                .sort()
-                .map((property) => [property, canon(property, map[property])]),
-        )
 
     const findings = []
     let count = 0
@@ -215,11 +255,18 @@ export function compareCss(pairs) {
                 raw: a.layers.join(', '),
                 built: b.layers.join(', '),
             })
-        const alone = { raw: [], built: [] }
+        const onlyIn = (side, key) =>
+            findings.push({
+                file: name,
+                rule: key,
+                property: '',
+                raw: side === 'raw' ? 'present' : 'missing',
+                built: side === 'built' ? 'present' : 'missing',
+            })
         for (const [key, rule] of a.rules) {
             const other = b.rules.get(key)
             if (!other) {
-                alone.raw.push(rule)
+                onlyIn('raw', key)
                 continue
             }
             for (const property of new Set([...Object.keys(rule.map), ...Object.keys(other.map)])) {
@@ -245,28 +292,7 @@ export function compareCss(pairs) {
                     })
             }
         }
-        for (const [key, rule] of b.rules) if (!a.rules.has(key)) alone.built.push(rule)
-        // A rule with no twin under the same name is fine if one says the same thing under a
-        // rewritten condition (`max-width: 900px` as `width <= 900px`) or selector.
-        const twin = (rule, others) =>
-            others.some(
-                (other) =>
-                    (other.selector === rule.selector || other.context === rule.context) &&
-                    signature(other.map) === signature(rule.map),
-            )
-        for (const [side, mine, theirs] of [
-            ['raw', alone.raw, alone.built],
-            ['built', alone.built, alone.raw],
-        ])
-            for (const rule of mine)
-                if (!twin(rule, theirs))
-                    findings.push({
-                        file: name,
-                        rule: `${rule.context} ${rule.selector}`.trim(),
-                        property: '',
-                        raw: side === 'raw' ? 'present' : 'missing',
-                        built: side === 'built' ? 'present' : 'missing',
-                    })
+        for (const key of b.rules.keys()) if (!a.rules.has(key)) onlyIn('built', key)
     }
     return { rules: count, findings }
 }

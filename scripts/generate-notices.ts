@@ -11,7 +11,7 @@ export const NPM_NOTICES = path.join(ROOT, '.generated', 'npm-notices.txt')
 
 // Shipped without their dependencies: tailwindcss's preflight is in the CSS, vite's preload
 // helper in the JS, and electron is the runtime itself.
-const SHALLOW = ['electron', 'tailwindcss', 'vite']
+export const SHALLOW = ['electron', 'tailwindcss', 'vite']
 
 // Dev dependencies compiled into the renderer bundle with everything they import, so their trees are
 // walked like production ones. They stay out of `dependencies` because Forge copies those into the

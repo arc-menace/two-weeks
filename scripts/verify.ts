@@ -152,7 +152,7 @@ const builtCss: Check = {
     name: 'built css',
     run: async () => {
         const { code, output } = await sh('npm run css:check')
-        // 3 is "could not run", which is not a reason to fail the rest
+        // 3 is "no display", which is not a reason to fail the rest
         return { ok: code === 0 || code === 3, warn: code === 3, output }
     },
 }

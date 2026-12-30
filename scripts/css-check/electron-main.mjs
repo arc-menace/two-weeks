@@ -1,5 +1,5 @@
 // Run by scripts/css-check.ts as `electron electron-main.mjs <job.json> <result.json>`: a hidden
-// window whose only work is compareCss() over the job's stylesheets.
+// window whose only work is compareCss() over each of the job's lists of stylesheets.
 import { app, BrowserWindow } from 'electron'
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -16,8 +16,8 @@ app.disableHardwareAcceleration()
 async function compare() {
     const win = new BrowserWindow({ show: false })
     await win.loadURL('about:blank')
-    const pairs = readFileSync(jobFile, 'utf8')
-    const result = await win.webContents.executeJavaScript(`(${compareCss.toString()})(${pairs})`)
+    const lists = readFileSync(jobFile, 'utf8')
+    const result = await win.webContents.executeJavaScript(`${lists}.map(${compareCss.toString()})`)
     writeFileSync(resultFile, JSON.stringify(result))
 }
 
