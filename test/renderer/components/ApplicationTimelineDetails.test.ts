@@ -222,6 +222,45 @@ describe('a new event after Saved (TL-45)', () => {
     })
 })
 
+describe('next-event pills (TL-49, TL-51)', () => {
+    it('opens the new event form on the picked status, untouched, and hides while it is open', async () => {
+        const interview = {
+            status: 'Phone chat',
+            kind: 'interview',
+            icon: 'phone',
+            color: '#2b72e5',
+        } as const
+        useSettingsStore().applicationStatusOptions = [buildApplicationStatusOption(interview)]
+        await mountTimeline(null)
+        await wrapper.setProps({
+            statuses: [
+                buildApplicationTrackerStatus({ id: 'step', kind: 'applied', completed: true }),
+            ],
+        })
+
+        await button('Phone chat')!.trigger('click')
+
+        const editor = wrapper.findComponent(StatusEventEditor)
+        expect(editor.props('isNew')).toBe(true)
+        expect(editor.props('modelValue')).toMatchObject(interview)
+        expect((wrapper.vm as unknown as { dirty: boolean }).dirty).toBe(false)
+        expect(wrapper.find('[aria-label="Suggested next events"]').exists()).toBe(false)
+        expect(api.createApplicationTrackerStatus).not.toHaveBeenCalled()
+    })
+
+    it.each(['Edit', 'Attach pay'])('hide while the form "%s" opens is up', async (label) => {
+        useSettingsStore().applicationStatusOptions = [
+            buildApplicationStatusOption({ status: 'Sent it', kind: 'applied' }),
+        ]
+        await mountTimeline('offer')
+        expect(button('Sent it')).toBeDefined()
+        await button(label)!.trigger('click')
+        expect(button('Sent it')).toBeUndefined()
+        await button('Cancel')!.trigger('click')
+        expect(button('Sent it')).toBeDefined()
+    })
+})
+
 describe('pay on a step', () => {
     it.each(['offer', 'counter', 'accepted'] as const)(
         'can be attached to a %s step',

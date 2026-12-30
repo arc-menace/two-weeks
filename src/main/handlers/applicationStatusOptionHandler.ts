@@ -1,4 +1,4 @@
-import { asc, eq, max } from 'drizzle-orm'
+import { and, asc, eq, isNull, max } from 'drizzle-orm'
 import { getDb, writeTransaction } from '../../db'
 import { notDeleted } from '../../db/filters'
 import * as schema from '../../db/schema'
@@ -10,11 +10,12 @@ import type {
 } from '../../models'
 import {
     DEFAULT_STATUS_OPTIONS,
+    DEFAULT_STATUSES,
     isValidStatusColor,
     isValidIconName,
     isStatusKind,
 } from '../../shared/applicationStatus'
-import { firstKeys, isOrderKey, keyBetween } from '../../shared/orderKey'
+import { compareKeys, firstKeys, isOrderKey, keyBetween } from '../../shared/orderKey'
 import {
     AppError,
     deleteOwned,
@@ -164,6 +165,54 @@ export async function insertDefaultStatusOptions(tx: Tx) {
             sortOrder: keys[index]!,
         })),
     )
+}
+
+/** Defaults added after the first release, each with the kind it follows in the list. */
+const LATER_DEFAULTS = [
+    { option: DEFAULT_STATUSES.counteroffer, after: 'offer' },
+    { option: DEFAULT_STATUSES.withdrawn, after: 'rejected' },
+] as const
+
+/**
+ * Adds the later defaults to a list written before them, once per user. Skips one whose kind the
+ * list has or had (a deleted one isn't wanted back) or whose name is taken, and leaves an emptied
+ * list empty. Not a migration: the names need the user's language and the places an order key.
+ */
+export async function AddLaterDefaultStatuses() {
+    const table = schema.applicationStatusOptionTable
+    const user = schema.userTable
+    await writeTransaction(async (tx) => {
+        const [due] = await tx
+            .update(user)
+            .set({ laterStatusesAddedAt: nowIso() })
+            .where(and(eq(user.id, schema.USER_ID), isNull(user.laterStatusesAddedAt)))
+            .returning({ id: user.id })
+        if (!due) return
+        // Deleted rows too, so a restored one can't share a key.
+        const rows = await tx
+            .select({
+                status: table.status,
+                kind: table.kind,
+                sortOrder: table.sortOrder,
+                objectDeleted: table.objectDeleted,
+            })
+            .from(table)
+        rows.sort((a, b) => compareKeys(a.sortOrder, b.sortOrder))
+        const live = rows.filter((r) => r.objectDeleted === null)
+        if (!live.length) return
+        for (const { option, after } of LATER_DEFAULTS) {
+            const { status, icon, color, kind } = option
+            const named = live.some((r) => r.status.toLowerCase() === status.toLowerCase())
+            if (named || rows.some((r) => r.kind === kind)) continue
+            const lower = (live.findLast((r) => r.kind === after) ?? rows.at(-1)!).sortOrder
+            const upper = rows.find((r) => compareKeys(r.sortOrder, lower) > 0)?.sortOrder ?? null
+            const sortOrder = keyBetween(lower, upper)
+            await tx.insert(table).values({ status, icon, color, kind, sortOrder })
+            // Kept in the list, so the next one sees its key taken.
+            rows.push({ status, kind, sortOrder, objectDeleted: null })
+            rows.sort((a, b) => compareKeys(a.sortOrder, b.sortOrder))
+        }
+    })
 }
 
 /** Rewords the options still named as the defaults were (`before`, in their order) in the current language. */
