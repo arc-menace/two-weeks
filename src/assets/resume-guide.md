@@ -76,7 +76,7 @@ A `|` anywhere in a `###` line splits it, even inside a word, so an entry headin
 
 ### Signing a cover letter
 
-Pick "Typed" or "Image" under "Signature" in the "Details" bar. "Image" takes a picture of your signature, ideally a PNG with a clear background, or lets you draw one. Either way it is kept under "Saved signatures", so you can sign any other letter with a click. Sign your cover letter template and the letters you make from it are signed too. Exporting a template leaves the signature out.
+Pick "Typed" or "Image" under "Signature" in the "Details" bar. "Image" takes a picture of your signature, ideally a PNG with a clear background, or lets you draw one. Either way it is kept above "Choose image…", so you can sign any other letter with a click. Sign your cover letter template and the letters you make from it are signed too. Exporting a template leaves the signature out.
 
 The signature goes above the last line that is just your `name`, or at the end of the letter when there is no such line. To put it somewhere else, write `\signature` alone on a line.
 

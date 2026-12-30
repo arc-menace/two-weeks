@@ -19,6 +19,7 @@
                         :ready="!showLoader"
                         :text-delay-ms="splash.textDelayMs"
                         :pulse-timing="pulseTiming"
+                        :entrance-timing="splash"
                         :loader="loader"
                         @finished="onSplashFinished"
                     />
@@ -164,30 +165,80 @@
                     </div>
                 </div>
             </section>
+
+            <section class="tw-tester-panel">
+                <!-- The real step, over made-up tools and a made-up wait. -->
+                <div class="tw-tester-stage min-h-104 p-7">
+                    <AiFeaturesStep
+                        v-model:ai-enabled="scanAiOn"
+                        v-model:ai-provider="scanPick"
+                        :providers="scanFound"
+                        :timing="scan"
+                        @refresh="playScan"
+                    />
+                </div>
+                <div class="flex flex-col gap-3">
+                    <div class="flex items-center gap-3">
+                        <h2 class="text-base font-semibold">
+                            {{ $t('pages.devAnimationTester.aiScan') }}
+                        </h2>
+                        <AppButton class="ms-auto" size="small" @click="playScan">
+                            <IconPlay class="me-1.5 h-3 w-3" aria-hidden="true" />
+                            {{ $t('pages.devAnimationTester.replay') }}
+                        </AppButton>
+                        <AppButton size="small" variant="text" @click="reset(scan, SCAN)">
+                            {{ $t('pages.devAnimationTester.resetAll') }}
+                        </AppButton>
+                    </div>
+                    <ToggleSwitch
+                        v-model="scanHold"
+                        :label="$t('pages.devAnimationTester.scanHold')"
+                        label-side="end"
+                    />
+                    <div class="tw-tester-rows">
+                        <DevSlider
+                            v-for="row in scanRows"
+                            :key="row.key"
+                            v-model="scan[row.key]"
+                            :label="$t(row.label)"
+                            :min="row.min"
+                            :max="row.max"
+                            :step="row.step"
+                            :unit="$t(row.unit)"
+                            :default-value="SCAN[row.key]"
+                        />
+                    </div>
+                </div>
+            </section>
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
 // Dev-only page for tuning the app's animations without restarting it: the splash reveal, which ignores
-// SplashScreen's `finished` so it stays on screen to replay, and the onboarding tour's rings.
+// SplashScreen's `finished` so it stays on screen to replay, the onboarding tour's rings, and
+// onboarding's AI tools check.
 import { computed, onBeforeUnmount, onMounted, reactive, ref, useTemplateRef, watch } from 'vue'
 import IconPlay from '../assets/icons/play.svg?component'
 import DevSlider from '../components/dev/DevSlider.vue'
 import SplashScreen from '../components/layout/SplashScreen.vue'
 import {
     LOADER_EASINGS,
+    LOGO_ENTRANCE,
     LOGO_PULSE,
     SPLASH_LOADER,
     WORDMARK_DELAY_MS,
     type SplashLoader,
 } from '../components/layout/logoPulse'
+import AiFeaturesStep from '../components/onboarding/AiFeaturesStep.vue'
+import { AI_SCAN } from '../components/onboarding/aiScanTiming'
 import TourRings from '../components/tour/TourRings.vue'
 import { TOUR_RINGS, type TourRingTiming } from '../components/tour/tourRingTiming'
 import AppButton from '../components/ui/AppButton.vue'
 import SelectField from '../components/ui/SelectField.vue'
 import ToggleSwitch from '../components/ui/ToggleSwitch.vue'
 import type { MessageKey } from '../i18n'
+import type { AiProviderInfo } from '../shared/ai'
 
 type Row<K extends string> = {
     key: K
@@ -270,6 +321,7 @@ onBeforeUnmount(() => clearTimeout(loopTimer))
 
 // The splash's spread as a whole percent, which reads better on a slider than a fraction.
 const SPLASH = {
+    ...LOGO_ENTRANCE,
     textDelayMs: WORDMARK_DELAY_MS,
     growMs: LOGO_PULSE.growMs,
     fadeMs: LOGO_PULSE.fadeMs,
@@ -286,6 +338,46 @@ const pulseTiming = computed(() => ({
 }))
 
 const splashRows: Row<SplashKey>[] = [
+    {
+        key: 'squareMs',
+        label: 'pages.devAnimationTester.squarePop',
+        min: 100,
+        max: 1500,
+        step: 25,
+        unit: 'pages.devAnimationTester.unitMs',
+    },
+    {
+        key: 'spinDelayMs',
+        label: 'pages.devAnimationTester.spinDelay',
+        min: 0,
+        max: 1000,
+        step: 10,
+        unit: 'pages.devAnimationTester.unitMs',
+    },
+    {
+        key: 'spinMs',
+        label: 'pages.devAnimationTester.spinLength',
+        min: 100,
+        max: 2000,
+        step: 25,
+        unit: 'pages.devAnimationTester.unitMs',
+    },
+    {
+        key: 'spinDeg',
+        label: 'pages.devAnimationTester.spinTurn',
+        min: 0,
+        max: 720,
+        step: 45,
+        unit: 'pages.devAnimationTester.unitDeg',
+    },
+    {
+        key: 'settleMs',
+        label: 'pages.devAnimationTester.rippleDelay',
+        min: 0,
+        max: 1000,
+        step: 10,
+        unit: 'pages.devAnimationTester.unitMs',
+    },
     {
         key: 'growMs',
         label: 'pages.devAnimationTester.rippleGrow',
@@ -375,6 +467,101 @@ const tourRows: Row<keyof TourRingTiming>[] = [
         unit: 'pages.devAnimationTester.unitMs',
     },
 ]
+
+// `checkMs` stands in for how long the real check takes on a machine.
+const SCAN = { ...AI_SCAN, checkMs: 1500 }
+const scan = reactive({ ...SCAN })
+const scanRows: Row<keyof typeof SCAN>[] = [
+    {
+        key: 'checkMs',
+        label: 'pages.devAnimationTester.scanCheck',
+        min: 0,
+        max: 6000,
+        step: 100,
+        unit: 'pages.devAnimationTester.unitMs',
+    },
+    {
+        key: 'minMs',
+        label: 'pages.devAnimationTester.scanMin',
+        min: 0,
+        max: 4000,
+        step: 100,
+        unit: 'pages.devAnimationTester.unitMs',
+    },
+    {
+        key: 'rippleMs',
+        label: 'pages.devAnimationTester.scanRipple',
+        min: 500,
+        max: 5000,
+        step: 100,
+        unit: 'pages.devAnimationTester.unitMs',
+    },
+    {
+        key: 'ripplePx',
+        label: 'pages.devAnimationTester.scanRippleSize',
+        min: 100,
+        max: 240,
+        step: 5,
+        unit: 'pages.devAnimationTester.unitPx',
+    },
+    {
+        key: 'staggerMs',
+        label: 'pages.devAnimationTester.scanStagger',
+        min: 0,
+        max: 500,
+        step: 10,
+        unit: 'pages.devAnimationTester.unitMs',
+    },
+]
+
+const fakeTool = (id: string, label: string, version: string): AiProviderInfo => ({
+    id,
+    label,
+    version,
+    installUrl: '',
+    installed: true,
+    signedIn: true,
+    canSignIn: false,
+    capabilities: {
+        effort: false,
+        webTools: false,
+        webToolsOnly: false,
+        folderTools: false,
+        toolFreeRun: false,
+        maxContextTokens: 0,
+    },
+    models: [],
+    modelsError: null,
+    defaultModel: '',
+    smallModel: '',
+    writingModel: '',
+})
+const FAKE_TOOLS = [
+    fakeTool('claude', 'Claude Code', '2.0.0'),
+    fakeTool('codex', 'Codex', '1.4.2'),
+    fakeTool('copilot', 'GitHub Copilot', '1.0.8'),
+]
+
+const scanAiOn = ref(true)
+const scanPick = ref<string | null>('claude')
+const scanFound = ref<AiProviderInfo[] | null>(null)
+const scanHold = ref(false)
+let scanTimer: ReturnType<typeof setTimeout> | undefined
+
+function playScan() {
+    clearTimeout(scanTimer)
+    scanFound.value = null
+    if (scanHold.value) return
+    scanTimer = setTimeout(() => (scanFound.value = FAKE_TOOLS), Math.max(scan.checkMs, scan.minMs))
+}
+
+// The other sliders change the scan on screen; these only show in a fresh play.
+watch([scanHold, () => scan.checkMs, () => scan.minMs, () => scan.staggerMs], playScan)
+watch(scanAiOn, (on) => {
+    if (on) playScan()
+})
+onMounted(playScan)
+onBeforeUnmount(() => clearTimeout(scanTimer))
 
 function reset<T extends object>(values: T, defaults: T) {
     Object.assign(values, defaults)

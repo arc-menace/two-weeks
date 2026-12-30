@@ -1,4 +1,4 @@
-/** Timing of AppLogo's double ripple; its own module so the animation tester can start its sliders here. */
+/** Timing of AppLogo's entrance and its double ripple; its own module so the animation tester can start its sliders here. */
 export type LogoPulse = {
     /** How long a ring takes to grow to full size. */
     growMs: number
@@ -11,6 +11,28 @@ export type LogoPulse = {
 }
 
 export const LOGO_PULSE: LogoPulse = { growMs: 475, fadeMs: 350, gapMs: 100, spread: 0.3 }
+
+export type LogoEntrance = {
+    /** How long the dark square takes to pop in. */
+    squareMs: number
+    /** How far the teal square starts behind it. */
+    spinDelayMs: number
+    /** How long the teal square takes to grow and turn into place. */
+    spinMs: number
+    /** How far it turns. */
+    spinDeg: number
+    /** The pause between it landing and the first ripple. */
+    settleMs: number
+}
+
+// The same as the end card of the marketing videos.
+export const LOGO_ENTRANCE: LogoEntrance = {
+    squareMs: 350,
+    spinDelayMs: 120,
+    spinMs: 550,
+    spinDeg: 135,
+    settleMs: 80,
+}
 
 /** The pause between the ripples fading and the wordmark sliding out. */
 export const WORDMARK_DELAY_MS = 0

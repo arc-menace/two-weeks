@@ -145,6 +145,8 @@ panes. No preview tab: documents are opened deliberately from the panel, so ever
 - A drawn signature (sc-792, `composables/signaturePad.ts`) is kept as strokes and drawn again at print size for the PNG,
   rather than read off the pad's canvas. Drawing saves through the same image path as a picked file, so touch and pen support
   is only the pad. A PNG rather than an SVG, so there is one kind of signature image to check and export.
+  The PDF scales every signature to its size's height, so the crop has a least height; a flat line cropped tight printed
+  inches wide.
 - Both edit helpers find a key's line by scanning lines, with `frontMatterKeyOf` decoding a quoted key the
   way YAML does (sc-704), rather than editing through the `yaml` AST: re-stringifying the block would lose
   the user's comments and formatting. The key line keeps its quotes on write.

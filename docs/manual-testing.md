@@ -78,7 +78,7 @@ them after the per-page flows.
 **Covers:** APP-1, APP-4–6, APP-14, APP-19–21
 **Setup:** Demo profile (`npm start`). For the last step, a second run with Windows' regional format changed.
 
-- [ ] Launch → splash plays the logo animation, holds the finished logo ~1 s, then the app shows; the title strip's logo is hidden until the splash is gone, then appears top left (top right on macOS).
+- [ ] Launch → splash plays the logo animation (dark square pops in, teal square spins into place, two ripples, "two weeks" slides out), holds the finished logo ~1 s, then the app shows; the title strip's logo is hidden until the splash is gone, then appears top left (top right on macOS).
 - [ ] Make loading outlast the animation (Dev tools "Slow data" "3 s" on, then reload the renderer, e.g. via the crash dialog's "Reload" in T-SHELL-3) → an indeterminate progress bar shows under the logo until loading finishes. Quick check: Dev > "Animation tester", turn on "Show loader", "Replay" → the bar shows after the reveal.
 - [ ] Look at the top of the window → no native title bar; dragging the strip moves the window; native min/max/close controls sit at the right (Windows).
 - [ ] (macOS) Enter full screen → the strip shrinks so the top gap matches the other edges, and the logo and "two weeks" show centered at the top of the sidebar above the job search switcher; collapse the sidebar → the name folds away, the mark stays centered; leave full screen → it's back in the strip.
@@ -216,10 +216,10 @@ them after the per-page flows.
 ### T-ONB-2: AI features step
 
 **Manual:** [ ] · **Automated UI:** Partial — AiSignIn.test.ts
-**Covers:** ONB-8, ONB-13–15, ONB-17, A11Y-5, DEV-4
+**Covers:** ONB-8, ONB-13–15, ONB-17, ONB-43, A11Y-5, DEV-4
 **Setup:** Fresh named profile (or Dev > "Onboarding" in demo). At least one supported AI CLI installed; for the sign-in card, one installed but signed out. Two installed providers for the provider-change step if possible.
 
-- [ ] Reach step 4, turn on "Use AI features" → "Looking for AI tools on this computer…", then "Pick an AI provider" with a card per installed tool and its version; the saved provider (or first installed)  is preselected.
+- [ ] Reach step 4, turn on "Use AI features" → rings ripple out above "Looking for AI tools on this computer…", then "Pick an AI provider" with a card per installed tool and its version; the saved provider (or first installed)  is preselected.
 - [ ] Tab to the provider cards → one Tab stop; arrows, Home, End move the check.
 - [ ] With the picked provider signed out → the sign-in card shows under the provider cards; Finish still enabled. Sign in there → tools are checked again.
 - [ ] Dev page (or Dev tools panel) "Pretend no AI tools are installed" on, turn AI off/on → "No supported AI tools found. Install one of these, then check again." over every supported provider, each linking to its install page, plus "Check again"; Finish disabled. "Check again" → still none. Turn the pretend switch off, "Check again" → providers show.
@@ -818,7 +818,7 @@ them after the per-page flows.
 - [ ] Drag the dirty tab to another pane → draft and dirty dot kept.
 - [ ] Narrow the window → extra panes share the last column (its strip shows all their tabs, body the most recent); widen → columns return.
 - [ ] Right-click → "Unsplit panes" → everything in one pane.
-- [ ] With many tabs, wheel over a strip → scrolls sideways; the shown tab stays pinned to the left or right edge while others scroll behind it; no tab shows past the pane's left edge; corner squares as described.
+- [ ] With many tabs, wheel over a strip → glides sideways; the shown tab stays pinned to the left or right edge while others scroll behind it; no tab shows past the pane's left edge; corner squares as described.
 - [ ] Close every tab; drag a card onto the empty details area → a pane opens.
 
 ### T-TABS-4: Layout persistence and outside deletes
@@ -1908,7 +1908,7 @@ covers AI off, signed out and a provider that can't list its models.
 ### T-RES-10: Editing and saving
 
 **Manual:** [ ] · **Automated UI:** Partial — TabStrip.test.ts, ResumesPage.test.ts
-**Covers:** RES-7–11, RES-242
+**Covers:** RES-7–11, RES-242, RES-399
 
 - [ ] Open a document → long lines wrap; front matter starts folded.
 - [ ] Break the YAML (`name: [`) → line underlined as you type; hover starts "Settings block at the top:". Close and reopen → front matter not folded.
@@ -1916,6 +1916,7 @@ covers AI off, signed out and a provider that can't list its models.
 - [ ] Delete the `id:` line, Mod+S → a new `id` appears in the editor at once; one Mod+Z removes it.
 - [ ] Make `document.md` read-only in the OS, edit, Mod+S → "Couldn't save: <error>", dot stays. Restore write access.
 - [ ] With the PDF tab focused, Mod+S → saves its document.
+- [ ] Edit the markdown → "Save" turns on in the markdown, PDF and Style tabs' headers; click it in any of them → saved, off again in all.
 - [ ] In two tabs, set different cursor, scroll, folds and edits; switch back and forth and move one to another pane → each keeps its own undo history, cursor, scroll and folds.
 - [ ] Focus the editor → bottom right reads "Press Ctrl+M to Tab out of the editor" (macOS "Press ⌃⇧M to Tab out of the editor"). Press it → Tab and Shift+Tab move focus out, hint "Tab moves focus. Press Ctrl+M to indent with Tab"; open a Style tab's "File" → same mode there. Press again → Tab indents. Restart → Tab indents.
 
@@ -1993,8 +1994,8 @@ covers AI off, signed out and a provider that can't list its models.
 - [ ] "Same as name" is checked and the box shows your name, disabled. Uncheck it, type a short form of your name → the fonts and the PDF's signature change, the name at the top doesn't. Check it → back to your name.
 - [ ] "Signature size" → "Small" and "Large" change the PDF; Mod+Z in the editor takes it back.
 - [ ] "Image", "Choose image…" → pick the PNG; it is copied into the letter's folder and shown in the PDF. Pick a different one → `signature-2.png`. A text file renamed to .png → "Pick a PNG, JPEG or WebP image".
-- [ ] "Draw…" → sign with a mouse, a trackpad, and a finger or pen if you have one; the line follows the pointer. "Clear" empties it; "Cancel" and Escape change nothing; "Use signature" → the drawing in the PDF, with no white box behind it.
-- [ ] Open another cover letter, "Image" → the signatures used so far under "Saved signatures"; click one → signed, and it gets a teal outline. Its trash button, "Remove" → gone from the list, both letters still signed.
+- [ ] "Draw…" → sign with a mouse, a trackpad, and a finger or pen if you have one; the line follows the pointer. "Clear" empties it; "Cancel" and Escape change nothing; "Use signature" → the drawing in the PDF, with no white box behind it. Draw one flat line → it stays small in the PDF.
+- [ ] Open another cover letter, "Image" → the signatures used so far above "Choose image…"; click one → signed, and it gets a teal outline. Its trash button, "Remove" → gone from the list, both letters still signed.
 - [ ] Write `\signature` alone on a line higher up → the signature moves there.
 - [ ] Delete the image file → the render fails on the `signature-image` line, naming the file.
 - [ ] Sign a cover letter template, "New from template" → the new letter is signed. "Export…" the template → the zip has no `signature-` keys and no signature image.
@@ -3511,6 +3512,7 @@ Every `.vue` file under `src/components/` and `src/pages/`, and the flows that r
 | `resume/DocumentHistoryView.vue` | T-RES-19, T-RES-25, T-BG-4 |
 | `resume/DocumentNavigator.vue` | T-SHELL-3, T-RES-1, T-RES-2, T-RES-3, T-RES-4, T-RES-5, T-RES-6, T-RES-7, T-RES-8, T-RES-28, T-RES-35, T-RES-38, T-A11Y-1, T-UNDO-1, T-CLI-6, T-CLI-8 |
 | `resume/DocumentRow.vue` | T-RES-1, T-RES-5, T-RES-6, T-RES-10, T-RES-38 |
+| `resume/DocumentSaveButton.vue` | T-RES-9 |
 | `resume/DocumentTabs.vue` | T-RES-1, T-RES-9, T-RES-13, T-RES-14, T-RES-20, T-RES-26, T-RES-28, T-RES-35, T-RES-39, T-RES-40 |
 | `resume/EditorTabHint.vue` | T-RES-10, T-KEY-3 |
 | `resume/ExportFontsDialog.vue` | T-RES-24 |

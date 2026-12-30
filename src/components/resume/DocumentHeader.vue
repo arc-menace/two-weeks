@@ -176,6 +176,7 @@
                 >
                     <IconOpenInTab class="h-3 w-3" aria-hidden="true" />
                 </button>
+                <slot name="save" />
             </div>
         </div>
     </div>
@@ -200,11 +201,10 @@ import {
     type LineFormat,
     type MarkdownFormat,
 } from '../../composables/markdownFormat'
-import { formatBinding } from '../../composables/shortcuts'
-import { t, type MessageKey } from '../../i18n'
+import { useShortcutLabel } from '../../composables/shortcutLabel'
+import { type MessageKey } from '../../i18n'
 import type { DocumentKind } from '../../shared/documents'
 import { snippetsFor, type ResumeSnippet } from '../../shared/resumeSnippets'
-import { useDeviceSettingsStore } from '../../store/deviceSettings'
 import AnchoredPopover from '../ui/AnchoredPopover.vue'
 
 const props = defineProps<{
@@ -234,20 +234,12 @@ const TOOL_CLASS =
 const MENU_ITEM_CLASS =
     'text-ink hover:bg-surface w-full cursor-pointer rounded border-none bg-transparent px-2 py-1.5 text-start text-sm disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent'
 
-const deviceStore = useDeviceSettingsStore()
+const withKey = useShortcutLabel()
 const menuId = `insert-${useId()}`
 const menu = useTemplateRef<InstanceType<typeof AnchoredPopover>>('menu')
 const kind = ref<DocumentKind>('resume')
 const toolbarId = `formatting-${useId()}`
 const textOpen = ref(false)
-
-/** "Bold (Ctrl+B)", or just the label when the action is unbound. */
-function withKey(label: string, actionId: string) {
-    const binding = deviceStore.shortcutBindings[actionId]
-    return binding
-        ? t('resume.documentHeader.withShortcut', { label, shortcut: formatBinding(binding) })
-        : label
-}
 
 function insert(snippet: ResumeSnippet) {
     menu.value?.hide()

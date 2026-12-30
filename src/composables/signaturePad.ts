@@ -12,6 +12,8 @@ const INK = '#111111'
 const LINE_WIDTH = 3
 /** The image's pixels per pad unit: about 600 dpi at the largest signature size. */
 const IMAGE_SCALE = 4
+/** The PDF scales a signature to a set height, so one cropped flatter than this would print huge. */
+const MIN_HEIGHT = PAD.height * 0.75
 
 /** Only a pen reports real pressure; a mouse says 0.5 and a finger's varies by device. */
 export const inkPressure = (event: Pick<PointerEvent, 'pointerType' | 'pressure'>) =>
@@ -56,18 +58,20 @@ export function drawStrokes(brush: Brush, strokes: readonly InkStroke[]) {
     }
 }
 
-/** The box around the ink, line width included; null with none. */
+/** The box around the ink, line width included, and even space over and under a short one; null with none. */
 export function inkBounds(strokes: readonly InkStroke[]) {
     const points = strokes.flat()
     if (!points.length) return null
     const edge = widthAt(1)
     const left = Math.min(...points.map((p) => p.x)) - edge
     const top = Math.min(...points.map((p) => p.y)) - edge
+    const height = Math.max(...points.map((p) => p.y)) + edge - top
+    const spare = Math.max(0, MIN_HEIGHT - height)
     return {
         left,
-        top,
+        top: top - spare / 2,
         width: Math.max(...points.map((p) => p.x)) + edge - left,
-        height: Math.max(...points.map((p) => p.y)) + edge - top,
+        height: height + spare,
     }
 }
 

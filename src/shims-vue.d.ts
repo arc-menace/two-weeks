@@ -17,3 +17,10 @@ declare module '*.svg?component' {
     const component: DefineComponent<Record<string, unknown>, Record<string, unknown>, unknown>
     export default component
 }
+
+// The same, with its classes and transforms left as written (AppLogo animates its two rects).
+declare module '*.svg?skipsvgo' {
+    import type { DefineComponent } from 'vue'
+    const component: DefineComponent<Record<string, unknown>, Record<string, unknown>, unknown>
+    export default component
+}

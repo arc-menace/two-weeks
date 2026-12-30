@@ -91,6 +91,13 @@
                                 {{ status(pathOf(id))!.text }}
                             </span>
                         </template>
+                        <template #save>
+                            <DocumentSaveButton
+                                :dirty="tabs.dirtyIds.value.has(id)"
+                                :saving="saving(pathOf(id))"
+                                @save="void tabs.save(id)"
+                            />
+                        </template>
                     </DocumentHeader>
                     <DocumentDiskNotice
                         :doc="documents.find(pathOf(id))!"
@@ -204,6 +211,13 @@
                                     {{ styleStatus(pathOf(id))!.text }}
                                 </span>
                             </template>
+                            <template #save>
+                                <DocumentSaveButton
+                                    :dirty="tabs.dirtyIds.value.has(id)"
+                                    :saving="saving(pathOf(id))"
+                                    @save="void tabs.save(id)"
+                                />
+                            </template>
                         </StyleHeader>
                         <DocumentDiskNotice
                             :doc="styles.find(pathOf(id))!"
@@ -276,6 +290,7 @@
                     :api="api"
                     :validation="userStore.user?.resumeValidation"
                     :keywords="listingSkills(pathOf(id))"
+                    :save-error="saveError(pathOf(id))"
                     @rerender="documents.rerender(pathOf(id), true)"
                     @go-to-line="(line) => goToLine(pathOf(id), line)"
                     @go-to-style-line="(line) => goToStyleLine(pathOf(id), line)"
@@ -296,6 +311,13 @@
                             :dirty="documents.find(pathOf(id))!.dirty"
                             class="h-6 w-6 justify-center"
                             @save-pdf="emit('savePdf', pathOf(id))"
+                        />
+                    </template>
+                    <template #save>
+                        <DocumentSaveButton
+                            :dirty="tabs.dirtyIds.value.has(id)"
+                            :saving="saving(pathOf(id))"
+                            @save="void tabs.save(id)"
                         />
                     </template>
                 </RenderPreview>
@@ -387,6 +409,7 @@ import DocumentDiff from './DocumentDiff.vue'
 import DocumentDiskNotice from './DocumentDiskNotice.vue'
 import DocumentHeader from './DocumentHeader.vue'
 import DocumentHistoryView from './DocumentHistoryView.vue'
+import DocumentSaveButton from './DocumentSaveButton.vue'
 import GuideView from './GuideView.vue'
 import JournalView from './JournalView.vue'
 import JobDescriptionView from './JobDescriptionView.vue'
@@ -1144,9 +1167,17 @@ function status(path: string) {
     if (!doc) return null
     const detailsError = detailsErrors.get(path)
     if (detailsError) return { text: detailsError, error: true }
-    if (doc.saveError)
-        return { text: t('resume.documentTabs.saveFailed', { error: doc.saveError }), error: true }
-    if (doc.saving) return { text: t('common.saving'), error: false }
+    const failed = saveError(path)
+    if (failed) return { text: failed, error: true }
+    if (saving(path)) return { text: t('common.saving'), error: false }
     return null
 }
+
+// Both files' on every tab, since Save on any of them saves both.
+function saveError(path: string) {
+    const error = documents.find(path)?.saveError ?? styles.find(path)?.saveError
+    return error ? t('resume.documentTabs.saveFailed', { error }) : undefined
+}
+
+const saving = (path: string) => !!documents.find(path)?.saving || !!styles.find(path)?.saving
 </script>

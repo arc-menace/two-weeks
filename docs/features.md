@@ -28,8 +28,9 @@ UI text is quoted as it appears on screen, with the app's curly quotes written a
 ## App shell
 
 - APP-1: On launch a splash plays the logo animation, holds the finished logo for at least one second,
-  then shows the app. As the mark lands, the teal square sends out two quick ripples that pass under
-  the other square, and "two weeks" slides out once they fade; with reduced motion there are none. If loading outlasts the animation, an indeterminate progress bar shows under the
+  then shows the app. The dark square pops in and the teal one spins into place beside it. As it
+  lands it sends out two quick ripples that pass under the other square, and "two weeks" slides out once they
+  fade; with reduced motion the finished logo is just there. If loading outlasts the animation, an indeterminate progress bar shows under the
   logo until it finishes. The title strip's logo (APP-4) stays hidden until the splash is gone.
 - APP-2: If the initial load fails, the window shows "two weeks could not load your data. See the
   console for details." and nothing else.
@@ -202,9 +203,13 @@ slide in the direction of travel.
 - ONB-11: Re-running onboarding (dev) prefills every field from the saved user, and the start date
   from the current job search.
 - ONB-12: Onboarding does not ask for name or email; those are set in the journal profile.
-- ONB-13: "Use AI features" starts off. Turning it on checks for installed AI tools ("Looking for AI
-  tools on this computer…") and shows a card under "Pick an AI provider" for each installed one, with
+- ONB-13: "Use AI features" starts off. Turning it on checks for installed AI tools (ONB-43) and
+  shows a card under "Pick an AI provider" for each installed one, with
   its version. The saved provider is preselected if installed, else the first installed one.
+- ONB-43: While the check runs, rings ripple out above "Looking for AI tools on this computer…"; "Pick an AI
+  provider" isn't shown yet. It shows for at least 1.2 s, then the cards come in one after another. With
+  reduced motion one still ring fades in and out, the cards come in together and the check shows no longer
+  than it takes.
 - ONB-14: With none installed it reads "No supported AI tools found. Install one of these, then check
   again." over a list of every supported provider, each linking to its install page, and shows "Check
   again". Finish is disabled while AI is on and no installed provider is
@@ -1056,7 +1061,8 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
 - APPS-TAB-17: Moving a tab between groups or panes keeps its unsaved draft.
 - APPS-TAB-18: Layouts are saved per job search and per machine and restored on launch. A search with
   no saved layout opens its first application. Deleted applications drop out of the layout.
-- APPS-TAB-19: The mouse wheel scrolls a strip sideways. The selected tab in each group scrolls into
+- APPS-TAB-19: The mouse wheel scrolls a strip sideways, gliding about half a tab per notch; quick notches
+  add up. With reduced motion it moves without the glide. The selected tab in each group scrolls into
   view.
 - APPS-TAB-20: The unsaved-changes prompt ("Save your changes?") offers Cancel, Discard and Save. Save
   that fails keeps the tab open with its error. Escape is Cancel.
@@ -2171,7 +2177,11 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
 - RES-10: Mod+S on any tab of a document (markdown, PDF, history or Style) saves its markdown and then its
   style, clearing the dot on all its tabs. A file saved for the first time without an `id` gets one in its
   front matter, shown in the editor at once; a single undo removes it. A failed save shows "Couldn't
-  save: <error>" and keeps the dot.
+  save: <error>" on the markdown, PDF and Style tabs and keeps the dot.
+- RES-399: The markdown, PDF and Style tabs have "Save" at the right end of their header, which does what Mod+S
+  does (RES-10). It looks and reads as disabled, and does nothing, while neither the markdown nor the style has
+  unsaved edits, but still takes focus and keeps it after a save. Its tooltip gives the shortcut ("Save (Ctrl+S)").
+  Clicked with text just typed in a "Details" field or a Style setting, it saves that text too.
 - RES-11: Undo history, cursor, scroll and folds are kept per markdown tab across tab switches and moves
   while the page is open.
 - RES-12: Leaving the Documents page with one unsaved document asks "Save your changes?"
@@ -3347,7 +3357,8 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
 - RES-388: "Draw…" opens "Draw your signature", a white pad to sign with a mouse, trackpad, finger or pen; a
   pen's pressure widens the line, and a second finger or palm doesn't draw. "Clear" empties it. "Use signature" is
   disabled with nothing drawn; it saves the drawing cropped to its ink, on a clear background, as in RES-387,
-  and closes. When that fails the pad stays open with the reason. "Cancel" and Escape
+  and closes. One shorter than three quarters of the pad keeps blank space above and below to that height, so a
+  small mark stays small in the PDF. When that fails the pad stays open with the reason. "Cancel" and Escape
   don't sign the letter, even while it saves.
 - RES-389: A signed letter shows "Signature size" ("Small", "Medium", "Large"), written as `signature-size` unless
   Medium, and "Sign your cover letter template, and new letters made from it are signed too." "None" removes all
@@ -3368,7 +3379,7 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   `name`, the last two short lines move with the signature. A letter with no such ending, more after the name, or a
   page break in it, is unchanged. Another value fails on its line with "closing-position must be
   below-text, bottom-left, or bottom-right, not "<value>"".
-- RES-394: Each signature image chosen or drawn is kept once under "Saved signatures", above "Choose image…", newest
+- RES-394: Each signature image chosen or drawn is kept once in a list above "Choose image…", with no heading (screen readers hear "Saved signatures"), newest
   first, on every cover letter. Clicking one ("Use saved signature <n>") signs the letter with its own copy. Its trash button
   ("Remove saved signature <n>") asks "Remove this saved signature? Letters signed with it stay signed." and moves it
   to the trash. With none saved the list isn't there.
@@ -3379,7 +3390,8 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   which the fonts and the PDF then show instead, with `name` unchanged. Checking it again, or leaving the box empty,
   removes the key and signs with the name. The signature also goes above a last line that is just this text.
 - RES-398: The picked "Typed" font, and the saved signature the letter's image is a copy of, have a teal outline. The
-  saved one follows undo and edits to `signature-image`; with an image that isn't saved, none is outlined.
+  saved one follows undo and edits to `signature-image`; with an image that isn't saved, none is outlined. In dark
+  mode the saved ones show as light ink on grey; the image file and the PDF keep their colors.
 
 ## Settings
 
@@ -4824,6 +4836,17 @@ weeks". The popup is the same in every browser; "<browser>" is "Chrome", "Edge",
   "Gap below logo" (0 to 120 px, from 12 px) and "Easing" ("ease-in-out", "ease", "ease-in", "ease-out"
   or "linear", from "ease"). They change the bar on screen without replaying the splash. The real
   splash uses those starting values, and the panel's "Reset all" resets them too.
+- DEV-32: The Animation tester's "AI tools check" panel plays onboarding's AI features step (ONB-43) with
+  three made-up tools. "Replay" runs it again and "Keep looking" holds it on the check. Its sliders: "Check
+  takes" (the made-up wait, 0 to 6000 ms, from 1500 ms), "Shortest showing" (0 to 4000 ms, from 1200 ms),
+  "Ripple length" (500 to 5000 ms, from 2400 ms), "Ripple size" (100 to 240 px, from 170 px) and "Card
+  stagger" (0 to 500 ms, from 90 ms). The two waits and the stagger replay it; the rest change the check on screen. Onboarding uses those
+  starting values, bar the made-up wait. "Reset all" returns the sliders to them.
+- DEV-33: The splash panel's sliders for the two squares (APP-1): "Square pop" (how long the dark one takes,
+  100 to 1500 ms, from 350 ms), "Spin delay" (how far the teal one starts behind it, 0 to 1000 ms, from
+  120 ms), "Spin length" (100 to 2000 ms, from 550 ms), "Spin turn" (0 to 720°, from 135°) and "Ripple delay"
+  (the pause before the first ripple, 0 to 1000 ms, from 80 ms). They replay the splash, which uses those
+  starting values, and the panel's "Reset all" resets them too.
 - DEV-4: "Pretend no AI tools are installed" starts off. While on, onboarding (ONB-14) and Settings
   (SET-43) show every AI provider as not installed, including after "Check again". It resets when the
   app restarts and has no effect once developer features are off.

@@ -1,6 +1,6 @@
 // A drawn signature's strokes (sc-792): the crop around them and what a pointer's pressure means.
 import { describe, expect, it, vi } from 'vitest'
-import { drawStrokes, inkBounds, inkPressure } from '../../../src/composables/signaturePad'
+import { drawStrokes, inkBounds, inkPressure, PAD } from '../../../src/composables/signaturePad'
 
 const at = (x: number, y: number) => ({ x, y, pressure: 0.5 })
 
@@ -32,6 +32,24 @@ describe('inkBounds', () => {
         expect(box.top).toBeLessThan(10)
         expect(box.left + box.width).toBeGreaterThan(80)
         expect(box.top + box.height).toBeGreaterThan(60)
+    })
+
+    // The PDF scales the image to a set height, so a tight crop would blow a small mark up.
+    it('keeps a small mark small against the pad, in the middle of the space around it', () => {
+        const line = inkBounds([[at(20, 180), at(500, 180)]])!
+        const dot = inkBounds([[at(300, 20)]])!
+
+        expect(line.height).toBeGreaterThan(PAD.height / 2)
+        expect(dot.height).toBe(line.height)
+        expect(line.top + line.height / 2).toBeCloseTo(180)
+        expect(dot.width).toBeLessThan(20)
+    })
+
+    it('adds no space to a tall signature', () => {
+        const box = inkBounds([[at(20, 10), at(300, 190)]])!
+
+        expect(box.height).toBeGreaterThanOrEqual(180)
+        expect(box.height).toBeLessThan(PAD.height)
     })
 
     it('is null with nothing drawn', () => {
