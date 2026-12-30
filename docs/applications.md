@@ -50,6 +50,12 @@ clear message and by a CHECK, so a restore or anything else writing rows can't b
 kind, never text, and a counter isn't an offer to the stats. Ghosting treats a counter like any open step:
 the company owes the reply.
 
+**The next-event pills go by kind, and by list order between interviews** (`shared/nextEvents.ts`). A table
+of status names would break on renamed or translated ones. Interview stages share one kind, so the user's
+order in Settings says which comes next. Finding a step's place in it is the one match by text, as a step keeps no
+option id. A deleted status gets no pill rather than a built-in fallback:
+deleting it said it isn't wanted.
+
 **"Resume sent" on an applied step is the document link's sent mark, not a column on the step.** The sent
 mark already keeps the version that went out (`documents.md`), and one record means the Documents section
 and the timeline can't disagree. The field edits the most recently marked resume link; picking another

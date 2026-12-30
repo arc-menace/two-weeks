@@ -25,6 +25,7 @@ import { researchJobsSettled } from './main/ai/researchJobsFile'
 import { flushSec } from './main/company/registries'
 import { aiSessionsClosed } from './main/ai/providers'
 import { cancelAllListingReads } from './main/listing/parseListing'
+import { AddLaterDefaultStatuses } from './main/handlers/applicationStatusOptionHandler'
 import { createSingletonRows, GetDeviceSettings } from './main/handlers/userHandler'
 import { WatchResumeFolder } from './main/documents/resumeFolders'
 import { DiscardExampleDocuments } from './main/documents/tourExample'
@@ -266,6 +267,10 @@ async function bootstrap() {
         const device = await GetDeviceSettings()
         setThemeChoice(device)
         initLocale(app.getLocale(), device.language)
+        // After the locale, which words them. A failure retries next start rather than stopping this one.
+        await AddLaterDefaultStatuses().catch((err: unknown) =>
+            console.warn('[startup] new default statuses not added:', err),
+        )
         onDataChanges((changes) => {
             if (!changes.deviceSettings?.length) return
             GetDeviceSettings().then(

@@ -392,6 +392,9 @@ a NOT NULL key (a live tracker's listing) is kept. Hard deletes announce nothing
   databases have already run it, and a new baseline would try to create tables they have. The first is
   `20261213185757_baseline`, in 1.0.0-beta.1. `git ls-tree --name-only <latest release tag> drizzle/` lists the
   shipped ones. One that hasn't shipped can still be regenerated. Do that rather than hand-patch a snapshot.
+- **A default added to a list the user owns is written at startup, not by a migration** (`AddLaterDefaultStatuses`):
+  SQL can't know the app's language or make an order key. `user.laterStatusesAddedAt` marks it done, since the
+  rows alone can't say so once a deleted one is purged.
 - Two branches each adding a migration can leave the newest snapshot knowing only one branch's tables, so the
   next `db:generate` emits `CREATE TABLE` for existing ones. Tests still pass (apply works); only generate
   breaks. Regenerate after merging.
