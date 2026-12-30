@@ -784,7 +784,9 @@
             "researched": "Recherchiert am {date}",
             "waiting": "Recherche wartet …",
             "researching": "Recherche läuft …",
-            "ready": "Die Recherche ist fertig."
+            "ready": "Die Recherche ist fertig.",
+            "webSearchOff": "Für die Recherche wird die Websuche benötigt, die ausgeschaltet ist.",
+            "webSearchSettings": "„Websuche erlauben“ in den Einstellungen einschalten"
         },
         "row": {
             "rated": "Bewertung"

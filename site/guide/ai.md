@@ -203,8 +203,8 @@ The providers differ in one way that matters here: company research works with e
 "Local model", which can't use the web.
 
 It also needs "Allow web search", in the AI group in Settings. That is off until you turn it on, and
-applies to this computer only. With it off, "Research with AI" and the "Research" tab on the
-Companies page are hidden.
+applies to this computer only. With it off, "Research with AI" on a company's page can't be
+clicked and says why, and the "Research" tab on the Companies page is hidden.
 
 Claude Code and Antigravity can be limited to web tools alone. Codex and GitHub Copilot can't, and
 Settings warns you when you use one of them. GitHub Copilot can open web pages but not search.

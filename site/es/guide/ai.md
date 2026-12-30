@@ -203,8 +203,8 @@ Los proveedores difieren en algo que importa aquí: la investigación de empresa
 menos “Local model”, que no puede usar la web.
 
 También necesita “Permitir búsqueda web”, en el grupo IA de Configuración. Está desactivado hasta que lo activas y
-se aplica solo a esta computadora. Si está desactivado, “Investigar con IA” y la pestaña “Investigación” de la
-página Empresas no aparecen.
+se aplica solo a esta computadora. Si está desactivado, no se puede hacer clic en “Investigar con IA”
+en la página de una empresa, que indica el motivo, y la pestaña “Investigación” de la página Empresas no aparece.
 
 Claude Code y Antigravity se pueden limitar solo a herramientas web. Codex y GitHub Copilot no, y Configuración te
 lo advierte cuando usas uno de ellos. GitHub Copilot puede abrir páginas web, pero no hacer búsquedas.

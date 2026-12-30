@@ -11,16 +11,15 @@ export const useResearchStore = defineStore('research', {
         jobs: [] as ResearchJob[],
     }),
     getters: {
-        /** AI and web search on, and a provider that can search the web. */
-        available(): boolean {
+        /** AI on with a provider that can search the web, whether or not web search is allowed. */
+        supported(): boolean {
             const deviceStore = useDeviceSettingsStore()
             const provider = deviceStore.aiProvider
-            return (
-                deviceStore.aiEnabled &&
-                deviceStore.webSearchEnabled &&
-                !!provider?.installed &&
-                provider.capabilities.webTools
-            )
+            return deviceStore.aiEnabled && !!provider?.installed && provider.capabilities.webTools
+        },
+        /** Research can run: supported, and web search allowed. */
+        available(): boolean {
+            return this.supported && useDeviceSettingsStore().webSearchEnabled
         },
         jobFor(state) {
             return (companyId: string) => state.jobs.find((j) => j.companyId === companyId) ?? null

@@ -211,7 +211,8 @@ fournisseurs sauf « Local model », qui ne peut pas utiliser le web.
 
 Elle demande aussi « Autoriser la recherche web », dans le groupe IA des Paramètres. Cette option est désactivée
 tant que vous ne l’activez pas, et ne vaut que pour cet ordinateur. Quand elle est désactivée, « Rechercher avec
-l’IA » et l’onglet « Recherches » de la page Entreprises sont masqués.
+l’IA », sur la page d’une entreprise, n’est pas cliquable et indique pourquoi, et l’onglet « Recherches » de la
+page Entreprises est masqué.
 
 Claude Code et Antigravity peuvent être limités aux seuls outils web. Codex et GitHub Copilot ne le peuvent pas,
 et Paramètres vous en avertit quand vous utilisez l’un d’eux. GitHub Copilot peut ouvrir des pages web, mais pas

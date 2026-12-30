@@ -249,7 +249,7 @@ function swallowWhileLoading(event: MouseEvent) {
 
     .tw-btn--text:disabled,
     .tw-btn--tonal:disabled {
-        opacity: 0.26;
+        opacity: 0.5;
     }
 
     /* A tint of ink rather than a faded fill, which still reads as clickable. */

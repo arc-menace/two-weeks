@@ -23,7 +23,8 @@ gets `folderTools`: Claude Code does (tried, `ai-providers.md`); `agy` doesn't, 
 **Web search is its own opt-in, off by default** (`aiWebSearchEnabled`, decided with the user). Turning
 on AI says yes to a model on this machine, not to that model reaching the internet, so `prepareAiTask`
 refuses every `tools: 'web'` task until "Allow web search" is on, and the renderer hides them through
-`research.available` (Settings shows the research pickers disabled, with why). One switch for the
+`research.available` (Settings shows the research pickers disabled, with why, and the company page does the
+same with "Research with AI", so the feature can be found while the switch is off). One switch for the
 capability rather than one per feature, so a later web task is covered without a new setting. The same
 switch lets research run on Codex and Copilot (`webTools` without `webToolsOnly`), whose web session is
 held to the web only by turning their other tools off one by one, untried; Settings says so under the

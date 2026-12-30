@@ -190,7 +190,7 @@
 
             <template #profile>
                 <CompanyResearchStatus
-                    v-if="researchStore.available"
+                    v-if="researchStore.supported"
                     class="mb-6"
                     :company="company"
                     :blocked="dirty"

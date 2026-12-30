@@ -55,7 +55,7 @@ search this file for its ID to find the flow to rerun. Before a release, walk al
 | [Documents](#documents) | 3 | 1 | 0 | 2 |
 | [Application questions](#application-questions) | 2 | 1 | 0 | 1 |
 | [Companies](#companies) | 4 | 1 | 2 | 1 |
-| [Company page](#company-page) | 6 | 0 | 1 | 5 |
+| [Company page](#company-page) | 6 | 0 | 2 | 4 |
 | [Journal](#journal) | 24 | 0 | 13 | 11 |
 | [Resumes](#resumes) | 41 | 2 | 34 | 5 |
 | [Settings](#settings) | 16 | 0 | 7 | 9 |
@@ -1314,10 +1314,11 @@ them after the per-page flows.
 
 ### T-CO-6: AI research from the company page
 
-**Manual:** [ ] · **Automated UI:** None — none
-**Covers:** CO-26, CO-27, CO-28, CO-29
-**Setup:** AI on with Claude Code.
+**Manual:** [ ] · **Automated UI:** Partial — CompanyResearchStatus.test.ts
+**Covers:** CO-26, CO-27, CO-28, CO-29, CO-43
+**Setup:** AI on with Claude Code, "Allow web search" off.
 
+- [ ] Profile column starts with "Research with AI" disabled, over "Research needs web search, which is turned off." Its link → Settings' AI group. Turn "Allow web search" on, go back → the button works.
 - [ ] Profile column starts with "Research with AI"; click → "Waiting to research…" or "Researching…" with spinner, Cancel and "Go to research" (opens the Research tab).
 - [ ] Done → "Research is ready." and primary Review; edit Notes → Review disabled with tooltip "Save or revert your edits first".
 - [ ] Review → "Research on <name>": "Changes" with ticked checkboxes, "<label>: <old struck> → <new>", reasons for Website/Reviews/Rating, source links; "Notes to add" ("Added after your notes. Clear to skip.") with Edit/Preview; "<n> sources" expands.

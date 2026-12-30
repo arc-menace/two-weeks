@@ -205,8 +205,9 @@ Die Anbieter unterscheiden sich in einem Punkt, der hier zählt: Die Unternehmen
 Anbieter außer „Local model“, das das Web nicht nutzen kann.
 
 Außerdem muss „Websuche erlauben“ eingeschaltet sein, in den Einstellungen in der Gruppe „KI“. Das ist
-ausgeschaltet, bis du es einschaltest, und gilt nur für diesen Computer. Solange es ausgeschaltet ist, sind „Mit
-KI recherchieren“ und der Tab „Recherche“ auf der Seite „Unternehmen“ ausgeblendet.
+ausgeschaltet, bis du es einschaltest, und gilt nur für diesen Computer. Solange es ausgeschaltet ist, lässt sich
+„Mit KI recherchieren“ auf der Seite eines Unternehmens nicht anklicken und nennt den Grund, und der Tab
+„Recherche“ auf der Seite „Unternehmen“ ist ausgeblendet.
 
 Claude Code und Antigravity lassen sich allein auf Web-Tools beschränken. Codex und GitHub Copilot nicht, und die
 Einstellungen warnen dich, wenn du eines davon verwendest. GitHub Copilot kann Webseiten öffnen, aber nicht

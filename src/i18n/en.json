@@ -813,7 +813,9 @@
             "researched": "Researched {date}",
             "waiting": "Waiting to research…",
             "researching": "Researching…",
-            "ready": "Research is ready."
+            "ready": "Research is ready.",
+            "webSearchOff": "Research needs web search, which is turned off.",
+            "webSearchSettings": "Turn on \"Allow web search\" in Settings"
         },
         "row": {
             "rated": "Rated"
