@@ -192,18 +192,9 @@ function onPlate(
     )
 }
 
-// Link-preview image: the logo on the plate color. No wordmark, since resvg loads no fonts.
-function ogImage(): Buffer {
-    const [width, height, logoSize] = [1200, 630, 560]
-    const href = `data:image/svg+xml;base64,${Buffer.from(logo(ICON_LOGO)).toString('base64')}`
-    return render(
-        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}">` +
-            `<rect width="${width}" height="${height}" fill="${PLATE_COLOR}"/>` +
-            `<image href="${href}" x="${(width - logoSize) / 2}" y="${(height - logoSize) / 2}" width="${logoSize}" height="${logoSize}"/>` +
-            `</svg>`,
-        width,
-        height,
-    )
+// Link-preview image: the site's headline, from its own SVG with the text already outlined.
+function shareImage(): Buffer {
+    return render(readFileSync(path.join(ROOT, 'assets/share-image.svg'), 'utf8'), 1200, 630)
 }
 
 // The mac DMG window: app on the left, Applications on the right, an arrow between.
@@ -470,5 +461,6 @@ const webPlated = plated()
 write(path.join(WEB_DIR, 'apple-touch-icon.png'), webPlated(180))
 write(path.join(WEB_DIR, 'icon-192.png'), webPlated(192))
 write(path.join(WEB_DIR, 'icon-512.png'), webPlated(512))
-write(path.join(WEB_DIR, 'og.png'), ogImage())
+// A new picture needs a new file name: sites that show link previews keep their copy of the old one.
+write(path.join(WEB_DIR, 'share-headline.png'), shareImage())
 write(path.join(WEB_DIR, 'manifest.webmanifest'), `${JSON.stringify(manifest, null, 4)}\n`)
