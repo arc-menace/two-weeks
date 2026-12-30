@@ -11,7 +11,7 @@ import {
     parseDate,
     type Obj,
 } from '../normalize'
-import { basePackage, payFromNumbers, type ParsedPay } from '../pay'
+import { basePackage, payUpTo, type ParsedPay } from '../pay'
 import type { ListingSource } from './source'
 
 const HOST = 'workforcenow.adp.com'
@@ -31,18 +31,20 @@ function apiUrl(url: URL): URL | null {
 }
 
 const list = (value: unknown): Obj[] => (Array.isArray(value) ? value.filter(isObj) : [])
-const amount = (rate: unknown) => (isObj(rate) ? Number(rate.amountValue) || null : null)
+const amount = (rate: unknown) => (isObj(rate) ? rate.amountValue : null)
 
 function pay(job: Obj): ParsedPay | null {
     const grade = job.payGradeRange
     if (!isObj(grade)) return null
     const fields = isObj(job.customFieldGroup) ? list(job.customFieldGroup.codeFields) : []
     const unit = fields.find((f) => isObj(f.nameCode) && f.nameCode.codeValue === 'SalaryType')
-    const [low, high] = [amount(grade.minimumRate), amount(grade.maximumRate)]
     const rate = isObj(grade.maximumRate) ? grade.maximumRate : grade.minimumRate
-    const read = payFromNumbers(low, high, isObj(rate) ? rate.currencyCode : null, unit?.shortName)
-    // An employer that gives only a ceiling has 0 as its floor.
-    return read && low === null ? { ...read, min: null } : read
+    return payUpTo(
+        amount(grade.minimumRate),
+        amount(grade.maximumRate),
+        isObj(rate) ? rate.currencyCode : null,
+        unit?.shortName,
+    )
 }
 
 function place(location: Obj): unknown[] {

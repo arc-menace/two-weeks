@@ -8,14 +8,21 @@ import type { ListingSource } from './source'
 
 const HOST = /\.avature\.net$/i
 const PATH = /\/JobDetail(?:\/|$)/i
+const EMPLOYMENT = /^(?:hire|employment|job|position) type$|^(?:time type|schedule)$/i
 const FIELD = 'article__content__view__field'
 
 const textOf = (el: HTMLElement | null) => cleanText(el?.textContent)
 
+/** A field can list several values, as list items or on lines of their own. */
+function valuesOf(el: HTMLElement | null): string | null {
+    const lines = (el?.innerHTML ?? '').split(/<br\b[^>]*>|<\/(?:li|p|div)>/i)
+    return joinPlaces(lines.map((line) => [parseHtml(line).textContent]))
+}
+
 function fieldsOf(root: HTMLElement): [string, string][] {
     return root.querySelectorAll(`.${FIELD}`).flatMap((field): [string, string][] => {
         const label = textOf(field.querySelector(`.${FIELD}__label`))?.replace(/\s*:$/, '')
-        const value = textOf(field.querySelector(`.${FIELD}__value`))
+        const value = valuesOf(field.querySelector(`.${FIELD}__value`))
         return label && value ? [[label, value]] : []
     })
 }
@@ -23,10 +30,10 @@ function fieldsOf(root: HTMLElement): [string, string][] {
 /** "Remote Eligible: No" rules out remote but doesn't say onsite from hybrid. */
 function workplace(find: (label: RegExp) => string | null) {
     const remote = find(/^remote\b/i)
-    if (remote && /^(?:no|not|false)\b/i.test(remote)) return { type: null, notRemote: true }
     if (remote && /^(?:yes|true)\b/i.test(remote)) return { type: 'remote', notRemote: false }
-    const stated = remote ?? find(/^(?:work ?place|work(?:ing)? (?:model|arrangement|type))\b/i)
-    return { type: mapWorkplace(stated), notRemote: false }
+    const notRemote = !!remote && /^(?:no|not|none|false|n\/?a)\b/i.test(remote)
+    const stated = find(/^(?:work ?place|work(?:ing)? (?:model|arrangement|type))\b/i)
+    return { type: (notRemote ? null : mapWorkplace(remote)) ?? mapWorkplace(stated), notRemote }
 }
 
 export const avature: ListingSource = {
@@ -44,7 +51,7 @@ export const avature: ListingSource = {
                 companyName: find(/^company$/i),
                 datePosted: parseDate(find(/^(?:date posted|posted(?: date| on)?|posting date)$/i)),
                 ...mapEmployment(
-                    find(/^(?:hire|employment|job|position) type$|^(?:time type|schedule)$/i),
+                    fields.filter(([name]) => EMPLOYMENT.test(name)).map(([, value]) => value),
                 ),
                 workplaceType,
                 location:

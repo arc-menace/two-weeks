@@ -771,6 +771,21 @@ describe('which urls a source claims', () => {
         })
     })
 
+    it.each([null, 0])('Workable reads a floor of %s as "up to"', async (floor) => {
+        const { listing } = await read('https://apply.workable.com/fuseenergy/j/5E494FB5A4/', {
+            [WORKABLE_JOB]: JSON.stringify({
+                title: 'Account Executive',
+                salary_from: floor,
+                salary_to: 140000,
+                salary_currency_iso_code: 'USD',
+                salary_frequency: 'year',
+            }),
+        })
+        expect(listing.compensation).toEqual(
+            basePackage({ min: null, max: 140000, currency: 'USD', period: 'year' }),
+        )
+    })
+
     it('ADP reads a closed job, answered with empty lists, as gone', async () => {
         await expect(read(ADP_PAGE, { [ADP_API]: fixture('adp-closed.json') })).rejects.toThrow(
             'That page no longer exists',
@@ -805,6 +820,12 @@ describe('which urls a source claims', () => {
         ['Company', 'Molex', { companyName: 'Molex' }],
         ['Location(s)', 'Clatskanie, Oregon', { location: 'Clatskanie, Oregon' }],
         ['Location:', 'Austin, TX', { location: 'Austin, TX' }],
+        [
+            'Location(s)',
+            '<ul><li>Austin, TX</li><li>Dallas, TX</li></ul>',
+            { location: 'Austin, TX; Dallas, TX' },
+        ],
+        ['Locations', 'Austin, TX<br>Dallas, TX', { location: 'Austin, TX; Dallas, TX' }],
         ['Remote Eligible', 'Yes', { workplaceType: 'remote' }],
         ['Remote Status', 'Not Remote', { workplaceType: null }],
         ['Workplace Type', 'Hybrid', { workplaceType: 'hybrid' }],
@@ -814,6 +835,25 @@ describe('which urls a source claims', () => {
         const { fetcher } = fakeFetcher({ [AVATURE_PAGE]: avatureField(label, value) })
         const { listing } = await avatureSource.read(new URL(AVATURE_PAGE), fetcher, NOW)
         expect(listing).toMatchObject(expected)
+    })
+
+    it.each([
+        ['N/A', 'Workplace Type', 'Hybrid', 'hybrid'],
+        ['No', 'Work Model', 'Hybrid', 'hybrid'],
+        ['No', 'Work Model', 'On-site', 'onsite'],
+        ['N/A', 'Work Model', 'Flexible', null],
+    ])('Avature with "Remote: %s" still reads "%s: %s"', async (remote, label, value, expected) => {
+        const page = avatureField('Remote', remote) + avatureField(label, value)
+        const { listing } = await read(AVATURE_PAGE, { [AVATURE_PAGE]: page })
+        expect(listing.workplaceType).toBe(expected)
+    })
+
+    it('Avature reads engagement and hours from separate fields', async () => {
+        const page =
+            avatureField('Employment Type', 'Contract') + avatureField('Schedule', 'Full time')
+        const { fetcher } = fakeFetcher({ [AVATURE_PAGE]: page })
+        const { listing } = await avatureSource.read(new URL(AVATURE_PAGE), fetcher, NOW)
+        expect(listing).toMatchObject({ engagementType: 'contract', employmentType: 'fullTime' })
     })
 
     it('Avature ruling out remote outranks the word in its prose', async () => {

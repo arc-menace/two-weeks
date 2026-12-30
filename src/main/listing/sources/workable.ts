@@ -14,7 +14,7 @@ import {
     parseDate,
     siteUrl,
 } from '../normalize'
-import { basePackage, payFromNumbers } from '../pay'
+import { basePackage, payUpTo } from '../pay'
 import type { ListingSource } from './source'
 
 const HOST = 'apply.workable.com'
@@ -89,7 +89,7 @@ export const workable: ListingSource = {
                         .map((place) => [place.city, place.region, place.country]),
                 ),
                 compensation: basePackage(
-                    payFromNumbers(
+                    payUpTo(
                         job.salary_from,
                         job.salary_to,
                         job.salary_currency_iso_code,
