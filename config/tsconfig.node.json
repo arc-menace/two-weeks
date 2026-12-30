@@ -57,6 +57,7 @@
         // Hooks run before npm ci, as node runs them: .mts, since package.json has no "type": "module"
         "../scripts/**/*.mts",
         "../test/main/**/*.ts",
-        "../test/shared/**/*.ts"
+        "../test/shared/**/*.ts",
+        "../test/e2e/**/*.ts"
     ]
 }

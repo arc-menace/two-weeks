@@ -74,6 +74,8 @@ const UNWATCHED = new Set([
     '.claude',
     'profiles',
     '.vite',
+    '.e2e',
+    '.e2e-results',
     'out',
     'reports',
     'coverage',

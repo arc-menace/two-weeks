@@ -49,3 +49,34 @@ jobs:
             - name: Test with coverage
               if: github.event_name == 'push' && github.ref == 'refs/heads/main'
               run: npm run test:coverage
+
+    # The real app, driven through its window (docs/testing.md, "End-to-end tests")
+    e2e:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+            - name: Install
+              run: npm ci
+            - name: Cache pandoc, typst and Node
+              uses: actions/cache@v6
+              with:
+                  path: vendor
+                  key: render-tools-${{ runner.os }}-${{ hashFiles('scripts/fetch-tools.ts') }}
+            - name: Fetch pandoc, typst and Node
+              run: npm run tools:fetch
+            # Ubuntu blocks the user namespaces Chromium's sandbox needs, and the app ships with the sandbox on
+            - name: Allow the Chromium sandbox
+              run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+            - name: End-to-end tests
+              run: xvfb-run -a npm run test:e2e
+            - name: Keep the logs and screenshots of a failure
+              if: failure()
+              uses: actions/upload-artifact@v7
+              with:
+                  name: e2e-results
+                  path: .e2e-results
+                  include-hidden-files: true

@@ -38,7 +38,7 @@ export default {
         '!src/db/seed/**',
     ],
     // A packaged build's framework symlinks can't be copied into the sandbox.
-    ignorePatterns: ['out'],
+    ignorePatterns: ['out', '.e2e', '.e2e-results'],
     reporters: ['html', 'clear-text', 'progress'],
     htmlReporter: { fileName: 'reports/mutation/mutation.html' },
     incremental: true,

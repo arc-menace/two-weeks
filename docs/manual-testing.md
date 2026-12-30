@@ -9,8 +9,8 @@ search this file for its ID to find the flow to rerun. Before a release, walk al
 - **Manual:** tick `[x]` when the whole flow passed, and note the date or commit after it (`[x] 2026-12-05 8aa20dd`).
   Tick steps as you go. A failing step gets `[!]` and a note or a ticket id, and the flow stays unticked.
 - **Automated UI:** whether the jsdom component tests in `test/renderer/components/` (plus the tour tests in
-  `test/renderer/composables/`) check what the flow checks. These are the only UI tests; there is no end-to-end
-  suite. **Yes** means they check most of it, **Partial** some, **None** nothing. **Not automated** lists what they miss, and
+  `test/renderer/composables/`) and the end-to-end tests (`test/e2e/*.spec.ts`) check what the flow checks.
+  **Yes** means they check most of it, **Partial** some, **None** nothing. **Not automated** lists what they miss, and
   is a starting point for new tests. Tests in `test/main` and `test/shared` don't count, even when they test the same rule.
   When you add a test, update the rating and tag the test `// covers <feature ID>` (see `features.md`).
 - Quoted UI text matches `features.md`. If the app says something else, the doc or the app is wrong.
@@ -124,7 +124,7 @@ them after the per-page flows.
 
 ### T-NAV-1: Sidebar items, collapse and Companies memory
 
-**Manual:** [ ] · **Automated UI:** Partial — AppSidebar.test.ts
+**Manual:** [ ] · **Automated UI:** Partial — AppSidebar.test.ts, launch.spec.ts
 **Covers:** NAV-1–3, NAV-13, NAV-20
 **Setup:** Demo profile; Settings "Developer features" toggled during the flow.
 
