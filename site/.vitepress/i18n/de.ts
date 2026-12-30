@@ -54,6 +54,7 @@ const de: Catalog = {
             search: 'Deine Jobsuche',
             work: 'Werdegang und Lebensläufe',
             app: 'Die App',
+            automate: 'Befehlszeile und Agenten',
         },
         page: {
             index: {
@@ -151,6 +152,16 @@ const de: Catalog = {
                 text: 'Tastenkürzel und Rückgängig',
                 summary:
                     'Die Standard-Tastenkürzel, wie du sie änderst und was sich rückgängig machen lässt.',
+            },
+            'command-line': {
+                text: 'Befehlszeile',
+                summary:
+                    'Der Befehl two-weeks: Bewerbungen hinzufügen und aktualisieren, Lebensläufe exportieren und deine Suche im Terminal skripten.',
+            },
+            mcp: {
+                text: 'KI-Agenten (MCP)',
+                summary:
+                    'Verbinde einen KI-Agenten wie Claude Code, damit er deine Jobsuche lesen und aktualisieren kann.',
             },
         },
     },

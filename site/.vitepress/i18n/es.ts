@@ -54,6 +54,7 @@ const es: Catalog = {
             search: 'Tu búsqueda de empleo',
             work: 'Historial laboral y CV',
             app: 'La app',
+            automate: 'Línea de comandos y agentes',
         },
         page: {
             index: {
@@ -150,6 +151,16 @@ const es: Catalog = {
             shortcuts: {
                 text: 'Atajos y deshacer',
                 summary: 'Las teclas predeterminadas, cómo cambiarlas y qué se puede deshacer.',
+            },
+            'command-line': {
+                text: 'Línea de comandos',
+                summary:
+                    'El comando two-weeks: agrega y actualiza postulaciones, exporta CV y automatiza tu búsqueda desde una terminal.',
+            },
+            mcp: {
+                text: 'Agentes de IA (MCP)',
+                summary:
+                    'Conecta un agente de IA, como Claude Code, para que lea y actualice tu búsqueda de empleo.',
             },
         },
     },

@@ -54,6 +54,7 @@ const fr: Catalog = {
             search: 'Votre recherche d’emploi',
             work: 'Parcours et CV',
             app: 'L’application',
+            automate: 'Ligne de commande et agents',
         },
         page: {
             index: {
@@ -151,6 +152,16 @@ const fr: Catalog = {
                 text: 'Raccourcis et annulation',
                 summary:
                     'Les raccourcis par défaut, comment les changer, et ce qui peut être annulé.',
+            },
+            'command-line': {
+                text: 'Ligne de commande',
+                summary:
+                    'La commande two-weeks : ajoutez et mettez à jour des candidatures, exportez des CV et automatisez votre recherche depuis un terminal.',
+            },
+            mcp: {
+                text: 'Agents IA (MCP)',
+                summary:
+                    'Connectez un agent IA comme Claude Code pour qu’il lise et mette à jour votre recherche d’emploi.',
             },
         },
     },

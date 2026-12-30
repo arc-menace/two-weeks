@@ -132,7 +132,7 @@ carpetas dentro de otras carpetas y las carpetas grandes.
 
 ## Otros ajustes {#other-settings}
 
-<!-- covers SET-4, SET-5, SET-6, SET-15, SET-19, SET-21, SET-24, SET-31, SET-47, SET-48, SET-49, SET-76, SET-105, SET-106 -->
+<!-- covers SET-4, SET-5, SET-6, SET-15, SET-19, SET-21, SET-24, SET-31, SET-47, SET-48, SET-49, SET-76, SET-105, SET-106, SET-120 -->
 
 El resto de la página son sobre todo opciones cuyo nombre dice lo que hacen. Estas son las que necesitan
 algo más de explicación.
@@ -157,6 +157,10 @@ Glassdoor y Wikipedia. Al desactivar una, se oculta el enlace de ese sitio en to
 
 El grupo IA contiene la opción “Funciones de IA”. Si está desactivada, no aparece ninguna herramienta de IA en la app. El
 proveedor, los modelos y los prompts se explican en [Configuración de la IA](/es/guide/ai).
+
+“Línea de comandos” tiene “Usar two-weeks en una terminal”, que te permite trabajar con tu búsqueda de empleo desde
+una terminal, o que lo haga un agente de IA. Consulta [Línea de comandos](/es/guide/command-line) y
+[Agentes de IA (MCP)](/es/guide/mcp).
 
 “Datos” tiene “Importar postulaciones…”, que lee postulaciones de una hoja de cálculo (consulta
 [Importar desde una hoja de cálculo](/es/guide/spreadsheet-import)), y “Eliminar conversaciones antiguas”, que
