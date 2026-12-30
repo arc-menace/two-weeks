@@ -2091,8 +2091,12 @@
         },
         "applications": {
             "heading": "Bewerbungen",
-            "collapseList": "Bewerbungsliste einklappen",
-            "expandList": "Bewerbungsliste ausklappen"
+            "cardSize": "Kartengröße",
+            "cardSizes": {
+                "logo": "Nur Logos",
+                "compact": "Kompakte Karten",
+                "large": "Große Karten"
+            }
         },
         "companies": {
             "heading": "Unternehmen",

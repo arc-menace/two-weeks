@@ -13,7 +13,10 @@ type ElementRef = Readonly<Ref<HTMLElement | null>>
 export const MIN_CONTENT_WIDTH = 360
 
 /** `ApplicationSummaryCard` shrinks its cards to the same clock. The sidebar's easing: Tailwind's `ease-in-out`, which isn't CSS's. */
-const SLIDE: KeyframeAnimationOptions = { duration: 200, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' }
+export const SLIDE: KeyframeAnimationOptions = {
+    duration: 200,
+    easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+}
 
 export function useCollapsibleList(options: {
     /** Holds the two side by side. */
@@ -22,8 +25,8 @@ export function useCollapsibleList(options: {
     list: ElementRef
     /** What the rail replaces or hides. */
     contents: ElementRef
-    /** The row width under which the list at full size leaves the content too little. */
-    narrowBelow: number
+    /** The row width under which the list with its contents shown leaves the content too little. */
+    narrowBelow: () => number
     /** The user's saved choice, for a window with room for both. */
     collapsedWhenWide: Ref<boolean>
     /** False with nothing open, when there is nothing to make room for. */
@@ -32,11 +35,18 @@ export function useCollapsibleList(options: {
     keepFocus: (focused: Element) => () => void
 }) {
     const width = ref(0)
-    const narrow = computed(() => width.value < options.narrowBelow)
+    const narrow = computed(() => width.value < options.narrowBelow())
     /** Not saved, and over once something is picked. */
     const openWhenNarrow = ref(false)
 
-    const measure = () => (width.value = options.row.value?.clientWidth ?? 0)
+    function measure() {
+        const was = narrow.value
+        width.value = options.row.value?.clientWidth ?? 0
+        if (narrow.value === was) return
+        // A resize swaps at once, since the window is already moving under the pointer.
+        openWhenNarrow.value = false
+        endSlide()
+    }
     const observer = new ResizeObserver(measure)
     onMounted(() => {
         // Now too, so a narrow window's first paint is already collapsed.
@@ -81,9 +91,12 @@ export function useCollapsibleList(options: {
         if (typeof el?.animate !== 'function' || prefersReducedMotion()) return change()
         const from = el.offsetWidth
         const widest = Math.max(from, slideWidth.value ?? 0)
+        const hadPage = listOnly.value
         endSlide()
         const own = slides
         change()
+        // Its edge stays where it is.
+        if (hadPage && listOnly.value) return
         holding.value = true
         await nextTick()
         if (own !== slides) return
@@ -96,11 +109,15 @@ export function useCollapsibleList(options: {
         animation.onfinish = endSlide
     }
 
-    // A resize swaps at once, since the window is already moving under the pointer.
-    watch(narrow, () => {
-        openWhenNarrow.value = false
-        endSlide()
-    })
+    /** `alongside` changes what the list shows in the same slide, which may also change `narrowBelow`. */
+    function setCollapsed(next: boolean, alongside?: () => void) {
+        void slideTo(() => {
+            alongside?.()
+            // With nothing open there is nothing to go back to.
+            openWhenNarrow.value = narrow.value && canCollapse.value && !next
+            if (!narrow.value) options.collapsedWhenWide.value = next
+        })
+    }
 
     // Before the render, while the focused element is still there to ask about.
     watch(railed, (now) => {
@@ -123,11 +140,8 @@ export function useCollapsibleList(options: {
         slide: computed<ListSlide | undefined>(() =>
             slideWidth.value === null ? undefined : collapsed.value ? 'shut' : 'open',
         ),
-        toggle: () =>
-            void slideTo(() => {
-                const open = narrow.value ? openWhenNarrow : options.collapsedWhenWide
-                open.value = !open.value
-            }),
+        setCollapsed,
+        toggle: () => setCollapsed(!collapsed.value),
         /** Something was picked in the list, so a narrow window goes back to showing it. */
         showContent: () => {
             if (openWhenNarrow.value) void slideTo(() => (openWhenNarrow.value = false))

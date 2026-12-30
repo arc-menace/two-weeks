@@ -167,7 +167,7 @@ const {
     list: panel,
     contents,
     // By the panel's default width, not the user's, or widening it would collapse it mid-drag.
-    narrowBelow: GAPS + NAV_DEFAULT_WIDTH + MIN_CONTENT_WIDTH,
+    narrowBelow: () => GAPS + NAV_DEFAULT_WIDTH + MIN_CONTENT_WIDTH,
     collapsedWhenWide: toRef(layout, 'navCollapsed'),
     canCollapse: () => !!props.documentOpen,
     keepFocus: () => () => toggleButton.value?.focus(),

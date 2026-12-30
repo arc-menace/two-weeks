@@ -539,22 +539,29 @@ filters over the tabbed details panes.
 - APPS-CARD-13: With no job search at all, the list reads "No job search yet." with a "Start a job
   search" button in place of the import link. It makes a default search (APPS-ADD-22) and makes it
   current; a failure shows the error under the button.
-- APPS-CARD-14: A chevron button left of the search box ("Collapse the application list") collapses the cards
-  to a rail of company logos (a building icon with no company), with a plus in place of "Add" under them; the
-  button is then "Expand the application list". When filters hide everything, the rail shows a magnifying glass with
+- APPS-CARD-14: A "Card size" dropdown left of the search box, an icon with the picked size as its tooltip, offers
+  "Large cards" (the default), "Compact cards" (APPS-CARD-18) and "Logos only" (sc-798). "Logos only" collapses the cards
+  to a rail of company logos (a building icon with no company), with a plus in place of "Add" under them. When filters
+  hide everything, the rail shows a magnifying glass with
   the tooltip "No applications match." The rail scrolls without a scrollbar. A logo's tooltip and accessible name read "<title> — <company>", or the
   title alone; it opens, pins, drags and is bordered as its card is (APPS-CARD-8 to APPS-CARD-10). The choice is
   kept per machine.
-- APPS-CARD-15: With no application open the list is never collapsed and the chevron button is hidden.
-- APPS-CARD-16: When the page is too narrow for the cards beside a usable details pane (under 768px, so a window
-  under about 1000px with the sidebar expanded), the list starts collapsed whatever the choice in
-  APPS-CARD-14. Expanding it there gives the cards the whole page and hides the details, unsaved edits kept, until
-  an application is picked or added, or the list is collapsed again. Until then the tab shortcuts do nothing
+- APPS-CARD-15: With no application open the list is never collapsed and the dropdown has no "Logos only". (sc-798)
+- APPS-CARD-16: When the page is too narrow for the cards beside a usable details pane (under 768px for large cards,
+  so a window under about 1000px with the sidebar expanded; under 648px for compact ones), the list starts as logos
+  whatever the choice in APPS-CARD-14. Picking a size of card that doesn't fit there gives the cards the whole page and
+  hides the details, unsaved edits kept, until
+  an application is picked or added, or "Logos only" is picked. Until then the tab shortcuts do nothing
   and cards have no pane to be dragged to. With no application open the cards have the whole
-  page. Widening the window goes back to that choice.
-- APPS-CARD-17: Collapsing and expanding with the button, and picking a card in a list that has the page to itself,
-  slides the list's edge over 0.2 s. As it closes, each card shrinks into its logo while its text fades. It switches at once when the window is
+  page. Widening the window goes back to that choice. A size of card picked in a narrow window becomes the choice; "Logos only"
+  picked there does not. (sc-798)
+- APPS-CARD-17: Picking a size, and picking a card in a list that has the page to itself,
+  slides the list's edge over 0.2 s. As it closes to logos, each card shrinks into its logo while its text fades. It switches at once when the window is
   resized, when the card picked is the first application open, and with the system's reduced motion setting.
+  Between large and compact cards, each card also grows or shrinks to its new height. (sc-798)
+- APPS-CARD-18: A compact card shows only the logo, title, company (with "via <agency>") and pay line: no star, pros and cons or
+  timeline. It is shorter than a large card, and the list is 280px wide instead of 400px. A company's page always
+  shows large cards. (sc-798)
 
 ### Add an application
 

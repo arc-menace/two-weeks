@@ -309,11 +309,14 @@ the application cards, the documents panel). At the 720px minimum the cards' 400
 and an editor beside the panel about 200px. Shrinking both left neither usable, and raising the minimum
 would take split-screen windows away. So a narrow window shows one at a time. Narrow is measured on the page,
 not the window, so collapsing the sidebar counts. Expanding the list there isn't saved: the saved choice is for
-windows with room for both. The other side is hidden, not removed, so drafts and editors survive.
+windows with room for both. The exception is a size of card picked from the applications dropdown, an explicit choice. Compact application cards are narrower, so the width counted as narrow follows the card size,
+which is saved apart from the collapse. The other side is hidden, not removed, so drafts and editors survive.
 A toggle or a pick slides the list's width with a script animation, not a CSS transition, which would also run on
 a resize. The list's contents keep one width for the whole slide and are clipped, so cards don't rewrap on every frame.
 Closing, the cards also shrink to exactly how their logos are then drawn (`ApplicationSummaryCard.vue`), since swapping
 200px cards for 56px ones in one frame was jarring; a change to either size has to be made to both.
+The application list's sizes are one dropdown rather than a collapse button beside a size setting, so there is one
+control for how much the list shows.
 
 **localStorage goes through `composables/persisted.ts` (sc-356).** Every key is JSON and every read goes through a
 `parse(stored: unknown)` that returns a valid value, so missing, corrupt and denied storage all fall back in one

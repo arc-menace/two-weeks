@@ -77,7 +77,17 @@ async function resizeTo(to: number) {
     await flushPromises()
 }
 
-const toggle = () => wrapper.find('button[aria-expanded]')
+const sizeField = () => wrapper.find('[role="combobox"][aria-label="Card size"]')
+const chosenSize = () => sizeField().text()
+const sizes = () => wrapper.findAll('[role="option"]')
+async function pickSize(label: string) {
+    await sizeField().trigger('click')
+    await sizes()
+        .find((o) => o.text() === label)!
+        .trigger('mousedown')
+}
+const listWidth = () =>
+    wrapper.find<HTMLElement>('.ps-page-gap').element.style.getPropertyValue('--list-width')
 const cardsShown = () => wrapper.findAll('h3').length > 0
 const detailsShown = () =>
     wrapper.find<HTMLElement>('[data-tour="application-details"]').element.style.display !== 'none'
@@ -87,12 +97,12 @@ describe('with room for both columns', () => {
     it('collapses the cards to logos, and remembers it', async () => {
         await page()
         expect(cardsShown()).toBe(true)
-        expect(toggle().attributes('aria-label')).toBe('Collapse the application list')
+        expect(chosenSize()).toBe('Large cards')
 
-        await toggle().trigger('click')
+        await pickSize('Logos only')
         expect(cardsShown()).toBe(false)
         expect(detailsShown()).toBe(true)
-        expect(toggle().attributes('aria-label')).toBe('Expand the application list')
+        expect(chosenSize()).toBe('Logos only')
         expect(wrapper.find('button[aria-label="Second Job — Initech"]').exists()).toBe(true)
         expect(wrapper.find('button[aria-label="Add"]').exists()).toBe(true)
 
@@ -131,11 +141,39 @@ describe('with room for both columns', () => {
         expect(wrapper.find('[role="img"][title="No applications match."]').exists()).toBe(true)
     })
 
+    // covers APPS-CARD-18
+    it('narrows the list for compact cards, and remembers them', async () => {
+        await page()
+        expect(listWidth()).toBe('400px')
+
+        await pickSize('Compact cards')
+        expect(cardsShown()).toBe(true)
+        expect(listWidth()).toBe('280px')
+        expect(wrapper.find('[aria-label="Add to favorites"]').exists()).toBe(false)
+
+        wrapper.unmount()
+        await page()
+        expect(chosenSize()).toBe('Compact cards')
+        expect(listWidth()).toBe('280px')
+    })
+
+    // covers APPS-CARD-14, APPS-CARD-18
+    it('goes from logos straight to either size of card', async () => {
+        await page()
+        for (const label of ['Compact cards', 'Large cards']) {
+            await pickSize('Logos only')
+            expect(cardsShown()).toBe(false)
+            await pickSize(label)
+            expect(cardsShown()).toBe(true)
+            expect(chosenSize()).toBe(label)
+        }
+    })
+
     // covers APPS-CARD-15
     it('never collapses with no application open', async () => {
         localStorage.setItem('applicationListCollapsed', 'true')
         await page({ open: false })
-        expect(toggle().exists()).toBe(false)
+        expect(sizes().map((b) => b.text())).toEqual(['Large cards', 'Compact cards'])
         expect(cardsShown()).toBe(true)
     })
 })
@@ -151,6 +189,10 @@ async function pick(title: string) {
 // covers APPS-CARD-17
 describe('sliding', () => {
     const animate = vi.fn()
+    const animating = (property: string) =>
+        animate.mock.calls.filter(([frames]) => property in (frames as object[])[0])
+    const columnSlides = () => animating('width')
+    const cardResizes = () => animating('height')
     /** Ends the running slide, as the browser does after its 200ms. */
     let finish: () => void
 
@@ -169,10 +211,10 @@ describe('sliding', () => {
 
     it('slides on the button, and swaps the cards for logos at the end', async () => {
         await page()
-        await toggle().trigger('click')
+        await pickSize('Logos only')
         await flushPromises()
         expect(animate).toHaveBeenCalledOnce()
-        expect(toggle().attributes('aria-expanded')).toBe('false')
+        expect(chosenSize()).toBe('Logos only')
         expect(cardsShown()).toBe(true)
         expect(wrapper.findAll('.tw-shut')).toHaveLength(2)
         finish()
@@ -180,16 +222,52 @@ describe('sliding', () => {
         expect(cardsShown()).toBe(false)
         expect(wrapper.find('.tw-shut').exists()).toBe(false)
 
-        await toggle().trigger('click')
+        await pickSize('Large cards')
         await flushPromises()
         expect(cardsShown()).toBe(true)
         expect(wrapper.find('.tw-shut').exists()).toBe(false)
     })
 
+    it('slides between the two sizes of card without shrinking them to logos', async () => {
+        await page()
+        await pickSize('Compact cards')
+        await flushPromises()
+        expect(columnSlides()).toHaveLength(1)
+        expect(cardResizes()).toHaveLength(2)
+        expect(cardsShown()).toBe(true)
+        expect(wrapper.find('.tw-shut').exists()).toBe(false)
+    })
+
+    it('grows each card to its height at the width it ends at, not the one it slides from', async () => {
+        // As the browser would: a line wraps until the card's text has the open list's width.
+        vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (
+            this: HTMLElement,
+        ) {
+            if (!this.querySelector('[aria-label="Add to favorites"]')) return 88
+            return this.querySelector('.tw-sliding') ? 116 : 136
+        })
+        localStorage.setItem('applicationListCardSize', '"compact"')
+        await page()
+        await pickSize('Large cards')
+        await flushPromises()
+        const grown = [{ height: '88px' }, { height: '116px' }]
+        expect(cardResizes().map(([frames]) => frames as object[])).toEqual([grown, grown])
+    })
+
+    it('only resizes the cards between sizes that both have the page', async () => {
+        width = NARROW
+        await page({ open: false })
+        await pickSize('Compact cards')
+        await flushPromises()
+        expect(columnSlides()).toHaveLength(0)
+        expect(cardResizes()).toHaveLength(2)
+        expect(detailsShown()).toBe(false)
+    })
+
     it('keeps the details up until the list has slid over them', async () => {
         width = NARROW
         await page()
-        await toggle().trigger('click')
+        await pickSize('Large cards')
         await flushPromises()
         expect(detailsShown()).toBe(true)
         finish()
@@ -203,7 +281,7 @@ describe('sliding', () => {
         expect(animate).not.toHaveBeenCalled()
         expect(cardsShown()).toBe(false)
 
-        await toggle().trigger('click')
+        await pickSize('Large cards')
         await flushPromises()
         await resizeTo(WIDE)
         expect(animate).toHaveBeenCalledOnce()
@@ -215,7 +293,7 @@ describe('sliding', () => {
     it('swaps at once with reduced motion', async () => {
         vi.stubGlobal('matchMedia', () => ({ matches: true }))
         await page()
-        await toggle().trigger('click')
+        await pickSize('Logos only')
         expect(animate).not.toHaveBeenCalled()
         expect(cardsShown()).toBe(false)
     })
@@ -232,7 +310,7 @@ describe('in a narrow window', () => {
         expect(cardsShown()).toBe(false)
         expect(detailsShown()).toBe(true)
 
-        await toggle().trigger('click')
+        await pickSize('Large cards')
         expect(cardsShown()).toBe(true)
         expect(detailsShown()).toBe(false)
 
@@ -247,7 +325,7 @@ describe('in a narrow window', () => {
     // covers APPS-CARD-16
     it('goes back to the details once a card is picked, with focus on its logo', async () => {
         await page()
-        await toggle().trigger('click')
+        await pickSize('Large cards')
         await pick('Second Job')
 
         expect(cardsShown()).toBe(false)
@@ -264,11 +342,55 @@ describe('in a narrow window', () => {
         expect(cardsShown()).toBe(true)
     })
 
+    // covers APPS-CARD-16, APPS-CARD-18
+    it('starts at 648px for compact cards', async () => {
+        localStorage.setItem('applicationListCardSize', '"compact"')
+        width = 647
+        await page()
+        expect(cardsShown()).toBe(false)
+        await resizeTo(648)
+        expect(cardsShown()).toBe(true)
+    })
+
+    // covers APPS-CARD-16, APPS-CARD-18
+    it('makes room for the details by switching to compact, and gives the page back to large', async () => {
+        width = 700
+        await page()
+        expect(chosenSize()).toBe('Logos only')
+
+        await pickSize('Compact cards')
+        expect(cardsShown()).toBe(true)
+        expect(detailsShown()).toBe(true)
+
+        await pickSize('Large cards')
+        expect(cardsShown()).toBe(true)
+        expect(detailsShown()).toBe(false)
+
+        await pick('Second Job')
+        expect(chosenSize()).toBe('Logos only')
+        expect(detailsShown()).toBe(true)
+    })
+
+    // covers APPS-CARD-16
+    it('keeps a size of card picked there for a wide window, but not logos', async () => {
+        localStorage.setItem('applicationListCollapsed', 'true')
+        await page()
+        await pickSize('Large cards')
+        await resizeTo(WIDE)
+        expect(chosenSize()).toBe('Large cards')
+
+        await resizeTo(NARROW)
+        await pickSize('Large cards')
+        await pickSize('Logos only')
+        await resizeTo(WIDE)
+        expect(chosenSize()).toBe('Large cards')
+    })
+
     // covers APPS-CARD-16
     it('goes back to the details on picking the application already open', async () => {
         await page()
         const { focusedApplicationTrackerId } = useTabStore()
-        await toggle().trigger('click')
+        await pickSize('Large cards')
         await wrapper.find(`[data-focus-row="${focusedApplicationTrackerId}"] > *`).trigger('click')
         expect(detailsShown()).toBe(true)
     })
@@ -295,7 +417,7 @@ describe('in a narrow window', () => {
     // covers APPS-CARD-16
     it('goes back to the details when an application is opened without its card', async () => {
         await page()
-        await toggle().trigger('click')
+        await pickSize('Large cards')
         const tabs = useTabStore()
         const other = useApplicationStore().applicationTrackers.find(
             ({ id }) => id !== tabs.focusedApplicationTrackerId,

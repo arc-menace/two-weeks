@@ -412,7 +412,7 @@ them after the per-page flows.
 ### T-APPS-1: Read the card list
 
 **Manual:** [ ] · **Automated UI:** Partial — ApplicationSummaryCard.test.ts, ApplicationsPage.test.ts
-**Covers:** APPS-CARD-1–7, APPS-CARD-12, APPS-CARD-14–17
+**Covers:** APPS-CARD-1–7, APPS-CARD-12, APPS-CARD-14–18
 **Setup:** Demo profile (`npm start`), Applications page. Some cards should have offer pay, pros/cons and several steps.
 
 - [ ] Look at the layout → search box over a column of cards and an "Add" button on the left; sort and filters over the details area on the right.
@@ -423,8 +423,10 @@ them after the per-page flows.
 - [ ] Card with pros/cons → "N pros · N cons · Score +N", score green above zero; make the score negative (add a heavy con) → red.
 - [ ] Mini timeline → last two happened steps and next two upcoming, in timeline order; hover a step → full status as hover text, the chip doesn't resize; clicking it does nothing beyond opening the card.
 - [ ] A card with no steps (delete all steps of one application) → "No timeline events yet."
-- [ ] Click the chevron left of the search box → the list slides shut, each card shrinking into its logo with no jump at the end, and the details widen; hover a logo → "<title> — <company>"; restart → still collapsed. Expand again.
-- [ ] Shrink the window to its smallest size → the list collapses by itself and "Add event" is fully visible. Resizing never slides. Expand it → cards fill the page; click one → back to its details; double-click one → its tab is pinned.
+- [ ] Open the "Card size" dropdown left of the search box → "Large cards", "Compact cards", "Logos only", each with its icon, the current one ticked. Pick "Logos only" → the list slides shut, each card shrinking into its logo with no jump at the end, and the details widen; hover a logo → "<title> — <company>"; restart → still logos.
+- [ ] Pick "Compact cards" → the list slides open, narrower than before; each card shows only its logo, title, company and pay. "Logos only" from there shrinks each card into its logo with no jump. "Large cards" → star, pros/cons and timeline are back. Restart on compact → still compact.
+- [ ] Close every tab → the dropdown has no "Logos only".
+- [ ] On large cards, shrink the window to its smallest size → the list collapses to logos by itself and "Add event" is fully visible. Resizing never slides. Pick "Large cards" → cards fill the page; click one → back to its details; double-click one → its tab is pinned.
 - [ ] Click the star → toggles favorite without opening the card; aria-label/hover flips between "Add to favorites" and "Remove from favorites".
 - [ ] Scroll the list past half its height → scroll-to-top button ("Scroll to top") appears; click it → list returns to the top and the button hides.
 

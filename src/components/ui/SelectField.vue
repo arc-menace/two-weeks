@@ -29,7 +29,15 @@
                 @blur="hide"
                 @keydown="onKeydown"
             >
-                <span class="min-w-0 truncate">{{ selected?.label }}</span>
+                <component
+                    :is="selected.icon"
+                    v-if="iconOnly && selected?.icon"
+                    class="h-3.5 w-3.5 shrink-0"
+                    aria-hidden="true"
+                />
+                <span :class="iconOnly ? 'sr-only' : 'min-w-0 truncate'">{{
+                    selected?.label
+                }}</span>
             </button>
             <IconChevronDown
                 class="text-ink-faint pointer-events-none absolute top-1/2 right-3 h-3 w-3 -translate-y-1/2"
@@ -66,6 +74,12 @@
                     @mousedown.prevent="choose(option.value)"
                     @mouseenter="active = index"
                 >
+                    <component
+                        :is="option.icon"
+                        v-if="option.icon"
+                        class="text-ink-soft h-3.5 w-3.5 shrink-0"
+                        aria-hidden="true"
+                    />
                     <span class="min-w-0 flex-1 truncate" :style="fontStyle(option.font)">
                         {{ option.label }}
                     </span>
@@ -111,6 +125,8 @@ const props = defineProps<{
     ariaLabel?: string
     /** The 2.25rem height of a row's inline inputs. */
     dense?: boolean
+    /** Shows the picked option's icon without its label, at a toolbar's 2.5rem height. */
+    iconOnly?: boolean
     disabled?: boolean
     /** A text field that filters the options, for lists too long to scroll. */
     searchable?: boolean
@@ -153,8 +169,8 @@ const fieldAttrs = computed(() => ({
     title: selected.value?.label,
 }))
 const fieldClass = computed(() => [
-    'tw-field text-ink bg-card flex w-full items-center rounded-lg border-[1px] border-solid pe-9 ps-3 text-start text-sm transition-colors',
-    props.dense ? 'h-9' : 'h-11',
+    'tw-field text-ink bg-card flex w-full items-center rounded-lg border-[1px] border-solid ps-3 text-start text-sm transition-colors',
+    props.iconOnly ? 'h-10 pe-7' : props.dense ? 'h-9 pe-9' : 'h-11 pe-9',
     props.disabled
         ? 'cursor-default opacity-50'
         : props.searchable
