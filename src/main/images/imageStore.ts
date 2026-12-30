@@ -46,10 +46,10 @@ export function imageDataUrl(bytes: Uint8Array, ext: ImageExtension) {
     return `data:${IMAGE_TYPES[ext].mime};base64,${Buffer.from(bytes).toString('base64')}`
 }
 
-// The prolog and each comment stop at their first terminator. Letting one run on past it gives
-// a file of comments exponentially many readings, and a scraped icon could freeze main with that.
+// Each instruction and comment stops at its first terminator. Letting one run on past it gives
+// a file of them exponentially many readings, and a scraped icon could freeze main with that.
 const SVG_START =
-    /^(?:<\?xml(?:(?!\?>)[\s\S])*\?>\s*)?(?:<!--(?:(?!-->)[\s\S])*-->\s*)*(?:<!DOCTYPE svg|<svg[\s>])/i
+    /^(?:(?:<\?(?:(?!\?>)[\s\S])*\?>|<!--(?:(?!-->)[\s\S])*-->)\s*)*(?:<!DOCTYPE svg|<svg[\s>])/i
 
 /**
  * Which image type `bytes` actually is, or null if it is not one we accept.
