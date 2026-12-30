@@ -1061,7 +1061,8 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
 - APPS-TAB-17: Moving a tab between groups or panes keeps its unsaved draft.
 - APPS-TAB-18: Layouts are saved per job search and per machine and restored on launch. A search with
   no saved layout opens its first application. Deleted applications drop out of the layout.
-- APPS-TAB-19: The mouse wheel scrolls a strip sideways. The selected tab in each group scrolls into
+- APPS-TAB-19: The mouse wheel scrolls a strip sideways, gliding about half a tab per notch; quick notches
+  add up. With reduced motion it moves without the glide. The selected tab in each group scrolls into
   view.
 - APPS-TAB-20: The unsaved-changes prompt ("Save your changes?") offers Cancel, Discard and Save. Save
   that fails keeps the tab open with its error. Escape is Cancel.

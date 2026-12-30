@@ -818,7 +818,7 @@ them after the per-page flows.
 - [ ] Drag the dirty tab to another pane → draft and dirty dot kept.
 - [ ] Narrow the window → extra panes share the last column (its strip shows all their tabs, body the most recent); widen → columns return.
 - [ ] Right-click → "Unsplit panes" → everything in one pane.
-- [ ] With many tabs, wheel over a strip → scrolls sideways; the shown tab stays pinned to the left or right edge while others scroll behind it; no tab shows past the pane's left edge; corner squares as described.
+- [ ] With many tabs, wheel over a strip → glides sideways; the shown tab stays pinned to the left or right edge while others scroll behind it; no tab shows past the pane's left edge; corner squares as described.
 - [ ] Close every tab; drag a card onto the empty details area → a pane opens.
 
 ### T-TABS-4: Layout persistence and outside deletes

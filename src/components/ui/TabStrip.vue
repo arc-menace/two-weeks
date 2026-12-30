@@ -1,11 +1,12 @@
 <template>
-    <!-- Groups shrink to a min width, then the whole strip scrolls too. -->
+    <!-- Groups shrink to a min width, then the whole strip scrolls too. The wheel moves the group under
+         the pointer first, then the strip once that group can go no further. -->
     <div
         ref="root"
         role="tablist"
         class="tw-tab-scroll flex min-w-0 items-end overflow-x-auto overflow-y-hidden"
         :class="{ 'tw-gutter-clip': stripScrolled }"
-        @wheel="wheel"
+        @wheel="scrollSideways"
         @scroll="checkEdge"
         @focusin="onFocusIn"
         @focusout="onFocusOut"
@@ -68,7 +69,7 @@
                                 : 'ps-2',
                             isEndGroup(pi, gi, p.groups.length) ? 'tw-tab-group--end' : 'pe-2',
                         ]"
-                        @wheel="wheel"
+                        @wheel="scrollSideways"
                         @scroll="checkEdge"
                         @dragover="dragOver($event, p.pane, g)"
                         @dragleave="dragLeave"
@@ -245,6 +246,7 @@ import IconThumbtackSlash from '../../assets/icons/thumbtack-slash.svg?component
 import IconXmark from '../../assets/icons/xmark.svg?component'
 import { moveRovingFocus } from '../../composables/rovingFocus'
 import { t } from '../../i18n'
+import { scrollSideways } from '../../composables/sidewaysWheel'
 import type { TabPosition } from '../../composables/tabLayout'
 import type { EdgeCover } from './edgeCover'
 import {
@@ -497,17 +499,6 @@ watch(
     },
     { immediate: true },
 )
-
-/** Scrollbars are hidden, so a plain wheel scrolls sideways: the group under the
- *  pointer first, then the strip once that group can go no further that way. */
-function wheel(event: WheelEvent) {
-    const el = event.currentTarget as HTMLElement
-    if (event.defaultPrevented || event.deltaX !== 0) return
-    const room = event.deltaY > 0 ? el.scrollWidth - el.clientWidth - el.scrollLeft : el.scrollLeft
-    if (room < 1) return
-    event.preventDefault()
-    el.scrollLeft += event.deltaY
-}
 
 const marker = ref<TabPosition | null>(null)
 const overNewPane = ref(false)
