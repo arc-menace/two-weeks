@@ -542,6 +542,11 @@ wants `pull_request_target` stays blocked, on purpose.
 **Environments**: `release` holds the signing secrets ("Releases" above) and `github-pages` is the site's
 deploy target ("Site" above); both run only from `main` and `v*` tags.
 
+**Code scanning is CodeQL's default setup**, with no workflow or config file here. It flags patterns, so tests,
+dev fixtures and code whose output is parsed or sanitized later raise false alarms: dismiss those on GitHub
+(Security, Code scanning) with a reason, which later scans keep. GitHub ignores suppression comments in code, and
+leaving folders out of the scan would mean keeping our own CodeQL workflow instead.
+
 **Also on**: private vulnerability reporting (what `SECURITY.md` points to), secret scanning with push
 protection, and Dependabot alerts and security updates. The default `GITHUB_TOKEN` is read-only; each workflow
 asks for what it needs.

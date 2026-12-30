@@ -173,9 +173,10 @@ export function structuredData(root: HTMLElement): unknown[] {
     })
 }
 
-// Table tags, and the raw-text blocks and comments to step over.
+// Table tags, and the raw-text blocks and comments to step over. Each may also run to the end
+// unclosed: failing there instead rescans the rest from every opener, minutes on a hostile page.
 const TABLE_TAG =
-    /<(script|style|noscript)\b[\s\S]*?<\/\1\s*>|<!--[\s\S]*?-->|<(\/?)(table|thead|tbody|tfoot|tr|td|th)\b[^>]*>/gi
+    /<(script|style|noscript)\b[\s\S]*?(?:<\/\1\s*>|$)|<!--[\s\S]*?(?:-->|$)|<(\/?)(table|thead|tbody|tfoot|tr|td|th)\b[^>]*(?:>|$)/gi
 
 /**
  * Writes the end tags HTML lets a table leave out (`<tr><td>a<td>b`), which the
@@ -186,7 +187,7 @@ export function closeImpliedTableTags(source: string): string {
     // One stack per open table: its open section, row and cell, innermost last.
     const tables: string[][] = []
     return source.replace(TABLE_TAG, (tag, _raw, slash: string, name: string) => {
-        if (!name) return tag
+        if (!name || !tag.endsWith('>')) return tag
         const lower = name.toLowerCase()
         const open = tables.at(-1)
         if (lower === 'table') {

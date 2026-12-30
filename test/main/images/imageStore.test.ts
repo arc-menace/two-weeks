@@ -90,6 +90,18 @@ describe('sniffImageExtension', () => {
             ['a comment before the root', '<!-- made by hand -->\n<svg></svg>'],
             ['a prolog and a comment', '<?xml version="1.0"?><!-- c --><svg></svg>'],
             ['a doctype', '<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "x.dtd"><svg></svg>'],
+            [
+                'a stylesheet instruction after the prolog',
+                '<?xml version="1.0"?>\n<?xml-stylesheet type="text/css" href="a.css"?>\n<svg></svg>',
+            ],
+            [
+                'instructions and comments in any order',
+                '<?xml version="1.0"?><!-- a -->\n<?xml-stylesheet href="a.css"?> <!-- b --><?app c?><svg></svg>',
+            ],
+            [
+                'an instruction after a comment with no prolog',
+                '<!-- a --><?xml-stylesheet href="a.css"?><svg></svg>',
+            ],
             ['an upper-case tag', '<SVG xmlns="http://www.w3.org/2000/svg"></SVG>'],
         ])('accepts %s', (_label, source) => {
             expect(sniffImageExtension(text(source))).toBe('svg')
@@ -99,8 +111,26 @@ describe('sniffImageExtension', () => {
             ['an xml document that is not svg', '<?xml version="1.0"?><html><svg></svg></html>'],
             ['a tag that only starts with svg', '<svgfoo></svgfoo>'],
             ['markup with the svg nested inside', '<div><svg></svg></div>'],
+            ['text between a comment and the root', '<!-- a --> text --><svg></svg>'],
+            ['text between an instruction and the root', '<?xml?> text ?><svg></svg>'],
         ])('rejects %s', (_label, source) => {
             expect(sniffImageExtension(text(source))).toBeNull()
+        })
+
+        it('accepts several comments before the root', () => {
+            expect(sniffImageExtension(text('<!-- a --><!-- b -->\n<!----><svg></svg>'))).toBe(
+                'svg',
+            )
+        })
+
+        // Backtracking doubled the time per repeat: 28 took seconds, 72 fit in the head
+        it.each([
+            ['comments', '<!--' + '--><!--'.repeat(28)],
+            ['instructions and comments', '<?a?><!---->'.repeat(30)],
+        ])('rejects a run of %s with no root without stalling', (_label, source) => {
+            const start = performance.now()
+            expect(sniffImageExtension(text(source))).toBeNull()
+            expect(performance.now() - start).toBeLessThan(500)
         })
 
         it('only looks for the root in the first 512 bytes', () => {
