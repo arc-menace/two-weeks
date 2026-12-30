@@ -235,7 +235,11 @@ describe('an image (RES-387)', () => {
 
 describe('saved signatures (RES-394)', () => {
     const labelled = (label: string) => wrapper.find(`button[aria-label="${label}"]`)
-    const saved = (n: number) => ({ name: `signature-${n}.png`, bytes: new Uint8Array([n]) })
+    const saved = (n: number, used = false) => ({
+        name: `signature-${n}.png`,
+        bytes: new Uint8Array([n]),
+        used,
+    })
 
     it('signs with one, and lists a new one once it is used', async () => {
         api.savedSignatures.mockResolvedValue([saved(1)])
@@ -252,6 +256,29 @@ describe('saved signatures (RES-394)', () => {
         api.pickSignature.mockResolvedValueOnce('signature-2.png')
         await click(button('Choose image…'))
         expect(labelled('Use saved signature 2').exists()).toBe(true)
+    })
+
+    it('marks the one the letter uses, following the front matter (RES-398)', async () => {
+        api.savedSignatures.mockImplementation((_path: string, image: string) =>
+            Promise.resolve([
+                saved(1, image === 'signature.png'),
+                saved(2, image === 'signature-2.png'),
+            ]),
+        )
+        const current = () =>
+            wrapper.findAll('button[aria-current="true"]').map((b) => b.attributes('aria-label'))
+        await mountPanel(letter('signature-image: signature.png'))
+        expect(api.savedSignatures).toHaveBeenCalledWith(PATH, 'signature.png')
+        expect(current()).toEqual(['Use saved signature 1'])
+
+        api.saveSignature.mockResolvedValue('signature-2.png')
+        await click(labelled('Use saved signature 2'))
+        expect(current()).toEqual(['Use saved signature 2'])
+
+        // As undo does
+        doc.setValue(letter('signature-image: signature.png'))
+        await flushPromises()
+        expect(current()).toEqual(['Use saved signature 1'])
     })
 
     it('moves focus to the next one after a delete, then to "Choose image…"', async () => {

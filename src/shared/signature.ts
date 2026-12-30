@@ -31,7 +31,12 @@ export const isSignatureFile = (name: string) =>
     /^signature(?:-\d+)?\.(?:png|jpe?g|webp)$/i.test(name)
 
 /** A signature kept for any letter, by its file name in the signatures folder. */
-export type SavedSignature = { name: string; bytes: Uint8Array }
+export type SavedSignature = {
+    name: string
+    bytes: Uint8Array
+    /** The letter asked about is signed with it. */
+    used: boolean
+}
 
 export type Signature = {
     font: string

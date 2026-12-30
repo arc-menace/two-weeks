@@ -13,6 +13,7 @@ import { AppError } from '../handlers/shared'
 import { sniffImageExtension } from '../images/imageStore'
 import { isDocumentFolder } from './documentFolder'
 import { fsError } from './documentErrors'
+import { pathSegments, resolveInside } from './documentPaths'
 import { GetResumeFolder, resolveRelative } from './documentRoots'
 import { documentStore, own } from './documentStoreState'
 
@@ -55,20 +56,40 @@ const signaturesFolder = async () => path.join(await GetResumeFolder(), SIGNATUR
 
 /** Keeps the signature for other letters, unless it is kept already. */
 async function keep(ext: string, bytes: Uint8Array) {
-    if ((await SavedSignatures()).some((s) => Buffer.from(s.bytes).equals(bytes))) return
+    if ((await keptSignatures()).some((s) => Buffer.from(s.bytes).equals(bytes))) return
     const folder = await signaturesFolder()
     await mkdir(folder, { recursive: true })
     await place(folder, ext, bytes)
 }
 
-/** The kept signatures, newest first. One the app couldn't sign with is left out. */
-export async function SavedSignatures(): Promise<SavedSignature[]> {
+/** The kept signatures, newest first, marking the one the letter's `image` is a copy of. */
+export async function SavedSignatures(relative: string, image: string): Promise<SavedSignature[]> {
+    const [kept, signed] = await Promise.all([keptSignatures(), letterImage(relative, image)])
+    // By bytes, since the letter's copy is numbered on its own.
+    return kept.map((s) => ({ ...s, used: !!signed?.equals(s.bytes) }))
+}
+
+/** The image a letter is signed with, or null with none the app could have kept. */
+async function letterImage(relative: string, image: string) {
+    if (!image) return null
+    try {
+        const { absolute } = await resolveRelative(relative)
+        const file = await resolveInside(absolute, pathSegments(image))
+        return (await stat(file)).size > MAX_SIGNATURE_BYTES ? null : await readFile(file)
+    } catch {
+        // Mistyped or gone, which the render reports.
+        return null
+    }
+}
+
+/** Newest first. One the app couldn't sign with is left out. */
+async function keptSignatures() {
     const folder = await signaturesFolder()
     const entries = await readdir(folder, { withFileTypes: true }).catch((err: unknown) => {
         if ((err as NodeJS.ErrnoException).code === 'ENOENT') return []
         throw fsError(err, 'openFolder', folder)
     })
-    const found: (SavedSignature & { modified: number })[] = []
+    const found: { name: string; bytes: Buffer; modified: number }[] = []
     for (const { name } of entries.filter((e) => e.isFile() && isSignatureFile(e.name))) {
         try {
             const { size, mtimeMs } = await stat(path.join(folder, name))

@@ -1984,7 +1984,7 @@ covers AI off, signed out and a provider that can't list its models.
 ### T-RES-41: Sign a cover letter
 
 **Manual:** [ ] · **Automated UI:** Partial — SignatureField.test.ts, signaturePad.test.ts
-**Covers:** RES-385–396
+**Covers:** RES-385–396, RES-398
 **Setup:** a cover letter with your `name`, ending in "Sincerely," and that name; a PNG of a signature.
 
 - [ ] "Details" → "Signature" at the bottom, "None" picked. A resume has none.
@@ -1993,7 +1993,7 @@ covers AI off, signed out and a provider that can't list its models.
 - [ ] "Signature size" → "Small" and "Large" change the PDF; Mod+Z in the editor takes it back.
 - [ ] "Image", "Choose image…" → pick the PNG; it is copied into the letter's folder and shown in the PDF. Pick a different one → `signature-2.png`. A text file renamed to .png → "Pick a PNG, JPEG or WebP image".
 - [ ] "Draw…" → sign with a mouse, a trackpad, and a finger or pen if you have one; the line follows the pointer. "Clear" empties it; "Cancel" and Escape change nothing; "Use signature" → the drawing in the PDF, with no white box behind it.
-- [ ] Open another cover letter, "Image" → the signatures used so far under "Saved signatures"; click one → signed. Its trash button, "Remove" → gone from the list, both letters still signed.
+- [ ] Open another cover letter, "Image" → the signatures used so far under "Saved signatures"; click one → signed, and it gets a teal outline. Its trash button, "Remove" → gone from the list, both letters still signed.
 - [ ] Write `\signature` alone on a line higher up → the signature moves there.
 - [ ] Delete the image file → the render fails on the `signature-image` line, naming the file.
 - [ ] Sign a cover letter template, "New from template" → the new letter is signed. "Export…" the template → the zip has no `signature-` keys and no signature image.

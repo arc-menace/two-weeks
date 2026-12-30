@@ -608,8 +608,8 @@ export type IpcContract = {
     'documents:pickSignature': (path: string) => Promise<string | null>
     /** Writes a drawn or saved signature into the letter's folder and keeps it for others; its name there. */
     'documents:saveSignature': (path: string, bytes: Uint8Array) => Promise<string>
-    /** Every signature kept in the resume folder's `.signatures/`, newest first. */
-    'documents:savedSignatures': () => Promise<SavedSignature[]>
+    /** Every signature kept in the resume folder's `.signatures/`, newest first; `image` is the letter's `signature-image`, to mark the one it uses. */
+    'documents:savedSignatures': (path: string, image: string) => Promise<SavedSignature[]>
     /** Moves a kept signature to the trash; letters signed with it keep theirs. */
     'documents:removeSignature': (name: string) => Promise<void>
     /** The settings the document's saved style.typ declares (sc-320), cached per file stamp. */

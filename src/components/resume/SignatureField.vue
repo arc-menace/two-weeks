@@ -51,7 +51,11 @@
                     type="button"
                     role="radio"
                     class="bg-card text-ink h-14 min-w-0 cursor-pointer truncate rounded-lg border-[1px] border-solid px-3 text-2xl disabled:cursor-default disabled:opacity-40"
-                    :class="font === shown.font ? 'border-brand-500' : 'border-line-strong'"
+                    :class="
+                        font === shown.font
+                            ? 'border-brand-500 ring-brand-500 ring-1'
+                            : 'border-line-strong'
+                    "
                     :style="{ fontFamily: previewFamily(font) }"
                     :aria-checked="font === shown.font"
                     :aria-label="font"
@@ -71,7 +75,13 @@
             data-focus-list
             class="flex w-full min-w-0 flex-col items-start gap-2"
         >
-            <SavedSignatures ref="saved" :disabled="locked || busy" @pick="useSaved" />
+            <SavedSignatures
+                ref="saved"
+                :path="path"
+                :image="shown.image"
+                :disabled="locked || busy"
+                @pick="useSaved"
+            />
             <div class="flex max-w-full flex-wrap items-center gap-2">
                 <AppButton
                     variant="tonal"
@@ -234,7 +244,7 @@ const fontRow = useRovingRadio<string>(
 
 function useImage(image: string) {
     write({ ...shown.value, font: '', image })
-    // Main keeps each new one.
+    // Main keeps each new one, which the image's name alone may not show.
     void saved.value?.load()
 }
 

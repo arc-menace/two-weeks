@@ -3357,6 +3357,8 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   the letter's `name`. Unchecked, it can be edited, starting from the name; leaving it or Enter writes `signature-text`,
   which the fonts and the PDF then show instead, with `name` unchanged. Checking it again, or leaving the box empty,
   removes the key and signs with the name. The signature also goes above a last line that is just this text.
+- RES-398: The picked "Typed" font, and the saved signature the letter's image is a copy of, have a teal outline. The
+  saved one follows undo and edits to `signature-image`; with an image that isn't saved, none is outlined.
 
 ## Settings
 
