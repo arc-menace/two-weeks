@@ -93,6 +93,10 @@ dist
 # Electron-Forge
 out/
 
+# End-to-end tests: the build they launch, and what a failed run leaves
+/.e2e/
+/.e2e-results/
+
 # Dev profiles: each one's database (with its -wal and -shm), images and Chromium state.
 profiles/
 

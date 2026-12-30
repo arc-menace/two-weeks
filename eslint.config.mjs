@@ -102,6 +102,8 @@ export default tseslint.config(
     {
         ignores: [
             '.vite/**',
+            '.e2e/**',
+            '.e2e-results/**',
             'out/**',
             'dist/**',
             'coverage/**',
@@ -160,6 +162,12 @@ export default tseslint.config(
     {
         files: ['config/**/*.{ts,mts}'],
         languageOptions: { globals: globals.node },
+    },
+    // Electron runs it as it is, unbuilt, so it is CommonJS
+    {
+        files: ['test/e2e/launcher.cjs'],
+        languageOptions: { globals: globals.node },
+        rules: { '@typescript-eslint/no-require-imports': 'off' },
     },
     {
         files: [

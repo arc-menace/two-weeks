@@ -23,6 +23,30 @@
   hold (`saveStatus.ts`, 500ms) did, so a later test's `useDeviceSettingsStore()` after an await set the old
   store (sc-711). So a store's timers live in the store and call its functions unwrapped, as `saveStatus.ts`
   now does (sc-728), never a wrapped action or module-level state.
+- End-to-end tests (sc-355): `npm run test:e2e` builds the app and drives it with Playwright (`test/e2e/`,
+  `config/playwright.config.ts`), outside `npm test`, the smoke subset and verify. They are for core paths through
+  the real window, preload, handlers and database; a rule or an edge case belongs in vitest.
+  - `scripts/e2e-build.mts` makes the production bundles in `.e2e/`, not Forge's `.vite/`, which a running
+    `npm start` uses. After changing only a test, skip the build (~5s):
+    `npx playwright test --config config/playwright.config.ts <file>`.
+  - It runs unpackaged, since the fuses of a packaged build refuse the debugger Playwright needs. `import.meta.env.DEV`
+    is false in it, so the page behaves as packaged (the onboarding redirect); `app.isPackaged` is false in main.
+  - Import `test` from `fixtures.ts`. Its `app` (`testApp.ts`) is a running app on its own temporary profile;
+    `test.use({ start })` picks `fresh` (default), `blank` or `seeded`. `app.page` is the window,
+    `app.relaunch()` proves something was saved, and `site.serve()` stands in for a job board.
+  - `launcher.cjs` starts the app with main's `fetch` limited to this machine and DNS lookups failing, and records
+    what would open in the browser or another app. A new way for main to reach the network needs a stub there.
+    No AI CLI (or Ollama on its default port) is ever found, since it would run signed in as whoever runs the tests, and
+    starting any program outside `vendor/` throws and fails the test. File dialogs answer what the test set with `answerSaveDialog` / `answerOpenDialog`.
+  - A test fails on any `console.error` or uncaught error from launch to exit, in the window or main (the launcher
+    writes them to a file, as Playwright isn't connected for all of it), a quit that hangs or a nonzero exit code. One that provokes
+    an error names it with `app.allowError()`. A failed test leaves `main.log` and a picture of the window as files in
+    `.e2e-results/`, which CI uploads.
+  - Find things by role, label or text, as a user would. The kit's checkboxes are hidden inside their label, so
+    click the label's text. No retries and no sleeps: wait with `expect(locator)`.
+  - Two run at once. With five apps open during a mutation run, some windows never loaded and quits crashed, so
+    don't trust a failure from a machine under that load.
+  - Each test names the IDs it covers (`// covers NAV-1`), and its flow in `manual-testing.md` lists the spec.
 - `test/shared/helpers/resumeText.ts` — PDF text items built from rows of cells, for the resume parser and
   checks (sc-368), so those suites need no pandoc, typst or pdf.js. `test/main/render/resumeChecks.test.ts`
   is the one that reads real renders, with pdf.js's legacy build as node needs. To see what a render reads
