@@ -35,9 +35,9 @@ two-weeks status
 Der Befehl gibt aus, ob die App läuft. „Not running.“ ist in Ordnung: Der Befehl startet die App selbst, wenn er
 sie braucht.
 
-„Kurzname“ im selben Abschnitt gibt dem Befehl einen zweiten, kürzeren Namen. Am Anfang ist das `tw`,
-`tw apps list` ist also dasselbe wie `two-weeks apps list`. Ein Name, den schon ein anderes Programm auf deinem
-Computer verwendet, bleibt unangetastet.
+Unter Windows und macOS gibt „Kurzname“ im selben Abschnitt dem Befehl einen zweiten, kürzeren Namen. Am
+Anfang ist das `tw`, `tw apps list` ist also dasselbe wie `two-weeks apps list`. Ein Name, den schon ein
+anderes Programm auf deinem Computer verwendet, bleibt unangetastet.
 
 ## Die ersten Befehle ausführen {#run-your-first-commands}
 
@@ -86,7 +86,7 @@ Um festzuhalten, wie es weiterging, füge der Zeitleiste der Bewerbung einen Sch
 einer deiner Status in den Einstellungen:
 
 ```sh
-two-weeks apps step 3f9a Interview --date 2026-03-12 --time 14:00
+two-weeks apps step 3f9a Vorstellungsgespräch --date 2026-03-12 --time 14:00
 ```
 
 `two-weeks apps show 3f9a` gibt die Bewerbung mit ihrer Zeitleiste aus. `apps edit` ändert ihre Angaben,
@@ -99,7 +99,7 @@ two-weeks apps step 3f9a Interview --date 2026-03-12 --time 14:00
 Die meisten Gruppen haben ein `list` und ein `show`. Ein paar, die im Alltag nützlich sind:
 
 ```sh
-two-weeks apps list --status Interview
+two-weeks apps list --status Vorstellungsgespräch
 two-weeks companies show "Riverbend Health"
 two-weeks contacts list
 two-weeks journal jobs list
@@ -135,7 +135,7 @@ App.
 gibt jedes Löschen sein eigenes Rückgängig aus, eine Zeile, die mit „Undo with:“ beginnt. Führe den Befehl aus
 dieser Zeile aus, um das Gelöschte zurückzuholen.
 
-Wenn du die Zeile nicht mehr hast, liste alles auf, was sich noch zurückholen lässt, jeweils mit seinem Befehl:
+Wenn du die Zeile nicht mehr hast, liste auf, was sich noch zurückholen lässt, jeweils mit seinem Befehl:
 
 ```sh
 two-weeks trash list
@@ -143,6 +143,10 @@ two-weeks trash list
 
 Ein Löschen lässt sich 30 Tage lang rückgängig machen. Ein Löschen, das anderes mitnimmt, zum Beispiel eine
 Bewerbung samt ihrer Zeitleiste, läuft nur, wenn du `--yes` anhängst.
+
+Lebensläufe und Anschreiben holst du anders zurück. `docs delete` gibt einen `docs restore`-Befehl aus, und
+`two-weeks docs deleted` listet die gelöschten Dokumente auf, die in `trash list` fehlen. Das Wiederherstellen
+bringt die zuletzt gespeicherte Version zurück, verknüpft sie aber nicht wieder mit ihren Bewerbungen.
 
 ## In Skripten verwenden {#use-it-in-scripts}
 
@@ -186,10 +190,12 @@ Hängst du `--ui` an einen anderen Befehl an, öffnet sich das Fenster, nachdem 
 
 Listen zeigen die ersten 8 Zeichen jeder ID. Ein Befehl nimmt die ganze ID oder einen beliebigen Anfang davon,
 der mindestens 4 Zeichen lang ist und nur auf eine Sache passt. Unternehmen, Kontakte, Jobsuchen und Status
-kannst du auch mit ihrem Namen angeben, in Anführungszeichen, wenn der Name ein Leerzeichen enthält.
+kannst du auch mit ihrem Namen angeben, in Anführungszeichen, wenn der Name ein Leerzeichen enthält. Um einen
+Kontakt mit `apps contacts` oder `journal refs` zu verknüpfen, brauchst du seine ID.
 
-Bei einem Befehl, der etwas bearbeitet, bleibt ein Feld unverändert, wenn du seine Option weglässt. Eine Option
-mit leerem Wert, zum Beispiel `--title ""`, leert das Feld.
+Bei einem Befehl, der etwas bearbeitet, bleibt ein Feld unverändert, wenn du seine Option weglässt. Eine
+Option mit leerem Wert, zum Beispiel `--location ""`, leert das Feld. Ein Pflichtfeld wie die
+Stellenbezeichnung lässt sich nicht leeren.
 
 ### Befehlsgruppen {#command-groups}
 
@@ -217,5 +223,6 @@ mit leerem Wert, zum Beispiel `--title ""`, leert das Feld.
 
 ### Was im Fenster bleibt {#what-stays-in-the-window}
 
-Für ein paar Dinge gibt es keinen Befehl: eine Logo- oder Fotodatei auswählen, das KI-Interview und die anderen
-KI-Chats. Nimm dafür das Fenster. `two-weeks open` bringt dich hin.
+Für ein paar Dinge gibt es keinen Befehl: eine Logo- oder Fotodatei auswählen,
+[eine Tabelle importieren](/de/guide/spreadsheet-import), das KI-Interview und die anderen KI-Chats. Nimm dafür das Fenster.
+`two-weeks open` bringt dich hin.

@@ -76,7 +76,7 @@ the window like your own.
 
 Undo in the window (Ctrl+Z, or Cmd+Z on macOS) doesn't cover an agent's changes. A delete can be
 brought back for 30 days: ask the agent to restore it, or run `two-weeks trash list` in a terminal
-and then the command printed for it. See
+and then the command printed for it. For a resume or cover letter, run `two-weeks docs deleted` instead. See
 [Undo a delete](/guide/command-line#undo-a-delete). An edit has no undo of that kind, so for an
 edit, tell the agent what to put back. Documents keep [their history](/guide/resume-history).
 
@@ -99,11 +99,13 @@ too. Where a command reads text from a file, the agent gives a file's path.
 
 ### What the agent sees
 
-two weeks sends nothing anywhere for this. The agent asks for data on your computer and gets it,
-and from there it is handled like anything else you give that agent: what it reads usually goes to
-the company that runs its model. That can include your contacts' names and details, your pay
-figures and your notes. If that matters to you, use an agent that runs a model on your own
-computer, or don't connect one. The [privacy page](/privacy) lists what the app itself sends.
+The connection between the agent and two weeks stays on your computer. What the agent has the app do can still
+go online, as it does in the window: adding an application by its link reads that page, for example, and usage
+data is sent if you have it on. The agent asks for data on your computer and gets it, and from there it is
+handled like anything else you give that agent: what it reads usually goes to the company that runs its model.
+That can include your contacts' names and details, your pay figures and your notes. If that matters to you,
+use an agent that runs a model on your own computer, or don't connect one. The [privacy page](/privacy) lists
+what the app itself sends.
 
 ### If the agent can't find the command
 

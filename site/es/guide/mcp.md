@@ -71,14 +71,15 @@ ahí ves sus cambios conforme los hace.
 
 <!-- covers CLI-15, CLI-168, CLI-172 -->
 
-Un agente puede entender mal lo que le pides, así que revisa su trabajo como revisarías el de cualquiera. Sus cambios
-aparecen en la ventana igual que los tuyos.
+Un agente puede entender mal lo que le pides, así que revisa su trabajo como revisarías el de cualquiera. Sus
+cambios aparecen en la ventana igual que los tuyos.
 
 Deshacer en la ventana (Ctrl+Z, o Cmd+Z en macOS) no cubre los cambios de un agente. Una eliminación se puede
 recuperar durante 30 días: pídele al agente que la restaure, o ejecuta `two-weeks trash list` en una terminal
-y luego el comando que aparece para ella. Consulta
-[Deshaz una eliminación](/es/guide/command-line#undo-a-delete). Una edición no tiene un deshacer así. Para
-una edición, dile al agente qué debe volver a poner. Los documentos conservan [su historial](/es/guide/resume-history).
+y luego el comando que aparece para ella. Para un CV o una carta de presentación, ejecuta
+`two-weeks docs deleted`. Consulta [Deshaz una eliminación](/es/guide/command-line#undo-a-delete). Una edición no tiene un
+deshacer así. Para una edición, dile al agente qué debe volver a poner. Los documentos conservan
+[su historial](/es/guide/resume-history).
 
 ## Cómo funciona {#how-it-works}
 
@@ -99,10 +100,12 @@ agente. Donde un comando lee texto de un archivo, el agente da la ruta de un arc
 
 ### Qué ve el agente {#what-the-agent-sees}
 
-two weeks no envía nada a ningún lado para esto. El agente pide datos que están en tu computadora y los recibe.
-A partir de ahí se tratan como cualquier otra cosa que le das a ese agente: lo que lee normalmente va a
-la empresa que opera su modelo. Eso puede incluir los nombres y datos de tus contactos, tus cifras de
-sueldo y tus notas. Si eso te importa, usa un agente que ejecute un modelo en tu propia
+La conexión entre el agente y two weeks se queda en tu computadora. Lo que el agente le pide hacer a la app sí
+puede usar internet, igual que en la ventana: agregar una postulación por su enlace lee esa página, por
+ejemplo, y los datos de uso se envían si los tienes activados. El agente pide datos que están en tu
+computadora y los recibe. A partir de ahí se tratan como cualquier otra cosa que le das a ese agente: lo que
+lee normalmente va a la empresa que opera su modelo. Eso puede incluir los nombres y datos de tus contactos,
+tus cifras de sueldo y tus notas. Si eso te importa, usa un agente que ejecute un modelo en tu propia
 computadora, o no conectes ninguno. La [página de privacidad](/privacy) indica lo que envía la app.
 
 ### Si el agente no encuentra el comando {#if-the-agent-can-t-find-the-command}

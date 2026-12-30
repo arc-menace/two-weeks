@@ -36,9 +36,9 @@ two-weeks status
 Elle indique si l’application est en cours d’exécution. « Not running. » ne pose aucun problème : la commande
 démarre l’application d’elle-même quand elle en a besoin.
 
-« Nom court », dans le même groupe, donne à la commande un deuxième nom, plus court. Au départ, c’est `tw` :
-`tw apps list` revient donc au même que `two-weeks apps list`. Un nom qu’un autre programme de votre ordinateur
-utilise déjà n’est pas modifié.
+Sous Windows et macOS, « Nom court », dans le même groupe, donne à la commande un deuxième nom, plus court. Au
+départ, c’est `tw` : `tw apps list` revient donc au même que `two-weeks apps list`. Un nom qu’un autre
+programme de votre ordinateur utilise déjà n’est pas modifié.
 
 ## Lancer vos premières commandes {#run-your-first-commands}
 
@@ -88,7 +88,7 @@ Pour noter ce qui s’est passé ensuite, ajoutez une étape à la chronologie d
 nom d’un de vos statuts dans les Paramètres :
 
 ```sh
-two-weeks apps step 3f9a Interview --date 2026-03-12 --time 14:00
+two-weeks apps step 3f9a Entretien --date 2026-03-12 --time 14:00
 ```
 
 `two-weeks apps show 3f9a` affiche la candidature avec sa chronologie. `apps edit` change ses détails,
@@ -101,7 +101,7 @@ two-weeks apps step 3f9a Interview --date 2026-03-12 --time 14:00
 La plupart des groupes ont un `list` et un `show`. En voici quelques-uns utiles au quotidien :
 
 ```sh
-two-weeks apps list --status Interview
+two-weeks apps list --status Entretien
 two-weeks companies show "Riverbend Health"
 two-weeks contacts list
 two-weeks journal jobs list
@@ -137,7 +137,7 @@ Annuler dans la fenêtre (Ctrl+Z, ou Cmd+Z sur macOS) ne couvre pas ce que suppr
 suppression affiche à la place sa propre annulation, une ligne qui commence par « Undo with: ». Lancez la
 commande de cette ligne pour faire revenir ce qui a été supprimé.
 
-Si vous n’avez plus cette ligne, listez tout ce qui peut encore être récupéré, avec la commande de chaque
+Si vous n’avez plus cette ligne, listez ce qui peut encore être récupéré, avec la commande de chaque
 élément :
 
 ```sh
@@ -146,6 +146,10 @@ two-weeks trash list
 
 Une suppression peut être annulée pendant 30 jours. Une suppression qui en entraîne d’autres, comme celle d’une
 candidature avec sa chronologie, ne s’exécute que si vous ajoutez `--yes`.
+
+Les CV et lettres de motivation se récupèrent autrement. `docs delete` affiche une commande `docs restore`, et
+`two-weeks docs deleted` liste les documents supprimés, absents de `trash list`. La restauration ramène la
+dernière version enregistrée, mais ne la rattache pas à ses candidatures.
 
 ## L’utiliser dans des scripts {#use-it-in-scripts}
 
@@ -188,13 +192,14 @@ Ajouter `--ui` à toute autre commande ouvre la fenêtre une fois la commande ex
 
 <!-- covers CLI-13 -->
 
-Les listes affichent les 8 premiers caractères de chaque identifiant. Une commande accepte l’identifiant entier
-ou n’importe quel début d’au moins 4 caractères qui ne correspond qu’à un seul élément. Les entreprises, les
-contacts, les recherches d’emploi et les statuts peuvent aussi être donnés par leur nom, entre guillemets droits
-quand le nom contient une espace.
+Les listes affichent les 8 premiers caractères de chaque identifiant. Une commande accepte l’identifiant
+entier ou n’importe quel début d’au moins 4 caractères qui ne correspond qu’à un seul élément. Les
+entreprises, les contacts, les recherches d’emploi et les statuts peuvent aussi être donnés par leur nom,
+entre guillemets droits quand le nom contient une espace. Pour associer un contact avec `apps contacts` ou
+`journal refs`, il faut son identifiant.
 
 Dans une commande qui modifie, une option que vous omettez laisse ce champ tel quel, et une option à valeur
-vide, comme `--title ""`, l’efface.
+vide, comme `--location ""`, l’efface. Un champ obligatoire, comme l’intitulé du poste, ne peut pas être effacé.
 
 ### Groupes de commandes {#command-groups}
 
@@ -222,5 +227,6 @@ vide, comme `--title ""`, l’efface.
 
 ### Ce qui reste dans la fenêtre {#what-stays-in-the-window}
 
-Quelques actions n’ont pas de commande : choisir un fichier de logo ou de photo, l’interview par l’IA et les
-autres chats IA. Utilisez la fenêtre pour celles-là. `two-weeks open` vous y amène.
+Quelques actions n’ont pas de commande : choisir un fichier de logo ou de photo,
+[importer un tableur](/fr/guide/spreadsheet-import), l’interview par l’IA et les autres chats IA. Utilisez la fenêtre pour
+celles-là. `two-weeks open` vous y amène.

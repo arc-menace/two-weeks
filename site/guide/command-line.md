@@ -35,7 +35,7 @@ two-weeks status
 It prints whether the app is running. "Not running." is fine: the command starts the app by itself
 when it needs it.
 
-"Short name" in the same group gives the command a second, shorter name. It starts as `tw`, so
+On Windows and macOS, "Short name" in the same group gives the command a second, shorter name. It starts as `tw`, so
 `tw apps list` is the same as `two-weeks apps list`. A name that another program on your computer
 already uses is left alone.
 
@@ -134,8 +134,7 @@ Undo in the window (Ctrl+Z, or Cmd+Z on macOS) doesn't cover what the command li
 delete prints its own undo instead, a line that starts with "Undo with:". Run the command on that
 line to bring back what was deleted.
 
-If you no longer have the line, list everything that can still be brought back, each with its
-command:
+If you no longer have the line, list what can still be brought back, each with its command:
 
 ```sh
 two-weeks trash list
@@ -143,6 +142,10 @@ two-weeks trash list
 
 A delete can be undone for 30 days. A delete that takes other things with it, such as an
 application with its timeline, only runs when you add `--yes`.
+
+Resumes and cover letters come back another way. `docs delete` prints a `docs restore` command, and
+`two-weeks docs deleted` lists the deleted ones, which `trash list` leaves out. Restoring brings back the
+last saved version, but doesn't put it back on its applications.
 
 ## Use it in scripts
 
@@ -183,12 +186,13 @@ Adding `--ui` to any other command opens the window after the command has run.
 
 <!-- covers CLI-13 -->
 
-Lists show the first 8 characters of each id. A command takes the whole id or any start of it that
-is 4 characters or more and matches only one thing. Companies, contacts, job searches and statuses
-can also be given by name, in quotes when the name has a space.
+Lists show the first 8 characters of each id. A command takes the whole id or any start of it that is 4
+characters or more and matches only one thing. Companies, contacts, job searches and statuses can also be
+given by name, in quotes when the name has a space. Linking a contact, with `apps contacts` or `journal refs`,
+takes the contact's id only.
 
-On a command that edits, an option you leave out leaves that field alone, and an option with an
-empty value, such as `--title ""`, clears it.
+On a command that edits, an option you leave out leaves that field alone, and an option with an empty value,
+such as `--location ""`, clears it. A field that must have a value, such as the job title, can't be cleared.
 
 ### Command groups
 
@@ -216,5 +220,6 @@ empty value, such as `--title ""`, clears it.
 
 ### What stays in the window
 
-A few things have no command: choosing a logo or photo file, the AI interview and the other AI
-chats. Use the window for those. `two-weeks open` gets you there.
+A few things have no command: choosing a logo or photo file,
+[importing a spreadsheet](/guide/spreadsheet-import), the AI interview and the other AI chats. Use the window for those.
+`two-weeks open` gets you there.

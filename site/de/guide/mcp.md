@@ -78,10 +78,10 @@ Ein Agent kann eine Bitte falsch verstehen. Sieh dir seine Arbeit also an wie di
 
 „Rückgängig“ im Fenster (Strg+Z oder Cmd+Z auf macOS) gilt nicht für die Änderungen eines Agenten. Gelöschtes
 lässt sich 30 Tage lang zurückholen: Bitte den Agenten, es wiederherzustellen, oder führe im Terminal
-`two-weeks trash list` aus und dann den Befehl, der dort dafür steht. Siehe
-[Ein Löschen rückgängig machen](/de/guide/command-line#undo-a-delete). Für eine Bearbeitung gibt es kein solches
-Rückgängig. Sag dem Agenten dann, was er wieder eintragen soll. Dokumente behalten
-[ihren Verlauf](/de/guide/resume-history).
+`two-weeks trash list` aus und dann den Befehl, der dort dafür steht. Bei einem Lebenslauf oder Anschreiben
+nimm stattdessen `two-weeks docs deleted`. Siehe
+[Ein Löschen rückgängig machen](/de/guide/command-line#undo-a-delete). Für eine Bearbeitung gibt es kein solches Rückgängig. Sag dem
+Agenten dann, was er wieder eintragen soll. Dokumente behalten [ihren Verlauf](/de/guide/resume-history).
 
 ## So funktioniert es {#how-it-works}
 
@@ -101,11 +101,14 @@ Befehl Text aus einer Datei liest, gibt der Agent den Pfad einer Datei an.
 
 ### Was der Agent sieht {#what-the-agent-sees}
 
-two weeks sendet dafür nichts irgendwohin. Der Agent fragt auf deinem Computer nach Daten und bekommt sie. Von
-da an werden sie behandelt wie alles andere, was du diesem Agenten gibst: Was er liest, geht in der Regel an das
-Unternehmen, das sein Modell betreibt. Dazu können die Namen und Angaben deiner Kontakte, deine Gehaltszahlen
-und deine Notizen gehören. Wenn dir das wichtig ist, verwende einen Agenten, dessen Modell auf deinem eigenen
-Computer läuft, oder verbinde keinen. Auf der [Datenschutzseite](/privacy) steht, was die App selbst sendet.
+Die Verbindung zwischen dem Agenten und two weeks bleibt auf deinem Computer. Was der Agent die App tun lässt,
+kann trotzdem ins Internet gehen, genau wie im Fenster: Fügt er zum Beispiel eine Bewerbung über ihren Link
+hinzu, ruft die App diese Seite ab, und Nutzungsdaten werden gesendet, wenn du sie eingeschaltet hast. Der
+Agent fragt auf deinem Computer nach Daten und bekommt sie. Von da an werden sie behandelt wie alles andere,
+was du diesem Agenten gibst: Was er liest, geht in der Regel an das Unternehmen, das sein Modell betreibt.
+Dazu können die Namen und Angaben deiner Kontakte, deine Gehaltszahlen und deine Notizen gehören. Wenn dir das
+wichtig ist, verwende einen Agenten, dessen Modell auf deinem eigenen Computer läuft, oder verbinde keinen.
+Auf der [Datenschutzseite](/privacy) steht, was die App selbst sendet.
 
 ### Wenn der Agent den Befehl nicht findet {#if-the-agent-can-t-find-the-command}
 

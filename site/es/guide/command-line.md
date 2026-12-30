@@ -35,9 +35,9 @@ two-weeks status
 Indica si la app está en ejecución. “Not running.” está bien: el comando inicia la app por su cuenta
 cuando la necesita.
 
-“Nombre corto”, en el mismo grupo, le da al comando un segundo nombre más corto. Al principio es `tw`, así que
-`tw apps list` es lo mismo que `two-weeks apps list`. Si otro programa de tu computadora ya usa un nombre,
-ese nombre no se toca.
+En Windows y macOS, “Nombre corto”, en el mismo grupo, le da al comando un segundo nombre más corto. Al
+principio es `tw`, así que `tw apps list` es lo mismo que `two-weeks apps list`. Si otro programa de tu
+computadora ya usa un nombre, ese nombre no se toca.
 
 ## Ejecuta tus primeros comandos {#run-your-first-commands}
 
@@ -82,11 +82,11 @@ Cada comando que agrega o muestra algo imprime un id, como `3f9a2c1e`. Con ese i
 siguientes de qué postulación se trata, y bastan los primeros 4 caracteres cuando ningún otro id
 empieza igual.
 
-Para registrar lo que pasó después, agrega un paso a la línea de tiempo de la postulación. El paso lleva el nombre de
-uno de tus estados de Configuración:
+Para registrar lo que pasó después, agrega un paso a la línea de tiempo de la postulación. El paso lleva el
+nombre de uno de tus estados de Configuración:
 
 ```sh
-two-weeks apps step 3f9a Interview --date 2026-03-12 --time 14:00
+two-weeks apps step 3f9a Entrevista --date 2026-03-12 --time 14:00
 ```
 
 `two-weeks apps show 3f9a` muestra la postulación con su línea de tiempo. `apps edit` cambia sus
@@ -99,7 +99,7 @@ detalles, `apps pay` define el sueldo y `apps favorite` la marca como favorita.
 Casi todos los grupos tienen un `list` y un `show`. Algunos que sirven en el día a día:
 
 ```sh
-two-weeks apps list --status Interview
+two-weeks apps list --status Entrevista
 two-weeks companies show "Riverbend Health"
 two-weeks contacts list
 two-weeks journal jobs list
@@ -134,7 +134,7 @@ Deshacer en la ventana (Ctrl+Z, o Cmd+Z en macOS) no cubre lo que elimina la lí
 eliminación imprime cómo deshacerla, en una línea que empieza con “Undo with:”. Ejecuta el comando de esa
 línea para recuperar lo eliminado.
 
-Si ya no tienes la línea, muestra todo lo que aún se puede recuperar, cada cosa con su
+Si ya no tienes la línea, muestra lo que aún se puede recuperar, cada cosa con su
 comando:
 
 ```sh
@@ -143,6 +143,10 @@ two-weeks trash list
 
 Una eliminación se puede deshacer durante 30 días. Una eliminación que se lleva otras cosas, como una
 postulación con su línea de tiempo, solo se ejecuta si agregas `--yes`.
+
+Los CV y las cartas de presentación se recuperan de otra forma. `docs delete` imprime un comando
+`docs restore`, y `two-weeks docs deleted` muestra los documentos eliminados, que no aparecen en `trash list`. Al
+restaurar vuelve la última versión guardada, pero no se vincula de nuevo a sus postulaciones.
 
 ## Úsalo en scripts {#use-it-in-scripts}
 
@@ -165,8 +169,9 @@ de que se inició la app, van a la salida de error, así que puedes pasar la sal
 
 <!-- covers CLI-1, CLI-2, CLI-4, CLI-5, CLI-14, CLI-15 -->
 
-El comando nunca lee tus datos directamente. Se los pide a la app, así que un cambio hecho desde la línea de comandos
-pasa por las mismas validaciones que uno hecho en la ventana, y una ventana abierta lo muestra de inmediato.
+El comando nunca lee tus datos directamente. Se los pide a la app, así que un cambio hecho desde la línea de
+comandos pasa por las mismas validaciones que uno hecho en la ventana, y una ventana abierta lo muestra de
+inmediato.
 
 Cuando la app no está en ejecución, el comando la inicia sin ventana. Una app iniciada así se cierra
 sola después de 15 minutos sin recibir un comando. Estos comandos la controlan:
@@ -184,11 +189,12 @@ Si agregas `--ui` a cualquier otro comando, la ventana se abre después de que e
 <!-- covers CLI-13 -->
 
 Las listas muestran los primeros 8 caracteres de cada id. Un comando acepta el id completo o cualquier inicio
-de 4 caracteres o más que coincida con una sola cosa. Las empresas, los contactos, las búsquedas de empleo y los estados
-también se pueden indicar por nombre, entre comillas cuando el nombre tiene un espacio.
+de 4 caracteres o más que coincida con una sola cosa. Las empresas, los contactos, las búsquedas de empleo y
+los estados también se pueden indicar por nombre, entre comillas cuando el nombre tiene un espacio. Para
+vincular un contacto con `apps contacts` o `journal refs` se necesita su id.
 
 En un comando que edita, una opción que no pones deja ese campo como está, y una opción con un
-valor vacío, como `--title ""`, lo borra.
+valor vacío, como `--location ""`, lo borra. Un campo obligatorio, como el título del puesto, no se puede borrar.
 
 ### Grupos de comandos {#command-groups}
 
@@ -216,5 +222,6 @@ valor vacío, como `--title ""`, lo borra.
 
 ### Lo que se queda en la ventana {#what-stays-in-the-window}
 
-Algunas cosas no tienen comando: elegir el archivo de un logo o de una foto, la entrevista con IA y los demás chats
-de IA. Para eso usa la ventana. `two-weeks open` te lleva ahí.
+Algunas cosas no tienen comando: elegir el archivo de un logo o de una foto,
+[importar una hoja de cálculo](/es/guide/spreadsheet-import), la entrevista con IA y los demás chats de IA. Para eso usa la ventana.
+`two-weeks open` te lleva ahí.
