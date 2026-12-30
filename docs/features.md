@@ -155,6 +155,9 @@ UI text is quoted as it appears on screen, with the app's curly quotes written a
   the release's GitHub page in the browser; its tooltip reads "Version <version> is available. Opens its
   download page." Collapsed, each is an arrow icon named by its label. Neither shows while checking,
   after a failed "Check for updates", or in a dev build.
+- NAV-20: In a window too short for every item, everything below the divider (the page links through
+  "Collapse") scrolls, while the job search switcher and goal stay put. Expanded, it has the
+  system's scrollbar; collapsed, it scrolls without one.
 
 ### History navigation
 
@@ -275,7 +278,8 @@ slide in the direction of travel.
   corner; the "Research with AI" stop's beside the button on its left, centered on it; "Interview me"'s above the button.
 - ONB-35: Each stop outside the new application dialog lights the sidebar item of its page too: Home,
   Applications, Companies (also on a company's page), Documents, "Career Journal", lit exactly in its own
-  pill shape with no padding around it.
+  pill shape with no padding around it. In a window too short for the whole sidebar, that item is
+  scrolled into view.
 - ONB-36: The tour's popover has a 2px border in the brand color.
 - ONB-37: What the tour asks the user to press is ringed: two rings in its shape (on the page, with corners at least as
   round as a card's) keep growing out of it and fading. That is "Next" ("Done") on every stop that has one,

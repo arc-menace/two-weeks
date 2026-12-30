@@ -18,7 +18,7 @@ const router = vi.hoisted(() => ({
 vi.mock('vue-router', () => ({ useRouter: () => router }))
 
 const STEPS: TourStep[] = [
-    { target: 'first', route: '/', title: 'First stop', body: 'The first one.' },
+    { target: 'first', route: '/', title: 'First stop', body: 'The first one.', also: ['nav'] },
     { target: 'second', route: '/', title: 'Second stop', body: 'The second one.' },
 ]
 vi.mock('../../../src/composables/tour/steps', async (importOriginal) => ({
@@ -112,6 +112,21 @@ async function startTour() {
     button(offer(), 'Show me')!.click()
     await settle()
 }
+
+it('scrolls what a stop lights along with its target into view, the target last (ONB-35)', async () => {
+    const nav = document.createElement('div')
+    nav.dataset.tour = 'nav'
+    document.body.append(nav)
+    const scrolled: (string | undefined)[] = []
+    const spy = vi.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(function (
+        this: HTMLElement,
+    ) {
+        scrolled.push(this.dataset.tour)
+    })
+    await startTour()
+    spy.mockRestore()
+    expect(scrolled).toEqual(['nav', 'first'])
+})
 
 describe('the offer', () => {
     it('shows once after Finish, with Show me focused (ONB-18)', async () => {

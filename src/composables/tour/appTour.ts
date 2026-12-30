@@ -74,6 +74,9 @@ async function reveal(router: Router, step: TourStep): Promise<HTMLElement | nul
     const scroll = step.scrollTo
         ? await waitForElement(tourSelector(step.scrollTo.anchor), REVEAL_TIMEOUT_MS)
         : el
+    // The sidebar scrolls in a short window. Before the target, whose own scroll wins.
+    for (const anchor of step.also ?? [])
+        findVisible(tourSelector(anchor))?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
     scroll?.scrollIntoView({ block: step.scrollTo?.block ?? 'center', inline: 'nearest' })
     if (el && step.leaveWithEscape) formShown = el
     return el
