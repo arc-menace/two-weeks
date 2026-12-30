@@ -1180,7 +1180,10 @@ export const PARAMS: { [K in keyof IpcContract]: ParamChecks<Parameters<IpcContr
         ['path', str],
         ['bytes', bytes],
     ],
-    'documents:savedSignatures': [],
+    'documents:savedSignatures': [
+        ['path', str],
+        ['image', str],
+    ],
     'documents:removeSignature': [['name', str]],
     'documents:styleSchema': [['path', str]],
     'documents:check': [

@@ -13,7 +13,13 @@
                 <!-- White in both themes, as the page it is printed on. -->
                 <button
                     type="button"
-                    class="border-line-strong h-14 w-32 cursor-pointer rounded-lg border-[1px] border-solid bg-white p-1.5 disabled:cursor-default disabled:opacity-40"
+                    class="h-14 w-32 cursor-pointer rounded-lg border-[1px] border-solid bg-white p-1.5 disabled:cursor-default disabled:opacity-40"
+                    :class="
+                        signature.used
+                            ? 'border-brand-500 ring-brand-500 ring-1'
+                            : 'border-line-strong'
+                    "
+                    :aria-current="signature.used || undefined"
                     :aria-label="$t('resume.savedSignatures.use', { number: i + 1 })"
                     :title="$t('resume.savedSignatures.use', { number: i + 1 })"
                     :disabled="disabled || busy"
@@ -41,23 +47,31 @@
 <script setup lang="ts">
 // The signatures kept in the resume folder, to sign a letter with again (sc-792). The list is
 // gone once empty, so the parent has its `data-focus-list` and fallback.
-import { onBeforeUnmount, shallowRef, useId, useTemplateRef } from 'vue'
+import { onBeforeUnmount, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import IconTrash from '../../assets/icons/trash.svg?component'
 import { useBusy } from '../../composables/busy'
 import { removeRowById } from '../../composables/deleteFocus'
 import { ipcErrorMessage } from '../../composables/ipcError'
+import type { SavedSignature } from '../../shared/signature'
 import ConfirmButton from '../ui/ConfirmButton.vue'
 
-defineProps<{ disabled: boolean }>()
+const props = defineProps<{
+    /** The letter's folder. */
+    path: string
+    /** The letter's `signature-image`. */
+    image: string
+    disabled: boolean
+}>()
 const emit = defineEmits<{ pick: [bytes: Uint8Array] }>()
 
-type Shown = { name: string; bytes: Uint8Array; url: string }
+type Shown = SavedSignature & { url: string }
 
 const headingId = useId()
 const list = useTemplateRef<HTMLUListElement>('list')
 const saved = shallowRef<Shown[]>([])
 const { busy, error, run } = useBusy()
-let gone = false
+/** The last load started: an older one may mark an image the letter no longer uses. */
+let latest = 0
 
 function show(next: Shown[]) {
     for (const { url } of saved.value) URL.revokeObjectURL(url)
@@ -65,18 +79,19 @@ function show(next: Shown[]) {
 }
 
 async function load() {
+    const mine = ++latest
     try {
-        const found = await window.api.savedSignatures()
-        if (gone) return
+        const found = await window.api.savedSignatures(props.path, props.image)
+        if (mine !== latest) return
         error.value = null
         show(
-            found.map(({ name, bytes }) => ({
-                name,
-                bytes,
-                url: URL.createObjectURL(new Blob([new Uint8Array(bytes)])),
+            found.map((signature) => ({
+                ...signature,
+                url: URL.createObjectURL(new Blob([new Uint8Array(signature.bytes)])),
             })),
         )
     } catch (err) {
+        if (mine !== latest) return
         error.value = ipcErrorMessage(err)
     }
 }
@@ -89,9 +104,9 @@ const remove = (name: string) =>
         }),
     )
 
-void load()
+watch([() => props.path, () => props.image], load, { immediate: true })
 onBeforeUnmount(() => {
-    gone = true
+    latest++
     show([])
 })
 

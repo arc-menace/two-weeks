@@ -78,7 +78,7 @@ describe('saving a signature', () => {
 })
 
 describe('saved signatures', () => {
-    const names = async () => (await SavedSignatures()).map((s) => s.name)
+    const names = async () => (await SavedSignatures(LETTER, '')).map((s) => s.name)
 
     it('keeps each new signature once, newest first', async () => {
         expect(await names()).toEqual([])
@@ -87,9 +87,22 @@ describe('saved signatures', () => {
         await utimes(path.join(kept, 'signature.png'), 1, 1)
         await SaveSignature(LETTER, PNG_BYTES)
 
-        const saved = await SavedSignatures()
+        const saved = await SavedSignatures(LETTER, '')
         expect(saved.map((s) => s.name)).toEqual(['signature-2.png', 'signature.png'])
         expect(new Uint8Array(saved[1]!.bytes)).toEqual(PNG_BYTES)
+    })
+
+    it('marks the one the letter is signed with, whatever its copy is called', async () => {
+        const used = async (image: string) =>
+            (await SavedSignatures(LETTER, image)).filter((s) => s.used).map((s) => s.name)
+        await SaveSignature(LETTER, PNG_BYTES)
+        await SaveSignature(LETTER, other())
+        await writeFile(path.join(letter, 'mine.png'), PNG_BYTES)
+
+        expect(await used('signature-2.png')).toEqual(['signature-2.png'])
+        expect(await used('mine.png')).toEqual(['signature.png'])
+        for (const none of ['', 'gone.png', '../../../.signatures/signature.png'])
+            expect(await used(none)).toEqual([])
     })
 
     it('removes one without touching the letters signed with it', async () => {
