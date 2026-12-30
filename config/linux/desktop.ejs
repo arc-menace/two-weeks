@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=<%= productName %>
+StartupWMClass=<%= productName %>
+<% if (description) { %>Comment=<%= description %>
+<% } %>GenericName=<%= genericName %>
+Exec=/usr/lib/<%= name %>/two-weeks %U
+Icon=<%= name %>
+Type=Application
+Terminal=false
+StartupNotify=true
+Categories=<%= categories.join(';') %>;

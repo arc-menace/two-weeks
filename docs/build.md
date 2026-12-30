@@ -114,8 +114,7 @@ text, disabled conditions and limits; `features.md` is the exhaustive list.
 - Anchors are linked from other pages. The build's dead-link check covers pages only, so
   `test/translatedPages.test.ts` checks the anchors.
 
-A guide page leaves out ticket-tagged behaviors, developer features and the CLI while it is dev only
-(sc-235). UI text with a placeholder is written `&lt;name&gt;` outside a code span: Vue compiles the page,
+A guide page leaves out ticket-tagged behaviors and developer features. The CLI has no guide page yet. UI text with a placeholder is written `&lt;name&gt;` outside a code span: Vue compiles the page,
 and a bare `<name>` is an unclosed tag that fails the build. The guide says "event" for a timeline entry (the
 UI's word, where `features.md` says "step") and "dialog" for any modal.
 `guide/companies.md` and `guide/ai.md` restate what `privacy.md` says each lookup and AI feature sends, which
@@ -494,7 +493,8 @@ most) and the Developer ID certificate after five; a signing failure on an uncha
 and from inside the deb and the rpm: signing, the universal merge and the packagers all rewrite binaries, and a CLI
 that lost its injected script would start as plain Node. `rpmSpecTemplate` turns off rpmbuild's strip for that
 reason, and `build-cli.ts` drops the signature node.exe comes with, since injecting breaks it and signtool can
-refuse to sign over a broken one.
+refuse to sign over a broken one. It also checks that the packages' `/usr/bin/two-weeks` is the CLI and their menu
+entry the app (`linuxCommands` in `forge.config.ts`).
 
 **The macOS build is universal, made on an arm64 runner.** Packager builds an x64 and an arm64 app and
 `@electron/universal` merges them, so the job fetches pandoc, typst and the CLI's Node for both (the merge joins each pair

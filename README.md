@@ -19,7 +19,8 @@ There are no accounts and no server. Everything lives in a SQLite file and a doc
   resumes. Fill it in by hand, from an existing resume, or through an AI interview.
 - **Resumes and cover letters**: written in Markdown, rendered to PDF with pandoc and typst, with history and
   a link to the application each was sent with.
-- **CLI**: a `two-weeks` command that talks to the running app.
+- **CLI**: a `two-weeks` command for the terminal and for AI agents, which installs with the app. On macOS, turn it on
+  in Settings > Command line.
 
 The user guide is in [`site/guide/`](site/guide/index.md), and [`docs/features.md`](docs/features.md) lists
 every behavior.

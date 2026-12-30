@@ -161,6 +161,7 @@ import type { WorkSearchRange } from './workSearchReport'
 import type { Message } from '../i18n'
 import type { ValidationResult } from './resumeValidation'
 import type { UpdatePreview, UpdateState } from './appUpdate'
+import type { CommandLineChange, CommandLineState } from './commandLine'
 
 /** Usage only: set by the journal's resume import, whose saves aren't counted as adds (sc-750). */
 type Imported = true
@@ -791,6 +792,10 @@ export type IpcContract = {
     'app:checkForUpdates': () => Promise<void>
     /** Quits and applies a downloaded update. */
     'app:installUpdate': () => Promise<void>
+    /** Whether `two-weeks` is on PATH, and under which short name (shared/commandLine.ts). */
+    'app:commandLine': () => Promise<CommandLineState>
+    /** Puts it there or takes it out, and answers with what is true now; a cancelled password prompt changes nothing. */
+    'app:setCommandLine': (change: CommandLineChange) => Promise<CommandLineState>
     /** Developer features: the recent log lines main keeps; new ones arrive on 'dev:log'. */
     'dev:logs': () => Promise<LogSnapshot>
     /** Developer features: opens the log window, or focuses it. */
@@ -1182,6 +1187,8 @@ export const apiChannels = {
     getUpdateState: 'app:updateState',
     checkForUpdates: 'app:checkForUpdates',
     installUpdate: 'app:installUpdate',
+    getCommandLine: 'app:commandLine',
+    setCommandLine: 'app:setCommandLine',
     getLogs: 'dev:logs',
     openLogWindow: 'dev:openLogWindow',
     getDevThrottle: 'dev:throttle',

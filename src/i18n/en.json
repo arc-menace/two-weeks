@@ -2276,6 +2276,7 @@
                 "shortcuts": "Shortcuts",
                 "ai": "AI",
                 "data": "Data",
+                "commandLine": "Command line",
                 "support": "Support",
                 "about": "About"
             },
@@ -2288,6 +2289,7 @@
                 "resumeChecks": "Resume checks",
                 "ai": "AI features",
                 "data": "Data",
+                "commandLine": "Command line",
                 "support": "Support two weeks",
                 "about": "About"
             },
@@ -3036,6 +3038,20 @@
             "longText": "Include descriptions and notes",
             "nothingChosen": "Choose at least one thing to export.",
             "export": "Export…"
+        },
+        "commandLineSettings": {
+            "title": "Use two-weeks in a terminal",
+            "hint": "Lets you, or an AI agent, work with your job search from the command line. Run “two-weeks --help” to see what it can do.",
+            "adminHint": "Changing this asks for your Mac password.",
+            "adminPrompt": "two weeks wants to change its commands in /usr/local/bin.",
+            "newTerminal": "Open a new terminal to use it.",
+            "shortName": "Short name",
+            "shortNameHint": "A quicker way to type two-weeks. Leave it empty for none.",
+            "shortNameTaken": "“{name}” already runs {file}, so it was left alone. Pick another name to have one.",
+            "unsupported": "The two-weeks command comes with the installed app.",
+            "moveFirst": "Move two weeks to your Applications folder to use the two-weeks command in a terminal.",
+            "package": "Your package manager installed the two-weeks command.",
+            "packageBoth": "Your package manager installed the two-weeks command, and {name} for short."
         },
         "dataSettings": {
             "importTitle": "Import applications",
@@ -4807,6 +4823,11 @@
             "logs": {
                 "openFailed": "Couldn't open the log folder."
             }
+        },
+        "commandLine": {
+            "shortName": "A short name is lowercase letters, numbers, - and _, starting with a letter, and not two-weeks.",
+            "taken": "“{name}” already runs {file}.",
+            "failed": "Couldn't change the command. The app log has the reason."
         },
         "import": {
             "session": {

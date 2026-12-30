@@ -48,6 +48,7 @@ import { announceWrites, pushDataChanged } from './main/app/changes'
 import { onDataChanges } from './db/changes'
 import { watchForRestart } from './main/app/restartWatch'
 import { setAutomaticUpdates, startUpdates } from './main/app/autoUpdate'
+import { handleInstallerEvent, refreshCommandLine } from './main/app/commandLine'
 import { captureConsole, initLogFile } from './main/logging/logStore'
 import { initBugReport } from './main/bugReport'
 import { initLocale, t } from './i18n'
@@ -118,8 +119,10 @@ protocol.registerSchemesAsPrivileged([
     },
 ])
 
-// Handle creating/removing shortcuts on Windows when installing/uninstalling.
+// Handle creating/removing shortcuts and `two-weeks` on PATH on Windows when installing/uninstalling.
 if (started) {
+    // Synchronous, so it is done before the quit that follows the shortcut
+    handleInstallerEvent(process.argv[1] ?? '')
     app.quit()
 }
 
@@ -285,6 +288,7 @@ async function bootstrap() {
         }
         registerIpc(getMainWindow)
         startUpdates(device.updateChecksEnabled)
+        refreshCommandLine()
         void RestoreResearchJobs((jobs) => emit('ai:researchJobsChanged', jobs))
         await startGhostSweeps()
         sweepCaches()

@@ -6,6 +6,7 @@ import { commands as apps } from './commands/apps'
 import { commands as companies } from './commands/companies'
 import { commands as contacts } from './commands/contacts'
 import { commands as docs } from './commands/docs'
+import { easterEgg } from './commands/easterEgg'
 import { commands as journal } from './commands/journal'
 import { commands as pay } from './commands/pay'
 import { commands as prompts } from './commands/prompts'
@@ -22,6 +23,7 @@ import {
     type Connected,
     type Connection,
 } from './connection'
+import { sourceNotice } from './sourceNotice'
 import { checkArity, pathOf, type Command, type Output, type Values } from './spec'
 
 /** Fixed commands that don't go through a data connection the usual way. */
@@ -59,6 +61,7 @@ export const DATA_COMMANDS: Command[] = [
     ...prompts,
     ...restore,
     ...trash,
+    ...easterEgg,
 ]
 
 const COMMANDS: Command[] = [...BUILT_INS, ...DATA_COMMANDS]
@@ -143,6 +146,9 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
 
     // Set once a command had to start the app, so --json reports it even when the command then fails.
     let appStarted: AppStart | null = null
+    // Beside the answer, never in it: a script reads stdout and `data`
+    let notice: string | null = null
+    const noticeField = () => (notice ? { notice } : {})
 
     async function runData(command: (app: Connection) => Promise<Output>) {
         const { connection, started } = await deps.connect(deps.flavor, true)
@@ -150,6 +156,7 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
         // On stderr, so stdout stays the command's own.
         if (started && !values.json) deps.err(startedNotice(started))
         try {
+            notice = await sourceNotice(connection, deps.flavor)
             const output = await command(connection)
             if (values.ui) await connection.showWindow()
             return output
@@ -190,6 +197,7 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
             }
             try {
                 const status = await live.connection.status()
+                notice = status.officialCli ?? null
                 const mode = status.headless ? 'headless' : 'with a window'
                 const how = status.launchedByCli
                     ? `started by the CLI, quits after ${status.idleMinutes} idle minutes without a window`
@@ -249,16 +257,26 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
     try {
         const output = await dispatch()
         if (values.json)
-            deps.out(JSON.stringify({ ok: true, data: output.data, appStarted }, null, 2))
-        else deps.out(output.text)
+            deps.out(
+                JSON.stringify(
+                    { ok: true, data: output.data, appStarted, ...noticeField() },
+                    null,
+                    2,
+                ),
+            )
+        else {
+            deps.out(output.text)
+            if (notice) deps.err(notice)
+        }
         return 0
     } catch (err: unknown) {
         const failure = failureOf(err)
         if (values.json) {
             const error = errorBody(failure)
-            deps.out(JSON.stringify({ ok: false, error, appStarted }, null, 2))
+            deps.out(JSON.stringify({ ok: false, error, appStarted, ...noticeField() }, null, 2))
         } else {
             deps.err(failure.message)
+            if (notice) deps.err(notice)
         }
         return failure.exitCode
     }

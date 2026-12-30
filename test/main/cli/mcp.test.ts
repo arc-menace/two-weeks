@@ -1,6 +1,7 @@
 // `two-weeks mcp`: tools generated from the command specs, schema checks that
 // stop a bad call before it connects, results that match `--json`, and the
 // JSON-RPC framing an MCP client relies on.
+import { readFileSync } from 'node:fs'
 import { PassThrough } from 'node:stream'
 import { describe, expect, it, vi } from 'vitest'
 import { CliError, type AppStart, type Connection } from '../../../src/cli/connection'
@@ -338,5 +339,37 @@ describe('two-weeks mcp', () => {
         expect(code).toBe(2)
         expect(err.join('\n')).toContain('mcp takes no arguments')
         expect(serve).not.toHaveBeenCalled()
+    })
+})
+
+describe('what comes beside an answer', () => {
+    const initialize = { jsonrpc: '2.0', id: 1, method: 'initialize', params: {} }
+    it('puts the note for a source checkout in initialize, and nothing when there is none', async () => {
+        const base: McpDeps = {
+            flavor: 'packaged',
+            connect: vi.fn(),
+            commands: COMMANDS,
+            version: '9.9.9',
+        }
+        const noted = createMcpHandler({ ...base, notice: () => Promise.resolve('Use the other') })
+        expect(await noted(initialize)).toMatchObject({ result: { instructions: 'Use the other' } })
+        const { result } = (await createMcpHandler(base)(initialize)) as { result: object }
+        expect(result).not.toHaveProperty('instructions')
+    })
+
+    it('sends the easter egg as a picture after the answer', async () => {
+        const image = 'assets/easter-egg.png'
+        const app = { close, easterEgg: () => Promise.resolve(image) } as unknown as Connection
+        const handle = createMcpHandler({
+            flavor: 'dev',
+            connect: () => Promise.resolve({ connection: app, started: null }),
+            commands: DATA_COMMANDS,
+            version: '9.9.9',
+        })
+        const answer = await handle(call('easter-egg', {}))
+        expect(body(answer)).toMatchObject({ ok: true, data: { image } })
+        expect((answer as Answer).result.content.slice(1)).toEqual([
+            { type: 'image', data: readFileSync(image, 'base64'), mimeType: 'image/png' },
+        ])
     })
 })
