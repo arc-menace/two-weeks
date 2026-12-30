@@ -238,6 +238,22 @@ describe('sliding', () => {
         expect(wrapper.find('.tw-shut').exists()).toBe(false)
     })
 
+    it('grows each card to its height at the width it ends at, not the one it slides from', async () => {
+        // As the browser would: a line wraps until the card's text has the open list's width.
+        vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (
+            this: HTMLElement,
+        ) {
+            if (!this.querySelector('[aria-label="Add to favorites"]')) return 88
+            return this.querySelector('.tw-sliding') ? 116 : 136
+        })
+        localStorage.setItem('applicationListCardSize', '"compact"')
+        await page()
+        await pickSize('Large cards')
+        await flushPromises()
+        const grown = [{ height: '88px' }, { height: '116px' }]
+        expect(cardResizes().map(([frames]) => frames as object[])).toEqual([grown, grown])
+    })
+
     it('only resizes the cards between sizes that both have the page', async () => {
         width = NARROW
         await page({ open: false })

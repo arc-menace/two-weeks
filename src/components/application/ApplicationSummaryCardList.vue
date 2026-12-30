@@ -206,6 +206,8 @@ watch(
         // jsdom has no animate.
         if (to === 'logo' || from === 'logo' || !('animate' in HTMLElement.prototype)) return
         if (prefersReducedMotion()) return
+        // Before the slide's own render, still ahead of a paint, a line can wrap at the width the list is leaving.
+        await nextTick()
         // Measured together, before any animation makes the next measure lay out again.
         const changes = [...cardEls].map(([id, el]) => ({
             card: el.firstElementChild!,
