@@ -663,6 +663,14 @@
             "tomorrow": "Tomorrow",
             "dayAndTime": "{day}, {time}"
         },
+        "layoutMenu": {
+            "label": "Company layout",
+            "button": "Layout: {layout}",
+            "small": "Small cards",
+            "medium": "Medium cards",
+            "large": "Large cards",
+            "list": "List"
+        },
         "listControls": {
             "show": "Show",
             "sortBy": "Sort by:",

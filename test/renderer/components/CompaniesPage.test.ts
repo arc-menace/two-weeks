@@ -1,9 +1,10 @@
 // The companies page: its three sections, what a click on a company does, the In play cap,
-// search as one grid, and the empty states. The list's rules are in test/shared/companyList.test.ts.
+// search as one grid, the layouts, and the empty states. The list's rules are in test/shared/companyList.test.ts.
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import CompaniesPage from '../../../src/pages/CompaniesPage.vue'
 import type { ApplicationTracker, Company } from '../../../src/models'
+import type { CompanyProfile } from '../../../src/shared/companyProfile'
 import { useCompanyStore } from '../../../src/store/companies'
 import { fakeApi } from '../helpers/api'
 import { seedApplicationTrackers } from '../helpers/applications'
@@ -80,6 +81,7 @@ async function mountPage(trackers: ApplicationTracker[], fresh: Company[] = []) 
 }
 
 beforeEach(() => {
+    localStorage.clear()
     const api = fakeApi()
     api.listAiProviders.mockResolvedValue([])
     api.getResearchJobs.mockResolvedValue([])
@@ -312,6 +314,124 @@ describe('searching', () => {
         await search('zzz')
 
         expect(emptyText()).toBe('No companies match “zzz”.')
+    })
+})
+
+// covers COMP-LIST-22, COMP-LIST-23, COMP-LIST-24
+describe('the layout', () => {
+    const options = () => wrapper.findAll('[role="menuitemradio"]')
+    const pick = (label: string) =>
+        options()
+            .find((o) => o.text() === label)!
+            .trigger('click')
+    const checked = () =>
+        options()
+            .filter((o) => o.attributes('aria-checked') === 'true')
+            .map((o) => o.text())
+    const cards = () => wrapper.findAll('.tw-card-link')
+    const profiled = (name: string) =>
+        buildCompany({
+            name,
+            profile: {
+                site: { description: 'We make widgets.' },
+                jobs: { count: 12 },
+                wikidata: null,
+                sec: null,
+                gleif: null,
+            } as CompanyProfile,
+        })
+
+    it('offers three card sizes and a list, medium until one is picked', async () => {
+        await mountPage([], [buildCompany()])
+
+        expect(options().map((o) => o.text())).toEqual([
+            'Small cards',
+            'Medium cards',
+            'Large cards',
+            'List',
+        ])
+        expect(checked()).toEqual(['Medium cards'])
+        expect(wrapper.find('button[aria-label="Layout: Medium cards"]').exists()).toBe(true)
+    })
+
+    it('has no picker with no companies', async () => {
+        await mountPage([])
+
+        expect(options()).toHaveLength(0)
+    })
+
+    it('shows every section as rows in the list, with what the cards say', async () => {
+        const [live, past, fresh] = ['Live', 'Past', 'Fresh'].map((name) => buildCompany({ name }))
+        await mountPage(
+            [application(live, [step('applied', -3), step('interview', 1, 'Panel')]), closed(past)],
+            [fresh],
+        )
+
+        await pick('List')
+
+        expect(cards()).toHaveLength(0)
+        const row = (id: Parameters<typeof section>[0]) => section(id).find('button.company-row')
+        expect(row('in-play').text()).toContain('Engineer')
+        expect(row('in-play').text()).toContain('Panel · Tomorrow')
+        expect(row('applied').text()).toContain('1 application')
+        expect(row('not-applied').text()).not.toContain('No applications')
+
+        await row('in-play').trigger('click')
+
+        expect(router.push).toHaveBeenCalledWith(`/companies/${live.id}`)
+    })
+
+    it('shows search results as rows in the list', async () => {
+        await mountPage([], [buildCompany({ name: 'Acme' })])
+
+        await pick('List')
+        await search('acme')
+
+        expect(cards()).toHaveLength(0)
+        expect(wrapper.find('.company-row').text()).toContain('No applications')
+    })
+
+    it('leaves companies with no applications as rows in every layout', async () => {
+        await mountPage([], [buildCompany()])
+
+        for (const label of ['Small cards', 'Medium cards', 'Large cards', 'List']) {
+            await pick(label)
+            expect(section('not-applied').findAll('.company-row')).toHaveLength(1)
+        }
+    })
+
+    it('says less on a small card and more on a large one', async () => {
+        await mountPage([closed(profiled('Acme'))])
+        const text = () => section('applied').text()
+
+        expect(text()).toContain('12 open roles')
+        expect(text()).not.toContain('We make widgets.')
+
+        await pick('Large cards')
+
+        expect(text()).toContain('12 open roles')
+        expect(text()).toContain('We make widgets.')
+
+        await pick('Small cards')
+
+        expect(text()).not.toContain('12 open roles')
+        expect(text()).toContain('1 application')
+    })
+
+    it('is kept for the next visit, and reads an unknown one as medium', async () => {
+        await mountPage([], [buildCompany()])
+        await pick('Large cards')
+        wrapper.unmount()
+
+        await mountPage([])
+
+        expect(checked()).toEqual(['Large cards'])
+        wrapper.unmount()
+
+        localStorage.setItem('companyLayout', '"huge"')
+        await mountPage([])
+
+        expect(checked()).toEqual(['Medium cards'])
     })
 })
 

@@ -663,6 +663,14 @@
             "tomorrow": "Mañana",
             "dayAndTime": "{day}, {time}"
         },
+        "layoutMenu": {
+            "label": "Diseño de las empresas",
+            "button": "Diseño: {layout}",
+            "small": "Tarjetas pequeñas",
+            "medium": "Tarjetas medianas",
+            "large": "Tarjetas grandes",
+            "list": "Lista"
+        },
         "listControls": {
             "show": "Mostrar",
             "sortBy": "Ordenar por:",

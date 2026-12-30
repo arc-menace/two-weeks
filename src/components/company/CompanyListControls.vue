@@ -1,8 +1,8 @@
 <template>
-    <!-- The page's row is the @container: from 72rem the groups fit beside search; below
+    <!-- The page's row is the @container: from 75rem the groups fit beside search; below
          that they turn into dropdowns instead of wrapping onto rows of their own. -->
     <div class="flex min-w-0 items-center gap-3">
-        <div class="hidden items-center gap-3 @6xl:flex">
+        <div class="hidden items-center gap-3 @min-[75rem]:flex">
             <SegmentedControl
                 v-model="show"
                 :options="shows"
@@ -30,7 +30,7 @@
             </div>
         </div>
 
-        <div class="flex min-w-0 items-center gap-3 @6xl:hidden">
+        <div class="flex min-w-0 items-center gap-3 @min-[75rem]:hidden">
             <SelectField
                 :id="`${sortLabelId}-show`"
                 :model-value="show"

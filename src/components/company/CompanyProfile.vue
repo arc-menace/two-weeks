@@ -114,6 +114,7 @@ import { computed } from 'vue'
 import TagList from '../ui/TagList.vue'
 import { formatDate, formatList, formatNumber, t, type MessageKey } from '../../i18n'
 import type { Company } from '../../models'
+import { companyTagline } from '../../shared/companyList'
 import { toSiteUrl } from '../../shared/externalLink'
 import {
     JOB_BOARD_NAMES,
@@ -152,9 +153,7 @@ const jobsKey = computed(() =>
           ? 'company.profile.jobs.openRolesRemote'
           : 'company.profile.jobs.openRoles',
 )
-const tagline = computed(
-    () => profile.value?.site?.description ?? profile.value?.wikidata?.description,
-)
+const tagline = computed(() => companyTagline(props.company))
 const summary = computed(() => profile.value?.wikidata?.summary ?? profile.value?.site?.about)
 
 const links = computed(() => {

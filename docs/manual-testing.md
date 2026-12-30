@@ -1137,7 +1137,7 @@ them after the per-page flows.
 ### T-COS-1: Browse companies
 
 **Manual:** [ ] · **Automated UI:** Partial — CompaniesPage.test
-**Covers:** COMP-LIST-1, COMP-LIST-4, COMP-LIST-9, COMP-LIST-15, COMP-LIST-16, COMP-LIST-17, COMP-LIST-18
+**Covers:** COMP-LIST-1, COMP-LIST-4, COMP-LIST-9, COMP-LIST-15, COMP-LIST-16, COMP-LIST-17, COMP-LIST-18, COMP-LIST-22, COMP-LIST-23, COMP-LIST-24
 **Setup:** Demo profile (several job searches), plus a company with no applications and one with 7+ open applications across companies in the current search.
 
 - [ ] Open Companies → sections "In play" ("· open applications in your current search"), "Other applications", "No applications yet", each with a count; empty sections left out.
@@ -1148,7 +1148,9 @@ them after the per-page flows.
 - [ ] No applications yet → rows with the same info in columns.
 - [ ] Hover a card → tooltip with name, url and "Ctrl+click to open the website"; Ctrl+click → website in browser; plain click → company page. No website → tooltip is the name; Ctrl+click opens the page.
 
-**Not automated:** COMP-LIST-4, COMP-LIST-9 counts and COMP-LIST-18 second line/rating.
+- [ ] Layout button left of + (tooltip "Layout: Medium cards") → menu "Small cards", "Medium cards" (ticked), "Large cards", "List". Small → more, tighter cards without the second line; Large → bigger logos and the company's description; List → every section and search results as rows, columns lined up. Narrow the window in List → names stay readable. Restart → choice kept.
+
+**Not automated:** the look of each layout, COMP-LIST-4, COMP-LIST-9 counts and COMP-LIST-18 second line/rating.
 
 ### T-COS-2: Filter, sort and search
 
@@ -3323,6 +3325,8 @@ Every `.vue` file under `src/components/` and `src/pages/`, and the flows that r
 | `company/CompanyContacts.vue` | T-CO-4 |
 | `company/CompanyDetailsLayout.vue` | T-CO-1 |
 | `company/CompanyInPlayCard.vue` | T-COS-1 |
+| `company/CompanyInPlayRow.vue` | T-COS-1 |
+| `company/CompanyLayoutMenu.vue` | T-COS-1 |
 | `company/CompanyListControls.vue` | T-COS-2 |
 | `company/CompanyLocationModal.vue` | T-LIST-3, T-CO-4 |
 | `company/CompanyLocations.vue` | T-CO-4, T-CO-5 |
@@ -3332,9 +3336,11 @@ Every `.vue` file under `src/components/` and `src/pages/`, and the flows that r
 | `company/CompanyResearchQueue.vue` | T-COS-4, T-CO-6 |
 | `company/CompanyResearchStatus.vue` | T-CO-6 |
 | `company/CompanyRow.vue` | T-COS-1 |
+| `company/CompanyRowButton.vue` | T-COS-1 |
 | `company/ContactAvatar.vue` | T-PPL-1, T-CO-4, T-JRN-12, T-JRN-13 |
 | `company/ContactModal.vue` | T-PPL-1, T-CO-4, T-JRN-13 |
 | `company/DeleteCompanyDialog.vue` | T-CO-5 |
+| `company/InPlaySteps.vue` | T-COS-1 |
 | `company/NewCompanyModal.vue` | T-COS-3 |
 | `company/ResearchReviewModal.vue` | T-COS-4, T-CO-6 |
 | `dev/AiTraceToggle.vue` | T-JAI-2, T-RES-30, T-DEV-4 |

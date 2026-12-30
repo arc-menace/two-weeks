@@ -663,6 +663,14 @@
             "tomorrow": "Demain",
             "dayAndTime": "{day}, {time}"
         },
+        "layoutMenu": {
+            "label": "Disposition des entreprises",
+            "button": "Disposition : {layout}",
+            "small": "Petites cartes",
+            "medium": "Cartes moyennes",
+            "large": "Grandes cartes",
+            "list": "Liste"
+        },
         "listControls": {
             "show": "Afficher",
             "sortBy": "Trier par :",

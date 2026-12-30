@@ -129,7 +129,12 @@ applications, No applications yet. Past a few dozen companies one even grid has 
   as an application for the other two sections, as it does everywhere else. In play reads the current step,
   like the Applications status filter, so a step planned ahead doesn't put a company there early.
 - In play is capped (6, then "Show all"): a busy search would fill the page with highlight cards.
-- Companies with no applications are rows, not cards: the list is mostly these and each has little to say.
+- Companies with no applications are rows, not cards, in every layout: the list is mostly these and each has
+  little to say.
+- The layout (`composables/companyLayout.ts`) is one menu button, not a third group: the header row never wraps,
+  and at the minimum window width four more segments would leave search and the dropdowns too narrow to read.
+- The layout is kept per machine while Show and Sort reset on restart: a filter left on hides companies, a card
+  size doesn't.
 - A search drops the sections for one ranked grid, since sections would put a weak match above the best one.
 - Cards show industry, headquarters and open roles from the profile, not the url: the url says little the
   name doesn't. They are blank until the lookup has run; the host stands in for the first two.
