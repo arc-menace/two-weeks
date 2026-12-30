@@ -9,7 +9,7 @@
                 '--logo-square-ms': `${entrance.squareMs}ms`,
                 '--logo-spin-delay': `${entrance.spinDelayMs}ms`,
                 '--logo-spin-ms': `${entrance.spinMs}ms`,
-                '--logo-spin-from': `${45 - entrance.spinDeg}deg`,
+                '--logo-spin-from': `${-entrance.spinDeg}deg`,
             }"
         >
             <!-- Before the (positioned) SVG so the rings paint under both squares. -->
@@ -160,10 +160,10 @@ onBeforeUnmount(() => {
     animation: logo-grow var(--logo-square-ms) var(--logo-overshoot) backwards;
 }
 
-/* `rotate` replaces the SVG's own transform, whose center would be off with the origin above. */
+/* The SVG's own transform again, as its center would be off with the origin above. The spin is a
+   `rotate` on top; a resting `rotate` here would be merged into the transform once packaged. */
 .logo-mark--enter :deep(.logo-pivot) {
-    transform: none;
-    rotate: 45deg;
+    transform: rotate(45deg);
     animation:
         logo-grow var(--logo-spin-ms) cubic-bezier(0.25, 1, 0.5, 1) var(--logo-spin-delay) backwards,
         logo-spin var(--logo-spin-ms) var(--logo-overshoot) var(--logo-spin-delay) backwards;
