@@ -3360,7 +3360,7 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   `name`, the last two short lines move with the signature. A letter with no such ending, more after the name, or a
   page break in it, is unchanged. Another value fails on its line with "closing-position must be
   below-text, bottom-left, or bottom-right, not "<value>"".
-- RES-394: Each signature image chosen or drawn is kept once under "Saved signatures", above "Choose image…", newest
+- RES-394: Each signature image chosen or drawn is kept once in a list above "Choose image…", with no heading (screen readers hear "Saved signatures"), newest
   first, on every cover letter. Clicking one ("Use saved signature <n>") signs the letter with its own copy. Its trash button
   ("Remove saved signature <n>") asks "Remove this saved signature? Letters signed with it stay signed." and moves it
   to the trash. With none saved the list isn't there.
