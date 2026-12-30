@@ -1,0 +1,176 @@
+{
+  "itemID": "9201024670658_77",
+  "postingInstructions": [],
+  "links": [],
+  "clientRequisitionID": "2636",
+  "customFieldGroup": {
+    "codeFields": [
+      {
+        "codeValue": "HR",
+        "nameCode": {
+          "codeValue": "SalaryType"
+        },
+        "shortName": "Hourly"
+      },
+      {
+        "codeValue": "RANGE",
+        "nameCode": {
+          "codeValue": "SalaryRangeType"
+        },
+        "shortName": "RANGE"
+      }
+    ],
+    "dateFields": [
+      {
+        "dateValue": "2026-12-28T17:12Z",
+        "nameCode": {
+          "codeValue": "PostingDate"
+        }
+      },
+      {
+        "dateValue": "2026-12-29T20:45Z",
+        "nameCode": {
+          "codeValue": "CurrentServerDateTime"
+        }
+      }
+    ],
+    "indicatorFields": [
+      {
+        "indicatorValue": false,
+        "nameCode": {
+          "codeValue": "PriortyStatusFlag"
+        }
+      },
+      {
+        "indicatorValue": false,
+        "nameCode": {
+          "codeValue": "InternalPostingFlag"
+        }
+      },
+      {
+        "indicatorValue": true,
+        "nameCode": {
+          "codeValue": "MinValue"
+        }
+      },
+      {
+        "indicatorValue": true,
+        "nameCode": {
+          "codeValue": "IsVsidApplicable"
+        }
+      },
+      {
+        "indicatorValue": false,
+        "nameCode": {
+          "codeValue": "IsSassDlReqForExtPostFlag"
+        }
+      },
+      {
+        "indicatorValue": false,
+        "nameCode": {
+          "codeValue": "IsSassDlReqForIntPostFlag"
+        }
+      },
+      {
+        "indicatorValue": false,
+        "nameCode": {
+          "codeValue": "IsMonetaryFlag"
+        }
+      },
+      {
+        "indicatorValue": false,
+        "nameCode": {
+          "codeValue": "IsNonMonetaryFlag"
+        }
+      }
+    ],
+    "numberFields": [
+      {
+        "categoryCode": {
+          "codeValue": "ApplicantCount"
+        },
+        "numberValue": 2.0
+      },
+      {
+        "categoryCode": {
+          "codeValue": "AwardAmount"
+        }
+      }
+    ],
+    "stringFields": [
+      {
+        "nameCode": {
+          "codeValue": "ExternalJobID"
+        },
+        "stringValue": "578071"
+      },
+      {
+        "nameCode": {
+          "codeValue": "CareerCenterRefId"
+        }
+      },
+      {
+        "nameCode": {
+          "codeValue": "GuidelineOid"
+        }
+      },
+      {
+        "nameCode": {
+          "codeValue": "CurrencySymbolOrCode"
+        }
+      },
+      {
+        "nameCode": {
+          "codeValue": "SassStatus"
+        },
+        "stringValue": "null"
+      },
+      {
+        "nameCode": {
+          "codeValue": "JobClass"
+        },
+        "stringValue": "Regular Staff"
+      },
+      {
+        "nameCode": {
+          "codeValue": "SalaryRange"
+        },
+        "stringValue": "28.5658 to 35.7073 (USD) Hourly"
+      }
+    ]
+  },
+  "organizationalUnits": [],
+  "payGradeRange": {
+    "minimumRate": {
+      "amountValue": 28.5658,
+      "currencyCode": "USD"
+    },
+    "maximumRate": {
+      "amountValue": 35.7073,
+      "currencyCode": "USD"
+    }
+  },
+  "postDate": "2026-12-29T03:42:00",
+  "requisitionDescription": "<p style=\"margin:0in;\"><strong>JOB OBJECTIVE:</strong>&nbsp;Assist the Branch Manager.</p><ul><li>Open accounts</li></ul>",
+  "requisitionLocations": [
+    {
+      "address": {
+        "cityName": "San Marcos",
+        "countrySubdivisionLevel1": {
+          "codeValue": "CA"
+        },
+        "postalCode": "92069"
+      },
+      "aliasNames": [],
+      "nameCode": {
+        "shortName": " San Marcos, CA, US"
+      }
+    }
+  ],
+  "requisitionTitle": "Branch Senior (San Marcos) ",
+  "screeningRequirements": [],
+  "sponsoredVisaTypeCodes": [],
+  "workLevelCode": {
+    "shortName": "Full Time"
+  }
+}

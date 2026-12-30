@@ -3088,7 +3088,8 @@
         },
         "commandLineSettings": {
             "title": "Use two-weeks in a terminal",
-            "hint": "Lets you, or an AI agent, work with your job search from the command line. Run “two-weeks --help” to see what it can do.",
+            "hint": "Lets you work with your job search from the command line. Run “two-weeks --help” to see what it can do.",
+            "hintWithAi": "Lets you, or an AI agent, work with your job search from the command line. Run “two-weeks --help” to see what it can do.",
             "adminHint": "Changing this asks for your Mac password.",
             "adminPrompt": "two weeks wants to change its commands in /usr/local/bin.",
             "newTerminal": "Open a new terminal to use it.",

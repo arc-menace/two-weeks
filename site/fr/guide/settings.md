@@ -139,7 +139,7 @@ calendrier personnalisés](#custom-calendar-links) explique ce dernier choix.
 
 ## Autres réglages {#other-settings}
 
-<!-- covers SET-4, SET-5, SET-6, SET-15, SET-19, SET-21, SET-24, SET-31, SET-47, SET-48, SET-49, SET-76, SET-105, SET-106 -->
+<!-- covers SET-4, SET-5, SET-6, SET-15, SET-19, SET-21, SET-24, SET-31, SET-47, SET-48, SET-49, SET-76, SET-105, SET-106, SET-120 -->
 
 Le reste de la page se compose surtout d’options dont le nom dit ce qu’elles font. Voici celles qui méritent un
 mot de plus.
@@ -168,6 +168,10 @@ et annulation](/fr/guide/shortcuts#change-a-shortcut).
 Le groupe IA contient l’option « Fonctionnalités d’IA ». Si elle est désactivée, aucun outil d’IA n’apparaît
 dans l’application. Le fournisseur, les modèles et les prompts sont présentés dans [Configuration de
 l’IA](/fr/guide/ai).
+
+« Ligne de commande » propose « Utiliser two-weeks dans un terminal », qui vous permet de travailler sur votre
+recherche d’emploi depuis un terminal, ou de le faire faire par un agent IA. Consultez [Ligne de
+commande](/fr/guide/command-line) et [Agents IA (MCP)](/fr/guide/mcp).
 
 « Données » propose « Importer des candidatures… », qui lit des candidatures dans une feuille de calcul
 (consultez [Importer depuis une feuille de calcul](/fr/guide/spreadsheet-import)), et « Supprimer les anciennes

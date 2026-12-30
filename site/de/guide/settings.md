@@ -138,7 +138,7 @@ Kalenderlinks](#custom-calendar-links).
 
 ## Weitere Einstellungen {#other-settings}
 
-<!-- covers SET-4, SET-5, SET-6, SET-15, SET-19, SET-21, SET-24, SET-31, SET-47, SET-48, SET-49, SET-76, SET-105, SET-106 -->
+<!-- covers SET-4, SET-5, SET-6, SET-15, SET-19, SET-21, SET-24, SET-31, SET-47, SET-48, SET-49, SET-76, SET-105, SET-106, SET-120 -->
 
 Der Rest der Seite besteht vor allem aus Schaltern, deren Name sagt, was sie tun. Zu diesen hier braucht es ein
 Wort mehr.
@@ -165,6 +165,10 @@ Rückgängig](/de/guide/shortcuts#change-a-shortcut).
 
 Im KI-Abschnitt steht der Schalter „KI-Funktionen“. Ist er aus, erscheint nirgends in der App ein KI-Tool.
 Anbieter, Modelle und Prompts werden unter [KI-Einrichtung](/de/guide/ai) erklärt.
+
+„Befehlszeile“ enthält „two-weeks im Terminal verwenden“. Damit arbeitest du im Terminal mit deiner Jobsuche
+oder lässt das einen KI-Agenten tun. Siehe [Befehlszeile](/de/guide/command-line) und
+[KI-Agenten (MCP)](/de/guide/mcp).
 
 „Daten“ enthält „Bewerbungen importieren …“, das Bewerbungen aus einer Tabelle liest (siehe [Aus einer Tabelle
 importieren](/de/guide/spreadsheet-import)), und „Alte Gespräche löschen“. Das entfernt jedes Gespräch aus einem

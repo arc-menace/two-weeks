@@ -778,6 +778,14 @@ filters over the tabbed details panes. The header's view switch swaps both for a
   its links in a row can take a moment each.
 - APPS-ADD-34: The Listing section ends with "Origin" (APPS-DET-16), blank on every open. It saves
   with Add; a read never fills it.
+- APPS-ADD-35: A pasted job link on Workable (`apply.workable.com/<account>/j/<code>` or `/j/<code>`), ADP
+  Workforce Now (`workforcenow.adp.com/…/recruitment.html` with a `cid` and `jobId`) or Flo Recruit
+  (`florecruit.com/v2/app/<firm>/jobs/<id>`) fills title, description, date posted, employment, location and any
+  stated pay; Workable also fills Company and Workplace. ADP and Flo Recruit leave Company empty. An Avature
+  (`*.avature.net/…/JobDetail/…`) link also fills company, location, date posted, employment and workplace from
+  the page's labels, and "Remote Eligible: No" leaves Workplace empty unless another label
+  states it. Several locations are joined with "; ". Workable or ADP pay with only a maximum reads as "up to".
+  A closed ADP job shows "That page no longer exists". (sc-801)
 
 ### Import from a spreadsheet
 
@@ -3097,6 +3105,9 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
 - RES-384: In a narrow pane the bar over proposed edits (RES-352) wraps: from 360px wide, in every
   language, its text never runs under the "Side by side" switch, and "Reject all" and "Accept all" stay
   on one line together.
+- RES-397: When a bar over a document (RES-61, RES-62, RES-111, "Keep this new resume?") is too narrow for its
+  message and buttons on one line, the message takes the full width and the buttons wrap below it together. The
+  warning icon on the RES-61 and RES-62 bars stays beside the message.
 - RES-360: Edits a reply makes while the Documents page is away (RES-240) wait for review when the page
   opens the document again; if the file changed meanwhile (a Discard, another program), the diff
   follows it as RES-357.
@@ -3783,19 +3794,22 @@ All controls write immediately unless they have their own Save.
 - SET-119: Importing an exported workbook or `applications.csv` (APPS-IMP-1) maps every column the import has
   without help, and brings the applications back. In a csv, text starting with =, +, - or @ has a ' before it, phone
   numbers included, which the import drops.
-- SET-120: (sc-235) "Command line" > "Use two-weeks in a terminal" puts the `two-weeks` command on PATH or takes it
+- SET-120: "Command line" > "Use two-weeks in a terminal" puts the `two-weeks` command on PATH or takes it
   out. Turning it on adds "Open a new terminal to use it." On Windows it starts on (CLI-201), and off stays off
   through updates. On macOS it starts off, reads "Changing this asks for your Mac password.", and stays as it was when
   the password prompt is cancelled; a copy outside Applications shows "Move two weeks to your Applications folder to
   use the two-weeks command in a terminal." instead. Linux shows "Your package manager installed the two-weeks
   command, and tw for short." with no switch, and dev "The two-weeks command comes with the installed app."
-- SET-121: (sc-235) With SET-120 on, "Short name" (`tw`) saves when the field is left or on Enter; empty means none.
+- SET-121: With SET-120 on, "Short name" (`tw`) saves when the field is left or on Enter; empty means none.
   A name another program has is refused with "“<name>” already runs <file>.", and one that isn't lowercase letters,
   numbers, - and _ starting with a letter, or is `two-weeks`, with "A short name is lowercase letters, numbers, - and
   _, starting with a letter, and not two-weeks." The refused name stays in the field. When the saved name is another
   program's, "“tw” already runs <file>, so it was left alone. Pick another name to have one." shows instead. A saved
   name that doesn't run two-weeks though nothing else has it (that program is gone) shows "“tw” doesn't run two-weeks
   yet. Press Enter in the field to set it up.", and Enter does. Enter asks once, also when refused or cancelled.
+- SET-122: The line under "Use two-weeks in a terminal" starts "Lets you, or an AI agent, work with your job search
+  from the command line." with AI features on (SET-6), and "Lets you work with your job search from the command
+  line." with them off.
 
 ## Keyboard shortcuts
 
@@ -3981,26 +3995,26 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   With it closed, a data command prints "two weeks is not running. Open it first; a CLI run from source cannot
   start the installed app." (exit 3) and starts nothing.
 - CLI-197: Several commands run at once with the app closed start it once, and each gets its answer.
-- CLI-201: (sc-235) On Windows, installing or updating the app puts `two-weeks`, and `tw` for short, on the user's
+- CLI-201: On Windows, installing or updating the app puts `two-weeks`, and `tw` for short, on the user's
   PATH, unless SET-120 turned it off. A `tw` that something else on PATH already has is left alone. A terminal opened
   after the install finds it, an update keeps it working (a running `two-weeks mcp` included), the app puts
   back a missing PATH entry at its next start, and uninstalling the
   app takes it out.
-- CLI-202: (sc-235) The deb and rpm install `/usr/bin/two-weeks` as the CLI, and `/usr/bin/tw` when nothing else is
+- CLI-202: The deb and rpm install `/usr/bin/two-weeks` as the CLI, and `/usr/bin/tw` when nothing else is
   called that; removing the package removes both. The app menu still opens the app; from a terminal that is
   `two-weeks open`.
-- CLI-203: (sc-235) On macOS nothing is on PATH until SET-120 is turned on.
-- CLI-204: (sc-235) A CLI run from source against the installed app is told about the installed one: "This two-weeks
+- CLI-203: On macOS nothing is on PATH until SET-120 is turned on.
+- CLI-204: A CLI run from source against the installed app is told about the installed one: "This two-weeks
   CLI is from source or an older version. The installed app comes with its own, which always matches it: run `two-weeks`
   (from a new terminal if it isn't found)." While that isn't on PATH it gives the full path instead and, except on Linux, 'or
   turn on Settings > "Command line" in the app to run it as `two-weeks`.' It prints on stderr after the output, as
   `notice` with `--json`, and as `instructions` when an MCP client connects while the app is open. `data` and
   stdout stay the same, except that `status --json` has it as `officialCli`. A checkout, or an installed CLI, from before this gets it at
   the end of error messages and in `status --json`. Against the dev app nothing is said.
-- CLI-205: (sc-235) `two-weeks easter-egg`, listed in `--help` as "Meet the two weeks dogs", prints "You found the two
+- CLI-205: `two-weeks easter-egg`, listed in `--help` as "Meet the two weeks dogs", prints "You found the two
   weeks dogs, Butters and Mollie." and the path of a picture. `--json` has `note` and `image` (the path), and the MCP
   tool `easter-egg` adds the picture itself. It answers the same every time.
-- CLI-206: (sc-235) On Windows, starting the app also links the saved short name when nothing else has it any more or
+- CLI-206: On Windows, starting the app also links the saved short name when nothing else has it any more or
   it runs an older version. A start with `TWOWEEKS_USER_DATA` set changes neither the commands nor PATH.
 - CLI-198: A start that fails prints "two weeks did not start. See <log>" (exit 3), naming the installed
   app's `main.log`, or `logs/dev-headless.log` in dev. An app that can't be run at all prints "two weeks could

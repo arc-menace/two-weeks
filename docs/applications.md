@@ -401,6 +401,12 @@ page text, then pay and onsite days read from the chosen description. JSON-LD al
   which deleted listings keep after their JSON-LD is gone. Its description is Jobright's rewrite, not the original,
   with a company blurb appended that is cut. The original posting's url shows only to signed-in users, so
   it isn't followed. Pages need no sign-in.
+- Workable, ADP Workforce Now, Flo Recruit: the page is an empty shell with no JSON-LD, so only the JSON API its
+  own script calls is read. None is documented, so a change there breaks the read. Workable needs a second call for the
+  employer's name. ADP and Flo Recruit name no employer (Flo Recruit has a url slug, `eversheds-sutherland`), and it
+  stays empty rather than guessed. ADP answers a closed job with 200 and no title, which reads as gone.
+- Avature: no JSON-LD, but the facts are label and value pairs in template classes shared by every employer.
+  Labels are the employer's own, so they are matched by wording. A site on the employer's own domain isn't recognised.
 - Workday: JSON-LD names the legal entity with a numeric code ("2100 NVIDIA USA"); the code is stripped.
 
 The company's site comes from JSON-LD `hiringOrganization.url`, then `sameAs`, skipping social and

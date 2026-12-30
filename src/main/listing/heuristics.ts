@@ -17,6 +17,8 @@ import { readPayExtras } from './payExtras'
 import type { ListingPage } from './trimListingHtml'
 
 const HEAD_CHARS = 1500
+// "Remote Eligible No" is a label with its answer. "Remote: No experience needed" isn't.
+const WORKPLACE = /\b(remote|hybrid|on-?site|in[- ]office)\b(?! eligible:? no\b)/i
 
 // Tags become spaces: `.text` would run "Remote</p><p>Full-time" together.
 const textOf = (html: string) => cleanText(html.replace(/<[^>]*>/g, ' ')) ?? ''
@@ -48,7 +50,7 @@ export function fromPage(page: ListingPage, now: Date): Partial<ParsedListing> {
     const head = text.slice(0, HEAD_CHARS)
 
     const posted = head.match(/\bposted:?\s+([^.|]{1,40})/i)?.[1]
-    const workplace = head.match(/\b(remote|hybrid|on-?site|in[- ]office)\b/i)?.[1]
+    const workplace = head.match(WORKPLACE)?.[1]
     const employment = head.match(
         /\b(full[- ]time|part[- ]time|per diem|contract[- ]to[- ]hire|contract|internship|temporary)\b/i,
     )?.[1]

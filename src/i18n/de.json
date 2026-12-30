@@ -3055,7 +3055,8 @@
         },
         "commandLineSettings": {
             "title": "two-weeks im Terminal verwenden",
-            "hint": "Damit kannst du oder ein KI-Agent über die Befehlszeile mit deiner Jobsuche arbeiten. „two-weeks --help“ zeigt, was möglich ist.",
+            "hint": "Damit kannst du über die Befehlszeile mit deiner Jobsuche arbeiten. „two-weeks --help“ zeigt, was möglich ist.",
+            "hintWithAi": "Damit kannst du oder ein KI-Agent über die Befehlszeile mit deiner Jobsuche arbeiten. „two-weeks --help“ zeigt, was möglich ist.",
             "adminHint": "Für diese Änderung wird dein Mac-Passwort abgefragt.",
             "adminPrompt": "two weeks möchte seine Befehle in /usr/local/bin ändern.",
             "newTerminal": "Öffne ein neues Terminal, um den Befehl zu verwenden.",

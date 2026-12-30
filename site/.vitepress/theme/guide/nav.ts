@@ -54,6 +54,7 @@ export const GUIDE_GROUPS: GuideGroup[] = [
         ),
     },
     { id: 'app', pages: pages('ai', 'settings', 'shortcuts') },
+    { id: 'automate', pages: pages('command-line', 'mcp') },
 ]
 
 /** Every page in reading order, the index first: what previous and next step through. */

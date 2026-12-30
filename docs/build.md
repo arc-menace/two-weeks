@@ -114,7 +114,7 @@ text, disabled conditions and limits; `features.md` is the exhaustive list.
 - Anchors are linked from other pages. The build's dead-link check covers pages only, so
   `test/translatedPages.test.ts` checks the anchors.
 
-A guide page leaves out ticket-tagged behaviors and developer features. The CLI has no guide page yet. UI text with a placeholder is written `&lt;name&gt;` outside a code span: Vue compiles the page,
+A guide page leaves out ticket-tagged behaviors and developer features. The CLI's two pages (`command-line`, `mcp`) are the exception: they show the tasks and the rules a reader needs, and leave the list of commands to `two-weeks --help`, so a new command or flag changes no page; a new group, exit code or MCP rule does. UI text with a placeholder is written `&lt;name&gt;` outside a code span: Vue compiles the page,
 and a bare `<name>` is an unclosed tag that fails the build. The guide says "event" for a timeline entry (the
 UI's word, where `features.md` says "step") and "dialog" for any modal.
 `guide/companies.md` and `guide/ai.md` restate what `privacy.md` says each lookup and AI feature sends, which

@@ -132,7 +132,7 @@ folders inside folders and large folders.
 
 ## Other settings
 
-<!-- covers SET-4, SET-5, SET-6, SET-15, SET-19, SET-21, SET-24, SET-31, SET-47, SET-48, SET-49, SET-76, SET-105, SET-106 -->
+<!-- covers SET-4, SET-5, SET-6, SET-15, SET-19, SET-21, SET-24, SET-31, SET-47, SET-48, SET-49, SET-76, SET-105, SET-106, SET-120 -->
 
 The rest of the page is mostly switches named for what they do. These are the ones that need a word
 more.
@@ -157,6 +157,10 @@ and Wikipedia. Turning one off hides that site's link on every company page.
 
 The AI group holds the "AI features" switch. With it off, no AI tool shows anywhere in the app. The
 provider, models and prompts are covered in [AI setup](/guide/ai).
+
+"Command line" has "Use two-weeks in a terminal", which lets you work with your job search from a
+terminal, or have an AI agent do it. See [Command line](/guide/command-line) and
+[AI agents (MCP)](/guide/mcp).
 
 "Data" has "Import applications…", which reads applications from a spreadsheet (see
 [Import from a spreadsheet](/guide/spreadsheet-import)), and "Delete old conversations", which

@@ -4,7 +4,10 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 import CommandLineSettings from '../../../src/components/settings/CommandLineSettings.vue'
 import type { CommandLineState } from '../../../src/shared/commandLine'
+import { useDeviceSettingsStore } from '../../../src/store/deviceSettings'
 import { fakeApi, type FakeApi } from '../helpers/api'
+import { buildDeviceSettings } from '../helpers/models'
+import { usePiniaPerTest } from '../helpers/pinia'
 
 type Switch = Extract<CommandLineState, { kind: 'switch' }>
 const state = (over: Partial<Switch> = {}): Switch => ({
@@ -16,6 +19,8 @@ const state = (over: Partial<Switch> = {}): Switch => ({
     needsAdmin: false,
     ...over,
 })
+
+usePiniaPerTest()
 
 let api: FakeApi
 let wrapper: VueWrapper
@@ -54,6 +59,17 @@ describe('the switch', () => {
         await flushPromises()
         expect(toggle().attributes('aria-checked')).toBe('false')
         expect(wrapper.find('[role="status"]').exists()).toBe(false)
+    })
+})
+
+describe('the hint', () => {
+    it.each([
+        [true, 'Lets you, or an AI agent, work with your job search'],
+        [false, 'Lets you work with your job search'],
+    ])('with AI features %s', async (aiFeaturesEnabled, text) => {
+        useDeviceSettingsStore().settings = buildDeviceSettings({ aiFeaturesEnabled })
+        await open(state())
+        expect(wrapper.text()).toContain(text)
     })
 })
 

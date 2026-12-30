@@ -1,0 +1,59 @@
+{
+  "id": 22819,
+  "extension": "MjI4MTl-a0pGQVBJcU1Wc1VvMGZvUTZqUlNGV1dtRWJieFoy",
+  "title": "Litigation Associate Attorney (Health Care Focused)",
+  "openDate": "2026-01-05T00:01:00",
+  "closeDate": null,
+  "openTimezone": "America/Chicago",
+  "closeTimezone": "America/Chicago",
+  "isPublic": true,
+  "jobEmploymentTypes": [
+    {
+      "employmentType": "Full-Time",
+      "id": 63630,
+      "jobId": 22819,
+      "employmentTypeId": 269
+    }
+  ],
+  "jobOffices": [
+    {
+      "name": "San Francisco, California",
+      "id": 25700,
+      "officeId": 2441,
+      "jobId": 22819
+    },
+    {
+      "name": "Los Angeles, California",
+      "id": 25701,
+      "officeId": 2442,
+      "jobId": 22819
+    },
+    {
+      "name": "Orange County, California",
+      "id": 25702,
+      "officeId": 793,
+      "jobId": 22819
+    }
+  ],
+  "hiringLeads": [],
+  "positionTypes": [
+    {
+      "name": "Associate",
+      "id": 63630,
+      "jobId": 22819,
+      "positionTypeId": 1169
+    }
+  ],
+  "departments": [
+    {
+      "name": "Regulatory & Policy",
+      "id": 63631,
+      "jobId": 22819,
+      "departmentId": 1630
+    }
+  ],
+  "isAllowCandidateSelfUpdate": true,
+  "description": "<p>Crowell &amp; Moring is an international law firm.</p><p>The salary range is $290,000 - $355,000.</p>",
+  "applyUrl": "https://florecruit.com/v2/app/crowell/jobs/MjI4MTl-a0pGQVBJcU1Wc1VvMGZvUTZqUlNGV1dtRWJieFoy/apply",
+  "jobId": null
+}

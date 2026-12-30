@@ -7,7 +7,12 @@ import type { ListingPage } from '../trimListingHtml'
  * layers then read; a source whose own read is complete (Greenhouse's API)
  * returns null and no page is fetched.
  */
-export type SourceRead = { listing: Partial<ParsedListing>; page: ListingPage | null }
+export type SourceRead = {
+    listing: Partial<ParsedListing>
+    page: ListingPage | null
+    /** The board says the job isn't remote, so the word in its prose is about something else. */
+    notRemote?: boolean
+}
 
 export type ListingSource = {
     matches(url: URL): boolean

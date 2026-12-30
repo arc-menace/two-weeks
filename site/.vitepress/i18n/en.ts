@@ -74,6 +74,7 @@ const en = {
             search: 'Your job search',
             work: 'Work history and resumes',
             app: 'The app',
+            automate: 'Command line and agents',
         },
         /** Each page's short name in the sidebar and its line on the overview. */
         page: {
@@ -166,6 +167,16 @@ const en = {
             shortcuts: {
                 text: 'Shortcuts and undo',
                 summary: 'The default keys, changing them, and what undo covers.',
+            },
+            'command-line': {
+                text: 'Command line',
+                summary:
+                    'The two-weeks command: add and update applications, export resumes and script your search from a terminal.',
+            },
+            mcp: {
+                text: 'AI agents (MCP)',
+                summary:
+                    'Connect an AI agent such as Claude Code so it can read and update your job search.',
             },
         },
     },
