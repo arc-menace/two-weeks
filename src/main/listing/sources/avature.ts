@@ -9,14 +9,19 @@ import type { ListingSource } from './source'
 const HOST = /\.avature\.net$/i
 const PATH = /\/JobDetail(?:\/|$)/i
 const EMPLOYMENT = /^(?:hire|employment|job|position) type$|^(?:time type|schedule)$/i
+// Not "Workplace Address", whose "Office Park" would read as onsite.
+const WORKPLACE = /^(?:work ?place|work(?:ing)?)(?: (?:model|arrangement|type))$|^work ?place$/i
 const FIELD = 'article__content__view__field'
 
 const textOf = (el: HTMLElement | null) => cleanText(el?.textContent)
 
-/** A field can list several values, as list items or on lines of their own. */
+/** A field can list several values, as list items or on lines of their own. A comma
+ *  at a line's edge means one value laid out over several. */
 function valuesOf(el: HTMLElement | null): string | null {
     const lines = (el?.innerHTML ?? '').split(/<br\b[^>]*>|<\/(?:li|p|div)>/i)
-    return joinPlaces(lines.map((line) => [parseHtml(line).textContent]))
+    const text = lines.map((line) => textOf(parseHtml(line)) ?? '').join('\n')
+    const values = text.replace(/\s*,\s*\n\s*|\s*\n\s*,\s*/g, ', ').split('\n')
+    return joinPlaces(values.map((value) => [value]))
 }
 
 function fieldsOf(root: HTMLElement): [string, string][] {
@@ -32,7 +37,7 @@ function workplace(find: (label: RegExp) => string | null) {
     const remote = find(/^remote\b/i)
     if (remote && /^(?:yes|true)\b/i.test(remote)) return { type: 'remote', notRemote: false }
     const notRemote = !!remote && /^(?:no|not|none|false|n\/?a)\b/i.test(remote)
-    const stated = find(/^(?:work ?place|work(?:ing)? (?:model|arrangement|type))\b/i)
+    const stated = find(WORKPLACE)
     return { type: (notRemote ? null : mapWorkplace(remote)) ?? mapWorkplace(stated), notRemote }
 }
 

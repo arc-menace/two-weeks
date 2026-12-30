@@ -826,6 +826,8 @@ describe('which urls a source claims', () => {
             { location: 'Austin, TX; Dallas, TX' },
         ],
         ['Locations', 'Austin, TX<br>Dallas, TX', { location: 'Austin, TX; Dallas, TX' }],
+        ['Location', '<p>R&amp;D Park,<br>Austin</p>', { location: 'R&D Park, Austin' }],
+        ['Location', '<div>Austin</div>, <div>TX</div>', { location: 'Austin, TX' }],
         ['Remote Eligible', 'Yes', { workplaceType: 'remote' }],
         ['Remote Status', 'Not Remote', { workplaceType: null }],
         ['Workplace Type', 'Hybrid', { workplaceType: 'hybrid' }],
@@ -842,6 +844,7 @@ describe('which urls a source claims', () => {
         ['No', 'Work Model', 'Hybrid', 'hybrid'],
         ['No', 'Work Model', 'On-site', 'onsite'],
         ['N/A', 'Work Model', 'Flexible', null],
+        ['No', 'Workplace Address', '12 Office Park', null],
     ])('Avature with "Remote: %s" still reads "%s: %s"', async (remote, label, value, expected) => {
         const page = avatureField('Remote', remote) + avatureField(label, value)
         const { listing } = await read(AVATURE_PAGE, { [AVATURE_PAGE]: page })
