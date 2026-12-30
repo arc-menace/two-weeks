@@ -3319,6 +3319,23 @@ Keep the window open beside the shell where a step says "window".
 
 **Not automated:** everything outside the Settings section.
 
+### T-CLI-21: Browsers connected to the installed app
+
+**Manual:** [ ] · **Automated UI:** Partial — BrowserExtensionSettings.test.ts
+**Covers:** SET-123–125, CLI-209, EXT-7
+**Setup:** Packaged installs on Windows and macOS, no Node on PATH, the extension loaded as in `docs/extension.md` but without its `npm run` step. Run `npm run extension:chrome -- --remove` and `extension:firefox -- --remove` first if a checkout set them up.
+
+- [ ] Every switch off → the popup in each browser says to turn it on in Settings > "Browser extension".
+- [ ] Turn on Chrome, Edge and Firefox (restart Firefox) → Save works in each, with the app open and with it closed.
+- [ ] Windows: Edge off, Chrome on → the note under Edge, and Save still works in Edge.
+- [ ] Update from the previous release that has this, with a browser open → Save works before and after the app restarts, and starts the new version.
+- [ ] Turn each off → the popup can't reach the app; the registry key (Windows) or `net.two_weeks.host.json` (macOS) is gone.
+- [ ] Windows: connect all three and uninstall → no `net.two_weeks.host` key under `HKCU\Software` in `Google\Chrome`, `Microsoft\Edge` or `Mozilla`, and no `two_weeks\browsers` folder.
+- [ ] macOS: open the app from the disk image → "Move two weeks to your Applications folder to connect a browser."
+- [ ] Ubuntu: note whether Save works in the Snap Firefox.
+
+**Not automated:** a real browser, an installed build, an update.
+
 ## Not testable by hand
 
 These IDs have no flow: each needs a state you can't reach from the app or the CLI.
@@ -3537,6 +3554,7 @@ Every `.vue` file under `src/components/` and `src/pages/`, and the flows that r
 | `resume/ValidationPanel.vue` | T-RES-29 |
 | `settings/AboutSettings.vue` | T-ONB-1, T-ONB-3, T-SET-16 |
 | `settings/AiPromptSettings.vue` | T-SET-13 |
+| `settings/BrowserExtensionSettings.vue` | T-CLI-21 |
 | `settings/CalendarSettings.vue` | T-SET-7, T-CLI-11 |
 | `settings/CommandLineSettings.vue` | T-CLI-20 |
 | `settings/DataExportDialog.vue` | T-SET-15 |

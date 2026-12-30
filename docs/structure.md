@@ -6,6 +6,7 @@ Where things live and why. Only the non-obvious parts; file header comments cove
   - `paths.ts` — the only place that resolves paths (db, migrations, prompts, images, vendored tools, notices), packaged vs dev.
   - `window.ts` — the window, its theme, the link guard, and `emit()`, the one way main pushes an `IpcEvents` event. It looks the window up per push, since AI turns and imports outlive a closed window.
   - `commandLine.ts` — `two-weeks` on PATH: Settings' channels and the Windows installer's hooks; the rules are in `src/main/commandLine/` (`docs/cli.md`).
+  - `browserConnections.ts` — the browser extension's way to the installed app: Settings' channels, the start's refresh and the Windows installer's hooks; the rules are in `src/main/browsers/` (`docs/extension.md`).
   - `headless.ts` — the CLI socket, `--headless`, the idle quit, the exit record.
   - `lifecycle.ts` — the phases booting → running → flushing → quitting, which the window, quit and idle handlers ask instead of keeping their own flags.
     - A window wanted mid-quit doesn't open, since it would close within seconds.
@@ -107,7 +108,7 @@ Where things live and why. Only the non-obvious parts; file header comments cove
   - `app.ts` — `initStore`/`reloadScopes`, which load all of them at once and assign only when every read succeeds.
   - `undoable.ts` — builds the create/delete undo entries.
   - Stores call each other inside actions, never at module top level, so their circular imports are safe.
-  - Data reads and writes go through a store. Components call `window.api` directly only for what no other view shares: window and push-event plumbing, opening or revealing a file in the OS, one-off status reads (version, notices, render tools, the resolved folder), putting `two-weeks` on PATH, streams owned by a composable (interview, listing parse, resume chat), a file main builds and saves through its own dialog (the .ics export, the work search report, the data export, the bug report zip, a backup and its restore), opening the log folder, signature images main saves in a letter's folder and the saved ones, font lists and previews, the bug report's diagnostics, and spellcheck.
+  - Data reads and writes go through a store. Components call `window.api` directly only for what no other view shares: window and push-event plumbing, opening or revealing a file in the OS, one-off status reads (version, notices, render tools, the resolved folder), putting `two-weeks` on PATH, connecting browsers, streams owned by a composable (interview, listing parse, resume chat), a file main builds and saves through its own dialog (the .ics export, the work search report, the data export, the bug report zip, a backup and its restore), opening the log folder, signature images main saves in a letter's folder and the saved ones, font lists and previews, the bug report's diagnostics, and spellcheck.
 - `src/drafts/` — each form's editable shape and its conversions to and from the model (`statusDraft.ts`,
   `journalDraft.ts`, `compensationDraft.ts`, ...). Plain modules, no Vue, since `<script setup>` cannot export a
   type and the rules are tested without mounting the form. `src/composables/` holds the renderer logic that

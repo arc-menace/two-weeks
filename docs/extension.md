@@ -1,12 +1,17 @@
 # Browser extension
 
 A Chrome, Edge, Firefox and Safari toolbar button that saves the job listing in the open tab as an
-application (sc-748, Safari sc-749, Chrome and Edge sc-772). A prototype: dev only. `extension/web/` is
+application (sc-748, Safari sc-749, Chrome and Edge sc-772). A prototype: the installed app answers it in
+Chrome, Edge and Firefox (sc-776), but it is in no browser's store yet, and Safari is dev only. `extension/web/` is
 the extension every browser loads, `extension/safari/` the Swift Safari wraps it in,
 `src/cli/nativeHost.ts` what they all talk to,
 `readSentPage` (`src/main/listing/parseListing.ts`) the read.
 
 ## Trying it
+
+With the installed app, turn the browser on in Settings > "Browser extension" and load the extension as below,
+without the `npm run` step. The setup scripts are for the dev app. Both register under one name, so whichever
+was set up last answers: Settings shows a browser the dev app took over as off, and turning it on takes it back.
 
 Each setup script has `-- --remove` to undo it. Run it again after moving the checkout or changing
 node versions: the host script it writes holds both paths.
@@ -60,6 +65,28 @@ so it beats failing the save; a LinkedIn search list saved as a listing is junk 
 find and delete, so the save fails with the read's own message. A rate limit on the listing's own
 request is waited out once first (LinkedIn limits after 3-4 quick requests, and saves come in a
 row), so the popup can sit on "Saving…" for the hold, at most a minute.
+
+**The installed app registers itself, a browser at a time, from Settings** (sc-776, `src/main/browsers/`). Not at
+install, since it writes to other programs' folders and registry keys. There is no saved setting: a browser is
+connected when its registration names this app, so Settings can't disagree with what the browser does. An app
+run on another profile (`TWOWEEKS_USER_DATA`) shares the connections, as the browser starts one CLI for the user.
+
+**The manifest names the shipped CLI itself, with no script around it.** A manifest can't give arguments, so the
+CLI takes the ones a browser adds (`startedByBrowser`) as `native-host`. A `.bat` would have cmd.exe read them.
+
+**On Windows the manifests are in `browsers/` beside Squirrel's `app-<version>` folders**, so the registry keys never
+go stale and an update only rewrites the files. The update hook does that, and each start again in case it
+couldn't; until then the old CLI still starts the newest app (cli.md). The uninstall hook removes keys and folder.
+The keys are checked by searching for our path, not read: `reg.exe` prints in the console's code page, which
+loses other letters in a user name.
+
+**On macOS and Linux a start rewrites a manifest whose CLI is gone**, which is this app before it was moved, and
+leaves one that names a CLI still there, or a source checkout's script. Uninstalling leaves the manifests: macOS
+runs nothing of ours then, and a Linux package's script runs as root, which has no business in each user's home.
+One that names a program that is gone is the same to a browser as no host.
+
+**Edge falls back to Chrome's registration on Windows**, and only Microsoft's Windows docs say so, so Settings says
+it there. Both manifests list the same ids, since Edge may read either.
 
 **The page is trimmed in the tab before it leaves** (`capturePage`): no scripts but JSON-LD and
 `__NEXT_DATA__`, no styles, and no `input`, `textarea`, `select` or `contenteditable` editor, so nothing typed into an
@@ -116,8 +143,12 @@ icon is the app's logo on a light tile, so it shows on a dark toolbar; not one o
 
 ## Known gaps
 
-- Dev only. A packaged app has to register the host itself, which needs the packaged CLI (sc-235);
-  for Safari it would also ship the containing app and write its Application Scripts host.
+- The installed app doesn't connect Safari, which needs it to ship the containing app and write its Application
+  Scripts host (sc-775).
+- Connecting from an installed build hasn't been tried in a browser on any system, nor across an update.
+- Firefox as a Snap or Flatpak reaches hosts through a separate system service, untried
+  (https://bugzilla.mozilla.org/show_bug.cgi?id=1955255). Settings says such a browser may not connect.
+- Chromium, Brave and the beta channels of Chrome and Edge look in folders of their own, which nothing writes to.
 - Not in any browser's store, so Chrome and Edge load it unpacked and Firefox only until it restarts (sc-774).
 - Chrome and Edge were tried on Windows only (159), with the toolbar click sent through DevTools
   (`Extensions.triggerAction`) rather than by hand; Chrome's host was also reached on Linux. macOS is untried.

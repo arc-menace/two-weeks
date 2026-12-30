@@ -356,6 +356,8 @@ export type WindowChannel =
     | 'app:installUpdate'
     | 'app:commandLine'
     | 'app:setCommandLine'
+    | 'app:browserConnections'
+    | 'app:setBrowserConnection'
     | 'dev:logs'
     | 'dev:openLogWindow'
     | 'dev:throttle'

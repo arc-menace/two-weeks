@@ -17,7 +17,7 @@ import { CLI_COMMAND } from '../../shared/commandLine'
 const REPLACED = '.old'
 
 /** Squirrel's folder, from the CLI in its `app-<version>\resources\cli`. */
-const squirrelRoot = (cliExe: string) => path.resolve(cliExe, '..', '..', '..', '..')
+export const squirrelRoot = (cliExe: string) => path.resolve(cliExe, '..', '..', '..', '..')
 export const windowsBin = (cliExe: string) => path.join(squirrelRoot(cliExe), 'bin')
 export const isSquirrelInstall = (cliExe: string) =>
     existsSync(path.join(squirrelRoot(cliExe), 'Update.exe'))

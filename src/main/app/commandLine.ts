@@ -27,7 +27,7 @@ const run = promisify(execFile)
 const HOOK_EDIT_MS = { install: 8000, uninstall: 5000 }
 const EDIT_MS = 30_000
 
-const cliExe = () =>
+export const cliExe = () =>
     path.join(
         process.resourcesPath,
         'cli',
