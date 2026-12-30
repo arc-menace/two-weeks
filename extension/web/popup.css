@@ -64,11 +64,18 @@ p {
 }
 
 .actions {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 0.5rem;
 }
 
+.actions:not([hidden]) + #open {
+    margin-block-start: 0.5rem;
+}
+
 button {
+    width: 100%;
+    margin: 0;
     padding: 0.375rem 0.75rem;
     border: 1px solid var(--border);
     border-radius: 0.375rem;

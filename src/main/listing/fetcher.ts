@@ -16,9 +16,8 @@ export const MAX_HTML_BYTES = 2 * 1024 * 1024
 export const MAX_JSON_BYTES = 2 * 1024 * 1024
 
 export type Fetcher = {
-    /** The raw markup, and where the redirects landed. `optional` is for a page the read can
-     *  do without: a rate limit fails it at once, whatever the fetcher does for the others. */
-    html(url: URL, optional?: 'optional'): Promise<{ source: string; url: string }>
+    /** The raw markup, and where the redirects landed. */
+    html(url: URL): Promise<{ source: string; url: string }>
     page(url: URL): Promise<ListingPage>
     json(url: URL): Promise<unknown>
 }
@@ -56,11 +55,11 @@ export function createFetcher(
     signal: AbortSignal,
     options: Omit<SiteFetchOptions, 'spacing'> = {},
 ): Fetcher {
-    async function get(url: URL, accept: string, spacing: Spacing, optional = false) {
+    async function get(url: URL, accept: string, spacing: Spacing) {
         const response = await siteFetch(
             url,
             { redirect: 'follow', signal, headers: { accept, 'user-agent': userAgent() } },
-            { ...options, spacing, ...(optional ? { onRateLimit: 'fail' as const } : {}) },
+            { ...options, spacing },
         )
         if (!response.ok) {
             await discard(response)
@@ -69,8 +68,8 @@ export function createFetcher(
         return response
     }
 
-    async function html(url: URL, optional?: 'optional') {
-        const response = await get(url, 'text/html,application/xhtml+xml', 'page', !!optional)
+    async function html(url: URL) {
+        const response = await get(url, 'text/html,application/xhtml+xml', 'page')
         const type = response.headers.get('content-type')
         if (type && !/html/i.test(type)) {
             await discard(response)

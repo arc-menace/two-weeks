@@ -731,7 +731,7 @@ filters over the tabbed details panes. The header's view switch swaps both for a
   "Add an application". Cancel and Escape open nothing.
 - APPS-ADD-23: A company that Add creates (APPS-ADD-10) from the read company name gets the company's
   own site as its url when the read found one (on Jobright, Ashby or any board whose JSON-LD names it,
-  on LinkedIn from the Website on the company's public page (sc-748), or from "Read with AI"). A link back to the job board or to a LinkedIn, X or other profile is never
+  or from "Read with AI"). A link back to the job board or to a LinkedIn, X or other profile is never
   used. The url stays empty if the user retyped the name, and an existing company is never changed.
   `two-weeks add --url` does the same unless `--company` is given.
 - APPS-ADD-24: A read fills Travel from the listing's text: "No travel" and "Travel: None" read as 0,
@@ -4662,15 +4662,16 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   app's prompt", plus " and your notes" when it has notes. The own prompt's text is kept, so
   `prompts set` or the Settings switch brings it back. Each `prompts` write changes only that task's
   fields it names, so a change made in the window meanwhile is kept.
-- CLI-195 (sc-748): `native-host` serves the browser extension over native messaging on stdin and
-  stdout and prints nothing else there; with an argument it is a usage error.
+- CLI-209 (sc-748): `native-host` serves the browser extension over native messaging on stdin and
+  stdout and prints nothing else there; with an argument it is a usage error, and with `--version`
+  it prints the version (CLI-207). `--help` lists it as "still in development".
 
 ## Browser extension
 
 A prototype (sc-748), dev only: Firefox, loaded as a temporary add-on after `npm run
 extension:firefox`, and Safari, after `npm run extension:safari` (sc-749) (`docs/extension.md`). Its
 button is "Save to two weeks". The popup is the same in both browsers; "<browser>" is "Firefox" or
-"Safari". Safari hasn't been tried by hand yet (`docs/extension.md`).
+"Safari".
 
 - EXT-1 (sc-748): On a web page, the popup shows the tab's title and "Save" and "Save as applied".
   With the app running and the page not saved it reads "Save this listing to your current job
@@ -4678,14 +4679,16 @@ button is "Save to two weeks". The popup is the same in both browsers; "<browser
   which can take a minute.". Opening the popup never starts the app.
 - EXT-2 (sc-748): "Save" adds an application to the job search the app shows, with a Saved step
   dated today. A listing on a board the app reads itself (APPS-ADD: Greenhouse, Lever, LinkedIn,
-  Jobright, Workday) is read as its pasted url is; any other page is read as the browser has it.
+  Jobright, Workday, Workable, ADP, Flo Recruit, Avature) is read as its pasted url is; any other page is read as the browser has it.
   The popup then reads "Saved <title> — <company> to <search>." (no " — <company>" without one).
   "Save as applied" also adds an Applied step and the message ends ", as applied.". The company is
-  matched or made as the Add modal does (APPS-ADD).
+  matched or made as the Add modal does (APPS-ADD). When the page's url was already on an
+  application, as after "Save again", the message goes on "It was already saved, so you now have it
+  twice."
 - EXT-3 (sc-748): While it saves, both buttons are disabled and the popup reads "Saving…". Closing
   the popup doesn't stop the save.
 - EXT-4 (sc-748): When an application in any job search already has this page's url (trailing slash
-  and `utm_` parameters aside), the popup reads "Already saved as <title> — <company>.", "Save"
+  and `utm_` parameters aside, and a stored url with no scheme read as https), the popup reads "Already saved as <title> — <company>.", "Save"
   becomes "Save again", and "Open two weeks" shows.
 - EXT-5 (sc-748): After a save, "Open two weeks" replaces the save buttons; it opens the app's window
   and closes the popup.
@@ -4697,13 +4700,14 @@ button is "Save to two weeks". The popup is the same in both browsers; "<browser
   in parentheses. In Safari (sc-749) it reads "Couldn't reach two weeks. Set up the connection with
   "npm run extension:safari"." followed by the error in parentheses.
 - EXT-8 (sc-748): Nothing typed into a form on the page is sent to the app: inputs, text areas and
-  selects are left out of the page.
+  selects are left out of the page, and so are rich-text (`contenteditable`) boxes.
 - EXT-9 (sc-748): A LinkedIn or Jobright listing that can't be read isn't saved, and the popup
-  shows the reason, such as "linkedin.com is limiting requests. Try again in 20 seconds." after one
-  wait for the limit to lift.
+  shows the reason, such as "linkedin.com is limiting requests. Try again in 20 seconds." after
+  waiting up to two minutes for the limit to lift.
 - EXT-10 (sc-748): The popup opens reading "Checking two weeks…" until the app answers.
 - EXT-11 (sc-748): Opened while this page's save is still running, the popup reads "Saving…" with
-  both buttons disabled, then shows that save's result.
+  both buttons disabled, then shows that save's result. It never starts a second save: one that ended
+  meanwhile is checked for again, as on opening.
 - EXT-12 (sc-748): A popup that can't reach the extension's background script reads "Something went
   wrong in the extension." followed by the error in parentheses.
 - EXT-13 (sc-749): In Safari, when the host starts but stops without answering, the popup reads "two

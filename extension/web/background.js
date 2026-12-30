@@ -15,7 +15,9 @@ function capturePage() {
     const copy = document.documentElement.cloneNode(true)
     const dropped =
         'script:not([type="application/ld+json"]):not(#__NEXT_DATA__), style, link, svg, ' +
-        'noscript, iframe, canvas, video, audio, input, textarea, select'
+        'noscript, iframe, canvas, video, audio, input, textarea, select, ' +
+        // A rich-text answer box
+        '[contenteditable]:not([contenteditable="false" i])'
     for (const node of copy.querySelectorAll(dropped)) node.remove()
     return { url: location.href, html: copy.outerHTML }
 }
@@ -68,9 +70,16 @@ async function save(applied) {
     return reply
 }
 
+/** The result of a save in flight, or `ended` when it finished first: never starts one. */
+async function join() {
+    const tab = await activeTab()
+    return saving.get(tab?.url)?.reply ?? { ok: true, type: 'ended' }
+}
+
 browser.runtime.onMessage.addListener((message) => {
     if (message.type === 'check') return check()
     if (message.type === 'save') return save(message.applied === true)
+    if (message.type === 'join') return join()
     if (message.type === 'open') return toHost({ type: 'open' })
     return undefined
 })

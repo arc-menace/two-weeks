@@ -120,10 +120,10 @@ export function ParseListingUrl(requestId: string, rawUrl: string): Promise<Pars
 }
 
 /** Counts a read once it settles; a cancelled one says nothing about the board, so it isn't counted. */
-export async function trackListingRead(
+export async function trackListingRead<T extends ParsedListing | null>(
     via: 'parser' | 'ai',
-    read: Promise<ParsedListing | null>,
-): Promise<ParsedListing | null> {
+    read: Promise<T>,
+): Promise<T> {
     try {
         const listing = await read
         if (listing) track('listing read', { with: via, result: 'ok' })
@@ -199,7 +199,11 @@ export async function readSentPage(
     return finish([fromJsonLd(page.structuredData, page.url), fromPage(page, now)])
 }
 
-export async function ParseListingPage(rawUrl: string, html: string): Promise<ParsedListing> {
+export function ParseListingPage(rawUrl: string, html: string): Promise<ParsedListing> {
+    return trackListingRead('parser', parsePage(rawUrl, html))
+}
+
+async function parsePage(rawUrl: string, html: string): Promise<ParsedListing> {
     const url = toSiteUrl(rawUrl)
     if (!url) throw new AppError('errors.listing.parseListing.notWebAddress')
     // Saves come in a row from one board, so a rate limit is waited out once rather than failing the save.

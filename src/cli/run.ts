@@ -43,7 +43,7 @@ const BUILT_INS: Command[] = [
     },
     {
         usage: 'native-host',
-        summary: 'Serve the browser extension over native messaging; the browser runs this',
+        summary: 'Serve the browser extension, still in development; the browser runs this',
         run: notDispatched,
     },
 ]
@@ -302,7 +302,12 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
         return 0
     }
     // Likewise the native messaging stream.
-    if (picked?.usage === 'native-host' && positionals.length === 1 && !values.help) {
+    if (
+        picked?.usage === 'native-host' &&
+        positionals.length === 1 &&
+        !values.help &&
+        !values.version
+    ) {
         if (!deps.serveNativeHost) throw new Error('serveNativeHost is wired by index.ts')
         await deps.serveNativeHost()
         return 0

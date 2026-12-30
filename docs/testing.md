@@ -12,6 +12,8 @@
   `globalSetup.ts` (per-pid temp dir, safe across worktrees). Electron-dependent files `vi.mock('electron')`.
   `clock.ts`: `clockSetup.ts` gives every main test a fresh clock (`src/db/clock.ts`); `useFakeClock(at)` stamps
   rows at a chosen time instead of faking `Date`, and starts fresh, so it can go back where a running clock wouldn't.
+- `test/renderer/extension/` — the browser extension's plain scripts, run from their files with a fake
+  `browser` (`harness.ts`); here for jsdom, though they share nothing with the renderer.
 - `test/renderer/helpers/` — `fakeApi()` (a `window.api` of `vi.fn()`s derived from the contract, plus
   `emit()` for events), `build*` in-memory models, `usePiniaPerTest()` (a fresh pinia with the user loaded, as `initStore()` leaves it before any page mounts), `seedApplicationTrackers()` (trackers
   with the searches and companies they join), `home.ts` (`useHomeClock()` and a seeded search, for suites
