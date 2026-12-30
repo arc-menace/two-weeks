@@ -3,6 +3,7 @@
 import { sql } from 'drizzle-orm'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
+    AddLaterDefaultStatuses,
     CreateApplicationStatusOption,
     DeleteApplicationStatusOption,
     GetAllApplicationStatusOptions,
@@ -32,6 +33,9 @@ import {
     type StatusKind,
     statusUpdateOf,
 } from '../../../src/shared/applicationStatus'
+import { setLanguage } from '../../../src/i18n'
+import '../../../src/i18n/translations'
+import { createSingletonRows } from '../../../src/main/handlers/userHandler'
 import { firstKeys, isOrderKey, keyBetween } from '../../../src/shared/orderKey'
 import * as schema from '../../../src/db/schema'
 import { setupTestDb, writableDb } from '../helpers/db'
@@ -40,6 +44,7 @@ import {
     makeApplicationStatusOption,
     makeApplicationTracker,
     makeApplicationTrackerStatus,
+    makeUser,
     rawRow,
 } from '../helpers/factories'
 
@@ -906,5 +911,80 @@ describe('application status options', () => {
 
             expect((await GetAllApplicationStatusOptions()).map((o) => o.id)).toEqual([fresh.id])
         })
+    })
+})
+
+describe('defaults added after the list was written (SET-123)', () => {
+    afterEach(() => setLanguage(null))
+
+    const names = async () => (await GetAllApplicationStatusOptions()).map((o) => o.status)
+
+    /** A user from a release before the later defaults, with this list. */
+    async function olderUser(options: { status: string; kind: StatusKind | null }[]) {
+        await makeUser()
+        const keys = firstKeys(options.length)
+        return Promise.all(
+            options.map((o, i) => makeApplicationStatusOption({ ...o, sortOrder: keys[i]! })),
+        )
+    }
+
+    it('go after the last offer and rejected statuses, leaving the rest as they were', async () => {
+        const later = ['counter', 'withdrawn']
+        await olderUser(
+            DEFAULT_STATUS_OPTIONS.filter((o) => !later.includes(o.kind!)).map((o) => ({
+                status: `My ${o.status}`,
+                kind: o.kind,
+            })),
+        )
+        const before = await GetAllApplicationStatusOptions()
+
+        await AddLaterDefaultStatuses()
+
+        const after = await GetAllApplicationStatusOptions()
+        expect(after.map((o) => o.kind)).toEqual(DEFAULT_STATUS_OPTIONS.map((o) => o.kind))
+        expect(after.filter((o) => !later.includes(o.kind!))).toEqual(before)
+    })
+
+    it('go last, in order, in a list with neither kind, named in the app language', async () => {
+        await olderUser([{ status: 'Beworben', kind: 'applied' }])
+        setLanguage('de')
+        await AddLaterDefaultStatuses()
+        expect(await names()).toEqual(['Beworben', 'Gegenangebot', 'Zurückgezogen'])
+    })
+
+    it('skip a kind the list has, or had, and a name it uses', async () => {
+        const [, pulled] = await olderUser([
+            { status: 'counteroffer', kind: null },
+            { status: 'Pulled out', kind: 'withdrawn' },
+        ])
+        await DeleteApplicationStatusOption(pulled!.id)
+        await AddLaterDefaultStatuses()
+        expect(await names()).toEqual(['counteroffer'])
+    })
+
+    it('leave an emptied list empty', async () => {
+        await olderUser([])
+        await AddLaterDefaultStatuses()
+        expect(await names()).toEqual([])
+    })
+
+    it('are added once, so one removed stays gone even after its row is purged', async () => {
+        await olderUser([{ status: 'Applied', kind: 'applied' }])
+        await AddLaterDefaultStatuses()
+        await writableDb()
+            .delete(schema.applicationStatusOptionTable)
+            .where(sql`kind = 'withdrawn'`)
+        await AddLaterDefaultStatuses()
+        expect(await names()).toEqual(['Applied', 'Counteroffer'])
+    })
+
+    it('are not offered again to a new user who removed them', async () => {
+        await createSingletonRows()
+        await writableDb()
+            .delete(schema.applicationStatusOptionTable)
+            .where(sql`kind = 'withdrawn'`)
+        const before = await names()
+        await AddLaterDefaultStatuses()
+        expect(await names()).toEqual(before)
     })
 })

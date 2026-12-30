@@ -34,7 +34,7 @@ saved. Everything else on the page saves as soon as you confirm it in its own fo
 
 ## Add events to the timeline
 
-<!-- covers TL-1, TL-2, TL-7..9, TL-13, TL-29, TL-30, TL-33 -->
+<!-- covers TL-1, TL-2, TL-7..9, TL-13, TL-29, TL-30, TL-33, TL-49..51 -->
 
 The timeline is the story of the application, from saving the job to the final answer. It also
 holds what is still ahead of you, so an interview next Tuesday goes on it as soon as you know the
@@ -47,6 +47,9 @@ date. [Home](/guide/home) builds your week from these events.
 4. Add a location if there is one, either an address or a meeting link, and a title of your own if
    the status alone doesn't say enough.
 5. Save.
+
+The buttons under the timeline are a shortcut for what usually comes next, such as an interview or a
+rejection once you have applied. Clicking one opens the same form with the status already picked.
 
 The event takes its place on the timeline by its date. Click any event to see its details, edit it
 or delete it.

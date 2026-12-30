@@ -934,9 +934,10 @@ them after the per-page flows.
 ### T-TL-2: Add and edit events
 
 **Manual:** [ ] · **Automated UI:** Partial — ApplicationTimelineDetails.test
-**Covers:** TL-8, TL-9, TL-10, TL-11, TL-12, TL-13, TL-14, TL-29, TL-30, TL-31, TL-42, TL-45, TL-47
+**Covers:** TL-8, TL-9, TL-10, TL-11, TL-12, TL-13, TL-14, TL-29, TL-30, TL-31, TL-42, TL-45, TL-47, TL-49, TL-50, TL-51
 
 - [ ] On an application whose only step is Saved, click "Add event" → "New event" heading with Cancel and "Add event" on its right; Status prefilled with the first Applied status (its icon and color); Cancel closes without a prompt.
+- [ ] Under the rail: only Saved → an "Applied" pill; after Applied → "Recruiter Screening", "Interview", "Rejected"; after Interview → "Interview", "Offer Received", "Rejected"; after Rejected → none, even with an interview still to come. Click one → "New event" with that status, icon and color; the pills hide until the form closes, and Cancel adds nothing. With an interview still to come, click "Rejected" → "Happened?" is on Yes; "Add event" → the application reads Rejected.
 - [ ] Click "Add event" on another application → editor under the rail; other steps and "Add event" disabled; rail previews the draft where it lands. Status first, then Date (today) beside "Time (optional)" (disabled until a date, hint "No time makes it an all-day event.").
 - [ ] Clear Status → "Add event" disabled. Press Escape → editor closes, nothing saved.
 - [ ] Open again, pick a status → its icon and color copy over; change the Color, pick another status → your color stays.
@@ -2527,13 +2528,14 @@ says so.
 ### T-SET-6: Application statuses
 
 **Manual:** [ ] · **Automated UI:** None — none
-**Covers:** SET-7–10
+**Covers:** SET-7–10, SET-123
 
 - [ ] Rows show color/icon, name and "Counts as". "Add status" → new row form with default color; Add disabled until a name is typed.
 - [ ] Type "Phone screen" → "Counts as" follows the guess (Interview); keep typing "Offer call" → guess changes; pick a kind by hand, then keep typing → stays on your pick. Add.
 - [ ] Edit it: change name, Counts as, icon and color → Save (disabled when the name is emptied). Remove → gone, no confirm. Past timeline events keep their copy.
-- [ ] "Reset to defaults" → "Replace all statuses with the defaults?" with "Reset"/"Cancel". Cancel → unchanged; Reset → Saved, Applied, Recruiter Screening, Interview, Followed up, Offer Received, Offer Accepted, Ghosted, Rejected.
+- [ ] "Reset to defaults" → "Replace all statuses with the defaults?" with "Reset"/"Cancel". Cancel → unchanged; Reset → Saved, Applied, Recruiter Screening, Interview, Followed up, Offer Received, Counteroffer, Offer Accepted, Ghosted, Rejected, Withdrawn.
 - [ ] Remove every status → "No statuses configured. The "Add event" popup still takes free text."; an application's "Add event" still takes free text. Reset to defaults afterwards.
+- [ ] Start this version on data from 1.0.0-beta.7 → Counteroffer sits after the last Offer status and Withdrawn after the last Rejected one, the rest unchanged. Remove Withdrawn, restart → it stays gone.
 
 ### T-SET-7: Default calendar
 
@@ -3125,7 +3127,7 @@ Keep the window open beside the shell where a step says "window".
 
 **Manual:** [ ] · **Automated UI:** None (CLI) — CLI tests: pay.test.ts
 **Covers:** CLI-64–75
-**Setup:** `$A` with no pay; window showing its pay. A Counteroffer status: `two-weeks statuses add Counteroffer`.
+**Setup:** `$A` with no pay; window showing its pay. The default statuses.
 
 - [ ] `two-weeks apps pay $A` → "Nothing to change. Give --base, --bonus, --sign-on, --equity, --period, --currency, --hours, --notes, --yearly, --package or --clear.", exit 2.
 - [ ] `apps pay $A --base 120k-150k --bonus 10% --currency USD` → "Pay set on <id>  …: <pay headline>"; window shows it.

@@ -263,6 +263,7 @@
             "emptyColumn": "No applications"
         },
         "timelineDetails": {
+            "nextEvents": "Suggested next events",
             "noDate": "No date",
             "deleteEvent": "Delete event",
             "deletePrompt": "Delete this event? It comes off the timeline for good.",
@@ -3384,9 +3385,11 @@
                 "interview": "Interview",
                 "followedUp": "Followed up",
                 "offerReceived": "Offer Received",
+                "counteroffer": "Counteroffer",
                 "offerAccepted": "Offer Accepted",
                 "ghosted": "Ghosted",
-                "rejected": "Rejected"
+                "rejected": "Rejected",
+                "withdrawn": "Withdrawn"
             },
             "payKindError": "Only a step that counts as Offer, Counteroffer or Accepted can carry pay. Remove its pay first."
         },

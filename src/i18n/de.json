@@ -263,6 +263,7 @@
             "emptyColumn": "Keine Bewerbungen"
         },
         "timelineDetails": {
+            "nextEvents": "Vorgeschlagene nächste Ereignisse",
             "noDate": "Kein Datum",
             "deleteEvent": "Ereignis löschen",
             "deletePrompt": "Dieses Ereignis löschen? Es verschwindet endgültig von der Zeitleiste.",
@@ -3384,9 +3385,11 @@
                 "interview": "Vorstellungsgespräch",
                 "followedUp": "Nachgefasst",
                 "offerReceived": "Angebot erhalten",
+                "counteroffer": "Gegenangebot",
                 "offerAccepted": "Angebot angenommen",
                 "ghosted": "Geghostet",
-                "rejected": "Abgelehnt"
+                "rejected": "Abgelehnt",
+                "withdrawn": "Zurückgezogen"
             },
             "payKindError": "Nur ein Schritt, der als Angebot, Gegenangebot oder Angenommen zählt, kann ein Gehalt haben. Entferne zuerst das Gehalt."
         },

@@ -112,7 +112,10 @@ function withoutVersion<T extends { version: string }>({
     return rest
 }
 
-export function mapUser(row: typeof schema.userTable.$inferSelect): User {
+export function mapUser({
+    laterStatusesAddedAt: _,
+    ...row
+}: typeof schema.userTable.$inferSelect): User {
     return {
         ...withoutVersion(row),
         objectCreated: parseDate(row.objectCreated),

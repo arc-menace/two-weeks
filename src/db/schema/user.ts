@@ -40,6 +40,9 @@ export const userTable = sqliteTable(
         acceptedTosTimeStamp: text(), //dateTime
         //Set when onboarding's Finish succeeds. Null sends the user back to onboarding.
         onboardingCompletedAt: text(), //dateTime
+        //Set once the statuses that became defaults later were offered to this user's list
+        //(AddLaterDefaultStatuses), so one they delete stays gone. Main's own; not on the model.
+        laterStatusesAddedAt: text(), //dateTime
 
         //an application will be automatically marked as "ghosted" if no updates happen for 30 days.
         //null means that applications are never automatically marked

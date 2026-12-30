@@ -263,6 +263,7 @@
             "emptyColumn": "Aucune candidature"
         },
         "timelineDetails": {
+            "nextEvents": "Prochains événements suggérés",
             "noDate": "Sans date",
             "deleteEvent": "Supprimer l’événement",
             "deletePrompt": "Supprimer cet événement ? Il disparaîtra définitivement de la chronologie.",
@@ -3384,9 +3385,11 @@
                 "interview": "Entretien",
                 "followedUp": "Relancée",
                 "offerReceived": "Offre reçue",
+                "counteroffer": "Contre-offre",
                 "offerAccepted": "Offre acceptée",
                 "ghosted": "Sans réponse",
-                "rejected": "Refusée"
+                "rejected": "Refusée",
+                "withdrawn": "Retirée"
             },
             "payKindError": "Seule une étape qui compte comme Offre, Contre-offre ou Acceptée peut comporter une rémunération. Retirez d’abord sa rémunération."
         },
