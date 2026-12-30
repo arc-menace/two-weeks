@@ -1,5 +1,6 @@
-// The app Safari requires around its extension. Opening it registers the extension; it says
-// whether Safari has it turned on and offers Safari's settings. See docs/extension.md.
+// The app Safari requires around a checkout's extension; the installed app carries its own.
+// Opening it registers the extension; it says whether Safari has it turned on and offers
+// Safari's settings. See docs/extension.md.
 import AppKit
 import SafariServices
 
@@ -16,7 +17,7 @@ func ask(enabled: Bool) {
         : "In Safari, open Settings, turn on Developer > Allow unsigned extensions, then turn on two weeks under Extensions."
     alert.addButton(withTitle: "Open Safari Settings")
     alert.addButton(withTitle: "Close")
-    app.activate()
+    if #available(macOS 14, *) { app.activate() } else { app.activate(ignoringOtherApps: true) }
     guard alert.runModal() == .alertFirstButtonReturn else { return app.terminate(nil) }
     SFSafariApplication.showPreferencesForExtension(withIdentifier: extensionId) { _ in
         DispatchQueue.main.async { app.terminate(nil) }

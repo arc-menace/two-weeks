@@ -128,7 +128,7 @@ describe('a failure', () => {
         [
             'noHost',
             SAFARI,
-            'Couldn\'t reach two weeks. Set up the connection with "npm run extension:safari". (why)',
+            "Couldn't reach two weeks. Check that two weeks is in your Applications folder, quit it and open it again, then try once more. (why)",
         ],
         [
             'noHost',

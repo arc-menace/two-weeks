@@ -2339,6 +2339,7 @@
                 "data": "Daten",
                 "commandLine": "Befehlszeile",
                 "browserExtension": "Browser-Erweiterung",
+                "safariExtension": "Safari-Erweiterung",
                 "support": "Unterstützen",
                 "about": "Über"
             },
@@ -2353,6 +2354,7 @@
                 "data": "Daten",
                 "commandLine": "Befehlszeile",
                 "browserExtension": "Browser-Erweiterung",
+                "safariExtension": "Safari-Erweiterung",
                 "support": "two weeks unterstützen",
                 "about": "Über"
             },
@@ -3125,6 +3127,14 @@
             "moveFirst": "Verschiebe two weeks in deinen Programme-Ordner, um den Befehl two-weeks im Terminal zu verwenden.",
             "package": "Deine Paketverwaltung hat den Befehl two-weeks installiert.",
             "packageBoth": "Deine Paketverwaltung hat den Befehl two-weeks installiert, kurz {name}."
+        },
+        "safariExtensionSettings": {
+            "title": "Stellenanzeigen aus Safari speichern",
+            "hint": "Fügt Safari eine Schaltfläche für two weeks hinzu, die die geöffnete Stellenanzeige speichert. Aktiviere two weeks in den Safari-Einstellungen, die sich öffnen.",
+            "open": "Safari-Einstellungen öffnen …",
+            "unsupported": "Die Safari-Erweiterung gehört zur installierten App.",
+            "moveFirst": "Verschiebe two weeks in deinen Programme-Ordner, um die Safari-Erweiterung zu verwenden.",
+            "oldSafari": "Die Safari-Erweiterung benötigt Safari {needed} oder neuer, und auf diesem Mac ist {version} installiert. Aktualisiere Safari oder macOS, um sie zu verwenden."
         },
         "dataSettings": {
             "importTitle": "Bewerbungen importieren",
@@ -4908,6 +4918,9 @@
             "shortName": "Ein Kurzname besteht aus Kleinbuchstaben, Ziffern, - und _, beginnt mit einem Buchstaben und ist nicht two-weeks.",
             "taken": "„{name}“ startet bereits {file}.",
             "failed": "Der Befehl konnte nicht geändert werden. Der Grund steht im App-Protokoll."
+        },
+        "safariExtension": {
+            "settingsNotOpened": "Die Safari-Einstellungen konnten nicht geöffnet werden. Öffne Safari und sieh unter Einstellungen > Erweiterungen nach."
         },
         "import": {
             "session": {

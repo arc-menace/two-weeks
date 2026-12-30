@@ -254,6 +254,12 @@ jobs:
                   app="$(find out -maxdepth 2 -name '*.app' | head -1)"
                   codesign --verify --deep --strict --verbose=2 "$app"
                   spctl --assess --type execute --verbose "$app"
+                  # Safari ignores an extension without the sandbox, and says nothing
+                  codesign --display --entitlements - --xml "$app/Contents/PlugIns/two weeks.appex" |
+                      grep com.apple.security.app-sandbox >/dev/null
+                  for file in "PlugIns/two weeks.appex/Contents/MacOS/Extension" Resources/safari/settings.node; do
+                      for arch in arm64 x86_64; do lipo "$app/Contents/$file" -verify_arch "$arch"; done
+                  done
 
             - uses: actions/upload-artifact@v7
               with:

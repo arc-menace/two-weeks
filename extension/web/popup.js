@@ -22,8 +22,8 @@ const SETUP = {
         'In the app, turn on Settings > "Browser extension" > "Firefox", then restart Firefox.',
     Edge: 'In the app, turn on Settings > "Browser extension" > "Edge".',
     Chrome: 'In the app, turn on Settings > "Browser extension" > "Chrome".',
-    // Dev only until sc-775
-    Safari: 'Set up the connection with "npm run extension:safari".',
+    // The app sets the connection up as it starts, but only from Applications.
+    Safari: 'Check that two weeks is in your Applications folder, quit it and open it again, then try once more.',
 }[BROWSER]
 
 const named = ({ title, company }) => (company ? `${title} — ${company}` : title)

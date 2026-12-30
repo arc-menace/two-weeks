@@ -1,16 +1,19 @@
 # Browser extension
 
 A Chrome, Edge, Firefox and Safari toolbar button that saves the job listing in the open tab as an
-application (sc-748, Safari sc-749, Chrome and Edge sc-772). A prototype: the installed app answers it in
-Chrome, Edge and Firefox (sc-776), but it is in no browser's store yet, and Safari is dev only. `extension/web/` is
-the extension every browser loads, `extension/safari/` the Swift Safari wraps it in,
-`src/cli/nativeHost.ts` what they all talk to,
+application (sc-748, Safari sc-749, Chrome and Edge sc-772). The Mac app carries the Safari one (sc-775). In
+Chrome, Edge and Firefox it is a prototype: the installed app answers it (sc-776), but it is in no browser's
+store yet. `extension/web/` is the extension every browser loads, `extension/safari/` the native code Safari
+needs around it (`Extension/` its handler, `App/` what the packaged app loads, `DevApp/` a checkout's stand-in
+for the app), `scripts/build-safari-extension.ts` the Safari build, `src/main/browsers/` and `src/main/safari/`
+the app's side, `src/cli/nativeHost.ts` what they all talk to,
 `readSentPage` (`src/main/listing/parseListing.ts`) the read.
 
-## Trying it
+## Trying it from a checkout
 
 With the installed app, turn the browser on in Settings > "Browser extension" and load the extension as below,
-without the `npm run` step. The setup scripts are for the dev app. Both register under one name, so whichever
+without the `npm run` step; Safari's is already in the Mac app, turned on from Settings > "Safari extension". The
+setup scripts are for the dev app. Outside Safari, both register under one name, so whichever
 was set up last answers: Settings shows a browser the dev app took over as off, and turning it on takes it back.
 
 Each setup script has `-- --remove` to undo it. Run it again after moving the checkout or changing
@@ -37,7 +40,8 @@ Safari (macOS, needs Xcode's command line tools):
    Extensions. The first turns off each time Safari quits, and its tab needs Advanced > "Show features
    for web developers".
 
-Then open a job listing and click the two weeks button.
+Then open a job listing and click the two weeks button. If the popup can't reach two weeks, run the setup script
+again: Safari's message is worded for the installed app, which writes the host script as it starts.
 
 The host reaches the dev profile of the checkout it was installed from (cli.md), and Save starts that
 app headless when it isn't running.
@@ -106,11 +110,33 @@ the handler starts it once per message. The read and save logic stays in `native
 browsers. Sandbox exceptions for the repo and the node binary were the other option; they'd still
 leave a started app inside the sandbox.
 
-**The Safari app is built by the setup script with `swiftc`, not an Xcode project.** Two small Swift
-files and two Info.plists the script writes; a `.xcodeproj` would be a large generated file to keep
-in step for no gain while this is dev only. It's signed to run locally, which is why Safari needs
-Allow unsigned extensions. The script copies `extension/web/` in and drops the
-manifest keys only Firefox or Chrome reads.
+**The Safari extension is built with `swiftc`, not an Xcode project.** One small Swift file and an
+Info.plist the script writes; a `.xcodeproj` would be a large generated file to keep in step. The build
+copies `extension/web/` in and drops the manifest keys only Firefox or Chrome reads. A
+checkout's is signed to run locally, which is why Safari needs Allow unsigned extensions.
+
+**The Mac app carries the Safari extension in `Contents/PlugIns`** (sc-775), so there is no App Store listing,
+review or second app. Safari takes a Developer ID signed and notarized one from 18.4. Forge's
+`packageAfterCopy` builds it for each arch and the universal merge joins them. `safariSigning` gives it the
+sandbox entitlement, without which Safari ignores it, and leaves its icons unsigned: osx-sign would sign each
+as if it were code. A local package signs it to run locally.
+
+**Its id is `com.electron.two-weeks.safari`**, since an extension's id starts with its app's. The app's is
+packager's default and can't change now: Squirrel.Mac accepts only an update with the same id. A checkout's
+extension has another id, so both can be in Safari at once.
+
+**The app writes the host script at each start** (`refreshHostScript`), when it isn't already right, pointing at
+the CLI in its own bundle. Updates replace the app in place, so the path outlives them. A copy outside
+Applications writes nothing, or trying a new version from its disk image would leave the installed one's
+extension pointing at a folder that goes away. Deleting the app leaves the script, which then runs nothing.
+
+**A Node addon opens Safari's settings** (`App/settings.m`). Safari answers only the app that carries the
+extension, and only from its main executable: a helper program in the same bundle, even signed with the
+app's id, is refused (`SFErrorDomain` 1). An addon runs in the app's own process. It declares the few
+Node-API calls it uses, whose ABI is stable, rather than fetching Node's headers.
+
+**On Safari before 18.4 Settings says which version is needed** and shows no button, rather than opening a
+list the extension isn't in. Safari updates apart from macOS, so the app asks Safari's own version.
 
 **One web extension for every browser.** They all run `browser.*` and the same MV3 manifest, so the
 popup only names the browser in its messages, by user agent. `background` lists the script twice, as
@@ -151,8 +177,9 @@ icon is the app's logo on a light tile, so it shows on a dark toolbar; not one o
 
 ## Known gaps
 
-- The installed app doesn't connect Safari, which needs it to ship the containing app and write its Application
-  Scripts host (sc-775).
+- No released, notarized build has carried the Safari extension yet. To check on the first one: turning it on
+  with no developer settings, it staying on after Safari restarts and after an app update, and saving with the
+  app open and closed (manual-testing.md, T-EXT-1).
 - Connecting from an installed build hasn't been tried in a browser on any system, nor across an update.
 - Firefox as a Snap or Flatpak reaches hosts through a separate system service, untried
   (https://bugzilla.mozilla.org/show_bug.cgi?id=1955255). Settings says such a browser may not connect.
@@ -160,8 +187,8 @@ icon is the app's logo on a light tile, so it shows on a dark toolbar; not one o
 - Not in any browser's store, so Chrome and Edge load it unpacked and Firefox only until it restarts (sc-774).
 - Chrome and Edge were tried on Windows only (159), with the toolbar click sent through DevTools
   (`Extensions.triggerAction`) rather than by hand; Chrome's host was also reached on Linux. macOS is untried.
-- The Safari build is signed to run locally, so Allow unsigned extensions has to be turned on again
-  each time Safari starts.
+- A checkout's Safari build is signed to run locally, so Allow unsigned extensions has to be turned on
+  again each time Safari starts.
 - In Safari 27.2 a click has checked a page, and saved a LinkedIn listing with the app closed. How long
   Safari waits on a handler through a rate-limit wait is untried, and the handler's framing is checked
   against the real host only by hand.
@@ -181,6 +208,6 @@ icon is the app's logo on a light tile, so it shows on a dark toolbar; not one o
   reads as a page with no listing.
 - A page with no title at all fails with the CLI's wording, "No job title found on the page. Give one
   with --title."
-- Nothing tests the Swift handler or how it is built, only that its names match the setup script's
-  (`nativeHost.test.ts`). The popup and background scripts have tests (`test/renderer/extension/`), but
+- Nothing tests the Swift handler, only that its names match what the app and the setup script use
+  (`nativeHost.test.ts`), and nothing tests the addon. The popup and background scripts have tests (`test/renderer/extension/`), but
   against a faked `browser`, so what a real browser allows is checked by hand.

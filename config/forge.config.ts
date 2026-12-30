@@ -11,10 +11,17 @@ import { FuseV1Options, FuseVersion } from '@electron/fuses'
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { buildCli } from '../scripts/build-cli'
+import {
+    buildSafariExtension,
+    buildSettingsAddon,
+    safariSigning,
+    signLocally,
+} from '../scripts/build-safari-extension'
 import { patchDevAppIcon } from '../scripts/dev-app-icon'
 import { DMG_ICON_SIZE, DMG_ICONS, DMG_WINDOW } from '../scripts/dmg-layout'
 import { writeNpmNotices } from '../scripts/generate-notices'
 import { appIconName, buildChannelFor } from '../src/shared/buildChannel'
+import { SAFARI_EXTENSION_ID } from '../src/shared/safariExtension'
 
 // MakerRpm only checks that the `rpmbuild` binary is on PATH, but building an rpm also
 // needs a populated RPM database. Arch ships rpmbuild without one, so the maker always
@@ -104,7 +111,7 @@ const config: ForgeConfig = {
         ],
         // No extension: packager adds .icns (and the .icon beside it) or .ico.
         icon: appIcon,
-        ...(osxNotarize ? { osxSign: {}, osxNotarize } : {}),
+        ...(osxNotarize ? { osxSign: safariSigning, osxNotarize } : {}),
         ...(windowsSign ? { windowsSign } : {}),
         // A universal build has both arches' prebuilt native packages in each slice (the release workflow
         // installs the x64 ones), identical on both sides, so they are kept as they are instead of merged.
@@ -158,6 +165,14 @@ const config: ForgeConfig = {
                 path.resolve('vendor', target, 'node-LICENSE.txt'),
                 path.join(resources, 'node-notices.txt'),
             )
+            if (platform === 'darwin') {
+                const root = process.cwd()
+                buildSettingsAddon(root, path.join(resources, 'safari', 'settings.node'), arch)
+                const appex = path.join(resources, '..', 'PlugIns', 'two weeks.appex')
+                buildSafariExtension({ root, appex, id: SAFARI_EXTENSION_ID, version, arch })
+                // A release's osxSign signs it with the app
+                if (!osxNotarize) signLocally(appex)
+            }
             cpSync(path.resolve('assets/easter-egg.png'), path.join(resources, 'easter-egg.png'))
         },
     },

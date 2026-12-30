@@ -4,7 +4,7 @@
 import Foundation
 import SafariServices
 
-/// The script `npm run extension:safari` writes into this extension's Application Scripts folder.
+/// The script the app (or `npm run extension:safari`) writes into this extension's Application Scripts folder.
 let hostScript = "two-weeks-host"
 
 func failure(_ kind: String, _ message: String) -> [String: Any] {

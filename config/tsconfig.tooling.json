@@ -9,10 +9,12 @@
         "./*.ts",
         "./*.mts",
         "../scripts/build-cli.ts",
+        "../scripts/build-safari-extension.ts",
         "../scripts/dev-app-icon.ts",
         "../scripts/dmg-layout.ts",
         "../scripts/generate-notices.ts",
         "../scripts/postject.d.ts",
-        "../src/shared/buildChannel.ts"
+        "../src/shared/buildChannel.ts",
+        "../src/shared/safariExtension.ts"
     ]
 }

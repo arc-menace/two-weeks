@@ -3530,16 +3530,17 @@ All controls write immediately unless they have their own Save.
   sidebar (DEV-1) at once.
   On by default in dev builds, off in packaged builds. The choice survives restarts (per machine).
 - SET-35: Settings is split into groups. The rail reads General, Job searches, Statuses, Calendar,
-  Pros & cons, Resume checks, Shortcuts, AI, Data, Support, About; the groups' headings read General, Job
-  searches, Application statuses, Default calendar, Auto pros and cons, Resume checks, Keyboard shortcuts,
-  AI features, Data, Support two weeks, About.
+  Pros & cons, Resume checks, Shortcuts, AI, Data, Command line, Browser extension, Safari extension (macOS only, sc-775), Support,
+  About; the groups' headings read General, Job searches, Application statuses, Default calendar, Auto pros and
+  cons, Resume checks, Keyboard shortcuts, AI features, Data, Command line, Browser extension, Safari extension, Support two weeks, About.
 - SET-36: A rail on the left (nav "Settings sections") lists the groups as dots on a line. The group
   being read is filled in and marked current; it follows scrolling, and at the bottom of the page the
   last group is current.
 - SET-37: Clicking a rail entry scrolls to that group and focuses its heading. It stays current even
   when the group is too near the bottom to reach the top.
 - SET-38: `/settings#<id>` opens Settings at that group. Ids: `general`, `job-searches`, `statuses`,
-  `calendar`, `pros-cons`, `resume-checks`, `shortcuts`, `ai`, `data`, `support`, `about`.
+  `calendar`, `pros-cons`, `resume-checks`, `shortcuts`, `ai`, `data`, `command-line`,
+  `browser-extension`, `safari-extension` (macOS only, sc-775), `support`, `about`.
 - SET-39: When the page's content area is under 768px wide the rail is hidden; a "Jump to section" select
   sticks to the top showing the current group, and picking one jumps there.
 - SET-40: With reduced motion on, jumps land without smooth scrolling.
@@ -3872,6 +3873,13 @@ All controls write immediately unless they have their own Save.
   installed as a Snap or Flatpak may not be able to connect."
 - SET-126 (sc-776): Instead of switches, a dev build reads "Browsers can only connect to the installed app.", and a
   macOS copy outside Applications "Move two weeks to your Applications folder to connect a browser."
+- SET-127 (sc-775): On macOS only, a "Safari extension" group follows "Browser extension". "Save job listings from Safari"
+  has "Open Safari settings…", which opens Safari's settings at the extension, where it is turned on. When that fails
+  it reads "Couldn't open Safari's settings. Open Safari and look under Settings > Extensions."
+- SET-128 (sc-775): Instead of the button, a Mac whose Safari is older than 18.4 shows "The Safari extension needs
+  Safari 18.4 or later, and this Mac has <version>. Update Safari or macOS to use it.", a copy outside Applications
+  "Move two weeks to your Applications folder to use its Safari extension.", and dev "The Safari extension comes with
+  the installed app."
 
 ## Keyboard shortcuts
 
@@ -4724,10 +4732,12 @@ it starting the app. Messages about the app starting go to stderr; a command's o
 
 ## Browser extension
 
-A prototype (sc-748): Chrome and Edge 148 or later, loaded unpacked (sc-772), and Firefox, loaded as a temporary
-add-on. They reach the installed app once connected in Settings (SET-124), and the dev app after `npm run
-extension:chrome` or `npm run extension:firefox`. Safari is dev only, after `npm run extension:safari` (sc-749) (`docs/extension.md`). Its button is "Save to two
-weeks". The popup is the same in every browser; "<browser>" is "Chrome", "Edge", "Firefox" or "Safari".
+Safari's comes with the Mac app and is turned on in Safari's settings (SET-127, sc-775); a checkout sets up its own
+with `npm run extension:safari` (sc-749). Elsewhere it is a prototype (sc-748): Chrome and Edge 148 or later, loaded
+unpacked (sc-772), and Firefox, loaded as a temporary add-on. They reach the installed app once connected in Settings
+(SET-124), and the dev app after `npm run extension:chrome` or `npm run extension:firefox` (`docs/extension.md`). Its
+button is "Save to two weeks". The popup is the same in every browser; "<browser>" is "Chrome", "Edge", "Firefox" or
+"Safari".
 
 - EXT-1 (sc-748): On a web page, the popup shows the tab's title and "Save" and "Save as applied".
   With the app running and the page not saved it reads "Save this listing to your current job
@@ -4753,8 +4763,9 @@ weeks". The popup is the same in every browser; "<browser>" is "Chrome", "Edge",
   extensions read this page." (sc-749 for the browser's name).
 - EXT-7 (sc-748): With the host not set up the popup reads "Couldn't reach two weeks. In the app, turn on
   Settings > "Browser extension" > "Firefox", then restart Firefox." followed by Firefox's own error in
-  parentheses (sc-776). Chrome and Edge read the same with their own name and no restart. In Safari (sc-749) it
-  reads "Couldn't reach two weeks. Set up the connection with "npm run extension:safari"." followed by the error.
+  parentheses (sc-776). Chrome and Edge read the same with their own name and no restart. In Safari (sc-775) it
+  reads "Couldn't reach two weeks. Check that two weeks is in your Applications folder, quit it and open it again,
+  then try once more." followed by the error.
 - EXT-8 (sc-748): Nothing typed into a form on the page is sent to the app: inputs, text areas and
   selects are left out of the page, and so are rich-text (`contenteditable`) boxes.
 - EXT-9 (sc-748): A LinkedIn or Jobright listing that can't be read isn't saved, and the popup
@@ -4769,13 +4780,15 @@ weeks". The popup is the same in every browser; "<browser>" is "Chrome", "Edge",
   wrong in the extension." followed by the error in parentheses.
 - EXT-13 (sc-749): In Safari, when the host starts but stops without answering, the popup reads "two
   weeks didn't answer." followed by the reason in parentheses.
-- EXT-14 (sc-749): Opening "two weeks for Safari" shows "Turn on two weeks in Safari" while the
+- EXT-14 (sc-749): Opening "two weeks for Safari", the app a checkout's setup builds, shows "Turn on two weeks in Safari" while the
   extension is off, and "two weeks is on in Safari" once it's on, with "Open Safari Settings" (opens
   the extension's page in Safari's settings) and "Close". Either button quits the app.
 - EXT-15 (sc-772): In Chrome and Edge the unpacked extension's ID is `kmhnalhjdnhnnlpkpniibebfljnoedad` on
   every computer.
 - EXT-16 (sc-776): A browser connected in Settings (SET-124) also answers the Edge store's copy, whose ID is
   `jbmhiooclijlmdgenhbgidblhplpbfji`. One connected by an older version does after the updated app's first start.
+- EXT-17 (sc-775): The installed app's extension saves with the app open or closed, and still does after an app
+  update, with nothing to set up again.
 
 ## Background behavior
 
