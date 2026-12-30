@@ -1,5 +1,10 @@
 // `docs` documents: listing, reading and writing them, and moving them about the folder.
-import type { DocumentEntry, DocumentFile, TemplateRole } from '../../../shared/documents'
+import {
+    withSettingsOf,
+    type DocumentEntry,
+    type DocumentFile,
+    type TemplateRole,
+} from '../../../shared/documents'
 import { CliError, type Connection } from '../../connection'
 import { day, table } from '../../format'
 import { readText, usageError, type Command, type Output, type Values } from '../../spec'
@@ -71,7 +76,10 @@ export async function newStarter(app: Connection, values: Values) {
 
 export async function writeDocument(app: Connection, path: string, source: string) {
     const content = await readText(source)
-    return written('Saved', await app.call('documents:write', folderPath(path), content))
+    // Read first: the channel recreates a missing document, for the window's open tabs, so a typo would make one.
+    const current = await app.call('documents:read', folderPath(path))
+    const next = withSettingsOf(current.content, content)
+    return written('Saved', await app.call('documents:write', current.path, next))
 }
 
 export async function saveDocumentAs(app: Connection, path: string, source: string) {

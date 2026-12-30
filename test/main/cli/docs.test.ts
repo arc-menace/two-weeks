@@ -203,6 +203,39 @@ describe('each document command goes through the window’s channel', () => {
         expect(listed).not.toContain('Resume')
     })
 
+    it('writes only a document that is there (sc-803)', async () => {
+        const markdown = path.join(testDir(), 'typo.md')
+        await writeFile(markdown, 'Text\n')
+        expect((await failure(() => writeDocument(app, 'Resmue', markdown))).message).toBe(
+            "Couldn't open Resmue: it no longer exists",
+        )
+        expect(existsSync(path.join(root, 'Resmue'))).toBe(false)
+    })
+
+    it("keeps a document's id, kind and settings when the new text leaves them out (sc-803)", async () => {
+        const made = await newDocument(app, 'Letter', { kind: 'cover-letter' })
+        const { id } = made.data as { id: string }
+        const markdown = path.join(testDir(), 'bare.md')
+        for (const text of ['# Bare\n', '---\nkind: cover-letter\n---\n\n# No id\n']) {
+            await writeFile(markdown, text)
+            const saved = await writeDocument(app, 'Letter', markdown)
+            expect(saved.data).toMatchObject({ id, kind: 'cover-letter' })
+        }
+        await writeFile(markdown, '# Bare again\n')
+        await writeDocument(app, 'Letter', markdown)
+        expect((await showDocument(app, 'Letter')).text).toMatch(/\n---\n\n# Bare again\n$/)
+    })
+
+    it("keeps a settings block that doesn't parse, id line and all (sc-803)", async () => {
+        const block = '---\nid: keep-me\nkind: cover-letter\nbad: [\n---\n'
+        await newDocument(app, 'Broken', {})
+        await writeFile(path.join(root, 'Broken', 'document.md'), `${block}\nOld\n`)
+        const markdown = path.join(testDir(), 'bare.md')
+        await writeFile(markdown, 'New\n')
+        await writeDocument(app, 'Broken', markdown)
+        expect((await showDocument(app, 'Broken')).text).toBe(`${block}\nNew\n`)
+    })
+
     it('copies a template under a new name, refusing --kind beside --from', async () => {
         await setTemplate(app, 'Resume', 'default')
         expect((await listDocuments(app, { templates: true })).text).toMatch(

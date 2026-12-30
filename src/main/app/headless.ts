@@ -65,6 +65,7 @@ export async function startCliSocket({ showWindow, lifecycle, flushBeforeQuit }:
     const rpc = await startRpcServer(userData, {
         status: () => ({
             pid: process.pid,
+            version: app.getVersion(),
             packaged: app.isPackaged,
             headless: getMainWindow() === null,
             launchedByCli,

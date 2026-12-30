@@ -74,7 +74,7 @@ async function removePackage(app: Connection, owner: PaySlot) {
 const FIGURE_FLAGS = ['base', 'bonus', 'sign-on', 'equity'] as const
 const FIELD_FLAGS = ['currency', 'hours', 'notes', 'yearly', 'period', ...FIGURE_FLAGS] as const
 const FLAG_LIST =
-    '--base, --bonus, --sign-on, --equity, --period, --currency, --hours, --notes, --yearly, --json or --clear'
+    '--base, --bonus, --sign-on, --equity, --period, --currency, --hours, --notes, --yearly, --package or --clear'
 
 /** "120k-150k" as its two ends; a lone figure is the low end, as typed in the form. */
 function splitRange(text: string): [string, string] {
@@ -112,17 +112,17 @@ async function payFromFlags(
     start: CompensationDraft,
     values: Values,
 ): Promise<CompensationFromDraft | null> {
-    const json = await textFileValue(values, 'json')
+    const json = await textFileValue(values, 'package')
     if (json !== undefined) {
-        if (json === null) usageError('--json takes a file path, or - for stdin')
+        if (json === null) usageError('--package takes a file path, or - for stdin')
         let parsed: unknown
         try {
             parsed = JSON.parse(json)
         } catch {
-            usageError('--json must be a compensation package as JSON')
+            usageError('--package must be a compensation package as JSON')
         }
         if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed))
-            usageError('--json must be a compensation package as JSON')
+            usageError('--package must be a compensation package as JSON')
         // The handler checks the package, as it does for the window.
         return parsed as CompensationFromDraft
     }
@@ -164,12 +164,12 @@ function headlineOf(pkg: Compensation): string {
 
 /** Flags a pay command was given beyond the owner's own. */
 function checkGiven(values: Values, extra: readonly string[] = []) {
-    const given = [...FIELD_FLAGS, 'json', ...extra].filter((f) => values[f] !== undefined)
+    const given = [...FIELD_FLAGS, 'package', ...extra].filter((f) => values[f] !== undefined)
     if (values.clear && given.length) usageError('Give --clear alone')
     if (!values.clear && !given.length) usageError(`Nothing to change. Give ${FLAG_LIST}.`)
     // Before connecting or reading the file, so a mixed command reads no stdin.
-    if (values.json !== undefined && FIELD_FLAGS.some((f) => values[f] !== undefined))
-        usageError('--json is the whole package; leave out the other pay flags')
+    if (values.package !== undefined && FIELD_FLAGS.some((f) => values[f] !== undefined))
+        usageError('--package is the whole package; leave out the other pay flags')
 }
 
 export async function setListingPay(app: Connection, id: string, values: Values): Promise<Output> {
@@ -251,7 +251,7 @@ const PAY_OPTIONS: Options = {
     hours: { type: 'string' },
     notes: { type: 'string' },
     yearly: { type: 'string' },
-    json: { type: 'string' },
+    package: { type: 'string' },
     clear: { type: 'boolean' },
 }
 
@@ -259,7 +259,7 @@ const PAY_HELP =
     "--base <amount|low-high>  --period hour|day|week|month|year|oneTime (the base's)\n" +
     '--bonus <amount|percent%>  --sign-on <amount>  --equity <amount a year>\n' +
     '--currency USD  --hours <a week>  --notes <text>  --yearly <low-high> (your yearly estimate)\n' +
-    '--json <path|-> (the whole package)  --clear (remove it)\n' +
+    '--package <path|-> (the whole package, as JSON)  --clear (remove it)\n' +
     'Figures read as in the form: 150k, 1.2m, 120k-150k. An empty value removes that one.'
 
 export const commands: Command[] = [

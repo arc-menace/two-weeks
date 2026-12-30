@@ -26,6 +26,7 @@ import {
     RestoreDeletedDocument,
     RestoreDocumentVersion,
     SnapshotVersion,
+    VersionsSince,
 } from '../../../src/main/documents/documentVersions'
 import { initHistory, stopHistory } from '../../../src/main/documents/history'
 import { setupTestDb, testDir } from '../helpers/db'
@@ -251,6 +252,81 @@ describe('restoring', () => {
         expect(await readFile(file('jobs/Acme/logo.png'), 'utf8')).toBe('png')
         expect(await ListDeletedDocuments()).toEqual([])
         expect((await DocumentVersions('jobs/Acme'))[0]!.message).toBe('Restored jobs/Acme')
+    })
+
+    async function deleteAndRestore(relative: string) {
+        await DeleteDocument(relative)
+        const [gone] = await ListDeletedDocuments()
+        await RestoreDeletedDocument(gone!.path, gone!.oid)
+    }
+
+    it('keeps the versions from before a delete, through a rename and a second delete (sc-803)', async () => {
+        const first = (await DocumentVersions('jobs/Acme'))[0]!
+        await RenameDocument('jobs/Acme', 'Acme SRE')
+        await deleteAndRestore('jobs/Acme SRE')
+        await WriteDocument('jobs/Acme SRE', '---\nid: a1\n---\n# Edited\n')
+        await deleteAndRestore('jobs/Acme SRE')
+
+        const versions = await DocumentVersions('jobs/Acme SRE')
+        expect(versions.map((v) => [v.message, v.edited])).toEqual([
+            ['Restored jobs/Acme SRE', false],
+            ['Edited jobs/Acme SRE', true],
+            ['Restored jobs/Acme SRE', false],
+            ['Renamed jobs/Acme to jobs/Acme SRE', false],
+            [first.message, true],
+        ])
+        expect(versions.at(-1)).toMatchObject({ oid: first.oid, path: 'jobs/Acme' })
+        expect((await VersionsSince('jobs/Acme SRE', first.oid))?.path).toBe('jobs/Acme')
+    })
+
+    it("doesn't give a new document the versions of a deleted one with its name (sc-803)", async () => {
+        const first = (await DocumentVersions('jobs/Acme'))[0]!
+        await DeleteDocument('jobs/Acme')
+        const deletion = await SnapshotVersion('Master')
+        await doc('jobs/Acme', '---\nid: other\n---\n# Another\n')
+
+        expect(await DocumentVersions('jobs/Acme')).toHaveLength(1)
+        expect(await VersionsSince('jobs/Acme', first.oid)).toBeNull()
+        expect(await VersionsSince('jobs/Acme', deletion)).toBeNull()
+    })
+
+    it('lists a deleted document whose name was reused right away (sc-803)', async () => {
+        await DeleteDocument('jobs/Acme')
+        await doc('jobs/Acme', '---\nid: other\n---\n# Another\n')
+        expect(await DocumentVersions('jobs/Acme')).toHaveLength(1)
+
+        await DeleteDocument('jobs/Acme')
+        await doc('Unrelated', '# Unrelated\n')
+        const [gone] = await ListDeletedDocuments()
+        expect(gone!.path).toBe('jobs/Acme')
+        await RestoreDeletedDocument(gone!.path, gone!.oid)
+        expect(await readFile(file('jobs/Acme/document.md'), 'utf8')).toContain('# Another')
+    })
+
+    it('brings back what was written just before the delete (sc-803)', async () => {
+        await WriteDocument('jobs/Acme', '---\nid: a1\n---\n# Last words\n')
+        await DeleteDocument('jobs/Acme')
+
+        const [gone] = await ListDeletedDocuments()
+        await RestoreDeletedDocument(gone!.path, gone!.oid)
+        expect(await readFile(file('jobs/Acme/document.md'), 'utf8')).toContain('# Last words')
+    })
+
+    it('lists a document renamed just before the delete under its new name (sc-803)', async () => {
+        await RenameDocument('jobs/Acme', 'Acme SRE')
+        await DeleteDocument('jobs/Acme SRE')
+
+        expect((await ListDeletedDocuments()).map((d) => d.path)).toEqual(['jobs/Acme SRE'])
+    })
+
+    it("still deletes when what is pending can't be committed", async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        await WriteDocument('jobs/Acme', '# New')
+        failNextCommit()
+        await DeleteDocument('jobs/Acme')
+        expect(existsSync(file('jobs/Acme'))).toBe(false)
+        expect(warn).toHaveBeenCalled()
+        warn.mockRestore()
     })
 
     it('lists two deletes in the same second newest first, by log order (sc-552)', async () => {

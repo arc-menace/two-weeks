@@ -373,7 +373,7 @@ export function noteHistory(folder: string, paths: string[], change?: HistoryCha
 /** Changes the watcher saw other programs make. */
 export function noteOutsideEdits(folder: string, changes: DocumentChange[]) {
     const repo = repoFor(folder)
-    if (!repo) return
+    if (!repo || !changes.length) return
     for (const change of changes) {
         if (change.type === 'renamed')
             repo.notes.push({
@@ -551,7 +551,7 @@ export async function OldestInHistory(folder: string, documents: string[]) {
 
 /**
  * The commits that changed the document folder `document`'s app files, newest first, through renames
- * (docs/documents.md), and the folder it had at the last; stops before `until`, null when `until` isn't there.
+ * and deletes it came back from (docs/documents.md), and the folder it had at the last; stops before `until`, null when `until` isn't there.
  */
 export function DocumentWalk(
     folder: string,
@@ -568,13 +568,19 @@ export function DocumentWalk(
                 : DOCUMENT_FILES.map(() => null)
         const out: DocumentVersion[] = []
         let current = document
+        // Set while going back over the commits between a delete and the restore: the restored `document.md`.
+        let restored: string | null = null
         for (const c of all) {
-            if (c.oid === until) return { versions: out, path: current }
+            if (c.oid === until && !restored) return { versions: out, path: current }
             const now = await files(c.oid, current)
-            if (!now[0]) {
-                // Not there yet at this path; only fine before anything was found.
-                if (out.length) break
-                continue
+            // Not there yet at this path, or deleted.
+            if (!now[0]) continue
+            if (restored) {
+                // Another document that had this path isn't this one's past.
+                if (!(await trees.sameDocument(restored, c.oid, [current]))) break
+                out.at(-1)!.edited = now[0] !== restored
+                restored = null
+                if (c.oid === until) return { versions: out, path: current }
             }
             let before: string | null = null
             if (c.parent)
@@ -602,7 +608,7 @@ export function DocumentWalk(
                     path: current,
                     edited,
                 })
-            if (!was[0]) return until ? null : { versions: out, path: current }
+            if (!was[0]) restored = now[0]
             current = before ?? current
         }
         return until ? null : { versions: out, path: current }

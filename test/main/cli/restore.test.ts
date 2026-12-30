@@ -3,10 +3,12 @@ import { mkdtemp } from 'node:fs/promises'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { restore } from '../../../src/cli/commands/restore'
+import { deleteStatus } from '../../../src/cli/commands/settings'
 import { CliError, connect, type Connection } from '../../../src/cli/connection'
 import { startRpcServer, type RpcServer } from '../../../src/rpc/server'
 import { setupTestDb, testDir } from '../helpers/db'
 import {
+    makeApplicationStatusOption,
     makeApplicationTracker,
     makeApplicationTrackerStatus,
     makeCompany,
@@ -112,5 +114,33 @@ describe('restore', () => {
         await app.call('applicationTrackerStatus:delete', a!.id)
         await restore(app, 'step', a!.id, {})
         expect(await order()).toEqual(['A', 'B', 'C'])
+    })
+
+    it('lists both when a name given to delete is two statuses (sc-803)', async () => {
+        const [a, b] = [
+            await makeApplicationStatusOption({ status: 'Applied' }),
+            await makeApplicationStatusOption({ status: 'applied' }),
+        ]
+        await expect(deleteStatus(app, 'Applied')).rejects.toThrow(
+            `Applied matches more than one status:\n  ${a.id}  Applied\n  ${b.id}  applied`,
+        )
+        await deleteStatus(app, b.id.slice(0, 8))
+        expect((await deleteStatus(app, 'Applied')).text).toContain('Deleted')
+    })
+
+    it('points out a status with the same name, as a reset leaves (sc-803)', async () => {
+        const old = await makeApplicationStatusOption({ status: 'Applied' })
+        await app.call('applicationStatusOption:delete', old.id)
+        expect((await restore(app, 'status', old.id, {})).text).toBe(
+            `Restored status ${old.id.slice(0, 8)}`,
+        )
+
+        await app.call('applicationStatusOption:delete', old.id)
+        const live = await makeApplicationStatusOption({ status: 'applied' })
+        const again = await restore(app, 'status', old.id, {})
+        expect(again.data).toMatchObject({ duplicateOf: live.id })
+        expect(again.text).toBe(
+            `Restored status ${old.id.slice(0, 8)}\nThere is another status named "applied". To remove it: two-weeks statuses delete ${live.id.slice(0, 8)}`,
+        )
     })
 })

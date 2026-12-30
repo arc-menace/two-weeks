@@ -204,10 +204,14 @@ export async function DeleteDocument(relative: string) {
     try {
         const info = await lstat(absolute)
         if (!info.isDirectory()) assertMarkdown(segments)
+        // Or a restore would miss edits and renames from the last quiet spell.
+        await commitHistorySoon(folder)
         await own(folder, [segments], () => documentStore().options.trash(absolute))
     } catch (err) {
         throw fsError(err, 'delete', label)
     }
+    // Or a new document at this path would land in the same commit and read as an edit of this one.
+    await commitHistorySoon(folder)
 }
 
 /** The absolute path of a document or file in the folder, for showing it in the OS file manager. */

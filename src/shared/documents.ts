@@ -264,6 +264,19 @@ export function withDocumentId(content: string, id: string) {
 }
 
 /**
+ * `content` as the new text of the document `current` holds: with no front matter it keeps
+ * `current`'s, and with one that has no `id` it keeps the id, so links and history follow it.
+ */
+export function withSettingsOf(current: string, content: string) {
+    const { id } = parseFrontMatter(current)
+    if (FRONT_MATTER.test(content)) return id ? withDocumentId(content, id) : content
+    const block = FRONT_MATTER.exec(current)?.[0]
+    // One that doesn't parse stays too, since it can still hold the id once its typo is fixed.
+    if (!block) return content
+    return `${block.replace(/\r?\n$/, '')}\n\n${content.replace(/^\uFEFF?(?:\r?\n)*/, '')}`
+}
+
+/**
  * A top-level `key:` line: a quoted key as YAML allows, or a plain one up to its `: `. A plain
  * key may start with `-`, `?` or `:` only before a non-space, so `- item` and `? key` aren't keys.
  */

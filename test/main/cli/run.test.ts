@@ -9,7 +9,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it, vi } from 'vitest'
 import { CliError, type AppStart, type Connection } from '../../../src/cli/connection'
-import { runCli, type CliDeps } from '../../../src/cli/run'
+import { DATA_COMMANDS, GLOBAL_OPTIONS, runCli, type CliDeps } from '../../../src/cli/run'
 import type { Command } from '../../../src/cli/spec'
 import type { AppStatus } from '../../../src/rpc/protocol'
 import type { LastExit } from '../../../src/rpc/paths'
@@ -66,6 +66,7 @@ async function cli(argv: string[], setup: Setup = {}) {
     })
     const deps: CliDeps = {
         flavor: setup.flavor ?? 'dev',
+        version: '9.9.9',
         connect: connect as CliDeps['connect'],
         peekLastExit: vi.fn(() => setup.lastExit ?? null),
         out: (text) => out.push(text),
@@ -182,11 +183,64 @@ describe('help', () => {
     })
 })
 
+describe('--version', () => {
+    it("prints the CLI's version without connecting, after a command too", async () => {
+        for (const argv of [['--version'], ['apps', 'list', '--version'], ['mcp', '--version']]) {
+            const r = await cli(argv)
+            expect(r.code).toBe(0)
+            expect(r.stdout).toBe('two-weeks 9.9.9')
+            expect(r.connect).not.toHaveBeenCalled()
+        }
+        expect((await cli(['--version', '--json'])).json().data).toEqual({ version: '9.9.9' })
+    })
+
+    it('is in the full help only', async () => {
+        const { commands } = specs()
+        expect((await cli([], { commands })).stdout).toContain('two-weeks --version')
+        expect((await cli(['x', '--help'], { commands })).stdout).not.toContain('--version')
+    })
+})
+
+describe("the app's version in status", () => {
+    it('has its own line, left out for an app too old to say', async () => {
+        const known = await cli(['status'], { connection: fakeConnection({ version: '1.2.3' }) })
+        expect(known.stdout).toMatch(/\.\nVersion: 1\.2\.3\nDatabase: /)
+        expect((await cli(['status'])).stdout).toMatch(/\.\nDatabase: /)
+    })
+})
+
+describe('flags every command takes', () => {
+    it("aren't hidden by a command's own flag, so --json always answers as JSON (sc-803)", () => {
+        const hiding = DATA_COMMANDS.filter((c) =>
+            Object.keys(c.options ?? {}).some((name) => name in GLOBAL_OPTIONS),
+        )
+        expect(hiding.map((c) => c.usage)).toEqual([])
+    })
+})
+
 describe('usage errors', () => {
+    it("point to a group's help when only its first word is known", async () => {
+        const { commands } = specs()
+        const r = await cli(['things', 'bogus'], { commands })
+        expect(r.code).toBe(2)
+        expect(r.stderr).toBe(
+            'Unknown command: things bogus\nRun `two-weeks things --help` for the things commands.',
+        )
+    })
+
+    it('stay short for an unknown flag with no command', async () => {
+        const r = await cli(['--bogus'])
+        expect(r.code).toBe(2)
+        expect(r.stderr).toMatch(/Run `two-weeks --help` for every command\.$/)
+        expect(r.stderr).not.toContain('Usage:')
+    })
+
     it('refuse an unknown command with exit 2 before connecting', async () => {
         const r = await cli(['bogus', 'thing'])
         expect(r.code).toBe(2)
-        expect(r.stderr).toMatch(/^Unknown command: bogus thing\n\nUsage: two-weeks/)
+        expect(r.stderr).toBe(
+            'Unknown command: bogus thing\nRun `two-weeks --help` for every command.',
+        )
         expect(r.stdout).toBe('')
         expect(r.connect).not.toHaveBeenCalled()
     })
@@ -207,6 +261,24 @@ describe('usage errors', () => {
         expect(r.connect).not.toHaveBeenCalled()
     })
 
+    it('refuse an extra positional on status, open and quit too (sc-803)', async () => {
+        for (const name of ['status', 'open', 'quit']) {
+            const r = await cli([name, 'extra'])
+            expect(r.code).toBe(2)
+            expect(r.stderr).toMatch(/^Unexpected argument: extra/)
+            expect(r.connect).not.toHaveBeenCalled()
+        }
+    })
+
+    it("take a flag's text that starts with a dash, but not another flag as its value (sc-803)", async () => {
+        const { commands, runs } = specs()
+        const r = await cli(['things', 'list', '--tag', '- built it', '--all'], { commands })
+        expect(r.code).toBe(0)
+        expect(runs.list.mock.calls[0]![2]).toMatchObject({ tag: ['- built it'], all: true })
+        for (const flag of ['--all', '--tag=two words', '-t=two words'])
+            expect((await cli(['things', 'list', '--tag', flag], { commands })).code).toBe(2)
+    })
+
     it("refuse a flag the command doesn't take, with that command's usage", async () => {
         const { commands } = specs()
         const r = await cli(['things', 'show', 'abcd', '--bogus'], { commands })
@@ -215,14 +287,6 @@ describe('usage errors', () => {
         expect(r.stderr).toContain('things show <id> [section]')
         expect(r.stderr).not.toContain('things list')
         expect(r.connect).not.toHaveBeenCalled()
-    })
-
-    it('show every command after a bad flag when no command was picked', async () => {
-        const { commands } = specs()
-        const r = await cli(['--bogus'], { commands })
-        expect(r.code).toBe(2)
-        expect(r.stderr).toContain('things list')
-        expect(r.stderr).toContain('x y <id>')
     })
 
     it('refuse a string flag given no value', async () => {

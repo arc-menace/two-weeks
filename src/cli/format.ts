@@ -23,8 +23,17 @@ export function resolveId<T extends { id: string }>(
     const matches = rows.filter((r) => r.id.startsWith(given.toLowerCase()))
     if (matches.length === 1) return matches[0]!
     if (matches.length === 0) throw new CliError(`No ${label} with id ${given}`)
+    throw severalMatch(matches, given, label, describe)
+}
+
+function severalMatch<T extends { id: string }>(
+    matches: readonly T[],
+    given: string,
+    label: string,
+    describe: (row: T) => string,
+) {
     const list = matches.map((r) => `  ${r.id}  ${describe(r)}`).join('\n')
-    throw new CliError(`${given} matches more than one ${label}:\n${list}`)
+    return new CliError(`${given} matches more than one ${label}:\n${list}`)
 }
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -82,6 +91,8 @@ export function byNameOrId<T extends { id: string }>(
     const key = given.trim().toLowerCase()
     const named = rows.filter((r) => nameOf(r).toLowerCase() === key)
     if (named.length === 1) return named[0]!
+    if (named.length > 1 && !rows.some((r) => r.id.startsWith(key)))
+        throw severalMatch(named, given, label, nameOf)
     return resolveId(rows, given, label, nameOf)
 }
 

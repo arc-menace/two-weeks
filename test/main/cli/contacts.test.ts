@@ -203,11 +203,11 @@ describe('what show lists', () => {
         expect(text).toContain(`  ${shortId(job.id)}  Engineer  (manager)`)
     })
 
-    it('falls back to the id when two contacts share the full name', async () => {
+    it('lists both when two contacts share the full name', async () => {
         await makeContact()
         await makeContact()
-        expect((await failure(() => showContact(app, 'Priya Shah'))).message).toBe(
-            'No contact with id Priya Shah',
+        expect((await failure(() => showContact(app, 'Priya Shah'))).message).toMatch(
+            /^Priya Shah matches more than one contact:\n {2}\S+ {2}Priya Shah\n {2}\S+ {2}Priya Shah$/,
         )
     })
 })

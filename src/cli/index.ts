@@ -34,15 +34,17 @@ async function mcpNotice() {
     }
 }
 
+const version = SHIPPED_VERSION ?? sourceVersion()
+
 void runCli(process.argv.slice(2), {
     flavor,
+    version,
     connect,
     peekLastExit,
     out: (text) => console.log(text),
     err: (text) => console.error(text),
     serveMcp: () => {
         reserveStdin()
-        const version = SHIPPED_VERSION ?? sourceVersion()
         const deps = {
             flavor,
             connect,

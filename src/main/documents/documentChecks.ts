@@ -11,6 +11,7 @@ import {
 import { parseFrontMatter } from '../../shared/documents'
 import { GetApplicationTracker } from '../handlers/applicationTrackerHandler'
 import { notFound } from '../handlers/shared'
+import { loadPdfjs } from '../pdfjs'
 import { GetUser } from '../handlers/userHandler'
 import { RenderSaved } from '../render/renderDocument'
 import { ReadDocument } from './documentFiles'
@@ -21,8 +22,7 @@ export async function CheckDocument(relative: string, trackerId: string | null) 
     const { content } = await ReadDocument(relative)
     const rendered = await RenderSaved(relative)
     const bytes = new Uint8Array(await readFile(rendered.pdfPath))
-    // Loaded on first use, like resume import's: pdf.js is large.
-    const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs')
+    const pdfjs = await loadPdfjs()
     // The readable text check reports a PDF that can't be read.
     const pdf = await readPdfForChecks(pdfjs, bytes).catch(() => null)
     const user = await GetUser()

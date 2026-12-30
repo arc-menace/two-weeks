@@ -8,22 +8,27 @@ import type { PaySlot, TrashEntity, TrashEntry } from '../../models'
 
 const SEP = sql.raw(`' · '`)
 
+// Aliased, since the outer query can be on the same table: unaliased, `id = id` compares a row
+// with itself and every label is the first row's (sc-803).
+const labelTracker = alias(s.applicationTrackerTable, 'label_tracker')
+const labelContact = alias(s.contactTable, 'label_contact')
+
 /** The job title of the application `trackerId` names, with its company. */
 function trackerTitle(trackerId: SQLiteColumn | SQL) {
-    const tracker = s.applicationTrackerTable
+    const tracker = labelTracker
     const listing = s.jobListingTable
     const company = s.companyTable
     return sql<string | null>`(select ${listing.jobTitle} || coalesce(${SEP} || ${company.name}, '')
-        from ${tracker} join ${listing} on ${listing.id} = ${tracker.jobListingId}
+        from ${s.applicationTrackerTable} as ${tracker} join ${listing} on ${listing.id} = ${tracker.jobListingId}
         left join ${company} on ${company.id} = ${listing.companyId}
         where ${tracker.id} = ${trackerId})`
 }
 
 function contactName(contactId: SQLiteColumn) {
-    const c = s.contactTable
+    const c = labelContact
     return sql<
         string | null
-    >`(select ${c.firstName} || coalesce(' ' || ${c.lastName}, '') from ${c} where ${c.id} = ${contactId})`
+    >`(select ${c.firstName} || coalesce(' ' || ${c.lastName}, '') from ${s.contactTable} as ${c} where ${c.id} = ${contactId})`
 }
 
 const withTracker = (label: SQL | SQLiteColumn, trackerId: SQLiteColumn) =>

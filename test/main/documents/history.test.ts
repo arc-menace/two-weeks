@@ -23,8 +23,13 @@ import {
     WriteDocument,
 } from '../../../src/main/documents/documentFiles'
 import { IndexDocuments } from '../../../src/main/documents/documentListing'
-import { initDocumentStore, stopWatching } from '../../../src/main/documents/documentStoreState'
+import {
+    initDocumentStore,
+    own,
+    stopWatching,
+} from '../../../src/main/documents/documentStoreState'
 import { NewFromTemplate } from '../../../src/main/documents/documentTemplates'
+import { asOutsideWriter } from '../../../src/main/documents/folderWatchers'
 import { WatchResumeFolder } from '../../../src/main/documents/resumeFolders'
 import {
     CommitHistoryNow,
@@ -189,6 +194,47 @@ describe('outside edits', () => {
         await CommitHistoryNow(root)
 
         expect((await messages())[0]).toBe('Edited jobs/Acme (outside edit)')
+    })
+
+    it("reports a CLI write to the window but doesn't call it an outside edit (sc-803)", async () => {
+        await CommitHistoryNow(root)
+        await WatchResumeFolder()
+        await HistoryLog(root)
+
+        await asOutsideWriter(() => WriteDocument('Master', '# From the CLI'))
+        await asOutsideWriter(() => RenameDocument('jobs/Acme', 'Acme SRE'))
+        await vi.waitFor(
+            () =>
+                expect(outsideBatches.flat()).toEqual(
+                    expect.arrayContaining([
+                        { type: 'changed', path: 'Master' },
+                        { type: 'renamed', from: 'jobs/Acme', to: 'jobs/Acme SRE' },
+                    ]),
+                ),
+            { timeout: 5000 },
+        )
+        await CommitHistoryNow(root)
+
+        const [latest] = await HistoryLog(root)
+        expect(latest!.message).toContain('Renamed jobs/Acme to jobs/Acme SRE')
+        expect(latest!.message).toContain('Edited Master')
+        expect(latest!.message).not.toContain('outside edit')
+    })
+
+    it('knows a CLI write whose path was typed in another case than the disk has (sc-803)', async () => {
+        await CommitHistoryNow(root)
+        await WatchResumeFolder()
+        await HistoryLog(root)
+
+        await asOutsideWriter(() =>
+            own(root, [['jobs', 'acme']], () => writeFile(file('jobs/Acme/document.md'), '# CLI')),
+        )
+        await vi.waitFor(() => expect(outsideBatches.flat()).not.toHaveLength(0), {
+            timeout: 5000,
+        })
+        await CommitHistoryNow(root)
+
+        expect((await messages())[0]).not.toContain('outside edit')
     })
 
     it("doesn't take an app save made while the watcher starts for an outside edit (sc-442)", async () => {

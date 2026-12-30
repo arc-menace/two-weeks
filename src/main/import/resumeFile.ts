@@ -4,6 +4,7 @@ import { readFile, stat } from 'node:fs/promises'
 import { basename, extname } from 'node:path'
 import { formatNumber, type MessageKey } from '../../i18n'
 import { AppError } from '../handlers/shared'
+import { loadPdfjs } from '../pdfjs'
 import { readPdf } from '../../shared/openResume'
 import { groupTextItemsIntoLines } from '../../shared/openResume/group-text-items-into-lines'
 import {
@@ -14,8 +15,7 @@ import {
 } from '../../shared/resumeImport'
 
 async function pdfText(bytes: Uint8Array) {
-    // Loaded on first use: pdf.js is large and only this and the checks need it.
-    const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs')
+    const { getDocument } = await loadPdfjs()
     const task = getDocument({ data: bytes, fontExtraProperties: true, verbosity: 0 })
     try {
         const { textItems } = await readPdf(await task.promise, [])

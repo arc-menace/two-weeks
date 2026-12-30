@@ -34,8 +34,14 @@ export type FolderWatchers = ReturnType<typeof createFolderWatchers>
 
 const outsideWrite = new AsyncLocalStorage<true>()
 
-/** Runs `fn` as another program: its folder writes skip `own`, so the watcher
- *  reports them to the window and history notes them as outside edits. For the CLI. */
+/** How long after a CLI write the watcher's report of it is still taken for that write. */
+const CLI_WRITE_MS = 5000
+
+/** A path as typed and as the disk has it can differ in case and Unicode form (Windows, macOS). */
+const samePath = (p: string) => p.normalize('NFC').toLowerCase()
+
+/** Runs `fn` with its folder writes reported to the window by the watcher, as another
+ *  program's are; history still notes them as the app's own. For the CLI. */
 export function asOutsideWriter<T>(fn: () => Promise<T>) {
     return outsideWrite.run(true, fn)
 }
@@ -74,6 +80,20 @@ export function createFolderWatchers(options: FolderWatchersOptions = {}) {
     let listing: Promise<void> | null = null
     /** Folders whose watcher is being installed. A write there waits, or the first walk's snapshot would diff it as another program's (sc-442). */
     const installing = new Map<string, { done: Promise<void>; release: () => void }>()
+    /** Recent CLI writes, so history doesn't label the watcher's reports of them outside edits. */
+    let cliWrites: { folder: string; paths: string[]; until: number }[] = []
+
+    function isCliWrite(folder: string, change: DocumentChange) {
+        const changed = change.type === 'renamed' ? [change.from, change.to] : [change.path]
+        const now = Date.now()
+        cliWrites = cliWrites.filter((w) => w.until > now)
+        const written = cliWrites
+            .filter((w) => w.folder === folder)
+            .flatMap((w) => w.paths.map(samePath))
+        return changed
+            .map(samePath)
+            .every((c) => written.some((p) => c === p || c.startsWith(`${p}/`)))
+    }
 
     function releaseInstalling(keep: (folder: string) => boolean = () => false) {
         for (const [folder, gate] of installing)
@@ -115,7 +135,10 @@ export function createFolderWatchers(options: FolderWatchersOptions = {}) {
             const next = await watchFolder(
                 folder,
                 (changes) => {
-                    noteOutsideEdits(folder, changes) // sc-155
+                    noteOutsideEdits(
+                        folder,
+                        changes.filter((c) => !isCliWrite(folder, c)),
+                    ) // sc-155
                     const mount = watchedMounts.get(folder) ?? null
                     hooks.onChanges(
                         folder,
@@ -182,7 +205,18 @@ export function createFolderWatchers(options: FolderWatchersOptions = {}) {
          * watcher doesn't report it, and notes it for history. Never nest these.
          */
         async own<T>(folder: string, paths: string[], change: () => Promise<T>) {
-            if (outsideWrite.getStore()) return change()
+            if (outsideWrite.getStore()) {
+                // Listed before the change too, since the watcher can report a slow one before it ends.
+                const write = { folder, paths, until: Infinity }
+                cliWrites.push(write)
+                try {
+                    const result = await change()
+                    noteHistory(folder, paths)
+                    return result
+                } finally {
+                    write.until = Date.now() + CLI_WRITE_MS
+                }
+            }
             const deadline = Date.now() + (options.writeHoldMs ?? WRITE_HOLD_MS)
             // Loops since a later watch call can start while this one waits.
             for (

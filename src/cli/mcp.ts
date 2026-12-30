@@ -2,6 +2,7 @@
 // command, each answering with what `--json` prints. See docs/cli.md.
 import { readFile } from 'node:fs/promises'
 import type { Readable, Writable } from 'node:stream'
+import { StringDecoder } from 'node:string_decoder'
 import type { AppFlavor } from '../rpc/paths'
 import { errorBody, failureOf, type AppStart, type Connected } from './connection'
 import { checkArity, isVariadic, pathOf, placeholders, type Command, type Values } from './spec'
@@ -239,9 +240,11 @@ export async function serveMcp(deps: McpDeps, input: Readable, output: Writable)
     const send = (response: object | null) => {
         if (response) output.write(`${JSON.stringify(response)}\n`)
     }
+    // Holds back a character split across chunks.
+    const decoder = new StringDecoder('utf8')
     let buffered = ''
     for await (const chunk of input) {
-        buffered += String(chunk)
+        buffered += typeof chunk === 'string' ? chunk : decoder.write(chunk as Buffer)
         let newline: number
         while ((newline = buffered.indexOf('\n')) >= 0) {
             const line = buffered.slice(0, newline).trim()
