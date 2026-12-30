@@ -24,8 +24,10 @@ const day = (year: number, month: number, date: number) => new Date(year, month 
 let jobSearchId = ''
 beforeEach(async () => {
     jobSearchId = (await makeJobSearch({ name: 'Spring' })).id
-    const keys = firstKeys(DEFAULT_STATUS_OPTIONS.length)
-    for (const [i, option] of DEFAULT_STATUS_OPTIONS.entries()) {
+    // No Withdrawn, so a fixture has a status the user's list lacks
+    const options = DEFAULT_STATUS_OPTIONS.filter((o) => o.kind !== 'withdrawn')
+    const keys = firstKeys(options.length)
+    for (const [i, option] of options.entries()) {
         await makeApplicationStatusOption({ ...option, sortOrder: keys[i] })
     }
     await makeCompany({ name: 'Acme Corp' })

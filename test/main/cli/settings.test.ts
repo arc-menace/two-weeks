@@ -307,7 +307,7 @@ describe('statuses', () => {
         )
         const out = await resetStatuses(app, { yes: true })
         expect(out.text).toBe(
-            'Reset statuses to the defaults: Saved, Applied, Recruiter Screening, Interview, Followed up, Offer Received, Offer Accepted, Ghosted, Rejected',
+            'Reset statuses to the defaults: Saved, Applied, Recruiter Screening, Interview, Followed up, Offer Received, Counteroffer, Offer Accepted, Ghosted, Rejected, Withdrawn',
         )
     })
 })

@@ -61,10 +61,10 @@ listing's, and Home shows an "Offer to decide on" card.
 
 ## 6. Counter, if you want to
 
-To record what you asked for, add another event. The starting status list has no counteroffer, so
-type a name such as "Counteroffer" as the Status and check that "Counts as" reads Counteroffer.
-Then click "Attach pay" on it. The form opens with "This is my counter" on, which tells the app the
-figure is yours and not the company's.
+To record what you asked for, add another event and pick "Counteroffer". If your status list doesn't
+have it, type the name as the Status and check that "Counts as" reads Counteroffer. Then click
+"Attach pay" on it. The form opens with "This is my counter" on, which tells the app the figure is
+yours and not the company's.
 
 If the company comes back with a new number, add another "Offer Received" event with that pay.
 "Pay over time", under the timeline, then puts the listing, the offer, your counter and the new

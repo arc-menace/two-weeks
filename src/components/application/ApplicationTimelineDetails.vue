@@ -8,9 +8,33 @@
             :busy="busy"
             :show-add="editor.mode !== 'add'"
             @select="select"
-            @add="startAdd"
+            @add="startAdd()"
             @move="dropStep"
         />
+
+        <div
+            v-if="editor.mode === 'view' && nextEvents.length"
+            role="group"
+            :aria-label="$t('application.timelineDetails.nextEvents')"
+            class="mt-2 mb-3 flex flex-wrap gap-2"
+        >
+            <button
+                v-for="option in nextEvents"
+                :key="option.id"
+                type="button"
+                class="border-line bg-card text-ink-soft hover:text-ink hover:bg-paper flex max-w-full cursor-pointer items-center gap-1.5 rounded-full border-[1px] border-solid py-1 ps-1 pe-3 text-sm transition-colors disabled:cursor-default disabled:opacity-50"
+                :disabled="busy"
+                @click="startAdd(option)"
+            >
+                <TimelineMarker
+                    :icon="option.icon"
+                    :color="option.color"
+                    complete
+                    class="flex-none [--tw-marker-size:1.375rem]"
+                />
+                <span class="truncate">{{ option.status }}</span>
+            </button>
+        </div>
 
         <!-- Capped in one column; in the details page's two-column layout (@5xl) it fills its column. -->
         <div
@@ -229,18 +253,20 @@ import {
     canCarryPay,
     compareStatuses,
     dateSlot,
+    isClosed,
     isStatusComplete,
     sameDay,
     newStepSlot,
     slotKeepsDateOrder,
 } from '../../shared/applicationStatus'
+import { nextEventOptions } from '../../shared/nextEvents'
 import { payHeadline } from '../../shared/compensation'
 import { toSiteUrl } from '../../shared/externalLink'
 import { useUserStore } from '../../store/user'
 import { useSettingsStore } from '../../store/settings'
 import { useApplicationStore } from '../../store/applications'
 import { sentResumePick, takesResumeSent, type ResumeSentPick } from '../../drafts/resumeSent'
-import type { ApplicationTrackerStatus, Compensation } from '../../models'
+import type { ApplicationStatusOption, ApplicationTrackerStatus, Compensation } from '../../models'
 import AppButton from '../ui/AppButton.vue'
 
 const props = defineProps<{
@@ -350,6 +376,16 @@ function withDraft(original: ApplicationTrackerStatus, d: StatusDraft): Applicat
 
 const ordered = computed(() => [...props.statuses].sort(compareStatuses))
 
+/** The pills under the rail; each opens the new event form with its status picked. */
+const nextEvents = computed(() =>
+    nextEventOptions(
+        props.statuses,
+        settingsStore.applicationStatusOptions,
+        userStore.autoCompleteStatuses,
+        props.now,
+    ),
+)
+
 /** What the rail draws, with the step being edited or added previewing the
  *  draft where the handler will place it. */
 const steps = computed(() => {
@@ -449,23 +485,26 @@ function select(id: string) {
     selectedId.value = selectedId.value === id ? null : id
 }
 
-function startAdd() {
+function startAdd(picked?: ApplicationStatusOption) {
     error.value = null
     const fresh = newStatusDraft(props.now)
     // Today would land before a future-dated step; undated, it starts last.
     if (dateSlot(ordered.value, props.now) < ordered.value.length) fresh.eventDate = ''
-    // Opens on the resume already sent, so leaving it alone leaves the mark alone.
     // With only Saved on the timeline, applying is almost always the next step.
     const applied = settingsStore.applicationStatusOptions.find((o) => o.kind === 'applied')
     const onlySaved = ordered.value.length === 1 && ordered.value[0]?.kind === 'saved'
-    if (onlySaved && applied) {
+    const preset = picked ?? (onlySaved ? applied : undefined)
+    if (preset) {
         Object.assign(fresh, {
-            status: applied.status,
-            icon: applied.icon,
-            color: applied.color,
-            kind: applied.kind,
+            status: preset.status,
+            icon: preset.icon,
+            color: preset.color,
+            kind: preset.kind,
         })
     }
+    // An ending is logged once it happened; by date, it wouldn't count undated or with auto-complete off.
+    if (picked && isClosed(picked.kind)) fresh.completed = true
+    // Opens on the resume already sent, so leaving it alone leaves the mark alone.
     const resumeStart = sentResumePick(applicationStore.documentsOf(props.trackerId))
     fresh.resumeSent = resumeStart
     outside.closed()
