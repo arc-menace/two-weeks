@@ -145,7 +145,7 @@ describe('pollSocket', () => {
 describe('spawnDevApp', () => {
     it('starts forge headless, detached, logging to DEV_LOG, and lets it outlive the CLI', () => {
         const deps = fakeDeps()
-        const child = spawnDevApp(deps) as unknown as FakeChild
+        const child = spawnDevApp(deps, 'linux') as unknown as FakeChild
         expect(deps.fs.mkdir).toHaveBeenCalledWith(path.dirname(DEV_LOG))
         expect(deps.fs.openLog).toHaveBeenCalledWith(DEV_LOG)
         expect(deps.spawn).toHaveBeenCalledExactlyOnceWith(
@@ -159,6 +159,19 @@ describe('spawnDevApp', () => {
             }),
         )
         expect(child.unref).toHaveBeenCalledOnce()
+    })
+
+    it('runs forge through a process with a hidden console on Windows, so its workers open none', () => {
+        const deps = fakeDeps()
+        spawnDevApp(deps, 'win32')
+        const [command, args] = vi.mocked(deps.spawn).mock.calls[0]!
+        expect(command).toBe(process.execPath)
+        expect(args).toEqual([
+            '-e',
+            expect.stringContaining('windowsHide: true'),
+            expect.stringMatching(/electron-forge-start\.js$/),
+            ...['--', '--headless'],
+        ])
     })
 })
 

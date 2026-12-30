@@ -2,15 +2,7 @@
 // script its handler runs to reach this checkout's CLI: `npm run extension:safari`
 // (`-- --remove` undoes it). macOS only. See docs/extension.md.
 import { execFileSync } from 'node:child_process'
-import {
-    chmodSync,
-    cpSync,
-    mkdirSync,
-    mkdtempSync,
-    readFileSync,
-    rmSync,
-    writeFileSync,
-} from 'node:fs'
+import { chmodSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { DEMO_PROFILE, devProfileDir } from '../src/rpc/paths'
@@ -74,40 +66,14 @@ function compile(sources: string[], output: string, extraArgs: string[]) {
     ])
 }
 
-/** Safari wants raster icons, so the extension's SVG is drawn at each size it lists. */
-function drawIcons(resources: string, sizes: number[]) {
-    const scratch = mkdtempSync(path.join(os.tmpdir(), 'two-weeks-icons-'))
-    try {
-        for (const size of sizes) {
-            const out = path.join(scratch, String(size))
-            mkdirSync(out)
-            execFileSync(
-                'qlmanage',
-                ['-t', '-s', String(size), '-o', out, path.join(resources, 'icons/icon.svg')],
-                {
-                    stdio: 'ignore',
-                },
-            )
-            cpSync(path.join(out, 'icon.svg.png'), path.join(resources, `icons/icon-${size}.png`))
-        }
-    } finally {
-        rmSync(scratch, { recursive: true, force: true })
-    }
-}
-
-/** The shared extension, with what only Firefox reads swapped for what Safari needs. */
+/** The shared extension, without what only Firefox or Chrome reads. */
 function writeResources(resources: string) {
     cpSync(path.join(REPO, 'extension/web'), resources, { recursive: true })
-    const sizes = [16, 32, 48, 96, 128]
-    drawIcons(resources, sizes)
     const manifestFile = path.join(resources, 'manifest.json')
-    const manifest = JSON.parse(readFileSync(manifestFile, 'utf8')) as Record<string, unknown> & {
-        action: Record<string, unknown>
-    }
+    const manifest = JSON.parse(readFileSync(manifestFile, 'utf8')) as Record<string, unknown>
     delete manifest.browser_specific_settings
-    const icons = Object.fromEntries(sizes.map((size) => [String(size), `icons/icon-${size}.png`]))
-    manifest.icons = icons
-    manifest.action.default_icon = icons
+    delete manifest.key
+    delete manifest.minimum_chrome_version
     manifest.background = { scripts: ['background.js'], persistent: false }
     writeFileSync(manifestFile, JSON.stringify(manifest, null, 4))
 }

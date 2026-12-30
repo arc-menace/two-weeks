@@ -39,7 +39,8 @@ describe('on opening', () => {
         const popup = await openPopup(answers({ check: { ...checked, ...reply } }))
         expect(popup.status()).toBe(status)
         const save = extra.length ? 'Save again' : 'Save'
-        expect(popup.buttons()).toEqual([save, 'Save as applied', ...extra])
+        expect(popup.buttons()).toEqual([...extra, save, 'Save as applied'])
+        expect(popup.primary()).toEqual(extra.length ? extra : [save])
     })
 })
 
@@ -117,6 +118,8 @@ describe('saving', () => {
 describe('a failure', () => {
     const SAFARI = 'Version/27.2 Safari/605.1.15'
     const FIREFOX = 'Gecko/20100101 Firefox/140.0'
+    const CHROME = 'Chrome/159.0.0.0 Safari/537.36'
+    const EDGE = `${CHROME} Edg/159.0.0.0`
 
     it.each([
         ['notWebPage', SAFARI, "This tab isn't a web page."],
@@ -132,6 +135,13 @@ describe('a failure', () => {
             FIREFOX,
             'Couldn\'t reach two weeks. Set up the connection with "npm run extension:firefox", then restart Firefox. (why)',
         ],
+        ['page', CHROME, "Chrome doesn't let extensions read this page."],
+        ['page', EDGE, "Edge doesn't let extensions read this page."],
+        ...[CHROME, EDGE].map((userAgent) => [
+            'noHost',
+            userAgent,
+            'Couldn\'t reach two weeks. Set up the connection with "npm run extension:chrome". (why)',
+        ]),
         ['noAnswer', SAFARI, "two weeks didn't answer. (why)"],
     ])('of kind %s in %s is explained', async (kind, userAgent, status) => {
         const reply = { ok: false, error: { kind, message: 'why' } }

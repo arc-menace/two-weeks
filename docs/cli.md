@@ -50,6 +50,10 @@ the app first writes `cli-starting.json` (its own pid, then its spawn's) so a se
 instead of racing it. Every quit writes
 `last-exit.json` in userData and startup deletes it, so the next CLI call that has to start the app can say why
 it had stopped. The macOS dock shows a headless app in dev only.
+Chromium has a `--headless` of its own, under which a window opened later reports itself visible but never appears,
+so the app drops the switch once it holds the instance lock (`dropChromiumHeadless`); before that, a second launch
+still has to pass it along. On Windows a dev start puts a process with a hidden console between the CLI and Forge,
+whose Vite workers would otherwise each open a console window that stays for the app's life.
 
 **The installed app ships the CLI as its own executable, a Node single executable** (sc-771), at
 `resources/cli/two-weeks` (`Contents/Resources/cli/` on macOS). `scripts/build-cli.ts` bundles `src/cli` to one

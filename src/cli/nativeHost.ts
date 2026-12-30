@@ -9,10 +9,12 @@ import { addApp } from './commands/apps'
 import { errorBody, failureOf, type Connected } from './connection'
 import { loadBasics } from './lookup'
 
-/** The host's name in its manifest, and the one extension allowed to start it. The
- *  extension's own files repeat both (a test pins them). */
+/** The host's name in its manifest, and the extensions allowed to start it. The
+ *  extension's own files repeat them (a test pins them). */
 export const NATIVE_HOST_NAME = 'net.two_weeks.host'
-export const EXTENSION_ID = 'firefox@two-weeks.net'
+export const FIREFOX_EXTENSION_ID = 'firefox@two-weeks.net'
+/** What Chrome and Edge derive from the `key` in the extension's manifest. */
+export const CHROMIUM_EXTENSION_ID = 'kmhnalhjdnhnnlpkpniibebfljnoedad'
 
 export type NativeHostDeps = {
     flavor: AppFlavor

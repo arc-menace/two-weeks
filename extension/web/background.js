@@ -7,8 +7,8 @@ const HOST = 'net.two_weeks.host'
 const saving = new Map()
 
 /**
- * Runs in the page. Sends the markup the app's readers use and nothing they drop anyway:
- * no scripts but the structured data, no styles, and no form fields, so nothing typed
+ * Runs in the page. Sends the markup the app's readers use and little else: no scripts
+ * but the structured data, no styles, and no form fields or editors, so nothing typed
  * into an application form leaves the page.
  */
 function capturePage() {
@@ -76,10 +76,20 @@ async function join() {
     return saving.get(tab?.url)?.reply ?? { ok: true, type: 'ended' }
 }
 
-browser.runtime.onMessage.addListener((message) => {
+function answer(message) {
     if (message.type === 'check') return check()
     if (message.type === 'save') return save(message.applied === true)
     if (message.type === 'join') return join()
     if (message.type === 'open') return toHost({ type: 'open' })
-    return undefined
+    return null
+}
+
+// By sendResponse, not a returned promise: Chrome is still rolling those out, so some would drop the reply.
+browser.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+    const reply = answer(message)
+    if (!reply) return false
+    reply.then(sendResponse, (err) =>
+        sendResponse(failure('extension', String(err?.message ?? err))),
+    )
+    return true
 })

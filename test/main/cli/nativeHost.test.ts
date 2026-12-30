@@ -1,5 +1,6 @@
 // `two-weeks native-host`: the frames a browser sends and reads, and what each of the
 // extension's messages does, over a real socket and a real migrated database.
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { mkdtemp } from 'node:fs/promises'
 import path from 'node:path'
@@ -8,7 +9,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { connect } from '../../../src/cli/connection'
 import {
     createNativeHostHandler,
-    EXTENSION_ID,
+    CHROMIUM_EXTENSION_ID,
+    FIREFOX_EXTENSION_ID,
     frame,
     MAX_MESSAGE_BYTES,
     NATIVE_HOST_NAME,
@@ -206,13 +208,31 @@ it('opens the window', async () => {
 describe("the extension's own copies of the host's names", () => {
     const extension = path.join(__dirname, '../../../extension/web')
 
-    it('has the id the host manifest allows', () => {
-        const manifest = JSON.parse(
-            readFileSync(path.join(extension, 'manifest.json'), 'utf8'),
-        ) as {
-            browser_specific_settings: { gecko: { id: string } }
+    const manifest = JSON.parse(readFileSync(path.join(extension, 'manifest.json'), 'utf8')) as {
+        key: string
+        browser_specific_settings: { gecko: { id: string } }
+        icons: Record<string, string>
+        action: { default_icon: Record<string, string> }
+    }
+
+    it('has the id the Firefox host manifest allows', () => {
+        expect(manifest.browser_specific_settings.gecko.id).toBe(FIREFOX_EXTENSION_ID)
+    })
+
+    it('has the key that gives Chrome and Edge the id their host manifest allows', () => {
+        // Chrome's rule: the key's SHA-256, its first 32 hex digits written as a to p.
+        const hash = createHash('sha256').update(Buffer.from(manifest.key, 'base64')).digest('hex')
+        const id = hash.slice(0, 32).replace(/./g, (d) => 'abcdefghijklmnop'[parseInt(d, 16)]!)
+        expect(id).toBe(CHROMIUM_EXTENSION_ID)
+    })
+
+    it('names only PNG icons, each drawn at the size it is listed for', () => {
+        const listed = [manifest.icons, manifest.action.default_icon].flatMap(Object.entries)
+        for (const [size, file] of listed) {
+            const png = readFileSync(path.join(extension, file as string))
+            expect(png.toString('latin1', 1, 4)).toBe('PNG')
+            expect(png.readUInt32BE(16)).toBe(Number(size))
         }
-        expect(manifest.browser_specific_settings.gecko.id).toBe(EXTENSION_ID)
     })
 
     it('asks for the host by its name', () => {

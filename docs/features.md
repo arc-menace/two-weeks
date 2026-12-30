@@ -731,7 +731,7 @@ filters over the tabbed details panes. The header's view switch swaps both for a
   "Add an application". Cancel and Escape open nothing.
 - APPS-ADD-23: A company that Add creates (APPS-ADD-10) from the read company name gets the company's
   own site as its url when the read found one (on Jobright, Ashby or any board whose JSON-LD names it,
-  or from "Read with AI"). A link back to the job board or to a LinkedIn, X or other profile is never
+  on LinkedIn from the Website on the company's public page (sc-748), or from "Read with AI"). A link back to the job board or to a LinkedIn, X or other profile is never
   used. The url stays empty if the user retyped the name, and an existing company is never changed.
   `two-weeks add --url` does the same unless `--company` is given.
 - APPS-ADD-24: A read fills Travel from the listing's text: "No travel" and "Travel: None" read as 0,
@@ -4690,10 +4690,10 @@ it starting the app. Messages about the app starting go to stderr; a command's o
 
 ## Browser extension
 
-A prototype (sc-748), dev only: Firefox, loaded as a temporary add-on after `npm run
-extension:firefox`, and Safari, after `npm run extension:safari` (sc-749) (`docs/extension.md`). Its
-button is "Save to two weeks". The popup is the same in both browsers; "<browser>" is "Firefox" or
-"Safari".
+A prototype (sc-748), dev only: Chrome and Edge 148 or later, loaded unpacked after `npm run
+extension:chrome` (sc-772); Firefox, loaded as a temporary add-on after `npm run extension:firefox`; and
+Safari, after `npm run extension:safari` (sc-749) (`docs/extension.md`). Its button is "Save to two
+weeks". The popup is the same in every browser; "<browser>" is "Chrome", "Edge", "Firefox" or "Safari".
 
 - EXT-1 (sc-748): On a web page, the popup shows the tab's title and "Save" and "Save as applied".
   With the app running and the page not saved it reads "Save this listing to your current job
@@ -4711,7 +4711,7 @@ button is "Save to two weeks". The popup is the same in both browsers; "<browser
   the popup doesn't stop the save.
 - EXT-4 (sc-748): When an application in any job search already has this page's url (trailing slash
   and `utm_` parameters aside, and a stored url with no scheme read as https), the popup reads "Already saved as <title> — <company>.", "Save"
-  becomes "Save again", and "Open two weeks" shows.
+  becomes "Save again", and "Open two weeks" shows above the save buttons as the primary button.
 - EXT-5 (sc-748): After a save, "Open two weeks" replaces the save buttons; it opens the app's window
   and closes the popup.
 - EXT-6 (sc-748): On a tab that isn't http or https the popup reads "This tab isn't a web page."
@@ -4720,7 +4720,8 @@ button is "Save to two weeks". The popup is the same in both browsers; "<browser
 - EXT-7 (sc-748): With the host not set up the popup reads "Couldn't reach two weeks. Set up the
   connection with "npm run extension:firefox", then restart Firefox." followed by Firefox's own error
   in parentheses. In Safari (sc-749) it reads "Couldn't reach two weeks. Set up the connection with
-  "npm run extension:safari"." followed by the error in parentheses.
+  "npm run extension:safari"." followed by the error in parentheses, and in Chrome and Edge (sc-772) the
+  same with "npm run extension:chrome".
 - EXT-8 (sc-748): Nothing typed into a form on the page is sent to the app: inputs, text areas and
   selects are left out of the page, and so are rich-text (`contenteditable`) boxes.
 - EXT-9 (sc-748): A LinkedIn or Jobright listing that can't be read isn't saved, and the popup
@@ -4738,6 +4739,8 @@ button is "Save to two weeks". The popup is the same in both browsers; "<browser
 - EXT-14 (sc-749): Opening "two weeks for Safari" shows "Turn on two weeks in Safari" while the
   extension is off, and "two weeks is on in Safari" once it's on, with "Open Safari Settings" (opens
   the extension's page in Safari's settings) and "Close". Either button quits the app.
+- EXT-15 (sc-772): In Chrome and Edge the unpacked extension's ID is `kmhnalhjdnhnnlpkpniibebfljnoedad` on
+  every computer.
 
 ## Background behavior
 

@@ -7,9 +7,12 @@ import {
     mapSeniority,
     mapWorkplace,
     parseRelativeDate,
+    siteUrl,
 } from '../normalize'
 import { basePackage, parsePayText } from '../pay'
 import { cleanHtml, parseHtml, trimListingHtml } from '../trimListingHtml'
+import type { Fetcher } from '../fetcher'
+import { PROFILE_HOST } from '../jsonLd'
 import type { ListingSource } from './source'
 
 const HOST = /(^|\.)linkedin\.com$/i
@@ -21,6 +24,29 @@ export function linkedInJobId(url: URL): string | null {
     const current = url.searchParams.get('currentJobId')
     if (current && /^\d+$/.test(current)) return current
     return url.pathname.match(/\/jobs\/view\/(?:[^/]*-)?(\d+)\/?$/)?.[1] ?? null
+}
+
+/**
+ * The company's own site, which no LinkedIn job page names: read off the About block of
+ * its public company page, where the link goes through LinkedIn's redirect with the site
+ * in `url`. Null when that page can't be read, since the listing is what was asked for,
+ * and for a "website" that is a social profile, as in JSON-LD.
+ */
+async function companySite(link: string | undefined, fetcher: Fetcher): Promise<string | null> {
+    try {
+        const page = new URL(link ?? '')
+        if (!HOST.test(page.hostname) || !page.pathname.startsWith('/company/')) return null
+        page.search = ''
+        const { source } = await fetcher.html(page, 'optional')
+        const href = parseHtml(source)
+            .querySelector('[data-test-id="about-us__website"] a')
+            ?.getAttribute('href')
+        if (!href) return null
+        const site = siteUrl(new URL(href, page).searchParams.get('url') ?? href, page.hostname)
+        return site && !PROFILE_HOST.test(new URL(site).hostname) ? site : null
+    } catch {
+        return null
+    }
 }
 
 export const linkedin: ListingSource = {
@@ -45,11 +71,13 @@ export const linkedin: ListingSource = {
         )
         const location = text('.topcard__flavor--bullet')
         const markup = root.querySelector('.show-more-less-html__markup')
+        const companyLink = root.querySelector('.topcard__org-name-link')?.getAttribute('href')
 
         return {
             listing: {
                 jobTitle: text('.top-card-layout__title') ?? text('.topcard__title'),
                 companyName: text('.topcard__org-name-link') ?? text('.topcard__flavor'),
+                companyUrl: await companySite(companyLink, fetcher),
                 description: markup ? cleanHtml(markup, landed) || null : null,
                 datePosted: parseRelativeDate(text('.posted-time-ago__text'), now),
                 ...mapEmployment(criteria.get('employment type')),

@@ -9,6 +9,11 @@ import popupScript from '../../../extension/web/popup.js?raw'
 export type Message = { type: string; [key: string]: unknown }
 export type Reply = { ok: boolean; [key: string]: unknown }
 type Send = (message: Message) => Promise<unknown>
+type Listener = (
+    message: Message,
+    sender: unknown,
+    sendResponse: (reply: unknown) => void,
+) => boolean
 type Host = (message: Message) => Promise<Reply>
 type Tab = { id: number; url: string; title: string }
 
@@ -38,7 +43,7 @@ export function startBackground({
 }) {
     const doc = parse(page)
     const sent = vi.fn(host)
-    let listener: ((message: Message) => unknown) | undefined
+    let listener: Listener | undefined
     runScript(backgroundScript, {
         browser: {
             tabs: { query: () => Promise.resolve([tab]) },
@@ -55,11 +60,15 @@ export function startBackground({
             },
             runtime: {
                 sendNativeMessage: (_host: string, message: Message) => sent(message),
-                onMessage: { addListener: (added: typeof listener) => (listener = added) },
+                onMessage: { addListener: (added: Listener) => (listener = added) },
             },
         },
     })
-    const send: Send = (message) => Promise.resolve(listener!(message))
+    /** As Chrome does: a reply counts only through sendResponse, from a listener that returned true. */
+    const send: Send = (message) =>
+        new Promise((resolve) => {
+            if (listener!(message, {}, resolve) !== true) resolve(undefined)
+        })
     /** What reached the app, of one type. */
     const received = (type: string) =>
         sent.mock.calls.map(([message]) => message).filter((message) => message.type === type)
@@ -83,6 +92,10 @@ export async function openPopup(send: Send, userAgent = 'Version/27.2 Safari/605
         closes: () => closes,
         status: () => doc.getElementById('status')!.textContent,
         buttons: () => shown().map((button) => button.textContent),
+        primary: () =>
+            shown()
+                .filter((button) => button.classList.contains('primary'))
+                .map((button) => button.textContent),
         disabled: () => shown().map((button) => button.disabled),
         async click(label: string) {
             const button = shown().find((b) => b.textContent === label)

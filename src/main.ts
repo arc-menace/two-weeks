@@ -37,6 +37,7 @@ import { logFile, servicePaths } from './main/app/paths'
 import { createWindow, emit, getMainWindow, setThemeChoice } from './main/app/window'
 import {
     clearLastExit,
+    dropChromiumHeadless,
     hideFromDockIfHeadless,
     launchedByCli,
     markActivity,
@@ -135,6 +136,7 @@ const isPrimaryInstance = app.requestSingleInstanceLock()
 if (!isPrimaryInstance) {
     app.quit()
 } else {
+    dropChromiumHeadless()
     // Only a dev run's own terminal gets the raw text: a packaged app's output can end up in a system log.
     captureConsole(console, { rawOutput: !app.isPackaged && !launchedByCli })
     // As early as the lock allows, so startup lines land too; a losing instance must not rotate the winner's file.
