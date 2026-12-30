@@ -249,9 +249,10 @@ back, since the checkbox goes with the dialog.
 "Applied" at the end, which reads as applying twice and leaves the interview in the history of an application
 that is not at one. Only those two kinds: a later status met twice (a second interview) is a real new event.
 Adding one at the end stays a choice, for someone who did re-apply. The removal is
-`deleteApplicationTrackerStatusesAfter`, one delete per step in one undo, putting back what it deleted when
-a later delete fails, and recording an undo for any it couldn't put back. A channel that deleted several in one transaction (`data.md`) would also have to redo
-the single delete's clearing of `celebratedAt`; build it if this grows past the board.
+one channel (`applicationTrackerStatus:deleteAfter`), so a failure leaves the timeline whole, and its undo another
+(`restoreAfter`), all or none as well. The dialog sends the ids of the events it counted, and main refuses when
+those after the step are no longer exactly them: the CLI or the ghost sweep can add one while the dialog
+is up, and it would go without the user having seen it.
 
 "No status" takes no drop, since no step puts an application there. A status that is no longer an option
 gives its event the kind of the step it was found on.
@@ -275,7 +276,8 @@ the request would wait and open the modal on the next visit, and on the board th
 `sortOrder`. Moving the options would reorder the checklist, Settings and the status picker on every
 machine from a drag on one board, and a status that is no longer an option has no `sortOrder` to move. The
 whole list is saved on a move, hidden statuses included, so a column unchecked today comes back where it
-was; one added since goes after the status it follows in the checklist (`orderStatuses`). The grip takes
+was; one added since goes after the status it follows in the checklist (`orderStatuses`). Saved keys that are no
+status here now are kept too, since a status that is no longer an option may be on another job search's board. The grip takes
 Left and Right, so reordering isn't mouse-only. The landing place is a bar in the gap, not a
 column-sized opening: an opening moves the columns under the pointer, so the place it marks shifts as it
 is aimed at, which made it hard to hold. The drag's picture is a copy of the column on a solid backing:
@@ -289,7 +291,8 @@ which stops firing as often once the pointer is still.
 out again, so at 70% more columns fit the page and the scroll boxes keep the right extent; a `scale` would
 shrink the picture and leave the layout as wide as before. Fixed levels rather than a slider, so a step is
 one click and the wheel can't land between two. The header stays at full size, since it is the page's, and so
-does the modal, which is the details pane.
+does the modal, which is the details pane. The drop dialog sits beside the zoomed element, not in it: a top layer
+dialog still takes its parent's zoom, and above 100% its buttons ran off the window.
 
 **The switch between views is `out-in`**, a fade each way, because only one view may be mounted: a
 cross-fade or a card-to-column morph needs both at once, and with both mounted an application's details

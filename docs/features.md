@@ -615,7 +615,8 @@ filters over the tabbed details panes. The header's view switch swaps both for a
   set the status" at the left and "Cancel" and a primary "Add event" at the right; "Add event" is
   disabled with no status. When the application has a step dated after today the date starts
   empty, so the event goes last on the timeline and is its current status. "Add event" adds the event
-  and the card moves; "Cancel" or Escape adds nothing. An event that can't be saved shows its error in
+  and the card moves; "Cancel" or Escape adds nothing. An Escape that closes an open list or the icon
+  picker leaves the dialog open, and Escape does nothing while the event is being saved. An event that can't be saved shows its error in
   the dialog. Once the event is saved the dialog closes; if a new status then can't be added to the
   options, or the resume can't be marked sent, the board's bottom corner says so ("The event was
   saved, but …"). With the checkbox ticked on "Add event", later
@@ -629,9 +630,11 @@ filters over the tabbed details panes. The header's view switch swaps both for a
   "N events come after <status> on its timeline. Remove them, or keep them and add a new <status> event
   at the end?" ("1 event comes after …"), with "Cancel", "Add a new event" and a red "Remove N events".
   Remove deletes every event after that step, happened or not, and one undo brings them all back.
-  "Add a new event" goes on as APPS-BOARD-17. "Remove N events" has a trashcan icon. A failed removal
-  shows its error in the dialog and puts back the events already removed; one that can't be put back
-  can still be brought back with undo.
+  "Add a new event" goes on as APPS-BOARD-17. "Remove N events" has a trashcan icon. Escape
+  does nothing while they are being removed. A failed removal shows its error in the dialog and removes
+  none of them. When the events after that step are no longer the ones counted, or the step is gone, it
+  removes nothing and the dialog reads "This application's timeline has changed, so nothing was removed.
+  Cancel and drop the card again to see its events now."
 - APPS-BOARD-19 (sc-800): Each status column has a grip left of its icon and title ("Drag to move this
   column", named "Move the <status> column"). Dragging it carries a picture of that column alone, cut
   to 320px tall, and dims the column itself. A teal bar shows in the gap before or after the column
@@ -640,16 +643,16 @@ filters over the tabbed details panes. The header's view switch swaps both for a
   full strength over 0.22 s (at once with the system's reduced motion setting). With the grip focused, Left and Right move the column one place past its neighbour, and
   focus stays on the grip. "No status" has no grip and stays first. The order is the board's own and
   is kept per machine: the status options in Settings and the "Statuses" checklist keep theirs. A
-  column hidden by the filter keeps its place for when it shows again, and a status added later sits
-  after the one it follows in the checklist.
+  column hidden by the filter keeps its place for when it shows again, as does one only another job
+  search has, and a status added later sits after the one it follows in the checklist.
 - APPS-BOARD-20 (sc-800): While a card or a column is dragged, holding it within 96px of the board's left or
   right edge scrolls the board that way, faster nearer the edge, also while the pointer is still. It
   stops when the pointer moves away from the edge or off the board, and when the drag ends.
 - APPS-BOARD-15 (sc-800): The board's header has a zoom group after "Add": "Zoom out" (minus), the level as a
   percent, and "Zoom in" (plus). Levels are 50%, 60%, 70%, 80%, 90%, 100% (default), 110% and 125%; the
   button at an end is disabled. Clicking the percent ("Reset zoom") goes back to 100% and is disabled
-  there. Zooming scales the columns and their cards, so more columns fit at a lower level; the header
-  and the modal are not scaled. Ctrl or Cmd with the mouse wheel over the board zooms one level per
+  there. Zooming scales the columns and their cards, so more columns fit at a lower level; the header,
+  the modal, the drop dialog and a failed drop's error are not scaled. Ctrl or Cmd with the mouse wheel over the board, but not over a dialog, zooms one level per
   notch; smaller turns, as a trackpad pinch sends, add up to a notch first. The level is kept per machine.
 - APPS-BOARD-16 (sc-800): Switching between the list and the board fades the old view out over 0.12 s, then
   fades the new one in over 0.2 s as it grows from 98.5% to full size. With the system's reduced motion
@@ -1159,7 +1162,7 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   ("Counter offer", "Counteroffer" or "Countered" guesses Counteroffer; "Followed up" guesses
   Follow-up, but "Follow-up interview" guesses Interview).
 - TL-13: Save / "Add event" is disabled until a status is set. Escape or Cancel closes the editor
-  without saving. With no options it reads "You have no statuses to pick from. Add some in Settings."
+  without saving. An Escape that closes an open list or the icon picker leaves the editor open (sc-800). With no options it reads "You have no statuses to pick from. Add some in Settings."
 - TL-47: The editor opens with a heading, "New event" when adding and "Edit event" when editing, with
   Cancel and Save / "Add event" on its right, above every field. Any save error shows under that row.
   Status is the first field, then Date beside "Time (optional)".

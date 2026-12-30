@@ -1,10 +1,5 @@
 <template>
-    <form
-        :id="formId"
-        class="flex flex-col gap-4"
-        @submit.prevent="submit"
-        @keydown.esc.prevent="cancel"
-    >
+    <form :id="formId" class="flex flex-col gap-4" @submit.prevent="submit" @keydown.esc="onEscape">
         <!-- Up top so saving needs no scroll past the optional fields. -->
         <div v-if="!formId" class="flex items-center gap-2">
             <h3 class="text-ink me-auto text-base font-semibold">
@@ -185,6 +180,7 @@ import SegmentedControl from '../ui/SegmentedControl.vue'
 import SelectField from '../ui/SelectField.vue'
 import TextField from '../ui/TextField.vue'
 import { iconComponent } from '../../composables/icons'
+import { hasOpenPopover } from '../../composables/popoverFocus'
 import {
     KIND_SELECT_OPTIONS,
     durationOptions,
@@ -310,6 +306,13 @@ function onStatusCreated(name: string) {
 
 function submit() {
     if (canSave.value && !props.saving) emit('save')
+}
+
+/** A list or popover in the form takes its own Escape; only one nothing used cancels. */
+function onEscape(event: KeyboardEvent) {
+    if (event.defaultPrevented || hasOpenPopover(event.currentTarget as Element)) return
+    event.preventDefault()
+    cancel()
 }
 
 function cancel() {

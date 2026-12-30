@@ -13,10 +13,12 @@ import {
 } from '../../../src/main/handlers/applicationStatusOptionHandler'
 import {
     CreateApplicationTrackerStatus,
+    DeleteApplicationTrackerStatusesAfter,
     GetApplicationTrackerStatus,
     GetApplicationTrackerStatusesForTracker,
     SetApplicationTrackerStatusesCompleted,
     MoveApplicationTrackerStatus,
+    RestoreApplicationTrackerStatusesAfter,
     SaveApplicationTrackerStatusWithPay,
     UpdateApplicationTrackerStatus,
 } from '../../../src/main/handlers/applicationTrackerStatusHandler'
@@ -312,6 +314,95 @@ describe('SetApplicationTrackerStatusesCompleted', () => {
             SetApplicationTrackerStatusesCompleted([live.id, gone.id], true),
         ).rejects.toThrow(AppError)
         expect((await GetApplicationTrackerStatus(live.id))?.completed).toBe(false)
+    })
+})
+
+// covers APPS-BOARD-18
+describe('taking a timeline back to a step', () => {
+    /** Steps A to D in order, by id. */
+    async function timeline() {
+        const { id: applicationTrackerId } = await makeApplicationTracker()
+        const ids: string[] = []
+        for (const [i, position] of firstKeys(4).entries()) {
+            const step = await makeApplicationTrackerStatus({
+                applicationTrackerId,
+                status: 'ABCD'[i],
+                position,
+            })
+            ids.push(step.id)
+        }
+        const order = async () =>
+            (await GetApplicationTrackerStatusesForTracker(applicationTrackerId))
+                .sort(compareStatuses)
+                .map((s) => s.status)
+                .join('')
+        return { applicationTrackerId, ids, order }
+    }
+
+    /** Runs `act` while any write to the step `id` fails, as a full disk would partway through. */
+    async function failingAt(id: string, act: () => Promise<unknown>) {
+        const db = writableDb()
+        await db.run(
+            sql.raw(`create trigger fail_step before update on applicationTrackerStatus_table
+                when new.id = '${id}' begin select raise(abort, 'no room'); end`),
+        )
+        try {
+            await expect(act()).rejects.toThrow()
+        } finally {
+            await db.run(sql.raw('drop trigger fail_step'))
+        }
+    }
+
+    it('deletes every step after it and restores them in their places', async () => {
+        const { ids, order } = await timeline()
+        const [, b, c, d] = ids as [string, string, string, string]
+        // Whatever order they are named in, they come back in the timeline's.
+        expect(await DeleteApplicationTrackerStatusesAfter(b, [d, c])).toEqual([c, d])
+        expect(await order()).toBe('AB')
+
+        expect(await RestoreApplicationTrackerStatusesAfter(b, [c, d])).toBe(true)
+        expect(await order()).toBe('ABCD')
+    })
+
+    it('deletes nothing when a step was added since the user was asked', async () => {
+        const { applicationTrackerId, ids, order } = await timeline()
+        await makeApplicationTrackerStatus({ applicationTrackerId, status: 'E', position: 'b' })
+        await expect(DeleteApplicationTrackerStatusesAfter(ids[1]!, ids.slice(2))).rejects.toThrow(
+            "This application's timeline has changed",
+        )
+        expect(await order()).toBe('ABCDE')
+    })
+
+    it('deletes nothing when one of the steps, or the one to go back to, is gone', async () => {
+        const { ids, order } = await timeline()
+        const [a, b, c, d] = ids as [string, string, string, string]
+        await DeleteApplicationTrackerStatusesAfter(c, [d])
+        await expect(DeleteApplicationTrackerStatusesAfter(b, [c, d])).rejects.toThrow(AppError)
+        await expect(DeleteApplicationTrackerStatusesAfter(d, [])).rejects.toThrow(
+            "This application's timeline has changed",
+        )
+        await expect(DeleteApplicationTrackerStatusesAfter(a, [b])).rejects.toThrow(AppError)
+        expect(await order()).toBe('ABC')
+    })
+
+    it('deletes all or none, and restores all or none', async () => {
+        const { ids, order } = await timeline()
+        const [, b, c, d] = ids as [string, string, string, string]
+        await failingAt(d, () => DeleteApplicationTrackerStatusesAfter(b, [c, d]))
+        expect(await order()).toBe('ABCD')
+
+        await DeleteApplicationTrackerStatusesAfter(b, [c, d])
+        await failingAt(d, () => RestoreApplicationTrackerStatusesAfter(b, [c, d]))
+        expect(await order()).toBe('AB')
+    })
+
+    it('restores none when one of them is back already', async () => {
+        const { ids, order } = await timeline()
+        const [, b, c, d] = ids as [string, string, string, string]
+        await DeleteApplicationTrackerStatusesAfter(b, [c, d])
+        await RestoreApplicationTrackerStatusesAfter(b, [d])
+        expect(await RestoreApplicationTrackerStatusesAfter(b, [c, d])).toBe(false)
+        expect(await order()).toBe('ABD')
     })
 })
 

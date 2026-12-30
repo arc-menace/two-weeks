@@ -125,7 +125,7 @@ WAL, which SQLite replays on the next open, so anything that copies or deletes t
 
 **One user action, one channel, one transaction.** A save that writes several rows goes to main whole
 (`CreateApplication`, `workExperience:createWithEntries`, `workExperience:saveWithEntries`,
-`jobListing:saveWithPay`, `applicationTrackerStatus:saveWithPay`) rather than the renderer looping one call per
+`jobListing:saveWithPay`, `applicationTrackerStatus:saveWithPay`, `applicationTrackerStatus:deleteAfter`) rather than the renderer looping one call per
 row: a failure midway would leave half a save, and each call re-reads what it changed. Rows written in one
 transaction can share a millisecond, so rows written together that must keep their order get a fractional order key (`shared/orderKey.ts`) rather than sorting by `objectCreated`. The resume import
 still writes per row on purpose, so it can keep what saved and list what failed. Undoing a pay removal is the

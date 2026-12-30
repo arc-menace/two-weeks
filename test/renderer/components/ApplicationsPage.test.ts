@@ -595,7 +595,7 @@ describe('as a board', () => {
         quickDrop()
         await page()
         const tracker = useApplicationStore().trackerById.get(idOf('Second Job'))!
-        api.deleteApplicationTrackerStatus.mockResolvedValue(true)
+        api.deleteApplicationTrackerStatusesAfter.mockResolvedValue([tracker.statuses[1].id])
         api.getApplicationTracker.mockResolvedValue(tracker)
 
         await drag('Second Job', 'Applied')
@@ -604,8 +604,9 @@ describe('as a board', () => {
         expect(api.createApplicationTrackerStatus).not.toHaveBeenCalled()
 
         await press('Remove 1 event')
-        expect(api.deleteApplicationTrackerStatus).toHaveBeenCalledExactlyOnceWith(
-            tracker.statuses[1].id,
+        expect(api.deleteApplicationTrackerStatusesAfter).toHaveBeenCalledExactlyOnceWith(
+            tracker.statuses[0].id,
+            [tracker.statuses[1].id],
         )
         expect(api.createApplicationTrackerStatus).not.toHaveBeenCalled()
         expect(dropDialog().exists()).toBe(false)
@@ -622,14 +623,100 @@ describe('as a board', () => {
 
         await drag('Second Job', 'Applied')
         await press('Add a new event')
-        expect(api.deleteApplicationTrackerStatus).not.toHaveBeenCalled()
+        expect(api.deleteApplicationTrackerStatusesAfter).not.toHaveBeenCalled()
         expect(api.createApplicationTrackerStatus.mock.calls[0][0]).toMatchObject({
             applicationTrackerId: tracker.id,
             status: 'Applied',
         })
     })
 
+    // covers APPS-BOARD-18
+    it('names only the events it showed, and stays up saying why when that is refused', async () => {
+        onBoard()
+        await page()
+        const store = useApplicationStore()
+        const tracker = store.trackerById.get(idOf('Second Job'))!
+        await drag('Second Job', 'Applied')
+        // Added outside the window while the dialog is up.
+        store.placeApplicationTracker(tracker.id, {
+            ...tracker,
+            statuses: [...tracker.statuses, { ...tracker.statuses[1], id: 'new', position: 'z' }],
+        })
+        await flushPromises()
+        api.deleteApplicationTrackerStatusesAfter.mockRejectedValue(new Error('changed'))
+
+        await press('Remove 1 event')
+        expect(api.deleteApplicationTrackerStatusesAfter.mock.calls[0][1]).toEqual([
+            tracker.statuses[1].id,
+        ])
+        expect(dropDialog().find('[role="alert"]').exists()).toBe(true)
+    })
+
+    // covers APPS-BOARD-18
+    it('keeps the dialog up on Escape while the events are being removed', async () => {
+        onBoard()
+        await page()
+        let fail!: (err: Error) => void
+        api.deleteApplicationTrackerStatusesAfter.mockReturnValue(
+            new Promise((_, reject) => (fail = reject)),
+        )
+        const refused = (event: Event) => {
+            dropDialog().element.dispatchEvent(event)
+            return event.defaultPrevented
+        }
+        const escape = () => new KeyboardEvent('keydown', { key: 'Escape', cancelable: true })
+        const cancel = () => new Event('cancel', { cancelable: true })
+
+        await drag('Second Job', 'Applied')
+        expect(refused(escape())).toBe(false)
+        expect(refused(cancel())).toBe(false)
+        await press('Remove 1 event')
+        expect(refused(escape())).toBe(true)
+        expect(refused(cancel())).toBe(true)
+
+        fail(new Error('locked'))
+        await flushPromises()
+        expect(dropDialog().find('[role="alert"]').exists()).toBe(true)
+        expect(refused(escape())).toBe(false)
+    })
+
+    // covers APPS-BOARD-17
+    it('stays up on an Escape that only closes a list in its form', async () => {
+        onBoard()
+        await page()
+        await drag('First Job', 'Interview')
+        const method = dropDialog().find('#status-event-contact-method')
+        await method.trigger('click')
+        expect(method.attributes('aria-expanded')).toBe('true')
+        await method.trigger('keydown', { key: 'Escape' })
+        expect(method.attributes('aria-expanded')).toBe('false')
+        expect(dropDialog().exists()).toBe(true)
+
+        await method.trigger('keydown', { key: 'Escape' })
+        expect(dropDialog().exists()).toBe(false)
+    })
+
     const names = () => columns().map(([name]) => name)
+
+    // covers APPS-BOARD-19
+    it('keeps the place of a status that is not on the board now when a column moves', async () => {
+        onBoard()
+        localStorage.setItem(
+            'applicationBoardColumns',
+            JSON.stringify(['elsewhere', 'applied', 'coffee chat', 'interview']),
+        )
+        await page()
+        const grip = wrapper.find('button[aria-label="Move the Applied column"]')
+        await grip.trigger('keydown', { key: 'ArrowRight' })
+        await flushPromises()
+        expect(names()).toEqual(['Interview', 'Applied'])
+        expect(JSON.parse(localStorage.getItem('applicationBoardColumns')!)).toEqual([
+            'elsewhere',
+            'coffee chat',
+            'interview',
+            'applied',
+        ])
+    })
 
     // covers APPS-BOARD-19
     it('moves a column dropped by its grip to the side of the column it lands on, and remembers it', async () => {
@@ -855,6 +942,24 @@ describe('as a board', () => {
         }
         await flushPromises()
         expect(wrapper.find('[data-tour="application-details"]').exists()).toBe(true)
+    })
+
+    // covers APPS-BOARD-15
+    it('keeps the drop dialog and a failed drop out of the zoom', async () => {
+        onBoard()
+        quickDrop()
+        await page()
+        const zoomed = wrapper.find('[role="group"][aria-label="Applications by status"]')
+        api.createApplicationTrackerStatus.mockRejectedValue(new Error('No room'))
+        await drag('First Job', 'Interview')
+        expect(zoomed.element.contains(wrapper.find('[role="alert"]').element)).toBe(false)
+
+        await drag('Second Job', 'Applied')
+        expect(zoomed.element.contains(dropDialog().element)).toBe(false)
+        const wheel = { ctrlKey: true, deltaY: 100, bubbles: true, cancelable: true }
+        dropDialog().element.dispatchEvent(new WheelEvent('wheel', wheel))
+        await flushPromises()
+        expect(zoomOf()).toBe('1')
     })
 
     // covers APPS-BOARD-11

@@ -4712,7 +4712,8 @@
                 "durationOutOfRange": "Duration must be 1 to {max} minutes.",
                 "notOnTimeline": "applicationTrackerStatus {id} is not on this timeline",
                 "moveClearsDate": "moving this step out of date order clears its date",
-                "hasOtherPay": "That step has other pay now ({id}). Remove it first to restore this one."
+                "hasOtherPay": "That step has other pay now ({id}). Remove it first to restore this one.",
+                "laterStepsChanged": "This application's timeline has changed, so nothing was removed. Cancel and drop the card again to see its events now."
             },
             "calendarHandler": {
                 "eventGone": "That event no longer exists.",

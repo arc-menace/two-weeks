@@ -4,6 +4,16 @@ import { rovingIndex } from './rovingFocus'
 
 const MENU_ITEM = '[role^="menuitem"]:not(:disabled)'
 
+/** Whether a popover inside `root` is open, so an Escape is that one's to take. */
+export function hasOpenPopover(root: Element | null | undefined): boolean {
+    try {
+        return !!root?.querySelector(':popover-open')
+    } catch {
+        // No popover support (jsdom): none can be open.
+        return false
+    }
+}
+
 /** `popover` is the popover element; call `rememberOpener` as it opens and `restoreFocus` once it has closed. */
 export function usePopoverFocus(popover: () => HTMLElement | null | undefined) {
     let opener: HTMLElement | null = null

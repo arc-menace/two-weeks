@@ -39,7 +39,7 @@ import { prosConsFor, type ProConEntry } from '../shared/prosCons'
 import { payCurrency as pickPayCurrency, payCurrencyLabel } from '../shared/compensation'
 import { closedTabOf } from '../composables/tabLayout'
 import { defaultApplicationFilter } from '../composables/applicationFilter'
-import { noUndo, recordUndo, undoBatch, type RecordUndo, type UndoEntry } from '../composables/undo'
+import { noUndo, recordUndo, type RecordUndo } from '../composables/undo'
 import { useCompanyStore } from './companies'
 import { useJobSearchStore } from './jobSearches'
 import { useSettingsStore } from './settings'
@@ -602,44 +602,38 @@ export const useApplicationStore = defineStore('applications', {
         },
 
         /**
-         * Takes the timeline back to a step by deleting every step after it, as one undo. One
-         * delete at a time through the single-step channel, which also clears a celebrated accept;
-         * a delete that fails puts back the ones before it. One that can't be put back either is
-         * recorded, so undo can still try: the timeline is never left part cut with no way back.
+         * Takes the timeline back to a step by deleting `laterIds`, every step after it as the user
+         * was shown them, as one undo. Rejects, deleting nothing, when the timeline has changed since.
          */
         async deleteApplicationTrackerStatusesAfter(
             trackerId: string,
             statusId: string,
+            laterIds: readonly string[],
             record = recordUndo,
         ): Promise<boolean> {
-            const steps = [...(this.trackerById.get(trackerId)?.statuses ?? [])].sort(
-                compareStatuses,
+            // A copy, since a component's reactive array can't cross to main.
+            const removed = await window.api.deleteApplicationTrackerStatusesAfter(statusId, [
+                ...laterIds,
+            ])
+            // Recorded before the store catches up: the steps are gone even if that read fails.
+            recordDelete(
+                revealingTracker(record, trackerId),
+                removed.length > 0,
+                () => this.restoreApplicationTrackerStatusesAfter(trackerId, statusId, removed),
+                (r) => this.deleteApplicationTrackerStatusesAfter(trackerId, statusId, removed, r),
             )
-            const index = steps.findIndex((s) => s.id === statusId)
-            if (index === -1) return false
-            const done: UndoEntry[] = []
-            try {
-                await undoBatch(async (batch) => {
-                    // Last first, so each restore finds the step it went after.
-                    for (const step of steps.slice(index + 1).reverse()) {
-                        await this.deleteApplicationTrackerStatus(trackerId, step.id, (entry) => {
-                            done.push(entry)
-                            batch(entry)
-                        })
-                    }
-                }, record)
-            } catch (err) {
-                // In deletion order, so undo takes the last deleted first, as the restore needs.
-                const stuck: UndoEntry[] = []
-                for (const entry of done.reverse()) {
-                    const restored = await Promise.resolve()
-                        .then(() => entry.undo())
-                        .catch(() => false)
-                    if (!restored) stuck.unshift(entry)
-                }
-                stuck.forEach((entry) => record(entry))
-                throw err
-            }
+            await this.refreshApplicationTracker(trackerId)
+            return removed.length > 0
+        },
+
+        async restoreApplicationTrackerStatusesAfter(
+            trackerId: string,
+            statusId: string,
+            laterIds: string[],
+        ): Promise<boolean> {
+            if (!(await window.api.restoreApplicationTrackerStatusesAfter(statusId, laterIds)))
+                return false
+            await this.refreshApplicationTracker(trackerId)
             return true
         },
 

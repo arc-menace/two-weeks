@@ -37,6 +37,7 @@
 import { computed, ref, useTemplateRef, watch } from 'vue'
 
 import IconClose from '../../assets/icons/xmark.svg?component'
+import { hasOpenPopover } from '../../composables/popoverFocus'
 import { settleEdits } from '../../composables/settleEdits'
 import { bindingFromEvent, isTypingTarget } from '../../composables/shortcuts'
 import { redo, undo } from '../../composables/undo'
@@ -104,7 +105,8 @@ function onKeydown(event: KeyboardEvent) {
     if ((event.target as Element).closest('dialog') !== dialog.value) return
     if (event.key === 'Escape') {
         // A field or form that used the key has prevented it; an open popover closes itself.
-        if (event.defaultPrevented || popoverOpen()) return
+        // Focus stays on a popover's button, so the key's target can't tell that one is open.
+        if (event.defaultPrevented || hasOpenPopover(dialog.value)) return
         // The key, not `cancel`, which Chromium lets a page refuse only once per user activation.
         event.preventDefault()
         void requestClose()
@@ -124,16 +126,6 @@ function onKeydown(event: KeyboardEvent) {
         if (isTypingTarget(event.target)) return
         event.preventDefault()
         void (binding === bindings['edit.undo'] ? undo() : redo())
-    }
-}
-
-/** Focus stays on a popover's button, so the key's target can't tell that one is open. */
-function popoverOpen(): boolean {
-    try {
-        return !!dialog.value?.querySelector(':popover-open')
-    } catch {
-        // No popover support (jsdom): none can be open.
-        return false
     }
 }
 

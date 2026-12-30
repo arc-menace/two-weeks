@@ -275,8 +275,13 @@ export type IpcContract = {
         clearDate: boolean,
     ) => Promise<ApplicationTrackerStatus>
     'applicationTrackerStatus:delete': (id: string) => Promise<boolean>
+    /** Deletes every step after `id`, refusing when those are no longer exactly `laterIds`.
+     *  Resolves to the deleted ids in timeline order, as `restoreAfter` takes them. */
+    'applicationTrackerStatus:deleteAfter': (id: string, laterIds: string[]) => Promise<string[]>
     /** `afterId` is the step it came after when deleted, null if first. */
     'applicationTrackerStatus:restore': (id: string, afterId?: string | null) => Promise<boolean>
+    /** All or none; false when any of them is live or missing. */
+    'applicationTrackerStatus:restoreAfter': (id: string, laterIds: string[]) => Promise<boolean>
 
     //Application Status Option — the user's configured list of statuses
     'applicationStatusOption:getAll': () => Promise<ApplicationStatusOption[]>
@@ -889,7 +894,9 @@ export const apiChannels = {
     markApplicationTrackerStatusesComplete: 'applicationTrackerStatus:markComplete',
     moveApplicationTrackerStatus: 'applicationTrackerStatus:move',
     deleteApplicationTrackerStatus: 'applicationTrackerStatus:delete',
+    deleteApplicationTrackerStatusesAfter: 'applicationTrackerStatus:deleteAfter',
     restoreApplicationTrackerStatus: 'applicationTrackerStatus:restore',
+    restoreApplicationTrackerStatusesAfter: 'applicationTrackerStatus:restoreAfter',
 
     //Application Status Option
     getAllApplicationStatusOptions: 'applicationStatusOption:getAll',

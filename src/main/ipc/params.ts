@@ -790,7 +790,9 @@ export const PARAMS: { [K in keyof IpcContract]: ParamChecks<Parameters<IpcContr
     ],
     'applicationTrackerStatus:move': [id, ['beforeId', nullableText], ['clearDate', bool]],
     'applicationTrackerStatus:delete': [id],
+    'applicationTrackerStatus:deleteAfter': [id, ['laterIds', array(str)]],
     'applicationTrackerStatus:restore': [id, ['afterId', optional(nullableText)]],
+    'applicationTrackerStatus:restoreAfter': [id, ['laterIds', array(str)]],
 
     'applicationStatusOption:getAll': [],
     'applicationStatusOption:get': [id],

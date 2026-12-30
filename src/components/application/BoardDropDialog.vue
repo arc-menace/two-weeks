@@ -2,12 +2,16 @@
     <!-- Native <dialog> for the same reasons as NewCompanyModal: focus trap, inert backdrop and
          Escape come with showModal(). The browser caps a dialog at the window's height, so in a
          short window the form scrolls between the title and the buttons rather than running
-         past the box. Its lists are popovers in the top layer, which a scroll box doesn't clip. -->
+         past the box. Its lists are popovers in the top layer, which a scroll box doesn't clip.
+         Escape waits for a write in flight, so its failure shows: on the key as well as `cancel`,
+         which Chromium lets a page refuse only once per user activation. -->
     <dialog
         ref="dialog"
         :aria-labelledby="titleId"
         class="bg-raised text-ink m-auto w-[min(36rem,94vw)] overflow-hidden border-0 p-0 backdrop:bg-black/40"
         style="border-radius: var(--radius-card); box-shadow: var(--shadow-card)"
+        @keydown.esc="busy && $event.preventDefault()"
+        @cancel="busy && $event.preventDefault()"
         @close="pending = null"
     >
         <div v-if="pending" class="flex max-h-[calc(100vh-4rem)] flex-col">
@@ -25,10 +29,10 @@
                             $t(
                                 'application.boardDrop.backMessage',
                                 {
-                                    count: formatNumber(pending.later),
+                                    count: formatNumber(pending.laterIds.length),
                                     status: pending.status.status,
                                 },
-                                pending.later,
+                                pending.laterIds.length,
                             )
                         }}
                     </p>
@@ -71,8 +75,8 @@
                         {{
                             $t(
                                 'application.boardDrop.removeLater',
-                                { count: formatNumber(pending.later) },
-                                pending.later,
+                                { count: formatNumber(pending.laterIds.length) },
+                                pending.laterIds.length,
                             )
                         }}
                     </AppButton>
@@ -138,7 +142,7 @@ const titleId = useId()
 const formId = `board-drop-event-${titleId}`
 
 type Pending = { trackerId: string; status: CurrentStatusOption } & (
-    | { step: 'back'; stepId: string; later: number }
+    | { step: 'back'; stepId: string; laterIds: string[] }
     | { step: 'event'; draft: StatusDraft; resumeStart: ResumeSentPick | null }
 )
 const pending = ref<Pending | null>(null)
@@ -238,8 +242,8 @@ function earlierStep(trackerId: string, status: CurrentStatusOption) {
             statusKey(s.status) === status.key &&
             isStatusComplete(s, userStore.autoCompleteStatuses, now),
     )
-    const later = index === -1 ? 0 : steps.length - 1 - index
-    return later ? { stepId: steps[index].id, later } : null
+    if (index === -1 || index === steps.length - 1) return null
+    return { stepId: steps[index].id, laterIds: steps.slice(index + 1).map((s) => s.id) }
 }
 
 function show(next: Pending) {
@@ -284,7 +288,7 @@ async function removeLater() {
     const p = pending.value
     if (p?.step !== 'back') return
     await settle(() =>
-        applicationStore.deleteApplicationTrackerStatusesAfter(p.trackerId, p.stepId),
+        applicationStore.deleteApplicationTrackerStatusesAfter(p.trackerId, p.stepId, p.laterIds),
     )
 }
 

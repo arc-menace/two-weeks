@@ -1,107 +1,113 @@
 <template>
-    <div
-        ref="board"
-        role="group"
-        :aria-label="$t('application.board.label')"
-        class="-ms-page-gap ps-page-gap flex min-h-0 gap-3 overflow-x-auto pb-1"
-        :style="{ zoom }"
-        @wheel="onWheel"
-        @dragover="onBoardDragOver"
-        @dragleave="onBoardLeave"
-        @drop="onBoardDrop"
-    >
-        <!-- A filter changes the board out of sight of the search box, so the count is read out. -->
-        <p class="sr-only" role="status">{{ matchCount }}</p>
-        <template v-for="column in columns" :key="keyOf(column)">
-            <section
-                :aria-labelledby="headingId(column)"
-                class="tw-column rounded-card flex min-h-0 w-72 shrink-0 flex-col"
-                :class="{
-                    'tw-column--over': over === keyOf(column),
-                    'tw-column--lifted': draggingColumn === keyOf(column),
-                    'tw-column--before': landing?.key === keyOf(column) && !landing.after,
-                    'tw-column--after': landing?.key === keyOf(column) && landing.after,
-                    'tw-column--landed': landed === keyOf(column),
-                }"
-                @dragover="onDragOver($event, column)"
-                @dragleave="onDragLeave($event, column)"
-                @drop="onDrop($event, column)"
-                @animationend.self="landed = null"
-            >
-                <header class="flex items-center gap-2 px-3 pt-3 pb-2">
-                    <!-- Before the title, where the column is picked up. "No status" stays first. -->
-                    <button
-                        v-if="column.status"
-                        type="button"
-                        draggable="true"
-                        class="text-ink-faint hover:text-ink -ms-1.5 flex h-6 w-5 flex-none cursor-grab items-center justify-center rounded border-none bg-transparent p-0"
-                        :aria-label="
-                            $t('application.board.moveColumn', { status: column.status.status })
-                        "
-                        :title="$t('application.board.moveColumnTitle')"
-                        @dragstart="startColumnDrag($event, column.status.key)"
-                        @dragend="endDrag"
-                        @keydown.left.prevent="stepColumn(column.status.key, -1)"
-                        @keydown.right.prevent="stepColumn(column.status.key, 1)"
-                    >
-                        <IconGrip class="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                    <component
-                        :is="iconComponent(column.status.icon)"
-                        v-if="column.status && iconComponent(column.status.icon)"
-                        class="h-3.5 w-3.5 shrink-0"
-                        :style="{ color: shadeOf(column) }"
-                        aria-hidden="true"
-                    />
-                    <span
-                        v-else
-                        class="mx-[3px] h-2 w-2 shrink-0 rounded-full"
-                        :style="{ background: shadeOf(column) }"
-                        aria-hidden="true"
-                    ></span>
-                    <h2
-                        :id="headingId(column)"
-                        class="min-w-0 truncate text-sm font-semibold"
-                        :title="nameOf(column)"
-                    >
-                        {{ nameOf(column) }}
-                    </h2>
-                    <span
-                        class="text-ink-soft ms-auto shrink-0 text-sm"
-                        :title="countLabel(column)"
-                    >
-                        <span aria-hidden="true">{{ formatNumber(column.trackers.length) }}</span>
-                        <span class="sr-only">{{ countLabel(column) }}</span>
-                    </span>
-                </header>
-                <!-- Padded on every side, so the scroll box doesn't clip the cards' shadows. -->
-                <div
-                    data-board-cards
-                    class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-2 pt-1 pb-3"
+    <!-- The dialog and the error sit beside the zoomed element: even a top layer dialog takes its
+         parent's zoom, which cut its buttons off above 100%. -->
+    <div class="flex min-h-0">
+        <div
+            ref="board"
+            role="group"
+            :aria-label="$t('application.board.label')"
+            class="-ms-page-gap ps-page-gap flex min-h-0 min-w-0 flex-1 gap-3 overflow-x-auto pb-1"
+            :style="{ zoom }"
+            @wheel="onWheel"
+            @dragover="onBoardDragOver"
+            @dragleave="onBoardLeave"
+            @drop="onBoardDrop"
+        >
+            <!-- A filter changes the board out of sight of the search box, so the count is read out. -->
+            <p class="sr-only" role="status">{{ matchCount }}</p>
+            <template v-for="column in columns" :key="keyOf(column)">
+                <section
+                    :aria-labelledby="headingId(column)"
+                    class="tw-column rounded-card flex min-h-0 w-72 shrink-0 flex-col"
+                    :class="{
+                        'tw-column--over': over === keyOf(column),
+                        'tw-column--lifted': draggingColumn === keyOf(column),
+                        'tw-column--before': landing?.key === keyOf(column) && !landing.after,
+                        'tw-column--after': landing?.key === keyOf(column) && landing.after,
+                        'tw-column--landed': landed === keyOf(column),
+                    }"
+                    @dragover="onDragOver($event, column)"
+                    @dragleave="onDragLeave($event, column)"
+                    @drop="onDrop($event, column)"
+                    @animationend.self="landed = null"
                 >
-                    <div
-                        v-for="tracker in column.trackers"
-                        :key="tracker.id"
-                        :data-focus-row="tracker.id"
-                        @dragstart="dragging = { id: tracker.id, from: keyOf(column) }"
-                        @dragend="endDrag"
-                    >
-                        <ApplicationSummaryCard
-                            :application-tracker="tracker"
-                            :now="now"
-                            board
-                            @select="(id: string) => emit('select', id)"
+                    <header class="flex items-center gap-2 px-3 pt-3 pb-2">
+                        <!-- Before the title, where the column is picked up. "No status" stays first. -->
+                        <button
+                            v-if="column.status"
+                            type="button"
+                            draggable="true"
+                            class="text-ink-faint hover:text-ink -ms-1.5 flex h-6 w-5 flex-none cursor-grab items-center justify-center rounded border-none bg-transparent p-0"
+                            :aria-label="
+                                $t('application.board.moveColumn', { status: column.status.status })
+                            "
+                            :title="$t('application.board.moveColumnTitle')"
+                            @dragstart="startColumnDrag($event, column.status.key)"
+                            @dragend="endDrag"
+                            @keydown.left.prevent="stepColumn(column.status.key, -1)"
+                            @keydown.right.prevent="stepColumn(column.status.key, 1)"
+                        >
+                            <IconGrip class="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                        <component
+                            :is="iconComponent(column.status.icon)"
+                            v-if="column.status && iconComponent(column.status.icon)"
+                            class="h-3.5 w-3.5 shrink-0"
+                            :style="{ color: shadeOf(column) }"
+                            aria-hidden="true"
                         />
-                    </div>
-                    <p
-                        v-if="!column.trackers.length"
-                        class="text-ink-faint m-0 py-4 text-center text-sm"
+                        <span
+                            v-else
+                            class="mx-[3px] h-2 w-2 shrink-0 rounded-full"
+                            :style="{ background: shadeOf(column) }"
+                            aria-hidden="true"
+                        ></span>
+                        <h2
+                            :id="headingId(column)"
+                            class="min-w-0 truncate text-sm font-semibold"
+                            :title="nameOf(column)"
+                        >
+                            {{ nameOf(column) }}
+                        </h2>
+                        <span
+                            class="text-ink-soft ms-auto shrink-0 text-sm"
+                            :title="countLabel(column)"
+                        >
+                            <span aria-hidden="true">{{
+                                formatNumber(column.trackers.length)
+                            }}</span>
+                            <span class="sr-only">{{ countLabel(column) }}</span>
+                        </span>
+                    </header>
+                    <!-- Padded on every side, so the scroll box doesn't clip the cards' shadows. -->
+                    <div
+                        data-board-cards
+                        class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-2 pt-1 pb-3"
                     >
-                        {{ $t('application.board.emptyColumn') }}
-                    </p>
-                </div>
-            </section>
-        </template>
+                        <div
+                            v-for="tracker in column.trackers"
+                            :key="tracker.id"
+                            :data-focus-row="tracker.id"
+                            @dragstart="dragging = { id: tracker.id, from: keyOf(column) }"
+                            @dragend="endDrag"
+                        >
+                            <ApplicationSummaryCard
+                                :application-tracker="tracker"
+                                :now="now"
+                                board
+                                @select="(id: string) => emit('select', id)"
+                            />
+                        </div>
+                        <p
+                            v-if="!column.trackers.length"
+                            class="text-ink-faint m-0 py-4 text-center text-sm"
+                        >
+                            {{ $t('application.board.emptyColumn') }}
+                        </p>
+                    </div>
+                </section>
+            </template>
+        </div>
         <!-- Fixed over the board's corner, so a failed drop is said without moving the columns. -->
         <p
             v-if="moveError"
@@ -284,8 +290,14 @@ function landingAt(event: DragEvent, column: BoardColumn) {
 
 /** Saves the whole order, hidden statuses included, with `key` moved beside `target`. */
 function moveColumn(key: string, target: string, after: boolean) {
+    const here: { key: string }[] = statuses.value
+    const known = new Set(here.map((s) => s.key))
+    // Placed before but not a status now, like one only another job search uses: it keeps its place.
+    const away = [...new Set(columnOrder.value)].filter((k) => !known.has(k))
     columnOrder.value = moveKey(
-        statuses.value.map((s) => s.key),
+        orderStatuses([...here, ...away.map((k) => ({ key: k }))], columnOrder.value).map(
+            (s) => s.key,
+        ),
         key,
         target,
         after,

@@ -255,55 +255,47 @@ describe('taking a timeline back to a step', () => {
         api.getApplicationTracker.mockImplementation(() =>
             Promise.resolve(applicationStore.applicationTrackers[0]),
         )
-        api.restoreApplicationTrackerStatus.mockResolvedValue(true)
         return applicationStore
     }
 
-    it('deletes every step after it, last first, and one undo restores them all', async () => {
+    it('deletes the steps in one call, and one undo restores them all in one', async () => {
         const applicationStore = timeline()
-        api.deleteApplicationTrackerStatus.mockResolvedValue(true)
+        api.deleteApplicationTrackerStatusesAfter.mockResolvedValue(['c', 'd'])
+        api.restoreApplicationTrackerStatusesAfter.mockResolvedValue(true)
 
-        expect(await applicationStore.deleteApplicationTrackerStatusesAfter('t', 'b')).toBe(true)
-        expect(api.deleteApplicationTrackerStatus.mock.calls).toEqual([['d'], ['c']])
-
-        expect(await undo()).toBe(true)
-        expect(api.restoreApplicationTrackerStatus.mock.calls.map(([id]) => id)).toEqual(['c', 'd'])
-        expect(await undo()).toBe(false)
-    })
-
-    it('puts back the steps already deleted when one fails, and records nothing', async () => {
-        const applicationStore = timeline()
-        api.deleteApplicationTrackerStatus
-            .mockResolvedValueOnce(true)
-            .mockRejectedValueOnce(new Error('locked'))
-
-        await expect(
-            applicationStore.deleteApplicationTrackerStatusesAfter('t', 'b'),
-        ).rejects.toThrow('locked')
-        expect(api.restoreApplicationTrackerStatus.mock.calls.map(([id]) => id)).toEqual(['d'])
-        expect(await undo()).toBe(false)
-    })
-
-    it('keeps an undo for a step it could neither delete past nor put back', async () => {
-        const applicationStore = timeline()
-        api.deleteApplicationTrackerStatus
-            .mockResolvedValueOnce(true)
-            .mockRejectedValueOnce(new Error('locked'))
-        api.restoreApplicationTrackerStatus.mockResolvedValueOnce(false)
-
-        await expect(
-            applicationStore.deleteApplicationTrackerStatusesAfter('t', 'b'),
-        ).rejects.toThrow('locked')
-
-        api.restoreApplicationTrackerStatus.mockResolvedValue(true)
-        expect(await undo()).toBe(true)
-        expect(api.restoreApplicationTrackerStatus.mock.calls.map(([id]) => id)).toEqual(['d', 'd'])
-    })
-
-    it('does nothing for a step the application does not have', async () => {
-        const applicationStore = timeline()
-        expect(await applicationStore.deleteApplicationTrackerStatusesAfter('t', 'x')).toBe(false)
+        expect(
+            await applicationStore.deleteApplicationTrackerStatusesAfter('t', 'b', ['c', 'd']),
+        ).toBe(true)
+        expect(api.deleteApplicationTrackerStatusesAfter.mock.calls).toEqual([['b', ['c', 'd']]])
         expect(api.deleteApplicationTrackerStatus).not.toHaveBeenCalled()
+
+        expect(await undo()).toBe(true)
+        expect(api.restoreApplicationTrackerStatusesAfter.mock.calls).toEqual([['b', ['c', 'd']]])
+        expect(await redo()).toBe(true)
+        expect(api.deleteApplicationTrackerStatusesAfter).toHaveBeenLastCalledWith('b', ['c', 'd'])
+        expect(await undo()).toBe(true)
+        expect(await undo()).toBe(false)
+    })
+
+    it('records nothing when the timeline has changed and main refuses', async () => {
+        const applicationStore = timeline()
+        api.deleteApplicationTrackerStatusesAfter.mockRejectedValue(new Error('changed'))
+        await expect(
+            applicationStore.deleteApplicationTrackerStatusesAfter('t', 'b', ['c']),
+        ).rejects.toThrow('changed')
+        expect(await undo()).toBe(false)
+    })
+
+    it('can be undone even when the read after the delete fails', async () => {
+        const applicationStore = timeline()
+        api.deleteApplicationTrackerStatusesAfter.mockResolvedValue(['c', 'd'])
+        api.restoreApplicationTrackerStatusesAfter.mockResolvedValue(true)
+        api.getApplicationTracker.mockRejectedValueOnce(new Error('locked'))
+        await expect(
+            applicationStore.deleteApplicationTrackerStatusesAfter('t', 'b', ['c', 'd']),
+        ).rejects.toThrow('locked')
+        expect(await undo()).toBe(true)
+        expect(api.restoreApplicationTrackerStatusesAfter).toHaveBeenCalledOnce()
     })
 })
 
