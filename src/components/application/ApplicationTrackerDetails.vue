@@ -27,7 +27,7 @@
                                 "
                                 @keydown.enter.prevent="editingTitle = false"
                             />
-                            <AppButton variant="tonal" size="small" @click="editingTitle = false">
+                            <AppButton color="primary" size="small" @click="editingTitle = false">
                                 {{ $t('common.done') }}
                             </AppButton>
                         </template>
@@ -118,11 +118,11 @@
                         <PaneSection
                             v-if="editingDetails"
                             :title="$t('application.trackerDetails.details')"
-                            class="min-w-0 @5xl:col-span-2"
+                            class="max-w-4xl min-w-0 @5xl:col-span-2"
                         >
                             <template #actions>
                                 <AppButton
-                                    variant="tonal"
+                                    color="primary"
                                     size="small"
                                     :disabled="!!problem"
                                     :title="problem ?? undefined"
@@ -131,7 +131,7 @@
                                     {{ $t('common.done') }}
                                 </AppButton>
                             </template>
-                            <form class="flex max-w-4xl flex-col gap-6" @submit.prevent="save">
+                            <form class="flex flex-col gap-6" @submit.prevent="save">
                                 <JobListingFields
                                     id="job"
                                     v-model="draft"
