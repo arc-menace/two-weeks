@@ -262,7 +262,10 @@ const pay = computed(() => {
 .tw-shut .tw-logo,
 .tw-shut .tw-contents > *,
 .tw-shut .tw-contents > :first-child > * {
-    animation: 200ms cubic-bezier(0.4, 0, 0.2, 1) both;
+    /* Not the shorthand: with no name in it, the packaged build's minifier turns it into `animation: none`. */
+    animation-duration: 200ms;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    animation-fill-mode: both;
 }
 
 .tw-shut {

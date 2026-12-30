@@ -178,6 +178,8 @@ Where things live and why. Only the non-obvious parts; file header comments cove
   nothing, which is how a shorthand's resets look. Not in CI: Electron needs a display. A missing display on Linux is
   the only thing reported as "not run"; any other failure of Electron, or no answer in two minutes, fails. A finding
   names the built chunk, not the component; search for the selector.
+- **An `animation` shorthand needs a name in it.** The build's CSS minifier turns one without into `animation: none`,
+  so sharing only the timing between rules works in dev and stops the animation in the packaged app. Use the longhands.
 - Dev builds skip the onboarding redirect in `App.vue`, so a fresh db opens straight to the app. Reach onboarding
   from the Dev page (`/dev`). It and its Animation tester ship in packaged builds too, behind the per-machine
   "Developer features" switch (`composables/devFeatures.ts`, a router guard), so a packaged copy can be debugged;
