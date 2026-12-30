@@ -1,0 +1,2 @@
+# The public key that fixes the browser extension's ID (docs/extension.md), not a secret.
+extension/web/manifest.json:generic-api-key:6

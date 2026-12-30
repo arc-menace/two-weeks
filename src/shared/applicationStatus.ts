@@ -303,7 +303,7 @@ export function statusSortKey(status: { eventDate: Date | null; objectCreated: D
     return (status.eventDate ?? status.objectCreated).getTime()
 }
 
-type Positioned = { id: string; position: string }
+export type Positioned = { id: string; position: string }
 type Dated = { eventDate: Date | null }
 
 /** Timeline order: the stored key, then the id, since two devices inserting at one spot write equal keys. */
@@ -499,6 +499,14 @@ export const DEFAULT_STATUSES = {
         color: '#8757f1',
         kind: 'offer',
     },
+    counteroffer: {
+        get status() {
+            return t('shared.applicationStatus.defaults.counteroffer')
+        },
+        icon: 'comments-dollar',
+        color: '#a8630a',
+        kind: 'counter',
+    },
     offerAccepted: {
         get status() {
             return t('shared.applicationStatus.defaults.offerAccepted')
@@ -515,6 +523,14 @@ export const DEFAULT_STATUSES = {
         icon: 'xmark',
         color: '#c0453a',
         kind: 'rejected',
+    },
+    withdrawn: {
+        get status() {
+            return t('shared.applicationStatus.defaults.withdrawn')
+        },
+        icon: 'person-walking-arrow-right',
+        color: '#5c6663',
+        kind: 'withdrawn',
     },
 } satisfies Record<string, DefaultStatus>
 
@@ -534,9 +550,11 @@ export const DEFAULT_STATUS_OPTIONS: readonly DefaultStatus[] = [
     DEFAULT_STATUSES.interview,
     DEFAULT_STATUSES.followedUp,
     DEFAULT_STATUSES.offerReceived,
+    DEFAULT_STATUSES.counteroffer,
     DEFAULT_STATUSES.offerAccepted,
     DEFAULT_STATUSES.ghosted,
     DEFAULT_STATUSES.rejected,
+    DEFAULT_STATUSES.withdrawn,
 ]
 
 /** The newest write to the tracker, its listing, its pay or its steps. A deleted

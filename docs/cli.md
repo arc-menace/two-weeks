@@ -24,7 +24,8 @@ them, so the renderer still can't send a path. They refuse a relative path (the 
 the caller's), and the CLI resolves one against its own folder first. Adding a folder refuses one that isn't
 there, which a dialog can't pick, and writing a PDF refuses to replace a file unless asked, as the save
 dialog asks first. `docs render` writes the file in main, rather than sending PDF bytes
-back through JSON as `readRenderedPdf` would.
+back through JSON as `readRenderedPdf` would. `jobListing:parsePage` is socket-only for another
+reason: only the browser extension has a page to send (extension.md).
 
 **`params.ts` lists each model's fields a second time, on purpose** (sc-516). `object<T>` needs a check for
 every key of `T`, and each shared field piece `satisfies Fields<…>` its model, so a field added to or dropped
@@ -49,6 +50,10 @@ the app first writes `cli-starting.json` (its own pid, then its spawn's) so a se
 instead of racing it. Every quit writes
 `last-exit.json` in userData and startup deletes it, so the next CLI call that has to start the app can say why
 it had stopped. The macOS dock shows a headless app in dev only.
+Chromium has a `--headless` of its own, under which a window opened later reports itself visible but never appears,
+so the app drops the switch once it holds the instance lock (`dropChromiumHeadless`); before that, a second launch
+still has to pass it along. On Windows a dev start puts a process with a hidden console between the CLI and Forge,
+whose Vite workers would otherwise each open a console window that stays for the app's life.
 
 **The installed app ships the CLI as its own executable, a Node single executable** (sc-771), at
 `resources/cli/two-weeks` (`Contents/Resources/cli/` on macOS). `scripts/build-cli.ts` bundles `src/cli` to one

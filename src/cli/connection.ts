@@ -298,13 +298,21 @@ export const START_DEPS: StartDeps = {
     tryConnect,
 }
 
+/** Run by node -e: runs the script it is given in a hidden console and exits as it does. */
+const IN_HIDDEN_CONSOLE = `require('node:child_process')
+    .spawn(process.execPath, process.argv.slice(1), { stdio: 'inherit', windowsHide: true })
+    .on('exit', (code) => process.exit(code ?? 1))`
+
 /** `npm start -- --headless`, detached, logging to DEV_LOG. Forge's own entry
  *  is run with node rather than through npm, which Windows can't spawn without a shell. */
-export function spawnDevApp(deps: StartDeps = START_DEPS) {
+export function spawnDevApp(deps: StartDeps = START_DEPS, platform = process.platform) {
     deps.fs.mkdir(path.dirname(DEV_LOG))
     const log = deps.fs.openLog(DEV_LOG)
     const forge = path.join(REPO, 'node_modules/@electron-forge/cli/dist/electron-forge-start.js')
-    const child = deps.spawn(process.execPath, [forge, '--', '--headless'], {
+    // A detached process has no console on Windows, so each of Forge's Vite workers would open one on
+    // screen. The process between gives them a hidden one to share.
+    const hidden = platform === 'win32' ? ['-e', IN_HIDDEN_CONSOLE] : []
+    const child = deps.spawn(process.execPath, [...hidden, forge, '--', '--headless'], {
         cwd: REPO,
         detached: true,
         stdio: ['ignore', log, log],

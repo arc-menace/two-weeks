@@ -50,6 +50,12 @@ clear message and by a CHECK, so a restore or anything else writing rows can't b
 kind, never text, and a counter isn't an offer to the stats. Ghosting treats a counter like any open step:
 the company owes the reply.
 
+**The next-event pills go by kind, and by list order between interviews** (`shared/nextEvents.ts`). A table
+of status names would break on renamed or translated ones. Interview stages share one kind, so the user's
+order in Settings says which comes next. Finding a step's place in it is the one match by text, as a step keeps no
+option id. A deleted status gets no pill rather than a built-in fallback:
+deleting it said it isn't wanted.
+
 **"Resume sent" on an applied step is the document link's sent mark, not a column on the step.** The sent
 mark already keeps the version that went out (`documents.md`), and one record means the Documents section
 and the timeline can't disagree. The field edits the most recently marked resume link; picking another
@@ -395,7 +401,13 @@ page text, then pay and onsite days read from the chosen description. JSON-LD al
 - LinkedIn: search and job urls redirect to sign-in, so any url with a job id reads
   `jobs-guest/jobs/api/jobPosting/<id>` and its classes. Workplace type is shown only to signed-in users,
   so it reads as null unless the description says. Rate-limited by IP: 3-4 quick requests get a 429
-  for ~20s.
+  for ~20s. No job page names the company's own site, so it is read from the About block of the
+  company's public page (the posting links it), where the link is LinkedIn's redirect with the site in
+  `url`. That is a second request against the same limit, taken because a company made without a site
+  gets no logo or profile lookup. It costs every LinkedIn read the 2s page spacing, and a 429 on it
+  holds the host like any other, so the next LinkedIn read inside the hold fails or waits. The request
+  itself never waits out a limit (`optional`), and when it fails the listing is still read, without
+  the site.
 - Jobright: JSON-LD gives workplace only when remote, one location of several, and some titles a "[Remote]"
   prefix; the page's `__NEXT_DATA__` has all three, plus the company's site (`companyResult.companyURL`),
   which deleted listings keep after their JSON-LD is gone. Its description is Jobright's rewrite, not the original,

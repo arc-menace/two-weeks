@@ -80,6 +80,9 @@ Where things live and why. Only the non-obvious parts; file header comments cove
   `TWOWEEKS_USER_DATA` points it at a test server and stops it starting the app. The app honors it too: userData,
   the database and the default resume folder all go inside it, so its instance lock is its own. A dev CLI reaches
   the demo profile only; a named profile needs `TWOWEEKS_USER_DATA` and an app already running there.
+- `extension/web/` — the browser extension, plain scripts with no build; it reaches the app through
+  `two-weeks native-host` (`src/cli/nativeHost.ts`). `extension/safari/` is the Swift app Safari
+  wraps it in, built by `npm run extension:safari`. See `extension.md`.
 - `src/main/ai/` — `prompts/` holds the prompt text, see its README.
   - `provider.ts` — the provider interface; `providers/` the registry and providers.
   - `claudeCli.ts` — the Claude CLI wrapper.
@@ -128,7 +131,7 @@ Where things live and why. Only the non-obvious parts; file header comments cove
 - `site/` — the public site (two-weeks.net), VitePress with its own `package.json`. See `build.md`.
 
 - `assets/app-icon/` (desktop), `assets/squirrel/` (the Windows install splash) and `site/public/`
-  (favicon, touch icon, manifest) — generated from `src/assets/logo/` by `npm run generate-icons` (`scripts/generate-icons.ts`) and committed, as are the link-preview images,
+  (favicon, touch icon, manifest) — generated from `src/assets/logo/`, and the PNGs in `extension/web/icons/` from its `icon.svg`, by `npm run generate-icons` (`scripts/generate-icons.ts`) and committed, as are the link-preview images,
   `share-headline-<language>.png` from `assets/share-image/`. `og.png` is the old one, kept because links shared before may still load it. Don't edit them
   by hand. The exception is `icon.icon`, made in Icon Composer: the script only copies it into the tagged beta and dev ones.
 - Logs: `main/logging/logStore.ts` tees main's `console.*` and the window's console messages (`window.ts`) into

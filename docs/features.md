@@ -731,7 +731,7 @@ filters over the tabbed details panes. The header's view switch swaps both for a
   "Add an application". Cancel and Escape open nothing.
 - APPS-ADD-23: A company that Add creates (APPS-ADD-10) from the read company name gets the company's
   own site as its url when the read found one (on Jobright, Ashby or any board whose JSON-LD names it,
-  or from "Read with AI"). A link back to the job board or to a LinkedIn, X or other profile is never
+  on LinkedIn from the Website on the company's public page (sc-748), or from "Read with AI"). A link back to the job board or to a LinkedIn, X or other profile is never
   used. The url stays empty if the user retyped the name, and an existing company is never changed.
   `two-weeks add --url` does the same unless `--company` is given.
 - APPS-ADD-24: A read fills Travel from the listing's text: "No travel" and "Travel: None" read as 0,
@@ -1190,6 +1190,21 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
 - TL-47: The editor opens with a heading, "New event" when adding and "Edit event" when editing, with
   Cancel and Save / "Add event" on its right, above every field. Any save error shows under that row.
   Status is the first field, then Date beside "Time (optional)".
+- TL-49: Under the rail, pills suggest the next event, each with a status's icon, color and name from
+  Settings. By the latest step: none or Saved offers Applied; Applied offers the first two Interview
+  statuses and Rejected; an Interview offers the next Interview status in the list and Rejected, or, when
+  it is the last (or not in the list), the last one again, Offer Received and Rejected; an Offer offers
+  Offer Accepted, Counteroffer and Withdrawn; a Counteroffer offers Offer Received, Offer Accepted,
+  Rejected and Withdrawn. These go by what a status counts as, using the first of that kind; with none
+  of that kind, its pill doesn't show. Interview statuses with the same name count as one.
+- TL-50: For TL-49 an upcoming step counts as the latest. Steps marked not happened, Ghosted, Follow-up
+  and "None" steps are passed over for the one before. Once the current status is Accepted, Rejected or
+  Withdrawn, no pills show, even with a step still to come.
+- TL-51: Clicking a pill opens the "New event" form with that status, icon and color picked; nothing is
+  saved until "Add event", and leaving it as it is doesn't count as an unsaved edit. For an Accepted,
+  Rejected or Withdrawn status "Happened?" starts on Yes, so saving makes it the current status even with
+  a step still to come or auto-complete off; for others it starts on By date. The pills hide while the
+  event or pay form is open.
 - TL-14: A new or redated step goes before the first step on a later day. An undated new step goes
   last.
 - TL-15: Steps can be dragged along the rail. Moving a dated step past one on another day asks "Clear
@@ -3403,7 +3418,13 @@ All controls write immediately unless they have their own Save.
 - SET-8: While typing a status name, "Counts as" follows a guess from the name until the user picks
   one.
 - SET-9: "Reset to defaults" asks "Replace all statuses with the defaults?". Defaults: Saved, Applied,
-  Recruiter Screening, Interview, Followed up, Offer Received, Offer Accepted, Ghosted, Rejected.
+  Recruiter Screening, Interview, Followed up, Offer Received, Counteroffer, Offer Accepted, Ghosted,
+  Rejected, Withdrawn.
+- SET-123: The first start after updating from a version without them adds Counteroffer (after the last
+  Offer status) and Withdrawn (after the last Rejected one) to the user's statuses, in the app's language;
+  with no such status, it goes last. One is skipped when the list has or had (deleted in the last 30 days)
+  a status that counts as it, or has one with that name; an empty list stays empty. It happens once, so
+  removing one keeps it removed.
 - SET-10: With no statuses: "No statuses configured. The "Add event" popup still takes free text."
 - SET-11: Auto pros and cons: rules show "+N"/"−N", title and, when a custom title hides it, the
   condition. "Add rule" / Edit open a form: Pro or Con, condition, its input, optional title (the
@@ -4310,7 +4331,8 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   "Undo with: two-weeks restore status <id>"; restoring puts it back in its place.
 - CLI-85: `statuses reset` without `--yes` prints "This replaces all statuses with the defaults. Run
   again with --yes to reset." (exit 2). With it, it prints "Reset statuses to the defaults: Saved,
-  Applied, Recruiter Screening, Interview, Followed up, Offer Received, Offer Accepted, Ghosted, Rejected".
+  Applied, Recruiter Screening, Interview, Followed up, Offer Received, Counteroffer, Offer
+  Accepted, Ghosted, Rejected, Withdrawn".
 - CLI-86: `rules list` lists auto pros and cons under ID, "+N"/"−N", TITLE and CONDITION ("can't be
   read; edit it" for an unreadable one). None prints "No rules."
 - CLI-87: `rules add` takes `--pro` (default) or `--con`, `--title`, `--weight` (default 3) and one
@@ -4662,6 +4684,63 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   app's prompt", plus " and your notes" when it has notes. The own prompt's text is kept, so
   `prompts set` or the Settings switch brings it back. Each `prompts` write changes only that task's
   fields it names, so a change made in the window meanwhile is kept.
+- CLI-209 (sc-748): `native-host` serves the browser extension over native messaging on stdin and
+  stdout and prints nothing else there; with an argument it is a usage error, and with `--version`
+  it prints the version (CLI-207). `--help` lists it as "still in development".
+
+## Browser extension
+
+A prototype (sc-748), dev only: Chrome and Edge 148 or later, loaded unpacked after `npm run
+extension:chrome` (sc-772); Firefox, loaded as a temporary add-on after `npm run extension:firefox`; and
+Safari, after `npm run extension:safari` (sc-749) (`docs/extension.md`). Its button is "Save to two
+weeks". The popup is the same in every browser; "<browser>" is "Chrome", "Edge", "Firefox" or "Safari".
+
+- EXT-1 (sc-748): On a web page, the popup shows the tab's title and "Save" and "Save as applied".
+  With the app running and the page not saved it reads "Save this listing to your current job
+  search."; with the app not running, "two weeks isn't running. Saving starts it in the background,
+  which can take a minute.". Opening the popup never starts the app.
+- EXT-2 (sc-748): "Save" adds an application to the job search the app shows, with a Saved step
+  dated today. A listing on a board the app reads itself (APPS-ADD: Greenhouse, Lever, LinkedIn,
+  Jobright, Workday, Workable, ADP, Flo Recruit, Avature) is read as its pasted url is; any other page is read as the browser has it, except as EXT-9 says.
+  The popup then reads "Saved <title> — <company> to <search>." (no " — <company>" without one).
+  "Save as applied" also adds an Applied step and the message ends ", as applied.". The company is
+  matched or made as the Add modal does (APPS-ADD). When the page's url was already on an
+  application, as after "Save again", the message goes on "It was already saved, so you now have it
+  twice."
+- EXT-3 (sc-748): While it saves, both buttons are disabled and the popup reads "Saving…". Closing
+  the popup doesn't stop the save.
+- EXT-4 (sc-748): When an application in any job search already has this page's url (trailing slash
+  and `utm_` parameters aside, and a stored url with no scheme read as https), the popup reads "Already saved as <title> — <company>.", "Save"
+  becomes "Save again", and "Open two weeks" shows above the save buttons as the primary button.
+- EXT-5 (sc-748): After a save, "Open two weeks" replaces the save buttons; it opens the app's window
+  and closes the popup.
+- EXT-6 (sc-748): On a tab that isn't http or https the popup reads "This tab isn't a web page."
+  with no buttons. On a page the browser protects, a save fails with "<browser> doesn't let
+  extensions read this page." (sc-749 for the browser's name).
+- EXT-7 (sc-748): With the host not set up the popup reads "Couldn't reach two weeks. Set up the
+  connection with "npm run extension:firefox", then restart Firefox." followed by Firefox's own error
+  in parentheses. In Safari (sc-749) it reads "Couldn't reach two weeks. Set up the connection with
+  "npm run extension:safari"." followed by the error in parentheses, and in Chrome and Edge (sc-772) the
+  same with "npm run extension:chrome".
+- EXT-8 (sc-748): Nothing typed into a form on the page is sent to the app: inputs, text areas and
+  selects are left out of the page, and so are rich-text (`contenteditable`) boxes.
+- EXT-9 (sc-748): A LinkedIn or Jobright listing that can't be read isn't saved, and the popup
+  shows the reason, such as "linkedin.com is limiting requests. Try again in 20 seconds." after
+  waiting up to two minutes for the limit to lift. Any other LinkedIn or Jobright page, such as
+  recommended jobs or a search with no job open, isn't saved either: "Couldn't read that page".
+- EXT-10 (sc-748): The popup opens reading "Checking two weeks…" until the app answers.
+- EXT-11 (sc-748): Opened while this page's save is still running, the popup reads "Saving…" with
+  both buttons disabled, then shows that save's result. It never starts a second save: one that ended
+  meanwhile is checked for again, as on opening.
+- EXT-12 (sc-748): A popup that can't reach the extension's background script reads "Something went
+  wrong in the extension." followed by the error in parentheses.
+- EXT-13 (sc-749): In Safari, when the host starts but stops without answering, the popup reads "two
+  weeks didn't answer." followed by the reason in parentheses.
+- EXT-14 (sc-749): Opening "two weeks for Safari" shows "Turn on two weeks in Safari" while the
+  extension is off, and "two weeks is on in Safari" once it's on, with "Open Safari Settings" (opens
+  the extension's page in Safari's settings) and "Close". Either button quits the app.
+- EXT-15 (sc-772): In Chrome and Edge the unpacked extension's ID is `kmhnalhjdnhnnlpkpniibebfljnoedad` on
+  every computer.
 
 ## Background behavior
 

@@ -263,6 +263,7 @@
             "emptyColumn": "Sin postulaciones"
         },
         "timelineDetails": {
+            "nextEvents": "Próximos eventos sugeridos",
             "noDate": "Sin fecha",
             "deleteEvent": "Eliminar evento",
             "deletePrompt": "¿Eliminar este evento? Se quitará de la línea de tiempo para siempre.",
@@ -3374,9 +3375,11 @@
                 "interview": "Entrevista",
                 "followedUp": "Seguimiento hecho",
                 "offerReceived": "Oferta recibida",
+                "counteroffer": "Contraoferta",
                 "offerAccepted": "Oferta aceptada",
                 "ghosted": "Sin respuesta",
-                "rejected": "Rechazada"
+                "rejected": "Rechazada",
+                "withdrawn": "Retirada"
             },
             "payKindError": "Solo un paso que cuenta como Oferta, Contraoferta o Aceptada puede tener sueldo. Quítale el sueldo primero."
         },

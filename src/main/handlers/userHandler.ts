@@ -361,7 +361,7 @@ export async function createSingletonRows() {
     await writeTransaction(async (tx) => {
         const [user] = await tx
             .insert(schema.userTable)
-            .values({ id: schema.USER_ID })
+            .values({ id: schema.USER_ID, laterStatusesAddedAt: nowIso() })
             .onConflictDoNothing()
             .returning({ id: schema.userTable.id })
         if (user) await insertDefaultStatusOptions(tx)
