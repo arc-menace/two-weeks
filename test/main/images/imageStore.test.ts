@@ -99,8 +99,22 @@ describe('sniffImageExtension', () => {
             ['an xml document that is not svg', '<?xml version="1.0"?><html><svg></svg></html>'],
             ['a tag that only starts with svg', '<svgfoo></svgfoo>'],
             ['markup with the svg nested inside', '<div><svg></svg></div>'],
+            ['text between a comment and the root', '<!-- a --> text --><svg></svg>'],
         ])('rejects %s', (_label, source) => {
             expect(sniffImageExtension(text(source))).toBeNull()
+        })
+
+        it('accepts several comments before the root', () => {
+            expect(sniffImageExtension(text('<!-- a --><!-- b -->\n<!----><svg></svg>'))).toBe(
+                'svg',
+            )
+        })
+
+        // Backtracking doubled the time per repeat: 28 took seconds, 72 fit in the head
+        it('rejects a run of comments with no root without stalling', () => {
+            const start = performance.now()
+            expect(sniffImageExtension(text('<!--' + '--><!--'.repeat(28)))).toBeNull()
+            expect(performance.now() - start).toBeLessThan(500)
         })
 
         it('only looks for the root in the first 512 bytes', () => {

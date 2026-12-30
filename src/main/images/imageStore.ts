@@ -46,6 +46,11 @@ export function imageDataUrl(bytes: Uint8Array, ext: ImageExtension) {
     return `data:${IMAGE_TYPES[ext].mime};base64,${Buffer.from(bytes).toString('base64')}`
 }
 
+// The prolog and each comment stop at their first terminator. Letting one run on past it gives
+// a file of comments exponentially many readings, and a scraped icon could freeze main with that.
+const SVG_START =
+    /^(?:<\?xml(?:(?!\?>)[\s\S])*\?>\s*)?(?:<!--(?:(?!-->)[\s\S])*-->\s*)*(?:<!DOCTYPE svg|<svg[\s>])/i
+
 /**
  * Which image type `bytes` actually is, or null if it is not one we accept.
  * Sniffed rather than taken from the source's extension or Content-Type: for a
@@ -66,10 +71,7 @@ export function sniffImageExtension(bytes: Uint8Array): ImageExtension | null {
     // SVG has no magic number. Look for an <svg or an XML prolog in the head of
     // the file, where a real SVG has one and a mislabelled binary does not.
     const head = new TextDecoder('utf-8', { fatal: false }).decode(bytes.subarray(0, 512)).trim()
-    if (/^(<\?xml[\s\S]*?\?>\s*)?(<!--[\s\S]*?-->\s*)*(<!DOCTYPE svg|<svg[\s>])/i.test(head)) {
-        return 'svg'
-    }
-    return null
+    return SVG_START.test(head) ? 'svg' : null
 }
 
 /**

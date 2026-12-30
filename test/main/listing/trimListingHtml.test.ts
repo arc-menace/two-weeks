@@ -320,3 +320,20 @@ describe('markup too deep to walk', () => {
         expect(html(body)).toContain('deep &amp; down')
     })
 })
+
+describe('markup that never closes', () => {
+    // Rescanning to the end from every opener took seconds at this size, minutes at the 2 MB cap
+    it.each(['<script>', '<!--', '<td '])('reads 300 KB of %s without stalling', (opener) => {
+        const start = performance.now()
+        const page = trim(`<h1>Engineer</h1>${opener.repeat(300_000 / opener.length)}`)
+        expect(performance.now() - start).toBeLessThan(1000)
+        expect(page.html.startsWith('<h1>Engineer</h1>')).toBe(true)
+    })
+
+    it.each(['<!--', '<script>', '<style>', '<noscript>'])(
+        'drops everything after an unclosed %s, as a browser does',
+        (opener) => {
+            expect(html(`<p>Job</p>${opener}<table><tr><td>a<td>b</table>`)).toBe('<p>Job</p>')
+        },
+    )
+})
