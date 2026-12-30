@@ -123,7 +123,7 @@
   public before launch and an old commit leaks as much as a new one. Uncommitted files are scanned one by one
   from the root, since `gitleaks dir` takes a single path and a temp copy would put its own path in the
   fingerprints. False positives: a `gitleaks:allow` comment on the line, or a fingerprint in `.gitleaksignore`
-  (none needed so far). Default rules only; not in CI yet.
+  (one so far, the extension's public key). Default rules only; not in CI yet.
 - Review rules for diffs are in `CODING_STANDARDS.md` (read by `mattpocock-skills:code-review`); mechanical rules go in verify
   or lint instead.
 - `.claude/hooks/inline-script-guard.mjs` (PreToolUse on Bash/PowerShell) blocks `node -e` / `python -c` code
