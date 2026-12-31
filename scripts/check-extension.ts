@@ -2,21 +2,25 @@
 // checkout's dev app: `npm run extension:check` (`-- chrome` or `-- edge` for one). Run
 // `npm run extension:chrome` first. See docs/extension.md.
 import { execFileSync, spawn } from 'node:child_process'
-import { existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import http from 'node:http'
 import type { AddressInfo } from 'node:net'
 import os from 'node:os'
 import path from 'node:path'
 import type { Readable, Writable } from 'node:stream'
-import { BROWSER_NAMES, CHROMIUM_EXTENSION_ID } from '../src/shared/browserExtension'
+import {
+    BROWSER_NAMES,
+    CHROMIUM_EXTENSION_ID,
+    NATIVE_HOST_NAME,
+} from '../src/shared/browserExtension'
 import { REPO } from './native-host-command'
-import { CHROMIUM_HOST_FOLDER, isRegistered } from './register-native-host'
+import { CHROMIUM_HOST_FOLDER, isRegistered, manifestPath } from './register-native-host'
 
 type Name = 'chrome' | 'edge'
 
 const env = (name: string) => process.env[name] ?? ''
 
-/** Where each browser installs, by platform. Only Windows has been run. */
+/** Where each browser installs, by platform. Linux's and Edge's on macOS haven't been run. */
 const PROGRAMS: Record<Name, Partial<Record<NodeJS.Platform, string[]>>> = {
     chrome: {
         win32: ['ProgramFiles', 'ProgramFiles(x86)', 'LOCALAPPDATA'].map((folder) =>
@@ -301,6 +305,15 @@ function check(browser: Name | 'saved', what: string, passed: boolean, got: unkn
 
 async function checkBrowser(browser: Name, program: string, origin: string) {
     const profile = mkdtempSync(path.join(os.tmpdir(), `two-weeks-extension-${browser}-`))
+    // Outside Windows a browser looks for its user's hosts inside the profile folder, so a new one has none.
+    if (process.platform !== 'win32') {
+        const hosts = path.join(profile, 'NativeMessagingHosts')
+        mkdirSync(hosts)
+        copyFileSync(
+            manifestPath(browser, CHROMIUM_HOST_FOLDER),
+            path.join(hosts, `${NATIVE_HOST_NAME}.json`),
+        )
+    }
     const { send, close } = startBrowser(program, profile)
     const run = `${browser}-${Date.now().toString(36)}`
     const job = (page: string) => `${origin}/jobs/${page}/${run}`

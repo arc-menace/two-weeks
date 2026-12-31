@@ -26,7 +26,8 @@ const hostDir = (folder: string) => path.join(devProfileDir(REPO, DEMO_PROFILE),
 const wrapperPath = (folder: string) =>
     path.join(hostDir(folder), WINDOWS ? 'two-weeks-host.bat' : 'two-weeks-host.sh')
 
-const manifestPath = (browser: Browser, folder: string) =>
+/** The manifest the setup wrote for `browser`. */
+export const manifestPath = (browser: Browser, folder: string) =>
     WINDOWS
         ? path.join(hostDir(folder), `${NATIVE_HOST_NAME}.json`)
         : manifestInHome(browser, os.homedir(), process.platform)

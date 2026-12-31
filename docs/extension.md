@@ -182,7 +182,8 @@ each zip's manifest leaves out what its store has no use for. Raise the manifest
 `Extensions.loadUnpacked` and `Extensions.triggerAction` load an extension and click its button there (Chrome's
 own build ignores `--load-extension`), and both need the pipe. Playwright's own Chromium would take the flag, but looks
 for hosts under a registry key nothing writes to. It is a script, not a test: it needs the browsers and the host
-registered, and saves to the dev profile. A popup closes when its window loses focus, as to the bubbles Edge
+registered, and saves to the dev profile. Outside Windows a browser looks for its user's hosts inside the profile
+folder, so the script copies the registered manifest into the new profile. A popup closes when its window loses focus, as to the bubbles Edge
 shows a new profile, so the script opens one that has gone again rather than asking for an idle computer.
 
 **Plain scripts, no build.** Five small files the browsers load as they are, so trying a change is a
@@ -199,9 +200,9 @@ icon is the app's logo on a light tile, so it shows on a dark toolbar; not one o
   (https://bugzilla.mozilla.org/show_bug.cgi?id=1955255). Settings says such a browser may not connect.
 - Chromium, Brave and the beta channels of Chrome and Edge look in folders of their own, which nothing writes to.
 - Not in any browser's store, so Chrome and Edge load it unpacked and Firefox only until it restarts (sc-774).
-- Chrome and Edge were tried on Windows only (159), with the toolbar click sent through DevTools
-  (`npm run extension:check`) rather than by hand; Chrome's host was also reached on Linux. macOS is untried, and
-  so are the script's paths to the browsers there and on Linux. Nothing clicks Firefox's button.
+- Chrome and Edge were tried on Windows and Chrome on macOS (159), with the toolbar click sent through DevTools
+  (`npm run extension:check`) rather than by hand; Chrome's host was also reached on Linux. Edge on macOS and the
+  script on Linux are untried. Nothing clicks Firefox's button.
 - A checkout's Safari build is signed to run locally, so Allow unsigned extensions has to be turned on
   again each time Safari starts.
 - In Safari 27.2 a click has checked a page, and saved a LinkedIn listing with the app closed. How long
