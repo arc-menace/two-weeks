@@ -28,9 +28,12 @@ import { initRenderService } from './render/renderDocument'
 import { initRenderTools } from './render/tools'
 import { initDataExport } from './export/dataExport'
 import { initWorkSearchReport } from './report/workSearchReport'
+import { initActiveMonth } from './telemetry/activeMonth'
 
 export type ServicePaths = {
     deviceFile: string
+    /** The last month 'active-this-month' was sent. */
+    activeMonthFile: string
     dbFile: string
     migrationsFolder: string
     imageDir: string
@@ -118,6 +121,7 @@ export async function createServices(paths: ServicePaths, options: ServiceOption
     // None of the rest reads another's state at init, so their order is free; all precede main.ts's seeding.
     initImageStore(paths.imageDir)
     initUserAgent(options.version)
+    initActiveMonth(paths.activeMonthFile)
     initSec(paths.cacheDir)
     if (paths.sourceSwitchFile) initSourceSwitch(paths.sourceSwitchFile, options.version)
     initPrompts(paths.promptsFolder)

@@ -61,6 +61,7 @@ import { captureConsole, initLogFile } from './main/logging/logStore'
 import { initBugReport } from './main/bugReport'
 import { initLocale, t } from './i18n'
 import './i18n/translations'
+import { activeMonthSettled, noteActive } from './main/telemetry/activeMonth'
 import {
     captureMainErrors,
     captureProcessGone,
@@ -409,6 +410,8 @@ app.on('before-quit', (event) => {
 
 // libsql closes lazily and the process would exit first, leaving the WAL beside the file.
 const DB_CLOSE_MS = 5000
+// A vendor that doesn't answer mustn't hold the quit as long as the database may.
+const ACTIVE_MONTH_MS = 2000
 app.on('will-quit', (event) => {
     if (lifecycle.isQuitting()) return
     shutdownAi()
@@ -434,9 +437,13 @@ app.on('will-quit', (event) => {
         transcriptsSettled(),
         chatTranscriptsSettled(),
         sendDocumentEdits(),
+        withTimeout(activeMonthSettled(), ACTIVE_MONTH_MS),
     ]
     holdQuit(event, withTimeout(Promise.all(settled), DB_CLOSE_MS))
 })
+
+// Focus rather than launch: a window can stay open into a new month, and an unattended one isn't use.
+app.on('browser-window-focus', () => void noteActive())
 
 app.on('activate', () => {
     // On OS X it's common to re-create a window in the app when the

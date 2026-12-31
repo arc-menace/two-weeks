@@ -167,7 +167,9 @@ When it's on:
   app's languages you use (such as English or German) when you finish setup or change it, not the
   language your computer is set to. Versions after 1.0.0-beta.5 also send, when you quit, one event for
   each resume or cover letter you edited: whether you edited it by hand, with AI or both. It never
-  includes the document's text or name.
+  includes the document's text or name. Versions after 1.0.0-beta.7 also send one event the first time
+  you use the app each month, so we can count how many people use it. To send it only once, the app
+  saves the month it last did on your computer.
 
 Neither carries an id. There is no account, install or device id, and nothing saved on your computer
 ties one report to another. Your notes, contacts, resumes, job titles and company names are never

@@ -28,6 +28,7 @@ import type { DataChanges } from '../../../src/shared/dataChanges'
 import { setupTestDb, testDir } from '../helpers/db'
 import { makeCompany } from '../helpers/factories'
 import { recordUsage } from '../helpers/usage'
+import { initActiveMonth } from '../../../src/main/telemetry/activeMonth'
 
 setupTestDb()
 
@@ -387,6 +388,16 @@ describe('usage', () => {
             { group: 'company', origin: 'cli' },
             { group: 'company', origin: 'mcp' },
         ])
+    })
+
+    it('counts a call that worked as use this month, but not a status check or a failed call', async () => {
+        const usage = recordUsage()
+        initActiveMonth(path.join(userData, 'active-month.json'))
+        await call('app:status')
+        await call('applicationTracker:setFavorite', ['no-such-id', true])
+        expect(usage.named('active-this-month')).toEqual([])
+        await call('company:getAll')
+        expect(usage.named('active-this-month')).toEqual([{ origin: 'cli' }])
     })
 })
 

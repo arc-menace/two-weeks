@@ -1,3 +1,4 @@
+import path from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
     GetAllApplicationStatusOptions,
@@ -20,9 +21,10 @@ import { resumeValidationPatch } from '../../../src/shared/resumeValidation'
 import { shortcutsPatch } from '../../../src/shared/shortcuts'
 import { firstKeys } from '../../../src/shared/orderKey'
 import * as schema from '../../../src/db/schema'
-import { setupTestDb, writableDb } from '../helpers/db'
+import { setupTestDb, testDir, writableDb } from '../helpers/db'
 import { initTelemetry, setTelemetryConsent, track } from '../../../src/main/telemetry/telemetry'
 import { recordUsage } from '../helpers/usage'
+import { initActiveMonth } from '../../../src/main/telemetry/activeMonth'
 import { isoDaysFromNow, makeJobSearch, makeUser, rawRow, versionOf } from '../helpers/factories'
 
 setupTestDb()
@@ -915,6 +917,17 @@ describe('usage events', () => {
         expect(usage.named('setting changed')).toEqual([
             { setting: 'ai-provider', value: 'codex', during: 'later', origin: 'app' },
         ])
+    })
+
+    it('counts the save that turns telemetry on as use this month', async () => {
+        await makeUser({ telemetryEnabled: false })
+        const usage = recordUsage()
+        setTelemetryConsent(false)
+        initActiveMonth(path.join(testDir(), 'active-month.json'))
+        await UpdateDeviceSettings({ theme: 'dark' })
+        expect(usage.sent()).toEqual([])
+        await UpdateDeviceSettings({ telemetryEnabled: true })
+        expect(usage.named('active-this-month')).toEqual([{ origin: 'app' }])
     })
 
     it('sends nothing for a save that fails', async () => {

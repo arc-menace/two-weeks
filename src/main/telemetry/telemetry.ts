@@ -54,7 +54,7 @@ const seenCrashes = new Set<string>()
 const sentOnce = new Set<string>()
 /** Whose edits each document's saves held this launch, until quit: only then is `both` known. */
 const documentEdits = new Map<string, Set<'hand' | 'ai'>>()
-const sending = new Set<Promise<void>>()
+const sending = new Set<Promise<boolean>>()
 // The socket server sets it for a request; anything else (the window, a timer it started) is the app.
 const requestOrigin = new AsyncLocalStorage<UsageOrigin>()
 
@@ -115,7 +115,7 @@ export function captureErrorParts(parts: ErrorParts, origin: CrashOrigin) {
     if (seenCrashes.has(key)) return
     seenCrashes.add(key)
     crashesSent++
-    deliver(() => adapter.send(report), 'crash report')
+    void deliver(() => adapter.send(report), 'crash report')
 }
 
 /** A renderer, GPU or utility process that died. Electron's names for it say nothing about the user. */
@@ -141,7 +141,21 @@ export function track<E extends UsageEventName>(name: E, props: UsageProps<E>) {
     if (!consent || !adapter || eventsSent >= MAX_EVENTS) return
     eventsSent++
     const sent = { ...scrubProps(name, props), origin: usageOrigin() }
-    deliver(() => adapter.send(name, sent), 'usage event')
+    void deliver(() => adapter.send(name, sent), 'usage event')
+}
+
+/**
+ * `track` for an event that must arrive: whether it did, or null when usage events are off.
+ * Outside the launch cap, which an app left open for weeks can reach; the caller limits its sends.
+ */
+export async function trackConfirmed<E extends UsageEventName>(
+    name: E,
+    props: UsageProps<E>,
+): Promise<boolean | null> {
+    const adapter = usageAdapter
+    if (!consent || !adapter) return null
+    const sent = { ...scrubProps(name, props), origin: usageOrigin() }
+    return deliver(() => adapter.send(name, sent), 'usage event')
 }
 
 /**
@@ -189,12 +203,17 @@ export async function sendDocumentEdits(ms = 2000) {
     clearTimeout(timer)
 }
 
-// Fire and forget: a vendor that's down must never fail what the user was doing.
-function deliver(send: () => Promise<void>, what: string) {
+// Never rejects: a vendor that's down must never fail what the user was doing.
+function deliver(send: () => Promise<void>, what: string): Promise<boolean> {
     const sent = send()
-        .catch((err: unknown) => {
-            console.warn(`[telemetry] ${what} not sent:`, err)
-        })
+        .then(
+            () => true,
+            (err: unknown) => {
+                console.warn(`[telemetry] ${what} not sent:`, err)
+                return false
+            },
+        )
         .finally(() => sending.delete(sent))
     sending.add(sent)
+    return sent
 }

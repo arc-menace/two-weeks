@@ -3789,6 +3789,11 @@ All controls write immediately unless they have their own Save.
   whose saves since the app started held typed edits (`hand`), the AI chat's (`ai`) or `both`, and nothing
   else about it. Edits undone before a save, the details fields, the Style form and a new resume's AI draft
   don't count. Turning the switch off drops what was waiting for the quit.
+- SET-129: With "Share anonymous usage data" on, the first use in a calendar month (UTC) sends one
+  "active-this-month" with only its `origin`. Use is focusing the window, changing a per-device setting
+  (theme, language, AI, sharing), or a CLI or MCP call that works. Nothing more is sent that month, even
+  after a restart or restoring a backup. One that fails to send is tried again on a later use, at least
+  10 minutes on. With sharing off nothing is sent; turning it on sends it.
 - SET-104: Under "AI provider" it reads "AI features run through this tool, using your account with it.",
   except with "Local model", which has no account.
 - SET-105: Data > "Back up" > "Back up now…" opens a save dialog in Downloads, named "two weeks backup

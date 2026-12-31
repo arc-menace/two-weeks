@@ -44,6 +44,7 @@ import {
 import { isValidCurrency } from '../../shared/compensation'
 import { customLinkProblem, isCalendarTarget } from '../../shared/calendar'
 import { nowIso } from '../../db/clock'
+import { noteActive } from '../telemetry/activeMonth'
 import { readForUsage, setTelemetryConsent, track } from '../telemetry/telemetry'
 import {
     bucket,
@@ -462,6 +463,8 @@ export async function UpdateDeviceSettings(patch: DeviceSettingsPatch) {
     })
     // After the commit, so a failed save doesn't change what's sent; revoking stops the next send.
     setTelemetryConsent(saved.telemetryEnabled)
+    // Sharing is turned on in a window that already has focus, so no focus event would follow.
+    void noteActive()
     if (saved.language !== current.language) await changeLanguage(saved.language)
     const user = await readForUsage(GetUser)
     if (user) {
