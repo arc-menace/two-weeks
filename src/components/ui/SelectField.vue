@@ -15,7 +15,7 @@
                 :class="fieldClass"
                 :placeholder="selected?.label"
                 :value="open ? query : (selected?.label ?? '')"
-                @click="show"
+                @click="show()"
                 @input="search(($event.target as HTMLInputElement).value)"
                 @blur="hide"
                 @keydown="onKeydown"
@@ -39,10 +39,15 @@
                     selected?.label
                 }}</span>
             </button>
-            <IconChevronDown
-                class="text-ink-faint pointer-events-none absolute top-1/2 right-3 h-3 w-3 -translate-y-1/2"
+            <!-- Over a search field it takes its own clicks, or it would show the text cursor. -->
+            <span
+                class="absolute inset-y-0 right-0 flex w-9 items-center justify-center"
+                :class="searchable && !disabled ? 'cursor-pointer' : 'pointer-events-none'"
                 aria-hidden="true"
-            />
+                @mousedown.left.prevent="onCaret"
+            >
+                <IconChevronDown class="text-ink-faint h-3 w-3" />
+            </span>
 
             <!-- A manual popover, so it opens in the top layer: nothing it sits in
                  (a card, a modal <dialog>) can clip it, and focus stays on the button. -->
@@ -51,8 +56,9 @@
                 ref="list"
                 popover="manual"
                 role="listbox"
-                class="tw-select-list bg-paper border-line rounded-card shadow-card m-0 max-h-64 list-none overflow-y-auto border-[1px] border-solid p-1"
+                class="tw-pop tw-select-list bg-paper border-line rounded-card shadow-card m-0 max-h-64 list-none overflow-y-auto border-[1px] border-solid p-1"
                 :style="{ positionAnchor: anchorName }"
+                @beforetoggle="markPopoverSide"
             >
                 <li
                     v-if="!shown.length"
@@ -116,6 +122,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, useId, useTemplateRef } from 'vue'
 import IconCheck from '../../assets/icons/check.svg?component'
 import IconChevronDown from '../../assets/icons/chevron-down.svg?component'
+import { markPopoverSide } from '../../composables/popoverSide'
 import type { SelectOption } from './selectOption'
 
 const props = defineProps<{
@@ -179,12 +186,14 @@ const fieldClass = computed(() => [
 ])
 
 function search(text: string) {
+    if (!open.value) return show(text)
     query.value = text
-    if (!open.value) show()
-    else move(0)
+    move(0)
 }
 
-function show() {
+function show(text = open.value ? query.value : '') {
+    // Cleared here, not on hide, so the list doesn't refill as it fades out.
+    query.value = text
     active.value = Math.max(
         0,
         shown.value.findIndex((o) => o.value === model.value),
@@ -197,13 +206,17 @@ function show() {
 
 function hide() {
     open.value = false
-    query.value = ''
     if (list.value?.matches?.(':popover-open')) list.value.hidePopover()
 }
 
 function toggle() {
     if (open.value) hide()
     else show()
+}
+
+function onCaret() {
+    document.getElementById(props.id)?.focus()
+    toggle()
 }
 
 function choose(value: string) {

@@ -10,7 +10,7 @@
         style="border-radius: var(--radius-card); box-shadow: var(--shadow-card)"
         @keydown="onKeydown"
         @cancel="onCancel"
-        @close="trackerId = null"
+        @close="afterFade(dialog, () => (trackerId = null))"
     >
         <!-- Mounted only while open, so a closed modal holds no draft. -->
         <ApplicationTrackerDetails v-if="trackerId" ref="details" :tracker-id="trackerId" fill>
@@ -34,9 +34,10 @@
 <script setup lang="ts">
 // The board's way into an application: the details pane the tabs show, in a modal. Closing it
 // treats unsaved edits as closing a tab does.
-import { computed, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 
 import IconClose from '../../assets/icons/xmark.svg?component'
+import { afterFade } from '../../composables/afterFade'
 import { hasOpenPopover } from '../../composables/popoverFocus'
 import { settleEdits } from '../../composables/settleEdits'
 import { bindingFromEvent, isTypingTarget } from '../../composables/shortcuts'
@@ -95,6 +96,11 @@ async function requestClose(): Promise<boolean> {
 async function open(id: string) {
     // Deleted since it was asked for: the watch above only sees one go, not one already gone.
     if (!applicationStore.trackerById.has(id)) return
+    if (trackerId.value && !dialog.value?.open) {
+        // Still fading out: emptied first, so edits dropped on closing don't come back.
+        trackerId.value = null
+        await nextTick()
+    }
     if (trackerId.value && trackerId.value !== id && !(await settle())) return
     trackerId.value = id
     if (!dialog.value?.open) dialog.value?.showModal()

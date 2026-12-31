@@ -4,7 +4,8 @@
          no subfolder takes land at the top folder itself. -->
     <section
         data-focus-list
-        class="flex flex-col gap-0.5 rounded-md"
+        :data-nav-section="collapsed ? 'shut' : 'open'"
+        class="relative flex flex-col gap-0.5 rounded-md"
         :class="[collapsed ? 'flex-none' : 'min-h-0 flex-[0_1_auto]', { 'bg-brand-50': dropping }]"
         :style="collapsed ? undefined : { minHeight: `${MIN_OPEN_HEIGHT}px` }"
         :aria-label="title"
@@ -45,17 +46,18 @@
                 <IconPlus class="h-3 w-3" aria-hidden="true" />
             </button>
         </div>
-        <template v-if="!collapsed">
+        <Transition name="tw-nav-rows" :css="animate" @before-leave="pin">
             <!-- Takes any height the section's minimum adds. Runs into the tab's right
                  padding so the scrollbar sits beside the rows, not on them; by exactly that
                  padding, or the tab scrolls sideways. The top padding clears the focus ring of
                  a new folder's name field, the first row. -->
             <div
+                v-if="!collapsed"
                 class="pe-bar-gap -me-bar-gap -ms-1 flex min-h-0 grow flex-col gap-0.5 overflow-y-auto pt-0.5 pb-1 ps-1"
             >
                 <slot />
             </div>
-        </template>
+        </Transition>
     </section>
 </template>
 
@@ -79,6 +81,8 @@ defineProps<{
     disabled?: boolean
     /** A drag over it that it would take. */
     dropping?: boolean
+    /** Opening or closing now fades the rows; `useSectionFold` moves the height. */
+    animate?: boolean
 }>()
 const collapsed = defineModel<boolean>('collapsed', { required: true })
 const emit = defineEmits<{
@@ -87,4 +91,34 @@ const emit = defineEmits<{
     dragleave: [event: DragEvent]
     drop: [event: DragEvent]
 }>()
+
+/** Takes the closing rows out of the layout where they are, scrolled as they were. */
+function pin(el: Element) {
+    const rows = el as HTMLElement
+    const { offsetTop: top, offsetLeft: left, offsetWidth: width, offsetHeight: height } = rows
+    Object.assign(rows.style, {
+        top: `${top}px`,
+        left: `${left}px`,
+        width: `${width}px`,
+        height: `${height}px`,
+        margin: '0',
+    })
+}
 </script>
+
+<style scoped>
+.tw-nav-rows-enter-active,
+.tw-nav-rows-leave-active {
+    transition: opacity 200ms ease;
+}
+
+.tw-nav-rows-leave-active {
+    position: absolute;
+    box-sizing: border-box;
+}
+
+.tw-nav-rows-enter-from,
+.tw-nav-rows-leave-to {
+    opacity: 0;
+}
+</style>

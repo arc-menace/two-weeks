@@ -12,6 +12,7 @@ import {
     Transition,
     type Component,
 } from 'vue'
+import { fadePageIn } from './pageFade'
 import { recordRenderTime, rendersFast, revealHold } from './skeletonReveal'
 
 type Loader = () => Promise<{ default: Component }>
@@ -71,6 +72,7 @@ export function lazyPage(
             const covered = ref(true)
             const fadeOut = ref(false)
             const error = ref(false)
+            const root = shallowRef<Element | null>(null)
             let mounted = true
             onUnmounted(() => (mounted = false))
             if (direct && !rendered) {
@@ -99,7 +101,11 @@ export function lazyPage(
                         const hold = revealHold()
                         fadeOut.value = hold > 0
                         if (hold) setTimeout(() => (covered.value = false), hold)
-                        else covered.value = false
+                        else {
+                            covered.value = false
+                            // Nothing was on screen until now, so the page arrives as any other does.
+                            fadePageIn(root.value)
+                        }
                     },
                     (err: unknown) => {
                         console.error('[renderer] page failed to load:', err)
@@ -114,7 +120,7 @@ export function lazyPage(
                 if (error.value) return h(failed, { onRetry: show })
                 // The skeleton covers the page while it renders and until it has been seen long
                 // enough, then fades out over it.
-                return h('div', { class: 'relative h-full min-h-0 w-full' }, [
+                return h('div', { ref: root, class: 'relative h-full min-h-0 w-full' }, [
                     current.value &&
                         // Undefined, not false: Vue would write inert="false", which is still inert.
                         h(
@@ -133,7 +139,11 @@ export function lazyPage(
                         },
                         () =>
                             covered.value
-                                ? h('div', { class: 'absolute inset-0 z-10' }, [h(skeleton)])
+                                ? h(
+                                      'div',
+                                      { class: 'absolute inset-0 z-10', 'data-page-cover': '' },
+                                      [h(skeleton)],
+                                  )
                                 : null,
                     ),
                 ])

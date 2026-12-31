@@ -1,9 +1,10 @@
 <template>
-    <!-- Native <dialog> like ConfirmDialog: focus trap, inert backdrop and Escape. -->
+    <!-- Native <dialog> like ConfirmDialog: focus trap, inert backdrop and Escape. It only fades:
+         a scaled box would hold the fixed confetti inside itself. -->
     <dialog
         ref="dialog"
         class="bg-raised text-ink m-auto w-[min(30rem,90vw)] border-0 p-0 backdrop:bg-black/40"
-        style="border-radius: var(--radius-card); box-shadow: var(--shadow-card)"
+        style="border-radius: var(--radius-card); box-shadow: var(--shadow-card); scale: none"
         aria-labelledby="offer-accepted-heading"
         @close="onClose"
     >
@@ -76,6 +77,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, wa
 
 import CompanyLogo from '../company/CompanyLogo.vue'
 import SupportLinks from '../support/SupportLinks.vue'
+import { afterFade } from '../../composables/afterFade'
 import { launchConfetti } from '../../composables/confetti'
 import { ipcErrorMessage } from '../../composables/ipcError'
 import { prefersReducedMotion } from '../../composables/reducedMotion'
@@ -97,6 +99,7 @@ const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas')
 const busy = ref(false)
 const error = ref<string | null>(null)
+const finishing = ref(false)
 let stopConfetti: (() => void) | null = null
 
 const tracker = computed(
@@ -109,7 +112,8 @@ const search = computed(() => {
     const id = tracker.value?.jobSearchId
     return jobSearchStore.jobSearches.find((s) => s.id === id) ?? null
 })
-const canFinish = computed(() => !!search.value && !search.value.endDate)
+// Kept while finishing, so the button doesn't vanish as the dialog closes.
+const canFinish = computed(() => !!search.value && (!search.value.endDate || finishing.value))
 
 const pay = computed(() => {
     if (!tracker.value) return null
@@ -140,6 +144,8 @@ const soFar = computed(() => {
 async function show(id: string | null) {
     if (!id || !dialog.value || dialog.value.open) return
     error.value = null
+    finishing.value = false
+    stopConfetti?.()
     dialog.value.showModal()
     await nextTick()
     if (canvas.value && !prefersReducedMotion()) stopConfetti = launchConfetti(canvas.value)
@@ -148,9 +154,11 @@ watch(() => applicationStore.celebrating, show)
 onMounted(() => show(applicationStore.celebrating))
 
 function onClose() {
-    stopConfetti?.()
-    stopConfetti = null
-    applicationStore.celebrating = null
+    afterFade(dialog.value, () => {
+        stopConfetti?.()
+        stopConfetti = null
+        applicationStore.celebrating = null
+    })
 }
 onBeforeUnmount(() => stopConfetti?.())
 
@@ -158,11 +166,13 @@ onBeforeUnmount(() => stopConfetti?.())
 async function finish() {
     if (!search.value || busy.value) return
     busy.value = true
+    finishing.value = true
     error.value = null
     try {
         await jobSearchStore.updateJobSearch({ ...search.value, endDate: startOfDay(new Date()) })
         dialog.value?.close()
     } catch (err) {
+        finishing.value = false
         error.value = ipcErrorMessage(err)
     } finally {
         busy.value = false

@@ -49,8 +49,20 @@ UI text is quoted as it appears on screen, with the app's curly quotes written a
   least as wide as the field, with a check on the current choice. Arrow keys, Home and End move through
   it, Enter or Space picks, and Escape or clicking away closes it without closing a dialog it is in.
   App shortcuts don't run while a select has focus.
+- APP-25: A select that filters as you type (such as a style's font) shows the text cursor over its text
+  and the pointer over its caret. Clicking the caret opens the list, or closes it when open.
 - APP-9: A popover that would run off the window's right or bottom edge opens toward the other side
   instead, so it stays fully on screen.
+- APP-24: Menus, popovers, select lists and search lists fade in over 0.18 s as they slide 6px away
+  from what opened them (up when they open above it) and grow from 96% to full size, and reverse over 0.12 s on closing, when they no longer take clicks and
+  keep the rows they had. Right-click menus grow from the pointer without the slide. With reduced
+  motion they only fade. The tour's popover opens and closes at once.
+- APP-26: Every modal fades in over 0.18 s as it grows from 97% to full size and the page behind it dims,
+  and reverses over 0.12 s on closing, when it no longer takes clicks or keys and keeps what it showed. The
+  offer accepted dialog fades without growing. With reduced motion they only fade.
+- APP-27: In "Interview me", the resume import and the AI chat's settings, picking a model with thinking levels
+  slides the level's select in over 0.2 s, and picking one without slides it out, as in Settings (SET-134). The
+  limited model warning slides in and out too.
 - APP-10: Clicking a sidebar link switches pages at once. The first visit to Applications, Companies,
   a company, Journal, Resumes or Settings shows a pulsing outline of the page (`Loading` status) while it
   draws. The outline appears, without fading in, only once the page has taken 100 ms, and once it
@@ -61,6 +73,8 @@ UI text is quoted as it appears on screen, with the app's curly quotes written a
   editor has loaded and those tabs are back. Both appear on the same 100 ms timing, or at once with no
   blink if the page outline was showing; with no tabs left open the editor area shows "No documents
   open" from the start.
+- APP-28: On a page switch the old page goes at once and the new one fades in where it is over 0.16 s, usable
+  from the start. One that showed its outline (APP-10) only has the outline fade away.
 - APP-11: A page whose code fails to load shows "This page could not load." with "Try again", which
   shows the outline and loads it again. If the documents folder can't be read, the Resumes document
   list shows the error without placeholder rows.
@@ -168,9 +182,11 @@ UI text is quoted as it appears on screen, with the app's curly quotes written a
 - NAV-20: In a window too short for every item, everything below the divider (the page links through
   "Collapse") scrolls, while the job search switcher and goal stay put. Expanded, it has the
   system's scrollbar; collapsed, it scrolls without one.
+- NAV-21: The switcher's menu opens and closes as APP-24, but slides out sideways from the button.
 
 ### History navigation
 
+- NAV-22: On a page switch the old item's teal fades out and the new one's fades in over 0.2 s.
 - NAV-8: Back and forward walk the in-app page history: mouse buttons 4 and 5, the keyboard's
   Back/Forward keys, and the `navigation.back`/`navigation.forward` shortcuts (Alt+Left/Right, Cmd+[
   and Cmd+] on macOS).
@@ -3170,6 +3186,9 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   (RES-109) on the right, icons only.
 - RES-190: "Collapse all" closes the tab's top folders and every subfolder, and closes every open
   application; "Expand all" opens them all, and on the Documents tab opens every listed application.
+- RES-401: In the Documents panel, opening or closing a top folder, a subfolder or an application, "Collapse
+  all" and "Expand all" grow or shrink the rows over 0.2 s as they fade, and what is below moves with them.
+  A search or filter that opens folders (RES-192) shows them at once. With reduced motion the rows only fade.
 - RES-191: "Sort" offers "Name (A–Z)" (the default), "Name (Z–A)", "Last updated" and "Needs work", the
   picked one ticked. Names sort in natural order ignoring case ("Resume 2" before "Resume 10");
   applications by job title, then company. "Last updated" is newest first, using the most recent change
@@ -3450,6 +3469,10 @@ All controls write immediately unless they have their own Save.
 - SET-7: Application statuses: each row shows color/icon, name and what it counts as, with Edit
   (name, Counts as, icon, color) and Remove (no confirm). "Add status" adds a row (default color).
   Save/Add is disabled without a name.
+- SET-132: Edit, Save and Cancel on a status, a job search or a pros and cons rule fade the row out over
+  0.12 s, then its form (or the row) in over 0.2 s while the box eases to its new height. "New job search"
+  and "Add rule" trade places with their forms the same way, and "Add status" slides its form open and
+  shut. With reduced motion the height changes at once.
 - SET-8: While typing a status name, "Counts as" follows a guess from the name until the user picks
   one.
 - SET-9: "Reset to defaults" asks "Replace all statuses with the defaults?". Defaults: Saved, Applied,
@@ -3631,6 +3654,13 @@ All controls write immediately unless they have their own Save.
   claims, Read with AI, Company research,
   Spreadsheet import: suggest mapping, Spreadsheet import: rewrite rows). A row's right side reads "Notes", "Own prompt" or "Own
   prompt, notes" when set, and is blank otherwise.
+- SET-133: A "Prompts" row, its "Advanced", the boxes under "Use my own prompt" and the notice of SET-63 slide
+  open and shut over 0.2 s as they fade, and what is below moves with them.
+- SET-135: A "Prompts" row and its "Advanced" each have a caret at the right end, left while shut and turning
+  down as it opens. Clicking anywhere on the line opens or shuts it.
+- SET-134: In the AI group, picking a model with thinking levels slides the level's select in beside the model's
+  over 0.2 s, and picking one without slides it out; the text beside them doesn't rewrap. The limited model
+  warning slides in and out under the text. With reduced motion they only fade.
 - SET-60: A task's "Notes" save half a second after typing stops, and on leaving the page. The task's next
   session gets them after its instructions under "## Notes from the user", ahead of the reply format;
   other tasks don't. Blank notes add nothing. Over 10,000 characters is not saved and shows "Keep notes
