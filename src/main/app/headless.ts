@@ -21,7 +21,7 @@ let lastActivity = Date.now()
 // headless instance is easy to spot.
 const hidesFromDock = launchedByCli && app.isPackaged
 
-/** Chromium has a --headless of its own, under which a window reports itself shown and never appears.
+/** Chromium has a --headless of its own, under which a window never appears.
  *  Only once the instance lock is held: a second launch is told apart by the flag it passes along. */
 export function dropChromiumHeadless() {
     app.commandLine.removeSwitch('headless')
