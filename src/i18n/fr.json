@@ -3126,10 +3126,7 @@
             "shortNameHint": "Pour taper two-weeks plus vite. Laissez vide pour ne pas en avoir.",
             "shortNameTaken": "« {name} » lance déjà {file} et n’a pas été modifié. Choisissez un autre nom pour en avoir un.",
             "shortNameNotLinked": "« {name} » ne lance pas encore two-weeks. Appuyez sur Entrée dans le champ pour le configurer.",
-            "unsupported": "La commande two-weeks est fournie avec l’application installée.",
-            "moveFirst": "Déplacez two weeks dans votre dossier Applications pour utiliser la commande two-weeks dans un terminal.",
-            "package": "Votre gestionnaire de paquets a installé la commande two-weeks.",
-            "packageBoth": "Votre gestionnaire de paquets a installé la commande two-weeks, et {name} en version courte."
+            "moveFirst": "Déplacez two weeks dans votre dossier Applications pour utiliser la commande two-weeks dans un terminal."
         },
         "safariExtensionSettings": {
             "title": "Enregistrer des offres depuis Safari",

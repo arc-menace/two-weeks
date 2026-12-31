@@ -2466,7 +2466,7 @@ says so.
 **Covers:** SET-35–41, SET-78, SET-79
 
 - [ ] Open Settings → no visible "Settings" title; the first heading is "General". With a screen reader (or the accessibility tree in DevTools) the page heading is "Settings".
-- [ ] Scroll the page → groups in order General, Job searches, Application statuses, Default calendar, Auto pros and cons, Resume checks, Keyboard shortcuts, AI features, Data, Command line, Experimental, Support two weeks, About.
+- [ ] Scroll the page → groups in order General, Job searches, Application statuses, Default calendar, Auto pros and cons, Resume checks, Keyboard shortcuts, AI features, Data, Command line (not on Linux or in dev), Experimental, Support two weeks, About.
 - [ ] Left rail (nav "Settings sections") shows the rail labels as dots on a line; scroll slowly → the filled dot follows the group being read; scroll to the very bottom → "About" is current.
 - [ ] Click "Calendar" in the rail → page scrolls to "Default calendar" and its heading has focus. Click "About" → it stays current although it can't reach the top.
 - [ ] Hover each switch row (General switches, Application goal, Mark quiet applications as ghosted, each resume check, "Use my own prompt", the "AI features" and "Experimental" headings, "Developer features", "Share anonymous usage data") → the whole row tints.

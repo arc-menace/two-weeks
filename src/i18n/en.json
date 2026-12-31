@@ -3126,10 +3126,7 @@
             "shortNameHint": "A quicker way to type two-weeks. Leave it empty for none.",
             "shortNameTaken": "“{name}” already runs {file}, so it was left alone. Pick another name to have one.",
             "shortNameNotLinked": "“{name}” doesn't run two-weeks yet. Press Enter in the field to set it up.",
-            "unsupported": "The two-weeks command comes with the installed app.",
-            "moveFirst": "Move two weeks to your Applications folder to use the two-weeks command in a terminal.",
-            "package": "Your package manager installed the two-weeks command.",
-            "packageBoth": "Your package manager installed the two-weeks command, and {name} for short."
+            "moveFirst": "Move two weeks to your Applications folder to use the two-weeks command in a terminal."
         },
         "safariExtensionSettings": {
             "title": "Save job listings from Safari",

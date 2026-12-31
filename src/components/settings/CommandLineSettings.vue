@@ -1,10 +1,10 @@
 <template>
     <div class="flex flex-col gap-6">
         <p v-if="readError" class="text-danger text-sm" role="alert">{{ readError }}</p>
-        <p v-else-if="state && state.kind !== 'switch'" class="text-ink-soft text-sm">
-            {{ fixedText }}
+        <p v-else-if="state?.kind === 'moveToApplications'" class="text-ink-soft text-sm">
+            {{ $t('settings.commandLineSettings.moveFirst') }}
         </p>
-        <template v-else-if="state">
+        <template v-else-if="state?.kind === 'switch'">
             <section class="tw-setting-row flex items-start justify-between gap-4">
                 <div class="min-w-0">
                     <h3 class="text-base font-semibold">
@@ -87,6 +87,11 @@ import { useDeviceSettingsStore } from '../../store/deviceSettings'
 import TextField from '../ui/TextField.vue'
 import ToggleSwitch from '../ui/ToggleSwitch.vue'
 
+const emit = defineEmits<{
+    /** This install has nothing here to change, so the page drops the group. */
+    nothingToChange: []
+}>()
+
 const read = useRequest<CommandLineState>()
 /** What the last change answered, newer than the first read. */
 const changed = shallowRef<CommandLineState | null>(null)
@@ -99,21 +104,14 @@ const savedShortName = () => (state.value?.kind === 'switch' ? (state.value.shor
 onMounted(async () => {
     await read.run(undefined, () => window.api.getCommandLine())
     shortName.value = savedShortName()
+    const kind = state.value?.kind
+    if (kind === 'package' || kind === 'unsupported') emit('nothingToChange')
 })
 
 /** A saved name that isn't linked can be saved again, which links it once it is free. */
 const isDone = (name: string) =>
     name === savedShortName() &&
     (!name || (state.value?.kind === 'switch' && state.value.shortNameLinked))
-
-const fixedText = computed(() => {
-    const now = state.value
-    if (now?.kind === 'moveToApplications') return t('settings.commandLineSettings.moveFirst')
-    if (now?.kind !== 'package') return t('settings.commandLineSettings.unsupported')
-    return now.shortName
-        ? t('settings.commandLineSettings.packageBoth', { name: now.shortName })
-        : t('settings.commandLineSettings.package')
-})
 
 const deviceStore = useDeviceSettingsStore()
 const hint = computed(() =>

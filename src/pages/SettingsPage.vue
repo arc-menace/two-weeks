@@ -383,10 +383,11 @@
                     </SettingsGroup>
 
                     <SettingsGroup
+                        v-if="hasCommandLine"
                         id="command-line"
                         :title="$t('pages.settings.groups.commandLine')"
                     >
-                        <CommandLineSettings />
+                        <CommandLineSettings @nothing-to-change="hasCommandLine = false" />
                     </SettingsGroup>
 
                     <ExperimentalSettings />
@@ -470,7 +471,7 @@ const route = useRoute()
 const tour = useAppTour(useRouter())
 
 // Ids double as `/settings#<id>` links from elsewhere in the app.
-const GROUPS = [
+const ALL_GROUPS = [
     { id: 'general', labelKey: 'pages.settings.rail.general' },
     { id: 'job-searches', labelKey: 'pages.settings.rail.jobSearches' },
     { id: 'statuses', labelKey: 'pages.settings.rail.statuses' },
@@ -485,13 +486,20 @@ const GROUPS = [
     { id: 'support', labelKey: 'pages.settings.rail.support' },
     { id: 'about', labelKey: 'pages.settings.rail.about' },
 ] as const satisfies readonly { id: string; labelKey: MessageKey }[]
-const groups = computed(() => GROUPS.map((g) => ({ id: g.id, label: t(g.labelKey) })))
+/** Until its own read says otherwise, so it doesn't pop in where it stays. */
+const hasCommandLine = ref(true)
+const groups = computed(() =>
+    ALL_GROUPS.filter((g) => hasCommandLine.value || g.id !== 'command-line').map((g) => ({
+        id: g.id,
+        label: t(g.labelKey),
+    })),
+)
 const groupOptions = computed(() => groups.value.map((g) => ({ value: g.id, label: g.label })))
 
 const scroller = useTemplateRef<HTMLElement>('scroller')
 const { active, jumpTo } = useScrollSpy(
     scroller,
-    computed(() => GROUPS.map((g) => g.id)),
+    computed(() => groups.value.map((g) => g.id)),
 )
 
 const jumpModel = computed({
@@ -501,7 +509,7 @@ const jumpModel = computed({
 
 async function jumpToHash(smooth: boolean) {
     const id = route.hash.slice(1)
-    if (!GROUPS.some((g) => g.id === id)) return
+    if (!groups.value.some((g) => g.id === id)) return
     await nextTick()
     jumpTo(id, smooth)
 }

@@ -3538,7 +3538,7 @@ All controls write immediately unless they have their own Save.
   sidebar (DEV-1) at once.
   On by default in dev builds, off in packaged builds. The choice survives restarts (per machine).
 - SET-35: Settings is split into groups. The rail reads General, Job searches, Statuses, Calendar,
-  Pros & cons, Resume checks, Shortcuts, AI, Data, Command line, Experimental (sc-823), Support,
+  Pros & cons, Resume checks, Shortcuts, AI, Data, Command line (not on Linux or in dev, SET-120), Experimental (sc-823), Support,
   About; the groups' headings read General, Job searches, Application statuses, Default calendar, Auto pros and
   cons, Resume checks, Keyboard shortcuts, AI features, Data, Command line, Experimental, Support two weeks, About.
 - SET-36: A rail on the left (nav "Settings sections") lists the groups as dots on a line. The group
@@ -3863,8 +3863,8 @@ All controls write immediately unless they have their own Save.
   out. Turning it on adds "Open a new terminal to use it." On Windows it starts on (CLI-201), and off stays off
   through updates. On macOS it starts off, reads "Changing this asks for your Mac password.", and stays as it was when
   the password prompt is cancelled; a copy outside Applications shows "Move two weeks to your Applications folder to
-  use the two-weeks command in a terminal." instead. Linux shows "Your package manager installed the two-weeks
-  command, and tw for short." with no switch, and dev "The two-weeks command comes with the installed app."
+  use the two-weeks command in a terminal." instead. (sc-825) On Linux, where the package installs the command, and in dev
+  builds there is nothing to change, so the group, its rail entry and its "Jump to section" option don't show.
 - SET-121: With SET-120 on, "Short name" (`tw`) saves when the field is left or on Enter; empty means none.
   A name another program has is refused with "“<name>” already runs <file>.", and one that isn't lowercase letters,
   numbers, - and _ starting with a letter, or is `two-weeks`, with "A short name is lowercase letters, numbers, - and

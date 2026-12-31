@@ -3126,10 +3126,7 @@
             "shortNameHint": "Damit tippst du two-weeks schneller. Leer lassen für keinen.",
             "shortNameTaken": "„{name}“ startet bereits {file} und wurde nicht geändert. Wähle einen anderen Namen, wenn du einen möchtest.",
             "shortNameNotLinked": "„{name}“ startet two-weeks noch nicht. Drücke im Feld die Eingabetaste, um es einzurichten.",
-            "unsupported": "Der Befehl two-weeks gehört zur installierten App.",
-            "moveFirst": "Verschiebe two weeks in deinen Programme-Ordner, um den Befehl two-weeks im Terminal zu verwenden.",
-            "package": "Deine Paketverwaltung hat den Befehl two-weeks installiert.",
-            "packageBoth": "Deine Paketverwaltung hat den Befehl two-weeks installiert, kurz {name}."
+            "moveFirst": "Verschiebe two weeks in deinen Programme-Ordner, um den Befehl two-weeks im Terminal zu verwenden."
         },
         "safariExtensionSettings": {
             "title": "Stellenanzeigen aus Safari speichern",

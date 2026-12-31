@@ -164,17 +164,28 @@ describe('the short name', () => {
 })
 
 describe('without a switch', () => {
-    it.each<[CommandLineState, string]>([
-        [{ kind: 'unsupported' }, 'The two-weeks command comes with the installed app.'],
-        [{ kind: 'moveToApplications' }, 'Move two weeks to your Applications folder'],
-        [
-            { kind: 'package', shortName: 'tw' },
-            'installed the two-weeks command, and tw for short.',
-        ],
-        [{ kind: 'package', shortName: null }, 'installed the two-weeks command.'],
-    ])('explains %j', async (kind, text) => {
+    it.each<CommandLineState>([
+        { kind: 'unsupported' },
+        { kind: 'package', shortName: 'tw' },
+        { kind: 'package', shortName: null },
+    ])('has nothing to change for %j', async (kind) => {
         await open(kind)
-        expect(wrapper.text()).toContain(text)
+        expect(wrapper.emitted('nothingToChange')).toHaveLength(1)
+        expect(wrapper.text()).toBe('')
+    })
+
+    it('says how to get one when the Mac app is outside Applications', async () => {
+        await open({ kind: 'moveToApplications' })
+        expect(wrapper.text()).toContain('Move two weeks to your Applications folder')
         expect(toggle().exists()).toBe(false)
+        expect(wrapper.emitted('nothingToChange')).toBeUndefined()
+    })
+
+    it('stays with the reason when the read fails', async () => {
+        api.getCommandLine.mockRejectedValue(new Error('No luck.'))
+        wrapper = mount(CommandLineSettings)
+        await flushPromises()
+        expect(wrapper.find('[role="alert"]').text()).toBe('No luck.')
+        expect(wrapper.emitted('nothingToChange')).toBeUndefined()
     })
 })
