@@ -20,6 +20,7 @@ import {
 import { patchDevAppIcon } from '../scripts/dev-app-icon'
 import { DMG_ICON_SIZE, DMG_ICONS, DMG_WINDOW } from '../scripts/dmg-layout'
 import { writeNpmNotices } from '../scripts/generate-notices'
+import { squirrelVersion } from '../scripts/squirrel-version'
 import { appIconName, buildChannelFor } from '../src/shared/buildChannel'
 import { SAFARI_EXTENSION_ID } from '../src/shared/safariExtension'
 
@@ -178,6 +179,7 @@ const config: ForgeConfig = {
     },
     makers: [
         new MakerSquirrel({
+            version: squirrelVersion(version),
             setupIcon: `${appIcon}.ico`,
             // From `npm run generate-icons`
             loadingGif: './assets/squirrel/install.gif',

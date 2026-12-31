@@ -458,8 +458,12 @@ every install. Nothing smoke-tests the packaged build in CI yet; installing from
 **Betas are published as normal releases, not GitHub pre-releases** (`1.0.0-beta.N`). Everything above skips a
 pre-release too, so a beta marked as one would never update and never reach the download page. Once 1.0.0 is
 out, a later beta must be marked pre-release, or stable installs are offered it.
-Squirrel.Windows orders versions as NuGet's SemVer 1: electron-winstaller packs `1.0.0-beta.1` as
-`1.0.0-beta1` and the label is compared as text, so `beta10` sorts below `beta2`. Keep a beta series under 10.
+
+**From beta.10 the Windows package is labelled `betax10`** (`scripts/squirrel-version.ts`). electron-winstaller packs
+`1.0.0-beta.10` as `1.0.0-beta10`. Squirrel's updater orders that right, but the launcher it leaves in the install
+folder compares labels as text and would keep opening `app-1.0.0-beta9` after the update. Only the `.nupkg`, `RELEASES`
+and the `app-` folder carry the `x`; the tag and the app's own version stay `1.0.0-beta.10`. Forge's list of made files
+still names the `.nupkg` without it, so find that file by glob, as the release workflow does.
 
 **The rpm spec is electron-installer-redhat's with one path changed** (`rpmSpecTemplate` in
 `config/forge.config.ts`): its `cp usr/*` assumes rpmbuild's working directory from before rpm 4.20, and its latest
