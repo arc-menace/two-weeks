@@ -65,7 +65,7 @@ search this file for its ID to find the flow to rerun. Before a release, walk al
 | [Background behavior](#background-behavior) | 5 | 0 | 0 | 5 |
 | [Developer features](#developer-features) | 4 | 0 | 1 | 3 |
 | [Known gaps](#known-gaps) | 1 | 0 | 0 | 1 |
-| [CLI and headless](#cli-and-headless) | 20 | 0 | 1 | 19 |
+| [CLI and headless](#cli-and-headless) | 21 | 0 | 3 | 18 |
 | [Browser extension](#browser-extension) | 2 | 0 | 2 | 0 |
 
 The three cross-cutting areas (Keyboard shortcuts, Accessibility, Undo and redo) are passes over every page, so do
@@ -2981,7 +2981,7 @@ Keep the window open beside the shell where a step says "window".
 
 ### T-CLI-2: Headless mode: status, open, quit, idle quit, concurrent start
 
-**Manual:** [ ] · **Automated UI:** None (CLI) — CLI tests: run.test.ts, connection.test.ts
+**Manual:** [ ] · **Automated UI:** Partial (CLI) — headless.spec.ts; CLI tests: run.test.ts, connection.test.ts
 **Covers:** CLI-1–5, CLI-12, CLI-16, CLI-17, CLI-169
 **Setup:** demo profile, app not running.
 
