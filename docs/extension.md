@@ -46,6 +46,13 @@ again: Safari's message is worded for the installed app, which writes the host s
 The host reaches the dev profile of the checkout it was installed from (cli.md), and Save starts that
 app headless when it isn't running.
 
+`npm run extension:check` (`scripts/check-extension.ts`, `-- chrome` or `-- edge` for one) does that in Chrome and
+Edge without a hand: after `npm run extension:chrome`, it loads `extension/web/` into a new profile of each, clicks
+the button on listings it serves itself and on the browser's store, reads the popup, then reads what was saved back
+through the CLI. It saves to the dev profile and deletes its applications after, to the trash, leaving their
+company, "two weeks extension check". It refuses to run when a browser's host isn't this checkout's, since a save
+through the installed app would land in real data, and the CLI starts the app first, so it never sees the app closed.
+
 ## Decisions
 
 **The extension reaches the app by native messaging, through the CLI.** The browser starts
@@ -171,6 +178,14 @@ promise replies, so in some copies of 148 and later the popup would get no answe
 refuses the manifest's `key` and `background.scripts`, which the shared one needs for the fixed id and for Firefox, so
 each zip's manifest leaves out what its store has no use for. Raise the manifest's `version` before each upload.
 
+**The browser check speaks DevTools over a pipe to the installed Chrome and Edge, outside every test run.** Only
+`Extensions.loadUnpacked` and `Extensions.triggerAction` load an extension and click its button there (Chrome's
+own build ignores `--load-extension`), and both need the pipe. Playwright's own Chromium would take the flag, but looks
+for hosts under a registry key nothing writes to. It is a script, not a test: it needs the browsers and the host
+registered, and saves to the dev profile. Outside Windows a browser looks for its user's hosts inside the profile
+folder, so the script copies the registered manifest into the new profile. A popup closes when its window loses focus, as to the bubbles Edge
+shows a new profile, so the script opens one that has gone again rather than asking for an idle computer.
+
 **Plain scripts, no build.** Five small files the browsers load as they are, so trying a change is a
 reload on the browser's extensions page (Safari needs `npm run extension:safari` again). Its text is English in the files, outside the message catalog. Its
 icon is the app's logo on a light tile, so it shows on a dark toolbar; not one of the vendored icons.
@@ -181,12 +196,21 @@ icon is the app's logo on a light tile, so it shows on a dark toolbar; not one o
   with no developer settings, it staying on after Safari restarts and after an app update, and saving with the
   app open and closed (manual-testing.md, T-EXT-1).
 - Connecting from an installed build hasn't been tried in a browser on any system, nor across an update.
-- Firefox as a Snap or Flatpak reaches hosts through a separate system service, untried
+- Firefox as a Snap reaches hosts through the desktop portal, which asks once, in a system dialog, whether the
+  extension may start the host. Tried from a checkout on Ubuntu 24.04 (Firefox 153, GNOME): after "Allow" a
+  check, a save and "Save as applied" worked. The portal keeps a refusal too, and then every message fails with
+  "An unexpected error occurred" and nothing in the popup or Settings says why. GNOME refuses the dialog
+  unasked when Firefox isn't the focused app, seen only with a Firefox that geckodriver started; deleting
+  `net.two_weeks.host` from the portal's `webextensions` permission table makes it ask again. A Flatpak is untried
   (https://bugzilla.mozilla.org/show_bug.cgi?id=1955255). Settings says such a browser may not connect.
 - Chromium, Brave and the beta channels of Chrome and Edge look in folders of their own, which nothing writes to.
+  Chromium as a Snap (152, Ubuntu) can't connect even with the manifest in its folder: it uses no portal, and
+  its sandbox stops the host from starting ("Native host has exited").
 - Not in any browser's store, so Chrome and Edge load it unpacked and Firefox only until it restarts (sc-774).
-- Chrome and Edge were tried on Windows only (159), with the toolbar click sent through DevTools
-  (`Extensions.triggerAction`) rather than by hand; Chrome's host was also reached on Linux. macOS is untried.
+- Chrome and Edge were tried on Windows and macOS, and Chrome on Linux (159, Ubuntu 24.04), with the toolbar
+  click sent through DevTools (`npm run extension:check`) rather than by hand. On Linux that is a profile of its
+  own with the manifest copied in, so a normal profile reading `~/.config/google-chrome` is untried. Edge on
+  Linux is untried. Nothing clicks Firefox's button.
 - A checkout's Safari build is signed to run locally, so Allow unsigned extensions has to be turned on
   again each time Safari starts.
 - In Safari 27.2 a click has checked a page, and saved a LinkedIn listing with the app closed. How long

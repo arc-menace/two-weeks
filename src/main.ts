@@ -11,6 +11,7 @@ import {
     devProfileDir,
     userDataOverride as userDataOverrideFromEnv,
 } from './rpc/paths'
+import { startedByCli, withoutCliStart } from './rpc/protocol'
 import { registerIpc } from './main/ipc/ipc'
 import { createServices } from './main/services'
 import { MigrationFailedError } from './main/backup/migrationBackup'
@@ -235,9 +236,9 @@ function showWindow() {
 }
 
 // Fired in the instance holding the lock whenever another launch is attempted.
-// A --headless one is the CLI starting an app that is already running.
+// A CLI start here means the app was already running, so it stays as it is.
 app.on('second-instance', (_event, argv) => {
-    if (!argv.includes('--headless')) showWindow()
+    if (!startedByCli(argv)) showWindow()
 })
 
 // Everything that must happen before a window exists. Extracted from the
@@ -416,9 +417,9 @@ app.on('will-quit', (event) => {
     const reason = lifecycle.finishQuit()
     if (reason === null) return
     recordExit(reason)
-    // Dev only quits: its Vite server goes with this process. Without --headless, since a window asked for it.
+    // Dev only quits: its Vite server goes with this process. Without the CLI's flag, since a window asked for it.
     if (settleRestore() && app.isPackaged)
-        app.relaunch({ args: process.argv.slice(1).filter((arg) => arg !== '--headless') })
+        app.relaunch({ args: withoutCliStart(process.argv.slice(1)) })
     const closing = closeDb().catch((err: unknown) =>
         console.warn('[quit] database not closed cleanly:', err),
     )

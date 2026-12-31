@@ -21,6 +21,7 @@ import type { DataChannel, SocketChannel } from '../main/ipc/channels'
 import type { IpcContract, SocketContract } from '../shared/ipcContract'
 import {
     decode,
+    CLI_START_FLAG,
     encode,
     lineSplitter,
     type AppStatus,
@@ -303,7 +304,7 @@ const IN_HIDDEN_CONSOLE = `require('node:child_process')
     .spawn(process.execPath, process.argv.slice(1), { stdio: 'inherit', windowsHide: true })
     .on('exit', (code) => process.exit(code ?? 1))`
 
-/** `npm start -- --headless`, detached, logging to DEV_LOG. Forge's own entry
+/** `npm start -- --started-by-cli`, detached, logging to DEV_LOG. Forge's own entry
  *  is run with node rather than through npm, which Windows can't spawn without a shell. */
 export function spawnDevApp(deps: StartDeps = START_DEPS, platform = process.platform) {
     deps.fs.mkdir(path.dirname(DEV_LOG))
@@ -312,7 +313,7 @@ export function spawnDevApp(deps: StartDeps = START_DEPS, platform = process.pla
     // A detached process has no console on Windows, so each of Forge's Vite workers would open one on
     // screen. The process between gives them a hidden one to share.
     const hidden = platform === 'win32' ? ['-e', IN_HIDDEN_CONSOLE] : []
-    const child = deps.spawn(process.execPath, [...hidden, forge, '--', '--headless'], {
+    const child = deps.spawn(process.execPath, [...hidden, forge, '--', CLI_START_FLAG], {
         cwd: REPO,
         detached: true,
         stdio: ['ignore', log, log],
@@ -383,7 +384,7 @@ export function spawnInstalledApp(
     const child =
         platform === 'darwin'
             ? deps.spawn('/usr/bin/open', openArgs(binary), options)
-            : deps.spawn(binary, ['--headless'], options)
+            : deps.spawn(binary, [CLI_START_FLAG], options)
     child.unref()
     return child
 }
@@ -393,7 +394,7 @@ export function spawnInstalledApp(
  *  -n lets a start that loses the lock exit instead of surfacing the running app's window. */
 function openArgs(binary: string) {
     const bundle = path.posix.resolve(binary, '..', '..', '..')
-    return ['-W', '-n', '-g', '-j', bundle, '--args', '--headless']
+    return ['-W', '-n', '-g', '-j', bundle, '--args', CLI_START_FLAG]
 }
 
 /** How to start an app, and the log to point at when it doesn't come up. */

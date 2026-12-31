@@ -29,6 +29,7 @@
         "style-rules": "tsx scripts/style-rules.ts",
         "css:check": "tsx scripts/css-check.ts",
         "cli": "tsx src/cli/index.ts",
+        "extension:check": "tsx scripts/check-extension.ts",
         "extension:chrome": "tsx scripts/install-extension-chrome.ts",
         "extension:firefox": "tsx scripts/install-extension-firefox.ts",
         "extension:package": "tsx scripts/package-extension.ts",

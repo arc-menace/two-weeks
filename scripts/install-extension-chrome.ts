@@ -4,9 +4,12 @@
 import path from 'node:path'
 import type { Browser } from '../src/shared/browserExtension'
 import { REPO } from './native-host-command'
-import { installHost, removeHost } from './register-native-host'
+import {
+    CHROMIUM_HOST_FOLDER as HOST_FOLDER,
+    installHost,
+    removeHost,
+} from './register-native-host'
 
-const HOST_FOLDER = 'chrome-host'
 // Both, whichever is installed.
 const CHROMIUM: Browser[] = ['chrome', 'edge']
 

@@ -1,18 +1,19 @@
-// The CLI side of the app: its socket, the --headless launch mode, the idle quit
+// The CLI side of the app: its socket, the headless launch mode, the idle quit
 // and the exit record the CLI reads.
 import { app } from 'electron'
 import path from 'node:path'
 import { rmSync, writeFileSync } from 'node:fs'
 import { startRpcServer, type RpcServer } from '../../rpc/server'
 import { lastExitFile, userDataDir, type LastExit } from '../../rpc/paths'
+import { startedByCli } from '../../rpc/protocol'
 import { easterEgg, officialCli } from './commandLine'
 import { dbFile } from './paths'
 import { getMainWindow } from './window'
 import type { ExitReason, Lifecycle } from './lifecycle'
 
-// The CLI starts the app with --headless. Such an app has no window until asked,
+// The CLI starts the app with CLI_START_FLAG. Such an app has no window until asked,
 // goes back to headless when its window closes, and quits once idle.
-export const launchedByCli = process.argv.includes('--headless')
+export const launchedByCli = startedByCli(process.argv)
 const IDLE_MINUTES = Number(process.env.TWOWEEKS_IDLE_MINUTES) || 15
 const startedAt = new Date()
 let lastActivity = Date.now()
@@ -21,8 +22,8 @@ let lastActivity = Date.now()
 // headless instance is easy to spot.
 const hidesFromDock = launchedByCli && app.isPackaged
 
-/** Chromium has a --headless of its own, under which a window reports itself shown and never appears.
- *  Only once the instance lock is held: a second launch is told apart by the flag it passes along. */
+/** Chromium takes the old flag as its own, and under it a window never appears. Dropped here it does, drawn at 1x.
+ *  Only once the instance lock is held: a second launch is told apart by its flag. */
 export function dropChromiumHeadless() {
     app.commandLine.removeSwitch('headless')
 }

@@ -17,13 +17,17 @@ import { nativeHostCommand, nativeHostScript, REPO } from './native-host-command
 
 const WINDOWS = process.platform === 'win32'
 
+/** Chrome and Edge share one wrapper and, on Windows, one manifest. */
+export const CHROMIUM_HOST_FOLDER = 'chrome-host'
+
 /** Beside the dev profile: gitignored, and the wrapper is this checkout's alone. */
 const hostDir = (folder: string) => path.join(devProfileDir(REPO, DEMO_PROFILE), folder)
 
 const wrapperPath = (folder: string) =>
     path.join(hostDir(folder), WINDOWS ? 'two-weeks-host.bat' : 'two-weeks-host.sh')
 
-const manifestPath = (browser: Browser, folder: string) =>
+/** The manifest the setup wrote for `browser`. */
+export const manifestPath = (browser: Browser, folder: string) =>
     WINDOWS
         ? path.join(hostDir(folder), `${NATIVE_HOST_NAME}.json`)
         : manifestInHome(browser, os.homedir(), process.platform)
@@ -45,7 +49,7 @@ export function installHost(folder: string, browsers: Browser[]) {
 }
 
 /** Whether the browser still starts this checkout, rather than the installed app or another checkout. */
-function isRegistered(browser: Browser, folder: string) {
+export function isRegistered(browser: Browser, folder: string) {
     const file = manifestPath(browser, folder)
     try {
         if (!WINDOWS)

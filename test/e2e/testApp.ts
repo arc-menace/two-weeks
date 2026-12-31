@@ -1,7 +1,10 @@
 // The real app on a throwaway profile, driven through Playwright. Tests get one from fixtures.ts.
 import { _electron, expect, type ElectronApplication, type Page } from '@playwright/test'
+import { execFile } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
+import { promisify } from 'node:util'
+import { CLI_START_FLAG } from '../../src/rpc/protocol'
 
 const ROOT = path.resolve(__dirname, '..', '..')
 // Together under the app fixture's timeout, so a hung app is killed here before its profile is deleted
@@ -56,6 +59,31 @@ export class TestApp {
     }
 
     async launch() {
+        await this.startElectron()
+        await this.awaitWindow()
+    }
+
+    /** As the CLI starts it: running with no window. `flag` is for the one an older CLI passes. */
+    async launchHeadless(flag = CLI_START_FLAG) {
+        await this.startElectron([flag])
+    }
+
+    /** Runs the CLI from source against this app, and returns what it printed. */
+    async cli(...args: string[]) {
+        const { stdout } = await promisify(execFile)(
+            process.execPath,
+            ['--import', 'tsx', path.join(ROOT, 'src', 'cli', 'index.ts'), ...args],
+            {
+                cwd: ROOT,
+                env: { ...process.env, TWOWEEKS_USER_DATA: this.userData },
+                timeout: START_MS,
+                windowsHide: true,
+            },
+        )
+        return stdout.trim()
+    }
+
+    private async startElectron(flags: string[] = []) {
         const { TWOWEEKS_CRASH_KEY: _crash, TWOWEEKS_USAGE_KEY: _usage, ...env } = process.env
         // Its own temp folder too: startup clears the tour's example documents out of the shared one
         const temp = path.join(this.userData, 'Temp')
@@ -65,6 +93,7 @@ export class TestApp {
             args: [
                 path.join(ROOT, '.e2e'),
                 '--lang=en-US',
+                ...flags,
                 // The launcher stops main's requests; this stops Chromium's own, like spellcheck dictionaries
                 '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost',
                 // A covered window stops drawing, and pages wait on a frame to show
@@ -85,7 +114,11 @@ export class TestApp {
             timeout: START_MS,
         })
         this.pid = await this.electron.evaluate(() => process.pid)
-        this.window = await this.electron.firstWindow({ timeout: START_MS })
+    }
+
+    /** The first window, once it has loaded. */
+    async awaitWindow() {
+        this.window = await this.main.firstWindow({ timeout: START_MS })
         await this.ready()
     }
 

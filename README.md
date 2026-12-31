@@ -21,6 +21,9 @@ There are no accounts and no server. Everything lives in a SQLite file and a doc
   a link to the application each was sent with.
 - **CLI**: a `two-weeks` command for the terminal and for AI agents, which installs with the app. On macOS, turn it on
   in Settings > Command line.
+- **Browser extension** (in testing): a toolbar button for Chrome, Edge, Firefox and Safari that saves the job
+  listing in the open tab. It isn't in any browser's store yet, so you load it yourself:
+  [`docs/extension.md`](docs/extension.md) has the steps.
 
 The user guide is in [`site/guide/`](site/guide/index.md), and [`docs/features.md`](docs/features.md) lists
 every behavior.

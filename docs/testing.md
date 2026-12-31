@@ -13,7 +13,8 @@
   `clock.ts`: `clockSetup.ts` gives every main test a fresh clock (`src/db/clock.ts`); `useFakeClock(at)` stamps
   rows at a chosen time instead of faking `Date`, and starts fresh, so it can go back where a running clock wouldn't.
 - `test/renderer/extension/` — the browser extension's plain scripts, run from their files with a fake
-  `browser` (`harness.ts`); here for jsdom, though they share nothing with the renderer.
+  `browser` (`harness.ts`); here for jsdom, though they share nothing with the renderer. What a real Chrome and
+  Edge do is `npm run extension:check`, run by hand (`extension.md`).
 - `test/renderer/helpers/` — `fakeApi()` (a `window.api` of `vi.fn()`s derived from the contract, plus
   `emit()` for events), `build*` in-memory models, `usePiniaPerTest()` (a fresh pinia with the user loaded, as `initStore()` leaves it before any page mounts), `seedApplicationTrackers()` (trackers
   with the searches and companies they join), `home.ts` (`useHomeClock()` and a seeded search, for suites
@@ -34,6 +35,9 @@
   - Import `test` from `fixtures.ts`. Its `app` (`testApp.ts`) is a running app on its own temporary profile;
     `test.use({ start })` picks `fresh` (default), `blank` or `seeded`. `app.page` is the window,
     `app.relaunch()` proves something was saved, and `site.serve()` stands in for a job board.
+    `app.launchHeadless()` starts it as the CLI does, and `app.cli()` runs a `two-weeks` command against it.
+    `headless.spec.ts` starts it with the CLI's flag and with beta 7's `--headless`; the second was seen to catch a
+    lost `dropChromiumHeadless` on Windows only, and CI runs it on Linux.
   - `launcher.cjs` starts the app with main's `fetch` limited to this machine and DNS lookups failing, and records
     what would open in the browser or another app. A new way for main to reach the network needs a stub there.
     No AI CLI (or Ollama on its default port) is ever found, since it would run signed in as whoever runs the tests, and
