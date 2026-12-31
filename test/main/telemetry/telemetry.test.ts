@@ -15,7 +15,7 @@ import {
     type TelemetryEnv,
     type UsageAdapter,
 } from '../../../src/main/telemetry/telemetry'
-import { createCrashAdapter, parseDsn } from '../../../src/main/telemetry/crashAdapter'
+import { createCrashAdapter, parseDsn, sentryEvent } from '../../../src/main/telemetry/crashAdapter'
 import { aptabaseEndpoint, createUsageAdapter } from '../../../src/main/telemetry/usageAdapter'
 
 const ENV: TelemetryEnv = { appVersion: '1.2.3', osName: 'macOS', debug: false }
@@ -273,6 +273,35 @@ describe('the Sentry adapter', () => {
             exception: { values: [{ type: 'Error', value: 'saving <quoted> for <email>' }] },
         })
         expect(envelope(bodies[1]!)[0]?.event_id).not.toBe(header?.event_id)
+    })
+
+    // What the release workflow uploads the source maps under: `~/app.asar/.vite/...`, one dist per OS
+    it("gives the app's own frames the path and dist its source maps are uploaded under", async () => {
+        const { fetch, bodies } = recordingFetch()
+        const windows = { ...ENV, osName: 'Windows' }
+        initTelemetry({ crash: createCrashAdapter(DSN, windows, fetch), usage: null })
+        setTelemetryConsent(true)
+        const error = new Error('boom')
+        error.stack = [
+            'Error: boom',
+            '    at a (C:\\Users\\jane\\app-1.2.3\\resources\\app.asar\\.vite\\build\\main.cjs:1:20)',
+            '    at b (file:///C:/Users/jane/resources/app.asar/.vite/renderer/main_window/assets/x-1.js:2:30)',
+            '    at c (node:events:3:40)',
+            '    at d (C:\\Users\\jane\\other.js:4:50)',
+        ].join('\n')
+        captureException(error, 'main')
+        await vi.waitFor(() => expect(bodies).toHaveLength(1))
+
+        expect(bodies[0]).not.toContain('jane')
+        const event = envelope(bodies[0]!)[2] as unknown as ReturnType<typeof sentryEvent>
+        expect(event.dist).toBe('windows')
+        const frames = event.exception.values[0]!.stacktrace.frames.toReversed()
+        expect(frames.map((frame) => frame.abs_path)).toEqual([
+            'app:///app.asar/.vite/build/main.cjs',
+            'app:///app.asar/.vite/renderer/main_window/assets/x-1.js',
+            undefined,
+            undefined,
+        ])
     })
 })
 

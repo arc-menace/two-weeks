@@ -118,6 +118,25 @@ accepted AI edit, and `app launched` (Aptabase already counts daily users, versi
   of IP plus user agent to count daily users; the IP itself isn't stored.
 - Both on free plans (Sentry Developer; Aptabase 20k events a month, which pauses at the cap rather than billing).
 
+## Source maps
+
+The packaged app is minified, so Sentry needs each release's source maps to show real names and lines (sc-694).
+The release workflow makes them (`TWOWEEKS_SOURCE_MAPS`, read by `config/sourceMaps.mts`), keeps them out of the
+asar (`ignore` in `config/forge.config.ts`, checked by a workflow step) and uploads them to Sentry on a tag. Any
+other build makes none. Sentry applies them as a crash arrives, so nothing more leaves the user's machine, and
+crashes from before an upload stay minified.
+
+- **Matched by release, dist and path, not debug IDs.** Those need code injected into every bundle and a list of
+  ids sent with each crash, which Sentry's SDK does and our adapter doesn't.
+- **Three values must agree** between `crashAdapter.ts` and the workflow's upload step: the release
+  (`two-weeks@<version>`), the dist (`macos`, `windows` or `linux`, since each OS builds its own `main.cjs`) and
+  the path, sent as `app:///app.asar/.vite/...` and uploaded as `~/app.asar/.vite/...`.
+- **The `app:///` matters**: for a `node` event Sentry takes a path that isn't absolute for one of Node's own modules
+  and never looks for its map. Betas up to 8 sent only `app.asar/...`, so no upload can help their crashes.
+- **`SENTRY_AUTH_TOKEN` is a secret in the `release` environment**: an organization token from Sentry's Settings,
+  Organization Tokens. Those can hold only `org:ci`, which uploads and can't read crashes. Unlike the crash key it
+  must stay secret. A tagged build fails without it, and fails if the upload does; "Re-run failed jobs" retries.
+
 ## Bug reports
 
 "Report a bug" in the sidebar (sc-86, `main/bugReport.ts`) is not telemetry: nothing leaves unless the user opens

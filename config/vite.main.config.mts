@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
 import { builtinModules, createRequire } from 'node:module'
+import { SOURCE_MAPS } from './sourceMaps.mjs'
 
 const require = createRequire(import.meta.url)
 const pkg = require('../package.json')
@@ -29,6 +30,7 @@ const define = Object.fromEntries(
 export default defineConfig({
     define,
     build: {
+        sourcemap: SOURCE_MAPS,
         rollupOptions: {
             external: externals,
         },

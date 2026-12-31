@@ -30,8 +30,8 @@ jobs:
                     - name: linux
                       os: ubuntu-latest
         runs-on: ${{ matrix.os }}
-        # Holds the signing secrets, and only main and v* tags may use it, so a dry run from any other
-        # branch stops here instead of building
+        # Holds the signing secrets and the Sentry token, and only main and v* tags may use it, so a dry run
+        # from any other branch stops here instead of building
         environment: release
         defaults:
             run:
@@ -79,6 +79,18 @@ jobs:
                           exit 1
                       fi
                   done
+
+            # Without it the source maps can't be uploaded, and the release's crash reports stay minified. Checked
+            # before the build's long steps.
+            - name: Check the Sentry token is set
+              if: github.ref_type == 'tag'
+              env:
+                  SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+              run: |
+                  if [ -z "$SENTRY_AUTH_TOKEN" ]; then
+                      echo "::error::Secret SENTRY_AUTH_TOKEN is not set in the release environment (docs/telemetry.md)"
+                      exit 1
+                  fi
 
             - name: Fetch pandoc, typst and Node
               if: matrix.name != 'macos'
@@ -159,6 +171,7 @@ jobs:
                   # Variables, not secrets: both only allow sending and ship inside every installer
                   TWOWEEKS_CRASH_KEY: ${{ vars.TWOWEEKS_CRASH_KEY }}
                   TWOWEEKS_USAGE_KEY: ${{ vars.TWOWEEKS_USAGE_KEY }}
+                  TWOWEEKS_SOURCE_MAPS: 1
                   APPLE_ID: ${{ matrix.name == 'macos' && secrets.APPLE_ID || '' }}
                   APPLE_APP_SPECIFIC_PASSWORD: ${{ matrix.name == 'macos' && secrets.APPLE_APP_SPECIFIC_PASSWORD || '' }}
                   APPLE_TEAM_ID: ${{ matrix.name == 'macos' && secrets.APPLE_TEAM_ID || '' }}
@@ -166,6 +179,20 @@ jobs:
                   AZURE_CLIENT_ID: ${{ matrix.name == 'windows' && secrets.AZURE_CLIENT_ID || '' }}
                   AZURE_CLIENT_SECRET: ${{ matrix.name == 'windows' && secrets.AZURE_CLIENT_SECRET || '' }}
               run: npm run make ${{ matrix.name == 'macos' && '-- --arch universal' || '' }}
+
+            # The packaged app must not have them; they stay in .vite/ for the upload at the end
+            - name: Check no source maps are in the app
+              run: |
+                  [ -n "$(find .vite -name '*.map')" ] || { echo "::error::The build made no source maps"; exit 1; }
+                  asars="$(find out -name '*.asar' -path '*esources*')"
+                  [ -n "$asars" ] || { echo "::error::No asar in out/"; exit 1; }
+                  while read -r asar; do
+                      files="$(npx asar list "$asar" | tr '\\' /)"
+                      if grep '^/\.vite/.*\.map$' <<< "$files"; then
+                          echo "::error::$asar has source maps"
+                          exit 1
+                      fi
+                  done <<< "$asars"
 
             # Squirrel signs through a helper exe that writes signtool's error to this file and nowhere else
             - name: Show the Windows signing log
@@ -260,6 +287,21 @@ jobs:
                   for file in "PlugIns/two weeks.appex/Contents/MacOS/Extension" Resources/safari/settings.node; do
                       for arch in arm64 x86_64; do lipo "$app/Contents/$file" -verify_arch "$arch"; done
                   done
+
+            # Last, so a build that failed a check uploads nothing. The release, dist and prefix must match what
+            # src/main/telemetry/crashAdapter.ts sends. Tags only: a dry run's maps would sit under the same release.
+            - name: Upload the source maps to Sentry
+              if: github.ref_type == 'tag'
+              env:
+                  SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+                  SENTRY_CLI_NO_TELEMETRY: 1
+              run: |
+                  npx sentry sourcemap upload two-weeks/two-weeks .vite \
+                      --release "two-weeks@${GITHUB_REF_NAME#v}" \
+                      --dist "${{ matrix.name }}" \
+                      --url-prefix '~/app.asar/.vite/' \
+                      --no-rewrite \
+                      --wait
 
             - uses: actions/upload-artifact@v7
               with:

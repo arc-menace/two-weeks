@@ -502,6 +502,8 @@ most) and the Developer ID certificate after five; a signing failure on an uncha
   "Trusted Signing Certificate Profile Signer" role. Secrets: `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`,
   `AZURE_CLIENT_SECRET`. Repository variables: `AZURE_SIGNING_ENDPOINT` (the account's region URL, such as
   `https://eus.codesigning.azure.net`), `AZURE_SIGNING_ACCOUNT`, `AZURE_SIGNING_PROFILE`.
+- Sentry: `SENTRY_AUTH_TOKEN`, for uploading source maps (`telemetry.md`, "Source maps"). Not a signing secret, and
+  the one a tagged build can't go without.
 
 **The release workflow runs the packaged CLI on every OS** (`status`, with no Node on PATH), from the signed build
 and from inside the deb and the rpm: signing, the universal merge and the packagers all rewrite binaries, and a CLI
@@ -543,7 +545,7 @@ without the policy the CLA workflow fails at startup and its required check neve
 events that workflow may run on, so a new trigger in `cla.yml` needs adding there too. Any other workflow that
 wants `pull_request_target` stays blocked, on purpose.
 
-**Environments**: `release` holds the signing secrets ("Releases" above) and `github-pages` is the site's
+**Environments**: `release` holds the signing secrets and the Sentry token ("Releases" above) and `github-pages` is the site's
 deploy target ("Site" above); both run only from `main` and `v*` tags.
 
 **Code scanning is CodeQL's default setup**, with no workflow or config file here. It flags patterns, so tests,
