@@ -2,6 +2,7 @@ import { mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { afterEach, beforeEach, expect, inject, it, vi } from 'vitest'
 import {
+    activeMonthSettled,
     initActiveMonth,
     noteActive,
     RETRY_AFTER_MS,
@@ -45,6 +46,16 @@ it('remembers the month across restarts', async () => {
     initActiveMonth(file)
     await noteActive()
     expect(sentCount()).toBe(1)
+    expect(JSON.parse(await readFile(file, 'utf8'))).toEqual({ month: '2026-12' })
+})
+
+it('lets a quit wait until the month of a send under way is saved', async () => {
+    let answer!: () => void
+    usage.send.mockReturnValueOnce(new Promise<void>((resolve) => (answer = resolve)))
+    void noteActive()
+    const settled = activeMonthSettled()
+    answer()
+    await settled
     expect(JSON.parse(await readFile(file, 'utf8'))).toEqual({ month: '2026-12' })
 })
 

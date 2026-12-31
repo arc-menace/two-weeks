@@ -10,7 +10,7 @@ export const RETRY_AFTER_MS = 10 * 60 * 1000
 
 let file: string | null = null
 let sentMonth: string | null = null
-let sending = false
+let sending: Promise<void> | null = null
 let retryAt = 0
 
 /** The last month sent, or null when the file is missing or damaged, which sends again. */
@@ -28,7 +28,7 @@ function readMonth(from: string): string | null {
 export function initActiveMonth(path: string) {
     file = path
     sentMonth = readMonth(path)
-    sending = false
+    sending = null
     retryAt = 0
 }
 
@@ -37,17 +37,22 @@ export async function noteActive() {
     // UTC, like the event's timestamp, so a send near midnight counts in the month it is saved as.
     const month = new Date().toISOString().slice(0, 7)
     if (!file || sending || month === sentMonth || Date.now() < retryAt) return
-    sending = true
+    sending = sendMonth(file, month).finally(() => (sending = null))
+    await sending
+}
+
+/** At quit: a send that arrived but whose month wasn't saved would go again on the next launch. */
+export const activeMonthSettled = (): Promise<void> => sending ?? Promise.resolve()
+
+async function sendMonth(to: string, month: string) {
     try {
         const arrived = await trackConfirmed('active-this-month', {})
         if (arrived === false) retryAt = Date.now() + RETRY_AFTER_MS
         if (!arrived) return
         // Before the write, so a file that can't be written still sends only once a launch.
         sentMonth = month
-        await writeAtomic(file, JSON.stringify({ month } satisfies ActiveMonthFile) + '\n')
+        await writeAtomic(to, JSON.stringify({ month } satisfies ActiveMonthFile) + '\n')
     } catch (err) {
         console.warn('[telemetry] active month not saved:', err)
-    } finally {
-        sending = false
     }
 }

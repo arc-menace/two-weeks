@@ -354,7 +354,7 @@ a NOT NULL key (a live tracker's listing) is kept. Hard deletes announce nothing
   clock as the purge does; always keeping the newest would keep deleted rows for as long as no update comes.
 - **A manual backup is a zip** of a database snapshot, images, attachments, interviews and chats. Left out: the
   resume folders and their history (the user's own files), `device.json` (a copied id would make two
-  installs one device) and `research-jobs.json` (work in progress).
+  installs one device), `active-month.json` (this install's, `telemetry.md`) and `research-jobs.json` (work in progress).
 - **A restore happens at the next start**, before the database opens, because on Windows libsql holds the file until
   the process ends. Picking a file only unpacks, checks and migrates it in `userData/restore/<token>`; migrating
   there means a backup that can't be is refused while the app still works. The yes backs up the current data and

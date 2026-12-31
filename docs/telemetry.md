@@ -8,7 +8,7 @@ is sent before the user has passed the terms step, where the switch is. Code in 
 
 - **One choke point.** `telemetry.ts` checks consent and scrubs every payload before an adapter sees it. Renderer
   errors come to it over IPC rather than from a renderer SDK, so no second path can skip either step. Usage
-  events have no renderer path at all (sc-750): each fires in a main handler.
+  events have no renderer path at all (sc-750): each fires in main, nearly all in a handler.
 - **Consent is checked at send time and nothing queues**, so revoking stops the next send and nothing from while
   it was off ever leaves. Every `UpdateDeviceSettings` sets it after its commit, so a failed save changes nothing.
   It's per device, like the AI provider: consent on one laptop says nothing about another, and sync never sends
@@ -34,15 +34,20 @@ model names, shortcuts, undo, automatic lookups, provider polling, the guided to
 accepted AI edit, and `app launched` (Aptabase already counts daily users, versions and OSes, and
 `active-this-month` counts monthly ones).
 
-- **Handlers only, after the commit.** The app and the CLI share each hook, and a save that rolls back sends
-  nothing. A feature with no main handler (the tour, list sorts, the renderer-driven tailor run) isn't tracked.
+- **Handlers only, after the commit**, except `cli used` and `active-this-month`, which follow no save. The app
+  and the CLI share each hook, and a save that rolls back sends nothing. A feature with no main handler (the
+  tour, list sorts, the renderer-driven tailor run) isn't tracked.
 - **`active-this-month` goes once a calendar month per install** (`activeMonth.ts`), so its count for a month is
-  that month's users. Aptabase can't give that number: its user hash changes daily, and a monthly id of ours would
-  link events. The install remembers the last month sent instead. Use is the window getting focus, a device
-  setting saved (sharing may have just been turned on) or a CLI or MCP call that worked; an open app nobody
-  touches isn't. The month is saved only once Aptabase has answered, so being offline delays the event rather than
-  losing it. Months are UTC, like the event's timestamp, or one sent near midnight would count in the wrong
-  month. It counts installs, not people: two laptops are two.
+  that month's users. Aptabase can't give that number: its user hash changes daily, and a monthly id of ours
+  would link events. The install remembers the last month sent instead. Use is the window getting focus, a
+  device setting saved (sharing may have just been turned on) or a CLI or MCP call that worked; an open app
+  nobody touches isn't. The month is saved only once Aptabase has answered, so being offline delays the event
+  within the month; a month that ends before a send succeeds isn't counted. A quit waits up to 2 seconds for a
+  send under way, so a month goes twice only after a crash, a lost answer or a damaged file. Months are UTC,
+  like the event's timestamp, or one sent near midnight would count in the wrong month. It counts installs, not
+  people: two laptops are two.
+- **`active-this-month` skips the per-launch cap**, which an app left open for weeks can reach before a new month.
+  One send at a time and 10 minutes between failed ones limit it instead.
 - **The month is in `userData/active-month.json`, not the database**, so restoring a backup can't bring back an
   old month and count the install twice. A missing or damaged file sends again.
 - **`origin` is set by `track`, not call sites.** The socket server runs each request inside
