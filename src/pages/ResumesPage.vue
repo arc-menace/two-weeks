@@ -457,14 +457,19 @@ const documentTabs = useTemplateRef<{
     startTailor: (path: string) => Promise<void>
 }>('documentTabs')
 
-/** Aborted as the page goes, so a tailoring run from the route stops waiting for the tabs. */
+/** Aborted as the page goes, so an AI run stops waiting for the tabs. */
 const unmounted = new AbortController()
+
+/** The tabs load with Monaco, after the page. Undefined when the page goes first. */
+async function loadedTabs() {
+    // Asks for a method because Vue points the ref at the loading skeleton first.
+    const loaded = await until(() => !!documentTabs.value?.startTailor, unmounted.signal)
+    return loaded ? documentTabs.value : undefined
+}
 
 /** "Tailor with AI" (sc-293): the document's tab and chat open, and the run starts there. */
 async function tailor(path: string) {
-    // The tabs load with Monaco, after the page, so one from the route waits for them.
-    await until(() => !!documentTabs.value, unmounted.signal)
-    return documentTabs.value?.startTailor(path)
+    return (await loadedTabs())?.startTailor(path)
 }
 
 function newWithAi(tracker: ApplicationTracker | null) {
@@ -475,7 +480,7 @@ function newWithAi(tracker: ApplicationTracker | null) {
 /** The new resume opens with its chat, whose first message builds it (sc-297). */
 async function onBuilt({ file, message }: ResumeBuildResult) {
     await openCreated(file)
-    await documentTabs.value?.startBuild(file.path, message)
+    await (await loadedTabs())?.startBuild(file.path, message)
 }
 
 /** "Discard" on a built resume: the same delete, and confirmation, as the panel's. */

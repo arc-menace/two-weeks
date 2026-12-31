@@ -2941,8 +2941,8 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   as usual after either.
 - RES-363: With AI features on, the menu (RES-52) of a resume linked to an application starts with
   "Tailor with AI"; a cover letter or a resume no application links doesn't have it. It opens the
-  document's markdown tab with its chat shown, and starts RES-176 there; nothing starts when the
-  chat is already replying.
+  document's markdown tab with its chat shown, and starts RES-176 there, once the
+  editor has loaded; nothing starts when the chat is already replying.
 - RES-227: The resume chat's header has "Check claims" (tooltip "Check the document's claims
   against your journal") after "Tailor Resume", on every markdown document; the question chat doesn't
   show it. It is disabled while the AI replies in the chat, while a check runs, and while the AI
