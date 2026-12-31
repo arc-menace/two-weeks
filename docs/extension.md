@@ -196,13 +196,22 @@ icon is the app's logo on a light tile, so it shows on a dark toolbar; not one o
   with no developer settings, it staying on after Safari restarts and after an app update, and saving with the
   app open and closed (manual-testing.md, T-EXT-1).
 - Connecting from an installed build hasn't been tried in a browser on any system, nor across an update.
-- Firefox as a Snap or Flatpak reaches hosts through a separate system service, untried
+- Firefox as a Snap reaches hosts through the desktop portal, which asks once, in a system dialog, whether the
+  extension may start the host. Tried from a checkout on Ubuntu 24.04 (Firefox 153, GNOME): after "Allow" a
+  check, a save and "Save as applied" worked. The portal keeps a refusal too, and then every message fails with
+  "An unexpected error occurred" and nothing in the popup or Settings says why. GNOME refuses the dialog
+  unasked when Firefox isn't the focused app, seen only with a Firefox that geckodriver started; deleting
+  `net.two_weeks.host` from the portal's `webextensions` permission table makes it ask again. A Flatpak is untried
   (https://bugzilla.mozilla.org/show_bug.cgi?id=1955255). Settings says such a browser may not connect.
 - Chromium, Brave and the beta channels of Chrome and Edge look in folders of their own, which nothing writes to.
+  Chromium as a Snap (152, Ubuntu) can't connect even with the manifest in its folder: it uses no portal, and
+  its sandbox stops the host from starting ("Native host has exited").
 - Not in any browser's store, so Chrome and Edge load it unpacked and Firefox only until it restarts (sc-774).
 - Chrome and Edge were tried on Windows and Chrome on macOS (159), with the toolbar click sent through DevTools
-  (`npm run extension:check`) rather than by hand; Chrome's host was also reached on Linux. Edge on macOS and the
-  script on Linux are untried. Nothing clicks Firefox's button.
+  (`npm run extension:check`) rather than by hand. On Linux (Ubuntu 24.04) a one-off script that clicks the same
+  way ran the whole popup in Chrome 159 and Chrome for Testing 151, on a profile of its own with the manifest
+  copied in, so `~/.config/google-chrome` being read is untried. Edge on macOS and `extension:check` itself on
+  Linux are untried. Nothing clicks Firefox's button.
 - A checkout's Safari build is signed to run locally, so Allow unsigned extensions has to be turned on
   again each time Safari starts.
 - In Safari 27.2 a click has checked a page, and saved a LinkedIn listing with the app closed. How long
