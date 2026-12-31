@@ -24,6 +24,7 @@ import SearchPicker from '../ui/SearchPicker.vue'
 import { ipcErrorMessage } from '../../composables/ipcError'
 import { resumeLinks, samePick, type ResumeSentPick } from '../../drafts/resumeSent'
 import type { ApplicationDocument, ApplicationDocumentTarget } from '../../models'
+import { attachedLabels } from '../../shared/documentExport'
 import type { DocumentEntry } from '../../shared/documents'
 import { useApplicationStore } from '../../store/applications'
 import { t } from '../../i18n'
@@ -65,13 +66,17 @@ function linkName(link: ApplicationDocument) {
 }
 
 const choices = computed(() => {
-    const links = resumeLinks(applicationStore.documentsOf(props.trackerId))
+    const documents = applicationStore.documentsOf(props.trackerId)
+    const links = resumeLinks(documents)
+    // From every document, so a file reads the same here as in the Documents section.
+    const attached = attachedLabels(documents)
     const linkedIds = new Set(links.map((d) => d.documentId).filter(Boolean))
     const linked = links.map((link) => ({
         pick: { type: 'link', id: link.id } as const,
         item: {
             id: `link:${link.id}`,
             label: linkName(link),
+            note: attached.get(link.id),
             detail: t('application.resumeSentPicker.linked'),
         },
     }))

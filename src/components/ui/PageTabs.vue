@@ -12,6 +12,7 @@
             @keydown="onKey"
         >
             {{ tab.label }}
+            <span v-if="tab.value === model" ref="bar" class="tw-tabs__bar"></span>
         </button>
     </div>
 </template>
@@ -19,6 +20,9 @@
 <script setup lang="ts" generic="T extends string">
 // A row of underlined tabs that switches what a page or panel shows. The caller
 // owns the panels; this only picks one. Not TabStrip, which is the document tabs.
+import { useTemplateRef, watch } from 'vue'
+import { SLIDE } from '../../composables/collapsibleList'
+import { prefersReducedMotion } from '../../composables/reducedMotion'
 import { moveRovingFocus } from '../../composables/rovingFocus'
 
 const props = defineProps<{
@@ -34,6 +38,34 @@ function onKey(event: KeyboardEvent) {
     const next = moveRovingFocus(event, { axis: 'horizontal' })
     if (next !== null) model.value = props.tabs[next].value
 }
+
+// The bar slides from the old tab to the new one. From script, since a CSS transition would also
+// run when the panel is resized.
+const bar = useTemplateRef<HTMLElement[]>('bar')
+let from: DOMRect | undefined
+// Before the render, while the old tab's bar is still there; mid-slide this is where it has got to.
+watch(model, () => (from = bar.value?.[0]?.getBoundingClientRect()))
+watch(
+    model,
+    () => {
+        const el = bar.value?.[0]
+        // jsdom has no animate.
+        if (!from || !el || typeof el.animate !== 'function' || prefersReducedMotion()) return
+        const to = el.getBoundingClientRect()
+        // Hidden, as a company page's tabs are when it is wide.
+        if (!from.width || !to.width) return
+        el.animate(
+            {
+                transform: [
+                    `translateX(${from.left - to.left}px) scaleX(${from.width / to.width})`,
+                    'none',
+                ],
+            },
+            SLIDE,
+        )
+    },
+    { flush: 'post' },
+)
 </script>
 
 <style scoped>
@@ -44,11 +76,11 @@ function onKey(event: KeyboardEvent) {
     }
 
     .tw-tabs__tab {
+        position: relative;
         min-width: 90px;
-        padding: 0 16px;
+        /* The bottom is the bar's, so the label stays centred above it. */
+        padding: 0 16px 2px;
         border: 0;
-        /* Always there, so selecting a tab doesn't shift its label. */
-        border-bottom: 2px solid transparent;
         background: transparent;
         color: var(--color-ink);
         white-space: nowrap;
@@ -71,8 +103,17 @@ function onKey(event: KeyboardEvent) {
     }
 
     .tw-tabs__tab[aria-selected='true'] {
-        border-bottom-color: var(--color-brand-500);
         color: var(--color-brand-500);
+    }
+
+    .tw-tabs__bar {
+        position: absolute;
+        inset: auto 0 0;
+        height: 2px;
+        background: var(--color-brand-500);
+        /* The slide's offsets are measured between left edges. */
+        transform-origin: left;
+        pointer-events: none;
     }
 }
 </style>

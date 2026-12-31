@@ -1002,6 +1002,7 @@ them after the per-page flows.
 
 - [ ] Edit an Applied step → "Resume sent (optional)" (placeholder "Search your resumes", hint about marking sent). Switch Status to an Interview status → the field goes.
 - [ ] Open the field → linked resumes first tagged "Linked", then folder resumes newest first, no templates.
+- [ ] Two linked files with the same name → each shows "Attached <date>" beside its name, also once picked.
 - [ ] Pick an unlinked folder resume, save → it appears in Documents linked, with "Sent <date>".
 - [ ] Edit again → field opens on that resume; pick another and save → new one marked sent, old one's sent date gone.
 - [ ] Edit and save without touching the field → marks unchanged. Clear the field and save → only unmarks.
@@ -1127,16 +1128,17 @@ them after the per-page flows.
 - [ ] Delete the file, refocus → "Not in your resume folders".
 - [ ] "New resume" → the new-document dialog; Create → Documents page with the new document in a tab, linked here.
 
-### T-DOC-3: Sent marks
+### T-DOC-3: Sent marks and attached dates
 
 **Manual:** [ ] · **Automated UI:** Yes — ApplicationDocumentsSection.test
-**Covers:** APPS-DOC-12, APPS-DOC-13, APPS-DOC-14, APPS-DOC-15
+**Covers:** APPS-DOC-12, APPS-DOC-13, APPS-DOC-14, APPS-DOC-15, APPS-DOC-19
 
 - [ ] Unsent link → paper-plane "Mark as sent"; click → "Sent <date>" ("Sent Nov 2, 2026") under the name, no prompt; application status unchanged.
 - [ ] Click a sent resume folder link's name → Resumes opens the sent version; "Open current" opens it as it is now. A sent file link opens as usual.
 - [ ] Paper-plane now reads "Mark as sent again" → "Mark as sent again?" quoting "Sent <date>" and saying it can't be undone; Cancel → unchanged; confirm → today's date.
 - [ ] "Clear sent" → "Clear sent?"; confirm → no sent date, button reads "Mark as sent".
 - [ ] Sent link whose file is missing → no paper-plane, only "Clear sent".
+- [ ] Attach `resume.pdf`, edit it, attach it again → both rows show "Attached <date>" with the time; a file with another name shows none. Unlink one → the other's date goes; undo → both back, same dates.
 
 **Not automated:** opening the sent version / "Open current" navigation.
 
@@ -2280,7 +2282,7 @@ covers AI off, signed out and a provider that can't list its models.
 ### T-RES-28: Save PDF, drag the PDF, mark as sent
 
 **Manual:** [ ] · **Automated UI:** Partial — DocumentNavigator.test.ts, PdfDragHandle.test.ts
-**Covers:** RES-121–124, RES-341, RES-342
+**Covers:** RES-121–124, RES-341, RES-342, RES-400
 **Setup:** your name in the Journal profile; a resume and a cover letter linked to an app with a company; a linked file.
 
 - [ ] PDF tab "Save PDF as…" → save dialog named "<your name> - <company> - Resume.pdf" ("Cover Letter" for the letter); clear profile name and doc `name` → part left out. Save → "Saved “<file name>”." Next time the dialog starts in that folder.
@@ -2290,6 +2292,7 @@ covers AI off, signed out and a provider that can't list its models.
 - [ ] Tooltip reads "Drag the PDF into an upload or a folder, or press Enter to save it" ("Drag the saved PDF into an upload or a folder, or press Enter to save it. Unsaved edits aren’t in it." when dirty). Tab to the handle, and to a card row's grip, press Enter or Space → "Save PDF as…" dialog; hold the key → one dialog.
 - [ ] Hover the handle, empty the profile's `pdf-exports/` folder, then drag → the PDF still drops, no error.
 - [ ] Card menu "Mark as sent" → saves first, row shows "Sent <date>"; menu now "Mark as sent again", "Clear sent", "Open sent version". Mark the linked file as sent too.
+- [ ] Attach a second, different file with the same name → both rows show "Attached <date>" on a line under the name, and the sent one "Sent <date>" on a line below that, with nothing cut off at the panel's narrowest (RES-400).
 - [ ] Edit and save after sending, "Open sent version" → "<name> as sent" tab, "Sent <date>", "Read-only", showing the old text. Restart → tab back. "Unlink" → tab closes.
 
 **Not automated:** the save dialog, file names, OS drag out, the cleared `pdf-exports/` copy, sent PDFs.
@@ -2736,7 +2739,7 @@ says so.
 ### T-A11Y-1: Keyboard-only pass over every page
 
 **Manual:** [ ] · **Automated UI:** Partial — SegmentedControl.test.ts, TemplatePicker.test.ts, TabStrip.test.ts, ApplicationSummaryCard.test.ts, CompaniesPage.test.ts
-**Covers:** A11Y-3–16
+**Covers:** A11Y-3–16, A11Y-33
 **Setup:** Demo profile. Mouse put away; walk Home, Applications, Companies, a company, Journal, Resumes, Settings.
 
 - [ ] Tab through each page → every focusable control shows a visible focus ring.
@@ -2744,7 +2747,7 @@ says so.
 - [ ] Segmented controls (e.g. Settings "Theme"), ColorSwatches, Resumes TemplatePicker, onboarding provider cards → one Tab stop each; arrows, Home, End check the adjacent/first/last option.
 - [ ] ColorSwatches (status option edit) → hover titles "Teal", "Blue", "Violet", "Pink", "Amber", "Green", "Red", "Slate", "No color".
 - [ ] IconPicker grid → only the chosen icon (or "No icon") is a Tab stop; Left/Right one cell, Up/Down a row of six, Home/End first/last.
-- [ ] PageTabs (a company page's tabs, the Companies page tabs, the Resumes navigator tabs) → Left/Right wrap, Home/End; only the selected tab is tabbable.
+- [ ] PageTabs (a company page's tabs, the Companies page tabs, the Resumes navigator tabs) → Left/Right wrap, Home/End; only the selected tab is tabbable. The bar slides to the picked tab, also when switching back mid-slide; with the system's reduced motion on it jumps.
 - [ ] Application and document tab strips → one Tab stop; Left/Right move focus without opening; Enter/Space opens. Close a tab with its close button → focus on the shown tab.
 - [ ] Shift+F10 or the Menu key on a navigator row or tab → its context menu under it; Up/Down wrap, Home/End, Tab closes, Escape returns focus.
 - [ ] "Add to calendar" chevron and Documents "Add" menu → first item focused; Up/Down; Escape back to the button.
@@ -3103,6 +3106,7 @@ Keep the window open beside the shell where a step says "window".
 - [ ] `two-weeks apps docs link $B "<path printed above>"` → "Linked <docId>  resume <path> to …"; the same with `\` separators also works; `--kind cover-letter` overrides the kind.
 - [ ] `two-weeks apps show $B` → "Documents" line "  <docId>  <kind>  <name>  <path>". `D=<docId>`.
 - [ ] `two-weeks apps docs sent $B $D` → "Sent <Mon d, yyyy>: <docId>  <name>"; window shows it sent; `apps show` adds "Sent <date>". `--off` → "Not sent: <docId>  <name>".
+- [ ] Attach two different files with the same name to `$B` → `apps show $B` adds "Attached <date>" to both, with the time when they are from the same day.
 - [ ] `two-weeks apps docs unlink $B $D` → "Unlinked <docId>  <name> from …. The file stays where it is." and "Undo with: two-weeks restore document <full id>"; file still on disk; paste → linked again.
 
 ### T-CLI-9: Timeline steps

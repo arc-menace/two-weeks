@@ -154,7 +154,9 @@ const trackers = [
         link('cover-letter', {
             documentId: 'id-jobs/Acme Corp - Senior Backend Engineer/Cover Letter',
         }),
-        link('resume', { fileName: 'Acme resume (sent).pdf' }),
+        // Same name and day, so both show when they were attached, one with a sent date too.
+        { ...link('resume', { fileName: 'Acme backend resume.pdf' }), sentAt: now },
+        link('resume', { fileName: 'Acme backend resume.pdf' }),
     ]),
     tracker('Platform Engineer', 'Globex', 8, 'Applied', [
         link('resume', { documentId: 'id-jobs/Globex - Platform Engineer/Resume' }),

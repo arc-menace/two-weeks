@@ -33,18 +33,22 @@
             @mouseleave="stopPreview"
         >
             <IconFileLines
-                class="text-ink-faint h-3 w-3 flex-none"
+                class="text-ink-faint mt-1 h-3 w-3 flex-none self-start"
                 role="img"
                 :aria-label="kindLabel"
             />
-            <span class="min-w-0 flex-1 truncate">
-                <span v-if="label" class="text-ink-faint me-1 text-xs">{{ label }}</span>
-                {{ displayName ?? name }}
+            <span class="flex min-w-0 flex-1 flex-col">
+                <span class="truncate">
+                    <span v-if="label" class="text-ink-faint me-1 text-xs">{{ label }}</span>
+                    {{ displayName ?? name }}
+                </span>
+                <span v-for="note in notes" :key="note" class="text-ink-faint text-xs text-pretty">
+                    {{ note }}
+                </span>
             </span>
-            <span v-if="note" class="text-ink-faint flex-none text-xs">{{ note }}</span>
             <span
                 v-if="dirty"
-                class="bg-ink-soft h-2 w-2 flex-none rounded-full"
+                class="bg-ink-soft mt-1.5 h-2 w-2 flex-none self-start rounded-full"
                 role="img"
                 :aria-label="$t('resume.documentRow.unsavedChanges')"
             ></span>
@@ -101,8 +105,8 @@ const props = defineProps<{
     kind: DocumentKind | null
     /** Shown before the name, e.g. "Default". */
     label?: string
-    /** Shown after the name, e.g. "Sent Nov 2, 2026". */
-    note?: string
+    /** Each on its own line under the name, e.g. "Sent Nov 2, 2026", since beside it they cut it off. */
+    notes?: string[]
     title?: string
     active?: boolean
     dirty?: boolean

@@ -177,11 +177,7 @@
                                         :missing="!item.entry && !item.link?.fileName"
                                         :disabled="busy"
                                         :renaming="!!item.entry && renaming === item.entry.path"
-                                        :note="
-                                            item.link?.sentAt
-                                                ? sentLabel(item.link.sentAt)
-                                                : undefined
-                                        "
+                                        :notes="notesOf(item.link)"
                                         :depth="depth + 1"
                                         @open="openItem(item)"
                                         @menu="openMenu($event, { ...item, tracker: card.tracker })"
@@ -402,7 +398,7 @@ import { useDeviceSettingsStore } from '../../store/deviceSettings'
 import ColorSwatches from '../ui/ColorSwatches.vue'
 import ContextMenu from '../ui/ContextMenu.vue'
 import type { ContextMenuItem } from '../ui/contextMenuItem'
-import { sentLabel } from '../../shared/documentExport'
+import { attachedLabels, sentLabel } from '../../shared/documentExport'
 import { charactersOver, countAgainstLimit } from '../../shared/applicationQuestion'
 import DocumentRow from './DocumentRow.vue'
 import NavigatorApplicationRow from './NavigatorApplicationRow.vue'
@@ -534,6 +530,16 @@ const cards = computed(() =>
         now: new Date(),
     }),
 )
+// By application, since only files on the same one are told apart.
+const attached = computed(
+    () => new Map(cards.value.flatMap((c) => [...attachedLabels(c.tracker.documents)])),
+)
+const notesOf = (link: ApplicationDocument | null) =>
+    link
+        ? [attached.value.get(link.id), link.sentAt && sentLabel(link.sentAt)].filter(
+              (n) => n != null,
+          )
+        : []
 const others = computed(() => otherDocuments(entries.value, links.value, view))
 
 const appFolders = computed(() =>

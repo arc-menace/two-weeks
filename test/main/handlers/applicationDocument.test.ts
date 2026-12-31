@@ -640,13 +640,16 @@ describe('deleting a document', () => {
 })
 
 describe('undoing an unlink', () => {
-    it('brings the link back with its copy', async () => {
+    it('brings the link back with its copy and attached date', async () => {
         const tracker = await makeApplicationTracker()
         const id = await LinkApplicationFile(tracker.id, 'resume', await outsideFile())
+        const before = (await GetApplicationTracker(tracker.id))!.documents[0]!
         await DeleteApplicationDocument(id)
         expect(await SweepAttachments()).toBe(0)
         expect(await RestoreApplicationDocument(id)).toBe(true)
-        expect((await GetApplicationTracker(tracker.id))?.documents.map((d) => d.id)).toEqual([id])
+        expect((await GetApplicationTracker(tracker.id))?.documents).toMatchObject([
+            { id, objectCreated: before.objectCreated },
+        ])
         expect(await readFile(await ApplicationFilePath(id), 'utf8')).toBe(
             'pdf bytes of resume.pdf',
         )

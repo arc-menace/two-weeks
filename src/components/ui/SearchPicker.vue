@@ -17,6 +17,9 @@
                 >
                     <slot name="icon" :item="selected" />
                     <span class="truncate">{{ selected.label }}</span>
+                    <span v-if="selected.note" class="text-ink-faint flex-none text-xs">
+                        {{ selected.note }}
+                    </span>
                 </button>
                 <button
                     type="button"
@@ -85,6 +88,9 @@
                     <template v-if="option.kind === 'item'">
                         <slot name="icon" :item="option.item" />
                         <span class="min-w-0 truncate">{{ option.item.label }}</span>
+                        <span v-if="option.item.note" class="text-ink-faint flex-none text-xs">
+                            {{ option.item.note }}
+                        </span>
                         <span
                             v-if="option.item.detail"
                             class="text-ink-faint ms-auto truncate text-xs"
@@ -113,7 +119,14 @@ import IconPlus from '../../assets/icons/plus.svg?component'
 import IconXmark from '../../assets/icons/xmark.svg?component'
 import { compareText } from '../../i18n'
 
-type PickerItem = { id: string; label: string; detail?: string }
+type PickerItem = {
+    id: string
+    label: string
+    /** Tells apart items with the same label, so it also shows once picked. */
+    note?: string
+    /** Shown at the row's end, in the list only. */
+    detail?: string
+}
 
 const props = withDefaults(
     defineProps<{

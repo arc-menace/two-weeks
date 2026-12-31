@@ -1,5 +1,6 @@
 // An application's document links: their sent mark (APPS-DOC-12, APPS-DOC-14), marking, marking
-// again and clearing, including on a link whose file is gone, and "Tailor with AI" (sc-293).
+// again and clearing, including on a link whose file is gone, the attached date of same-named files
+// (APPS-DOC-19), and "Tailor with AI" (sc-293).
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { computed, defineComponent, h } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -47,13 +48,15 @@ const Host = defineComponent(() => {
 let api: FakeApi
 let wrapper: VueWrapper
 
-async function mountWith(link: ApplicationDocument | null, found = true) {
-    const links = link ? [link] : []
+const mountWith = (link: ApplicationDocument | null, found = true) =>
+    mountLinks(link ? [link] : [], found)
+
+async function mountLinks(links: ApplicationDocument[], found = true) {
     seedApplicationTrackers([buildApplicationTracker({ id: 'tracker', documents: links })])
     api.resolveApplicationDocuments.mockResolvedValue(
         links.map((l) => ({
             id: l.id,
-            name: found ? 'resume.pdf' : null,
+            name: found ? (l.fileName ?? 'resume.pdf') : null,
             path: found ? (l.documentId ? 'jobs/Acme/Resume' : '/resume.pdf') : null,
         })),
     )
@@ -140,6 +143,47 @@ describe('the sent mark', () => {
         expect(byLabel('Mark as sent').exists()).toBe(false)
         // An attached copy can't move, so there is nothing to relink (sc-335).
         expect(textButton('Relink')).toBeUndefined()
+    })
+})
+
+// covers APPS-DOC-19
+describe('the attached date (sc-821)', () => {
+    const file = (id: string, day: number, overrides: Partial<ApplicationDocument> = {}) =>
+        buildApplicationDocument({ id, objectCreated: new Date(2026, 9, day), ...overrides })
+    const row = (id: string) => wrapper.find(`[data-focus-row="${id}"]`).text()
+
+    it('shows on same-named files, before the sent date, and not on a unique name', async () => {
+        await mountLinks([
+            file('old', 5, SENT),
+            file('new', 6),
+            file('other', 6, { fileName: 'other.pdf' }),
+        ])
+        expect(row('old')).toMatch(/File\s*· Attached Oct 5, 2026\s*· Sent Nov 2, 2026/)
+        expect(row('new')).toContain('Attached Oct 6, 2026')
+        expect(row('other')).not.toContain('Attached')
+    })
+
+    it('tells a resume from a cover letter with the same name', async () => {
+        await mountLinks([file('resume', 5), file('letter', 6, { kind: 'cover-letter' })])
+        expect(row('resume')).toContain('Attached Oct 5, 2026')
+        expect(row('letter')).toContain('Attached Oct 6, 2026')
+    })
+
+    it('goes when the other file is unlinked, and undo brings both dates back', async () => {
+        const links = [file('old', 5), file('new', 6)]
+        await mountLinks(links)
+        api.deleteApplicationDocument.mockResolvedValue(true)
+        await wrapper.find('[data-focus-row="old"] [aria-label="Unlink"]').trigger('click')
+        await flushPromises()
+        expect(row('new')).not.toContain('Attached')
+
+        api.restoreApplicationDocument.mockResolvedValue(true)
+        const tracker = useApplicationStore().trackerById.get('tracker')!
+        api.getApplicationTracker.mockResolvedValue({ ...tracker, documents: links })
+        await useApplicationStore().restoreApplicationDocument('tracker', 'old')
+        await flushPromises()
+        expect(row('old')).toContain('Attached Oct 5, 2026')
+        expect(row('new')).toContain('Attached Oct 6, 2026')
     })
 })
 

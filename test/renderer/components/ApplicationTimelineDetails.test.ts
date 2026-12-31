@@ -382,6 +382,21 @@ describe('resume sent', () => {
         expect(labels).toEqual(['TailoredLinked', 'New', 'Old'])
     })
 
+    it('shows when same-named files were attached, in the list and once picked (sc-821)', async () => {
+        const file = (id: string, day: number) =>
+            buildApplicationDocument({ id, objectCreated: new Date(2026, 9, day) })
+        await mountTimeline('applied', [file('old', 5), file('new', 6)])
+        await openEditor()
+
+        const options = await resumeOptions()
+        expect(options.map((o) => o.text())).toEqual([
+            'resume.pdfAttached Oct 5, 2026Linked',
+            'resume.pdfAttached Oct 6, 2026Linked',
+        ])
+        await options[1].trigger('mousedown')
+        expect(wrapper.find('#status-event-resume').text()).toBe('resume.pdfAttached Oct 6, 2026')
+    })
+
     it('links a folder resume and marks it sent on save, as the Applied step', async () => {
         api.indexDocuments.mockResolvedValue([entry({ path: 'General' })])
         api.linkApplicationDocument.mockResolvedValue('new-link')
