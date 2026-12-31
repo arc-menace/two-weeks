@@ -133,6 +133,9 @@ une date de publication. Les demandes à un même site sont espacées de 2 seco
 les lignes non encore lues gardent les valeurs de la feuille. Un lien qui ne peut pas être lu n’empêche pas
 l’import de sa ligne.
 
+Les liens LinkedIn ne sont jamais lus, car les conditions d’utilisation de LinkedIn ne l’autorisent pas. Ces
+lignes sont importées avec les valeurs de la feuille.
+
 ### Ce qu’envoient les aides de l’IA {#what-the-ai-helpers-send}
 
 <!-- covers APPS-IMP-20..23 -->

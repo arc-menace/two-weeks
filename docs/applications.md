@@ -398,16 +398,11 @@ page text, then pay and onsite days read from the chosen description. JSON-LD al
   wrong slug 404s rather than finding another company's job. With no slug found, the page is read generically.
   EU boards use the same `boards-api.greenhouse.io`: `boards-api.eu.greenhouse.io` has no DNS record.
 - Lever: JSON-LD lacks workplace and pay; the postings API has them.
-- LinkedIn: search and job urls redirect to sign-in, so any url with a job id reads
-  `jobs-guest/jobs/api/jobPosting/<id>` and its classes. Workplace type is shown only to signed-in users,
-  so it reads as null unless the description says. Rate-limited by IP: 3-4 quick requests get a 429
-  for ~20s. No job page names the company's own site, so it is read from the About block of the
-  company's public page (the posting links it), where the link is LinkedIn's redirect with the site in
-  `url`. That is a second request against the same limit, taken because a company made without a site
-  gets no logo or profile lookup. It costs every LinkedIn read the 2s page spacing, and a 429 on it
-  holds the host like any other, so the next LinkedIn read inside the hold fails or waits. The request
-  itself never waits out a limit (`optional`), and when it fails the listing is still read, without
-  the site.
+- LinkedIn: never read (sc-829). Its terms ban automated reading and it blocks the app's requests, so
+  `readListing` and `readSentPage` refuse its hosts before any request, for every caller, and the Add modal says
+  why instead of offering Retry. There is no "read anyway": the terms bar that too. It had a source until then,
+  over the signed-out guest posting. A tracking link that redirects there stops before the request: listing reads
+  follow redirects one at a time (`onRedirect` in `http.ts`), since fetch can't be stopped between them.
 - Jobright: JSON-LD gives workplace only when remote, one location of several, and some titles a "[Remote]"
   prefix; the page's `__NEXT_DATA__` has all three, plus the company's site (`companyResult.companyURL`),
   which deleted listings keep after their JSON-LD is gone. Its description is Jobright's rewrite, not the original,
@@ -426,12 +421,12 @@ Crunchbase profiles and any link on the board's own host. It is used only for a 
 to overwrite an existing company's url, since the board may be wrong about which company it is.
 
 **Seniority comes from a stated level, then the title; travel from the prose.** A board's level label
-(LinkedIn's "Seniority level", a short JSON-LD `experienceRequirements`) ranks with its layer. JSON-LD
+(a short JSON-LD `experienceRequirements`) ranks with its layer. JSON-LD
 `occupationalCategory` is not read: it names a field ("Executive Assistant", "Management Occupations"), and
 it would outrank the title. The title is read last, below the AI, and the description never is: "work with senior engineers"
 is not a level. In titles, "Manager" and "Executive" don't count (a Product Manager or Account Executive is an
 individual contributor), and "Staff" only beside a tech role word, since a Staff Accountant or Staff Nurse is
-an ordinary rank. LinkedIn's "Mid-Senior level" and "Associate" span levels, so they read as null and the
+an ordinary rank. The labels "Mid-Senior level" and "Associate" span levels, so they read as null and the
 title decides. JSON-LD has no travel field; a stated range keeps its upper bound, the most it can ask.
 Travel patterns only allow a short list of words between "travel" and the percent ("up to", "approx.",
 "domestic"): a looser gap read "Travel Nurse - earn 20% more" as 20 and "100% remote no travel" as 100. When

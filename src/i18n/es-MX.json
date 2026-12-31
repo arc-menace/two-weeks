@@ -621,6 +621,7 @@
             "dateSaved": "Fecha en que se guardó",
             "url": "URL de la vacante",
             "urlPlaceholder": "https://…",
+            "linkedInNotRead": "Los términos de LinkedIn no permiten que las apps lean sus vacantes automáticamente. Completa los datos por tu cuenta o pega el enlace a la misma vacante en el sitio de la empresa.",
             "readingListing": "Leyendo la vacante",
             "pageError": "Error al obtener la información del puesto",
             "retrying": "Reintentando",
@@ -4969,6 +4970,7 @@
                 "unreadableAnswer": "No se pudo leer la respuesta del sitio"
             },
             "parseListing": {
+                "linkedIn": "Los términos de LinkedIn no permiten que las apps lean sus vacantes automáticamente",
                 "nothingToRead": "No había nada que leer en esa página",
                 "notWebAddress": "Esa no es una dirección web",
                 "timedOut": "La página tardó demasiado en cargar",

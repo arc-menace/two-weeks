@@ -219,7 +219,7 @@ Where things live and why. Only the non-obvious parts; file header comments cove
   (cli.md).
 - **One per-host queue behind `siteFetch` holds every request main makes to a site** (sc-463): the window, the
   CLI, the import, logos and profile lookups share it, so an agent looping `apps add --url` can't outrun what
-  the import already paced (LinkedIn answers 429 after 3-4 quick requests). Requests to one host are spaced
+  the import already paced (some boards answer 429 after 3-4 quick requests). Requests to one host are spaced
   from each other's sends (not answers: boards limit per window), hosts run in parallel, and a 429 holds its
   host for Retry-After (else 20s, at most 60s) so the requests behind it wait too instead of each hitting the
   limit. The gap is the caller's: 2s for listing pages, 250ms for APIs and logos, since a profile lookup makes

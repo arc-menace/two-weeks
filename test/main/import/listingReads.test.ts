@@ -194,6 +194,24 @@ describe('filling from the listing', () => {
         expect(preview.rows[0]!.pay).toBeNull()
     })
 
+    // covers APPS-IMP-26
+    it('flags a LinkedIn row with why it is not read', async () => {
+        const sent = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('asked'))
+        const { token, choices } = await importOf([
+            HEADER,
+            ['Engineer', 'Initech', 'https://www.linkedin.com/jobs/view/4430717030', '', ''],
+        ])
+
+        const result = await ReadImportListings(token, choices, () => {}, TIMING)
+        expect(result).toEqual({ total: 1, read: 0, failed: 1, stopped: false })
+        const preview = await PreviewImport(token, choices)
+        expect(preview.rows[0]!.warnings.map(tm)).toEqual([
+            "Listing not read: LinkedIn's terms don't allow apps to read its listings automatically",
+        ])
+        expect(sent).not.toHaveBeenCalled()
+        sent.mockRestore()
+    })
+
     it('flags a failed read and imports the row as the sheet had it', async () => {
         const { origin } = await serve({})
         const { token, choices } = await importOf([

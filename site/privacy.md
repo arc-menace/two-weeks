@@ -40,10 +40,11 @@ or the status of your applications.
 
 ### Adding a listing from a link
 
-two weeks downloads the page at the link you paste. For Greenhouse, Lever, LinkedIn, Workable, ADP
+two weeks downloads the page at the link you paste. For Greenhouse, Lever, Workable, ADP
 and Flo Recruit it also, or instead, reads the same posting from that site's public job API, and a
 company careers page that embeds a Greenhouse posting leads to Greenhouse's API too. Workable is
 also asked for the employer's name. The sites see those requests, and nothing else.
+LinkedIn's terms don't allow automated reading, so two weeks doesn't read LinkedIn links.
 
 When you import a spreadsheet and choose to read its listing links, the same happens for each row's
 link, a couple of seconds apart per site.

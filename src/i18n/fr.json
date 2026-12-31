@@ -621,6 +621,7 @@
             "dateSaved": "Date d’enregistrement",
             "url": "URL de l’annonce",
             "urlPlaceholder": "https://…",
+            "linkedInNotRead": "Les conditions d’utilisation de LinkedIn n’autorisent pas les applications à lire ses annonces automatiquement. Saisissez les informations vous-même ou collez le lien vers la même offre sur le site de l’entreprise.",
             "readingListing": "Lecture de l’annonce",
             "pageError": "Erreur lors de la récupération des informations du poste",
             "retrying": "Nouvel essai",
@@ -4969,6 +4970,7 @@
                 "unreadableAnswer": "La réponse du site n’a pas pu être lue"
             },
             "parseListing": {
+                "linkedIn": "Les conditions d’utilisation de LinkedIn n’autorisent pas les applications à lire ses annonces automatiquement",
                 "nothingToRead": "Il n’y avait rien à lire sur cette page",
                 "notWebAddress": "Ce n’est pas une adresse web",
                 "timedOut": "La page a mis trop de temps à charger",

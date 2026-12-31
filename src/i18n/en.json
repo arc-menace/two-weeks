@@ -621,6 +621,7 @@
             "dateSaved": "Date saved",
             "url": "Listing URL",
             "urlPlaceholder": "https://…",
+            "linkedInNotRead": "LinkedIn's terms don't allow apps to read its listings automatically. Fill in the details yourself, or paste the link to the same job on the company's own site.",
             "readingListing": "Reading the listing",
             "pageError": "Error getting job info",
             "retrying": "Retrying",
@@ -4969,6 +4970,7 @@
                 "unreadableAnswer": "The site's answer couldn't be read"
             },
             "parseListing": {
+                "linkedIn": "LinkedIn's terms don't allow apps to read its listings automatically",
                 "nothingToRead": "There was nothing on that page to read",
                 "notWebAddress": "That is not a web address",
                 "timedOut": "The page took too long to load",

@@ -44,6 +44,38 @@ describe('on opening', () => {
     })
 })
 
+// covers EXT-18
+describe('on LinkedIn', () => {
+    const REFUSED =
+        "LinkedIn's terms don't allow extensions to read its pages, so two weeks can't save from here. " +
+        "Open the job on the company's own site to save it, or add it by hand in the app."
+    const open = (url: string) =>
+        startBackground({
+            host: () => Promise.resolve(checked),
+            tab: { id: 1, url, title: 'Engineer' },
+        })
+
+    it.each([
+        'https://www.linkedin.com/jobs/view/4430717030',
+        'https://de.linkedin.com/jobs/',
+        'https://linkedin.com/feed/',
+        'https://lnkd.in/abc123',
+        'https://www.linkedin.com./jobs/view/4430717030',
+    ])('says why and offers nothing: %s', async (url) => {
+        const { send, received } = open(url)
+        const popup = await openPopup(send)
+        expect(popup.status()).toBe(REFUSED)
+        expect(popup.buttons()).toEqual([])
+        expect(await send({ type: 'save', applied: false })).toMatchObject({ ok: false })
+        expect([...received('check'), ...received('save')]).toEqual([])
+    })
+
+    it('leaves a look-alike host alone', async () => {
+        const popup = await openPopup(open('https://notlinkedin.com/jobs/1').send)
+        expect(popup.buttons()).toEqual(['Save', 'Save as applied'])
+    })
+})
+
 describe('saving', () => {
     it.each([
         ['Save', false, false, 'Saved Engineer — Acme to Spring.'],

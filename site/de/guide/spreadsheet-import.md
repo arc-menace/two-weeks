@@ -131,6 +131,9 @@ fehlt. Zwischen zwei Anfragen an dieselbe Website liegen 2 Sekunden. Wenn du das
 nicht gelesene Zeilen die Werte aus der Tabelle. Ein Link, der nicht lesbar ist, verhindert nicht, dass seine
 Zeile importiert wird.
 
+Links zu LinkedIn werden nie gelesen, weil die Nutzungsbedingungen von LinkedIn das nicht erlauben. Diese Zeilen
+werden mit den Werten aus der Tabelle importiert.
+
 ### Was die KI-Hilfen senden {#what-the-ai-helpers-send}
 
 <!-- covers APPS-IMP-20..23 -->

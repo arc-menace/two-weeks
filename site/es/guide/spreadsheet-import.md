@@ -126,6 +126,9 @@ El importador lee el enlace de cada fila a la que le falta la descripción, el s
 publicación. Entre solicitudes a un mismo sitio pasan 2 segundos. Cuando detienes la lectura, las filas que aún no se leen
 conservan los valores de la hoja. Un enlace que no se puede leer no impide que su fila se importe.
 
+Los enlaces de LinkedIn nunca se leen, porque los términos de LinkedIn no lo permiten. Esas filas se importan con los
+valores de la hoja.
+
 ### Qué envían las ayudas de IA {#what-the-ai-helpers-send}
 
 <!-- covers APPS-IMP-20..23 -->

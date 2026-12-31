@@ -29,6 +29,15 @@ async function activeTab() {
     return tab && /^https?:/.test(tab.url ?? '') ? tab : null
 }
 
+/** LinkedIn's terms ban automated reading. The app's own rule is `isLinkedIn` in src/shared/listingImport.ts. */
+const isLinkedIn = (url) => /(^|\.)(linkedin\.com|lnkd\.in)\.?$/i.test(new URL(url).hostname)
+
+/** Why this tab is left alone, before its page is read or the app is asked anything; else null. */
+function refusal(tab) {
+    if (!tab) return failure('notWebPage', '')
+    return isLinkedIn(tab.url) ? failure('linkedIn', '') : null
+}
+
 async function toHost(message) {
     try {
         return await browser.runtime.sendNativeMessage(HOST, message)
@@ -39,7 +48,8 @@ async function toHost(message) {
 
 async function check() {
     const tab = await activeTab()
-    if (!tab) return failure('notWebPage', '')
+    const refused = refusal(tab)
+    if (refused) return refused
     const title = tab.title ?? tab.url
     const inFlight = saving.get(tab.url)
     if (inFlight) return { ok: true, type: 'check', saving: true, applied: inFlight.applied, title }
@@ -62,7 +72,8 @@ async function saveTab(tab, applied) {
 
 async function save(applied) {
     const tab = await activeTab()
-    if (!tab) return failure('notWebPage', '')
+    const refused = refusal(tab)
+    if (refused) return refused
     const inFlight = saving.get(tab.url)
     if (inFlight) return inFlight.reply
     const reply = saveTab(tab, applied).finally(() => saving.delete(tab.url))

@@ -162,13 +162,17 @@ Les règles derrière cette page, pour quand vous voulez savoir pourquoi l’app
 
 ### Ce que remplit la lecture d’un lien {#what-a-link-read-fills}
 
-<!-- covers APPS-ADD-2..5, APPS-ADD-15, APPS-ADD-23..25 -->
+<!-- covers APPS-ADD-2..5, APPS-ADD-15, APPS-ADD-23..25, APPS-ADD-36 -->
 
 Coller un lien dans « URL de l’annonce » amène l’application à télécharger cette page et à y lire le poste. Pour
-Greenhouse, Lever, LinkedIn, Workable, ADP et Flo Recruit, elle lit plutôt la même annonce depuis l’API publique
+Greenhouse, Lever, Workable, ADP et Flo Recruit, elle lit plutôt la même annonce depuis l’API publique
 d’offres du site. Le site voit une demande pour cette annonce (sur Workable, aussi une pour le nom de
 l’employeur) et rien d’autre. Seul un collage déclenche une lecture. Saisir un lien au clavier n’en déclenche
 pas.
+
+Les conditions d’utilisation de LinkedIn n’autorisent pas les applications à lire ses annonces
+automatiquement : un lien LinkedIn est donc enregistré, mais jamais lu. Saisissez les informations vous-même ou
+collez le lien vers la même offre sur le site de l’entreprise.
 
 Une lecture peut remplir l’intitulé, la description, la date de publication, le temps de travail, le type de
 contrat, le mode de travail, les jours sur site, le lieu, les déplacements, le niveau d’expérience,

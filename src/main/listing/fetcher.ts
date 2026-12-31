@@ -5,6 +5,7 @@
 // of the two happened.
 import { readCapped, siteFetch, userAgent, type SiteFetchOptions, type Spacing } from '../http'
 import type { MessageKey, MessageParams } from '../../i18n'
+import { isLinkedIn } from '../../shared/listingImport'
 import { AppError } from '../handlers/shared'
 import { trimListingHtml, type ListingPage } from './trimListingHtml'
 
@@ -16,17 +17,14 @@ export const MAX_HTML_BYTES = 2 * 1024 * 1024
 export const MAX_JSON_BYTES = 2 * 1024 * 1024
 
 export type Fetcher = {
-    /** The raw markup, and where the redirects landed. `optional` is for a page the read can
-     *  do without: a rate limit fails it at once, whatever the fetcher does for the others. */
-    html(url: URL, optional?: 'optional'): Promise<{ source: string; url: string }>
+    /** The raw markup, and where the redirects landed. */
+    html(url: URL): Promise<{ source: string; url: string }>
     page(url: URL): Promise<ListingPage>
     json(url: URL): Promise<unknown>
 }
 
 function statusError(status: number): [MessageKey, MessageParams?] {
-    // LinkedIn answers a request it takes for a bot with a nonstandard 999.
-    if (status === 401 || status === 403 || status === 999)
-        return ['errors.listing.fetcher.blocked']
+    if (status === 401 || status === 403) return ['errors.listing.fetcher.blocked']
     if (status === 404 || status === 410) return ['errors.listing.fetcher.gone']
     return ['errors.listing.fetcher.status', { status }]
 }
@@ -51,16 +49,21 @@ async function discard(response: Response) {
     await response.body?.cancel().catch(() => {})
 }
 
+/** Every url a read asks for passes here first, redirects included, so no caller can skip it. */
+export function assertReadable(url: URL) {
+    if (isLinkedIn(url)) throw new AppError('errors.listing.parseListing.linkedIn')
+}
+
 /** `options` pick how the queue treats a rate limit; pages are spaced as pages, board APIs as light. */
 export function createFetcher(
     signal: AbortSignal,
-    options: Omit<SiteFetchOptions, 'spacing'> = {},
+    options: Omit<SiteFetchOptions, 'spacing' | 'onRedirect'> = {},
 ): Fetcher {
-    async function get(url: URL, accept: string, spacing: Spacing, optional = false) {
+    async function get(url: URL, accept: string, spacing: Spacing) {
         const response = await siteFetch(
             url,
-            { redirect: 'follow', signal, headers: { accept, 'user-agent': userAgent() } },
-            { ...options, spacing, ...(optional ? { onRateLimit: 'fail' as const } : {}) },
+            { signal, headers: { accept, 'user-agent': userAgent() } },
+            { ...options, spacing, onRedirect: assertReadable },
         )
         if (!response.ok) {
             await discard(response)
@@ -69,8 +72,8 @@ export function createFetcher(
         return response
     }
 
-    async function html(url: URL, optional?: 'optional') {
-        const response = await get(url, 'text/html,application/xhtml+xml', 'page', !!optional)
+    async function html(url: URL) {
+        const response = await get(url, 'text/html,application/xhtml+xml', 'page')
         const type = response.headers.get('content-type')
         if (type && !/html/i.test(type)) {
             await discard(response)

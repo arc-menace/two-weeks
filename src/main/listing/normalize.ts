@@ -246,7 +246,7 @@ const seniorityKey = (value: string) =>
         .trim()
 
 function matchSeniority(key: string, rules: [RegExp, string][]): string | null {
-    // LinkedIn's "Mid-Senior level" spans two levels, so it names neither.
+    // "Mid-Senior level" spans two levels, so it names neither.
     if (/\bmid senior\b/.test(key)) return null
     // SENIORITY_LEVELS order decides, so "Senior Director" reads as director.
     let best: string | null = null
@@ -262,7 +262,7 @@ export function seniorityFromTitle(title: string | null): string | null {
     return title ? matchSeniority(seniorityKey(title), TITLE_SENIORITY) : null
 }
 
-/** A short level label ("Entry level", LinkedIn's criteria, JSON-LD) or one of the app's keys. */
+/** A short level label ("Entry level", JSON-LD) or one of the app's keys. */
 export function mapSeniority(value: unknown): string | null {
     if (typeof value !== 'string') return null
     if (SENIORITY_RANK.has(value.trim())) return value.trim()
