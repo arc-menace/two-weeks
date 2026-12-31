@@ -1,4 +1,4 @@
-// The browser extension's names, and Settings > "Browser extension", which lets the installed app answer it
+// The browser extension's names, and Settings' "Browser extension", which lets the installed app answer it
 // (sc-776, docs/extension.md).
 
 /** The host's name in its manifest, and the extensions allowed to start it. The

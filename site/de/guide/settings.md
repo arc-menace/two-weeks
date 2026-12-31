@@ -166,7 +166,7 @@ Rückgängig](/de/guide/shortcuts#change-a-shortcut).
 Im KI-Abschnitt steht der Schalter „KI-Funktionen“. Ist er aus, erscheint nirgends in der App ein KI-Tool.
 Anbieter, Modelle und Prompts werden unter [KI-Einrichtung](/de/guide/ai) erklärt.
 
-„Befehlszeile“ enthält „two-weeks im Terminal verwenden“. Damit arbeitest du im Terminal mit deiner Jobsuche
+Unter Windows und macOS enthält „Befehlszeile“ die Option „two-weeks im Terminal verwenden“. Damit arbeitest du im Terminal mit deiner Jobsuche
 oder lässt das einen KI-Agenten tun. Siehe [Befehlszeile](/de/guide/command-line) und
 [KI-Agenten (MCP)](/de/guide/mcp).
 

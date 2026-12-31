@@ -2338,8 +2338,7 @@
                 "ai": "IA",
                 "data": "Datos",
                 "commandLine": "Línea de comandos",
-                "browserExtension": "Extensión del navegador",
-                "safariExtension": "Extensión de Safari",
+                "experimental": "Experimental",
                 "support": "Apoyo",
                 "about": "Acerca de"
             },
@@ -2353,8 +2352,7 @@
                 "ai": "Funciones de IA",
                 "data": "Datos",
                 "commandLine": "Línea de comandos",
-                "browserExtension": "Extensión del navegador",
-                "safariExtension": "Extensión de Safari",
+                "experimental": "Experimental",
                 "support": "Apoya a two weeks",
                 "about": "Acerca de"
             },
@@ -3104,8 +3102,13 @@
             "nothingChosen": "Elige al menos una cosa para exportar.",
             "export": "Exportar…"
         },
+        "experimentalSettings": {
+            "hint": "Funciones en las que todavía estamos trabajando. Es posible que no funcionen en todas partes y que cambien o desaparezcan. Al desactivar esto se oculta su configuración, pero lo que activaste sigue funcionando."
+        },
         "browserExtensionSettings": {
+            "title": "Extensión del navegador",
             "hint": "Permite que la extensión de two weeks en un navegador guarde vacantes en esta app. Activa cada navegador en el que la uses.",
+            "knownIssue": "Problema conocido: algunos sitios de empleo, como Jobright, le muestran a two weeks una verificación de seguridad en lugar de la vacante, y se guarda esa página. Revisa lo que se guardó y elimínalo si no es correcto.",
             "sandboxed": "Es posible que un navegador instalado como Snap o Flatpak no pueda conectarse.",
             "edgeUsesChrome": "Edge se conecta a través de Chrome mientras Chrome esté activado.",
             "restartFirefox": "Reinicia Firefox para terminar de conectarlo.",
@@ -3123,10 +3126,7 @@
             "shortNameHint": "Una forma más rápida de escribir two-weeks. Déjalo vacío para no tener ninguno.",
             "shortNameTaken": "“{name}” ya ejecuta {file}, así que no se cambió. Elige otro nombre si quieres tener uno.",
             "shortNameNotLinked": "“{name}” todavía no ejecuta two-weeks. Presiona Enter en el campo para configurarlo.",
-            "unsupported": "El comando two-weeks viene con la app instalada.",
-            "moveFirst": "Mueve two weeks a tu carpeta Aplicaciones para usar el comando two-weeks en una terminal.",
-            "package": "Tu gestor de paquetes instaló el comando two-weeks.",
-            "packageBoth": "Tu gestor de paquetes instaló el comando two-weeks, y {name} como nombre corto."
+            "moveFirst": "Mueve two weeks a tu carpeta Aplicaciones para usar el comando two-weeks en una terminal."
         },
         "safariExtensionSettings": {
             "title": "Guardar vacantes desde Safari",

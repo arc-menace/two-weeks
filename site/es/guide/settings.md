@@ -158,7 +158,7 @@ Glassdoor y Wikipedia. Al desactivar una, se oculta el enlace de ese sitio en to
 El grupo IA contiene la opción “Funciones de IA”. Si está desactivada, no aparece ninguna herramienta de IA en la app. El
 proveedor, los modelos y los prompts se explican en [Configuración de la IA](/es/guide/ai).
 
-“Línea de comandos” tiene “Usar two-weeks en una terminal”, que te permite trabajar con tu búsqueda de empleo desde
+En Windows y macOS, “Línea de comandos” tiene “Usar two-weeks en una terminal”, que te permite trabajar con tu búsqueda de empleo desde
 una terminal, o que lo haga un agente de IA. Consulta [Línea de comandos](/es/guide/command-line) y
 [Agentes de IA (MCP)](/es/guide/mcp).
 

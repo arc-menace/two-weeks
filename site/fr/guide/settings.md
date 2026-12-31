@@ -169,7 +169,7 @@ Le groupe IA contient l’option « Fonctionnalités d’IA ». Si elle est d�
 dans l’application. Le fournisseur, les modèles et les prompts sont présentés dans [Configuration de
 l’IA](/fr/guide/ai).
 
-« Ligne de commande » propose « Utiliser two-weeks dans un terminal », qui vous permet de travailler sur votre
+Sous Windows et macOS, « Ligne de commande » propose « Utiliser two-weeks dans un terminal », qui vous permet de travailler sur votre
 recherche d’emploi depuis un terminal, ou de le faire faire par un agent IA. Consultez [Ligne de
 commande](/fr/guide/command-line) et [Agents IA (MCP)](/fr/guide/mcp).
 

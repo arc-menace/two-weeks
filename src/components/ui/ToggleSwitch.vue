@@ -4,7 +4,7 @@
         <span v-if="labelSide === 'start'" class="min-w-0"
             ><slot>{{ label }}</slot></span
         >
-        <ToggleSwitch v-model="modelValue" :label="label" />
+        <ToggleSwitch v-model="modelValue" :label="label" :disabled="disabled" />
         <span v-if="labelSide === 'end'" class="min-w-0"
             ><slot>{{ label }}</slot></span
         >
@@ -15,7 +15,8 @@
         role="switch"
         :aria-checked="modelValue"
         :aria-label="label"
-        class="relative h-6 w-11 flex-none cursor-pointer rounded-full border-0 p-0 transition-colors"
+        :disabled="disabled"
+        class="relative h-6 w-11 flex-none cursor-pointer rounded-full border-0 p-0 transition-colors disabled:cursor-default disabled:opacity-50"
         :class="modelValue ? 'bg-primary' : 'bg-line-strong'"
         @click="modelValue = !modelValue"
     >
@@ -36,6 +37,7 @@ withDefaults(
         label: string
         /** Shows the label on that side of the switch; without it the label only names it for screen readers. */
         labelSide?: 'start' | 'end'
+        disabled?: boolean
     }>(),
     { labelSide: undefined },
 )

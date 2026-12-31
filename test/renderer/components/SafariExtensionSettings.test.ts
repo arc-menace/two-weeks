@@ -1,4 +1,4 @@
-// Settings > "Safari extension": the button, and what shows where there is nothing to turn on.
+// The Safari extension under Settings > "Experimental": the button, and what shows where there is nothing to turn on.
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import SafariExtensionSettings from '../../../src/components/settings/SafariExtensionSettings.vue'
@@ -37,8 +37,13 @@ it("opens Safari's settings, and says when it can't", async () => {
     expect(wrapper.get('[role="alert"]').text()).toBe('Not opened.')
 })
 
+it('greys out the button in a dev build', async () => {
+    await open({ kind: 'unsupported' })
+    expect(wrapper.get('p').text()).toBe('The Safari extension comes with the installed app.')
+    expect(wrapper.get('button').attributes('disabled')).toBeDefined()
+})
+
 it.each<[SafariExtensionState, string]>([
-    [{ kind: 'unsupported' }, 'The Safari extension comes with the installed app.'],
     [
         { kind: 'moveToApplications' },
         'Move two weeks to your Applications folder to use its Safari extension.',
@@ -49,6 +54,6 @@ it.each<[SafariExtensionState, string]>([
     ],
 ])('explains %j without a button', async (state, text) => {
     await open(state)
-    expect(wrapper.text()).toBe(text)
+    expect(wrapper.get('p').text()).toBe(text)
     expect(wrapper.find('button').exists()).toBe(false)
 })

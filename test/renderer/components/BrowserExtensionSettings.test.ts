@@ -1,4 +1,4 @@
-// Settings > "Browser extension": a switch per browser, and what an install that can't connect one shows instead.
+// Settings > "Experimental" > "Browser extension": a switch per browser, and what an install that can't connect one shows instead.
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import BrowserExtensionSettings from '../../../src/components/settings/BrowserExtensionSettings.vue'
@@ -93,13 +93,26 @@ describe('the notes', () => {
     })
 })
 
-describe('without switches', () => {
-    it.each<[BrowserConnections, string]>([
-        [{ kind: 'unsupported' }, 'Browsers can only connect to the installed app.'],
-        [{ kind: 'moveToApplications' }, 'Move two weeks to your Applications folder'],
-    ])('explains %j', async (kind, text) => {
-        await open(kind)
-        expect(wrapper.text()).toContain(text)
-        expect(wrapper.find('[role="switch"]').exists()).toBe(false)
-    })
+it('warns that a security check can be saved in place of a listing', async () => {
+    await open(state())
+    expect(wrapper.text()).toContain('Known issue: some job sites, such as Jobright,')
+})
+
+it('greys out the switches in a dev build, under the reason and the known issue', async () => {
+    await open({ kind: 'unsupported' })
+    expect(wrapper.text()).toContain('Browsers can only connect to the installed app.')
+    expect(wrapper.text()).toContain('Known issue:')
+    for (const name of ['Chrome', 'Edge', 'Firefox']) {
+        expect(toggle(name).attributes('disabled')).toBeDefined()
+        expect(toggle(name).attributes('aria-checked')).toBe('false')
+        await toggle(name).trigger('click')
+    }
+    await flushPromises()
+    expect(api.setBrowserConnection).not.toHaveBeenCalled()
+})
+
+it('has no switches when the Mac app is outside Applications', async () => {
+    await open({ kind: 'moveToApplications' })
+    expect(wrapper.text()).toContain('Move two weeks to your Applications folder')
+    expect(wrapper.find('[role="switch"]').exists()).toBe(false)
 })

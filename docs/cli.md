@@ -101,7 +101,7 @@ updates in place, so the link lasts. Deleting the app leaves it dangling, as not
 
 **On Linux `/usr/bin/two-weeks` is the CLI, not the app.** Both packagers link that name to the app's own binary by
 default, and users of either would type it; the app has a menu entry and `two-weeks open`. The packages own the
-links, so Settings only says so, and a deleted `tw` comes back with the next update.
+links, so Settings has no "Command line" group there (nor in dev), and a deleted `tw` comes back with the next update.
 
 **`tw` is an extra**: never put over another program, and left out of docs, errors and MCP setup, which must work for
 everyone. The user's choice is in `cli-path.json` in userData rather than the database, since an installer hook reads

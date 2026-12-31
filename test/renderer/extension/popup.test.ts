@@ -133,19 +133,19 @@ describe('a failure', () => {
         [
             'noHost',
             FIREFOX,
-            'Couldn\'t reach two weeks. In the app, turn on Settings > "Browser extension" > "Firefox", then restart Firefox. (why)',
+            'Couldn\'t reach two weeks. In the app, turn on Settings > "Experimental", then "Firefox" under it, and restart Firefox. (why)',
         ],
         ['page', CHROME, "Chrome doesn't let extensions read this page."],
         ['page', EDGE, "Edge doesn't let extensions read this page."],
         [
             'noHost',
             CHROME,
-            'Couldn\'t reach two weeks. In the app, turn on Settings > "Browser extension" > "Chrome". (why)',
+            'Couldn\'t reach two weeks. In the app, turn on Settings > "Experimental", then "Chrome" under it. (why)',
         ],
         [
             'noHost',
             EDGE,
-            'Couldn\'t reach two weeks. In the app, turn on Settings > "Browser extension" > "Edge". (why)',
+            'Couldn\'t reach two weeks. In the app, turn on Settings > "Experimental", then "Edge" under it. (why)',
         ],
         ['noAnswer', SAFARI, "two weeks didn't answer. (why)"],
     ])('of kind %s in %s is explained', async (kind, userAgent, status) => {

@@ -2338,8 +2338,7 @@
                 "ai": "IA",
                 "data": "Données",
                 "commandLine": "Ligne de commande",
-                "browserExtension": "Extension de navigateur",
-                "safariExtension": "Extension Safari",
+                "experimental": "Expérimental",
                 "support": "Soutien",
                 "about": "À propos"
             },
@@ -2353,8 +2352,7 @@
                 "ai": "Fonctionnalités d’IA",
                 "data": "Données",
                 "commandLine": "Ligne de commande",
-                "browserExtension": "Extension de navigateur",
-                "safariExtension": "Extension Safari",
+                "experimental": "Expérimental",
                 "support": "Soutenir two weeks",
                 "about": "À propos"
             },
@@ -3104,8 +3102,13 @@
             "nothingChosen": "Choisissez au moins un élément à exporter.",
             "export": "Exporter…"
         },
+        "experimentalSettings": {
+            "hint": "Des fonctionnalités encore en cours de développement. Elles peuvent ne pas fonctionner partout, changer ou disparaître. Désactiver cette option masque leurs paramètres, mais ce que vous avez activé continue de fonctionner."
+        },
         "browserExtensionSettings": {
+            "title": "Extension de navigateur",
             "hint": "Permet à l’extension two weeks d’un navigateur d’enregistrer des annonces dans cette application. Activez chaque navigateur où vous l’utilisez.",
+            "knownIssue": "Problème connu : certains sites d’emploi, comme Jobright, présentent à two weeks un contrôle de sécurité au lieu de l’annonce, et c’est cette page qui est enregistrée. Vérifiez ce qui a été enregistré et supprimez-le si ce n’est pas la bonne annonce.",
             "sandboxed": "Un navigateur installé en Snap ou Flatpak ne pourra peut-être pas se connecter.",
             "edgeUsesChrome": "Edge se connecte par l’intermédiaire de Chrome tant que Chrome est activé.",
             "restartFirefox": "Redémarrez Firefox pour terminer la connexion.",
@@ -3123,10 +3126,7 @@
             "shortNameHint": "Pour taper two-weeks plus vite. Laissez vide pour ne pas en avoir.",
             "shortNameTaken": "« {name} » lance déjà {file} et n’a pas été modifié. Choisissez un autre nom pour en avoir un.",
             "shortNameNotLinked": "« {name} » ne lance pas encore two-weeks. Appuyez sur Entrée dans le champ pour le configurer.",
-            "unsupported": "La commande two-weeks est fournie avec l’application installée.",
-            "moveFirst": "Déplacez two weeks dans votre dossier Applications pour utiliser la commande two-weeks dans un terminal.",
-            "package": "Votre gestionnaire de paquets a installé la commande two-weeks.",
-            "packageBoth": "Votre gestionnaire de paquets a installé la commande two-weeks, et {name} en version courte."
+            "moveFirst": "Déplacez two weeks dans votre dossier Applications pour utiliser la commande two-weeks dans un terminal."
         },
         "safariExtensionSettings": {
             "title": "Enregistrer des offres depuis Safari",

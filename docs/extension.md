@@ -11,8 +11,8 @@ the app's side, `src/cli/nativeHost.ts` what they all talk to,
 
 ## Trying it from a checkout
 
-With the installed app, turn the browser on in Settings > "Browser extension" and load the extension as below,
-without the `npm run` step; Safari's is already in the Mac app, turned on from Settings > "Safari extension". The
+With the installed app, turn on Settings > "Experimental" and the browser under it, and load the extension as below,
+without the `npm run` step; Safari's is already in the Mac app, turned on from the same place. The
 setup scripts are for the dev app. Outside Safari, both register under one name, so whichever
 was set up last answers: Settings shows a browser the dev app took over as off, and turning it on takes it back.
 
@@ -84,6 +84,11 @@ row), so the popup can sit on "Saving…" for up to two minutes: a hold already 
 install, since it writes to other programs' folders and registry keys. There is no saved setting: a browser is
 connected when its registration names this app, so Settings can't disagree with what the browser does. An app
 run on another profile (`TWOWEEKS_USER_DATA`) shares the connections, as the browser starts one CLI for the user.
+
+**Its settings sit under "Experimental", off by default** (sc-823), until it is in the stores (sc-774) and reads
+the big boards reliably. That switch only shows and hides them (`composables/experimentalFeatures.ts`): turning it off
+leaves a browser connected, since hiding a setting shouldn't undo it, and the group's text says so. Leaving
+"Experimental" moves the settings back to a group of their own and changes the popup's directions.
 
 **The manifest names the shipped CLI itself, with no script around it.** A manifest can't give arguments, so the
 CLI takes the ones a browser adds (`startedByBrowser`) as `native-host`. A `.bat` would have cmd.exe read them.
@@ -192,6 +197,8 @@ icon is the app's logo on a light tile, so it shows on a dark toolbar; not one o
 
 ## Known gaps
 
+- A board's bot check answered as a normal page (Jobright's) is saved as the listing (sc-824). Settings says so
+  (`knownIssue`); the fix removes that note.
 - No released, notarized build has carried the Safari extension yet. To check on the first one: turning it on
   with no developer settings, it staying on after Safari restarts and after an app update, and saving with the
   app open and closed (manual-testing.md, T-EXT-1).

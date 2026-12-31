@@ -1,4 +1,4 @@
-// Settings > "Safari extension", and the script through which the extension reaches the app. Electron-free;
+// Settings' Safari extension, and the script through which the extension reaches the app. Electron-free;
 // main/app/safariExtension.ts passes what it needs. See docs/extension.md.
 import { chmodSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'

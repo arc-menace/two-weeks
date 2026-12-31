@@ -3538,9 +3538,9 @@ All controls write immediately unless they have their own Save.
   sidebar (DEV-1) at once.
   On by default in dev builds, off in packaged builds. The choice survives restarts (per machine).
 - SET-35: Settings is split into groups. The rail reads General, Job searches, Statuses, Calendar,
-  Pros & cons, Resume checks, Shortcuts, AI, Data, Command line, Browser extension, Safari extension (macOS only), Support,
+  Pros & cons, Resume checks, Shortcuts, AI, Data, Command line (not on Linux or in dev, SET-120), Experimental (sc-823), Support,
   About; the groups' headings read General, Job searches, Application statuses, Default calendar, Auto pros and
-  cons, Resume checks, Keyboard shortcuts, AI features, Data, Command line, Browser extension, Safari extension, Support two weeks, About.
+  cons, Resume checks, Keyboard shortcuts, AI features, Data, Command line, Experimental, Support two weeks, About.
 - SET-36: A rail on the left (nav "Settings sections") lists the groups as dots on a line. The group
   being read is filled in and marked current; it follows scrolling, and at the bottom of the page the
   last group is current.
@@ -3548,7 +3548,7 @@ All controls write immediately unless they have their own Save.
   when the group is too near the bottom to reach the top.
 - SET-38: `/settings#<id>` opens Settings at that group. Ids: `general`, `job-searches`, `statuses`,
   `calendar`, `pros-cons`, `resume-checks`, `shortcuts`, `ai`, `data`, `command-line`,
-  `browser-extension`, `safari-extension` (macOS only), `support`, `about`.
+  `experimental` (sc-823), `support`, `about`.
 - SET-39: When the page's content area is under 768px wide the rail is hidden; a "Jump to section" select
   sticks to the top showing the current group, and picking one jumps there.
 - SET-40: With reduced motion on, jumps land without smooth scrolling.
@@ -3863,8 +3863,8 @@ All controls write immediately unless they have their own Save.
   out. Turning it on adds "Open a new terminal to use it." On Windows it starts on (CLI-201), and off stays off
   through updates. On macOS it starts off, reads "Changing this asks for your Mac password.", and stays as it was when
   the password prompt is cancelled; a copy outside Applications shows "Move two weeks to your Applications folder to
-  use the two-weeks command in a terminal." instead. Linux shows "Your package manager installed the two-weeks
-  command, and tw for short." with no switch, and dev "The two-weeks command comes with the installed app."
+  use the two-weeks command in a terminal." instead. (sc-825) On Linux, where the package installs the command, and in dev
+  builds there is nothing to change, so the group, its rail entry and its "Jump to section" option don't show.
 - SET-121: With SET-120 on, "Short name" (`tw`) saves when the field is left or on Enter; empty means none.
   A name another program has is refused with "“<name>” already runs <file>.", and one that isn't lowercase letters,
   numbers, - and _ starting with a letter, or is `two-weeks`, with "A short name is lowercase letters, numbers, - and
@@ -3875,7 +3875,7 @@ All controls write immediately unless they have their own Save.
 - SET-122: The line under "Use two-weeks in a terminal" starts "Lets you, or an AI agent, work with your job search
   from the command line." with AI features on (SET-6), and "Lets you work with your job search from the command
   line." with them off.
-- SET-124: "Browser extension", after "Command line", has a switch each for "Chrome", "Edge" and "Firefox",
+- SET-124: "Browser extension", under "Experimental" (SET-130) while that is on, has a switch each for "Chrome", "Edge" and "Firefox",
   all off at first, under "Lets the two weeks extension in a browser save job listings to this app. Turn on each
   browser you use it in." Turning one on lets the extension there reach the installed app; off removes what that wrote. They stay
   on through app updates, and uninstalling on Windows removes them. A switch is off when another copy, such as the
@@ -3884,15 +3884,23 @@ All controls write immediately unless they have their own Save.
 - SET-125: Turning "Firefox" on adds "Restart Firefox to finish connecting." On Windows with "Chrome" on and
   Edge connected to nothing itself, "Edge connects through Chrome while Chrome is on." shows under "Edge". On Linux the intro adds "A browser
   installed as a Snap or Flatpak may not be able to connect."
-- SET-126: Instead of switches, a dev build reads "Browsers can only connect to the installed app.", and a
-  macOS copy outside Applications "Move two weeks to your Applications folder to connect a browser."
-- SET-127: On macOS only, a "Safari extension" group follows "Browser extension". "Save job listings from Safari"
+- SET-126: (sc-823) A dev build shows the switches off and greyed out, with "Browsers can only connect to the installed app."
+  after the intro. A macOS copy outside Applications shows "Move two weeks to your Applications folder to connect a
+  browser." instead of switches.
+- SET-127: On macOS only, "Save job listings from Safari" follows "Browser extension" under "Experimental" (SET-130). It
   has "Open Safari settings…", which opens Safari's settings at the extension, where it is turned on. When that fails
   it reads "Couldn't open Safari's settings. Open Safari and look under Settings > Extensions."
 - SET-128: Instead of the button, a Mac whose Safari is older than 18.4 shows "The Safari extension needs
   Safari 18.4 or later, and this Mac has <version>. Update Safari or macOS to use it.", a copy outside Applications
-  "Move two weeks to your Applications folder to use its Safari extension.", and dev "The Safari extension comes with
-  the installed app."
+  "Move two weeks to your Applications folder to use its Safari extension." (sc-823) Dev shows the button greyed out under
+  "The Safari extension comes with the installed app."
+- SET-130: (sc-823) "Experimental", after "Command line", has a switch on its heading, off at first in every build, over
+  "Features we’re still working on. They may not work everywhere, and may change or go away. Turning this off hides
+  their settings but leaves what you turned on running." On shows SET-124 to SET-128 and SET-131 under it at once; off hides them
+  and changes nothing they set, so a connected browser still saves. The choice survives restarts (per machine).
+- SET-131: (sc-823) Above the switches of SET-124, whenever they show: "Known issue: some job sites, such as Jobright, show
+  two weeks a security check instead of the listing, and that page is saved in its place. Look over what was saved, and
+  delete it if it’s wrong."
 
 ## Keyboard shortcuts
 
@@ -4778,7 +4786,7 @@ button is "Save to two weeks". The popup is the same in every browser; "<browser
   with no buttons. On a page the browser protects, a save fails with "<browser> doesn't let
   extensions read this page."
 - EXT-7: With the host not set up the popup reads "Couldn't reach two weeks. In the app, turn on
-  Settings > "Browser extension" > "Firefox", then restart Firefox." followed by Firefox's own error in
+  Settings > "Experimental", then "Firefox" under it, and restart Firefox." (sc-823) followed by Firefox's own error in
   parentheses. Chrome and Edge read the same with their own name and no restart. In Safari it
   reads "Couldn't reach two weeks. Check that two weeks is in your Applications folder, quit it and open it again,
   then try once more." followed by the error.
