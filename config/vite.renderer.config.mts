@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 import svgLoader from 'vite-svg-loader'
 import path from 'node:path'
 import { iconsModule } from './iconsModule.mjs'
+import { SOURCE_MAPS } from './sourceMaps.mjs'
 import { VUE_I18N_FLAGS } from './vueI18nFlags.mjs'
 import { VUE_PLUGIN_OPTIONS } from './vuePluginOptions.mjs'
 
@@ -98,6 +99,7 @@ export default defineConfig(({ command }) => ({
         csp(command === 'serve'),
     ],
     define: VUE_I18N_FLAGS,
+    build: { sourcemap: SOURCE_MAPS },
     // TWOWEEKS_HMR=off (npm run start:no-hmr) keeps the page as-is while editing; off also drops
     // the ws client, so the full reload Forge sends after a preload rebuild never lands either
     server: {

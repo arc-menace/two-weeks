@@ -126,6 +126,8 @@ const config: ForgeConfig = {
         ignore: (file: string) => {
             if (!file) return false
             if (file.startsWith('/node_modules/.')) return true
+            // Only Sentry gets our source maps (docs/telemetry.md)
+            if (file.startsWith('/.vite/') && file.endsWith('.map')) return true
             return !(
                 file.startsWith('/.vite') ||
                 file.startsWith('/node_modules') ||
