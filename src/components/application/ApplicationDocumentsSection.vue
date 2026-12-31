@@ -140,13 +140,16 @@
                             <span v-else class="text-ink-soft block min-w-0 truncate text-sm">
                                 {{ nameOf(link) }}
                             </span>
-                            <!-- Where it lives, when it went out, and the rarer actions as links. -->
+                            <!-- Where it lives, when it was attached and went out, and the rarer actions as links. -->
                             <span class="text-ink-faint flex min-w-0 flex-wrap gap-x-1 text-xs">
                                 <span>{{
                                     link.documentId
                                         ? $t('application.documentsSection.inResumeFolder')
                                         : $t('application.documentsSection.file')
                                 }}</span>
+                                <span v-if="attached.has(link.id)"
+                                    >· {{ attached.get(link.id) }}</span
+                                >
                                 <span v-if="link.sentAt">· {{ sentLabel(link.sentAt) }}</span>
                                 <span v-if="isMissing(link)" class="text-danger">
                                     ·
@@ -273,7 +276,7 @@ import type {
     ApplicationDocumentTarget,
     ApplicationTracker,
 } from '../../models'
-import { sentLabel } from '../../shared/documentExport'
+import { attachedLabels, sentLabel } from '../../shared/documentExport'
 import { isPdfName, type DocumentFile, type DocumentKind } from '../../shared/documents'
 import { APPLICATION_DOCUMENT_NAMES } from '../../shared/documentStarters'
 import { useApplicationStore } from '../../store/applications'
@@ -317,6 +320,8 @@ const KINDS = [
 }[]
 
 const linksOf = (kind: DocumentKind) => props.tracker.documents.filter((d) => d.kind === kind)
+
+const attached = computed(() => attachedLabels(props.tracker.documents))
 
 // --- Where each link points ---------------------------------------------------
 

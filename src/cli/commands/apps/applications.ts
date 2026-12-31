@@ -10,7 +10,7 @@ import { countAgainstLimit } from '../../../shared/applicationQuestion'
 import { compareStatuses, isStatusComplete } from '../../../shared/applicationStatus'
 import { isAfterToday, startingStepDate } from '../../../shared/applicationStats'
 import { findCompanyByName, newCompanyNamed } from '../../../shared/companyName'
-import { sentLabel } from '../../../shared/documentExport'
+import { attachedLabels, sentLabel } from '../../../shared/documentExport'
 import { findByListingUrl, toSiteUrl } from '../../../shared/externalLink'
 import { hasOnsiteDays } from '../../../shared/jobListing'
 import { EMPTY_PARSED_LISTING } from '../../../shared/listingImport'
@@ -146,13 +146,16 @@ export async function showApp(app: Connection, id: string): Promise<Output> {
         )
     }
     if (tracker.documents.length) {
+        const labels = attachedLabels(tracker.documents)
         lines.push(
             '',
             'Documents',
             ...tracker.documents.map((d) => {
                 const target = targets.get(d.id)
+                const label = labels.get(d.id)
+                const attached = label ? `  ${label}` : ''
                 const sent = d.sentAt ? `  ${sentLabel(d.sentAt)}` : ''
-                return `  ${shortId(d.id)}  ${d.kind.padEnd(12)}  ${documentName(d, target)}${target?.path ? `  ${target.path}` : ''}${sent}`
+                return `  ${shortId(d.id)}  ${d.kind.padEnd(12)}  ${documentName(d, target)}${target?.path ? `  ${target.path}` : ''}${attached}${sent}`
             }),
         )
     }

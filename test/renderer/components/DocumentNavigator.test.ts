@@ -233,6 +233,31 @@ describe("the menu of a row under an application's card", () => {
         ])
     })
 
+    // covers RES-400
+    it('shows when same-named files were attached, under the name (sc-821)', () => {
+        const file = (day: number, fileName: string) =>
+            buildApplicationDocument({ fileName, objectCreated: new Date(2026, 9, day) })
+        mountNavigator([], [file(5, 'cv.pdf'), file(6, 'cv.pdf'), file(6, 'other.pdf')])
+        const rows = (name: string) =>
+            wrapper.findAll(`button[title="${name}"]`).map((row) => row.text())
+        expect(rows('cv.pdf')).toEqual([
+            expect.stringContaining('Attached Oct 5, 2026'),
+            expect.stringContaining('Attached Oct 6, 2026'),
+        ])
+        expect(rows('other.pdf')).toEqual(['other.pdf'])
+    })
+
+    it('puts the attached and sent dates on lines of their own, in that order', () => {
+        const file = (day: number, sentAt: Date | null) =>
+            buildApplicationDocument({ objectCreated: new Date(2026, 9, day), sentAt })
+        mountNavigator([], [file(5, new Date(2026, 10, 2)), file(6, null)])
+        const lines = wrapper
+            .find('button[title="resume.pdf"]')
+            .findAll('span > span')
+            .map((line) => line.text())
+        expect(lines).toEqual(['resume.pdf', 'Attached Oct 5, 2026', 'Sent Nov 2, 2026'])
+    })
+
     it('offers a linked file Show in file explorer, Mark as sent and Unlink', async () => {
         mountNavigator([], [buildApplicationDocument({ fileName: 'Resume.pdf' })])
         expect(await menuFor('Resume.pdf')).toEqual([

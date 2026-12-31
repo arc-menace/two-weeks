@@ -545,4 +545,29 @@ describe('showing what can be edited', () => {
         expect(text.indexOf('Notes')).toBeGreaterThan(text.indexOf('Timeline'))
         expect(text.indexOf('Questions')).toBeLessThan(text.indexOf('Description'))
     })
+
+    it('says when same-named files were attached, before when they were sent (sc-821)', async () => {
+        const attach = (fileName: string, day: number, sentAt: string | null = null) =>
+            makeApplicationDocument({
+                applicationTrackerId: tracker.id,
+                fileName,
+                fileHash: `${fileName}-${day}`,
+                objectCreated: new Date(2026, 9, day).toISOString(),
+                sentAt,
+            })
+        await attach('resume.pdf', 5, new Date(2026, 10, 2).toISOString())
+        await attach('resume.pdf', 6)
+        await attach('other.pdf', 6)
+
+        const { text } = await showApp(app, tracker.id)
+        const lines = text.split('\n').filter((l) => l.includes('.pdf'))
+        expect(lines).toHaveLength(3)
+        expect(lines.find((l) => l.includes('Oct 5'))).toMatch(
+            / {2}Attached Oct 5, 2026 {2}Sent Nov 2, 2026$/,
+        )
+        expect(lines.find((l) => l.includes('Oct 6'))).toMatch(
+            /resume\.pdf.* {2}Attached Oct 6, 2026$/,
+        )
+        expect(lines.find((l) => l.includes('other.pdf'))).not.toContain('Attached')
+    })
 })

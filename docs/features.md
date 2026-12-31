@@ -1258,7 +1258,8 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   application first (tagged "Linked"; a resume folder link no document has reads "Missing document"),
   then the resume folder's other resumes, newest first, templates left out. A failed read of the folder
   shows its error in place of the hint. Adding or editing a step opens it on the linked resume most
-  recently marked sent.
+  recently marked sent. (sc-821) A linked file with an attached date in Documents (APPS-DOC-19) shows the
+  same "Attached <date>" after its name, in the list and once picked.
 - TL-27: Saving with a different resume than the field opened on marks it sent (APPS-DOC-12), linking
   it to the application first when it wasn't, and unmarks the one it opened on. Clearing the field
   only unmarks. Leaving the field alone changes no marks. If marking fails the event is still saved
@@ -1410,6 +1411,10 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   resume here and tailor it to this job with AI") before "Add". It copies the default resume template
   into `jobs/<Company> - <Job title>/` as "Resume", links it, and continues as APPS-DOC-17. When the copy
   fails (no default template) its error shows in red under the section and nothing opens.
+- APPS-DOC-19: (sc-821) Attached files with the same file name on one application, in either row, each show
+  "Attached <date>" ("Attached Nov 2, 2026") after "File" and before any "Sent <date>". Those attached on the
+  same day show the time too ("Attached Nov 2, 2026, 3:05 PM"). A file with a unique name and a resume folder
+  link show none. Unlinking all but one removes its date, and undo brings the dates back unchanged.
 
 ### Application questions
 
@@ -2640,6 +2645,9 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   document first as in RES-121, keeps the saved version on the link and shows "Sent <date>" on the row. A
   sent one has "Mark as sent again" (today's version and date) and "Clear sent", and a sent document "Open
   sent version". Editing after sending doesn't change what was sent.
+- RES-400: (sc-821) On an application card, attached files with the same file name each show the "Attached
+  <date>" of APPS-DOC-19 on a line under their name. "Sent <date>" (RES-123) is on a line of its own below
+  that, or right under the name when there is no attached date. A row with neither is one line.
 - RES-124: "Open sent version" opens a read-only "<name> as sent" tab showing the PDF of the version that was
   sent, with "Sent <date>" and "Read-only". The tab comes back after a restart while the link is marked
   sent, and closes when the link is unlinked.
@@ -3948,6 +3956,8 @@ text field has focus; the ones marked "typing" run anyway.
   one cell, Up and Down one row of six, Home and End to the first and last cell.
 - A11Y-8: PageTabs: Left and Right select the previous or next tab (wrapping), Home and End the first and
   last; only the selected tab has `tabindex="0"`.
+- A11Y-33: (sc-821) In PageTabs, picking a tab slides the bar under the old one to the new one over 0.2 s,
+  growing or shrinking to its width. Resizing doesn't slide it, and with reduced motion it moves at once.
 - A11Y-9: Document and application tab strips are one Tab stop (the shown tab). Left and Right move focus
   across the strip's tabs without opening them; Enter or Space opens. Each tab controls a `tabpanel`
   labelled by it. Closing a tab with its close button puts focus on the shown tab.
@@ -4261,7 +4271,8 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   only when it has something:
   - "Notes", a blank line, then the notes.
   - "People": "  <contactId>  <name>  (<role>)".
-  - "Documents": "  <docId>  <kind>  <name>  <path>  Sent <date>".
+  - "Documents": "  <docId>  <kind>  <name>  <path>  Sent <date>". (sc-821) Same-named attached files have
+    "Attached <date>" before "Sent <date>", as in APPS-DOC-19.
   - "Pros and cons", heaviest first: "  <id>  <pro|con>  <weight>  <title>", with rule matches
     showing the rule's id and ending "  (auto, from a rule)".
   - "Questions": "  <questionId>  <question>  (<count>[ / <limit>])", with the answer indented

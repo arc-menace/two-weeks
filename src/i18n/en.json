@@ -3603,7 +3603,8 @@
             "miles": "{count} mile | {count} miles"
         },
         "documentExport": {
-            "sent": "Sent {date}"
+            "sent": "Sent {date}",
+            "attached": "Attached {date}"
         },
         "documentStarters": {
             "resume": "Resume",

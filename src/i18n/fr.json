@@ -3603,7 +3603,8 @@
             "miles": "{count} mile | {count} miles"
         },
         "documentExport": {
-            "sent": "Envoyé le {date}"
+            "sent": "Envoyé le {date}",
+            "attached": "Joint le {date}"
         },
         "documentStarters": {
             "resume": "CV",

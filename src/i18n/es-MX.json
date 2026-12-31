@@ -3603,7 +3603,8 @@
             "miles": "{count} milla | {count} millas"
         },
         "documentExport": {
-            "sent": "Enviado el {date}"
+            "sent": "Enviado el {date}",
+            "attached": "Adjuntado el {date}"
         },
         "documentStarters": {
             "resume": "CV",

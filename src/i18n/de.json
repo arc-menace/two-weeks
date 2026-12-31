@@ -3603,7 +3603,8 @@
             "miles": "{count} Meile | {count} Meilen"
         },
         "documentExport": {
-            "sent": "Gesendet am {date}"
+            "sent": "Gesendet am {date}",
+            "attached": "Angehängt am {date}"
         },
         "documentStarters": {
             "resume": "Lebenslauf",
