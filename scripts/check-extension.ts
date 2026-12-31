@@ -20,7 +20,7 @@ type Name = 'chrome' | 'edge'
 
 const env = (name: string) => process.env[name] ?? ''
 
-/** Where each browser installs, by platform. Linux's and Edge's on macOS haven't been run. */
+/** Where each browser installs, by platform. Edge's on macOS and Linux haven't been run. */
 const PROGRAMS: Record<Name, Partial<Record<NodeJS.Platform, string[]>>> = {
     chrome: {
         win32: ['ProgramFiles', 'ProgramFiles(x86)', 'LOCALAPPDATA'].map((folder) =>
