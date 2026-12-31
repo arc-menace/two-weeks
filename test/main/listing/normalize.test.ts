@@ -365,7 +365,7 @@ describe('mapSeniority', () => {
     })
 
     it.each([
-        // LinkedIn's in-between levels, left for the title to decide.
+        // In-between levels, left for the title to decide.
         ['Mid-Senior level'],
         ['Associate'],
         ['Not Applicable'],

@@ -621,6 +621,7 @@
             "dateSaved": "Gespeichert am",
             "url": "Link zur Anzeige",
             "urlPlaceholder": "https://…",
+            "linkedInNotRead": "Die Nutzungsbedingungen von LinkedIn erlauben es Apps nicht, Anzeigen automatisch zu lesen. Trag die Angaben selbst ein oder füge den Link zur selben Stelle auf der Website des Unternehmens ein.",
             "readingListing": "Anzeige wird gelesen",
             "pageError": "Fehler beim Abrufen der Jobdaten",
             "retrying": "Neuer Versuch",
@@ -4969,6 +4970,7 @@
                 "unreadableAnswer": "Die Antwort der Website war nicht lesbar"
             },
             "parseListing": {
+                "linkedIn": "Die Nutzungsbedingungen von LinkedIn erlauben es Apps nicht, Anzeigen automatisch zu lesen",
                 "nothingToRead": "Auf dieser Seite gab es nichts zu lesen",
                 "notWebAddress": "Das ist keine Webadresse",
                 "timedOut": "Das Laden der Seite hat zu lange gedauert",

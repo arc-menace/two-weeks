@@ -4,8 +4,8 @@ import { networkDelay } from './app/devThrottle'
 import { AppError } from './handlers/shared'
 import { formatNumber } from '../i18n'
 
-/** How hard a caller leans on a host: `page` for listing pages, which boards rate-limit (LinkedIn
- *  answers 429 after 3-4 quick requests), `light` for APIs and logo reads. */
+/** How hard a caller leans on a host: `page` for listing pages, which boards rate-limit (some
+ *  answer 429 after 3-4 quick requests), `light` for APIs and logo reads. */
 export type Spacing = 'page' | 'light'
 
 export type SiteFetchOptions = {
@@ -16,6 +16,8 @@ export type SiteFetchOptions = {
     retries?: number
     /** Per attempt, from when it leaves the queue, so time spent waiting doesn't count. */
     timeoutMs?: number
+    /** Called with each redirect's target before it is requested; throwing stops there. */
+    onRedirect?: (to: URL) => void
 }
 
 export type SiteQueueTiming = {
@@ -137,6 +139,30 @@ function hold(host: string, asked: number | null): number {
     return Math.max(asked ?? 0, state.heldUntil - Date.now())
 }
 
+const REDIRECTS = [301, 302, 303, 307, 308]
+// What fetch itself allows.
+const MAX_REDIRECTS = 20
+
+/** fetch() following a GET's redirects itself, since fetch can't be stopped between them. Fails as fetch does. */
+async function fetchAsking(
+    url: string | URL,
+    init: RequestInit,
+    onRedirect: (to: URL) => void,
+): Promise<Response> {
+    let at = new URL(url)
+    for (let hops = 0; ; hops++) {
+        const response = await fetch(at, { ...init, redirect: 'manual' })
+        const location = response.headers.get('location')
+        if (!REDIRECTS.includes(response.status) || location === null) return response
+        await response.body?.cancel().catch(() => {})
+        const to = URL.canParse(location, at.href) ? new URL(location, at.href) : null
+        if (!to || !/^https?:$/.test(to.protocol) || hops >= MAX_REDIRECTS)
+            throw new TypeError('fetch failed')
+        onRedirect(to)
+        at = to
+    }
+}
+
 /**
  * fetch() through the per-host queue and the dev throttle's slow network; every request main makes
  * to a site goes through it. Requests to one host are spaced from each other's sends, hosts run in
@@ -161,7 +187,9 @@ export async function siteFetch(
         const signal = outer && timeout ? AbortSignal.any([outer, timeout]) : (outer ?? timeout)
         // A cancel while in the queue: fetch would reject too, but only after it starts a request
         signal?.throwIfAborted()
-        const response = await fetch(url, { ...init, signal })
+        const response = await (options.onRedirect
+            ? fetchAsking(url, { ...init, signal }, options.onRedirect)
+            : fetch(url, { ...init, signal }))
         if (response.status !== 429) return response
         await response.body?.cancel().catch(() => {})
         const held = hold(host, retryAfterMs(response))

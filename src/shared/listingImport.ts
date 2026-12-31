@@ -3,6 +3,9 @@
 // electron, no node.
 import type { JobListingSkill, NewCompensation } from '../models'
 
+/** LinkedIn's terms ban automated reading, so the app never requests a listing there. lnkd.in is its short links. */
+export const isLinkedIn = (url: URL) => /(^|\.)(linkedin\.com|lnkd\.in)\.?$/i.test(url.hostname)
+
 export type ParsedListing = {
     jobTitle: string | null
     companyName: string | null

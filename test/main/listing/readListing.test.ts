@@ -14,7 +14,6 @@ import {
 } from '../../../src/main/listing/parseListing'
 import { basePackage } from '../../../src/main/listing/pay'
 import { avature as avatureSource } from '../../../src/main/listing/sources/avature'
-import { linkedin as linkedinSource } from '../../../src/main/listing/sources/linkedin'
 import { trimListingHtml } from '../../../src/main/listing/trimListingHtml'
 import type { NewCompensation, NewCompensationItem } from '../../../src/models'
 import { blankCompensationItem as item } from '../../../src/shared/compensation'
@@ -53,12 +52,6 @@ const GREENHOUSE_API =
     'https://boards-api.greenhouse.io/v1/boards/anthropic/jobs/4461450008?pay_transparency=true'
 const LEVER_PAGE = 'https://jobs.lever.co/zoox/e8a190f0-7a89-4c11-a6a0-452ff6234749'
 const LEVER_API = 'https://api.lever.co/v0/postings/zoox/e8a190f0-7a89-4c11-a6a0-452ff6234749'
-const LINKEDIN_GUEST = 'https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/4430717030'
-const LINKEDIN_COMPANY = 'https://www.linkedin.com/company/holmanhq'
-// The About block of a public company page, as LinkedIn serves it signed out.
-const LINKEDIN_COMPANY_PAGE = `<html><body><div data-test-id="about-us__website"><dt>Website</dt><dd>
-<a href="https://www.linkedin.com/redir/redirect?url=https%3A%2F%2Fwww%2Eholman%2Ecom%2F&amp;urlhash=mh8I&amp;trk=about_website" rel="noopener">https://www.holman.com/</a>
-</dd></div></body></html>`
 const JOBRIGHT_PAGE = 'https://jobright.ai/jobs/info/6ac00683d9621c5b28395e7f'
 const WORKABLE_JOB = 'https://apply.workable.com/api/v2/accounts/fuseenergy/jobs/5E494FB5A4'
 const WORKABLE_ACCOUNT = 'https://apply.workable.com/api/v1/accounts/fuseenergy'
@@ -280,152 +273,6 @@ describe('each board, end to end', () => {
             location: 'New York, NY; San Francisco, CA',
             skills: null,
             compensation: yearly(165000, 182000),
-        })
-    })
-
-    it('LinkedIn reads a search url through the guest posting', async () => {
-        const { listing, requested } = await read(
-            'https://www.linkedin.com/jobs/search-results/?currentJobId=4430717030&keywords=dev',
-            {
-                [LINKEDIN_GUEST]: fixture('linkedin.html'),
-                [LINKEDIN_COMPANY]: LINKEDIN_COMPANY_PAGE,
-            },
-        )
-        expect(requested).toEqual([LINKEDIN_GUEST, LINKEDIN_COMPANY])
-        expect(listing).toEqual({
-            jobTitle: 'Developer III',
-            companyName: 'Holman',
-            companyUrl: 'https://www.holman.com',
-            description:
-                '**Holman is a family-owned, global automotive services organization.**\n\n- Build and maintain internal services\n- Work with product teams',
-            datePosted: new Date(2026, 9, 6),
-            employmentType: 'fullTime',
-            engagementType: null,
-            workplaceType: null,
-            onsiteDaysPerWeek: null,
-            travelPercent: null,
-            seniority: null,
-            location: 'United States',
-            skills: null,
-            compensation: null,
-        })
-    })
-})
-
-describe('LinkedIn details', () => {
-    const JOB = 'https://www.linkedin.com/jobs/view/4430717030'
-    const linkedin = (source: string) => read(JOB, { [LINKEDIN_GUEST]: source })
-    // Without the page heuristics, which re-find the same words and hide a misread.
-    const sourceOnly = async (source: string) =>
-        (
-            await linkedinSource.read(
-                new URL(JOB),
-                fakeFetcher({ [LINKEDIN_GUEST]: source }).fetcher,
-                NOW,
-            )
-        ).listing
-    const atLocation = (location: string) =>
-        fixture('linkedin.html').replace(/United States\s*<\/span>/, `${location}</span>`)
-
-    it('still reads the listing when the company page that names its site cannot be read', async () => {
-        const { listing, requested } = await linkedin(fixture('linkedin.html'))
-        expect(requested).toEqual([LINKEDIN_GUEST, LINKEDIN_COMPANY])
-        expect(listing).toMatchObject({ companyName: 'Holman', companyUrl: null })
-    })
-
-    it.each([
-        ['no About block', '<html><body><h1>Holman</h1></body></html>'],
-        [
-            'a link that stays on LinkedIn',
-            '<div data-test-id="about-us__website"><a href="/company/holmanhq/about">About</a></div>',
-        ],
-        [
-            'a social profile as its website',
-            '<div data-test-id="about-us__website"><a href="https://www.linkedin.com/redir/redirect?url=https%3A%2F%2Fwww%2Efacebook%2Ecom%2Fholman">Site</a></div>',
-        ],
-    ])('finds no company site in a company page with %s', async (_what, page) => {
-        const { listing } = await read(JOB, {
-            [LINKEDIN_GUEST]: fixture('linkedin.html'),
-            [LINKEDIN_COMPANY]: page,
-        })
-        expect(listing.companyUrl).toBeNull()
-    })
-
-    it('reads a listed salary', async () => {
-        const source = fixture('linkedin.html').replace(
-            '<ul class="description__job-criteria-list">',
-            '<div class="salary compensation__salary">$120,000.00/yr - $150,000.00/yr</div><ul class="description__job-criteria-list">',
-        )
-        expect((await sourceOnly(source)).compensation).toEqual(yearly(120000, 150000))
-    })
-
-    it.each([
-        ['United States (Remote)', 'remote', 'United States'],
-        ['United States(Hybrid)', 'hybrid', 'United States'],
-        // Parentheses inside a location are part of it.
-        ['New York (Manhattan), NY', null, 'New York (Manhattan), NY'],
-        ['Toronto (Remote) Area, ON', null, 'Toronto (Remote) Area, ON'],
-    ])('reads %j as a workplace after the location', async (shown, workplaceType, location) => {
-        expect(await sourceOnly(atLocation(shown))).toMatchObject({ workplaceType, location })
-    })
-
-    it('reads its seniority level, leaving Mid-Senior to the title', async () => {
-        const level = (label: string) => fixture('linkedin.html').replace(/Not Applicable/, label)
-        expect((await linkedin(level('Entry level'))).listing.seniority).toBe('entry')
-        expect((await linkedin(level('Mid-Senior level'))).listing.seniority).toBeNull()
-    })
-
-    it('reads the title by its current class alone', async () => {
-        const source = fixture('linkedin.html').replace('mb-0 topcard__title', 'mb-0')
-        expect((await sourceOnly(source)).jobTitle).toBe('Developer III')
-    })
-
-    it('falls back to the older title and company classes', async () => {
-        const source = fixture('linkedin.html')
-            .replace('top-card-layout__title ', '')
-            .replace('topcard__org-name-link ', '')
-        expect(await sourceOnly(source)).toMatchObject({
-            jobTitle: 'Developer III',
-            companyName: 'Holman',
-        })
-    })
-
-    it('reads no location or workplace when the posting gives none', async () => {
-        // The applicant count shares the location's class, so both go.
-        const source = fixture('linkedin.html').replace(
-            /<span class="[^"]*topcard__flavor--bullet">[\s\S]*?<\/span>/g,
-            '',
-        )
-        expect((await linkedin(source)).listing).toMatchObject({
-            workplaceType: null,
-            location: null,
-        })
-    })
-
-    it.each([
-        ['missing', (s: string) => s.replace('show-more-less-html__markup ', '')],
-        [
-            'empty',
-            (s: string) =>
-                s.replace(
-                    /(<div class="show-more-less-html__markup[^"]*">)[\s\S]*?<\/div>/,
-                    '$1</div>',
-                ),
-        ],
-    ])('reads no description when its markup is %s', async (_case, edit) => {
-        expect((await sourceOnly(edit(fixture('linkedin.html')))).description).toBeNull()
-    })
-
-    it('skips a criteria item with no heading or no value', async () => {
-        const source = fixture('linkedin.html').replace(
-            '<ul class="description__job-criteria-list">',
-            '<ul class="description__job-criteria-list">' +
-                '<li class="description__job-criteria-item"><h3>Job function</h3></li>' +
-                '<li class="description__job-criteria-item"><span>Engineering</span></li>',
-        )
-        expect(await sourceOnly(source)).toMatchObject({
-            employmentType: 'fullTime',
-            seniority: null,
         })
     })
 })
@@ -935,7 +782,6 @@ describe('which urls a source claims', () => {
         ['a gh_jid ending in letters', 'https://careers.acme.com/jobs?gh_jid=123abc'],
         ['a gh_jid starting with letters', 'https://careers.acme.com/jobs?gh_jid=abc123'],
         ['a Lever page that is not a posting', 'https://jobs.lever.co/acme'],
-        ['a LinkedIn url with no job id', 'https://www.linkedin.com/company/acme'],
         ['a Jobright page that is not a listing', 'https://jobright.ai/jobs/software-engineer'],
         ['any other site', 'https://careers.acme.com/jobs/1'],
     ])('leaves %s to the generic page read', async (_case, url) => {
@@ -949,6 +795,35 @@ describe('which urls a source claims', () => {
             'That page no longer exists',
         )
     })
+})
+
+// covers APPS-ADD-36
+describe('LinkedIn, whose terms ban automated reading', () => {
+    const REFUSED = "LinkedIn's terms don't allow apps to read its listings automatically"
+    const PAGE = '<h1>Engineer</h1>'
+
+    it.each([
+        'https://www.linkedin.com/jobs/view/4430717030',
+        'https://www.linkedin.com/jobs/search-results/?currentJobId=4430717030',
+        'https://de.linkedin.com/jobs/',
+        'https://linkedin.com/company/acme',
+        'https://lnkd.in/abc123',
+        'https://www.linkedin.com./jobs/view/4430717030',
+    ])('is never requested: %s', async (url) => {
+        const { fetcher, requested } = fakeFetcher({ [url]: PAGE })
+        const ai = vi.fn<ListingAiReader>()
+        await expect(readListing(new URL(url), fetcher, NOW, ai)).rejects.toThrow(REFUSED)
+        await expect(readSentPage(new URL(url), PAGE, fetcher, NOW)).rejects.toThrow(REFUSED)
+        expect(ai).not.toHaveBeenCalled()
+        expect(requested).toEqual([])
+    })
+
+    it.each(['https://notlinkedin.com/jobs/1', 'https://linkedin.com.example.org/jobs/1'])(
+        'is not confused with a look-alike host: %s',
+        async (url) => {
+            expect((await read(url, { [url]: PAGE })).listing.jobTitle).toBe('Engineer')
+        },
+    )
 })
 
 describe('mergeListings', () => {
@@ -1209,21 +1084,16 @@ describe('a page the browser sent', () => {
         expect(listing.jobTitle).not.toBe('Jobs')
     })
 
-    it("fails rather than read a board's app as the listing (LinkedIn, Jobright)", async () => {
-        const search = 'https://www.linkedin.com/jobs/search-results/?currentJobId=4430717030'
-        await expect(readSent(search, SENT)).rejects.toThrow('That page no longer exists')
-        await expect(readSent(JOBRIGHT_PAGE, SENT)).rejects.toThrow(AppError)
+    it("fails rather than read a board's app as the listing", async () => {
+        await expect(readSent(JOBRIGHT_PAGE, SENT)).rejects.toThrow('That page no longer exists')
     })
 
-    it.each([
-        'https://www.linkedin.com/jobs/collections/recommended/',
-        'https://linkedin.com/jobs/search/?keywords=engineer',
-        'https://de.linkedin.com/jobs/',
-        'https://jobright.ai/jobs/recommend',
-        'https://www.jobright.ai/jobs/recommend',
-    ])("fails on a page of a board's app that names no listing: %s", async (url) => {
-        await expect(readSent(url, SENT)).rejects.toThrow("Couldn't read that page")
-    })
+    it.each(['https://jobright.ai/jobs/recommend', 'https://www.jobright.ai/jobs/recommend'])(
+        "fails on a page of a board's app that names no listing: %s",
+        async (url) => {
+            await expect(readSent(url, SENT)).rejects.toThrow("Couldn't read that page")
+        },
+    )
 
     it.each(['https://notlinkedin.com/jobs/', 'https://jobright.ai.example.com/jobs/recommend'])(
         "is read on a site whose name only looks like a board's: %s",

@@ -126,6 +126,9 @@ The importer reads the link of every row that is missing a description, pay, wor
 posted. Requests to one site are 2 seconds apart. When you stop the reading, rows not yet read keep
 the sheet's values. A link that can't be read does not stop its row from importing.
 
+LinkedIn links are never read, because LinkedIn's terms don't allow it. Those rows import with the
+sheet's values.
+
 ### What the AI helpers send
 
 <!-- covers APPS-IMP-20..23 -->

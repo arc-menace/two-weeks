@@ -144,6 +144,41 @@ describe('reading', () => {
         expect(spinning()).toBe(false)
     })
 
+    // covers APPS-ADD-36
+    describe('a LinkedIn url', () => {
+        const URL = 'https://www.linkedin.com/jobs/view/4430717030'
+        const NOTICE = "LinkedIn's terms don't allow apps to read its listings automatically."
+
+        it('is not read, and the form says why until the url changes', async () => {
+            await paste(URL)
+            expect(api.parseListingUrl).not.toHaveBeenCalled()
+            expect(wrapper.text()).toContain(NOTICE)
+            expect(wrapper.text()).not.toContain('Error getting job info')
+
+            await paste('https://jobs.example.com/1')
+            expect(wrapper.text()).not.toContain(NOTICE)
+            expect(api.parseListingUrl).toHaveBeenCalledOnce()
+        })
+
+        it('reached by a redirect shows the same notice, with no Retry', async () => {
+            await paste('https://short.example/job')
+            reads[0].reject(
+                new Error("LinkedIn's terms don't allow apps to read its listings automatically"),
+            )
+            await flushPromises()
+            expect(wrapper.text()).toContain(NOTICE)
+            expect(wrapper.text()).not.toContain('Error getting job info')
+            expect(wrapper.findAll('button').some((b) => b.text() === 'Retry')).toBe(false)
+        })
+
+        it('still saves with the application', async () => {
+            await paste(URL)
+            await wrapper.find('#new-application-title').setValue('Engineer')
+            await add()
+            expect(sentListing()).toMatchObject({ jobTitle: 'Engineer', jobListingUrl: URL })
+        })
+    })
+
     it('does not read a typed url', async () => {
         await wrapper.find('#new-application-url').setValue('https://jobs.example.com/1')
         await new Promise((resolve) => setTimeout(resolve))

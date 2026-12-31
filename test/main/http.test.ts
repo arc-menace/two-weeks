@@ -53,6 +53,44 @@ afterEach(() => {
     vi.restoreAllMocks()
 })
 
+describe('asking before each redirect', () => {
+    const to = (location: string, status = 302) => ({ status, headers: { location } })
+    const START = 'https://short.example/a'
+
+    it('follows them to the page, resolving a relative one, in one turn of the queue', async () => {
+        const sent = stubFetch([to('/b', 301), to('https://jobs.example/1', 307)])
+        const asked: string[] = []
+        const onRedirect = (url: URL) => void asked.push(url.href)
+        expect((await settle(siteFetch(START, {}, { onRedirect }))).status).toBe(200)
+        expect(asked).toEqual(['https://short.example/b', 'https://jobs.example/1'])
+        expect(sent.map((s) => s.url)).toEqual([START, ...asked])
+        expect(gaps(sent)).toEqual([0, 0])
+    })
+
+    it('never requests one that is refused', async () => {
+        const sent = stubFetch([to('https://refused.example/')])
+        const refused = new Error('refused')
+        const onRedirect = () => {
+            throw refused
+        }
+        expect(await failure(siteFetch(START, {}, { onRedirect, onRateLimit: 'wait' }))).toBe(
+            refused,
+        )
+        expect(sent.map((s) => s.url)).toEqual([START])
+    })
+
+    it.each([
+        ['a scheme that is not the web', 'file:///etc/passwd', 1],
+        ['an address that is not one', 'https://', 1],
+        ['a loop', START, 21],
+    ])('fails as fetch does on %s', async (_what, location, requests) => {
+        const sent = stubFetch(Array.from({ length: 30 }, () => to(location)))
+        const err = await failure(siteFetch(START, {}, { onRedirect: () => {} }))
+        expect(err).toEqual(new TypeError('fetch failed'))
+        expect(sent).toHaveLength(requests)
+    })
+})
+
 describe('spacing', () => {
     it("spaces one host's requests by each caller's gap", async () => {
         const sent = stubFetch()

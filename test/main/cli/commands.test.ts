@@ -434,6 +434,18 @@ describe('adding an application', () => {
         expect(await trackers()).toEqual([])
     })
 
+    // covers CLI-8
+    it('never reads a LinkedIn url, adding it only with --title', async () => {
+        const url = 'https://www.linkedin.com/jobs/view/1'
+        const reason = "LinkedIn's terms don't allow apps to read its listings automatically"
+        expect((await failure(() => addApp(app, { url }))).message).toBe(reason)
+        expect(await trackers()).toEqual([])
+
+        const output = await addApp(app, { url, title: 'Engineer' })
+        expect(output.text).toContain(`The page wasn't read: ${reason}`)
+        expect((await trackers())[0]?.jobListing.jobListingUrl).toBe(url)
+    })
+
     it('refuses a url that is not a web address', async () => {
         const err = await failure(() => addApp(app, { url: 'file:///etc/hosts', title: 'X' }))
         expect(err.exitCode).toBe(2)
@@ -448,7 +460,7 @@ describe('adding an application', () => {
     })
 
     describe('a site that limits requests (sc-463)', () => {
-        /** Like LinkedIn: a request sooner than `minGapMs` after the last one gets a 429. */
+        /** Like some boards: a request sooner than `minGapMs` after the last one gets a 429. */
         async function serveLimited(minGapMs: number, retryAfter = '30') {
             const arrived: number[] = []
             const page = jobPostingPage({ title: 'Platform Engineer' })

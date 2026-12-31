@@ -99,6 +99,14 @@
                             {{ duplicateWarning }}
                         </div>
                         <div
+                            v-if="onLinkedIn || ledToLinkedIn"
+                            class="text-ink-soft -mt-3 flex items-start gap-1 text-xs"
+                            role="status"
+                        >
+                            <IconInfo class="mt-0.5 h-3 w-3 flex-none" aria-hidden="true" />
+                            {{ $t('application.newApplicationModal.linkedInNotRead') }}
+                        </div>
+                        <div
                             v-if="showPageError"
                             class="text-ink-soft -mt-3 flex items-center gap-1 text-xs"
                         >
@@ -220,6 +228,7 @@ import JobListingFields from './JobListingFields.vue'
 import OriginField from './OriginField.vue'
 import SelectField from '../ui/SelectField.vue'
 import TextField from '../ui/TextField.vue'
+import IconInfo from '../../assets/icons/circle-info.svg?component'
 import IconSparkles from '../../assets/icons/wand-magic-sparkles.svg?component'
 import IconWarning from '../../assets/icons/triangle-exclamation.svg?component'
 import {
@@ -243,7 +252,7 @@ import { undoBatch } from '../../composables/undo'
 import { findCompanyByName, newCompanyNamed } from '../../shared/companyName'
 import { onPasted } from '../../composables/paste'
 import { findByListingUrl, toSiteUrl } from '../../shared/externalLink'
-import type { ParsedListing } from '../../shared/listingImport'
+import { isLinkedIn, type ParsedListing } from '../../shared/listingImport'
 import { useApplicationStore } from '../../store/applications'
 import { useCompanyStore } from '../../store/companies'
 import { useJobSearchStore } from '../../store/jobSearches'
@@ -354,10 +363,13 @@ const pageLoading = computed(() => page.value.status === 'loading')
 const pageError = computed(() => requestError(page.value))
 /** The request in flight, or the last one, used the AI. */
 const usedAi = computed(() => page.value.status !== 'idle' && page.value.tag === 'ai')
+/** The read stopped at a redirect to LinkedIn, which only main can see coming. */
+const ledToLinkedIn = computed(() => pageError.value === t('errors.listing.parseListing.linkedIn'))
 // Kept through a retry, so the form below doesn't jump up and back down when it fails again.
 const showPageError = computed(
     () =>
         !usedAi.value &&
+        !ledToLinkedIn.value &&
         (page.value.status === 'failed' ||
             (page.value.status === 'loading' && page.value.tag === 'retry')),
 )
@@ -426,9 +438,14 @@ function parsedFields(parsed: ParsedListing): Record<FilledField, string> {
 
 const compensationValue = () => JSON.stringify(compensationFromDraft(compensation.value))
 
+const onLinkedIn = computed(() => {
+    const url = toSiteUrl(listing.value.jobListingUrl)
+    return !!url && isLinkedIn(url)
+})
+
 function readUrl() {
     const value = listing.value.jobListingUrl.trim()
-    if (!toSiteUrl(value)) return
+    if (!toSiteUrl(value) || onLinkedIn.value) return
     if (value === fetchedUrl && (pageLoading.value || parsedListing.value)) return
     fetchedUrl = value
     void loadPage(value)

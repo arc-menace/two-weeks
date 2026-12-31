@@ -14,7 +14,7 @@ import { EMPTY_PARSED_LISTING, type ParsedListing } from '../../shared/listingIm
 import { AppError } from '../handlers/shared'
 import { RateLimitedError } from '../http'
 import { track } from '../telemetry/telemetry'
-import { createFetcher, MAX_HTML_BYTES, type Fetcher } from './fetcher'
+import { assertReadable, createFetcher, MAX_HTML_BYTES, type Fetcher } from './fetcher'
 import { fromDescription, fromPage } from './heuristics'
 import { fromJsonLd } from './jsonLd'
 import { seniorityFromTitle } from './normalize'
@@ -25,7 +25,6 @@ import { florecruit } from './sources/florecruit'
 import { greenhouse } from './sources/greenhouse'
 import { jobright } from './sources/jobright'
 import { lever } from './sources/lever'
-import { linkedin } from './sources/linkedin'
 import type { ListingSource } from './sources/source'
 import { workable } from './sources/workable'
 import { workday } from './sources/workday'
@@ -41,7 +40,6 @@ const SOURCES: ListingSource[] = [
     greenhouse,
     jobright,
     lever,
-    linkedin,
     workable,
     workday,
 ]
@@ -94,6 +92,7 @@ export async function readListing(
     now: Date,
     readWithAi?: ListingAiReader,
 ): Promise<ParsedListing> {
+    assertReadable(url)
     const source = SOURCES.find((s) => s.matches(url))
     const read = source ? await source.read(url, fetcher, now) : null
     const page = read ? read.page : await fetcher.page(url)
@@ -119,7 +118,8 @@ export function ParseListingUrl(requestId: string, rawUrl: string): Promise<Pars
     return trackListingRead('parser', parseUrl(requestId, rawUrl))
 }
 
-/** Counts a read once it settles; a cancelled one says nothing about the board, so it isn't counted. */
+/** Counts a read once it settles. A cancelled one says nothing about the board and LinkedIn is never asked,
+ *  so neither is counted. */
 export async function trackListingRead<T extends ParsedListing | null>(
     via: 'parser' | 'ai',
     read: Promise<T>,
@@ -129,6 +129,7 @@ export async function trackListingRead<T extends ParsedListing | null>(
         if (listing) track('listing read', { with: via, result: 'ok' })
         return listing
     } catch (err) {
+        if (err instanceof AppError && err.key === 'errors.listing.parseListing.linkedIn') throw err
         const result = err instanceof RateLimitedError ? 'rate_limited' : 'failed'
         track('listing read', { with: via, result })
         throw err
@@ -174,7 +175,8 @@ async function parseUrl(
  * read as a pasted url is: its API or signed-out page is what the source knows, and a
  * signed-in page often lacks it. Any other site is read from the page sent, with no
  * request, and so is a board whose own read fails. A page of a board's app (`appHost`)
- * never is: it fails when its own read does, or when its url names no listing.
+ * never is: it fails when its own read does, or when its url names no listing. LinkedIn
+ * isn't read from the page sent either.
  */
 export async function readSentPage(
     url: URL,
@@ -182,6 +184,7 @@ export async function readSentPage(
     fetcher: Fetcher,
     now: Date,
 ): Promise<ParsedListing> {
+    assertReadable(url)
     const source = SOURCES.find((s) => s.matches(url))
     if (source) {
         try {

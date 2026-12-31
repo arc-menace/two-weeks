@@ -160,13 +160,17 @@ Die Regeln hinter dieser Seite, falls du wissen möchtest, warum die App etwas s
 
 ### Was beim Lesen eines Links ausgefüllt wird {#what-a-link-read-fills}
 
-<!-- covers APPS-ADD-2..5, APPS-ADD-15, APPS-ADD-23..25 -->
+<!-- covers APPS-ADD-2..5, APPS-ADD-15, APPS-ADD-23..25, APPS-ADD-36 -->
 
 Wenn du einen Link in „Link zur Anzeige“ einfügst, lädt die App diese Seite herunter und liest den Job daraus.
-Bei Greenhouse, Lever, LinkedIn, Workable, ADP und Flo Recruit liest sie dieselbe Anzeige stattdessen über die
+Bei Greenhouse, Lever, Workable, ADP und Flo Recruit liest sie dieselbe Anzeige stattdessen über die
 öffentliche Job-API der Website. Die Website sieht nur eine Anfrage nach dieser Anzeige (bei Workable auch eine
 nach dem Namen des Arbeitgebers) und sonst nichts. Nur das Einfügen startet das Lesen, das Eintippen eines Links
 nicht.
+
+Die Nutzungsbedingungen von LinkedIn erlauben es Apps nicht, Anzeigen automatisch zu lesen. Ein LinkedIn-Link
+wird deshalb gespeichert, aber nie gelesen. Trag die Angaben selbst ein oder füge den Link zur selben Stelle auf
+der Website des Unternehmens ein.
 
 Beim Lesen können Titel, Beschreibung, Veröffentlichungsdatum, Arbeitszeit, Vertragsart, Arbeitsmodell, Tage vor
 Ort, Ort, Reisetätigkeit, Karrierestufe, Unternehmen, Gehalt und Skills ausgefüllt werden. Einiges davon leitet

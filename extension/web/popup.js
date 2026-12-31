@@ -35,6 +35,11 @@ function say(text, isError = false) {
 
 function sayFailure({ kind, message }) {
     if (kind === 'notWebPage') return say("This tab isn't a web page.")
+    if (kind === 'linkedIn')
+        return say(
+            "LinkedIn's terms don't allow extensions to read its pages, so two weeks can't save from here. " +
+                "Open the job on the company's own site to save it, or add it by hand in the app.",
+        )
     if (kind === 'page') return say(`${BROWSER} doesn't let extensions read this page.`, true)
     if (kind === 'noHost') return say(`Couldn't reach two weeks. ${SETUP} (${message})`, true)
     // Safari's handler only: the host started but gave no reply.

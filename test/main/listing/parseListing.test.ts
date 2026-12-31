@@ -159,7 +159,6 @@ describe('errors', () => {
     it.each([
         [429, 'is limiting requests. Try again in 1 second.'],
         [403, 'The site blocked the request'],
-        [999, 'The site blocked the request'],
         [404, 'That page no longer exists'],
         [500, 'The site answered 500'],
     ])('reports a %i readably', async (status, message) => {
@@ -259,6 +258,20 @@ describe('cancelling', () => {
     })
 })
 
+// covers APPS-ADD-36
+it('stops at a redirect to LinkedIn, before asking it', async () => {
+    const usage = recordUsage()
+    const location = 'https://www.linkedin.com/jobs/view/1'
+    const sent = vi
+        .spyOn(globalThis, 'fetch')
+        .mockResolvedValue(new Response(null, { status: 302, headers: { location } }))
+    await expect(ParseListingUrl(id(), 'https://short.example/job')).rejects.toThrow(
+        "LinkedIn's terms don't allow apps to read its listings automatically",
+    )
+    expect(sent.mock.calls.map(([url]) => (url as URL).href)).toEqual(['https://short.example/job'])
+    expect(usage.named('listing read')).toEqual([])
+})
+
 describe('usage (sc-750)', () => {
     const status =
         (code: number): Handler =>
@@ -285,6 +298,15 @@ describe('usage (sc-750)', () => {
         const site = await serve({ '/': status(code) })
         await expect(ParseListingUrl(id(), site.origin)).rejects.toThrow()
         expect(usage.named('listing read')).toEqual([{ with: 'parser', result, origin: 'app' }])
+    })
+
+    it('counts nothing for a LinkedIn url, which is never tried', async () => {
+        const usage = recordUsage()
+        const sent = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('asked'))
+        const url = 'https://www.linkedin.com/jobs/view/1'
+        await expect(ParseListingUrl(id(), url)).rejects.toThrow("LinkedIn's terms")
+        expect(sent).not.toHaveBeenCalled()
+        expect(usage.named('listing read')).toEqual([])
     })
 
     it('counts nothing for a cancelled read', async () => {

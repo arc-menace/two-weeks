@@ -566,6 +566,7 @@ them after the per-page flows.
 - [ ] A listing at a company you already have (name differing by case or "Inc.") → that company is picked; a new company name waits unpicked in the box, with its site's logo at the start once loaded.
 - [ ] Type a different title, then paste another url → title kept, other read fields refilled.
 - [ ] While a read spins, change the url → read cancels, fields already filled stay. Paste again and press Escape mid-read → closes, nothing written.
+- [ ] Paste a LinkedIn job url → no spinner; "LinkedIn's terms don't allow apps to read its listings automatically. Fill in the details yourself, or paste the link to the same job on the company's own site." under the field. Fill a title and Add → the application has the LinkedIn url.
 - [ ] Paste a dead url (e.g. `https://example.invalid/job/1`) → "Error getting job info" with the full error as tooltip and "Retry"; Retry keeps the message while it spins.
 - [ ] Paste the url of an application you already have, with a trailing slash or `utm_source` added → "Already added: <title> at <company>" under the field; Add stays enabled. One in another search → "Already added in <search>: ...".
 - [ ] Add a read listing whose company is new → the company is created with the company's own site (never the board or LinkedIn) and gets its logo right away. Retype the company name before Add on another one → company created with no url, no logo lookup.
@@ -3034,7 +3035,7 @@ Keep the window open beside the shell where a step says "window".
 - [ ] `two-weeks apps add --title "Widget Maker" --company "Zyxw Corp" --location "Denver, CO"` → Zyxw Corp created (Companies page). `B=<id>`.
 - [ ] `two-weeks apps add --url <a real listing url>` → title/company read as the Add modal does; with `--title X --company Y` those win.
 - [ ] `two-weeks apps add --url https://example.com/missing-page` → the read error, nothing added; with `--title "Fallback"` → added, then "The page wasn't read: <reason>". A readable page with no job title, no `--title` → "No job title found on the page. Give one with --title.".
-- [ ] Five `two-weeks apps add --url <a real LinkedIn listing> --json &` at once → all add; the reads arrive about 2 seconds apart (slower to finish, no 429).
+- [ ] Five `two-weeks apps add --url <a real listing with JSON-LD, on one site> --json &` at once → all add; the reads arrive about 2 seconds apart (slower to finish, no 429).
 - [ ] Hard to set up (a server that returns 429): `two-weeks apps add --url <it> --title X --json` → `error.kind` "rateLimited" with `host` and `retryAfterMs`, nothing added; plain output "<host> is limiting requests. Try again in <n> seconds.". A second add to the same host within the wait fails the same way without the server seeing a request.
 - [ ] `two-weeks apps add --title "Other Search Job" --search <another search's name>` → "… to <that search>"; it lists under that search in the window, not the current one.
 - [ ] `two-weeks apps add --title "Back-dated" --date 2026-11-01 --applied` → output ends ", applied <date>"; timeline: Saved and a happened Applied on that date.
@@ -3378,8 +3379,8 @@ Keep the window open beside the shell where a step says "window".
 - [ ] Reopen the popup on that tab → "Already saved as <title> — <company>.", "Open two weeks" first, "Save again". Add `?utm_source=x` or a trailing slash to the url → the same.
 - [ ] "Save again" → the message ends "It was already saved, so you now have it twice."
 - [ ] With the app running, a listing not yet saved → "Save this listing to your current job search." "Save as applied" → the message ends ", as applied." and the application has Saved and Applied steps.
-- [ ] One listing each on a board the app reads (Greenhouse or Lever), on LinkedIn signed in, and on a site with no source (a company's own careers page) → title and company are right in each.
-- [ ] LinkedIn's recommended jobs, or a search with no job open → "Couldn't read that page", and nothing is added.
+- [ ] One listing each on a board the app reads (Greenhouse or Lever) and on a site with no source (a company's own careers page) → title and company are right in each.
+- [ ] Any LinkedIn page, with the app closed → "LinkedIn's terms don't allow extensions to read its pages, so two weeks can't save from here. Open the job on the company's own site to save it, or add it by hand in the app." and no buttons; no app process started. Jobright's recommended jobs → "Couldn't read that page", and nothing is added.
 - [ ] Once: quit the app, "Save" and close the popup at once → the application is there when the app opens. Reopen the popup while it still saves → "Saving…", then that save's result, and one application.
 - [ ] Once: type into a form's text box, a select and a rich-text box on the page, then "Save" → the saved listing's description holds none of it.
 - [ ] On the browser's own store page (`chromewebstore.google.com`, `microsoftedge.microsoft.com/addons`, `addons.mozilla.org`), "Save" → "<browser> doesn't let extensions read this page."

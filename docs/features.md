@@ -745,7 +745,7 @@ filters over the tabbed details panes. The header's view switch swaps both for a
   "Add an application". Cancel and Escape open nothing.
 - APPS-ADD-23: A company that Add creates (APPS-ADD-10) from the read company name gets the company's
   own site as its url when the read found one (on Jobright, Ashby or any board whose JSON-LD names it,
-  on LinkedIn from the Website on the company's public page, or from "Read with AI"). A link back to the job board or to a LinkedIn, X or other profile is never
+  or from "Read with AI"). A link back to the job board or to a LinkedIn, X or other profile is never
   used. The url stays empty if the user retyped the name, and an existing company is never changed.
   `two-weeks add --url` does the same unless `--company` is given.
 - APPS-ADD-24: A read fills Travel from the listing's text: "No travel" and "Travel: None" read as 0,
@@ -754,14 +754,14 @@ filters over the tabbed details panes. The header's view switch swaps both for a
   reimbursed"), "Little to no travel", "Minimal to no travel" and "no travel reimbursement" leave it empty.
   "100% remote, no travel" reads as 0. With several figures, the first in the text wins ("Up to 25% travel.
   Travel and lodging covered 100%" → 25).
-- APPS-ADD-25: A read fills Seniority from a board's stated level (LinkedIn's "Seniority level", the page's
+- APPS-ADD-25: A read fills Seniority from a board's stated level (the page's
   JSON-LD), else from the job title: "Intern" → Intern, "Junior"/"Jr." → Entry level, "Senior"/"Sr."
   → Senior, "Staff Software Engineer"/"Principal" → Staff / principal, "Lead" → Lead / manager,
   "Director"/"Head of" → Director, "VP"/"Chief"/"CMO" → Executive. The highest level in the title wins ("Senior
   Director" → Director). It stays empty for a plain title even when the description mentions "senior
   engineers", for "Product Manager", "Account Executive", "Staff Accountant" and "Lead Abatement
-  Technician", for a JSON-LD occupationalCategory like "Executive Assistant", and for LinkedIn's
-  "Mid-Senior level", "Associate" and "Not Applicable" unless the title names a level.
+  Technician", for a JSON-LD occupationalCategory like "Executive Assistant", and for a stated
+  "Mid-Senior level", "Associate" or "Not Applicable" unless the title names a level.
 - APPS-ADD-26: Above the listing, "Status" starts on "Saved" and the date beside it on today, labeled
   "Date saved". Picking "Applied" relabels it "Date applied". Every open starts back on Saved and
   today.
@@ -801,6 +801,11 @@ filters over the tabbed details panes. The header's view switch swaps both for a
   the page's labels, and "Remote Eligible: No" leaves Workplace empty unless another label
   states it. Several locations are joined with "; ". Workable or ADP pay with only a maximum reads as "up to".
   A closed ADP job shows "That page no longer exists".
+- APPS-ADD-36: A LinkedIn url (linkedin.com, its country sites, or a lnkd.in link), pasted or typed, is never
+  read. Under the field it shows "LinkedIn's terms don't allow apps to read its listings automatically. Fill in
+  the details yourself, or paste the link to the same job on the company's own site.", with no spinner, Retry or
+  "Read with AI", until the url changes. The url saves with Add. A pasted link on another site that redirects to
+  LinkedIn shows the same once the redirect is seen, and LinkedIn isn't asked. (sc-829)
 
 ### Import from a spreadsheet
 
@@ -897,7 +902,8 @@ filters over the tabbed details panes. The header's view switch swaps both for a
 - APPS-IMP-26: When it ends it reads "Read N of N listings.", or after Stop "Stopped after N of N
   listings. Rows not read keep the sheet's values." A url that couldn't be read adds "N listings
   couldn't be read. Those rows keep the sheet's values and are flagged in review.", and the row shows
-  the warning "Listing not read: <reason>" but still imports. With nothing to read it reads "No rows
+  the warning "Listing not read: <reason>" but still imports. A LinkedIn url is one of these, without a request:
+  "LinkedIn's terms don't allow apps to read its listings automatically" (sc-829). With nothing to read it reads "No rows
   have a listing URL and an empty field to fill."
 - APPS-IMP-27: Listings already read are kept while the dialog is open: Back stops a running read,
   and running it again reads only the urls not yet read or that failed.
@@ -4141,7 +4147,8 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   it prints "No job title found on the page. Give one with --title." The company matches an existing
   one by name or is created with the application, so a failed add leaves no company. It prints "Added
   <id>  <title> — <company>  to <search>". With `--title`, a page that can't be read still adds,
-  followed by "The page wasn't read: <reason>"; without one, the reason is the error. A url that
+  followed by "The page wasn't read: <reason>"; without one, the reason is the error. A LinkedIn url is
+  never read, for the reason "LinkedIn's terms don't allow apps to read its listings automatically" (sc-829). A url that
   isn't a web address prints "That is not a web address" (exit 2). It adds to the current job search, or
   to `--search <name|id>`'s. A url an application already has (APPS-ADD-32's rule) is still added, followed by
   "That link was already added: <id>  <title> — <company>", or "That link was already added in <search>: …" for one in
@@ -4768,7 +4775,7 @@ button is "Save to two weeks". The popup is the same in every browser; "<browser
   search."; with the app not running, "two weeks isn't running. Saving starts it in the background,
   which can take a minute.". Opening the popup never starts the app.
 - EXT-2: "Save" adds an application to the job search the app shows, with a Saved step
-  dated today. A listing on a board the app reads itself (APPS-ADD: Greenhouse, Lever, LinkedIn,
+  dated today. A listing on a board the app reads itself (APPS-ADD: Greenhouse, Lever,
   Jobright, Workday, Workable, ADP, Flo Recruit, Avature) is read as its pasted url is; any other page is read as the browser has it, except as EXT-9 says.
   The popup then reads "Saved <title> — <company> to <search>." (no " — <company>" without one).
   "Save as applied" also adds an Applied step and the message ends ", as applied.". The company is
@@ -4792,10 +4799,10 @@ button is "Save to two weeks". The popup is the same in every browser; "<browser
   then try once more." followed by the error.
 - EXT-8: Nothing typed into a form on the page is sent to the app: inputs, text areas and
   selects are left out of the page, and so are rich-text (`contenteditable`) boxes.
-- EXT-9: A LinkedIn or Jobright listing that can't be read isn't saved, and the popup
-  shows the reason, such as "linkedin.com is limiting requests. Try again in 20 seconds." after
-  waiting up to two minutes for the limit to lift. Any other LinkedIn or Jobright page, such as
-  recommended jobs or a search with no job open, isn't saved either: "Couldn't read that page".
+- EXT-9: A Jobright listing that can't be read isn't saved, and the popup
+  shows the reason, such as "jobright.ai is limiting requests. Try again in 20 seconds." after
+  waiting up to two minutes for the limit to lift. Any other Jobright page, such as
+  recommended jobs, isn't saved either: "Couldn't read that page".
 - EXT-10: The popup opens reading "Checking two weeks…" until the app answers.
 - EXT-11: Opened while this page's save is still running, the popup reads "Saving…" with
   both buttons disabled, then shows that save's result. It never starts a second save: one that ended
@@ -4813,6 +4820,10 @@ button is "Save to two weeks". The popup is the same in every browser; "<browser
   `jbmhiooclijlmdgenhbgidblhplpbfji`. One connected by an older version does after the updated app's first start.
 - EXT-17: The installed app's extension saves with the app open or closed, and still does after an app
   update, with nothing to set up again.
+- EXT-18: On any LinkedIn page (linkedin.com, its country sites, lnkd.in) the popup reads "LinkedIn's terms don't
+  allow extensions to read its pages, so two weeks can't save from here. Open the job on the company's own site to
+  save it, or add it by hand in the app." with no buttons. The page isn't read and the app isn't asked anything,
+  running or not. (sc-829)
 
 ## Background behavior
 

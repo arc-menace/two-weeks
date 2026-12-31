@@ -68,17 +68,20 @@ local port, so it would need a pairing token and origin checks, and it can't sta
 main's own request often can't get: a page behind a sign-in or bot check, after its scripts ran, so
 it is read with no request at all. A url a source claims is read exactly as a pasted one, from the
 board's API or signed-out page. Standing the sent page in for that request read worse: signed in,
-Jobright's page is its app with no JSON-LD or listing state (the site's name became the company) and
-LinkedIn's is a search list. Socket-only because the window has no page to send.
+Jobright's page is its app with no JSON-LD or listing state (the site's name became the company).
+Socket-only because the window has no page to send.
 
 **A board's failed read falls back to the sent page, except where that page is the board's app**
-(a source with `appHost`: Jobright, LinkedIn). A Greenhouse or Workday page in the browser is still the listing,
-so it beats failing the save; a LinkedIn search list saved as a listing is junk the user then has to
+(a source with `appHost`: Jobright). A Greenhouse or Workday page in the browser is still the listing,
+so it beats failing the save; a Jobright job list saved as a listing is junk the user then has to
 find and delete, so the save fails with the read's own message. A page there whose url names no job
-(LinkedIn's recommended jobs) fails too, with "Couldn't read that page", rather than being read as any
-other site is. A rate limit on the listing's own
-request is waited out once first (LinkedIn limits after 3-4 quick requests, and saves come in a
-row), so the popup can sit on "Saving…" for up to two minutes: a hold already running, then a fresh one.
+(its recommended jobs) fails too, with "Couldn't read that page", rather than being read as any
+other site is. A rate limit on the listing's own request is waited out once first (saves come in a row), so
+the popup can sit on "Saving…" for up to two minutes: a hold already running, then a fresh one.
+
+**On LinkedIn the extension does nothing but say why** (sc-829): its terms ban automated reading
+(applications.md). `background.js` refuses by the tab's url, before the page is read or the host started, so
+there is no "already saved" check there either. The app refuses such a url too, for an extension older than this.
 
 **The installed app registers itself, a browser at a time, from Settings** (sc-776, `src/main/browsers/`). Not at
 install, since it writes to other programs' folders and registry keys. There is no saved setting: a browser is
@@ -220,12 +223,10 @@ icon is the app's logo on a light tile, so it shows on a dark toolbar; not one o
   Linux is untried. Nothing clicks Firefox's button.
 - A checkout's Safari build is signed to run locally, so Allow unsigned extensions has to be turned on
   again each time Safari starts.
-- In Safari 27.2 a click has checked a page, and saved a LinkedIn listing with the app closed. How long
+- In Safari 27.2 a click has checked a page, and saved a listing with the app closed. How long
   Safari waits on a handler through a rate-limit wait is untried, and the handler's framing is checked
   against the real host only by hand.
 - Save writes at once. There is no review of what was read, no job search picker and no AI read.
-- What LinkedIn shows only to signed-in users (workplace type) still isn't read: its signed-in
-  page has no JSON-LD and scrambled class names, so the listing comes from the guest page.
 - A job board with no source (Indeed, Glassdoor) is read generically, so where its page has no
   JSON-LD the site's own name can land as the company.
 - "Already saved" needs the app running, since the check never starts it: with the app closed a

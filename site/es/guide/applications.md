@@ -153,12 +153,16 @@ Las reglas detrás de esta página, para cuando quieras saber por qué la app hi
 
 ### Qué completa la lectura de un enlace {#what-a-link-read-fills}
 
-<!-- covers APPS-ADD-2..5, APPS-ADD-15, APPS-ADD-23..25 -->
+<!-- covers APPS-ADD-2..5, APPS-ADD-15, APPS-ADD-23..25, APPS-ADD-36 -->
 
 Al pegar un enlace en “URL de la vacante”, la app descarga esa página y lee el puesto de ahí. Con
-Greenhouse, Lever, LinkedIn, Workable, ADP y Flo Recruit, lee la misma publicación desde la API
+Greenhouse, Lever, Workable, ADP y Flo Recruit, lee la misma publicación desde la API
 pública de vacantes del sitio. El sitio ve una solicitud de esa publicación (en Workable, también una
 del nombre del empleador) y nada más. Solo pegar inicia una lectura. Escribir un enlace, no.
+
+Los términos de LinkedIn no permiten que las apps lean sus vacantes automáticamente, así que un enlace de
+LinkedIn se guarda, pero nunca se lee. Completa los datos por tu cuenta o pega el enlace a la misma vacante en el
+sitio de la empresa.
 
 Una lectura puede completar el puesto, la descripción, la fecha de publicación, la jornada, el tipo de contrato, la
 modalidad, los días presenciales, la ubicación, los viajes, el nivel, la empresa, el sueldo y las habilidades. Algunos se
