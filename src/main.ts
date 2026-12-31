@@ -61,6 +61,7 @@ import { captureConsole, initLogFile } from './main/logging/logStore'
 import { initBugReport } from './main/bugReport'
 import { initLocale, t } from './i18n'
 import './i18n/translations'
+import { noteActive } from './main/telemetry/activeMonth'
 import {
     captureMainErrors,
     captureProcessGone,
@@ -437,6 +438,9 @@ app.on('will-quit', (event) => {
     ]
     holdQuit(event, withTimeout(Promise.all(settled), DB_CLOSE_MS))
 })
+
+// Focus rather than launch: a window can stay open into a new month, and an unattended one isn't use.
+app.on('browser-window-focus', () => void noteActive())
 
 app.on('activate', () => {
     // On OS X it's common to re-create a window in the app when the

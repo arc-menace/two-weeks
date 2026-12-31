@@ -71,6 +71,11 @@ export function deviceFile() {
     return path.join(app.getPath('userData'), 'device.json')
 }
 
+/** The last month the monthly usage event was sent (see telemetry/activeMonth.ts). */
+export function activeMonthFile() {
+    return path.join(app.getPath('userData'), 'active-month.json')
+}
+
 /** The resume folder's version history, one gitdir per folder (sc-155). */
 export function historyFolder() {
     return path.join(app.getPath('userData'), 'history')
@@ -162,6 +167,7 @@ export function logFile() {
 export function servicePaths(): ServicePaths {
     return {
         deviceFile: deviceFile(),
+        activeMonthFile: activeMonthFile(),
         dbFile: dbFile(),
         migrationsFolder: migrationsFolder(),
         imageDir: imageDir(),

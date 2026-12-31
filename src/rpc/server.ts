@@ -17,6 +17,7 @@ import { checkParams } from '../main/ipc/params'
 import { AppError } from '../main/handlers/shared'
 import { RateLimitedError } from '../main/http'
 import { asOutsideWriter } from '../main/documents/folderWatchers'
+import { noteActive } from '../main/telemetry/activeMonth'
 import { trackOnce, usageOrigin, withUsageOrigin } from '../main/telemetry/telemetry'
 import {
     APP_METHODS,
@@ -167,6 +168,7 @@ export async function startRpcServer(userData: string, hooks: RpcHooks): Promise
         // After it answers, like every other event: a call that failed isn't counted as use.
         const group = method.slice(0, method.indexOf(':'))
         trackOnce(`cli used|${usageOrigin()}|${group}`, 'cli used', { group })
+        void noteActive()
         return { result }
     }
 

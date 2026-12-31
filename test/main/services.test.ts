@@ -28,6 +28,7 @@ beforeAll(async () => {
     const at = (name: string) => path.join(root, name)
     paths = {
         deviceFile: at('device.json'),
+        activeMonthFile: at('active-month.json'),
         dbFile: at('two-weeks.db'),
         migrationsFolder: MIGRATIONS_FOLDER,
         imageDir: at('images'),

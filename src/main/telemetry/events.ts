@@ -54,6 +54,8 @@ export const INTERVIEW_ANSWERS = ['0', '1-3', '4-10', '11+'] as const
 
 /** Each event's fields and the values each may take. `origin` is on every event, set by `track`. */
 export const USAGE_EVENTS = {
+    /** One per install a calendar month (`activeMonth.ts`), so counting it counts monthly users. */
+    'active-this-month': {},
     'ai session started': { task: AI_TASK, provider: PROVIDER },
     'ai session failed': {
         task: AI_TASK,

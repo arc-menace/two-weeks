@@ -31,10 +31,20 @@ is sent before the user has passed the terms step, where the switch is. Code in 
 Which features get used, not a log of every click. The list is `USAGE_EVENTS`; what isn't on it is left out on
 purpose: page views, navigation, search terms, each save and autosave, per-message AI events, token counts,
 model names, shortcuts, undo, automatic lookups, provider polling, the guided tour, sorts and filters, each
-accepted AI edit, and `app launched` (Aptabase already counts daily users, versions and OSes).
+accepted AI edit, and `app launched` (Aptabase already counts daily users, versions and OSes, and
+`active-this-month` counts monthly ones).
 
 - **Handlers only, after the commit.** The app and the CLI share each hook, and a save that rolls back sends
   nothing. A feature with no main handler (the tour, list sorts, the renderer-driven tailor run) isn't tracked.
+- **`active-this-month` goes once a calendar month per install** (`activeMonth.ts`), so its count for a month is
+  that month's users. Aptabase can't give that number: its user hash changes daily, and a monthly id of ours would
+  link events. The install remembers the last month sent instead. Use is the window getting focus, a device
+  setting saved (sharing may have just been turned on) or a CLI or MCP call that worked; an open app nobody
+  touches isn't. The month is saved only once Aptabase has answered, so being offline delays the event rather than
+  losing it. Months are UTC, like the event's timestamp, or one sent near midnight would count in the wrong
+  month. It counts installs, not people: two laptops are two.
+- **The month is in `userData/active-month.json`, not the database**, so restoring a backup can't bring back an
+  old month and count the install twice. A missing or damaged file sends again.
 - **`origin` is set by `track`, not call sites.** The socket server runs each request inside
   `withUsageOrigin` (an `AsyncLocalStorage`), from the request's `client` field: the MCP server marks its
   connection `mcp`, the CLI's is `cli`. Anything outside a request is `app`. CLI and MCP aren't suppressed;
