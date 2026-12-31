@@ -3108,6 +3108,7 @@
         "browserExtensionSettings": {
             "title": "Browser-Erweiterung",
             "hint": "Damit kann die two-weeks-Erweiterung im Browser Stellenanzeigen in dieser App speichern. Aktiviere jeden Browser, in dem du sie verwendest.",
+            "knownIssue": "Bekanntes Problem: Manche Jobseiten, etwa Jobright, zeigen two weeks statt der Stellenanzeige eine Sicherheitsprüfung, und dann wird diese Seite gespeichert. Sieh dir an, was gespeichert wurde, und lösche es, wenn es nicht stimmt.",
             "sandboxed": "Ein als Snap oder Flatpak installierter Browser kann sich möglicherweise nicht verbinden.",
             "edgeUsesChrome": "Edge verbindet sich über Chrome, solange Chrome aktiviert ist.",
             "restartFirefox": "Starte Firefox neu, um die Verbindung abzuschließen.",

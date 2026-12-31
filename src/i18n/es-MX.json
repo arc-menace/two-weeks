@@ -3108,6 +3108,7 @@
         "browserExtensionSettings": {
             "title": "Extensión del navegador",
             "hint": "Permite que la extensión de two weeks en un navegador guarde vacantes en esta app. Activa cada navegador en el que la uses.",
+            "knownIssue": "Problema conocido: algunos sitios de empleo, como Jobright, le muestran a two weeks una verificación de seguridad en lugar de la vacante, y se guarda esa página. Revisa lo que se guardó y elimínalo si no es correcto.",
             "sandboxed": "Es posible que un navegador instalado como Snap o Flatpak no pueda conectarse.",
             "edgeUsesChrome": "Edge se conecta a través de Chrome mientras Chrome esté activado.",
             "restartFirefox": "Reinicia Firefox para terminar de conectarlo.",

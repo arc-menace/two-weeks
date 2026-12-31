@@ -93,6 +93,11 @@ describe('the notes', () => {
     })
 })
 
+it('warns that a security check can be saved in place of a listing', async () => {
+    await open(state())
+    expect(wrapper.text()).toContain('Known issue: some job sites, such as Jobright,')
+})
+
 describe('without switches', () => {
     it.each<[BrowserConnections, string]>([
         [{ kind: 'unsupported' }, 'Browsers can only connect to the installed app.'],

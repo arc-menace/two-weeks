@@ -197,6 +197,8 @@ icon is the app's logo on a light tile, so it shows on a dark toolbar; not one o
 
 ## Known gaps
 
+- A board's bot check answered as a normal page (Jobright's) is saved as the listing (sc-824). Settings says so
+  (`knownIssue`); the fix removes that note.
 - No released, notarized build has carried the Safari extension yet. To check on the first one: turning it on
   with no developer settings, it staying on after Safari restarts and after an app update, and saving with the
   app open and closed (manual-testing.md, T-EXT-1).

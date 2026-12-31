@@ -17,6 +17,8 @@
                 <p v-if="state.mayBeSandboxed" class="mt-0.5">
                     {{ $t('settings.browserExtensionSettings.sandboxed') }}
                 </p>
+                <!-- Until a bot check is refused rather than saved (sc-824). -->
+                <p class="mt-2">{{ $t('settings.browserExtensionSettings.knownIssue') }}</p>
             </div>
         </div>
         <template v-if="state?.kind === 'browsers'">

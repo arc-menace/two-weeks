@@ -3108,6 +3108,7 @@
         "browserExtensionSettings": {
             "title": "Extension de navigateur",
             "hint": "Permet à l’extension two weeks d’un navigateur d’enregistrer des annonces dans cette application. Activez chaque navigateur où vous l’utilisez.",
+            "knownIssue": "Problème connu : certains sites d’emploi, comme Jobright, présentent à two weeks un contrôle de sécurité au lieu de l’annonce, et c’est cette page qui est enregistrée. Vérifiez ce qui a été enregistré et supprimez-le si ce n’est pas la bonne annonce.",
             "sandboxed": "Un navigateur installé en Snap ou Flatpak ne pourra peut-être pas se connecter.",
             "edgeUsesChrome": "Edge se connecte par l’intermédiaire de Chrome tant que Chrome est activé.",
             "restartFirefox": "Redémarrez Firefox pour terminer la connexion.",

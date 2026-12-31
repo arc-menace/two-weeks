@@ -3331,10 +3331,10 @@ Keep the window open beside the shell where a step says "window".
 ### T-CLI-21: Browsers connected to the installed app
 
 **Manual:** [ ] · **Automated UI:** Partial — BrowserExtensionSettings.test.ts, ExperimentalSettings.test.ts
-**Covers:** SET-124–126, SET-130, CLI-210, EXT-7
+**Covers:** SET-124–126, SET-130, SET-131, CLI-210, EXT-7
 **Setup:** Packaged installs on Windows and macOS, no Node on PATH, the extension loaded as in `docs/extension.md` but without its `npm run` step. Run `npm run extension:chrome -- --remove` and `extension:firefox -- --remove` first if a checkout set them up.
 
-- [ ] A new install → Settings > "Experimental" is off with only its text. Turn it on → "Browser extension" shows under it; restart → still on.
+- [ ] A new install → Settings > "Experimental" is off with only its text. Turn it on → "Browser extension" shows under it, with the known issue about security checks above its switches; restart → still on.
 - [ ] Every switch off → the popup in each browser says to turn on Settings > "Experimental", then that browser under it.
 - [ ] Turn on Chrome, Edge and Firefox (restart Firefox) → Save works in each, with the app open and with it closed.
 - [ ] Windows: Edge off, Chrome on → the note under Edge, and Save still works in Edge.
