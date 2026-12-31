@@ -46,6 +46,13 @@ again: Safari's message is worded for the installed app, which writes the host s
 The host reaches the dev profile of the checkout it was installed from (cli.md), and Save starts that
 app headless when it isn't running.
 
+`npm run extension:check` (`scripts/check-extension.ts`, `-- chrome` or `-- edge` for one) does that in Chrome and
+Edge without a hand: after `npm run extension:chrome`, it loads `extension/web/` into a new profile of each, clicks
+the button on listings it serves itself and on the browser's store, reads the popup, then reads what was saved back
+through the CLI. It saves to the dev profile and deletes its applications after, to the trash, leaving their
+company, "two weeks extension check". It refuses to run when a browser's host isn't this checkout's, since a save
+through the installed app would land in real data, and the CLI starts the app first, so it never sees the app closed.
+
 ## Decisions
 
 **The extension reaches the app by native messaging, through the CLI.** The browser starts
@@ -171,6 +178,13 @@ promise replies, so in some copies of 148 and later the popup would get no answe
 refuses the manifest's `key` and `background.scripts`, which the shared one needs for the fixed id and for Firefox, so
 each zip's manifest leaves out what its store has no use for. Raise the manifest's `version` before each upload.
 
+**The browser check speaks DevTools over a pipe to the installed Chrome and Edge, outside every test run.** Only
+`Extensions.loadUnpacked` and `Extensions.triggerAction` load an extension and click its button there (Chrome's
+own build ignores `--load-extension`), and both need the pipe. Playwright's own Chromium would take the flag, but looks
+for hosts under a registry key nothing writes to. It is a script, not a test: it needs the browsers and the host
+registered, and saves to the dev profile. A popup closes when its window loses focus, as to the bubbles Edge
+shows a new profile, so the script opens one that has gone again rather than asking for an idle computer.
+
 **Plain scripts, no build.** Five small files the browsers load as they are, so trying a change is a
 reload on the browser's extensions page (Safari needs `npm run extension:safari` again). Its text is English in the files, outside the message catalog. Its
 icon is the app's logo on a light tile, so it shows on a dark toolbar; not one of the vendored icons.
@@ -186,7 +200,8 @@ icon is the app's logo on a light tile, so it shows on a dark toolbar; not one o
 - Chromium, Brave and the beta channels of Chrome and Edge look in folders of their own, which nothing writes to.
 - Not in any browser's store, so Chrome and Edge load it unpacked and Firefox only until it restarts (sc-774).
 - Chrome and Edge were tried on Windows only (159), with the toolbar click sent through DevTools
-  (`Extensions.triggerAction`) rather than by hand; Chrome's host was also reached on Linux. macOS is untried.
+  (`npm run extension:check`) rather than by hand; Chrome's host was also reached on Linux. macOS is untried, and
+  so are the script's paths to the browsers there and on Linux. Nothing clicks Firefox's button.
 - A checkout's Safari build is signed to run locally, so Allow unsigned extensions has to be turned on
   again each time Safari starts.
 - In Safari 27.2 a click has checked a page, and saved a LinkedIn listing with the app closed. How long

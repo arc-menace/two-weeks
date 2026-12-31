@@ -66,6 +66,7 @@ search this file for its ID to find the flow to rerun. Before a release, walk al
 | [Developer features](#developer-features) | 4 | 0 | 1 | 3 |
 | [Known gaps](#known-gaps) | 1 | 0 | 0 | 1 |
 | [CLI and headless](#cli-and-headless) | 20 | 0 | 1 | 19 |
+| [Browser extension](#browser-extension) | 2 | 0 | 2 | 0 |
 
 The three cross-cutting areas (Keyboard shortcuts, Accessibility, Undo and redo) are passes over every page, so do
 them after the per-page flows.
@@ -3355,6 +3356,27 @@ Keep the window open beside the shell where a step says "window".
 - [ ] Update the app to a newer build and open it once → the extension is still on, and both saves above still work.
 - [ ] On an Intel Mac, or with the app opened under Rosetta: turn it on and save once.
 - [ ] On a Mac with Safari older than 18.4 → the group shows the version it needs and no button.
+
+### T-EXT-2: The popup in Chrome, Edge and Firefox from a checkout
+
+**Manual:** [ ] · **Automated UI:** Partial — extension/popup.test.ts, extension/background.test.ts
+**Not automated:** a real browser, the real host, a real page's read. `npm run extension:check` clicks through most of it in Chrome and Edge, on its own pages: not Firefox, a real board, the app closed, "Open two weeks" or the host not set up.
+**Covers:** EXT-1–11, EXT-15, CLI-209
+**Setup:** `npm run extension:chrome` and `npm run extension:firefox`, then load `extension/web/` in each browser (`docs/extension.md`). The dev app closed to begin with. Walk the flow once per browser; the steps marked "once" need only one.
+
+- [ ] `chrome://extensions` and `edge://extensions` → the ID is `kmhnalhjdnhnnlpkpniibebfljnoedad`.
+- [ ] On a new tab or `about:blank`, click the two weeks button → "This tab isn't a web page." and no buttons.
+- [ ] On a job listing with the app closed → "Checking two weeks…", then the tab's title, "two weeks isn't running. Saving starts it in the background, which can take a minute." and both buttons. No app process started.
+- [ ] "Save" → "Saving…" with both buttons disabled, then "Saved <title> — <company> to <search>." and "Open two weeks" alone. Click it → the app's window opens with the application, a Saved step dated today, and the popup closes.
+- [ ] Reopen the popup on that tab → "Already saved as <title> — <company>.", "Open two weeks" first, "Save again". Add `?utm_source=x` or a trailing slash to the url → the same.
+- [ ] "Save again" → the message ends "It was already saved, so you now have it twice."
+- [ ] With the app running, a listing not yet saved → "Save this listing to your current job search." "Save as applied" → the message ends ", as applied." and the application has Saved and Applied steps.
+- [ ] One listing each on a board the app reads (Greenhouse or Lever), on LinkedIn signed in, and on a site with no source (a company's own careers page) → title and company are right in each.
+- [ ] LinkedIn's recommended jobs, or a search with no job open → "Couldn't read that page", and nothing is added.
+- [ ] Once: quit the app, "Save" and close the popup at once → the application is there when the app opens. Reopen the popup while it still saves → "Saving…", then that save's result, and one application.
+- [ ] Once: type into a form's text box, a select and a rich-text box on the page, then "Save" → the saved listing's description holds none of it.
+- [ ] On the browser's own store page (`chromewebstore.google.com`, `microsoftedge.microsoft.com/addons`, `addons.mozilla.org`), "Save" → "<browser> doesn't let extensions read this page."
+- [ ] Once: `npm run extension:chrome -- --remove`, reopen the popup → "Couldn't reach two weeks. In the app, turn on Settings > "Browser extension" > "Chrome"." and the browser's error in parentheses. Run the setup again → it answers.
 
 ## Not testable by hand
 
