@@ -158,7 +158,7 @@ and Wikipedia. Turning one off hides that site's link on every company page.
 The AI group holds the "AI features" switch. With it off, no AI tool shows anywhere in the app. The
 provider, models and prompts are covered in [AI setup](/guide/ai).
 
-"Command line" has "Use two-weeks in a terminal", which lets you work with your job search from a
+On Windows and macOS, "Command line" has "Use two-weeks in a terminal", which lets you work with your job search from a
 terminal, or have an AI agent do it. See [Command line](/guide/command-line) and
 [AI agents (MCP)](/guide/mcp).
 

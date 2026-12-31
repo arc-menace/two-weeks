@@ -3896,7 +3896,7 @@ All controls write immediately unless they have their own Save.
   "The Safari extension comes with the installed app."
 - SET-130: (sc-823) "Experimental", after "Command line", has a switch on its heading, off at first in every build, over
   "Features we’re still working on. They may not work everywhere, and may change or go away. Turning this off hides
-  their settings but leaves what you turned on running." On shows SET-124 to SET-128 under it at once; off hides them
+  their settings but leaves what you turned on running." On shows SET-124 to SET-128 and SET-131 under it at once; off hides them
   and changes nothing they set, so a connected browser still saves. The choice survives restarts (per machine).
 - SET-131: (sc-823) Above the switches of SET-124, whenever they show: "Known issue: some job sites, such as Jobright, show
   two weeks a security check instead of the listing, and that page is saved in its place. Look over what was saved, and
