@@ -3884,15 +3884,16 @@ All controls write immediately unless they have their own Save.
 - SET-125: Turning "Firefox" on adds "Restart Firefox to finish connecting." On Windows with "Chrome" on and
   Edge connected to nothing itself, "Edge connects through Chrome while Chrome is on." shows under "Edge". On Linux the intro adds "A browser
   installed as a Snap or Flatpak may not be able to connect."
-- SET-126: Instead of switches, a dev build reads "Browsers can only connect to the installed app.", and a
-  macOS copy outside Applications "Move two weeks to your Applications folder to connect a browser."
+- SET-126: (sc-823) A dev build shows the switches off and greyed out, with "Browsers can only connect to the installed app."
+  after the intro. A macOS copy outside Applications shows "Move two weeks to your Applications folder to connect a
+  browser." instead of switches.
 - SET-127: On macOS only, "Save job listings from Safari" follows "Browser extension" under "Experimental" (SET-130). It
   has "Open Safari settings…", which opens Safari's settings at the extension, where it is turned on. When that fails
   it reads "Couldn't open Safari's settings. Open Safari and look under Settings > Extensions."
 - SET-128: Instead of the button, a Mac whose Safari is older than 18.4 shows "The Safari extension needs
   Safari 18.4 or later, and this Mac has <version>. Update Safari or macOS to use it.", a copy outside Applications
-  "Move two weeks to your Applications folder to use its Safari extension.", and dev "The Safari extension comes with
-  the installed app."
+  "Move two weeks to your Applications folder to use its Safari extension." (sc-823) Dev shows the button greyed out under
+  "The Safari extension comes with the installed app."
 - SET-130: (sc-823) "Experimental", after "Command line", has a switch on its heading, off at first in every build, over
   "Features we’re still working on. They may not work everywhere, and may change or go away. Turning this off hides
   their settings but leaves what you turned on running." On shows SET-124 to SET-128 under it at once; off hides them

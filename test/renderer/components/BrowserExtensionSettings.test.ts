@@ -98,13 +98,21 @@ it('warns that a security check can be saved in place of a listing', async () =>
     expect(wrapper.text()).toContain('Known issue: some job sites, such as Jobright,')
 })
 
-describe('without switches', () => {
-    it.each<[BrowserConnections, string]>([
-        [{ kind: 'unsupported' }, 'Browsers can only connect to the installed app.'],
-        [{ kind: 'moveToApplications' }, 'Move two weeks to your Applications folder'],
-    ])('explains %j', async (kind, text) => {
-        await open(kind)
-        expect(wrapper.text()).toContain(text)
-        expect(wrapper.find('[role="switch"]').exists()).toBe(false)
-    })
+it('greys out the switches in a dev build, under the reason and the known issue', async () => {
+    await open({ kind: 'unsupported' })
+    expect(wrapper.text()).toContain('Browsers can only connect to the installed app.')
+    expect(wrapper.text()).toContain('Known issue:')
+    for (const name of ['Chrome', 'Edge', 'Firefox']) {
+        expect(toggle(name).attributes('disabled')).toBeDefined()
+        expect(toggle(name).attributes('aria-checked')).toBe('false')
+        await toggle(name).trigger('click')
+    }
+    await flushPromises()
+    expect(api.setBrowserConnection).not.toHaveBeenCalled()
+})
+
+it('has no switches when the Mac app is outside Applications', async () => {
+    await open({ kind: 'moveToApplications' })
+    expect(wrapper.text()).toContain('Move two weeks to your Applications folder')
+    expect(wrapper.find('[role="switch"]').exists()).toBe(false)
 })

@@ -37,8 +37,13 @@ it("opens Safari's settings, and says when it can't", async () => {
     expect(wrapper.get('[role="alert"]').text()).toBe('Not opened.')
 })
 
+it('greys out the button in a dev build', async () => {
+    await open({ kind: 'unsupported' })
+    expect(wrapper.get('p').text()).toBe('The Safari extension comes with the installed app.')
+    expect(wrapper.get('button').attributes('disabled')).toBeDefined()
+})
+
 it.each<[SafariExtensionState, string]>([
-    [{ kind: 'unsupported' }, 'The Safari extension comes with the installed app.'],
     [
         { kind: 'moveToApplications' },
         'Move two weeks to your Applications folder to use its Safari extension.',

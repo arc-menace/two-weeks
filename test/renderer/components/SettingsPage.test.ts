@@ -35,11 +35,10 @@ async function open(state: CommandLineState) {
 }
 
 const railEntries = () => wrapper.findAll('nav a').map((a) => a.attributes('href'))
-const jumpOptions = () =>
-    wrapper
-        .getComponent({ name: 'SelectField' })
-        .props('options')
-        .map((o: { value: string }) => o.value)
+function jumpOptions() {
+    const select = wrapper.getComponent({ name: 'SelectField' })
+    return (select.props('options') as { value: string }[]).map((o) => o.value)
+}
 
 it.each<[CommandLineState, boolean]>([
     [{ kind: 'package', shortName: 'tw' }, false],

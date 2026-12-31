@@ -11,11 +11,11 @@
             </p>
         </div>
         <AppButton
-            v-if="state?.kind === 'ready'"
+            v-if="state?.kind === 'ready' || state?.kind === 'unsupported'"
             variant="text"
             size="small"
             class="shrink-0"
-            :disabled="opening.busy.value"
+            :disabled="opening.busy.value || state.kind === 'unsupported'"
             @click="opening.run(() => api.openSafariExtensionSettings())"
         >
             {{ $t('settings.safariExtensionSettings.open') }}
