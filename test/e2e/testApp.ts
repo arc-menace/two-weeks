@@ -4,6 +4,7 @@ import { execFile } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { promisify } from 'node:util'
+import { CLI_START_FLAG } from '../../src/rpc/protocol'
 
 const ROOT = path.resolve(__dirname, '..', '..')
 // Together under the app fixture's timeout, so a hung app is killed here before its profile is deleted
@@ -62,9 +63,9 @@ export class TestApp {
         await this.awaitWindow()
     }
 
-    /** As the CLI starts it: running with no window. */
-    async launchHeadless() {
-        await this.startElectron(['--headless'])
+    /** As the CLI starts it: running with no window. `flag` is for the one an older CLI passes. */
+    async launchHeadless(flag = CLI_START_FLAG) {
+        await this.startElectron([flag])
     }
 
     /** Runs the CLI from source against this app, and returns what it printed. */

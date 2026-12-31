@@ -40,8 +40,8 @@ interface into a mapped type. A runtime schema the models adopt for another reas
 `apps add --url --title` fails on it instead of adding without the page, since a loop that kept going would
 keep getting limited. The other `app` errors (a 404, a blocked page) still let `--title` add.
 
-**One instance, routed by flags.** `--headless` (what the CLI passes) starts with no window and marks the app
-CLI-started; a plain launch while headless opens the window, and a `--headless` launch while running does
+**One instance, routed by flags.** `--started-by-cli` (what the CLI passes) starts with no window and marks the app
+CLI-started; a plain launch while headless opens the window, and a `--started-by-cli` launch while running does
 nothing. A CLI-started app goes back to headless when its window closes and quits after 15 idle minutes
 with no window, request or connection still opening (`TWOWEEKS_IDLE_MINUTES` overrides). A connection counts
 from opening until its first authorized request, so the idle quit can't cut a CLI off between connecting and
@@ -50,9 +50,11 @@ the app first writes `cli-starting.json` (its own pid, then its spawn's) so a se
 instead of racing it. Every quit writes
 `last-exit.json` in userData and startup deletes it, so the next CLI call that has to start the app can say why
 it had stopped. The macOS dock shows a headless app in dev only.
-Chromium has a `--headless` of its own, under which a window opened later never appears,
-so the app drops the switch once it holds the instance lock (`dropChromiumHeadless`); before that, a second launch
-still has to pass it along. On Windows a dev start puts a process with a hidden console between the CLI and Forge,
+The flag isn't `--headless` because Chromium has one of its own: under it a window opened later never appears, and
+with the switch dropped at startup it appears drawn at 1x, blurry on a high-density display. Beta 7's CLI passes
+`--headless`, and one that outlives an update (an MCP server left running, a browser's host on Windows) starts the new app with it, so the app
+still takes it that way (`dropChromiumHeadless`) until no release that old is in use. On Windows a dev start puts a
+process with a hidden console between the CLI and Forge,
 whose Vite workers would otherwise each open a console window that stays for the app's life.
 
 **The installed app ships the CLI as its own executable, a Node single executable** (sc-771), at

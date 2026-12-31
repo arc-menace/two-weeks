@@ -36,7 +36,8 @@
     `test.use({ start })` picks `fresh` (default), `blank` or `seeded`. `app.page` is the window,
     `app.relaunch()` proves something was saved, and `site.serve()` stands in for a job board.
     `app.launchHeadless()` starts it as the CLI does, and `app.cli()` runs a `two-weeks` command against it.
-    `headless.spec.ts` was seen to catch a lost `dropChromiumHeadless` on Windows only; CI runs it on Linux.
+    `headless.spec.ts` starts it with the CLI's flag and with beta 7's `--headless`; the second was seen to catch a
+    lost `dropChromiumHeadless` on Windows only, and CI runs it on Linux.
   - `launcher.cjs` starts the app with main's `fetch` limited to this machine and DNS lookups failing, and records
     what would open in the browser or another app. A new way for main to reach the network needs a stub there.
     No AI CLI (or Ollama on its default port) is ever found, since it would run signed in as whoever runs the tests, and

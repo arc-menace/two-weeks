@@ -2,13 +2,13 @@
 // the server in main and the CLI client.
 import { StringDecoder } from 'node:string_decoder'
 
-/** What the CLI starts the app with: no window until asked. Not `--headless`, which Chromium takes as its own
- *  and then draws every later window at 1x, blurry on a high-density display. */
+/** What the CLI starts the app with: no window until asked. Not `--headless`, which Chromium takes as its own:
+ *  under it a window never appears, or is drawn at 1x, blurry on a dense display, once the switch is dropped. */
 export const CLI_START_FLAG = '--started-by-cli'
 
 /** What a beta 7 CLI passes. One that outlives an update (an MCP server left running, a browser's host on Windows)
  *  starts the new app with it, so it is still taken; it can go once no release that old is in use. */
-const OLD_CLI_START_FLAG = '--headless'
+export const OLD_CLI_START_FLAG = '--headless'
 
 /** Whether these arguments are the CLI starting the app, not a person opening it. */
 export function startedByCli(argv: string[]) {

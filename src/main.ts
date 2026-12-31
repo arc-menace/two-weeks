@@ -236,7 +236,7 @@ function showWindow() {
 }
 
 // Fired in the instance holding the lock whenever another launch is attempted.
-// One the CLI made is it starting an app that is already running.
+// A CLI start here means the app was already running, so it stays as it is.
 app.on('second-instance', (_event, argv) => {
     if (!startedByCli(argv)) showWindow()
 })

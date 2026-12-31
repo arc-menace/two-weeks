@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import {
     CLI_START_FLAG,
+    OLD_CLI_START_FLAG,
     decode,
     encode,
     lineSplitter,
@@ -103,17 +104,19 @@ describe('lines', () => {
 })
 
 describe('the flag the CLI starts the app with', () => {
-    it('is not one Chromium reads, which would draw the window at 1x', () => {
+    it("is not Chromium's own, under which the window is hidden or drawn at 1x", () => {
         expect(CLI_START_FLAG).not.toBe('--headless')
     })
 
     it("marks a CLI start, and so does the old CLI's flag, but not a plain launch", () => {
         expect(startedByCli(['app', CLI_START_FLAG])).toBe(true)
-        expect(startedByCli(['app', '--headless'])).toBe(true)
+        expect(startedByCli(['app', OLD_CLI_START_FLAG])).toBe(true)
         expect(startedByCli(['app', '--no-hmr'])).toBe(false)
     })
 
     it('is left out of a relaunch, old or new, with the other arguments kept', () => {
-        expect(withoutCliStart([CLI_START_FLAG, '--headless', '--no-hmr'])).toEqual(['--no-hmr'])
+        expect(withoutCliStart([CLI_START_FLAG, OLD_CLI_START_FLAG, '--no-hmr'])).toEqual([
+            '--no-hmr',
+        ])
     })
 })
