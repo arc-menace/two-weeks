@@ -1,4 +1,4 @@
-// Settings > "Browser extension": a switch per browser, and what an install that can't connect one shows instead.
+// Settings > "Experimental" > "Browser extension": a switch per browser, and what an install that can't connect one shows instead.
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import BrowserExtensionSettings from '../../../src/components/settings/BrowserExtensionSettings.vue'

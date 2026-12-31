@@ -2338,8 +2338,7 @@
                 "ai": "IA",
                 "data": "Datos",
                 "commandLine": "Línea de comandos",
-                "browserExtension": "Extensión del navegador",
-                "safariExtension": "Extensión de Safari",
+                "experimental": "Experimental",
                 "support": "Apoyo",
                 "about": "Acerca de"
             },
@@ -2353,8 +2352,7 @@
                 "ai": "Funciones de IA",
                 "data": "Datos",
                 "commandLine": "Línea de comandos",
-                "browserExtension": "Extensión del navegador",
-                "safariExtension": "Extensión de Safari",
+                "experimental": "Experimental",
                 "support": "Apoya a two weeks",
                 "about": "Acerca de"
             },
@@ -3104,7 +3102,11 @@
             "nothingChosen": "Elige al menos una cosa para exportar.",
             "export": "Exportar…"
         },
+        "experimentalSettings": {
+            "hint": "Funciones en las que todavía estamos trabajando. Es posible que no funcionen en todas partes y que cambien o desaparezcan. Al desactivar esto se oculta su configuración, pero lo que activaste sigue funcionando."
+        },
         "browserExtensionSettings": {
+            "title": "Extensión del navegador",
             "hint": "Permite que la extensión de two weeks en un navegador guarde vacantes en esta app. Activa cada navegador en el que la uses.",
             "sandboxed": "Es posible que un navegador instalado como Snap o Flatpak no pueda conectarse.",
             "edgeUsesChrome": "Edge se conecta a través de Chrome mientras Chrome esté activado.",

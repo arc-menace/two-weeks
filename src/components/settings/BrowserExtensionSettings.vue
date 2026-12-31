@@ -1,27 +1,32 @@
 <template>
-    <div class="flex flex-col gap-4">
-        <p v-if="readError" class="text-danger text-sm" role="alert">{{ readError }}</p>
-        <p v-else-if="state && state.kind !== 'browsers'" class="text-ink-soft text-sm">
-            {{
-                state.kind === 'moveToApplications'
-                    ? $t('settings.browserExtensionSettings.moveFirst')
-                    : $t('settings.browserExtensionSettings.unsupported')
-            }}
-        </p>
-        <template v-else-if="state">
-            <div class="text-ink-soft text-sm">
+    <section class="flex flex-col gap-4">
+        <div>
+            <h3 class="text-base font-semibold">
+                {{ $t('settings.browserExtensionSettings.title') }}
+            </h3>
+            <p v-if="readError" class="text-danger mt-0.5 text-sm" role="alert">{{ readError }}</p>
+            <p v-else-if="state && state.kind !== 'browsers'" class="text-ink-soft mt-0.5 text-sm">
+                {{
+                    state.kind === 'moveToApplications'
+                        ? $t('settings.browserExtensionSettings.moveFirst')
+                        : $t('settings.browserExtensionSettings.unsupported')
+                }}
+            </p>
+            <div v-else-if="state" class="text-ink-soft mt-0.5 text-sm">
                 <p>{{ $t('settings.browserExtensionSettings.hint') }}</p>
                 <p v-if="state.mayBeSandboxed" class="mt-0.5">
                     {{ $t('settings.browserExtensionSettings.sandboxed') }}
                 </p>
             </div>
-            <section
+        </div>
+        <template v-if="state?.kind === 'browsers'">
+            <div
                 v-for="browser in BROWSERS"
                 :key="browser"
                 class="flex items-start justify-between gap-4"
             >
                 <div class="min-w-0">
-                    <h3 class="text-base font-semibold">{{ BROWSER_NAMES[browser] }}</h3>
+                    <h4 class="text-sm font-semibold">{{ BROWSER_NAMES[browser] }}</h4>
                     <p
                         v-if="failed === browser && change.error.value"
                         class="text-danger mt-0.5 text-sm"
@@ -48,9 +53,9 @@
                     :label="BROWSER_NAMES[browser]"
                     @update:model-value="(on) => connect({ browser, on })"
                 />
-            </section>
+            </div>
         </template>
-    </div>
+    </section>
 </template>
 
 <script setup lang="ts">

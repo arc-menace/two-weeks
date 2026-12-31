@@ -1,4 +1,4 @@
-// Settings > "Browser extension": registers the shipped CLI with the user's browsers, keeps that current and undoes
+// Settings' "Browser extension": registers the shipped CLI with the user's browsers, keeps that current and undoes
 // it. Electron-free; main/app/browserConnections.ts passes what it needs. See docs/extension.md.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'

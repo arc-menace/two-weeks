@@ -19,9 +19,9 @@ const [, BROWSER] = [
 // Only Firefox needs a restart: the others look the host up again for each message.
 const SETUP = {
     Firefox:
-        'In the app, turn on Settings > "Browser extension" > "Firefox", then restart Firefox.',
-    Edge: 'In the app, turn on Settings > "Browser extension" > "Edge".',
-    Chrome: 'In the app, turn on Settings > "Browser extension" > "Chrome".',
+        'In the app, turn on Settings > "Experimental", then "Firefox" under it, and restart Firefox.',
+    Edge: 'In the app, turn on Settings > "Experimental", then "Edge" under it.',
+    Chrome: 'In the app, turn on Settings > "Experimental", then "Chrome" under it.',
     // The app sets the connection up as it starts, but only from Applications.
     Safari: 'Check that two weeks is in your Applications folder, quit it and open it again, then try once more.',
 }[BROWSER]

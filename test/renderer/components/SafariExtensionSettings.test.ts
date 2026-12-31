@@ -1,4 +1,4 @@
-// Settings > "Safari extension": the button, and what shows where there is nothing to turn on.
+// The Safari extension under Settings > "Experimental": the button, and what shows where there is nothing to turn on.
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import SafariExtensionSettings from '../../../src/components/settings/SafariExtensionSettings.vue'
@@ -49,6 +49,6 @@ it.each<[SafariExtensionState, string]>([
     ],
 ])('explains %j without a button', async (state, text) => {
     await open(state)
-    expect(wrapper.text()).toBe(text)
+    expect(wrapper.get('p').text()).toBe(text)
     expect(wrapper.find('button').exists()).toBe(false)
 })

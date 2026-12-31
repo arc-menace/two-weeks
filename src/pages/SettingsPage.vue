@@ -389,20 +389,7 @@
                         <CommandLineSettings />
                     </SettingsGroup>
 
-                    <SettingsGroup
-                        id="browser-extension"
-                        :title="$t('pages.settings.groups.browserExtension')"
-                    >
-                        <BrowserExtensionSettings />
-                    </SettingsGroup>
-
-                    <SettingsGroup
-                        v-if="isMac"
-                        id="safari-extension"
-                        :title="$t('pages.settings.groups.safariExtension')"
-                    >
-                        <SafariExtensionSettings />
-                    </SettingsGroup>
+                    <ExperimentalSettings />
 
                     <SettingsGroup id="support" :title="$t('pages.settings.groups.support')">
                         <SupportSettings />
@@ -436,9 +423,9 @@ import { useRoute, useRouter } from 'vue-router'
 
 import AboutSettings from '../components/settings/AboutSettings.vue'
 import AiPromptSettings from '../components/settings/AiPromptSettings.vue'
-import BrowserExtensionSettings from '../components/settings/BrowserExtensionSettings.vue'
 import CommandLineSettings from '../components/settings/CommandLineSettings.vue'
 import DataSettings from '../components/settings/DataSettings.vue'
+import ExperimentalSettings from '../components/settings/ExperimentalSettings.vue'
 import GoalAndGhostSettings from '../components/settings/GoalAndGhostSettings.vue'
 import PayTargetSettings from '../components/settings/PayTargetSettings.vue'
 import HomeAddressSettings from '../components/settings/HomeAddressSettings.vue'
@@ -455,7 +442,6 @@ import ResumeValidationSettings from '../components/settings/ResumeValidationSet
 import ShortcutSettings from '../components/settings/ShortcutSettings.vue'
 import CalendarSettings from '../components/settings/CalendarSettings.vue'
 import StatusOptionsSettings from '../components/settings/StatusOptionsSettings.vue'
-import SafariExtensionSettings from '../components/settings/SafariExtensionSettings.vue'
 import SupportSettings from '../components/settings/SupportSettings.vue'
 import LanguageSetting from '../components/settings/LanguageSetting.vue'
 import ThemeSetting from '../components/settings/ThemeSetting.vue'
@@ -467,7 +453,6 @@ import SelectField from '../components/ui/SelectField.vue'
 import ToggleSwitch from '../components/ui/ToggleSwitch.vue'
 import IconWarning from '../assets/icons/triangle-exclamation.svg?component'
 import { devFeaturesEnabled } from '../composables/devFeatures'
-import { isMac } from '../composables/macFullScreen'
 import { useScrollSpy } from '../composables/scrollSpy'
 import { useSaveStatusStore } from '../store/saveStatus'
 import { useUserStore } from '../store/user'
@@ -485,7 +470,7 @@ const route = useRoute()
 const tour = useAppTour(useRouter())
 
 // Ids double as `/settings#<id>` links from elsewhere in the app.
-const ALL_GROUPS = [
+const GROUPS = [
     { id: 'general', labelKey: 'pages.settings.rail.general' },
     { id: 'job-searches', labelKey: 'pages.settings.rail.jobSearches' },
     { id: 'statuses', labelKey: 'pages.settings.rail.statuses' },
@@ -496,12 +481,10 @@ const ALL_GROUPS = [
     { id: 'ai', labelKey: 'pages.settings.rail.ai' },
     { id: 'data', labelKey: 'pages.settings.rail.data' },
     { id: 'command-line', labelKey: 'pages.settings.rail.commandLine' },
-    { id: 'browser-extension', labelKey: 'pages.settings.rail.browserExtension' },
-    { id: 'safari-extension', labelKey: 'pages.settings.rail.safariExtension' },
+    { id: 'experimental', labelKey: 'pages.settings.rail.experimental' },
     { id: 'support', labelKey: 'pages.settings.rail.support' },
     { id: 'about', labelKey: 'pages.settings.rail.about' },
 ] as const satisfies readonly { id: string; labelKey: MessageKey }[]
-const GROUPS = ALL_GROUPS.filter((g) => isMac || g.id !== 'safari-extension')
 const groups = computed(() => GROUPS.map((g) => ({ id: g.id, label: t(g.labelKey) })))
 const groupOptions = computed(() => groups.value.map((g) => ({ value: g.id, label: g.label })))
 

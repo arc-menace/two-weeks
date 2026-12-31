@@ -2338,8 +2338,7 @@
                 "ai": "KI",
                 "data": "Daten",
                 "commandLine": "Befehlszeile",
-                "browserExtension": "Browser-Erweiterung",
-                "safariExtension": "Safari-Erweiterung",
+                "experimental": "Experimentell",
                 "support": "Unterstützen",
                 "about": "Über"
             },
@@ -2353,8 +2352,7 @@
                 "ai": "KI-Funktionen",
                 "data": "Daten",
                 "commandLine": "Befehlszeile",
-                "browserExtension": "Browser-Erweiterung",
-                "safariExtension": "Safari-Erweiterung",
+                "experimental": "Experimentell",
                 "support": "two weeks unterstützen",
                 "about": "Über"
             },
@@ -3104,7 +3102,11 @@
             "nothingChosen": "Wähle mindestens einen Bereich zum Exportieren aus.",
             "export": "Exportieren …"
         },
+        "experimentalSettings": {
+            "hint": "Funktionen, an denen wir noch arbeiten. Sie funktionieren möglicherweise nicht überall und können sich ändern oder wegfallen. Wenn du das ausschaltest, werden ihre Einstellungen ausgeblendet, aber was du aktiviert hast, läuft weiter."
+        },
         "browserExtensionSettings": {
+            "title": "Browser-Erweiterung",
             "hint": "Damit kann die two-weeks-Erweiterung im Browser Stellenanzeigen in dieser App speichern. Aktiviere jeden Browser, in dem du sie verwendest.",
             "sandboxed": "Ein als Snap oder Flatpak installierter Browser kann sich möglicherweise nicht verbinden.",
             "edgeUsesChrome": "Edge verbindet sich über Chrome, solange Chrome aktiviert ist.",

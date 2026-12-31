@@ -1,4 +1,4 @@
-// The electron side of Settings > "Browser extension": this install's paths and reg.exe. The rules are in
+// The electron side of Settings' "Browser extension": this install's paths and reg.exe. The rules are in
 // main/browsers/.
 import { app } from 'electron'
 import { execFile, spawnSync } from 'node:child_process'

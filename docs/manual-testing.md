@@ -2466,10 +2466,10 @@ says so.
 **Covers:** SET-35–41, SET-78, SET-79
 
 - [ ] Open Settings → no visible "Settings" title; the first heading is "General". With a screen reader (or the accessibility tree in DevTools) the page heading is "Settings".
-- [ ] Scroll the page → groups in order General, Job searches, Application statuses, Default calendar, Auto pros and cons, Resume checks, Keyboard shortcuts, AI features, Data, Command line, Browser extension, Safari extension (macOS only), Support two weeks, About.
+- [ ] Scroll the page → groups in order General, Job searches, Application statuses, Default calendar, Auto pros and cons, Resume checks, Keyboard shortcuts, AI features, Data, Command line, Experimental, Support two weeks, About.
 - [ ] Left rail (nav "Settings sections") shows the rail labels as dots on a line; scroll slowly → the filled dot follows the group being read; scroll to the very bottom → "About" is current.
 - [ ] Click "Calendar" in the rail → page scrolls to "Default calendar" and its heading has focus. Click "About" → it stays current although it can't reach the top.
-- [ ] Hover each switch row (General switches, Application goal, Mark quiet applications as ghosted, each resume check, "Use my own prompt", the "AI features" heading, "Developer features", "Share anonymous usage data") → the whole row tints.
+- [ ] Hover each switch row (General switches, Application goal, Mark quiet applications as ghosted, each resume check, "Use my own prompt", the "AI features" and "Experimental" headings, "Developer features", "Share anonymous usage data") → the whole row tints.
 - [ ] From Home's goal band link, the sidebar job search menu link (both `/settings#job-searches`), a resume preview's checks link (`#resume-checks`) and the Companies research queue link (`#ai`) → Settings opens scrolled to that group.
 - [ ] Narrow the window until the content area is under 768px → rail hidden; a sticky "Jump to section" select shows the current group; pick "Data" → jumps there.
 - [ ] Toggle any switch → status reads "Saving…" (at least ~0.5s), then "Saved" with a check for ~2s, then nothing. Flip a switch 4 times quickly → stays "Saving…" until the last write, then one "Saved". In narrow mode the status sits beside "Jump to section".
@@ -3330,14 +3330,16 @@ Keep the window open beside the shell where a step says "window".
 
 ### T-CLI-21: Browsers connected to the installed app
 
-**Manual:** [ ] · **Automated UI:** Partial — BrowserExtensionSettings.test.ts
-**Covers:** SET-124–126, CLI-210, EXT-7
+**Manual:** [ ] · **Automated UI:** Partial — BrowserExtensionSettings.test.ts, ExperimentalSettings.test.ts
+**Covers:** SET-124–126, SET-130, CLI-210, EXT-7
 **Setup:** Packaged installs on Windows and macOS, no Node on PATH, the extension loaded as in `docs/extension.md` but without its `npm run` step. Run `npm run extension:chrome -- --remove` and `extension:firefox -- --remove` first if a checkout set them up.
 
-- [ ] Every switch off → the popup in each browser says to turn it on in Settings > "Browser extension".
+- [ ] A new install → Settings > "Experimental" is off with only its text. Turn it on → "Browser extension" shows under it; restart → still on.
+- [ ] Every switch off → the popup in each browser says to turn on Settings > "Experimental", then that browser under it.
 - [ ] Turn on Chrome, Edge and Firefox (restart Firefox) → Save works in each, with the app open and with it closed.
 - [ ] Windows: Edge off, Chrome on → the note under Edge, and Save still works in Edge.
 - [ ] Update from the previous release that has this, with a browser open → Save works before and after the app restarts, and starts the new version.
+- [ ] With a browser connected, turn "Experimental" off → Save still works in it. Turn it on → the browser's switch is still on.
 - [ ] Turn each off → the popup can't reach the app; the registry key (Windows) or `net.two_weeks.host.json` (macOS) is gone.
 - [ ] Windows: connect all three and uninstall → no `net.two_weeks.host` key under `HKCU\Software` in `Google\Chrome`, `Microsoft\Edge` or `Mozilla`, and no `two_weeks\browsers` folder.
 - [ ] macOS: open the app from the disk image → "Move two weeks to your Applications folder to connect a browser."
@@ -3354,13 +3356,13 @@ Keep the window open beside the shell where a step says "window".
 **Covers:** SET-127, SET-128, EXT-7, EXT-17
 **Setup:** A signed, notarized release build (the workflow's dry run from `main` makes one) in Applications, on a Mac where Safari's Developer > "Allow unsigned extensions" is off. Remove a checkout's extension first: `npm run extension:safari -- --remove`.
 
-- [ ] Run the app from the disk image → Settings > "Safari extension" asks to move it to Applications. Move it and open it → "Open Safari settings…" shows.
+- [ ] Run the app from the disk image → Settings > "Experimental", turned on, asks under "Save job listings from Safari" to move it to Applications. Move it and open it → "Open Safari settings…" shows.
 - [ ] Click it → Safari opens its settings at "two weeks". Turn it on, quit and reopen Safari → it is still on.
 - [ ] With the app open, click the two weeks button on a job listing, then "Save" → the application is in the app.
 - [ ] Quit the app, open another listing, "Save" → "Saved …", and "Open two weeks" shows the application.
 - [ ] Update the app to a newer build and open it once → the extension is still on, and both saves above still work.
 - [ ] On an Intel Mac, or with the app opened under Rosetta: turn it on and save once.
-- [ ] On a Mac with Safari older than 18.4 → the group shows the version it needs and no button.
+- [ ] On a Mac with Safari older than 18.4 → "Save job listings from Safari" shows the version it needs and no button.
 
 ### T-EXT-2: The popup in Chrome, Edge and Firefox from a checkout
 
@@ -3381,7 +3383,7 @@ Keep the window open beside the shell where a step says "window".
 - [ ] Once: quit the app, "Save" and close the popup at once → the application is there when the app opens. Reopen the popup while it still saves → "Saving…", then that save's result, and one application.
 - [ ] Once: type into a form's text box, a select and a rich-text box on the page, then "Save" → the saved listing's description holds none of it.
 - [ ] On the browser's own store page (`chromewebstore.google.com`, `microsoftedge.microsoft.com/addons`, `addons.mozilla.org`), "Save" → "<browser> doesn't let extensions read this page."
-- [ ] Once: `npm run extension:chrome -- --remove`, reopen the popup → "Couldn't reach two weeks. In the app, turn on Settings > "Browser extension" > "Chrome"." and the browser's error in parentheses. Run the setup again → it answers.
+- [ ] Once: `npm run extension:chrome -- --remove`, reopen the popup → "Couldn't reach two weeks. In the app, turn on Settings > "Experimental", then "Chrome" under it." and the browser's error in parentheses. Run the setup again → it answers.
 
 ## Not testable by hand
 
@@ -3607,6 +3609,7 @@ Every `.vue` file under `src/components/` and `src/pages/`, and the flows that r
 | `settings/CommandLineSettings.vue` | T-CLI-20 |
 | `settings/DataExportDialog.vue` | T-SET-15 |
 | `settings/DataSettings.vue` | T-SET-15 |
+| `settings/ExperimentalSettings.vue` | T-CLI-21 |
 | `settings/GhostDaysField.vue` | T-ONB-1, T-SET-5 |
 | `settings/GoalAndGhostSettings.vue` | T-NAV-3, T-HOME-1, T-SET-5, T-BG-1, T-CLI-11 |
 | `settings/GoalCountField.vue` | T-ONB-1, T-SET-5 |

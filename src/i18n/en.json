@@ -2338,8 +2338,7 @@
                 "ai": "AI",
                 "data": "Data",
                 "commandLine": "Command line",
-                "browserExtension": "Browser extension",
-                "safariExtension": "Safari extension",
+                "experimental": "Experimental",
                 "support": "Support",
                 "about": "About"
             },
@@ -2353,8 +2352,7 @@
                 "ai": "AI features",
                 "data": "Data",
                 "commandLine": "Command line",
-                "browserExtension": "Browser extension",
-                "safariExtension": "Safari extension",
+                "experimental": "Experimental",
                 "support": "Support two weeks",
                 "about": "About"
             },
@@ -3104,7 +3102,11 @@
             "nothingChosen": "Choose at least one thing to export.",
             "export": "Export…"
         },
+        "experimentalSettings": {
+            "hint": "Features we’re still working on. They may not work everywhere, and may change or go away. Turning this off hides their settings but leaves what you turned on running."
+        },
         "browserExtensionSettings": {
+            "title": "Browser extension",
             "hint": "Lets the two weeks extension in a browser save job listings to this app. Turn on each browser you use it in.",
             "sandboxed": "A browser installed as a Snap or Flatpak may not be able to connect.",
             "edgeUsesChrome": "Edge connects through Chrome while Chrome is on.",
