@@ -805,7 +805,7 @@ filters over the tabbed details panes. The header's view switch swaps both for a
   read. Under the field it shows "LinkedIn's terms don't allow apps to read its listings automatically. Fill in
   the details yourself, or paste the link to the same job on the company's own site.", with no spinner, Retry or
   "Read with AI", until the url changes. The url saves with Add. A pasted link on another site that redirects to
-  LinkedIn shows the same once the redirect is seen, and LinkedIn isn't asked. (sc-829)
+  LinkedIn shows the same once the redirect is seen, and LinkedIn isn't asked.
 
 ### Import from a spreadsheet
 
@@ -903,7 +903,7 @@ filters over the tabbed details panes. The header's view switch swaps both for a
   listings. Rows not read keep the sheet's values." A url that couldn't be read adds "N listings
   couldn't be read. Those rows keep the sheet's values and are flagged in review.", and the row shows
   the warning "Listing not read: <reason>" but still imports. A LinkedIn url is one of these, without a request:
-  "LinkedIn's terms don't allow apps to read its listings automatically" (sc-829). With nothing to read it reads "No rows
+  "LinkedIn's terms don't allow apps to read its listings automatically". With nothing to read it reads "No rows
   have a listing URL and an empty field to fill."
 - APPS-IMP-27: Listings already read are kept while the dialog is open: Back stops a running read,
   and running it again reads only the urls not yet read or that failed.
@@ -1264,7 +1264,7 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   application first (tagged "Linked"; a resume folder link no document has reads "Missing document"),
   then the resume folder's other resumes, newest first, templates left out. A failed read of the folder
   shows its error in place of the hint. Adding or editing a step opens it on the linked resume most
-  recently marked sent. (sc-821) A linked file with an attached date in Documents (APPS-DOC-19) shows the
+  recently marked sent. A linked file with an attached date in Documents (APPS-DOC-19) shows the
   same "Attached <date>" after its name, in the list and once picked.
 - TL-27: Saving with a different resume than the field opened on marks it sent (APPS-DOC-12), linking
   it to the application first when it wasn't, and unmarks the one it opened on. Clearing the field
@@ -1417,7 +1417,7 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   resume here and tailor it to this job with AI") before "Add". It copies the default resume template
   into `jobs/<Company> - <Job title>/` as "Resume", links it, and continues as APPS-DOC-17. When the copy
   fails (no default template) its error shows in red under the section and nothing opens.
-- APPS-DOC-19: (sc-821) Attached files with the same file name on one application, in either row, each show
+- APPS-DOC-19: Attached files with the same file name on one application, in either row, each show
   "Attached <date>" ("Attached Nov 2, 2026") after "File" and before any "Sent <date>". Those attached on the
   same day show the time too ("Attached Nov 2, 2026, 3:05 PM"). A file with a unique name and a resume folder
   link show none. Unlinking all but one removes its date, and undo brings the dates back unchanged.
@@ -2651,7 +2651,7 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   document first as in RES-121, keeps the saved version on the link and shows "Sent <date>" on the row. A
   sent one has "Mark as sent again" (today's version and date) and "Clear sent", and a sent document "Open
   sent version". Editing after sending doesn't change what was sent.
-- RES-400: (sc-821) On an application card, attached files with the same file name each show the "Attached
+- RES-400: On an application card, attached files with the same file name each show the "Attached
   <date>" of APPS-DOC-19 on a line under their name. "Sent <date>" (RES-123) is on a line of its own below
   that, or right under the name when there is no attached date. A row with neither is one line.
 - RES-124: "Open sent version" opens a read-only "<name> as sent" tab showing the PDF of the version that was
@@ -3544,7 +3544,7 @@ All controls write immediately unless they have their own Save.
   sidebar (DEV-1) at once.
   On by default in dev builds, off in packaged builds. The choice survives restarts (per machine).
 - SET-35: Settings is split into groups. The rail reads General, Job searches, Statuses, Calendar,
-  Pros & cons, Resume checks, Shortcuts, AI, Data, Command line (not on Linux or in dev, SET-120), Experimental (sc-823), Support,
+  Pros & cons, Resume checks, Shortcuts, AI, Data, Command line (not on Linux or in dev, SET-120), Experimental, Support,
   About; the groups' headings read General, Job searches, Application statuses, Default calendar, Auto pros and
   cons, Resume checks, Keyboard shortcuts, AI features, Data, Command line, Experimental, Support two weeks, About.
 - SET-36: A rail on the left (nav "Settings sections") lists the groups as dots on a line. The group
@@ -3554,7 +3554,7 @@ All controls write immediately unless they have their own Save.
   when the group is too near the bottom to reach the top.
 - SET-38: `/settings#<id>` opens Settings at that group. Ids: `general`, `job-searches`, `statuses`,
   `calendar`, `pros-cons`, `resume-checks`, `shortcuts`, `ai`, `data`, `command-line`,
-  `experimental` (sc-823), `support`, `about`.
+  `experimental`, `support`, `about`.
 - SET-39: When the page's content area is under 768px wide the rail is hidden; a "Jump to section" select
   sticks to the top showing the current group, and picking one jumps there.
 - SET-40: With reduced motion on, jumps land without smooth scrolling.
@@ -3869,7 +3869,7 @@ All controls write immediately unless they have their own Save.
   out. Turning it on adds "Open a new terminal to use it." On Windows it starts on (CLI-201), and off stays off
   through updates. On macOS it starts off, reads "Changing this asks for your Mac password.", and stays as it was when
   the password prompt is cancelled; a copy outside Applications shows "Move two weeks to your Applications folder to
-  use the two-weeks command in a terminal." instead. (sc-825) On Linux, where the package installs the command, and in dev
+  use the two-weeks command in a terminal." instead. On Linux, where the package installs the command, and in dev
   builds there is nothing to change, so the group, its rail entry and its "Jump to section" option don't show.
 - SET-121: With SET-120 on, "Short name" (`tw`) saves when the field is left or on Enter; empty means none.
   A name another program has is refused with "“<name>” already runs <file>.", and one that isn't lowercase letters,
@@ -3890,7 +3890,7 @@ All controls write immediately unless they have their own Save.
 - SET-125: Turning "Firefox" on adds "Restart Firefox to finish connecting." On Windows with "Chrome" on and
   Edge connected to nothing itself, "Edge connects through Chrome while Chrome is on." shows under "Edge". On Linux the intro adds "A browser
   installed as a Snap or Flatpak may not be able to connect."
-- SET-126: (sc-823) A dev build shows the switches off and greyed out, with "Browsers can only connect to the installed app."
+- SET-126: A dev build shows the switches off and greyed out, with "Browsers can only connect to the installed app."
   after the intro. A macOS copy outside Applications shows "Move two weeks to your Applications folder to connect a
   browser." instead of switches.
 - SET-127: On macOS only, "Save job listings from Safari" follows "Browser extension" under "Experimental" (SET-130). It
@@ -3898,13 +3898,13 @@ All controls write immediately unless they have their own Save.
   it reads "Couldn't open Safari's settings. Open Safari and look under Settings > Extensions."
 - SET-128: Instead of the button, a Mac whose Safari is older than 18.4 shows "The Safari extension needs
   Safari 18.4 or later, and this Mac has <version>. Update Safari or macOS to use it.", a copy outside Applications
-  "Move two weeks to your Applications folder to use its Safari extension." (sc-823) Dev shows the button greyed out under
+  "Move two weeks to your Applications folder to use its Safari extension." Dev shows the button greyed out under
   "The Safari extension comes with the installed app."
-- SET-130: (sc-823) "Experimental", after "Command line", has a switch on its heading, off at first in every build, over
+- SET-130: "Experimental", after "Command line", has a switch on its heading, off at first in every build, over
   "Features we’re still working on. They may not work everywhere, and may change or go away. Turning this off hides
   their settings but leaves what you turned on running." On shows SET-124 to SET-128 and SET-131 under it at once; off hides them
   and changes nothing they set, so a connected browser still saves. The choice survives restarts (per machine).
-- SET-131: (sc-823) Above the switches of SET-124, whenever they show: "Known issue: some job sites, such as Jobright, show
+- SET-131: Above the switches of SET-124, whenever they show: "Known issue: some job sites, such as Jobright, show
   two weeks a security check instead of the listing, and that page is saved in its place. Look over what was saved, and
   delete it if it’s wrong."
 
@@ -3970,7 +3970,7 @@ text field has focus; the ones marked "typing" run anyway.
   one cell, Up and Down one row of six, Home and End to the first and last cell.
 - A11Y-8: PageTabs: Left and Right select the previous or next tab (wrapping), Home and End the first and
   last; only the selected tab has `tabindex="0"`.
-- A11Y-33: (sc-821) In PageTabs, picking a tab slides the bar under the old one to the new one over 0.2 s,
+- A11Y-33: In PageTabs, picking a tab slides the bar under the old one to the new one over 0.2 s,
   growing or shrinking to its width. Resizing doesn't slide it, and with reduced motion it moves at once.
 - A11Y-9: Document and application tab strips are one Tab stop (the shown tab). Left and Right move focus
   across the strip's tabs without opening them; Enter or Space opens. Each tab controls a `tabpanel`
@@ -4148,7 +4148,7 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   one by name or is created with the application, so a failed add leaves no company. It prints "Added
   <id>  <title> — <company>  to <search>". With `--title`, a page that can't be read still adds,
   followed by "The page wasn't read: <reason>"; without one, the reason is the error. A LinkedIn url is
-  never read, for the reason "LinkedIn's terms don't allow apps to read its listings automatically" (sc-829). A url that
+  never read, for the reason "LinkedIn's terms don't allow apps to read its listings automatically". A url that
   isn't a web address prints "That is not a web address" (exit 2). It adds to the current job search, or
   to `--search <name|id>`'s. A url an application already has (APPS-ADD-32's rule) is still added, followed by
   "That link was already added: <id>  <title> — <company>", or "That link was already added in <search>: …" for one in
@@ -4286,7 +4286,7 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   only when it has something:
   - "Notes", a blank line, then the notes.
   - "People": "  <contactId>  <name>  (<role>)".
-  - "Documents": "  <docId>  <kind>  <name>  <path>  Sent <date>". (sc-821) Same-named attached files have
+  - "Documents": "  <docId>  <kind>  <name>  <path>  Sent <date>". Same-named attached files have
     "Attached <date>" before "Sent <date>", as in APPS-DOC-19.
   - "Pros and cons", heaviest first: "  <id>  <pro|con>  <weight>  <title>", with rule matches
     showing the rule's id and ending "  (auto, from a rule)".
@@ -4793,7 +4793,7 @@ button is "Save to two weeks". The popup is the same in every browser; "<browser
   with no buttons. On a page the browser protects, a save fails with "<browser> doesn't let
   extensions read this page."
 - EXT-7: With the host not set up the popup reads "Couldn't reach two weeks. In the app, turn on
-  Settings > "Experimental", then "Firefox" under it, and restart Firefox." (sc-823) followed by Firefox's own error in
+  Settings > "Experimental", then "Firefox" under it, and restart Firefox." followed by Firefox's own error in
   parentheses. Chrome and Edge read the same with their own name and no restart. In Safari it
   reads "Couldn't reach two weeks. Check that two weeks is in your Applications folder, quit it and open it again,
   then try once more." followed by the error.
@@ -4823,7 +4823,7 @@ button is "Save to two weeks". The popup is the same in every browser; "<browser
 - EXT-18: On any LinkedIn page (linkedin.com, its country sites, lnkd.in) the popup reads "LinkedIn's terms don't
   allow extensions to read its pages, so two weeks can't save from here. Open the job on the company's own site to
   save it, or add it by hand in the app." with no buttons. The page isn't read and the app isn't asked anything,
-  running or not. (sc-829)
+  running or not.
 
 ## Background behavior
 
