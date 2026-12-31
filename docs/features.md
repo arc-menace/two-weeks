@@ -745,7 +745,7 @@ filters over the tabbed details panes. The header's view switch swaps both for a
   "Add an application". Cancel and Escape open nothing.
 - APPS-ADD-23: A company that Add creates (APPS-ADD-10) from the read company name gets the company's
   own site as its url when the read found one (on Jobright, Ashby or any board whose JSON-LD names it,
-  on LinkedIn from the Website on the company's public page (sc-748), or from "Read with AI"). A link back to the job board or to a LinkedIn, X or other profile is never
+  on LinkedIn from the Website on the company's public page, or from "Read with AI"). A link back to the job board or to a LinkedIn, X or other profile is never
   used. The url stays empty if the user retyped the name, and an existing company is never changed.
   `two-weeks add --url` does the same unless `--company` is given.
 - APPS-ADD-24: A read fills Travel from the listing's text: "No travel" and "Travel: None" read as 0,
@@ -3530,7 +3530,7 @@ All controls write immediately unless they have their own Save.
   sidebar (DEV-1) at once.
   On by default in dev builds, off in packaged builds. The choice survives restarts (per machine).
 - SET-35: Settings is split into groups. The rail reads General, Job searches, Statuses, Calendar,
-  Pros & cons, Resume checks, Shortcuts, AI, Data, Command line, Browser extension, Safari extension (macOS only, sc-775), Support,
+  Pros & cons, Resume checks, Shortcuts, AI, Data, Command line, Browser extension, Safari extension (macOS only), Support,
   About; the groups' headings read General, Job searches, Application statuses, Default calendar, Auto pros and
   cons, Resume checks, Keyboard shortcuts, AI features, Data, Command line, Browser extension, Safari extension, Support two weeks, About.
 - SET-36: A rail on the left (nav "Settings sections") lists the groups as dots on a line. The group
@@ -3540,7 +3540,7 @@ All controls write immediately unless they have their own Save.
   when the group is too near the bottom to reach the top.
 - SET-38: `/settings#<id>` opens Settings at that group. Ids: `general`, `job-searches`, `statuses`,
   `calendar`, `pros-cons`, `resume-checks`, `shortcuts`, `ai`, `data`, `command-line`,
-  `browser-extension`, `safari-extension` (macOS only, sc-775), `support`, `about`.
+  `browser-extension`, `safari-extension` (macOS only), `support`, `about`.
 - SET-39: When the page's content area is under 768px wide the rail is hidden; a "Jump to section" select
   sticks to the top showing the current group, and picking one jumps there.
 - SET-40: With reduced motion on, jumps land without smooth scrolling.
@@ -3862,21 +3862,21 @@ All controls write immediately unless they have their own Save.
 - SET-122: The line under "Use two-weeks in a terminal" starts "Lets you, or an AI agent, work with your job search
   from the command line." with AI features on (SET-6), and "Lets you work with your job search from the command
   line." with them off.
-- SET-124 (sc-776): "Browser extension", after "Command line", has a switch each for "Chrome", "Edge" and "Firefox",
+- SET-124: "Browser extension", after "Command line", has a switch each for "Chrome", "Edge" and "Firefox",
   all off at first, under "Lets the two weeks extension in a browser save job listings to this app. Turn on each
   browser you use it in." Turning one on lets the extension there reach the installed app; off removes what that wrote. They stay
   on through app updates, and uninstalling on Windows removes them. A switch is off when another copy, such as the
   dev app, has the connection. A failure shows "Couldn't change the browser connection. The app log has the reason."
   in red under the browser.
-- SET-125 (sc-776): Turning "Firefox" on adds "Restart Firefox to finish connecting." On Windows with "Chrome" on and
+- SET-125: Turning "Firefox" on adds "Restart Firefox to finish connecting." On Windows with "Chrome" on and
   Edge connected to nothing itself, "Edge connects through Chrome while Chrome is on." shows under "Edge". On Linux the intro adds "A browser
   installed as a Snap or Flatpak may not be able to connect."
-- SET-126 (sc-776): Instead of switches, a dev build reads "Browsers can only connect to the installed app.", and a
+- SET-126: Instead of switches, a dev build reads "Browsers can only connect to the installed app.", and a
   macOS copy outside Applications "Move two weeks to your Applications folder to connect a browser."
-- SET-127 (sc-775): On macOS only, a "Safari extension" group follows "Browser extension". "Save job listings from Safari"
+- SET-127: On macOS only, a "Safari extension" group follows "Browser extension". "Save job listings from Safari"
   has "Open Safari settings…", which opens Safari's settings at the extension, where it is turned on. When that fails
   it reads "Couldn't open Safari's settings. Open Safari and look under Settings > Extensions."
-- SET-128 (sc-775): Instead of the button, a Mac whose Safari is older than 18.4 shows "The Safari extension needs
+- SET-128: Instead of the button, a Mac whose Safari is older than 18.4 shows "The Safari extension needs
   Safari 18.4 or later, and this Mac has <version>. Update Safari or macOS to use it.", a copy outside Applications
   "Move two weeks to your Applications folder to use its Safari extension.", and dev "The Safari extension comes with
   the installed app."
@@ -4724,26 +4724,26 @@ it starting the app. Messages about the app starting go to stderr; a command's o
   app's prompt", plus " and your notes" when it has notes. The own prompt's text is kept, so
   `prompts set` or the Settings switch brings it back. Each `prompts` write changes only that task's
   fields it names, so a change made in the window meanwhile is kept.
-- CLI-209 (sc-748): `native-host` serves the browser extension over native messaging on stdin and
+- CLI-209: `native-host` serves the browser extension over native messaging on stdin and
   stdout and prints nothing else there; with an argument it is a usage error, and with `--version`
   it prints the version (CLI-207). `--help` lists it as "still in development".
-- CLI-210 (sc-776): Started with a browser's own arguments (an extension's origin first, or a manifest's path
+- CLI-210: Started with a browser's own arguments (an extension's origin first, or a manifest's path
   and then the Firefox extension's id), the CLI runs `native-host`.
 
 ## Browser extension
 
-Safari's comes with the Mac app and is turned on in Safari's settings (SET-127, sc-775); a checkout sets up its own
-with `npm run extension:safari` (sc-749). Elsewhere it is a prototype (sc-748): Chrome and Edge 148 or later, loaded
-unpacked (sc-772), and Firefox, loaded as a temporary add-on. They reach the installed app once connected in Settings
+Safari's comes with the Mac app and is turned on in Safari's settings (SET-127); a checkout sets up its own
+with `npm run extension:safari`. Elsewhere it is a prototype: Chrome and Edge 148 or later, loaded
+unpacked, and Firefox, loaded as a temporary add-on. They reach the installed app once connected in Settings
 (SET-124), and the dev app after `npm run extension:chrome` or `npm run extension:firefox` (`docs/extension.md`). Its
 button is "Save to two weeks". The popup is the same in every browser; "<browser>" is "Chrome", "Edge", "Firefox" or
 "Safari".
 
-- EXT-1 (sc-748): On a web page, the popup shows the tab's title and "Save" and "Save as applied".
+- EXT-1: On a web page, the popup shows the tab's title and "Save" and "Save as applied".
   With the app running and the page not saved it reads "Save this listing to your current job
   search."; with the app not running, "two weeks isn't running. Saving starts it in the background,
   which can take a minute.". Opening the popup never starts the app.
-- EXT-2 (sc-748): "Save" adds an application to the job search the app shows, with a Saved step
+- EXT-2: "Save" adds an application to the job search the app shows, with a Saved step
   dated today. A listing on a board the app reads itself (APPS-ADD: Greenhouse, Lever, LinkedIn,
   Jobright, Workday, Workable, ADP, Flo Recruit, Avature) is read as its pasted url is; any other page is read as the browser has it, except as EXT-9 says.
   The popup then reads "Saved <title> — <company> to <search>." (no " — <company>" without one).
@@ -4751,43 +4751,43 @@ button is "Save to two weeks". The popup is the same in every browser; "<browser
   matched or made as the Add modal does (APPS-ADD). When the page's url was already on an
   application, as after "Save again", the message goes on "It was already saved, so you now have it
   twice."
-- EXT-3 (sc-748): While it saves, both buttons are disabled and the popup reads "Saving…". Closing
+- EXT-3: While it saves, both buttons are disabled and the popup reads "Saving…". Closing
   the popup doesn't stop the save.
-- EXT-4 (sc-748): When an application in any job search already has this page's url (trailing slash
+- EXT-4: When an application in any job search already has this page's url (trailing slash
   and `utm_` parameters aside, and a stored url with no scheme read as https), the popup reads "Already saved as <title> — <company>.", "Save"
   becomes "Save again", and "Open two weeks" shows above the save buttons as the primary button.
-- EXT-5 (sc-748): After a save, "Open two weeks" replaces the save buttons; it opens the app's window
+- EXT-5: After a save, "Open two weeks" replaces the save buttons; it opens the app's window
   and closes the popup.
-- EXT-6 (sc-748): On a tab that isn't http or https the popup reads "This tab isn't a web page."
+- EXT-6: On a tab that isn't http or https the popup reads "This tab isn't a web page."
   with no buttons. On a page the browser protects, a save fails with "<browser> doesn't let
-  extensions read this page." (sc-749 for the browser's name).
-- EXT-7 (sc-748): With the host not set up the popup reads "Couldn't reach two weeks. In the app, turn on
+  extensions read this page."
+- EXT-7: With the host not set up the popup reads "Couldn't reach two weeks. In the app, turn on
   Settings > "Browser extension" > "Firefox", then restart Firefox." followed by Firefox's own error in
-  parentheses (sc-776). Chrome and Edge read the same with their own name and no restart. In Safari (sc-775) it
+  parentheses. Chrome and Edge read the same with their own name and no restart. In Safari it
   reads "Couldn't reach two weeks. Check that two weeks is in your Applications folder, quit it and open it again,
   then try once more." followed by the error.
-- EXT-8 (sc-748): Nothing typed into a form on the page is sent to the app: inputs, text areas and
+- EXT-8: Nothing typed into a form on the page is sent to the app: inputs, text areas and
   selects are left out of the page, and so are rich-text (`contenteditable`) boxes.
-- EXT-9 (sc-748): A LinkedIn or Jobright listing that can't be read isn't saved, and the popup
+- EXT-9: A LinkedIn or Jobright listing that can't be read isn't saved, and the popup
   shows the reason, such as "linkedin.com is limiting requests. Try again in 20 seconds." after
   waiting up to two minutes for the limit to lift. Any other LinkedIn or Jobright page, such as
   recommended jobs or a search with no job open, isn't saved either: "Couldn't read that page".
-- EXT-10 (sc-748): The popup opens reading "Checking two weeks…" until the app answers.
-- EXT-11 (sc-748): Opened while this page's save is still running, the popup reads "Saving…" with
+- EXT-10: The popup opens reading "Checking two weeks…" until the app answers.
+- EXT-11: Opened while this page's save is still running, the popup reads "Saving…" with
   both buttons disabled, then shows that save's result. It never starts a second save: one that ended
   meanwhile is checked for again, as on opening.
-- EXT-12 (sc-748): A popup that can't reach the extension's background script reads "Something went
+- EXT-12: A popup that can't reach the extension's background script reads "Something went
   wrong in the extension." followed by the error in parentheses.
-- EXT-13 (sc-749): In Safari, when the host starts but stops without answering, the popup reads "two
+- EXT-13: In Safari, when the host starts but stops without answering, the popup reads "two
   weeks didn't answer." followed by the reason in parentheses.
-- EXT-14 (sc-749): Opening "two weeks for Safari", the app a checkout's setup builds, shows "Turn on two weeks in Safari" while the
+- EXT-14: Opening "two weeks for Safari", the app a checkout's setup builds, shows "Turn on two weeks in Safari" while the
   extension is off, and "two weeks is on in Safari" once it's on, with "Open Safari Settings" (opens
   the extension's page in Safari's settings) and "Close". Either button quits the app.
-- EXT-15 (sc-772): In Chrome and Edge the unpacked extension's ID is `kmhnalhjdnhnnlpkpniibebfljnoedad` on
+- EXT-15: In Chrome and Edge the unpacked extension's ID is `kmhnalhjdnhnnlpkpniibebfljnoedad` on
   every computer.
-- EXT-16 (sc-776): A browser connected in Settings (SET-124) also answers the Edge store's copy, whose ID is
+- EXT-16: A browser connected in Settings (SET-124) also answers the Edge store's copy, whose ID is
   `jbmhiooclijlmdgenhbgidblhplpbfji`. One connected by an older version does after the updated app's first start.
-- EXT-17 (sc-775): The installed app's extension saves with the app open or closed, and still does after an app
+- EXT-17: The installed app's extension saves with the app open or closed, and still does after an app
   update, with nothing to set up again.
 
 ## Background behavior
