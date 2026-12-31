@@ -1,7 +1,15 @@
 // The CLI socket's wire format. Dates have to come back as Dates, since the
 // shared rules the CLI runs compare them, and nothing else may turn into one.
 import { describe, expect, it } from 'vitest'
-import { decode, encode, lineSplitter, MAX_LINE_BYTES } from '../../../src/rpc/protocol'
+import {
+    CLI_START_FLAG,
+    decode,
+    encode,
+    lineSplitter,
+    MAX_LINE_BYTES,
+    startedByCli,
+    withoutCliStart,
+} from '../../../src/rpc/protocol'
 
 const roundTrip = (value: unknown) => decode(encode(value).trimEnd())
 
@@ -91,5 +99,21 @@ describe('lines', () => {
         split('x'.repeat(MAX_LINE_BYTES - 1) + '\n' + 'y'.repeat(10))
         split('z\n')
         expect(lines.map((l) => l.length)).toEqual([MAX_LINE_BYTES - 1, 11])
+    })
+})
+
+describe('the flag the CLI starts the app with', () => {
+    it('is not one Chromium reads, which would draw the window at 1x', () => {
+        expect(CLI_START_FLAG).not.toBe('--headless')
+    })
+
+    it("marks a CLI start, and so does the old CLI's flag, but not a plain launch", () => {
+        expect(startedByCli(['app', CLI_START_FLAG])).toBe(true)
+        expect(startedByCli(['app', '--headless'])).toBe(true)
+        expect(startedByCli(['app', '--no-hmr'])).toBe(false)
+    })
+
+    it('is left out of a relaunch, old or new, with the other arguments kept', () => {
+        expect(withoutCliStart([CLI_START_FLAG, '--headless', '--no-hmr'])).toEqual(['--no-hmr'])
     })
 })

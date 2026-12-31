@@ -303,17 +303,20 @@ function check(browser: Name | 'saved', what: string, passed: boolean, got: unkn
     if (!passed) console.log(`      got ${JSON.stringify(got)}`)
 }
 
+/** Outside Windows a browser looks for its user's hosts inside the profile folder, so a new one has none. */
+function giveHost(browser: Name, profile: string) {
+    if (process.platform === 'win32') return
+    const hosts = path.join(profile, 'NativeMessagingHosts')
+    mkdirSync(hosts)
+    copyFileSync(
+        manifestPath(browser, CHROMIUM_HOST_FOLDER),
+        path.join(hosts, `${NATIVE_HOST_NAME}.json`),
+    )
+}
+
 async function checkBrowser(browser: Name, program: string, origin: string) {
     const profile = mkdtempSync(path.join(os.tmpdir(), `two-weeks-extension-${browser}-`))
-    // Outside Windows a browser looks for its user's hosts inside the profile folder, so a new one has none.
-    if (process.platform !== 'win32') {
-        const hosts = path.join(profile, 'NativeMessagingHosts')
-        mkdirSync(hosts)
-        copyFileSync(
-            manifestPath(browser, CHROMIUM_HOST_FOLDER),
-            path.join(hosts, `${NATIVE_HOST_NAME}.json`),
-        )
-    }
+    giveHost(browser, profile)
     const { send, close } = startBrowser(program, profile)
     const run = `${browser}-${Date.now().toString(36)}`
     const job = (page: string) => `${origin}/jobs/${page}/${run}`

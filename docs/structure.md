@@ -8,7 +8,7 @@ Where things live and why. Only the non-obvious parts; file header comments cove
   - `commandLine.ts` — `two-weeks` on PATH: Settings' channels and the Windows installer's hooks; the rules are in `src/main/commandLine/` (`docs/cli.md`).
   - `browserConnections.ts` — the browser extension's way to the installed app: Settings' channels, the start's refresh and the Windows installer's hooks; the rules are in `src/main/browsers/` (`docs/extension.md`).
   - `safariExtension.ts` — Settings' Safari extension channels and the script the extension runs; the rules are in `src/main/safari/` (`docs/extension.md`).
-  - `headless.ts` — the CLI socket, `--headless`, the idle quit, the exit record.
+  - `headless.ts` — the CLI socket, the `--started-by-cli` launch, the idle quit, the exit record.
   - `lifecycle.ts` — the phases booting → running → flushing → quitting, which the window, quit and idle handlers ask instead of keeping their own flags.
     - A window wanted mid-quit doesn't open, since it would close within seconds.
     - Only the quit that leaves running flushes history, so the idle quit flushes after its socket close.

@@ -23,6 +23,7 @@ import {
     type StartDeps,
 } from '../../../src/cli/connection'
 import { packagedLogFile, startingFile } from '../../../src/rpc/paths'
+import { CLI_START_FLAG } from '../../../src/rpc/protocol'
 
 const USER_DATA = path.join('fake', 'userData')
 const MARKER = startingFile(USER_DATA)
@@ -150,7 +151,7 @@ describe('spawnDevApp', () => {
         expect(deps.fs.openLog).toHaveBeenCalledWith(DEV_LOG)
         expect(deps.spawn).toHaveBeenCalledExactlyOnceWith(
             process.execPath,
-            [expect.stringMatching(/electron-forge-start\.js$/), '--', '--headless'],
+            [expect.stringMatching(/electron-forge-start\.js$/), '--', CLI_START_FLAG],
             expect.objectContaining({
                 detached: true,
                 stdio: ['ignore', 7, 7],
@@ -170,7 +171,7 @@ describe('spawnDevApp', () => {
             '-e',
             expect.stringContaining('windowsHide: true'),
             expect.stringMatching(/electron-forge-start\.js$/),
-            ...['--', '--headless'],
+            ...['--', CLI_START_FLAG],
         ])
     })
 })
@@ -197,7 +198,7 @@ describe('spawnInstalledApp', () => {
         const child = spawnInstalledApp(deps, cli, 'linux') as unknown as FakeChild
         expect(deps.spawn).toHaveBeenCalledExactlyOnceWith(
             '/usr/lib/two-weeks/two-weeks',
-            ['--headless'],
+            [CLI_START_FLAG],
             { cwd: os.homedir(), detached: true, stdio: 'ignore' },
         )
         expect(child.unref).toHaveBeenCalledOnce()
@@ -210,7 +211,7 @@ describe('spawnInstalledApp', () => {
         expect(command).toBe('/usr/bin/open')
         expect(args).toEqual([
             ...['-W', '-n', '-g', '-j'],
-            ...['/Applications/two-weeks.app', '--args', '--headless'],
+            ...['/Applications/two-weeks.app', '--args', CLI_START_FLAG],
         ])
     })
 
