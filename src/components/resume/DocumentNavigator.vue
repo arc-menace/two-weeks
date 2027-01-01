@@ -367,7 +367,7 @@ import {
     type NavigatorSort,
 } from '../../composables/documentNavigator'
 import { afterFade } from '../../composables/afterFade'
-import { focusRow, neighbourFocus, removeRow } from '../../composables/deleteFocus'
+import { focusRow, keepFocusOnMove, neighbourFocus, removeRow } from '../../composables/deleteFocus'
 import { showFailure } from '../../composables/failureNotice'
 import { ipcErrorMessage } from '../../composables/ipcError'
 import { documentLinks } from '../../composables/documentLinks'
@@ -589,6 +589,9 @@ const otherTree = computed(() =>
         prune: searching.value,
     }),
 )
+
+// A delete's push can re-sort the rows after focus has moved on.
+keepFocusOnMove([appTree, otherTree, templates])
 
 const isCollapsed = (key: CollapseKey) => view.collapsed.includes(key)
 // Only what the user opens or closes moves; a search opens its matches at once.

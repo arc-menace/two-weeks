@@ -28,6 +28,12 @@ function stop() {
     window.removeEventListener('focus', tick)
 }
 
+/** Ticks early when one of `dates` has passed since the last tick, so a step just added counts at once. */
+export function catchUpNow(dates: Iterable<Date>) {
+    const wall = new Date()
+    for (const date of dates) if (date > now.value && date <= wall) return tick()
+}
+
 export function useNow(): ComputedRef<Date> {
     if (users++ === 0) start()
     if (getCurrentScope()) {

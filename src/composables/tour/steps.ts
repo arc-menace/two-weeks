@@ -24,6 +24,8 @@ export interface TourStep {
     suggests?: string
     /** What the tour opens to reach the stop when the user's own click didn't. */
     opens?: 'newApplication' | 'company' | 'savedApplication' | 'newEvent' | 'board'
+    /** The `data-tour` anchor of the tab the target is under in a narrow window; the tour picks it there. */
+    underTab?: string
     /** A form the stop shows; leaving the stop backs out of it with Escape, so nothing is half added. */
     leaveWithEscape?: boolean
     /** More `data-tour` anchors lit along with the target, each exactly its own shape, unpadded. */
@@ -51,6 +53,7 @@ export type TourCardPlace =
 export const anchorsOf = (step: TourStep): string[] => [
     step.target,
     ...(step.waitsForClick ? [step.waitsForClick] : []),
+    ...(step.underTab ? [step.underTab] : []),
     ...(step.also ?? []),
     ...(step.card?.over ? [step.card.over] : []),
     ...(step.scrollTo ? [step.scrollTo.anchor] : []),
@@ -155,6 +158,7 @@ const STEPS: StepFields[] = [
         id: 'companyResearch',
         target: 'company-research',
         opens: 'company',
+        underTab: 'company-profile-tab',
         requiresResearch: true,
         card: { at: 'before' },
     },

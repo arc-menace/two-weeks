@@ -276,6 +276,8 @@ slide in the direction of travel.
   without the user's click. Leaving the dialog's stops for an earlier stop closes the dialog.
 - ONB-22: A stop whose element doesn't appear within 3 seconds is skipped, in the direction of travel;
   Back with nothing earlier to show stays put.
+- ONB-44: In a window too narrow for a company's two columns, the "Research with AI" stop switches
+  the company's page to its "Profile" tab, so the stop shows rather than being skipped. (sc-782)
 - ONB-23: Escape or "End tour" ends it; Enter, Right arrow or Next steps forward; Left arrow or Back steps
   back. Tab stays inside the popover. App shortcuts don't run while the tour has focus.
 - ONB-24: Clicks outside the popover do nothing while the tour runs, except on what a waiting stop asks
@@ -343,6 +345,8 @@ slide in the direction of travel.
 - HOME-8: The goal band reads "Today", "This week" or "This month" for the goal's period,
   then "· N to go", or "· Goal met!" at or over the goal, with "count/goal" at its right end. A goal of
   20 or fewer shows one pip per application, filled for each one sent; a larger goal shows one bar.
+- HOME-54: An application counts as sent on Home and in the sidebar's goal as soon as it is added
+  as "Applied" or gets an Applied step dated now, in the app or from the command line. (sc-831)
 - HOME-9: With no goal the page has no goal band; the week board is first.
 - HOME-33: The week board has a column for each day of the current week, Monday first, headed
   by the short weekday and the day of the month. Today's column is headed "Today" and outlined; earlier
@@ -4197,6 +4201,8 @@ text field has focus; the ones marked "typing" run anyway.
   document.
 - A11Y-34: (sc-188) In a search picker (a company, a contact), Up and Down move the highlight, which the field
   names as its `aria-activedescendant`, and scroll the list to keep it in view. Enter takes it.
+- A11Y-35: On the Resumes navigator, focus stays on its row when the list re-sorts and moves the row, as
+  when deleting an application's last document moves the application up under "Needs work". (sc-760)
 
 ## Undo and redo
 

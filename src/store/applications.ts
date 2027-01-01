@@ -30,6 +30,7 @@ import {
     isStatusComplete,
     statusUpdateOf,
 } from '../shared/applicationStatus'
+import { statusDate } from '../shared/applicationStats'
 import { applicationTrackerUpdateOf } from '../shared/applicationTracker'
 import type { ChangeTable, DataChanges } from '../shared/dataChanges'
 import { samePick, type ResumeSentPick } from '../drafts/resumeSent'
@@ -39,6 +40,7 @@ import { prosConsFor, type ProConEntry } from '../shared/prosCons'
 import { payCurrency as pickPayCurrency, payCurrencyLabel } from '../shared/compensation'
 import { closedTabOf } from '../composables/tabLayout'
 import { defaultApplicationFilter } from '../composables/applicationFilter'
+import { catchUpNow } from '../composables/now'
 import { noUndo, recordUndo, type RecordUndo } from '../composables/undo'
 import { useCompanyStore } from './companies'
 import { useJobSearchStore } from './jobSearches'
@@ -240,6 +242,7 @@ export const useApplicationStore = defineStore('applications', {
         setApplicationTrackers(trackers: ApplicationTracker[]) {
             const fresh = tablesOf(trackers)
             for (const table of TABLE_NAMES) replaceTable(this.$state, table, fresh)
+            catchUpNow(Object.values(this.steps).map(statusDate))
         },
 
         /** Re-reads the trackers a push names, and only the parts it names of the
@@ -261,7 +264,10 @@ export const useApplicationStore = defineStore('applications', {
                 this.refreshApplicationTrackers(trackerIds),
             ])
             // A tracker re-read above already holds its parts as of that read.
-            if (parts) placeTrackerParts(this.$state, parts, new Set(trackerIds))
+            if (parts) {
+                placeTrackerParts(this.$state, parts, new Set(trackerIds))
+                catchUpNow(Object.values(this.steps).map(statusDate))
+            }
             // A listing goes only with its tracker, whose own push drops it.
             for (const listing of listings) if (listing) putListing(this.$state, listing)
         },
@@ -290,6 +296,7 @@ export const useApplicationStore = defineStore('applications', {
         /** Swaps a tracker and every row it owns in by id; null removes them. */
         placeApplicationTracker(id: string, tracker: ApplicationTracker | null) {
             placeTracker(this.$state, id, tracker)
+            if (tracker) catchUpNow(tracker.statuses.map(statusDate))
         },
 
         /** The Add modal's save. Leaves the tabs alone; the page opens it.

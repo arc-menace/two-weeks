@@ -541,6 +541,46 @@ describe('focus after a delete (sc-736)', () => {
         expect(focusedText()).toBe('tracker')
     })
 
+    // covers A11Y-35
+    it("keeps focus on the application's row when the push moves it up", async () => {
+        const view = useNavigatorView()
+        view.sort = 'needs-work'
+        view.expanded = ['first', 'second']
+        entries = [entry('One', { id: 'one' }), entry('Two', { id: 'two' })]
+        const held = { first: ['one'], second: ['two'] }
+        const seed = (gone?: string) =>
+            seedApplicationTrackers(
+                Object.entries(held).map(([id, documents]) =>
+                    buildApplicationTracker({
+                        id,
+                        jobSearchId: SEARCH.id,
+                        jobListing: buildJobListing({ jobTitle: id }),
+                        documents: documents
+                            .filter((d) => d !== gone)
+                            .map((d) => documentLink(`link-${d}`, d)),
+                    }),
+                ),
+            )
+        mountPage()
+        seed()
+        await flushPromises()
+        const titles = () =>
+            wrapper
+                .findAll('[data-focus-row][data-focus-list]')
+                .map((row) => row.attributes('data-focus-row')!)
+        const title = titles()[1]
+        const [name, id] = title === 'first' ? ['One', 'one'] : ['Two', 'two']
+
+        await choose(name, 'Delete')
+        expect(focusedText()).toBe(title)
+        // Main's push lands after focus has moved.
+        seed(id)
+        await flushPromises()
+
+        expect(titles()[0]).toBe(title)
+        expect(focusedText()).toBe(title)
+    })
+
     it('focuses the next folder', async () => {
         const api = fakeApi()
         const folders = ['X', 'Y'].map((id) => buildFolder(id, { section: 'other' }))
