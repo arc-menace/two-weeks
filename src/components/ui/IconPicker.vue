@@ -47,7 +47,7 @@
                     :style="{ gridTemplateRows: `repeat(${rowCount}, ${cellSize}px)` }"
                     @scroll="onGridScroll"
                     @focusin="focusedCell = cellOf($event.target)"
-                    @focusout="focusedCell = null"
+                    @focusout="onGridFocusOut"
                     @keydown="onGridKey"
                 >
                     <template v-for="cell in shownCells" :key="cell.name ?? 0">
@@ -188,6 +188,13 @@ const shownCells = computed(() => {
 function cellOf(target: EventTarget | null): number | null {
     const cell = (target as HTMLElement | null)?.dataset.cell
     return cell === undefined ? null : Number(cell)
+}
+
+function onGridFocusOut({ target }: FocusEvent) {
+    // Another window took the focus, and this cell gets it back.
+    if (document.activeElement === target) return
+    // Removing the cell an arrow key just left fires this too, when the next one is already tracked.
+    if (cellOf(target) === focusedCell.value) focusedCell.value = null
 }
 
 // Arrows walk the grid by cell and row, Home and End to its ends.

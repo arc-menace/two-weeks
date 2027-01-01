@@ -148,6 +148,27 @@ describe('the keyboard', () => {
         expect(focusedName()).toBe(ICON_NAMES[1])
     })
 
+    it('moves on from a cell whose removal takes the focus with it', async () => {
+        await openFocused()
+        await press('ArrowRight')
+        await scrollTo(1_000_000)
+        const left = document.activeElement as HTMLElement
+        const pressed = press('ArrowRight')
+        // The browser fires focusout as it removes the cell, before the next one is built; jsdom doesn't.
+        left.blur()
+        await pressed
+        expect(focusedName()).toBe(ICON_NAMES[1])
+    })
+
+    it('keeps the focused cell built while another window has the focus', async () => {
+        await openFocused()
+        await press('ArrowRight')
+        await scrollTo(1_000_000)
+        document.activeElement!.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
+        await nextTick()
+        expect(focusedName()).toBe(ICON_NAMES[0])
+    })
+
     it('walks down past the rows first built', async () => {
         await openFocused()
         for (let row = 0; row < 40; row++) await press('ArrowDown')
