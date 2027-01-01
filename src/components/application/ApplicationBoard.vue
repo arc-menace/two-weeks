@@ -266,6 +266,11 @@ function startColumnDrag(event: DragEvent, key: string) {
     // The board's zoom, which the copy leaves behind with the board.
     Object.assign(copy.style, { zoom: String(zoom.value), width: '100%', height: '100%' })
     copy.removeAttribute('aria-labelledby')
+    // The copy is pictured at once and off screen, where a lazy logo would still be blank.
+    for (const img of copy.querySelectorAll('img')) {
+        img.loading = 'eager'
+        img.decoding = 'sync'
+    }
     ghost.append(copy)
     document.body.append(ghost)
     event.dataTransfer.setDragImage(ghost, 16, 16)

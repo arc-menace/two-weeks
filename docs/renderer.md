@@ -108,7 +108,8 @@ lookup, `ImportTemplateDialog` and `RenderPreview` still keep separate refs unti
 producer. Links are forced to `target=_blank rel=noopener`; forms, buttons, `<style>` and `style` attributes
 are stripped; inputs become disabled checkboxes (GFM task lists). The CSP blocks remote images.
 `renderMarkdown` remembers its last 500 results for sources up to 4,000 characters, oldest out first: enough for
-a large journal's entries at a few MB at worst, where an unbounded cache would keep every job description read.
+a large journal's entries at about 10 MB if every one were full length (source and html, two bytes a character)
+and far less in practice, where an unbounded cache would keep every job description read.
 `MarkdownView` renders a change at once and then at most once a frame, since a streaming reply is parsed whole
 each time; waiting a frame for every change would have left a lone edit a frame late. Those renders aren't
 remembered, or a reply's prefixes would push out the journal. The text held for a frame lands after

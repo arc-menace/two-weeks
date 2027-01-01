@@ -200,8 +200,18 @@ const options = computed<Option[]>(() => {
     return matches
 })
 
-// The highlight restarts when the list can differ. Watching `options` would sort it while closed too.
-watch([() => props.items, term], () => (active.value = 0))
+// The highlight restarts when what `options` reads changes. Watching `options` would sort it while closed too.
+watch(
+    [
+        () => props.items,
+        term,
+        () => props.limit,
+        () => props.allowCreate,
+        () => props.sameName,
+        () => props.keepOrder,
+    ],
+    () => (active.value = 0),
+)
 
 const list = useTemplateRef<HTMLElement>('list')
 const anchorName = `--search-${useId().replace(/[^\w-]/g, '')}`

@@ -19,7 +19,8 @@
   `emit()` for events), `build*` in-memory models, `usePiniaPerTest()` (a fresh pinia with the user loaded, as `initStore()` leaves it before any page mounts), `seedApplicationTrackers()` (trackers
   with the searches and companies they join), `home.ts` (`useHomeClock()` and a seeded search, for suites
   that read the shared clock and the stores; it fakes only `Date` and intervals, since `flushPromises` waits
-  on a real timer).
+  on a real timer), `popover.ts` (`openPopover()` sends a popover the events of a real open, which jsdom
+  lacks, and `openConfirms()` opens every `ConfirmButton` prompt in a wrapper: their content is built on open).
 - A store action called from a timer makes its own pinia active again, even an earlier test's: the "Saving…"
   hold (`saveStatus.ts`, 500ms) did, so a later test's `useDeviceSettingsStore()` after an await set the old
   store (sc-711). So a store's timers live in the store and call its functions unwrapped, as `saveStatus.ts`

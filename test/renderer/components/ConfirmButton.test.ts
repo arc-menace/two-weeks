@@ -28,6 +28,7 @@ describe('ConfirmButton', () => {
         expect(wrapper.get('button').attributes('popovertarget')).toBe(popover.attributes('id'))
     })
 
+    // covers A11Y-12
     it('shows the question with focus on Cancel once open', async () => {
         const popover = mountConfirm()
         await openPopover(popover.element)
@@ -51,7 +52,7 @@ describe('ConfirmButton', () => {
         const popover = mountConfirm({ busy: true, confirmLabel: 'Yes, delete' })
         await openPopover(popover.element)
         expect(popover.get('button').attributes('disabled')).toBeDefined()
-        expect(document.activeElement).not.toBe(popover.get('button').element)
+        expect(document.activeElement?.textContent?.trim()).toBe('Yes, delete')
     })
 
     it('confirms from the open question, and empties again when closed', async () => {

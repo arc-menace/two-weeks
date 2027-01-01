@@ -1,7 +1,7 @@
 // The order a search lists its matches in: a same-named item, then names that start with the
 // text, then the rest, each alphabetical unless the caller's order is kept.
 import { mount, type VueWrapper } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import SearchPicker from '../../../src/components/ui/SearchPicker.vue'
 
 const item = (label: string) => ({ id: label, label })
@@ -91,6 +91,19 @@ describe('the order of matches', () => {
     })
 })
 
+describe('while closed', () => {
+    it('ranks nothing when its items change, and each item once when it opens', async () => {
+        const sameName = vi.fn(() => false)
+        mountPicker({ term: 'dat', sameName })
+        await wrapper.setProps({ items: [...ITEMS] })
+        expect(sameName).not.toHaveBeenCalled()
+
+        await input().trigger('focus')
+        expect(listed()).toHaveLength(7)
+        expect(sameName).toHaveBeenCalledTimes(ITEMS.length)
+    })
+})
+
 describe('the Create option', () => {
     it('ends the list when no item has the name typed', async () => {
         mountPicker()
@@ -134,6 +147,19 @@ describe('the highlight', () => {
         expect(listed()).toEqual([])
         await down()
         expect(highlighted()).toBe('Databox')
+    })
+
+    it.each([
+        ['limit', { limit: 3 }],
+        ['keepOrder', { keepOrder: true }],
+        ['allowCreate', { allowCreate: false }],
+        ['sameName', { sameName: () => false }],
+    ])('starts over when %s changes', async (_name, props) => {
+        mountPicker()
+        await search('data')
+        await down()
+        await wrapper.setProps(props)
+        expect(highlighted()).toBe('Data')
     })
 
     it('picks the highlighted match on Enter', async () => {

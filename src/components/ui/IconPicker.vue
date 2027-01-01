@@ -40,10 +40,7 @@
                     :placeholder="$t('ui.iconPicker.searchPlaceholder')"
                 />
 
-                <!-- A grid rather than a list: the name matters far less than the
-                     shape, and every icon in a single column is a scroll nobody
-                     finishes. Every row has its track, but only the cells near the
-                     scroll position are built, each placed in its own row and column. -->
+                <!-- A grid, as the shape matters more than the name; only cells near the scroll position are built. -->
                 <div
                     ref="grid"
                     class="mt-2 grid max-h-[220px] grid-cols-6 gap-1 overflow-y-auto"

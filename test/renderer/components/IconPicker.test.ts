@@ -69,6 +69,7 @@ describe('what is built', () => {
     })
 })
 
+// covers A11Y-7
 describe('the Tab stop', () => {
     const tabStops = () =>
         cells()
@@ -99,6 +100,7 @@ describe('the Tab stop', () => {
     })
 })
 
+// covers A11Y-7
 describe('the keyboard', () => {
     async function openFocused() {
         await openPicker()
