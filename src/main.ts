@@ -14,7 +14,7 @@ import {
 import { startedByCli, withoutCliStart } from './rpc/protocol'
 import { registerIpc } from './main/ipc/ipc'
 import { createServices } from './main/services'
-import { MigrationFailedError } from './main/backup/migrationBackup'
+import { MigrationFailedError, NewerDatabaseError } from './main/backup/migrationBackup'
 import { cancelRestore, RestoreFailedError, settleRestore } from './main/backup/restore'
 import { stopAllRenders } from './main/render/renderDocument'
 import { shutdownAi } from './main/ai/aiTask'
@@ -192,9 +192,15 @@ function openWindow() {
 }
 
 const SHOW_BACKUP_MS = 5000
+const RELEASES_URL = `${REPO_URL}/releases`
 async function showStartFailed(err: unknown) {
     const title = t('dialogs.startFailed.title')
     const error = err instanceof Error ? err.message : String(err)
+    if (err instanceof NewerDatabaseError) {
+        // The updater never starts here either.
+        dialog.showErrorBox(title, t('dialogs.startFailed.newerData', { url: RELEASES_URL }))
+        return
+    }
     let backup: string
     let detail: string
     if (err instanceof MigrationFailedError) {
@@ -203,7 +209,7 @@ async function showStartFailed(err: unknown) {
         detail = t('dialogs.startFailed.updateFailed', {
             error,
             backup,
-            url: `${REPO_URL}/releases`,
+            url: RELEASES_URL,
         })
     } else if (err instanceof RestoreFailedError) {
         backup = err.previous
