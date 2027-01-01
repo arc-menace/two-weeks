@@ -94,6 +94,7 @@ async function interview(
     { opener = 'Interview me', start = copy } = {},
 ) {
     await button(opener).trigger('click')
+    await flushPromises()
     await button('Start interview').trigger('click')
     await flushPromises()
     emit({ type: 'workingCopy', workingCopy: start, changed: [] })
@@ -425,5 +426,84 @@ describe('Awards', () => {
         await interview({ subject: { ...FIELDS, name: '' }, entries: [] })
         expect(button('Save changes').attributes('disabled')).toBeDefined()
         expect(wrapper.text()).toContain('The award needs a name first.')
+    })
+})
+
+// A journal has one of these per saved item and section, and most visits open none.
+describe("A saved item's dialog", () => {
+    const saved: SavedInterview = {
+        id: 'transcript',
+        draft: null,
+        messages: [{ role: 'assistant', text: 'Where did you study?' }],
+        workingCopy: null,
+        startCopy: null,
+        usage: null,
+    }
+    const dialog = () => wrapper.find('dialog')
+
+    beforeEach(() => {
+        useJournalStore().education = [buildEducation({ id: 'edu', school: 'MIT' })]
+        useJournalStore().awards = [buildAward({ id: 'aw', name: 'Best paper' })]
+    })
+
+    it.each([
+        ['Outside work', StandaloneEntriesSection],
+        ['an education', EducationSection],
+        ['an award', AwardSection],
+    ])('is not built for %s until it first opens, and opens as it is built', async (_, section) => {
+        await mountSection(section)
+        expect(dialog().exists()).toBe(false)
+
+        await button('Interview me').trigger('click')
+        await flushPromises()
+        expect(dialog().attributes('open')).toBeDefined()
+    })
+
+    it('stays built once hidden, and opens again with what was typed', async () => {
+        await mountSection(EducationSection)
+        await button('Interview me').trigger('click')
+        await flushPromises()
+        await wrapper.find('#interview-reply').setValue('half an answer')
+        await button('Hide interview').trigger('click')
+        await flushPromises()
+        expect(dialog().attributes('open')).toBeUndefined()
+
+        await button('Interview me').trigger('click')
+        await flushPromises()
+        expect(dialog().attributes('open')).toBeDefined()
+        expect((wrapper.find('#interview-reply').element as HTMLTextAreaElement).value).toBe(
+            'half an answer',
+        )
+    })
+
+    it('is gone with AI turned off, and not back until asked for with AI on again', async () => {
+        const device = useDeviceSettingsStore()
+        await mountSection(EducationSection)
+        await button('Interview me').trigger('click')
+        await flushPromises()
+
+        device.settings = buildDeviceSettings({ aiFeaturesEnabled: false })
+        await flushPromises()
+        expect(dialog().exists()).toBe(false)
+        device.settings = buildDeviceSettings({ aiFeaturesEnabled: true })
+        await flushPromises()
+        expect(dialog().exists()).toBe(false)
+
+        await button('Interview me').trigger('click')
+        await flushPromises()
+        expect(dialog().attributes('open')).toBeDefined()
+    })
+
+    it('shows an unfinished interview found on the page, built only when continued', async () => {
+        api.getOpenInterview.mockImplementation((target) =>
+            Promise.resolve(target.id === 'edu' ? saved : null),
+        )
+        await mountSection(EducationSection)
+        expect(dialog().exists()).toBe(false)
+
+        await button('Continue interview').trigger('click')
+        await flushPromises()
+        expect(dialog().attributes('open')).toBeDefined()
+        expect(dialog().text()).toContain('Where did you study?')
     })
 })

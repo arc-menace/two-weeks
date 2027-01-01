@@ -7,6 +7,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from 'vitest'
 import { closeDb } from '../../src/db'
 import { startClock } from '../../src/db/startClock'
+import { writeTranscript, type InterviewTranscript } from '../../src/main/ai/interviewTranscripts'
 import { readPrompt } from '../../src/main/ai/prompts'
 import { NewerDatabaseError } from '../../src/main/backup/migrationBackup'
 import { GetDeviceIdPrefix } from '../../src/main/device'
@@ -91,6 +92,26 @@ describe('createServices', () => {
         expect(getImageDir()).toBe(paths.imageDir)
         await expect(readPrompt('hello.md')).resolves.toBe('Hello from the prompts folder')
         expect(path.dirname(renderToolPath('typst'))).toBe(paths.renderToolsFolder)
+    })
+
+    it("builds the interview transcripts it installs, on the profile's folder", async () => {
+        const open: InterviewTranscript = {
+            version: 3,
+            id: '3f0c7a52-9d1e-4b1a-8c55-0a1b2c3d4e5f',
+            target: { kind: 'outsideWork', id: null },
+            state: 'open',
+            draft: null,
+            messages: [],
+            workingCopy: null,
+            startCopy: null,
+            usage: null,
+            startedAt: '',
+            updatedAt: '',
+            userEdits: [],
+        }
+        await writeTranscript(open)
+        expect(await services.transcripts.folder.read(open.id)).toMatchObject({ id: open.id })
+        expect(existsSync(path.join(paths.interviewsDir, `${open.id}.json`))).toBe(true)
     })
 
     it('builds the history and document store it installs (sc-683)', () => {

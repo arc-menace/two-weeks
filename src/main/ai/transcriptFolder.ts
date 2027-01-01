@@ -8,6 +8,11 @@ import { writeAtomic } from '../atomicWrite'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
+function nullIfMissing(err: NodeJS.ErrnoException): null {
+    if (err.code === 'ENOENT') return null
+    throw err
+}
+
 export class TranscriptFolder<T extends { updatedAt: string }> {
     private folder: string | null = null
     // Writes to one file run in order, so an older snapshot never lands last.
@@ -54,10 +59,17 @@ export class TranscriptFolder<T extends { updatedAt: string }> {
     }
 
     async read(id: string): Promise<T | null> {
+        return this.load(id).catch(() => null)
+    }
+
+    /** As `read`, but throws when the file is there and the disk won't give it, e.g. locked by another program. */
+    private async load(id: string): Promise<T | null> {
         if (!this.isId(id)) return null
         await this.queues.get(id)
+        const text = await readFile(this.fileOf(id), 'utf8').catch(nullIfMissing)
+        if (text === null) return null
         try {
-            return this.parse(JSON.parse(await readFile(this.fileOf(id), 'utf8')))
+            return this.parse(JSON.parse(text))
         } catch {
             return null
         }
@@ -66,18 +78,24 @@ export class TranscriptFolder<T extends { updatedAt: string }> {
     private async ids() {
         // A file whose first write is still queued isn't in the folder yet.
         await this.settled()
-        try {
-            const names = await readdir(this.dir())
-            return names.filter((n) => n.endsWith('.json')).map((n) => n.slice(0, -'.json'.length))
-        } catch {
-            return []
-        }
+        const names = (await readdir(this.dir()).catch(nullIfMissing)) ?? []
+        return names.filter((n) => n.endsWith('.json')).map((n) => n.slice(0, -'.json'.length))
     }
 
     /** Every readable transcript; unreadable files are skipped, not deleted. */
     async all(): Promise<T[]> {
-        const read = await Promise.all((await this.ids()).map((id) => this.read(id)))
-        return read.filter((t) => t !== null)
+        return (await this.scan()).found
+    }
+
+    /** `all`, and whether the disk gave every file: what it refused may be there on the next read. */
+    async scan(): Promise<{ found: T[]; complete: boolean }> {
+        const ids = await this.ids().catch(() => null)
+        if (!ids) return { found: [], complete: false }
+        const loads = await Promise.allSettled(ids.map((id) => this.load(id)))
+        return {
+            found: loads.flatMap((l) => (l.status === 'fulfilled' && l.value ? [l.value] : [])),
+            complete: loads.every((l) => l.status === 'fulfilled'),
+        }
     }
 
     delete(id: string) {
@@ -89,7 +107,7 @@ export class TranscriptFolder<T extends { updatedAt: string }> {
     async purge(days: number, keep: ReadonlySet<string> = new Set(), now = Date.now()) {
         const cutoff = now - days * DAY_MS
         let count = 0
-        for (const id of await this.ids()) {
+        for (const id of await this.ids().catch(() => [])) {
             if (keep.has(id)) continue
             const transcript = await this.read(id)
             // Unreadable files go by their modified time instead.

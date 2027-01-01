@@ -547,7 +547,16 @@ describe('the Journal', () => {
                     : [],
         })
 
-        /** The Journal with `target`'s interview kept from before. */
+        /** The dialog is built when it is first opened. */
+        async function openInterview(label: string, within = '') {
+            await wrapper
+                .findAll(`${within} button`)
+                .find((b) => b.text() === label)!
+                .trigger('click')
+            await flushPromises()
+        }
+
+        /** The Journal with `target`'s interview kept from before, opened. */
         async function visitWith(target: InterviewTarget) {
             useJournalStore().awards = [buildAward({ id: 'prize', name: 'Prize' })]
             const workingCopy = copyOf(target)
@@ -567,6 +576,7 @@ describe('the Journal', () => {
             )
             api.editInterview.mockResolvedValue({ workingCopy, note: 'You edited it' })
             await visit('/journal')
+            await openInterview('Continue interview')
             const dialog = wrapper.findAllComponents(InterviewDialog).find((d) => {
                 const { kind, id } = d.props('target')
                 return kind === target.kind && id === target.id
@@ -631,6 +641,7 @@ describe('the Journal', () => {
         // covers JRN-AI-43
         it('lets an answer typed before the first reply failed be cleared', async () => {
             await visit('/journal')
+            await openInterview('Interview me', '[data-focus-row="job"]')
             const dialog = wrapper
                 .findAllComponents(InterviewDialog)
                 .find((d) => d.props('target').id === 'job')!

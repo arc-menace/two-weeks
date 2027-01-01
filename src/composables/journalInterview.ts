@@ -53,6 +53,15 @@ export function useJournalInterview(
     const interview = useInterview()
     /** The dialog is showing; hiding it leaves the interview running. */
     const open = ref(false)
+    /** The dialog has shown once. It is built then, not with every item on the page, and kept. */
+    const opened = ref(false)
+    watch(open, (isOpen) => {
+        if (isOpen) opened.value = true
+    })
+    // AI turned off takes the dialog away; turned back on, it waits to be asked for again.
+    watch(aiEnabled, (enabled) => {
+        if (!enabled) open.value = opened.value = false
+    })
     const started = computed(() => interview.status.value !== 'idle')
     const answered = computed(() => interview.messages.value.some((m) => m.role === 'user'))
     const { kind, id } = target()
@@ -109,7 +118,19 @@ export function useJournalInterview(
         await interview.discard()
     }
 
-    return { aiEnabled, interview, open, started, answered, end, finish, discard }
+    return {
+        aiEnabled,
+        interview,
+        // One object across renders, so the item's renders don't reach into the dialog.
+        target: computed(target),
+        open,
+        opened,
+        started,
+        answered,
+        end,
+        finish,
+        discard,
+    }
 }
 
 /**

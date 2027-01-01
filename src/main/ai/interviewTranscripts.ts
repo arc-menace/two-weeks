@@ -48,45 +48,104 @@ function transcriptOf(raw: unknown): InterviewTranscript | null {
     } as InterviewTranscript
 }
 
-const folder = new TranscriptFolder('interviews', isTranscriptId, transcriptOf)
+/** The transcripts' state, built by createServices. One holder, so installing a new one replaces all of it. */
+export type Transcripts = {
+    folder: TranscriptFolder<InterviewTranscript>
+    /** Each open transcript's target by id, so a lookup reads its own target's files, not the folder. */
+    open: Promise<Map<string, InterviewTarget>> | null
+}
 
-/** Called once by main.ts with userData/interviews. */
-export function initTranscripts(dir: string) {
+let current: Transcripts | null = null
+
+/** `dir` is userData/interviews. */
+export function createTranscripts(dir: string): Transcripts {
+    const folder = new TranscriptFolder('interviews', isTranscriptId, transcriptOf)
     folder.init(dir)
+    return { folder, open: null }
+}
+
+export function installTranscripts(transcripts: Transcripts) {
+    current = transcripts
+}
+
+function transcripts() {
+    if (!current) throw new Error('installTranscripts() has not been called')
+    return current
+}
+
+/** Builds and installs a folder's transcripts; for tests. */
+export function initTranscripts(dir: string) {
+    installTranscripts(createTranscripts(dir))
+}
+
+const isOpen = (t: InterviewTranscript) => t.state === 'open'
+
+/** Read from the folder once; lookups that arrive during the read share it. A read the disk refused part
+ *  of answers those only, so the next lookup tries again. */
+function openTargets() {
+    const store = transcripts()
+    if (!store.open) {
+        const reading = store.folder.scan().then(({ found, complete }) => {
+            if (!complete && store.open === reading) store.open = null
+            return new Map(found.filter(isOpen).map((t) => [t.id, t.target]))
+        })
+        store.open = reading
+    }
+    return store.open
+}
+
+/** Puts a write or delete in the index too, after any read of the folder still under way. */
+function indexed(id: string, target: InterviewTarget | null, change: Promise<void>) {
+    const store = transcripts()
+    void store.open
+        ?.then((open) => (target ? open.set(id, target) : open.delete(id)))
+        .catch(() => {})
+    // The file is then not what the index was told, so the next lookup rereads the folder.
+    change.catch(() => (store.open = null))
+    return change
 }
 
 /** Resolves once every write and delete queued so far has finished. */
-export const transcriptsSettled = () => folder.settled()
+export const transcriptsSettled = async () => current?.folder.settled()
 
 export const writeTranscript = (transcript: InterviewTranscript) =>
-    folder.write(transcript.id, transcript)
+    indexed(
+        transcript.id,
+        isOpen(transcript) ? transcript.target : null,
+        transcripts().folder.write(transcript.id, transcript),
+    )
 
-export const readTranscript = (id: string) => folder.read(id)
+export const readTranscript = (id: string) => transcripts().folder.read(id)
 
 const newestFirst = (a: InterviewTranscript, b: InterviewTranscript) =>
     b.updatedAt.localeCompare(a.updatedAt)
 
 /** The newest open transcript for a target. */
 export async function openTranscriptFor(target: InterviewTarget) {
-    const open = (await folder.all())
-        .filter((t) => t.state === 'open' && sameInterviewTarget(t.target, target))
+    const ids = [...(await openTargets())]
+        .filter(([, of]) => sameInterviewTarget(of, target))
+        .map(([id]) => id)
+    const open = (await Promise.all(ids.map(readTranscript)))
+        // The file decides: the index may still name one whose file is gone.
+        .filter((t) => t !== null)
+        .filter((t) => isOpen(t) && sameInterviewTarget(t.target, target))
         .sort(newestFirst)
     return open[0] ?? null
 }
 
 /** A target's finished interviews, newest first. */
 export async function doneTranscriptsFor(target: InterviewTarget) {
-    return (await folder.all())
+    return (await transcripts().folder.all())
         .filter((t) => t.state === 'done' && sameInterviewTarget(t.target, target))
         .sort(newestFirst)
 }
 
-export const deleteTranscript = (id: string) => folder.delete(id)
+export const deleteTranscript = (id: string) => indexed(id, null, transcripts().folder.delete(id))
 
 /** The ids of every transcript of the given items, of one kind or any. */
 export async function transcriptIdsFor(itemIds: ReadonlySet<string>, kind?: InterviewKind) {
     if (itemIds.size === 0) return []
-    return (await folder.all())
+    return (await transcripts().folder.all())
         .filter(({ target }) => target.id !== null && itemIds.has(target.id))
         .filter(({ target }) => !kind || target.kind === kind)
         .map((t) => t.id)
@@ -100,5 +159,8 @@ export async function deleteTranscriptsFor(kind: InterviewKind, ids: ReadonlySet
 }
 
 /** Deletes transcripts not written to in `days` days, except `keep`. Returns how many went. */
-export const purgeTranscripts = (days: number, keep?: ReadonlySet<string>, now?: number) =>
-    folder.purge(days, keep, now)
+export function purgeTranscripts(days: number, keep?: ReadonlySet<string>, now?: number) {
+    const store = transcripts()
+    // The purge deletes in the folder itself, so the next lookup rereads it.
+    return store.folder.purge(days, keep, now).finally(() => (store.open = null))
+}

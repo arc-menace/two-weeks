@@ -266,7 +266,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import {
+    computed,
+    nextTick,
+    onBeforeUnmount,
+    onMounted,
+    ref,
+    shallowRef,
+    useTemplateRef,
+    watch,
+} from 'vue'
 
 import InterviewDraftPanel from './InterviewDraftPanel.vue'
 import AiTraceToggle from '../dev/AiTraceToggle.vue'
@@ -588,4 +597,10 @@ watch(
     },
     { flush: 'post' },
 )
+// A journal item builds it on its first open, which the watch never sees change.
+onMounted(() => {
+    if (!open.value) return
+    dialog.value?.showModal()
+    void pin()
+})
 </script>

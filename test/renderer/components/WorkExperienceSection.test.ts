@@ -92,6 +92,7 @@ const emit = (body: InterviewEventBody) =>
 async function startAndHide({ answer }: { answer: boolean }) {
     await button('Add experience').trigger('click')
     await button('Interview me').trigger('click')
+    await flushPromises()
     await button('Start interview').trigger('click')
     await flushPromises()
     emit({ type: 'text', text: 'What did you work on?' })
@@ -106,6 +107,19 @@ async function startAndHide({ answer }: { answer: boolean }) {
     await flushPromises()
     expect(dialog().element.open).toBe(false)
 }
+
+describe("a saved role's interview dialog", () => {
+    it('is not built until it first opens, and opens as it is built', async () => {
+        useJournalStore().workExperiences = [buildWorkExperience({ id: 'job', title: 'Engineer' })]
+        mountSection()
+        await flushPromises()
+        expect(dialog().exists()).toBe(false)
+
+        await button('Interview me').trigger('click')
+        await flushPromises()
+        expect(dialog().element.open).toBe(true)
+    })
+})
 
 describe('discarding a hidden interview', () => {
     it('stops the session and the button goes back to "Interview me"', async () => {
@@ -127,6 +141,7 @@ describe('discarding a hidden interview', () => {
         mountSection()
         await button('Add experience').trigger('click')
         await button('Interview me').trigger('click')
+        await flushPromises()
         await button('Start interview').trigger('click')
         await flushPromises()
         await wrapper.find('[aria-label="Hide interview"]').trigger('click')
@@ -186,6 +201,7 @@ describe('discarding a hidden interview', () => {
         await button('Add experience').trigger('click')
         await wrapper.find('#experience-new-title').setValue('Staff Engineer')
         await button('Interview me').trigger('click')
+        await flushPromises()
         await button('Start interview').trigger('click')
         await flushPromises()
         emit({ type: 'text', text: 'What did you work on?' })
@@ -252,6 +268,7 @@ describe('applying the interview while a highlight is open (sc-511)', () => {
 
     async function interviewOnce() {
         await button('Interview me').trigger('click')
+        await flushPromises()
         await button('Start interview').trigger('click')
         await flushPromises()
         emit({ type: 'workingCopy', workingCopy: COPY, changed: [] })
@@ -375,6 +392,7 @@ describe('filling the form again with another company (sc-445)', () => {
 
     async function fill(companyName: string) {
         await button('Interview me').trigger('click')
+        await flushPromises()
         await button('Start interview').trigger('click')
         await flushPromises()
         emit({ type: 'workingCopy', workingCopy: copyAt(companyName), changed: [] })
@@ -435,6 +453,7 @@ describe('filling the form again with another company (sc-445)', () => {
         mountSection()
         await button('Add experience').trigger('click')
         await button('Interview me').trigger('click')
+        await flushPromises()
         await button('Start interview').trigger('click')
         await flushPromises()
         emit({ type: 'workingCopy', workingCopy: copyAt('Acme'), changed: [] })
@@ -533,6 +552,7 @@ describe("a saved job's interview open across an undo (sc-742)", () => {
     it('writes only what it changed, on top of the job as the undo left it', async () => {
         mountSection()
         await button('Interview me').trigger('click')
+        await flushPromises()
         await button('Start interview').trigger('click')
         await flushPromises()
         emit({ type: 'workingCopy', workingCopy: START, changed: [] })
