@@ -28,6 +28,25 @@ describe('the registry', () => {
         expect(new Set(ICON_NAMES).size).toBe(ICON_NAMES.length)
     })
 
+    it('resolves every name to a component, and to the same one each time', () => {
+        for (const name of ICON_NAMES) {
+            const component = iconComponent(name)
+            expect(component, name).toBeTypeOf('function')
+            expect(iconComponent(name), name).toBe(component)
+            expect(ICONS[name], name).toBe(component)
+        }
+    })
+
+    it('gives each icon its own component', () => {
+        expect(new Set(ICON_NAMES.map((name) => ICONS[name])).size).toBe(ICON_NAMES.length)
+    })
+
+    it('reads as a plain map of its icons, though each is made on first use', () => {
+        expect('gear' in ICONS).toBe(true)
+        expect('no-such-icon' in ICONS).toBe(false)
+        expect(Object.entries(ICONS).find(([name]) => name === 'gear')?.[1]).toBe(ICONS.gear)
+    })
+
     it('holds components that render an svg', () => {
         const wrapper = mount(ICONS.gear)
         expect(wrapper.find('svg').exists()).toBe(true)

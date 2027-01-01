@@ -18,18 +18,30 @@ function iconFor(viewBox: string, body: string): FunctionalComponent {
     return icon
 }
 
-/** Icon name (the file's basename, no extension) -> component. No prototype,
+// Made on first lookup and kept: a page shows a handful of the ~2,000, and making all of them held up startup
+const made = Object.create(null) as Record<string, Component>
+
+function lookUp(name: string | symbol): Component | undefined {
+    if (typeof name !== 'string' || !Object.hasOwn(icons, name)) return undefined
+    const { viewBox, body } = icons[name]
+    return (made[name] ??= iconFor(viewBox, body))
+}
+
+/** Icon name (the file's basename, no extension) -> component. Own names only,
  *  so a stored name like "constructor" finds nothing. */
-export const ICONS: Record<string, Component | undefined> = Object.assign(
-    Object.create(null) as Record<string, Component>,
-    Object.fromEntries(
-        Object.entries(icons).map(([name, { viewBox, body }]) => [name, iconFor(viewBox, body)]),
-    ),
-)
+export const ICONS: Record<string, Component | undefined> = new Proxy(made, {
+    get: (_, name) => lookUp(name),
+    has: (_, name) => lookUp(name) !== undefined,
+    ownKeys: () => Object.keys(icons),
+    getOwnPropertyDescriptor(_, name) {
+        const value = lookUp(name)
+        return value && { value, writable: true, enumerable: true, configurable: true }
+    },
+})
 
 /** Sorted so the picker's list is stable between builds — the folder's own order
  *  is the filesystem's. */
-export const ICON_NAMES: string[] = Object.keys(ICONS).sort()
+export const ICON_NAMES: string[] = Object.keys(icons).sort()
 
 /** Null for an unset name, and for one naming an icon that is no longer
  *  vendored — a stored icon name outlives the file it points at. */

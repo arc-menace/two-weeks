@@ -144,8 +144,9 @@ journal section) is itself slow; later visits mount directly so there is no flas
 frames, so there the page mounts without the wait. The route has already
 switched by the time a chunk can fail, so the wrapper shows `PageLoadError` with a retry rather than leaving
 the skeleton up or keeping the old page. Chunks are fetched one by
-one in idle time once the splash ends (`prefetchPages`), not at startup, since eager imports held first
-paint. Monaco isn't prefetched: evaluating it blocks for long enough to jank whatever the user is doing, so
+one in idle time once the data is loaded and the splash's logo has stopped moving (`prefetchPages`), not at
+startup, since eager imports held first paint, and not after the splash's hold, which is a second of idle
+time before the first click. Monaco isn't prefetched: evaluating it blocks for long enough to jank whatever the user is doing, so
 the Resumes editor area has its own skeleton instead. That skeleton draws as many tabs as are stored
 (`documentTabsHint.ts`, read from localStorage without loading the page) and stays up through the restore,
 or is the empty state when none are stored, so a visit never flashes placeholders that turn into nothing. Leave guards still work from inside the wrapper

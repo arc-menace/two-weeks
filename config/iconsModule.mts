@@ -28,6 +28,13 @@ export function parseIcon(file: string, svg: string): IconData {
     return { viewBox, body }
 }
 
+/** The module's source. JSON.parse of a string, which V8 reads faster than the same data as an object literal. */
+export function iconsSource(icons: Record<string, IconData>): string {
+    // Single-quoted, so the markup's many double quotes need only JSON's own escape
+    const json = JSON.stringify(icons).replace(/[\\']/g, '\\$&')
+    return `export default JSON.parse('${json}')`
+}
+
 export function iconsModule(dir: string): Plugin {
     const folder = path.resolve(dir)
     return {
@@ -43,7 +50,7 @@ export function iconsModule(dir: string): Plugin {
                 this.addWatchFile(full)
                 icons[file.slice(0, -'.svg'.length)] = parseIcon(file, readFileSync(full, 'utf8'))
             }
-            return `export default ${JSON.stringify(icons)}`
+            return iconsSource(icons)
         },
         configureServer(server) {
             // addWatchFile covers edits; an added or removed file changes the set itself

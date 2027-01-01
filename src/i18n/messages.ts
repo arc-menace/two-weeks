@@ -12,14 +12,16 @@ type Tree = { [key: string]: string | Tree }
 const english: Catalog = en
 
 /** A translation's catalog. A message it lacks shows in English, so new English text can land first. */
-type Translation<T = Catalog> = {
+export type Translation<T = Catalog> = {
     [K in keyof T]?: T[K] extends string ? string : Translation<T[K]>
 }
 
 export const messages: { en: Catalog } & Partial<Record<Locale, Translation>> = { en: english }
 
-/** Adds the translations. Apart from this module, since the site bundles it and needs only English. */
-export function registerTranslations(translations: Record<Exclude<Locale, 'en'>, Translation>) {
+/** Adds translations. Apart from this module, since the site bundles it and needs only English. */
+export function registerTranslations(
+    translations: Partial<Record<Exclude<Locale, 'en'>, Translation>>,
+) {
     Object.assign(messages, translations)
 }
 

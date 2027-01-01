@@ -63,6 +63,7 @@
             <SplashScreen
                 v-else-if="startup !== 'ready'"
                 :ready="startup === 'revealing'"
+                @revealed="logoRevealed = true"
                 @finished="startup = 'ready'"
             />
             <RouterView v-else />
@@ -121,10 +122,11 @@ onMounted(async () => {
     startup.value = 'revealing'
 })
 
-// Once the splash is gone, so the downloads don't compete with the first paint.
+// Once the data is in and the logo has stopped moving, so the chunks compete with neither; the hold after is idle.
+const logoRevealed = ref(false)
 watch(
-    () => startup.value === 'ready',
-    (isReady) => isReady && prefetchPages(),
+    () => logoRevealed.value && (startup.value === 'revealing' || startup.value === 'ready'),
+    (canPrefetch) => canPrefetch && prefetchPages(),
     { once: true },
 )
 
