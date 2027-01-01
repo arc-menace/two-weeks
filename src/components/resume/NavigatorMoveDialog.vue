@@ -5,14 +5,14 @@
         :aria-labelledby="titleId"
         closedby="any"
         class="bg-raised text-ink rounded-card shadow-card m-auto w-[min(22rem,90vw)] border-0 p-0 backdrop:bg-black/40"
-        @close="emit('close')"
+        @close="onClose"
     >
-        <div v-if="request" class="flex flex-col gap-3 p-4">
+        <div v-if="shown" class="flex flex-col gap-3 p-4">
             <h2 :id="titleId" class="text-ink m-0 truncate text-base font-semibold">
-                {{ $t('resume.navigatorMoveDialog.title', { name: request.name }) }}
+                {{ $t('resume.navigatorMoveDialog.title', { name: shown.name }) }}
             </h2>
             <ul class="m-0 flex max-h-[50vh] list-none flex-col gap-0.5 overflow-y-auto p-0">
-                <li v-for="target in request.targets" :key="target.folder?.id ?? ''">
+                <li v-for="target in shown.targets" :key="target.folder?.id ?? ''">
                     <button
                         type="button"
                         class="text-ink-soft hover:bg-paper flex w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-md border-none bg-transparent py-1.5 pe-2 text-start text-sm disabled:cursor-default disabled:hover:bg-transparent"
@@ -27,7 +27,7 @@
                             aria-hidden="true"
                         />
                         <span class="min-w-0 flex-1 truncate">{{
-                            target.folder?.name ?? request.topName
+                            target.folder?.name ?? shown.topName
                         }}</span>
                         <span v-if="target.current" class="text-ink-faint flex-none text-xs">{{
                             $t('resume.navigatorMoveDialog.current')
@@ -47,7 +47,8 @@
 <script setup lang="ts">
 // "Move to…" in the Documents panel (sc-432): the folders a row can go into, for
 // filing it without dragging. The navigator works out the list and does the move.
-import { useId, useTemplateRef, watch } from 'vue'
+import { shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { afterFade } from '../../composables/afterFade'
 import { indent } from '../../composables/documentNavigator'
 import { folderShade } from '../../composables/statusColor'
 import IconFolder from '../../assets/icons/folder.svg?component'
@@ -67,11 +68,19 @@ const emit = defineEmits<{
 const titleId = useId()
 
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
+/** The request, kept until the dialog has faded out. */
+const shown = shallowRef(props.request)
 watch(
     () => props.request,
     (request) => {
+        if (request) shown.value = request
         if (request && !dialog.value?.open) dialog.value?.showModal()
         else if (!request && dialog.value?.open) dialog.value.close()
     },
 )
+
+function onClose() {
+    emit('close')
+    afterFade(dialog.value, () => (shown.value = null))
+}
 </script>

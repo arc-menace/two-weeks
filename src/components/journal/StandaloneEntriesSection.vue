@@ -28,32 +28,40 @@
             />
         </template>
 
-        <div
-            v-if="draft || journalStore.standaloneEntries.length > 0"
-            class="bg-card rounded-card shadow-card flex flex-col gap-2 p-5"
-        >
-            <JournalEntryItem
-                v-for="entry in journalStore.standaloneEntries"
-                :key="entry.id"
-                :entry="entry"
-            />
-            <div v-if="draft" class="border-brand-500 rounded-lg border-[1px] border-solid p-4">
-                <JournalEntryForm
-                    v-model="draft"
-                    id-prefix="standalone-new-entry"
-                    :saving="saving"
-                    :error="error"
-                    @save="save"
-                    @cancel="cancel"
-                />
+        <SwapTransition>
+            <!-- Each row carries the space under it, so it slides in and out with the row; the
+                 bottom padding is short by the last one's. -->
+            <div
+                v-if="draft || journalStore.standaloneEntries.length > 0"
+                class="bg-card rounded-card shadow-card flex flex-col p-5 pb-3"
+            >
+                <TransitionGroup name="tw-reveal" tag="div" class="flex flex-col">
+                    <div v-for="entry in journalStore.standaloneEntries" :key="entry.id">
+                        <JournalEntryItem :entry="entry" class="mb-2" />
+                    </div>
+                </TransitionGroup>
+                <Transition name="tw-reveal">
+                    <div v-if="draft">
+                        <div class="border-brand-500 mb-2 rounded-lg border-[1px] border-solid p-4">
+                            <JournalEntryForm
+                                v-model="draft"
+                                id-prefix="standalone-new-entry"
+                                :saving="saving"
+                                :error="error"
+                                @save="save"
+                                @cancel="cancel"
+                            />
+                        </div>
+                    </div>
+                </Transition>
             </div>
-        </div>
-        <div
-            v-else
-            class="bg-card rounded-card shadow-card text-ink-soft px-5 py-8 text-center text-sm"
-        >
-            {{ $t('journal.standaloneEntriesSection.empty') }}
-        </div>
+            <div
+                v-else
+                class="bg-card rounded-card shadow-card text-ink-soft px-5 py-8 text-center text-sm"
+            >
+                {{ $t('journal.standaloneEntriesSection.empty') }}
+            </div>
+        </SwapTransition>
         <p v-if="interviewError" role="alert" class="text-danger mt-2 text-sm">
             {{ interviewError }}
         </p>
@@ -86,6 +94,7 @@ import {
 } from '../../shared/ai'
 import { useJournalStore } from '../../store/journal'
 import AddButton from '../ui/AddButton.vue'
+import SwapTransition from '../ui/SwapTransition.vue'
 
 const TARGET: InterviewTarget = { kind: 'outsideWork', id: null }
 

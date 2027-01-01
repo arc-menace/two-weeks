@@ -65,45 +65,48 @@
 
             <!-- A manual popover like SelectField's, so a modal <dialog> neither clips
                  nor scrolls to fit it. -->
-            <ul
-                v-if="listShown"
-                :id="`${id}-list`"
-                ref="list"
-                popover="manual"
-                role="listbox"
-                class="tw-search-list bg-paper border-line rounded-card shadow-card m-0 max-h-64 list-none overflow-y-auto border-[1px] border-solid p-1"
-                :style="{ positionAnchor: anchorName }"
-            >
-                <li
-                    v-for="(option, index) in options"
-                    :id="`${id}-option-${index}`"
-                    :key="option.kind === 'item' ? option.item.id : '__create'"
-                    role="option"
-                    :aria-selected="index === active"
-                    class="text-ink flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm"
-                    :class="index === active ? 'bg-brand-50' : ''"
-                    @mousedown.prevent="choose(option)"
-                    @mouseenter="active = index"
+            <Transition name="tw-pop">
+                <ul
+                    v-if="listShown"
+                    :id="`${id}-list`"
+                    ref="list"
+                    popover="manual"
+                    role="listbox"
+                    class="tw-pop tw-search-list bg-paper border-line rounded-card shadow-card m-0 max-h-64 list-none overflow-y-auto border-[1px] border-solid p-1"
+                    :style="{ positionAnchor: anchorName }"
+                    @beforetoggle="markPopoverSide"
                 >
-                    <template v-if="option.kind === 'item'">
-                        <slot name="icon" :item="option.item" />
-                        <span class="min-w-0 truncate">{{ option.item.label }}</span>
-                        <span v-if="option.item.note" class="text-ink-faint flex-none text-xs">
-                            {{ option.item.note }}
-                        </span>
-                        <span
-                            v-if="option.item.detail"
-                            class="text-ink-faint ms-auto truncate text-xs"
-                        >
-                            {{ option.item.detail }}
-                        </span>
-                    </template>
-                    <template v-else>
-                        <IconPlus class="text-brand-600 h-3 w-3" aria-hidden="true" />
-                        <span>{{ $t('ui.searchPicker.create', { name: term.trim() }) }}</span>
-                    </template>
-                </li>
-            </ul>
+                    <li
+                        v-for="(option, index) in options"
+                        :id="`${id}-option-${index}`"
+                        :key="option.kind === 'item' ? option.item.id : '__create'"
+                        role="option"
+                        :aria-selected="index === active"
+                        class="text-ink flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm"
+                        :class="index === active ? 'bg-brand-50' : ''"
+                        @mousedown.prevent="choose(option)"
+                        @mouseenter="active = index"
+                    >
+                        <template v-if="option.kind === 'item'">
+                            <slot name="icon" :item="option.item" />
+                            <span class="min-w-0 truncate">{{ option.item.label }}</span>
+                            <span v-if="option.item.note" class="text-ink-faint flex-none text-xs">
+                                {{ option.item.note }}
+                            </span>
+                            <span
+                                v-if="option.item.detail"
+                                class="text-ink-faint ms-auto truncate text-xs"
+                            >
+                                {{ option.item.detail }}
+                            </span>
+                        </template>
+                        <template v-else>
+                            <IconPlus class="text-brand-600 h-3 w-3" aria-hidden="true" />
+                            <span>{{ $t('ui.searchPicker.create', { name: term.trim() }) }}</span>
+                        </template>
+                    </li>
+                </ul>
+            </Transition>
         </div>
         <p v-if="error" :id="`${id}-error`" class="text-danger mt-1 text-xs">{{ error }}</p>
     </div>
@@ -117,6 +120,7 @@ import { computed, nextTick, onMounted, ref, useId, useTemplateRef, watch } from
 
 import IconPlus from '../../assets/icons/plus.svg?component'
 import IconXmark from '../../assets/icons/xmark.svg?component'
+import { markPopoverSide } from '../../composables/popoverSide'
 import { compareText } from '../../i18n'
 
 type PickerItem = {

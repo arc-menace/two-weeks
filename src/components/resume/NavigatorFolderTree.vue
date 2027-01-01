@@ -1,5 +1,5 @@
 <template>
-    <template v-for="node in level.folders" :key="node.folder.id">
+    <div v-for="node in level.folders" :key="node.folder.id" class="flex flex-none flex-col">
         <NavigatorFolderRow
             :data-focus-row="node.folder.id"
             :name="node.folder.name"
@@ -22,17 +22,14 @@
             @dragleave="tree.dragLeave(node.folder.id, $event)"
             @drop="tree.drop(node.folder.id, $event)"
         />
-        <NavigatorFolderTree
-            v-if="!tree.isCollapsed(node.folder.id)"
-            :level="node"
-            :depth="depth + 1"
-            :tree="tree"
-        >
-            <template #item="slot">
-                <slot name="item" v-bind="slot" />
-            </template>
-        </NavigatorFolderTree>
-    </template>
+        <NavigatorReveal :open="!tree.isCollapsed(node.folder.id)" :animate="tree.animate">
+            <NavigatorFolderTree :level="node" :depth="depth + 1" :tree="tree">
+                <template #item="slot">
+                    <slot name="item" v-bind="slot" />
+                </template>
+            </NavigatorFolderTree>
+        </NavigatorReveal>
+    </div>
     <template v-for="item in level.items" :key="tree.keyOf(item)">
         <slot name="item" :item="item" :depth="depth" />
     </template>
@@ -44,6 +41,7 @@
 import type { NavigatorTreeLevel } from '../../composables/documentNavigator'
 import { MAX_FOLDER_DEPTH } from '../../shared/navigatorFolders'
 import NavigatorFolderRow from './NavigatorFolderRow.vue'
+import NavigatorReveal from './NavigatorReveal.vue'
 import type { FolderTreeController } from './folderTreeController'
 
 defineProps<{

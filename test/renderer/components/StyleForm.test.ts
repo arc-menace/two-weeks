@@ -618,7 +618,17 @@ describe('the font list', () => {
         expect(wrapper.find(`[id="${fieldId('Font')}-list"]`).text()).toBe('No matches')
         await select('Font').trigger('keydown', { key: 'Escape' })
         expect(shown('Font')).toBe('Style default')
+        await select('Font').trigger('click')
         expect(optionLabels('Font')).toEqual(['Style default', ...FONTS])
+    })
+
+    it('opens and closes from the caret', async () => {
+        await mountForm()
+        const caret = wrapper.find(`[id="${fieldId('Font')}"] + span`)
+        await caret.trigger('mousedown', { button: 0 })
+        expect(select('Font').attributes('aria-expanded')).toBe('true')
+        await caret.trigger('mousedown', { button: 0 })
+        expect(select('Font').attributes('aria-expanded')).toBe('false')
     })
 
     it("doesn't copy a font the list already has", async () => {
