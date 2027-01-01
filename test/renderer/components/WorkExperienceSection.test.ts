@@ -5,7 +5,11 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import WorkExperienceSection from '../../../src/components/journal/WorkExperienceSection.vue'
 import WorkExperienceForm from '../../../src/components/journal/WorkExperienceForm.vue'
-import type { InterviewEventBody, InterviewWorkingCopy } from '../../../src/shared/ai'
+import type {
+    InterviewEventBody,
+    InterviewWorkingCopy,
+    SavedInterview,
+} from '../../../src/shared/ai'
 import { useCompanyStore } from '../../../src/store/companies'
 import { useDeviceSettingsStore } from '../../../src/store/deviceSettings'
 import { useJournalStore } from '../../../src/store/journal'
@@ -14,6 +18,7 @@ import {
     buildAiProvider,
     buildCompany,
     buildDeviceSettings,
+    buildJournalEntry,
     buildWorkExperience,
 } from '../helpers/models'
 import { usePiniaPerTest } from '../helpers/pinia'
@@ -86,6 +91,7 @@ const emit = (body: InterviewEventBody) =>
 async function startAndHide({ answer }: { answer: boolean }) {
     await button('Add experience').trigger('click')
     await button('Interview me').trigger('click')
+    await flushPromises()
     await button('Start interview').trigger('click')
     await flushPromises()
     emit({ type: 'text', text: 'What did you work on?' })
@@ -121,6 +127,7 @@ describe('discarding a hidden interview', () => {
         mountSection()
         await button('Add experience').trigger('click')
         await button('Interview me').trigger('click')
+        await flushPromises()
         await button('Start interview').trigger('click')
         await flushPromises()
         await wrapper.find('[aria-label="Hide interview"]').trigger('click')
@@ -178,6 +185,7 @@ describe('discarding a hidden interview', () => {
         await button('Add experience').trigger('click')
         await wrapper.find('#experience-new-title').setValue('Staff Engineer')
         await button('Interview me').trigger('click')
+        await flushPromises()
         await button('Start interview').trigger('click')
         await flushPromises()
         emit({ type: 'text', text: 'What did you work on?' })
@@ -244,6 +252,7 @@ describe('applying the interview while a highlight is open (sc-511)', () => {
 
     async function interviewOnce() {
         await button('Interview me').trigger('click')
+        await flushPromises()
         await button('Start interview').trigger('click')
         await flushPromises()
         emit({ type: 'workingCopy', workingCopy: COPY, changed: [] })
@@ -367,6 +376,7 @@ describe('filling the form again with another company (sc-445)', () => {
 
     async function fill(companyName: string) {
         await button('Interview me').trigger('click')
+        await flushPromises()
         await button('Start interview').trigger('click')
         await flushPromises()
         emit({ type: 'workingCopy', workingCopy: copyAt(companyName), changed: [] })
@@ -427,6 +437,7 @@ describe('filling the form again with another company (sc-445)', () => {
         mountSection()
         await button('Add experience').trigger('click')
         await button('Interview me').trigger('click')
+        await flushPromises()
         await button('Start interview').trigger('click')
         await flushPromises()
         emit({ type: 'workingCopy', workingCopy: copyAt('Acme'), changed: [] })
@@ -448,5 +459,109 @@ describe('filling the form again with another company (sc-445)', () => {
         await button('Interview me').trigger('click')
         expect(wrapper.find('#interview-title').text()).toBe('Interview: Engineer at Initech')
         expect(api.createCompany).not.toHaveBeenCalled()
+    })
+})
+
+// covers JRN-AI-42
+describe("a saved job's interview open across an undo (sc-742)", () => {
+    const entry = (id: string, description: string) => ({
+        id,
+        type: 'project',
+        title: id,
+        startMonth: null,
+        endMonth: null,
+        description,
+        keyMetrics: [],
+        tags: [],
+    })
+    /** The job with what a resume import wrote, or as its undo leaves it. */
+    const jobWith = (text: string) =>
+        buildWorkExperience({
+            id: 'job',
+            title: 'Engineer',
+            company: null,
+            startMonth: '2020-01',
+            endMonth: '2022-01',
+            description: text,
+            tags: [],
+            entries: ['billing', 'search'].map((id) => buildJournalEntry(entry(id, text))),
+        })
+    const copyWith = (
+        title: string,
+        entries: InterviewWorkingCopy['entries'],
+    ): InterviewWorkingCopy => ({
+        subject: {
+            title,
+            companyName: null,
+            startMonth: '2020-01',
+            endMonth: '2022-01',
+            current: false,
+            description: 'imported',
+            tags: [],
+        },
+        entries,
+    })
+    const billing = { ref: 'entry-1', ...entry('billing', 'imported') }
+    const search = { ref: 'entry-2', ...entry('search', 'imported') }
+    const START = copyWith('Engineer', [billing, search])
+    const DONE = copyWith('Lead', [{ ...billing, title: 'Billing v2', updated: true }, search])
+
+    async function undoThenSave() {
+        useJournalStore().workExperiences = [jobWith('before')]
+        await flushPromises()
+        await button('Save changes').trigger('click')
+        await flushPromises()
+
+        const input = api.saveWorkExperienceWithEntries.mock.calls[0][0]
+        expect(input.experience).toMatchObject({ id: 'job', title: 'Lead', description: 'before' })
+        // The entry the interview left alone isn't written at all.
+        expect(input.updated).toEqual([
+            expect.objectContaining({
+                id: 'billing',
+                title: 'Billing v2',
+                description: 'before',
+            }),
+        ])
+    }
+
+    beforeEach(() => {
+        api.saveWorkExperienceWithEntries.mockResolvedValue({
+            experience: jobWith('before'),
+            createdIds: [],
+            removedIds: [],
+        })
+        useJournalStore().workExperiences = [jobWith('imported')]
+    })
+
+    it('writes only what it changed, on top of the job as the undo left it', async () => {
+        mountSection()
+        await button('Interview me').trigger('click')
+        await flushPromises()
+        await button('Start interview').trigger('click')
+        await flushPromises()
+        emit({ type: 'workingCopy', workingCopy: START, changed: [] })
+        emit({ type: 'workingCopy', workingCopy: DONE, changed: ['subject', 'entry-1'] })
+        emit({ type: 'text', text: 'Anything else?' })
+        emit({ type: 'turnEnd' })
+        await flushPromises()
+        await undoThenSave()
+    })
+
+    it('does so after coming back from disk too', async () => {
+        const saved = {
+            id: 'transcript',
+            draft: null,
+            messages: [{ role: 'assistant', text: 'Hi' }],
+            workingCopy: DONE,
+            startCopy: START,
+            usage: null,
+        } satisfies SavedInterview
+        api.getOpenInterview.mockImplementation((target) =>
+            Promise.resolve(target.id === 'job' ? saved : null),
+        )
+        mountSection()
+        await flushPromises()
+        await button('Continue interview').trigger('click')
+        await undoThenSave()
     })
 })

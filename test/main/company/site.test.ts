@@ -220,6 +220,133 @@ describe('about and careers pages', () => {
         expect(web.requested).toEqual([HOME, 'https://acme.com/about'])
     })
 
+    const aboutOf = async (body: string) => {
+        fakeWeb({
+            [HOME]: html('<body><a href="/about">About</a></body>'),
+            'https://acme.com/about': html(`<body><main>${body}</main></body>`),
+        })
+        return (await read()).site?.about
+    }
+
+    // ashbyhq.com/story numbers its list this way.
+    it('reads a paragraph in a list item once, without the number beside it', async () => {
+        expect(
+            await aboutOf(
+                `<ul><div><li><span>1</span><p>${sentence(1)}</p></li>
+                <li><span>2</span><p>${sentence(2)}</p></li></div></ul>`,
+            ),
+        ).toBe(`${sentence(1)}\n\n${sentence(2)}`)
+    })
+
+    it('reads an item of short paragraphs as one, and a line break as a space', async () => {
+        const ending = 'even when it costs us the whole sale.'
+        expect(
+            await aboutOf(
+                `<ul><li><p>Integrity comes first.</p><p>We tell customers what we know, ${ending}</p></li></ul>
+                <p>${sentence(1)}<br>We are based in Ohio.</p>`,
+            ),
+        ).toBe(
+            `Integrity comes first. We tell customers what we know, ${ending}\n\n${sentence(1)} We are based in Ohio.`,
+        )
+    })
+
+    it('keeps the text an item has of its own beside a nested list', async () => {
+        expect(
+            await aboutOf(`<ul><li>${sentence(1)}<ul><li>${sentence(2)}</li></ul></li></ul>`),
+        ).toBe(`${sentence(1)}\n\n${sentence(2)}`)
+    })
+
+    // trueanomaly.space/about-us heads each bio with the name, then the job title.
+    it.each([
+        'CEO and Co-Founder',
+        'Chief Engineer and Co-Founder',
+        'Chief Operating Officer',
+        'Senior Vice President, Space Defense',
+        'VP of Engineering',
+        'VP of Sales and Marketing',
+        'Co-founder & CEO',
+        'Chief R&D Officer and President',
+        'Vice President of Engineering, EMEA',
+        'VP of Product & Design, CTO and Co-Founder',
+    ])('skips the bio under "%s", up to the next heading', async (title) => {
+        expect(
+            await aboutOf(
+                `<h2>Jo Bloggs</h2><h2>${title}</h2><p>${sentence(1)}</p><p>${sentence(2)}</p>
+                <h2>Our mission</h2><p>${sentence(3)}</p>`,
+            ),
+        ).toBe(sentence(3))
+    })
+
+    it.each([
+        "Our founder's story",
+        'A letter from Jo Bloggs, CEO',
+        'Founder of modern scheduling',
+    ])('keeps what is under "%s"', async (heading) => {
+        expect(await aboutOf(`<h2>${heading}</h2><p>${sentence(1)}</p>`)).toBe(sentence(1))
+    })
+
+    // Under the length cap, each took over 100 ms while the parts of a title could overlap.
+    it('reads headings built to make the job title match backtrack', async () => {
+        const headings = `<h2>${'vp of a / '.repeat(14)}!</h2>`.repeat(100)
+        const start = performance.now()
+        expect(await aboutOf(`${headings}<p>${sentence(1)}</p>`)).toBe(sentence(1))
+        expect(performance.now() - start).toBeLessThan(3000)
+    })
+
+    it('does not take a heading too long for a job title as one', async () => {
+        const heading = `CEO${' and CEO'.repeat(20)}`
+        expect(await aboutOf(`<h2>${heading}</h2><p>${sentence(1)}</p>`)).toBe(sentence(1))
+    })
+
+    it.each([
+        ['a name heading', '<h3>Jo Bloggs</h3><h4>CEO</h4>'],
+        ['a name that is not a heading', '<strong>Jo Bloggs</strong><h4>CEO</h4>'],
+        ['the title above the name', '<h4>CEO</h4><h3>Jo Bloggs</h3>'],
+    ])('leaves out bios in list cards with %s, and keeps what follows', async (_, head) => {
+        expect(
+            await aboutOf(
+                `<ul><li>${head}<p>${sentence(1)}</p></li><li>${head}<p>${sentence(2)}</p></li></ul>
+                <p>${sentence(3)}</p>`,
+            ),
+        ).toBe(sentence(3))
+    })
+
+    it('leaves out a list inside a bio card, and keeps the item the cards are in', async () => {
+        expect(
+            await aboutOf(
+                `<ul><li><h2>Leadership</h2><p>${sentence(1)}</p>
+                <ul><li><h3>Jo Bloggs</h3><h4>CEO</h4><ul><li>${sentence(2)}</li></ul></li></ul></li>
+                <li>${sentence(3)}</li></ul>`,
+            ),
+        ).toBe(`Leadership ${sentence(1)}\n\n${sentence(3)}`)
+    })
+
+    it('keeps items with a heading and text, with a space between them', async () => {
+        expect(
+            await aboutOf(
+                `<ol><li><h3>Integrity</h3><p>${sentence(1)}</p></li>
+                <li><span>2</span><h3>Care</h3><p>${sentence(2)}</p></li></ol>`,
+            ),
+        ).toBe(`Integrity ${sentence(1)}\n\nCare ${sentence(2)}`)
+    })
+
+    it('keeps the company text above a bio in the same item', async () => {
+        expect(
+            await aboutOf(
+                `<ul><li><h2>Our story</h2><p>${sentence(1)}</p>
+                <h3>Jo Bloggs</h3><h4>CEO</h4><p>${sentence(2)}</p></li></ul>`,
+            ),
+        ).toBe(`Our story ${sentence(1)}`)
+    })
+
+    it('skips a list under a job title that is outside it', async () => {
+        expect(
+            await aboutOf(
+                `<h2>CEO</h2><ul><li><h3>Background</h3><p>${sentence(1)}</p></li></ul><h2>Our mission</h2><p>${sentence(2)}</p>`,
+            ),
+        ).toBe(sentence(2))
+    })
+
     it('caps the about prose', async () => {
         const many = Array.from({ length: 40 }, (_, i) => `<p>${sentence(i)}</p>`).join('')
         fakeWeb({

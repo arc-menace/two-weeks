@@ -42,6 +42,7 @@ const saved = (withReply: boolean): SavedInterview => ({
     draft: null,
     messages: withReply ? [{ role: 'assistant', text: 'Hello' }] : [{ role: 'note', text: 'n' }],
     workingCopy: COPY,
+    startCopy: null,
     usage: null,
 })
 

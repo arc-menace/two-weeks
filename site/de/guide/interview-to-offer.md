@@ -70,6 +70,8 @@ Wenn das Unternehmen mit einer neuen Zahl zurückkommt, füge noch ein Ereignis 
 Gehalt hinzu. „Gehalt im Verlauf“ unter der Zeitleiste stellt dann die Anzeige, das Angebot, dein Gegenangebot
 und das neue Angebot nebeneinander.
 
+![Die Gehaltstabelle: Grundgehalt und Jahresgehalt der Anzeige, des Angebots, deines Gegenangebots und des neuen Angebots in Spalten.](shot:pay-over-time)
+
 ## 7. Entscheiden {#_7-decide}
 
 Das Gehalt ist nur ein Teil der Entscheidung. Klicke auf „Vorteil hinzufügen“ oder „Nachteil hinzufügen“ für
@@ -78,9 +80,11 @@ Vorteile minus die der Nachteile.
 
 Wenn mehrere Jobs im Rennen sind, vergleiche sie auf der Seite „Bewerbungen“:
 
-- Zieh den Tab einer Bewerbung auf „Ablegen, um nebeneinander zu öffnen“, um zwei oder drei zusammen zu lesen.
+- Zieh die Karte oder den Tab einer Bewerbung auf „Ablegen, um nebeneinander zu öffnen“, um zwei oder drei zusammen zu lesen.
 - Sortiere nach „Gehalt“, um sie nach Jahresgehalt zu ordnen, oder nach „Vor-/Nachteile“, um sie nach Punktzahl
   zu ordnen.
+
+![Clip: Eine Karte wird aus der Liste an den rechten Rand gezogen, und die Bewerbung öffnet sich neben der Bewerbung, die schon offen ist.](clip:side-by-side)
 
 ## 8. Zusagen {#_8-accept}
 

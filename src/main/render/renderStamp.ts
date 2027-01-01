@@ -25,17 +25,22 @@ type StampInputs = {
     fonts: string[]
     /** Single files: the Lua filter, the tool binaries. */
     files: string[]
+    /** Stops the read between files, when a newer render replaced the one asking. */
+    signal?: AbortSignal
 }
 
-/** Null when the inputs couldn't all be read; such a render isn't reused. */
-export async function inputsStamp({ source, folder, fonts, files }: StampInputs) {
+/** Null when the inputs couldn't all be read or `signal` stopped it; such a render isn't reused. */
+export async function inputsStamp({ source, folder, fonts, files, signal }: StampInputs) {
     const hash = createHash('sha256').update(`${STAMP_VERSION}\0${folder}\0`)
     hash.update(createHash('sha256').update(source).digest('hex'))
     try {
         const lines: string[] = []
-        await walk(folder, '', lines, true)
-        for (const [i, font] of fonts.entries()) await walk(font, `font${i}:`, lines, false)
-        for (const file of files) lines.push(`file:${file}\0${stamp(await lstat(file))}`)
+        await walk(folder, '', lines, true, signal)
+        for (const [i, font] of fonts.entries()) await walk(font, `font${i}:`, lines, false, signal)
+        for (const file of files) {
+            signal?.throwIfAborted()
+            lines.push(`file:${file}\0${stamp(await lstat(file))}`)
+        }
         if (lines.length > MAX_FILES) return null
         hash.update(lines.join('\n'))
         return hash.digest('hex')
@@ -44,7 +49,14 @@ export async function inputsStamp({ source, folder, fonts, files }: StampInputs)
     }
 }
 
-async function walk(root: string, prefix: string, lines: string[], isDocument: boolean) {
+async function walk(
+    root: string,
+    prefix: string,
+    lines: string[],
+    isDocument: boolean,
+    signal?: AbortSignal,
+) {
+    signal?.throwIfAborted()
     const entries = await readdir(root, { withFileTypes: true }).catch((err: unknown) => {
         // A font folder that isn't there is just empty.
         if (!isDocument && (err as NodeJS.ErrnoException).code === 'ENOENT') return []
@@ -54,9 +66,10 @@ async function walk(root: string, prefix: string, lines: string[], isDocument: b
         // Dot entries are the store's temp files and OS clutter.
         if (entry.name.startsWith('.') || (isDocument && !prefix && entry.name === DOCUMENT_FILE))
             continue
+        signal?.throwIfAborted()
         const absolute = path.join(root, entry.name)
         const relative = `${prefix}${entry.name}`
-        if (entry.isDirectory()) await walk(absolute, `${relative}/`, lines, isDocument)
+        if (entry.isDirectory()) await walk(absolute, `${relative}/`, lines, isDocument, signal)
         else lines.push(`${relative}\0${stamp(await lstat(absolute))}`)
         if (lines.length > MAX_FILES) return
     }

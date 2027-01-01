@@ -304,6 +304,22 @@ export function moveTab(layout: TabLayout, id: string, to: TabPosition): TabLayo
     }
 }
 
+/** Where one step left or right puts a tab: past its neighbour, or at the near end of
+ *  the next group, in this pane or the one beside it. Null at either end. */
+export function tabStepPosition(layout: TabLayout, id: string, step: 1 | -1): TabPosition | null {
+    const at = locateTab(layout, id)
+    if (!at) return null
+    const next = at.index + step
+    if (next >= 0 && next < groupTabs(layout, at).length) {
+        // Counted before the move, as a drop's is.
+        return { ...at, index: step === 1 ? next + 1 : next }
+    }
+    const groups = layout.panes.flatMap((gs, pane) => gs.map((_, group) => ({ pane, group })))
+    const from = groups.findIndex((g) => g.pane === at.pane && g.group === at.group)
+    const to = groups[from + step]
+    return to ? { ...to, index: step === 1 ? 0 : groupTabs(layout, to).length } : null
+}
+
 /** Moving it right would change something: there is a pane to its right, or room
  *  for one and it isn't alone in the last. */
 export function canSplitRight(layout: TabLayout, id: string): boolean {
@@ -341,6 +357,26 @@ export function createTabGroup(layout: TabLayout, id: string): TabLayout {
 /** Whether moving `from` to `index` in `pane` would leave it where it is. */
 export function isGroupNoop(from: GroupRef, pane: number, index: number): boolean {
     return pane === from.pane && (index === from.group || index === from.group + 1)
+}
+
+/** Where one step left or right puts a group, for `moveTabGroup`: past its neighbour, into the
+ *  pane beside it, or right into a new pane while there can be one. Null when it can't go. */
+export function groupStepSlot(
+    layout: TabLayout,
+    from: GroupRef,
+    step: 1 | -1,
+): { pane: number; index: number } | null {
+    const groups = layout.panes[from.pane]
+    const next = from.group + step
+    if (next >= 0 && next < groups.length) {
+        return { pane: from.pane, index: step === 1 ? next + 1 : next }
+    }
+    const pane = from.pane + step
+    if (pane < 0) return null
+    if (pane < layout.panes.length) {
+        return { pane, index: step === 1 ? 0 : layout.panes[pane].length }
+    }
+    return groups.length > 1 && layout.panes.length < MAX_TAB_PANES ? { pane, index: 0 } : null
 }
 
 /**

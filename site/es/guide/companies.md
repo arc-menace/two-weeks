@@ -34,6 +34,8 @@ Cuando una empresa tiene un sitio web, su página se completa con un perfil: un 
 como la industria, la fecha de fundación, la sede, el número de empleados, si cotiza en bolsa, la empresa matriz y el CEO.
 Pasa el cursor sobre un dato para ver de qué fuente viene.
 
+![La página de una empresa: a la izquierda sus datos y un espacio para tus notas, y a la derecha el perfil con su fundación, sede, número de empleados y vacantes abiertas.](shot:company)
+
 Debajo de los datos están las vacantes abiertas en la bolsa de trabajo de la empresa, que te dicen si está contratando
 y dónde, y enlaces a la empresa en LinkedIn, Glassdoor, GitHub y otros sitios.
 

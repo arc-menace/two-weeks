@@ -55,6 +55,8 @@ félicitations d’un collègue. Donnez-lui un titre et, si vous le pouvez, des 
 « de temps de build en moins ». Les outils de CV et d’IA travaillent à partir de vos faits marquants : ceux qui
 sont précis méritent donc l’effort.
 
+![Le Journal de carrière : en haut le profil, puis un poste avec sa description, ses compétences et un fait marquant avec deux chiffres clés.](shot:journal)
+
 Les descriptions et les notes sont en markdown : les puces collées depuis un ancien CV gardent leur forme.
 
 ## Laisser l’IA vous interviewer {#let-the-ai-interview-you}

@@ -251,6 +251,7 @@ const hasProfile = computed(
 
 const { draft, saving, error, changedOutside, reload, edit, cancel, save } = useDraftEditor({
     draftOf: () => profileDraftOf(userStore.user),
+    problem: profileDraftProblem,
     // Only what was edited, so an undo while the form is open isn't written back over (JRN-PR-7).
     save: async (d, opened) => {
         const changes = profileChanges(opened, d)

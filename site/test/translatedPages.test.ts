@@ -1,5 +1,5 @@
 // Each language's pages against the English ones. A changed English page fails here until its
-// translations have the same sections and links (docs/build.md, "Languages").
+// translations have the same sections, links and pictures (docs/build.md, "Languages").
 import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { createMarkdownRenderer } from 'vitepress'
@@ -25,6 +25,10 @@ function read(page: string) {
                 (token) => token.type === 'link_open' && token.attrGet('class') !== 'header-anchor',
             )
             .map((token) => token.attrGet('href')!),
+        pictures: tokens
+            .flatMap(({ children }) => children ?? [])
+            .filter((token) => token.type === 'image')
+            .map((token) => token.attrGet('src')!),
     }
 }
 
@@ -42,11 +46,12 @@ describe.each(TRANSLATIONS)('the %s pages', (locale) => {
         expect(theirs.sort()).toEqual([...translatedPages].sort())
     })
 
-    it.each(translatedPages)('%s has the English headings, anchors and links', (page) => {
+    it.each(translatedPages)('%s has the English headings, anchors, links and pictures', (page) => {
         const english = read(page)
         const translated = read(`${locale}/${page}`)
         // A translated heading ends in its English anchor, `{#like-this}`, so links to it hold.
         expect(translated.headings).toEqual(english.headings)
+        expect(translated.pictures).toEqual(english.pictures)
         expect(translated.links.toSorted()).toEqual(
             english.links
                 .map((href) => (href.startsWith('/') ? localizedLink(href, locale) : href))

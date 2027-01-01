@@ -50,6 +50,7 @@ async function transcriptOn(experienceId: string) {
         draft: null,
         messages: [],
         workingCopy: null,
+        startCopy: null,
         usage: null,
         startedAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),

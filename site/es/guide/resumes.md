@@ -77,6 +77,8 @@ Haz clic en el botón de la flecha en el encabezado de una pestaña de markdown 
 abrir el PDF del documento a un lado. El PDF se actualiza después de cada cambio, incluidos los que no has guardado, así
 que puedes ver cómo se corta una línea o se llena una página mientras escribes.
 
+![Clip: se escribe una viñeta en el markdown de un CV y el PDF de al lado se actualiza.](clip:edit-resume)
+
 Fíjate en el botón de revisiones en el encabezado de la vista previa. Toma el color de advertencia cuando el
 documento rebasa tu límite de páginas, que es 1 página a menos que lo cambies, o cuando otra revisión
 da un aviso.
@@ -97,6 +99,8 @@ Cuando ya se generó el PDF de un documento, un botón en el encabezado de la vi
 aprobaron, como “6/6”, o “5/6” con un ícono de advertencia cuando hay una que debes ver. Haz clic en él para abrir la
 lista sobre el PDF, corrige lo que indica, y las revisiones se hacen otra vez la próxima vez que se genere. En un CV
 vinculado a una postulación, una revisión muestra las habilidades de la vacante que tu CV no menciona.
+
+![La lista de revisiones del CV abierta sobre el PDF, con las 11 aprobadas.](shot:resume-checks)
 
 [Qué buscan las revisiones](#what-the-checks-look-for) tiene la lista completa.
 

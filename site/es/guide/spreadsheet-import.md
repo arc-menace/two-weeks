@@ -30,6 +30,8 @@ El paso Columnas muestra cada columna de tu hoja. Para cada una, elige el campo 
 o “No importar”. Una columna cuyo encabezado es el nombre de un campo, o un sinónimo común, ya aparece
 relacionada, así que muchas veces solo confirmas lo que hay. Puesto es el único campo que tienes que relacionar.
 
+![El paso Columnas: cinco columnas con valores de ejemplo, cada una asignada a un campo o a “No importar”, y una vista previa de tres filas.](shot:import-columns)
+
 Tus celdas no necesitan un formato fijo. El importador lee las fechas, el sueldo y lo demás como la gente suele
 escribirlos. [Cómo se leen las celdas](#how-cells-are-read) tiene las reglas.
 

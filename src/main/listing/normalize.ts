@@ -38,6 +38,13 @@ export function joinPlaces(places: unknown[][]): string | null {
 // Adecco escapes every symbol by number (`&#60;p&#62;`).
 const ESCAPED_TAG = /&(?:lt|#0*60|#x0*3c);[a-z]/i
 
+const BLOCK_TAG = String.raw`<\/?(?:p|div|br|hr|ul|ol|li|h[1-6]|table|section|blockquote)\b[^<>]*>`
+// Lever writes an escaped line break, a backslash and an n, as text of its own beside a block or at the end.
+const STRAY_NEWLINE = new RegExp(
+    String.raw`(${BLOCK_TAG}\s*)(?:\\n\s*)+(?=<)|(<[^<>]*>\s*)(?:\\n\s*)+(?=${BLOCK_TAG}|$)`,
+    'gi',
+)
+
 /**
  * A description as cleaned HTML, whatever it arrived as: markup, markup with
  * its entities escaped (Greenhouse), or plain text (Workday), which becomes a
@@ -54,7 +61,7 @@ export function descriptionHtml(value: unknown, base: string): string | null {
             .filter(Boolean)
         return paragraphs.map((line) => `<p>${escapeText(line)}</p>`).join('\n') || null
     }
-    return cleanHtml(parseHtml(source), base) || null
+    return cleanHtml(parseHtml(source.replace(STRAY_NEWLINE, '$1$2')), base) || null
 }
 
 type Employment = Pick<ParsedListing, 'employmentType' | 'engagementType'>

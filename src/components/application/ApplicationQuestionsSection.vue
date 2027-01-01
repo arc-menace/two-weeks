@@ -247,7 +247,8 @@ async function add(): Promise<boolean> {
 }
 
 async function remove(q: ApplicationQuestion) {
-    close(q.id)
+    // Undo brings back what was typed last. Once it is gone the watch above closes its editor.
+    await drafts.get(q.id)?.flush()
     await run(() => applicationStore.deleteApplicationQuestion(props.tracker.id, q.id))
 }
 

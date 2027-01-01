@@ -306,6 +306,8 @@ describe('the action table', () => {
             'applications.add Mod+N',
             'applications.search Mod+F typing',
             'applications.save Mod+S typing',
+            'applications.stepEarlier Mod+Shift+ArrowLeft',
+            'applications.stepLater Mod+Shift+ArrowRight',
             'documents.save Mod+S typing',
             'documents.bold Mod+B typing',
             'documents.italic Mod+I typing',
@@ -315,6 +317,8 @@ describe('the action table', () => {
             'tabs.previous Ctrl+PageUp typing',
             'tabs.recent Ctrl+Tab typing',
             'tabs.recentBack Ctrl+Shift+Tab typing',
+            'tabs.moveLeft Ctrl+Shift+PageUp typing',
+            'tabs.moveRight Ctrl+Shift+PageDown typing',
             ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(
                 (n) => `tabs.goTo${n} Alt+${n} (mac Ctrl+${n}) typing`,
             ),

@@ -4,6 +4,7 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, reactive } from 'vue'
 import ApplicationDetailsModal from '../../../src/components/application/ApplicationDetailsModal.vue'
+import { recordUndo, resetUndo, setUndoScope } from '../../../src/composables/undo'
 import { useApplicationStore } from '../../../src/store/applications'
 import { useUserStore } from '../../../src/store/user'
 import { seedApplicationTrackers } from '../helpers/applications'
@@ -61,10 +62,13 @@ const Details = defineComponent({
 })
 
 let api: FakeApi
+let releaseUndo: () => void
 let wrapper: VueWrapper<InstanceType<typeof ApplicationDetailsModal>>
 
 beforeEach(() => {
     api = fakeApi()
+    resetUndo()
+    releaseUndo = setUndoScope(() => 'board')
     draft.dirty = false
     draft.saves = true
     save.mockClear()
@@ -72,7 +76,10 @@ beforeEach(() => {
     seedApplicationTrackers([FIRST, SECOND])
 })
 
-afterEach(() => wrapper.unmount())
+afterEach(() => {
+    wrapper.unmount()
+    releaseUndo()
+})
 
 async function openModal(id = FIRST.id) {
     wrapper = mount(ApplicationDetailsModal, {
@@ -208,6 +215,38 @@ describe('closing', () => {
         expect(isOpen()).toBe(true)
     })
 
+    describe('on a click outside', () => {
+        const mouse = (type: string, target: Element, at: number) =>
+            target.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: at, clientY: at }))
+        const INSIDE = 50
+        const OUTSIDE = 500
+
+        beforeEach(async () => {
+            await openModal()
+            vi.spyOn(modal().element, 'getBoundingClientRect').mockReturnValue(
+                new DOMRect(0, 0, 100, 100),
+            )
+        })
+
+        it('closes, asking about unsaved edits first', async () => {
+            draft.dirty = true
+            mouse('pointerdown', modal().element, OUTSIDE)
+            mouse('click', modal().element, OUTSIDE)
+            await flushPromises()
+            expect(isOpen()).toBe(true)
+            await answer('Discard')
+            expect(isOpen()).toBe(false)
+        })
+
+        it('stays open for a press that began inside', async () => {
+            // A drag's click lands on what both ends share, the dialog.
+            mouse('pointerdown', wrapper.find('[data-field]').element, INSIDE)
+            mouse('click', modal().element, OUTSIDE)
+            await flushPromises()
+            expect(isOpen()).toBe(true)
+        })
+    })
+
     it('closes when its application is deleted', async () => {
         await openModal()
         api.deleteApplicationTracker.mockResolvedValue(true)
@@ -239,6 +278,28 @@ describe('the save shortcut', () => {
         })
         expect(pressed.defaultPrevented).toBe(true)
         expect(isOpen()).toBe(true)
+    })
+
+    // covers UNDO-10
+    it('does not let an undo delete the application while its draft is unsaved', async () => {
+        await openModal()
+        const remove = vi.fn(() => useApplicationStore().replayApplicationTrackerDelete(FIRST.id))
+        api.deleteApplicationTracker.mockResolvedValue(true)
+        const pressUndo = () =>
+            press('button[aria-label="Close"]', { key: 'z', code: 'KeyZ', ctrlKey: true })
+        draft.dirty = true
+        await flushPromises()
+        recordUndo({ undo: remove, redo: () => true })
+        await pressUndo()
+        expect(remove).toHaveBeenCalledOnce()
+        expect(api.deleteApplicationTracker).not.toHaveBeenCalled()
+        expect(isOpen()).toBe(true)
+
+        draft.dirty = false
+        await flushPromises()
+        recordUndo({ undo: remove, redo: () => true })
+        await pressUndo()
+        expect(api.deleteApplicationTracker).toHaveBeenCalledOnce()
     })
 
     it('does nothing with no changes', async () => {

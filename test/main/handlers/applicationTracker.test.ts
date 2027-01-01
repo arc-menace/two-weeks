@@ -712,6 +712,13 @@ describe('DeleteApplicationTracker usage', () => {
         ])
     })
 
+    it('reports nothing for an undo or redo, which still deletes (sc-752)', async () => {
+        const usage = recordUsage()
+        const { id } = await makeApplicationTracker()
+        expect(await DeleteApplicationTracker(id, true)).toBe(true)
+        expect(usage.named('application deleted')).toEqual([])
+    })
+
     it('reports nothing when there was nothing live to delete', async () => {
         const usage = recordUsage()
         const { id } = await makeApplicationTracker({ objectDeleted: isoDaysFromNow(-1) })

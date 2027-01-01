@@ -1,6 +1,7 @@
 // Spelling squiggles and quick fixes for the markdown editor (sc-274). Monaco
 // draws its own text, so Chromium's native underline never shows on it.
 import { wordsToCheck, type SpellcheckBridge } from '../shared/spellcheck'
+import { showIfFailed } from './failureNotice'
 import { monaco } from './monaco'
 import { t } from '../i18n'
 
@@ -81,7 +82,7 @@ monaco.editor.registerCommand(ADD_WORD, (_accessor, word: string) => {
         )
             checkSpelling(model)
     }
-    void window.api.addSpellcheckWord(word)
+    showIfFailed(window.api.addSpellcheckWord(word))
 })
 
 // Before a Hunspell dictionary loads every word passes, so those verdicts are dropped.

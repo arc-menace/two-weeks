@@ -44,6 +44,12 @@
                     />
                     <span class="tw-rail__label">{{ step.title }}</span>
                     <span class="tw-rail__date">{{ step.date }}</span>
+                    <!-- The marker's fill says this to the eye. -->
+                    <span class="sr-only">{{
+                        step.complete
+                            ? $t('application.timelineDetails.completion.happened')
+                            : $t('application.timelineDetails.completion.notHappened')
+                    }}</span>
                 </button>
 
                 <button

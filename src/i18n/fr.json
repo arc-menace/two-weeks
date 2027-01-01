@@ -32,6 +32,7 @@
         "startFailed": {
             "title": "two weeks n’a pas pu démarrer",
             "detail": "La base de données n’a pas pu être préparée.\n\n{error}",
+            "newerData": "Vos données ont été mises à jour par une version plus récente de two weeks, et cette version ne peut pas les ouvrir. Rien n’a été modifié. Téléchargez la dernière version ici : {url}",
             "updateFailed": "Vos données n’ont pas pu être mises à jour pour cette version et ont donc été laissées telles quelles. Une version plus récente corrigera peut-être le problème : {url}\n\nUne sauvegarde se trouve ici :\n{backup}\n\n{error}",
             "restoreFailed": "La sauvegarde n’a pas pu être mise en place, et vos données d’avant n’ont pas pu être rétablies. Rouvrez two weeks pour réessayer.\n\nVos données d’avant la restauration se trouvent ici :\n{backup}\n\n{error}",
             "showBackup": "Afficher la sauvegarde",
@@ -484,7 +485,9 @@
             "removePayPrompt": "Retirer la rémunération de cet événement ?"
         },
         "timelineRail": {
-            "addEvent": "Ajouter un événement"
+            "addEvent": "Ajouter un événement",
+            "moveEarlier": "Placer plus tôt",
+            "moveLater": "Placer plus tard"
         },
         "jobListingFields": {
             "listing": "Annonce",
@@ -889,6 +892,9 @@
         }
     },
     "composables": {
+        "unsavedEdits": {
+            "checkForm": "Vérifiez le formulaire ouvert et réessayez."
+        },
         "eventDate": {
             "since": "Depuis le {date}",
             "noStartDate": "Pas de date de début",
@@ -1855,6 +1861,7 @@
             "thinkingStatus": "Réflexion…",
             "yourAnswer": "Votre réponse",
             "finishEditFirst": "Enregistrez ou annulez d’abord votre modification du brouillon.",
+            "unsentAnswer": "« {interview} » contient une réponse que vous n’avez pas envoyée. Envoyez-la ou effacez-la d’abord.",
             "characterCount": "{count} / {max}",
             "send": "Envoyer",
             "applyHint": {
@@ -1922,6 +1929,10 @@
         }
     },
     "layout": {
+        "failureNotice": {
+            "notOpened": "La candidature ne s’est pas ouverte : {error}",
+            "notSaved": "Votre modification n’a pas été enregistrée : {error}"
+        },
         "appLogo": {
             "wordmark": "two weeks"
         },
@@ -1987,6 +1998,13 @@
             },
             "history": {
                 "resetNotice": "L’historique des versions du dossier de CV n’a pas pu être lu ; il repart donc de zéro. Vos documents n’ont pas été modifiés."
+            }
+        },
+        "listing": {
+            "payNotes": {
+                "labelled": "{label} : {range}",
+                "others": "Autres fourchettes de rémunération dans l’offre : {ranges}",
+                "labelAndOthers": "{label}. Autres fourchettes de rémunération dans l’offre : {ranges}"
             }
         },
         "render": {
@@ -2164,6 +2182,7 @@
             }
         },
         "companyDetails": {
+            "nameRequired": "Ajoutez un nom.",
             "back": "← Retour",
             "deleteCompany": "Supprimer l’entreprise",
             "findLogoAgain": "Rechercher à nouveau le logo",
@@ -3295,6 +3314,7 @@
             "fixed": "Fixe"
         },
         "statusOptionsSettings": {
+            "nameRequired": "Ajoutez un nom.",
             "intro": "Les modifications n’affectent pas les événements passés. « Compte comme » est la catégorie utilisée par l’application, indépendante d’un titre personnalisé.",
             "status": "Statut",
             "countsAs": "Compte comme",
@@ -3843,7 +3863,9 @@
                 "applications": {
                     "add": "Ajouter une candidature",
                     "search": "Rechercher des candidatures",
-                    "save": "Enregistrer la candidature"
+                    "save": "Enregistrer la candidature",
+                    "stepEarlier": "Placer l’événement plus tôt dans la chronologie",
+                    "stepLater": "Placer l’événement plus tard dans la chronologie"
                 },
                 "documents": {
                     "save": "Enregistrer le document",
@@ -3859,7 +3881,9 @@
                     "recentBack": "Onglet du groupe utilisé le moins récemment",
                     "goToLast": "Aller au dernier onglet",
                     "goTo": "Aller à l’onglet {n}",
-                    "focusPane": "Aller au volet {n}"
+                    "focusPane": "Aller au volet {n}",
+                    "moveLeft": "Déplacer l’onglet vers la gauche",
+                    "moveRight": "Déplacer l’onglet vers la droite"
                 }
             }
         },
@@ -4154,11 +4178,14 @@
             "closeGroup": "Fermer le groupe",
             "splitRight": "Diviser à droite",
             "createGroup": "Créer un groupe d’onglets",
-            "unsplit": "Réunir les volets"
+            "unsplit": "Réunir les volets",
+            "moveLeft": "Déplacer vers la gauche",
+            "moveRight": "Déplacer vers la droite",
+            "moveGroupLeft": "Déplacer le groupe vers la gauche",
+            "moveGroupRight": "Déplacer le groupe vers la droite"
         },
         "tabStrip": {
             "moveGroupTitle": "Faites glisser pour déplacer ce groupe",
-            "moveGroup": "Déplacer le groupe",
             "newPane": "Nouveau volet",
             "closeUnsaved": "Fermer (modifications non enregistrées)",
             "keepOpen": "Garder ouvert",
@@ -4174,7 +4201,9 @@
             "keepEditing": "Continuer à modifier"
         },
         "unsavedChangesDialog": {
+            "endsInterview": "L’enregistrement met fin à l’interview, et ce qu’elle n’a pas encore mis dans le formulaire reste seulement dans son historique.",
             "title": "Enregistrer vos modifications ?",
+            "page": "Cette page contient des modifications qui n’ont pas été enregistrées.",
             "always": "Ne plus demander, toujours enregistrer"
         },
         "weightPicker": {

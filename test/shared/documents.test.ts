@@ -35,6 +35,45 @@ describe('parseFrontMatter', () => {
         })
     })
 
+    it('gives the same object for the same block, so an edit below it changes nothing downstream', () => {
+        const block = '---\nid: abc\nlinks:\n  - a.example\n---\n'
+        const front = parseFrontMatter(`${block}\n# Hi`)
+        expect(parseFrontMatter(`${block}\n# Hi there`)).toBe(front)
+        expect(parseFrontMatter(`${block}\n# Hi`)).toBe(front)
+        expect(parseFrontMatter('# Hi')).toBe(parseFrontMatter('# Hi there'))
+    })
+
+    it('refuses a write to what it hands back, since every caller shares it', () => {
+        const front = parseFrontMatter('---\nid: abc\nlinks:\n  - b.example\n  - a.example\n---\n')
+        const data = front.data as { id: string; links: string[] }
+        expect(() => (data.id = 'other')).toThrow(TypeError)
+        expect(() => data.links.sort()).toThrow(TypeError)
+        expect(() => Object.assign(front, { id: 'other' })).toThrow(TypeError)
+        expect(() => Object.assign(parseFrontMatter('# Hi'), { id: 'other' })).toThrow(TypeError)
+        expect(
+            parseFrontMatter('---\nid: abc\nlinks:\n  - b.example\n  - a.example\n---\n'),
+        ).toEqual({ ...front, id: 'abc', data: { id: 'abc', links: ['b.example', 'a.example'] } })
+    })
+
+    it('reads a block holding a `!!binary` value, whose bytes cannot be frozen', () => {
+        const front = parseFrontMatter('---\nid: abc\nphoto: !!binary aGVsbG8=\n---\n')
+        expect(front).toMatchObject({ id: 'abc', error: null })
+        expect(() => Object.assign(front.data!, { id: 'other' })).toThrow(TypeError)
+    })
+
+    it('reads a changed block again', () => {
+        const front = parseFrontMatter('---\nid: abc\n---\n# Hi')
+        const next = parseFrontMatter('---\nid: abd\n---\n# Hi')
+        expect(next).not.toBe(front)
+        expect([front.id, next.id]).toEqual(['abc', 'abd'])
+    })
+
+    it('still reads a block right after many others were read', () => {
+        const first = parseFrontMatter('---\nid: first\n---\n')
+        for (let i = 0; i < 40; i++) parseFrontMatter(`---\nid: other-${i}\n---\n`)
+        expect(parseFrontMatter('---\nid: first\n---\n')).toEqual(first)
+    })
+
     it('reads an unknown kind as a resume', () => {
         expect(parseFrontMatter('---\nkind: poem\n---\n').kind).toBe('resume')
     })

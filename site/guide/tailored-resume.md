@@ -48,6 +48,8 @@ or any other resume, so you can cut and reword freely.
 The resume opens as markdown text. Click the arrow button in the tab's header ("Open PDF in a new
 tab") to see the PDF beside it. The PDF updates as you type.
 
+![Clip: a bullet is typed into a resume's markdown, and the PDF beside it updates.](clip:edit-resume)
+
 Click the briefcase button ("Job description") to open the job's description next to the resume.
 Read what the listing asks for, then lead with the experience that answers it and cut what doesn't.
 
@@ -67,6 +69,8 @@ If you edit the text yourself, press Ctrl+S (Cmd+S on macOS) to save.
 Many employers run resumes through a parser before a person reads them. The button in the preview's
 header shows how many checks passed, such as "6/6", with a warning icon when one needs a look. Click
 it to see the list.
+
+![The list of resume checks open over the PDF, all 11 passed.](shot:resume-checks)
 
 Two checks matter most here. The page count check warns when the resume is longer than your limit,
 which starts at 1 page. The "Listing skills" check names the skills on this job's listing that

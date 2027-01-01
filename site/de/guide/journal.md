@@ -55,6 +55,8 @@ Ein Highlight ist eine konkrete Sache, die du dir merken willst: ein Projekt, ei
 Gib ihm einen Titel und, wo es geht, Kennzahlen wie „40 %“ und „schnellere Builds“. Der Lebenslauf und die
 KI-Tools arbeiten mit deinen Highlights. Konkrete sind die Mühe also wert.
 
+![Das Karrierejournal: oben das Profil, darunter ein Job mit Beschreibung, Skills und einem Highlight mit zwei Kennzahlen.](shot:journal)
+
 Beschreibungen und Notizen sind Markdown. Aufzählungen, die du aus einem alten Lebenslauf einfügst, behalten
 deshalb ihre Form.
 

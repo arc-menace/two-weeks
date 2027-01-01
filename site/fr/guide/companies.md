@@ -34,6 +34,8 @@ Dès qu’une entreprise a un site web, sa page se remplit avec un profil : un 
 informations comme le secteur, la date de création, le siège, l’effectif, la cotation en bourse, la société mère
 et le PDG. Survolez une information pour voir de quelle source elle vient.
 
+![La page d’une entreprise : à gauche ses informations et une place pour vos notes, à droite le profil avec sa création, son siège, son effectif et ses postes ouverts.](shot:company)
+
 Sous ces informations se trouvent les postes ouverts sur le site de recrutement de l’entreprise, qui vous disent
 si elle recrute et où, ainsi que des liens vers l’entreprise sur LinkedIn, Glassdoor, GitHub et d’autres sites.
 

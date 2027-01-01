@@ -518,6 +518,7 @@ describe('with an unfinished interview', () => {
                               ...(answered ? [{ role: 'user' as const, text: 'Billing.' }] : []),
                           ],
                           workingCopy: null,
+                          startCopy: null,
                           usage: null,
                       }
                     : null,

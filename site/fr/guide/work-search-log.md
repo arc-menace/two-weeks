@@ -60,6 +60,8 @@ Quand vient le moment de faire votre déclaration :
 2. Choisissez les dates.
 3. Cliquez sur « Enregistrer le PDF ».
 
+![La boîte de dialogue du rapport de recherche d’emploi : les dates couvertes, le nombre d’activités trouvées et le bouton qui enregistre le PDF.](shot:work-search-report)
+
 Le PDF contient un tableau par semaine : la date, l’activité, l’employeur et ses coordonnées, la personne à qui
 vous avez eu affaire, le moyen de contact, le poste et où il en est aujourd’hui. Comparez-le au formulaire de
 votre organisme avant de l’envoyer.

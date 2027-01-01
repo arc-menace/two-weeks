@@ -18,6 +18,8 @@ brauchst eine Stellenanzeige, die in deinem Browser geöffnet ist.
 4. Korrigiere, was nicht stimmt. Lass „Status“ auf „Gespeichert“.
 5. Klicke auf „Hinzufügen“.
 
+![Clip: Der Link einer Anzeige wird in das Formular eingefügt, die App trägt Titel, Unternehmen und Gehalt ein, und die neue Bewerbung öffnet sich in einem Tab.](clip:add-from-link)
+
 Der Job öffnet sich in einem Tab neben der Liste. Seine Zeitleiste hat bisher ein Ereignis, „Gespeichert“, mit
 dem heutigen Datum.
 
@@ -59,6 +61,8 @@ vor dir liegt. Die Sortierung „Anstehend“ auf der Seite „Bewerbungen“ r�
 
 Wenn das Datum des Gesprächs vorbei ist, fragt die Startseite unter „Wartet auf dich“: „Hat das stattgefunden?“
 Klicke auf „Ja“. Der Status der Bewerbung ist jetzt das Vorstellungsgespräch, und genau das zeigt ihre Karte.
+
+![Vier Karten, die auf eine Antwort warten: zwei Angebote zum Entscheiden, ein Gespräch, das vielleicht stattgefunden hat, und eine Bewerbung zum Nachfassen.](shot:waiting-on-you)
 
 Dieser Schritt wirkt klein, aber die App liest deine Suche daraus ab. Der Status einer Bewerbung ist ihr letztes
 Ereignis, das stattgefunden hat. Deine Antwort hält also die Liste, die Filter und die Zahlen auf der Startseite

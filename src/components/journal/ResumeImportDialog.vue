@@ -73,23 +73,28 @@
                         }}
                     </p>
                     <AiModelsError v-else-if="deviceStore.aiModelsError" />
-                    <div v-else class="flex flex-wrap items-end gap-3">
-                        <SelectField
-                            id="resume-import-model"
-                            v-model="model"
-                            :label="$t('journal.resumeImportDialog.model')"
-                            :options="modelOptions"
-                            class="w-40"
-                        />
-                        <SelectField
-                            v-if="modelSupportsEffort"
-                            id="resume-import-effort"
-                            v-model="effort"
-                            :label="$t('journal.resumeImportDialog.thinking')"
-                            :options="effortOptions"
-                            class="w-32"
-                        />
-                        <LimitedModelNote class="basis-full" :model="taskModel" />
+                    <div v-else>
+                        <div class="flex items-end">
+                            <SelectField
+                                id="resume-import-model"
+                                v-model="model"
+                                :label="$t('journal.resumeImportDialog.model')"
+                                :options="modelOptions"
+                                class="w-40"
+                            />
+                            <Transition name="tw-reveal-inline">
+                                <div v-if="modelSupportsEffort" class="ms-3 w-32 flex-none">
+                                    <SelectField
+                                        id="resume-import-effort"
+                                        v-model="effort"
+                                        :label="$t('journal.resumeImportDialog.thinking')"
+                                        :options="effortOptions"
+                                        class="w-32"
+                                    />
+                                </div>
+                            </Transition>
+                        </div>
+                        <LimitedModelNote class="mt-3" :model="taskModel" />
                     </div>
                 </div>
 
@@ -525,6 +530,7 @@ import {
 import { AI_EFFORTS, isAiEffort, type AiUsage } from '../../shared/ai'
 import { formatMonth, formatMonthRange } from '../../shared/journal'
 import type { ResumeExperienceProposal, ResumeFile } from '../../shared/resumeImport'
+import { showIfFailed } from '../../composables/failureNotice'
 import { useJournalStore } from '../../store/journal'
 import { useUserStore } from '../../store/user'
 import { useDeviceSettingsStore } from '../../store/deviceSettings'
@@ -591,14 +597,14 @@ const model = computed({
     get: () => taskModel.value?.id ?? '',
     set: (value: string) => {
         if (modelOptions.value.some((m) => m.value === value)) {
-            void deviceStore.updateDeviceSettings({ aiModel: value })
+            showIfFailed(deviceStore.updateDeviceSettings({ aiModel: value }))
         }
     },
 })
 const effort = computed({
     get: () => deviceStore.taskEffort('resume-import'),
     set: (value: string) => {
-        if (isAiEffort(value)) void deviceStore.updateDeviceSettings({ aiEffort: value })
+        if (isAiEffort(value)) showIfFailed(deviceStore.updateDeviceSettings({ aiEffort: value }))
     },
 })
 const modelSupportsEffort = computed(

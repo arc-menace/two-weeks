@@ -397,7 +397,7 @@ describe('updateUser', () => {
 
         await expect(userStore.updateUser({ firstName: 'Anna' })).resolves.toEqual(saved)
 
-        expect(api.updateUser).toHaveBeenCalledExactlyOnceWith({ firstName: 'Anna' })
+        expect(api.updateUser.mock.calls.map(([patch]) => patch)).toEqual([{ firstName: 'Anna' }])
         expect(userStore.user).toEqual(saved)
     })
 

@@ -48,6 +48,8 @@ La app define el título y el autor del PDF. El estilo decide todo lo demás sob
 - el texto: fuentes, tamaños, grosores, colores y el espacio entre párrafos y viñetas
 - las imágenes: un logo o una foto de la carpeta del documento
 
+![El formulario de estilo con los ajustes de página, texto, títulos y encabezado, junto al PDF que cambian.](shot:style-form)
+
 Piensa en quién lee primero un CV. Muchos empleadores pasan los CV por un lector automático, y estos
 leen con mayor precisión una sola columna de texto real. Las columnas, las barras laterales y el texto dentro de imágenes
 pueden salir revueltos o no salir. Las [revisiones del CV](/es/guide/resumes#check-a-resume-before-you-send-it)

@@ -1,7 +1,7 @@
 // The entry Electron runs under test, copied to .e2e/ by scripts/e2e-build.mts. It keeps the app off the
 // network, away from the user's AI tools and out of their browser and folders, notes every error, then
 // starts the real main bundle.
-const { app, BrowserWindow, shell } = require('electron')
+const { app, BrowserWindow, ipcMain, shell } = require('electron')
 const childProcess = require('node:child_process')
 const dns = require('node:dns/promises')
 const fs = require('node:fs')
@@ -10,6 +10,30 @@ const path = require('node:path')
 const { format } = require('node:util')
 
 const profile = process.env.TWOWEEKS_USER_DATA
+
+// For the guide's pictures (test/guideShots/). They start at a set moment, so the dates in them don't
+// change with each run, and are drawn at 2x, which a screencast takes from the window. A proxy, since
+// dates from elsewhere must still pass `instanceof Date`.
+if (process.env.TWOWEEKS_E2E_PICTURES_AT) {
+    app.commandLine.appendSwitch('force-device-scale-factor', '2')
+    const ahead = Date.parse(process.env.TWOWEEKS_E2E_PICTURES_AT) - Date.now()
+    const now = () => RealDate.now() + ahead
+    const RealDate = Date
+    globalThis.Date = new Proxy(RealDate, {
+        construct: (target, args) => (args.length ? new target(...args) : new target(now())),
+        get: (target, key) => (key === 'now' ? now : Reflect.get(target, key)),
+    })
+
+    // The first page still has the real date, so it takes the seed's company profiles for stale, and a
+    // lookup would replace them with nothing found
+    const handlers = new Map()
+    const handle = ipcMain.handle.bind(ipcMain)
+    ipcMain.handle = (channel, handler) => {
+        handlers.set(channel, handler)
+        const unchanged = (...args) => handlers.get('company:get')(...args)
+        handle(channel, /^company:resolve(Logo|Profile)$/.test(channel) ? unchanged : handler)
+    }
+}
 
 // Migrations, prompts, templates and vendor/ are read from the repo root, as in dev
 app.setAppPath(path.join(__dirname, '..'))
@@ -94,7 +118,18 @@ shell.openPath = (file) => {
 }
 shell.showItemInFolder = (file) => void globalThis.e2eOpened.push(file)
 
-// So a run doesn't take the keyboard from whoever is using the machine
-BrowserWindow.prototype.show = BrowserWindow.prototype.showInactive
+// So a run doesn't get in the way of whoever is using the machine. Off screen as well as inactive, since
+// Windows puts a new window on top either way; hidden or minimized, it would stop drawing.
+// TWOWEEKS_E2E_SHOW=1 leaves the windows in view, to watch a test.
+const { showInactive } = BrowserWindow.prototype
+if (process.env.TWOWEEKS_E2E_SHOW === '1') BrowserWindow.prototype.show = showInactive
+else {
+    BrowserWindow.prototype.show = function () {
+        this.setPosition(-10_000, -10_000)
+        showInactive.call(this)
+        this.setSkipTaskbar(true)
+    }
+    BrowserWindow.prototype.focus = () => {}
+}
 
 require('./build/main.cjs')

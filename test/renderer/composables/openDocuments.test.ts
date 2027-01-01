@@ -1,5 +1,6 @@
 // The resume page's open documents, on real Monaco models with a fake api.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { watchEffect } from 'vue'
 import type * as Monaco from 'monaco-editor/editor/editor.api'
 import type { useOpenDocuments as UseOpenDocuments } from '../../../src/composables/openDocuments'
 import type { DocumentFile } from '../../../src/shared/documents'
@@ -231,6 +232,26 @@ describe('rendering', () => {
         await flush()
         expect(doc.rendering).toBe(false)
         expect(doc.render).toMatchObject({ ok: true, pdfPath: '/cache/new.pdf' })
+    })
+
+    it('leaves what reads the render state alone while keystrokes replace a waiting render', async () => {
+        const renders = [1, 2, 3].map(() => deferred<RenderResult | null>())
+        for (const r of renders) api.renderDocument.mockReturnValueOnce(r.promise)
+        const doc = await openDoc()
+        const read = vi.fn()
+        const stop = watchEffect(() => void read(doc.rendering), { flush: 'sync' })
+
+        type(doc.model, 'a')
+        renders[0].resolve(null)
+        type(doc.model, 'b')
+        renders[1].resolve(null)
+        await flush()
+        expect(read.mock.calls).toEqual([[true]])
+
+        renders[2].resolve(rendered('/cache/new.pdf'))
+        await flush()
+        expect(read.mock.calls).toEqual([[true], [false]])
+        stop()
     })
 
     it('keeps the last good PDF when a render call fails', async () => {

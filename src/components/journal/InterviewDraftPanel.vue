@@ -255,15 +255,21 @@ import JournalEntryForm from './JournalEntryForm.vue'
 import MarkdownView from '../ui/MarkdownView.vue'
 import TagList from '../ui/TagList.vue'
 import IconTrash from '../../assets/icons/trash.svg?component'
+import { sameDraftFields } from '../../composables/outsideChange'
+import { trackUnsavedEdit } from '../../composables/unsavedEdits'
 import {
     awardDraftFromInterview,
+    awardDraftProblem,
     educationDraftOf,
+    educationDraftProblem,
     educationFromDraft,
     entryDraftFromInterview,
+    entryDraftProblem,
     interviewAwardOf,
     interviewEntryFieldsFromDraft,
     interviewFieldsFromJobDraft,
     interviewJobDraftOf,
+    interviewJobDraftProblem,
     type AwardDraft,
     type EducationDraft,
     type EntryDraft,
@@ -301,6 +307,8 @@ const props = defineProps<{
     reviewing: boolean
     /** Sends an edit to main; false if it was refused. */
     submitEdit: (edit: InterviewEdit) => Promise<boolean>
+    /** Why the last edit was refused. */
+    submitError: string | null
 }>()
 
 /** True while a form is open, so the dialog can hold the next message back. */
@@ -333,6 +341,47 @@ const awardDraft = ref<AwardDraft | null>(null)
 const entryDraft = ref<EntryDraft | null>(null)
 const saving = ref(false)
 
+/** The open form: its draft, why it can't be saved yet, and its own Save. */
+function openForm() {
+    const entryRef = editingKey.value
+    if (jobDraft.value) {
+        const draft = jobDraft.value
+        return { draft, problem: interviewJobDraftProblem(draft), save: saveJob }
+    }
+    if (educationDraft.value) {
+        const draft = educationDraft.value
+        return { draft, problem: educationDraftProblem(draft), save: saveEducation }
+    }
+    if (awardDraft.value) {
+        const draft = awardDraft.value
+        return { draft, problem: awardDraftProblem(draft), save: saveAward }
+    }
+    if (entryDraft.value && entryRef !== null) {
+        const draft = entryDraft.value
+        return { draft, problem: entryDraftProblem(draft), save: () => saveEntry(entryRef) }
+    }
+    return null
+}
+/** The open form's draft as it opened. */
+let opened: unknown = null
+
+trackUnsavedEdit({
+    dirty() {
+        const form = openForm()
+        return form !== null && !sameDraftFields(form.draft, opened)
+    },
+    open: () => editingKey.value !== null,
+    async save() {
+        await openForm()?.save()
+        return editingKey.value === null
+    },
+    discard: cancelEdit,
+    problem: () => openForm()?.problem ?? null,
+    error: () => props.submitError,
+    // A new item's Save ends the interview the edit is kept in.
+    savesFirst: true,
+})
+
 const busy = computed(() => props.locked || saving.value || editingKey.value !== null)
 
 watch(editingKey, (key) => (editing.value = key !== null))
@@ -348,17 +397,23 @@ function badgeOf(entry: InterviewWorkingEntry) {
     return entry.updated ? t('journal.interviewDraftPanel.updatedBadge') : null
 }
 
+/** Call with the form's draft in place. */
+function startEdit(key: string) {
+    editingKey.value = key
+    opened = JSON.parse(JSON.stringify(openForm()?.draft ?? null))
+}
+
 function editSubject() {
     if (job.value) jobDraft.value = interviewJobDraftOf(job.value)
     if (education.value) educationDraft.value = educationDraftOf(education.value)
     // The job it came from isn't the interview's: the form hides it.
     if (award.value) awardDraft.value = awardDraftFromInterview(award.value, null)
-    editingKey.value = SUBJECT
+    startEdit(SUBJECT)
 }
 
 function editEntry(entry: InterviewWorkingEntry) {
     entryDraft.value = entryDraftFromInterview(entry)
-    editingKey.value = entry.ref
+    startEdit(entry.ref)
 }
 
 function cancelEdit() {
@@ -370,6 +425,7 @@ function cancelEdit() {
 }
 
 async function send(edit: InterviewEdit) {
+    if (saving.value) return
     saving.value = true
     try {
         if (await props.submitEdit(edit)) cancelEdit()
@@ -378,8 +434,8 @@ async function send(edit: InterviewEdit) {
     }
 }
 
-function saveSubject(fields: InterviewForm | null) {
-    if (fields) void send({ op: 'set', fields })
+async function saveSubject(fields: InterviewForm | null) {
+    if (fields) await send({ op: 'set', fields })
 }
 
 const saveJob = () => saveSubject(jobDraft.value && interviewFieldsFromJobDraft(jobDraft.value))
@@ -387,9 +443,9 @@ const saveEducation = () =>
     saveSubject(educationDraft.value && educationFromDraft(educationDraft.value))
 const saveAward = () => saveSubject(awardDraft.value && interviewAwardOf(awardDraft.value))
 
-function saveEntry(ref: string) {
+async function saveEntry(ref: string) {
     if (entryDraft.value) {
-        void send({ op: 'update', ref, fields: interviewEntryFieldsFromDraft(entryDraft.value) })
+        await send({ op: 'update', ref, fields: interviewEntryFieldsFromDraft(entryDraft.value) })
     }
 }
 

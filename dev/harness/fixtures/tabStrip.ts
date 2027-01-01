@@ -28,6 +28,7 @@ export default defineComponent(() => {
         moveGroup: noop,
         createGroup: noop,
         unsplit: noop,
+        splitRight: noop,
     }
     return () =>
         h('div', { class: 'bg-page h-[300px] w-[520px] p-6' }, [

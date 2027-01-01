@@ -33,6 +33,8 @@ les événements datés de ce jour, comme les entretiens et les échanges télé
 que vous avez envoyées. Les événements à venir sont teintés. Les jours passés gardent ce qui s’y est produit :
 le vendredi, le tableau est donc le compte rendu de votre semaine.
 
+![Le tableau de la semaine, une colonne par jour : des offres mardi, des entretiens mercredi et vendredi, et le jour même encadré.](shot:week-board)
+
 Cliquez sur n’importe quel élément du tableau pour ouvrir la candidature correspondante. Quand vous postulez à
 une annonce aujourd’hui, cliquez sur « Ajouter » dans la colonne du jour. Vous arrivez dans Candidatures avec
 la fenêtre d’ajout ouverte.
@@ -53,6 +55,8 @@ chronologies, et une fiche y reste jusqu’à ce que vous la traitiez. Il en exi
 3. « À relancer » montre une candidature restée sans nouvelles depuis une semaine après un entretien. Contactez
    l’entreprise, puis cliquez sur « Relance faite ». Cela ajoute un événement de relance à la chronologie de la
    candidature, et la fiche ne revient que si une autre semaine passe sans réponse.
+
+![Quatre fiches en attente d’une réponse : deux offres à trancher, un entretien qui a peut-être eu lieu et une candidature à relancer.](shot:waiting-on-you)
 
 L’élément Accueil de la barre latérale indique combien de fiches vous attendent, pour que vous le voyiez depuis
 n’importe quelle page.
@@ -106,6 +110,8 @@ le rapport](#what-the-work-search-report-includes) en donne les règles.
 Le bas de la page résume toute la recherche : combien de candidatures vous avez envoyées, combien ont mené à des
 entretiens et à des offres, et combien d’entreprises cela représente. Une fois 5 candidatures envoyées, quatre
 graphiques apparaissent en dessous. Chacun répond à une question différente.
+
+![La recherche jusqu’ici en quatre panneaux : candidatures envoyées par jour, taux de réponse, répartition des rémunérations et compétences demandées.](shot:search-so-far)
 
 - Activité : est-ce que je postule régulièrement ? Le graphique montre combien de candidatures vous avez
   envoyées chaque jour.

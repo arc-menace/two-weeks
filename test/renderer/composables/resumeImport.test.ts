@@ -1040,7 +1040,7 @@ describe('saveResumeImport', () => {
         expect(api.deleteJournalEntry).toHaveBeenCalledWith('entry-3')
         expect(api.deleteEducation).toHaveBeenCalled()
         expect(api.deleteSkill).toHaveBeenCalled()
-        expect(api.deleteCompany).toHaveBeenCalledWith('company-1', null)
+        expect(api.deleteCompany).toHaveBeenCalledWith('company-1', null, true)
         expect(await undo()).toBe(false)
     })
 })

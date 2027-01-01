@@ -8,15 +8,18 @@
             >
                 <!-- Narrow panes stack the actions under the title so the title keeps room;
                      wide ones fold the second row back into the first via display: contents. -->
-                <div class="flex flex-col gap-1 @2xl:flex-row @2xl:items-center @2xl:gap-2">
-                    <div
-                        class="flex min-w-0 items-center gap-2"
-                        :class="{ '@2xl:flex-1': editingTitle && draft }"
-                    >
-                        <template v-if="editingTitle && draft">
+                <div
+                    class="title-row flex flex-col gap-1 @2xl:flex-row @2xl:items-center @2xl:gap-2"
+                >
+                    <!-- The field takes the row's spare width once it is in, not while the title
+                         fades out. Both are as tall as the pen's button, so the header keeps its height. -->
+                    <SwapTransition :key="trackerId" class="title-box min-w-0">
+                        <div v-if="editingTitle && draft" class="flex h-10 items-center gap-2">
                             <TextField
                                 id="job-title"
                                 v-model="draft.jobTitle"
+                                dense
+                                inline-error
                                 :aria-label="$t('application.trackerDetails.jobTitle')"
                                 :placeholder="$t('application.trackerDetails.jobTitle')"
                                 class="min-w-0 flex-1"
@@ -26,12 +29,13 @@
                                         : $t('application.trackerDetails.jobTitleRequired')
                                 "
                                 @keydown.enter.prevent="editingTitle = false"
+                                @vue:mounted="focusTitle"
                             />
                             <AppButton color="primary" size="small" @click="editingTitle = false">
                                 {{ $t('common.done') }}
                             </AppButton>
-                        </template>
-                        <template v-else>
+                        </div>
+                        <div v-else class="flex h-10 items-center gap-2">
                             <FavoriteToggle :tracker="applicationTracker" />
                             <h1 class="min-w-0 truncate text-xl font-semibold" :title="heading">
                                 {{ heading }}
@@ -43,24 +47,33 @@
                                 size="small"
                                 :aria-label="$t('application.trackerDetails.editJobTitle')"
                                 :title="$t('application.trackerDetails.editJobTitle')"
-                                @click="editTitle"
+                                @click="editingTitle = true"
                             >
                                 <IconPen class="h-3.5 w-3.5" aria-hidden="true" />
                             </AppButton>
-                        </template>
-                    </div>
+                        </div>
+                    </SwapTransition>
 
                     <div class="flex items-center gap-2 @2xl:contents">
-                        <a
-                            v-if="listingHref && !(editingTitle && draft)"
-                            :href="listingHref"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="text-brand-600 flex shrink-0 items-center gap-1.5 text-sm no-underline hover:underline"
+                        <!-- Fades with the title. Coming back it waits, hidden, for the field to go: the
+                             enter class is on until after that, so its starting style still applies. -->
+                        <Transition
+                            :duration="{ enter: 400, leave: 120 }"
+                            enter-active-class="transition-opacity duration-200 starting:opacity-0"
+                            leave-active-class="transition-opacity duration-[120ms]"
+                            leave-to-class="opacity-0"
                         >
-                            {{ $t('application.trackerDetails.viewListing') }}
-                            <IconExternal class="h-3 w-3" aria-hidden="true" />
-                        </a>
+                            <a
+                                v-if="listingHref && !(editingTitle && draft)"
+                                :href="listingHref"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="title-link text-brand-600 flex shrink-0 items-center gap-1.5 text-sm no-underline hover:underline"
+                            >
+                                {{ $t('application.trackerDetails.viewListing') }}
+                                <IconExternal class="h-3 w-3" aria-hidden="true" />
+                            </a>
+                        </Transition>
 
                         <div class="ms-auto flex shrink-0 items-center gap-2">
                             <template v-if="draft">
@@ -108,57 +121,77 @@
             <!-- Padding inside the scroll box so focus rings have room on the left and
                  inputs don't touch the scrollbar on the right. One column, or two
                  once the pane is wide enough for a side column. Below that the
-                 wrappers are display: contents, so the sections interleave by order. -->
-            <div class="@container min-h-0 flex-1 overflow-y-auto pt-4 pe-5 pb-6 ps-4">
+                 wrappers are display: contents, so the sections interleave by order.
+                 The top padding is the grid's, so a pinned header sits flush with the top. -->
+            <div
+                ref="scroller"
+                class="@container min-h-0 flex-1 overflow-y-auto pe-5 pb-6 ps-4"
+                :class="{ 'scroll-pt-14': editingDetails }"
+            >
                 <div
-                    class="grid gap-6 @5xl:grid-cols-[minmax(0,1fr)_22rem] @5xl:gap-x-8"
+                    class="grid gap-6 pt-4 @5xl:grid-cols-[minmax(0,1fr)_22rem] @5xl:gap-x-8"
                     :class="{ 'max-w-6xl': !fill }"
                 >
                     <template v-if="draft">
-                        <PaneSection
-                            v-if="editingDetails"
-                            :title="$t('application.trackerDetails.details')"
-                            class="max-w-4xl min-w-0 @5xl:col-span-2"
-                        >
-                            <template #actions>
-                                <AppButton
-                                    color="primary"
-                                    size="small"
-                                    :disabled="!!problem"
-                                    :title="problem ?? undefined"
-                                    @click="editingDetails = false"
-                                >
-                                    {{ $t('common.done') }}
-                                </AppButton>
-                            </template>
-                            <form class="flex flex-col gap-6" @submit.prevent="save">
-                                <JobListingFields
-                                    id="job"
-                                    v-model="draft"
-                                    hide-title
-                                    hide-description
-                                >
-                                    <template #origin>
-                                        <OriginField id="job-origin" v-model="originDraft" />
-                                    </template>
-                                    <template #pay>
-                                        <CompensationEditor id="job-pay" v-model="payDraft" />
-                                    </template>
-                                </JobListingFields>
-                            </form>
-                        </PaneSection>
-                        <ApplicationOverview
-                            v-else
+                        <!-- Keyed, so another application's details show at once. -->
+                        <SwapTransition
+                            ref="detailsBox"
+                            :key="trackerId"
                             class="min-w-0 @5xl:col-span-2"
-                            :tracker="applicationTracker"
-                            :draft="draft"
-                            :pay-draft="payDraft"
-                            :origin="originDraft"
-                            :company="company"
-                            :hirer="hirer"
-                            :now="now"
-                            @edit="editingDetails = true"
-                        />
+                        >
+                            <PaneSection
+                                v-if="editingDetails"
+                                :title="$t('application.trackerDetails.details')"
+                                :pinned-on="fill ? 'bg-raised' : 'bg-card'"
+                                class="max-w-4xl min-w-0"
+                            >
+                                <template #actions>
+                                    <AppButton
+                                        variant="text"
+                                        size="small"
+                                        :disabled="saving"
+                                        @click="cancelDetails"
+                                    >
+                                        {{ $t('common.cancel') }}
+                                    </AppButton>
+                                    <AppButton
+                                        color="primary"
+                                        size="small"
+                                        :disabled="!!problem"
+                                        :title="problem ?? undefined"
+                                        @click="editingDetails = false"
+                                    >
+                                        {{ $t('common.done') }}
+                                    </AppButton>
+                                </template>
+                                <form class="flex flex-col gap-6" @submit.prevent="save">
+                                    <JobListingFields
+                                        id="job"
+                                        v-model="draft"
+                                        hide-title
+                                        hide-description
+                                    >
+                                        <template #origin>
+                                            <OriginField id="job-origin" v-model="originDraft" />
+                                        </template>
+                                        <template #pay>
+                                            <CompensationEditor id="job-pay" v-model="payDraft" />
+                                        </template>
+                                    </JobListingFields>
+                                </form>
+                            </PaneSection>
+                            <ApplicationOverview
+                                v-else
+                                :tracker="applicationTracker"
+                                :draft="draft"
+                                :pay-draft="payDraft"
+                                :origin="originDraft"
+                                :company="company"
+                                :hirer="hirer"
+                                :now="now"
+                                @edit="editDetails"
+                            />
+                        </SwapTransition>
                     </template>
 
                     <div class="contents @5xl:flex @5xl:min-w-0 @5xl:flex-col @5xl:gap-6">
@@ -174,7 +207,7 @@
                                 :now="now"
                             />
                             <PayComparison
-                                class="mt-4 max-w-[40rem]"
+                                class="mt-4 max-w-[50rem]"
                                 :tracker="applicationTracker"
                                 :now="now"
                             />
@@ -239,7 +272,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { computed, ref, useTemplateRef, watch, type VNode } from 'vue'
 
 import ApplicationContactsSection from './ApplicationContactsSection.vue'
 import ApplicationDocumentsSection from './ApplicationDocumentsSection.vue'
@@ -256,6 +289,7 @@ import MarkdownField from '../ui/MarkdownField.vue'
 import PaneSection from '../ui/PaneSection.vue'
 import PayComparison from './PayComparison.vue'
 import ProsConsSection from './ProsConsSection.vue'
+import SwapTransition from '../ui/SwapTransition.vue'
 import TextField from '../ui/TextField.vue'
 import IconExternal from '../../assets/icons/arrow-up-right-from-square.svg?component'
 import IconPen from '../../assets/icons/pen-to-square.svg?component'
@@ -264,6 +298,7 @@ import {
     compensationDraftOf,
     compensationDraftProblem,
     compensationFromDraft,
+    type CompensationDraft,
 } from '../../drafts/compensationDraft'
 import {
     jobListingDraftOf,
@@ -277,6 +312,7 @@ import { removeRowById } from '../../composables/deleteFocus'
 import { ipcErrorMessage } from '../../composables/ipcError'
 import { useListingDescription } from '../../composables/listingDescription'
 import { useNow } from '../../composables/now'
+import { smoothScrollBehavior } from '../../composables/reducedMotion'
 import { t } from '../../i18n'
 import { originFromText, originLabel } from '../../shared/applicationTracker'
 import { toSiteUrl } from '../../shared/externalLink'
@@ -322,10 +358,9 @@ const heading = computed(
 
 const editingTitle = ref(false)
 
-async function editTitle() {
-    editingTitle.value = true
-    await nextTick()
-    document.getElementById('job-title')?.focus()
+/** As the field mounts, which is only once the title has faded out. */
+function focusTitle(field: VNode) {
+    ;(field.el as HTMLElement).querySelector('input')?.focus()
 }
 
 // --- Listing form -----------------------------------------------------------
@@ -428,17 +463,60 @@ watch(description, (text) => {
 // lands here. Untouched, the draft just follows it; edited, the user decides.
 watch(listingStamp, (stamp) => {
     if (saving.value || stamp === draftStamp) return
+    if (editedSinceStart()) changedOutside.value = true
+    else resetDraft()
+})
+
+function editedSinceStart(): boolean {
     const start = draftStart.draft
-    const edited =
+    return (
         !draft.value ||
         !start ||
         !sameListingDraft(draft.value, start) ||
         payValue() !== draftStart.pay ||
         notesDraft.value !== draftStart.notes ||
         originDraft.value !== draftStart.origin
-    if (edited) changedOutside.value = true
-    else resetDraft()
+    )
+}
+
+const scroller = useTemplateRef<HTMLElement>('scroller')
+const detailsBox = useTemplateRef<InstanceType<typeof SwapTransition>>('detailsBox')
+
+// Closed from partway down, the short overview would be left above the view. Measured before the form goes.
+watch(editingDetails, (open) => {
+    const box = (detailsBox.value?.$el as HTMLElement | undefined)?.getBoundingClientRect()
+    const view = scroller.value?.getBoundingClientRect()
+    if (open || !box || !view) return
+    if (box.top < view.top && box.bottom > view.top)
+        scroller.value?.scrollTo({ top: 0, behavior: smoothScrollBehavior() })
 })
+
+/** The form's fields as it opened, for its Cancel. */
+let detailsStart: { draft: JobListingDraft; pay: CompensationDraft; origin: string } | null = null
+
+function editDetails() {
+    if (!draft.value) return
+    detailsStart = {
+        draft: { ...draft.value },
+        pay: { ...payDraft.value, items: payDraft.value.items.map((item) => ({ ...item })) },
+        origin: originDraft.value,
+    }
+    editingDetails.value = true
+}
+
+/** Drops only the form's own edits: the title, description and notes are edited outside it. */
+function cancelDetails() {
+    if (!draft.value || !detailsStart) return
+    const { jobTitle, description: text } = draft.value
+    // Into the same object: a new one would put an open description back to its rendered view.
+    Object.assign(draft.value, detailsStart.draft, { jobTitle, description: text })
+    payDraft.value = detailsStart.pay
+    originDraft.value = detailsStart.origin
+    detailsStart = null
+    editingDetails.value = false
+    // With no edits left to keep, an outside change is followed as it would have been.
+    if (changedOutside.value && !editedSinceStart()) resetDraft()
+}
 
 const payDirty = computed(() => payValue() !== payBaseline.value)
 const listingDirty = computed(() => {
@@ -568,6 +646,18 @@ defineExpose({ dirty, save, discard })
 </script>
 
 <style scoped>
+/* Keyed on the field being drawn, which trails `editingTitle` by the fade. */
+.title-row:has(#job-title) .title-link {
+    display: none;
+}
+
+/* The width at which the header is one row (@2xl). */
+@container (width >= 42rem) {
+    .title-row:has(#job-title) .title-box {
+        flex: 1;
+    }
+}
+
 .tw-delete :deep(.tw-btn:not(:disabled):hover) {
     color: var(--color-danger);
 }

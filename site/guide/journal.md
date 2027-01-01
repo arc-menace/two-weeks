@@ -52,6 +52,8 @@ A highlight is one specific thing worth remembering: a project, an accomplishmen
 colleague. Give it a title, and where you can, key metrics such as "40%" and "faster builds". The
 resume and AI tools work from your highlights, so specific ones are worth the effort.
 
+![The Journal: a profile at the top, then a job with its description, its skills and a highlight with two metrics.](shot:journal)
+
 Descriptions and notes are markdown, so bullets pasted from an old resume keep their shape.
 
 ## Let the AI interview you

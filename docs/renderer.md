@@ -80,6 +80,12 @@ IPC write inside each user, settings and job search store action, so a new secti
 no wiring. Writes from other pages count too; harmless, since only Settings shows the line. It is the one setup
 store, for the timer rule in `docs/testing.md` (sc-728).
 
+**A write with no error line of its own goes through `showIfFailed`** (`composables/failureNotice.ts`, sc-184),
+and `FailureNotice.vue` in `App.vue` shows why it failed. A form or dialog keeps its own error beside the button
+(`useBusy`). Settings has some thirty controls that write as they change, so a line per control was the
+alternative. Showing every unhandled rejection was another, but most are background reads nobody asked for;
+those stay in `crashReports.ts`.
+
 **`updateUser` and `updateDeviceSettings` send only the fields they change, and show them at once**
 (`store/singletonWrites.ts`, sc-537). Main sets only those columns, so a CLI or other-window write landing
 between this window's read and its send survives, which no queue of one window's own writes could promise; a
@@ -126,6 +132,9 @@ destroy the layout. Details are one flat list placed by grid column, so moving a
 loses its draft. Layouts are per job search, in localStorage (per machine, like the sidebar); a search with no
 stored layout opens its first application. The tab menu's closes act on the tab's own group and ask about each
 dirty tab in turn. With more than one group, each has a handle to drag it between groups or panes.
+- Every drag has a keyboard way, one step at a time (`tabStepPosition`, `groupStepSlot`, sc-660), rather than a
+  "Move to…" picker: groups and panes have no names to list, and a step crosses into the next one. Tabs have keys
+  (VS Code's Ctrl+Shift+PageUp/PageDown); groups only the tab menu, as they move rarely.
 - The model is `tabLayout.ts`, not named for either page (sc-462): the resume page's tabs use it too, each
   owner keeping its own storage key.
 - A local delete closes the tab itself and remembers where it was for the undo. A tracker that a pushed
@@ -133,8 +142,10 @@ dirty tab in turn. With more than one group, each has a handle to drag it betwee
   remembers nothing: there is no undo here to reopen it.
 - The Ctrl+Tab walk is `stepRecentWalk`, which starts over whenever the focused tab isn't the one it last
   put there or one of its tabs closed, so the tab area never has to notice closes and clicks mid-walk.
-- A tab's Enter and Space handlers are `.self`: its pin and close buttons sit inside it, and preventing a
-  key that bubbled up from one swallowed that button's click.
+- A tab's pin and close buttons are siblings of its `role="tab"`, and the `tablist` is an empty element that
+  names the tabs with `aria-owns` (sc-661): a tab may hold nothing to press and a tablist only tabs, but the
+  buttons have to be drawn between the tabs. Hiding them from screen readers instead would have left voice
+  control nothing to click.
 
 **Pages mount on click behind a skeleton, never after their chunk** (`composables/lazyPage.ts`). A plain
 `() => import()` route makes vue-router keep the old page until the chunk downloads and runs, which felt like
@@ -144,12 +155,19 @@ journal section) is itself slow; later visits mount directly so there is no flas
 frames, so there the page mounts without the wait. The route has already
 switched by the time a chunk can fail, so the wrapper shows `PageLoadError` with a retry rather than leaving
 the skeleton up or keeping the old page. Chunks are fetched one by
-one in idle time once the splash ends (`prefetchPages`), not at startup, since eager imports held first
-paint. Monaco isn't prefetched: evaluating it blocks for long enough to jank whatever the user is doing, so
+one in idle time once the data is loaded and the splash's logo has stopped moving (`prefetchPages`), not at
+startup, since eager imports held first paint, and not after the splash's hold, which is a second of idle
+time before the first click (`startupPrefetch.ts`). So the prefetch can finish during the hold, and the first
+page visited may then mount directly, without its skeleton. Monaco isn't prefetched: evaluating it blocks for long enough to jank whatever the user is doing, so
 the Resumes editor area has its own skeleton instead. That skeleton draws as many tabs as are stored
 (`documentTabsHint.ts`, read from localStorage without loading the page) and stays up through the restore,
 or is the empty state when none are stored, so a visit never flashes placeholders that turn into nothing. Leave guards still work from inside the wrapper
 because `onBeforeRouteLeave` registers on the matched route, not on the route component.
+
+**A page switch never waits on its animation** (`composables/pageFade.ts`). Only the new page fades: fading the
+old one out first would delay every click, and a crossfade would keep two full pages drawn. `AppLayout` animates
+`<main>`, which by then holds only the new page, except behind a skeleton: `lazyPage` fades that page in if the
+skeleton was never seen.
 
 **A skeleton is never seen for a frame** (`composables/skeletonReveal.ts`). On a fast machine the first
 render took a few ms, so the skeleton flashed. A timer can't decide it: the render is synchronous, so the
@@ -172,7 +190,7 @@ goes back to the company page last open, unless the user returned to the grid.
 **Keyboard shortcuts are actions in a registry, not keys in components** (`shared/shortcuts.ts`). Pages
 register handlers by action id (`useShortcuts`); one window listener in `AppLayout` runs the handler for the
 pressed binding, skipping while a `<dialog>` is open and, unless the action is `whileTyping`, while a text field
-has focus. The applications board's modal reads `applications.save`, `edit.undo` and `edit.redo` off its own keydown (`applications.md`, Board). Only overrides are stored (`deviceSettings.keyboardShortcuts`, JSON, null unbinds), so new defaults reach
+has focus. The applications board's modal reads `applications.save`, `edit.undo` and `edit.redo` off its own keydown (`applications.md`, Board), and the timeline its two step moves, which need a focused step. Only overrides are stored (`deviceSettings.keyboardShortcuts`, JSON, null unbinds), so new defaults reach
 existing users; a default that collides with a user's binding reads as unbound. Keys are read by `code` for
 letters, digits and punctuation, so Shift and macOS Alt don't change them. Tab defaults follow VS Code
 (Mod+W, Ctrl+PageUp/Down, Ctrl+Tab walks the group's recent tabs while held, Alt+1..9/0, Mod+1..3 panes). Reset only drops the override, never taking the key back.
@@ -253,7 +271,8 @@ packaged builds from the Dev page, since that is where a slow machine really mat
 record `{ undo, redo }` after a change through a `record` argument (the page's history by default), and an
 entry replays through the same actions passing `noUndo`. A recorder is passed, not a global flag, so a change
 made elsewhere while an undo or batch is awaiting never lands in the wrong place. Undoing a create deletes it and redo restores it, so later entries keep valid ids. An entry
-that finds the row gone or changed resolves false and is dropped; the toast then shakes greyed. A
+that finds the row gone or changed resolves false and is dropped; the toast then shakes greyed. So does one that
+would delete an application with unsaved edits (sc-187): refusing loses an undo, asking first is sc-177's. A
 multi-step change (`undoBatch`: Add with a new company, a saved job's interview save, a multi-tab close) is one
 entry, all or nothing: a step that fails puts back the ones already reversed. Not recorded: a company or contact made from a picker inside a form (undoing it would strand the
 draft) and the automatic pin on an edit. A company delete is recorded on the companies grid's history, where
@@ -300,9 +319,52 @@ silently; a Save choice would have to validate and create an item that doesn't e
 close at once. It handles the Escape key rather than the dialog's `cancel`: Chromium lets a page refuse
 a close request only once per user activation, so a second Escape after "Keep editing" would close it.
 
+**A page's open forms register themselves, and the page asks once about all of them**
+(`composables/unsavedEdits.ts`, sc-185). The Journal has a dozen independent forms, so the page passing refs
+down, or a prompt per form, would grow with each one. `useDraftEditor` registers its users; `useListEditor`'s
+call `askBeforeLeaving`, since only they know how their form saves. Only Company, Journal and Settings ask;
+the applications page has its own rule per tab. An interview that is still going doesn't count, since its
+transcript brings it back, but an unsent answer and an open draft edit do. Save refuses an unsent answer:
+sending it would start an AI turn the page is about to stop, and the transcript has no place to keep it. A
+draft edit saves before the other forms, as a new item's Save ends the interview it goes to. A new item's form
+counts only what was typed after the last reply (`watchKeptForm`). Once it has filled the form it counts,
+because edits to the form from there are on no disk.
+Every form is checked before any is saved. The Journal's job cards hold their layout while a form in them is open
+(`useOpenFormsInside`): moving a job to another card mounts its forms again and would lose what is typed in them.
+A failed save on the way out is shown by `FailureNotice.vue`, as the form may be in a collapsed section.
+Closing the window asks only about documents: an application's edits aren't covered there either.
+
 **Changes from outside a page go through `composables/leaveGuard.ts`.** The page on screen registers one
 guard (the applications page registers its prompt over every dirty tab), and the sidebar's job search switch awaits it.
-Route changes still use `onBeforeRouteLeave`. The sidebar's collapsed state is per machine, in localStorage.
+Route changes still use `onBeforeRouteLeave`. Company, Journal and Settings register only the route guard: a job
+search switch leaves their forms as they are. A language pick reloads the window, which skips the route guard, so
+Settings hands `LanguageSetting` its question. The sidebar's collapsed state is per machine, in localStorage.
+
+**Popovers share one motion, `.tw-pop` in `index.css`.** It is CSS on the native popover (`@starting-style`,
+`transition-behavior: allow-discrete`), so openers and light dismiss need no script. A closing popover stays drawn for
+the fade, so what it shows must not change as it closes: `AnchoredPopover` holds `closed` until the fade is over
+(`composables/afterFade.ts`), and
+the search and combo lists are removed by `<Transition name="tw-pop">`, which freezes their rows. CSS can't tell when
+one has flipped above its anchor, so `composables/popoverSide.ts` reads it off the flipped margin as it shows. A
+transition keeps the start it began with, so what transitions is a distance and the direction stays a live factor.
+
+**Modals share one motion, on `dialog` itself in `index.css`**, so a new one needs no class. As with popovers, a
+modal that empties itself on `close` does it through `afterFade`, or it would fade out blank. The state it clears is
+set again by whatever opens it, since one opened again mid-fade is never cleared. A closed one is `inert` while it
+fades: without that, a double click on "Add" would add twice. A modal with `position: fixed` content opts out of the
+scale, which would make the modal that content's containing block.
+
+**A list whose rows slide in and out has no `gap`**: each row is a wrapper holding the space under it, so
+`<TransitionGroup name="tw-reveal">` closes the space with the row instead of jumping by it at the end. A grid can't
+do that, since what comes and goes can share a row with what stays, so "Show all" on the Companies page measures the
+whole box from script (`composables/listExpand.ts`). `SwapTransition` clips with `overflow: clip`: `hidden` would make
+it a scroller and unpin a sticky header inside.
+
+**The Documents panel's folders move by two means** (`composables/sectionFold.ts`). Rows under a subfolder or an
+application grow by CSS (`.tw-reveal`), and the top folders around them follow. A top folder's own height is measured
+and animated from script: open ones shrink to share the panel, so animating toward its rows' natural height would
+finish early, or hang before closing. The end is measured with every row laid out as if done, since "Expand all" also
+opens folders inside. Motion is on only for the render a click causes, so a search still opens its matches at once.
 
 **A page's list collapses to a rail, by itself in a narrow window** (`composables/collapsibleList.ts`, sc-783:
 the application cards, the documents panel). At the 720px minimum the cards' 400px left the details about 80px,
@@ -357,7 +419,9 @@ details pane, the timeline panel, the contact modal) focus the list's neighbour 
 which closes or empties; the modal only when it opened from the contact's own row, so contact lists key rows by
 contact. In the Resumes navigator an application is both a row of its folder and a list of its own, so deleting its
 last document lands on the application rather than the next one. Rows that go along with a delete are named up front
-(`leaving`), as links to a deleted document go only when main's push lands, after focus has moved. A new experience's
+(`leaving`), as links to a deleted document go only when main's push lands, after focus has moved. That push can
+also re-sort the rows, and moving an element in the DOM drops its focus, so the navigator puts it back
+(`keepFocusOnMove`). A new experience's
 unsaved highlights end at the Tags field, not the nearer Save or Cancel, where a repeated Enter would submit or drop
 the draft. A11Y-4's net stays for every other removal. A clickable card is a stretched button in its heading
 (`.tw-card-target`, sc-662), not a button around the card: a button can't hold the favorite button or a heading. The

@@ -70,6 +70,8 @@ If the company comes back with a new number, add another "Offer Received" event 
 "Pay over time", under the timeline, then puts the listing, the offer, your counter and the new
 offer side by side.
 
+![The pay table: base and yearly pay for the listing, the offer, your counter and the revised offer, in columns.](shot:pay-over-time)
+
 ## 7. Decide
 
 Pay is one part of the decision. Click "Add pro" or "Add con" for what matters to you about this
@@ -77,8 +79,10 @@ job and give each a weight from 1 to 5. The score is the pros' weights minus the
 
 When you have more than one job in play, compare them on the Applications page:
 
-- Drag one application's tab onto "Drop to open side by side" to read two or three together.
+- Drag one application's card or tab onto "Drop to open side by side" to read two or three together.
 - Use the "Pay" sort to rank them by yearly pay, or "Pros/Cons" to rank them by score.
+
+![Clip: a card is dragged from the list to the right edge, and it opens beside the one already there.](clip:side-by-side)
 
 ## 8. Accept
 

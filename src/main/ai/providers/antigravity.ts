@@ -9,7 +9,7 @@ import { AgySession, findAgy } from '../agyCli'
 import { cliText, type AiProvider, type AiSession } from '../provider'
 import { startInScratchDir } from './scratchDir'
 import { AppError } from '../../handlers/shared'
-import { AI_EFFORTS, type AiEffort, type AiModelInfo } from '../../../shared/ai'
+import { modelOrDefault, type AiEffort, type AiModelInfo } from '../../../shared/ai'
 
 const AUTH_ERROR = /unauthenticated|not (signed|logged) in|sign in|log ?in|\b401\b|credentials/i
 
@@ -21,22 +21,30 @@ const VERSION_TIMEOUT_MS = 5000
 
 // Gemini comes as one id per thinking level; the app shows one model and picks
 // the id from the effort setting.
-const LEVELS = ['low', 'medium', 'high'] as const
+const LEVELS = ['low', 'medium', 'high', 'xhigh'] as const
 type Level = (typeof LEVELS)[number]
-const VARIANT = /^(.+)-(low|medium|high)$/
+const VARIANT = /^(.+)-(low|medium|high|xhigh)$/
+
+// "Max" is the most the model can do, so it asks for agy's top level (as on Codex).
+const WANTED: Record<AiEffort, Level> = {
+    low: 'low',
+    medium: 'medium',
+    high: 'high',
+    max: 'xhigh',
+}
 
 type Listing = [id: string, label: string][]
 
 type AgyModel = AiModelInfo & { variants: Partial<Record<Level, string>> }
 
-/** Folds `<base>-low|medium|high` ids into one model when more than one level exists. */
+/** Folds `<base>-low|medium|high|xhigh` ids into one model when more than one level exists. */
 export function modelsFromListing(listing: Listing): AgyModel[] {
     const groups = new Map<string, { label: string; variants: Partial<Record<Level, string>> }>()
     for (const [id, label] of listing) {
         const [, base, level] = VARIANT.exec(id) ?? []
         if (!base || !level) continue
         const group = groups.get(base) ?? {
-            label: label.replace(/\s*\((low|medium|high)\)$/i, ''),
+            label: label.replace(/\s*\((low|medium|high|xhigh)\)$/i, ''),
             variants: {},
         }
         group.variants[level as Level] = id
@@ -66,7 +74,7 @@ export function modelsFromListing(listing: Listing): AgyModel[] {
 /** The id to run: the variant closest to `effort`, or the model itself. */
 export function concreteModel(model: AgyModel, effort: AiEffort): string {
     if (!model.supportsEffort) return model.id
-    const wanted = Math.min(AI_EFFORTS.indexOf(effort), LEVELS.length - 1)
+    const wanted = LEVELS.indexOf(WANTED[effort])
     const byDistance = [...LEVELS].sort(
         (a, b) => Math.abs(LEVELS.indexOf(a) - wanted) - Math.abs(LEVELS.indexOf(b) - wanted),
     )
@@ -82,7 +90,13 @@ export function parseModelListing(stdout: string): Listing {
 
 export const AGY_MODELS_FAILED = 'errors.ai.antigravity.modelsFailed'
 
+// The default while agy lists it, and what shows before the first listing.
+const PREFERRED_MODEL = 'gemini-3.8-flash'
+let lastListing: AgyModel[] = []
 let cachedModels: Promise<AgyModel[]> | null = null
+
+/** agy's models change with each Gemini release, so once listed the default is always one of them. */
+const defaultModel = () => modelOrDefault(lastListing, null, PREFERRED_MODEL)
 
 /** Asked once per run; a failed listing is reported and not cached, so a retry asks again. */
 function listModels(): Promise<AgyModel[]> {
@@ -94,7 +108,8 @@ function listModels(): Promise<AgyModel[]> {
     }).then(({ stdout }) => {
         const listing = parseModelListing(stdout)
         if (!listing.length) throw new Error('empty model listing')
-        return modelsFromListing(listing)
+        lastListing = modelsFromListing(listing)
+        return lastListing
     })
     return cachedModels.catch((err: unknown) => {
         cachedModels = null
@@ -135,9 +150,15 @@ export const antigravityProvider: AiProvider = {
         toolFreeRun: true,
         maxContextTokens: 128_000,
     },
-    defaultModel: 'gemini-3.8-flash',
-    smallModel: 'gemini-3.8-flash',
-    writingModel: 'gemini-3.8-flash',
+    get defaultModel() {
+        return defaultModel()
+    },
+    get smallModel() {
+        return defaultModel()
+    },
+    get writingModel() {
+        return defaultModel()
+    },
 
     async detect() {
         const command = findAgy()
@@ -158,10 +179,11 @@ export const antigravityProvider: AiProvider = {
     },
 
     models: async () =>
-        (await listModels()).map(({ id, label, supportsEffort }) => ({
+        (await listModels()).map(({ id, label, supportsEffort, variants }) => ({
             id,
             label,
             supportsEffort,
+            ...(supportsEffort && { variantIds: Object.values(variants) }),
         })),
 
     async startSession(options, handlers): Promise<AiSession> {

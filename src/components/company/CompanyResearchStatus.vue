@@ -38,7 +38,11 @@
         <span class="min-w-0" :class="statusClass" aria-live="polite">{{ statusText }}</span>
 
         <template v-if="job?.state === 'queued' || job?.state === 'running'">
-            <AppButton variant="text" size="small" @click="researchStore.remove(job.id)">
+            <AppButton
+                variant="text"
+                size="small"
+                @click="showIfFailed(researchStore.remove(job.id))"
+            >
                 {{ $t('common.cancel') }}
             </AppButton>
             <AppButton variant="text" size="small" :to="RESEARCH_TAB">
@@ -62,7 +66,11 @@
             <AppButton variant="tonal" size="small" color="ai" :loading="starting" @click="start">
                 {{ $t('company.researchStatus.tryAgain') }}
             </AppButton>
-            <AppButton variant="text" size="small" @click="researchStore.remove(job.id)">
+            <AppButton
+                variant="text"
+                size="small"
+                @click="showIfFailed(researchStore.remove(job.id))"
+            >
                 {{ $t('company.researchStatus.dismiss') }}
             </AppButton>
         </template>
@@ -72,6 +80,7 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue'
 
+import { showIfFailed } from '../../composables/failureNotice'
 import { ipcErrorMessage } from '../../composables/ipcError'
 import { formatDate, t, tm } from '../../i18n'
 import type { Company } from '../../models'

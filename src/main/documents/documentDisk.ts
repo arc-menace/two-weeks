@@ -54,16 +54,21 @@ export async function occupied(absolute: string, self?: string) {
     }
 }
 
-/** The document in the folder at `absolute`. */
-export async function readDocument(segments: string[], absolute: string): Promise<DocumentFile> {
-    const relative = toRelative(segments)
-    const file = documentFile(absolute)
-    const info = await lstat(file)
+/** `document.md`'s lstat in the folder at `absolute`, once it is a real document small enough to open. */
+export async function documentInfo(relative: string, absolute: string) {
+    const info = await lstat(documentFile(absolute))
     if (!info.isFile() || !(await lstat(absolute)).isDirectory())
         throw new AppError('errors.documents.documentStore.notDocument', { path: relative })
     if (info.size > MAX_DOCUMENT_BYTES)
         throw new AppError('errors.documents.documentStore.tooLargeToOpen', { path: relative })
-    const content = await readFile(file, 'utf8')
+    return info
+}
+
+/** The document in the folder at `absolute`. */
+export async function readDocument(segments: string[], absolute: string): Promise<DocumentFile> {
+    const relative = toRelative(segments)
+    const info = await documentInfo(relative, absolute)
+    const content = await readFile(documentFile(absolute), 'utf8')
     const front = parseFrontMatter(content)
     return { path: relative, content, id: front.id, kind: front.kind, modified: info.mtime }
 }

@@ -72,7 +72,13 @@ async function reveal(router: Router, step: TourStep): Promise<HTMLElement | nul
         const add = tourSelector('timeline-add')
         ;(await waitForElement(add, REVEAL_TIMEOUT_MS))?.click()
     }
-    const el = await waitForElement(selector, REVEAL_TIMEOUT_MS)
+    const tab = step.underTab && tourSelector(step.underTab)
+    let el = await waitForElement(tab ? `${selector}, ${tab}` : selector, REVEAL_TIMEOUT_MS)
+    // The tabs only show in a window too narrow for both columns.
+    if (tab && el?.matches(tab)) {
+        el.click()
+        el = await waitForElement(selector, REVEAL_TIMEOUT_MS)
+    }
     const scroll = step.scrollTo
         ? await waitForElement(tourSelector(step.scrollTo.anchor), REVEAL_TIMEOUT_MS)
         : el

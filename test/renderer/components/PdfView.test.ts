@@ -1,7 +1,7 @@
 // PdfView's failure text: a catalog reason, never pdf.js's own English (sc-430), and its
 // Mod+scroll zoom on top of the fit (RES-376).
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import PdfView from '../../../src/components/resume/PdfView.vue'
 
 // pdf.js doesn't run under jsdom; each test sets what opening the bytes does
@@ -11,6 +11,14 @@ vi.mock('../../../src/composables/pdf', () => ({ getDocument }))
 const pdfError = (name: string, message: string) => Object.assign(new Error(message), { name })
 
 let wrapper: VueWrapper | null = null
+
+// jsdom lays nothing out, and a view with no width is a hidden one that draws nothing: 74 less the
+// padding is the 50px the pages are fitted to.
+let viewWidth = 74
+beforeEach(() => {
+    viewWidth = 74
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(() => viewWidth)
+})
 
 // Takes a maker, not a promise, so a rejection is never left unhandled before the view awaits it
 async function failure(open: () => Promise<unknown>) {
@@ -64,7 +72,7 @@ describe('PdfView', () => {
     })
 })
 
-// A one-page PDF 200pt wide, which jsdom's 0-wide view fits to its 50px floor: a scale of 0.25.
+// A one-page PDF 200pt wide, which the 74px view fits to 50px: a scale of 0.25.
 function onePager() {
     const scales: number[] = []
     const page = {
@@ -188,5 +196,134 @@ describe('fitting the page', () => {
             expect(scales.at(-1)).toBe(1)
             wrapper.unmount()
         }
+    })
+})
+
+// Tab bodies stay mounted under `display: none`, where the view has no size.
+describe('while its tab is hidden', () => {
+    let resize: (width: number, height: number) => void = () => {}
+
+    beforeEach(() => {
+        vi.stubGlobal(
+            'ResizeObserver',
+            class {
+                constructor(report: (entries: { contentRect: DOMRectInit }[]) => void) {
+                    resize = (width, height) => {
+                        viewWidth = width
+                        report([{ contentRect: { width, height } }])
+                    }
+                }
+                observe() {}
+                disconnect() {}
+            },
+        )
+    })
+    afterEach(() => {
+        vi.useRealTimers()
+        vi.unstubAllGlobals()
+    })
+
+    const scrollerOf = (view: VueWrapper) => view.element as HTMLElement
+    const scrollTo = (view: VueWrapper, top: number) => {
+        scrollerOf(view).scrollTop = top
+        scrollerOf(view).dispatchEvent(new Event('scroll'))
+    }
+    /** As `display: none` does: no size, and the offset reads 0. */
+    const hide = (view: VueWrapper) => {
+        resize(0, 0)
+        scrollerOf(view).scrollTop = 0
+    }
+
+    it('draws nothing when mounted hidden, then once at its full width when shown', async () => {
+        viewWidth = 0
+        const scales = onePager()
+        const view = await shown()
+        expect(getDocument).not.toHaveBeenCalled()
+        expect(view.emitted('loaded')).toBeUndefined()
+
+        resize(1024, 600)
+        await flushPromises()
+        expect(getDocument).toHaveBeenCalledTimes(1)
+        // 1024 less the padding over the page's 200pt, and never the 50px floor's 0.25.
+        expect(new Set(scales)).toEqual(new Set([1, 5]))
+        expect(view.emitted('loaded')).toEqual([[1]])
+    })
+
+    it('holds a render that arrives while hidden, and draws it once at the same scroll when shown', async () => {
+        const scales = onePager()
+        const view = await shown()
+        resize(1024, 600)
+        scrollTo(view, 300)
+        getDocument.mockClear()
+        scales.length = 0
+
+        hide(view)
+        await view.setProps({ data: new Uint8Array([2]) })
+        await flushPromises()
+        expect(getDocument).not.toHaveBeenCalled()
+        expect(scales).toEqual([])
+
+        resize(1024, 600)
+        await flushPromises()
+        expect(getDocument).toHaveBeenCalledTimes(1)
+        expect(new Set(scales)).toEqual(new Set([1, 5]))
+        expect(scrollerOf(view).scrollTop).toBe(300)
+    })
+
+    it('redraws nothing when shown again with the same PDF at the same size, and keeps its scroll', async () => {
+        const scales = onePager()
+        const view = await shown()
+        vi.useFakeTimers()
+        resize(1024, 600)
+        await vi.runAllTimersAsync()
+        scrollTo(view, 300)
+        getDocument.mockClear()
+        scales.length = 0
+
+        hide(view)
+        await vi.runAllTimersAsync()
+        resize(1024, 600)
+        await vi.runAllTimersAsync()
+        expect(getDocument).not.toHaveBeenCalled()
+        expect(scales).toEqual([])
+        expect(scrollerOf(view).scrollTop).toBe(300)
+    })
+
+    it('redraws the pages it has, keeping the same spot by ratio, when only the fit changed while hidden', async () => {
+        // "Fit page" in another tab changes every preview's fit; the taller pages double the height.
+        let height = 1000
+        vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(() => height)
+        const scales = onePager()
+        const view = await shown()
+        resize(1024, 600)
+        scrollTo(view, 300)
+        getDocument.mockClear()
+        scales.length = 0
+
+        hide(view)
+        await view.setProps({ zoom: 'page' })
+        await flushPromises()
+        expect(scales).toEqual([])
+
+        resize(1024, 600)
+        height = 2000
+        await flushPromises()
+        expect(getDocument).not.toHaveBeenCalled()
+        expect(scales.length).toBeGreaterThan(0)
+        expect(scrollerOf(view).scrollTop).toBe(600)
+    })
+
+    it('redraws at the new size when the pane was resized while hidden', async () => {
+        const scales = onePager()
+        const view = await shown()
+        vi.useFakeTimers()
+        resize(1024, 600)
+        await vi.runAllTimersAsync()
+        scales.length = 0
+
+        hide(view)
+        resize(824, 600)
+        await vi.runAllTimersAsync()
+        expect(new Set(scales)).toEqual(new Set([1, 4]))
     })
 })

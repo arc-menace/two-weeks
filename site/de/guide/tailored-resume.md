@@ -49,6 +49,8 @@ Vorlage oder einen anderen Lebenslauf aus. Du kannst also nach Belieben kürzen 
 Der Lebenslauf öffnet sich als Markdown-Text. Klicke oben im Tab auf die Schaltfläche mit dem Pfeil („PDF in
 neuem Tab öffnen“), um das PDF daneben zu sehen. Es aktualisiert sich, während du tippst.
 
+![Clip: Ein Stichpunkt wird in das Markdown eines Lebenslaufs getippt, und das PDF daneben aktualisiert sich.](clip:edit-resume)
+
 Klicke auf die Schaltfläche mit der Aktentasche („Stellenbeschreibung“), um die Beschreibung des Jobs neben dem
 Lebenslauf zu öffnen. Lies, was die Anzeige verlangt. Stell dann die Erfahrung nach vorn, die darauf antwortet,
 und streich, was es nicht tut.
@@ -69,6 +71,8 @@ Wenn du den Text selbst bearbeitest, speichere mit Strg+S (Cmd+S auf macOS).
 Viele Unternehmen schicken Lebensläufe durch einen Parser, bevor ein Mensch sie liest. Die Schaltfläche oben in
 der Vorschau zeigt, wie viele Checks bestanden sind, zum Beispiel „6/6“, und ein Warnsymbol, wenn du dir einen
 ansehen solltest. Klicke darauf, um die Liste zu sehen.
+
+![Die Liste der Checks über dem PDF geöffnet, alle 11 bestanden.](shot:resume-checks)
 
 Zwei Checks sind hier am wichtigsten. Der Check der Seitenzahl warnt, wenn der Lebenslauf länger ist als dein
 Limit, das anfangs bei 1 Seite liegt. Der Check „Skills aus der Anzeige“ nennt die Skills aus der Anzeige dieses

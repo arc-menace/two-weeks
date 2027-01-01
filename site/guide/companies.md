@@ -34,6 +34,8 @@ Once a company has a website, its page fills in with a profile: a tagline and su
 such as industry, founding date, headquarters, headcount, stock listing, parent company and CEO.
 Hover a fact to see which source it came from.
 
+![A company's page: its details and a place for your notes on the left, and on the right the profile with its founding date, headquarters, headcount and open roles.](shot:company)
+
 Under the facts are the open roles on the company's job board, which tells you whether it is hiring
 and where, and links to the company on LinkedIn, Glassdoor, GitHub and other sites.
 

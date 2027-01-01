@@ -35,6 +35,8 @@ Sobald ein Unternehmen eine Website hat, füllt sich seine Seite mit einem Profi
 Zusammenfassung, dann Fakten wie Branche, Gründungsdatum, Hauptsitz, Zahl der Beschäftigten, Börsennotierung,
 Mutterunternehmen und CEO. Fahre mit der Maus über einen Fakt, um zu sehen, aus welcher Quelle er stammt.
 
+![Die Seite eines Unternehmens: links seine Angaben und Platz für deine Notizen, rechts das Profil mit Gründungsjahr, Hauptsitz, Mitarbeiterzahl und offenen Stellen.](shot:company)
+
 Unter den Fakten stehen die offenen Stellen aus der Jobbörse des Unternehmens. Daran siehst du, ob und wo es
 gerade einstellt. Dazu kommen Links zum Unternehmen auf LinkedIn, Glassdoor, GitHub und anderen Websites.
 

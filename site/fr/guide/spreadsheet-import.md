@@ -34,6 +34,8 @@ l’importer, ou « Ne pas importer ». Une colonne dont l’en-tête cite un 
 courants, est déjà associée au départ : souvent, vous n’avez donc qu’à confirmer. L’intitulé du poste est le
 seul champ que vous devez associer.
 
+![L’étape Colonnes : cinq colonnes avec des exemples, chacune associée à un champ ou à « Ne pas importer », et un aperçu de trois lignes.](shot:import-columns)
+
 Vos cellules n’ont pas besoin d’un format précis. L’import lit les dates, la rémunération et le reste tels qu’on
 les écrit d’habitude. [Comment les cellules sont lues](#how-cells-are-read) donne les règles.
 

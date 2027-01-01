@@ -67,7 +67,12 @@ import InterviewDialog from './InterviewDialog.vue'
 import JournalSection from './JournalSection.vue'
 import { useDraftEditor } from '../../composables/draftEditor'
 import { useNewItemInterview } from '../../composables/journalInterview'
-import { educationDraftOf, educationFromDraft } from '../../drafts/journalDraft'
+import {
+    educationDraftOf,
+    educationDraftProblem,
+    educationFromDraft,
+    type EducationDraft,
+} from '../../drafts/journalDraft'
 import { compareEducation } from '../../shared/journal'
 import { useJournalStore } from '../../store/journal'
 import AddButton from '../ui/AddButton.vue'
@@ -86,20 +91,28 @@ const {
     finish,
     cancelNew,
     applyInterview,
+    leaving,
 } = useNewItemInterview('education', {
-    isOpen: () => draft.value !== null,
+    form: (): EducationDraft | null => draft.value,
     open: startAdding,
     fill: (fields) => (draft.value = educationDraftOf(fields)),
-    cancel: () => cancel(),
+    cancel() {
+        cancel()
+    },
+    kept(form) {
+        keptAt(form ?? educationDraftOf(null))
+    },
 })
 
-const { draft, saving, error, edit, cancel, save } = useDraftEditor({
+const { draft, saving, error, keptAt, edit, cancel, save } = useDraftEditor({
     draftOf: () => educationDraftOf(null),
     async save(d) {
         const id = await journalStore.createEducation(educationFromDraft(d))
         void finish(id)
     },
+    problem: educationDraftProblem,
     newItem: true,
+    leaving,
 })
 
 function startAdding() {

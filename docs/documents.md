@@ -8,6 +8,8 @@ only the folders (`deviceSettings.resumeFolder`, null for `Documents/two weeks`,
 only the `documents:*Folder` channels write; a new path only ever comes from the dialog, or typed into the CLI (cli.md). A document's identity is the `id`
 in its YAML front matter, so links to it survive renames and moves outside the app; one without an id
 reads as a resume and gets one on its first save. Front matter that doesn't parse is saved untouched.
+`parseFrontMatter` hands back the same object for the same block (the last 16 read), because the editor's
+markers and forms each parsed it on every keystroke, mostly for edits below it. Callers only read it.
 
 **The store's state is one object behind one holder** (sc-683). The store is several modules (roots, files,
 listing, templates, the watchers; each file's header says which). Its options and watchers are a
@@ -159,6 +161,15 @@ shouldn't cost a walk of all of them.
   failing as locked (sc-523). Before it, an id repair could lose that race and never be retried.
 - A document whose folder can't be read mid-walk (moved or deleted between the stat and the read) counts as
   gone rather than as an edit with no files, so the rename that moved it still pairs.
+
+**The index keeps each file's front matter by its stamp, and lookups that overlap share a walk**
+(`documentListing.ts`). Finding one id read every document, on each save, link lookup and window focus. A
+walk still stats every file but reads one only when its stamp moved (mtime, size, inode, device: the
+watcher's `stampOf`), the one the watcher already trusts. The app's own writes also drop what `own()`
+names, whatever case they name it in, since a same-length rewrite (an id repair) can keep the stamp on a
+disk with coarse times, and a walk drops the files it no longer finds. The map is on the `DocumentStore`,
+so a profile or a test starts empty. A lookup joins a walk only until that walk starts listing the folders,
+or the folder list changes: later, the caller may have just written, so it gets its own.
 
 **Version history is one linear git history per folder, kept by isomorphic-git, outside the folder**
 (sc-155, `main/documents/history.ts`). Pure JS, so no git binary to ship. The gitdir is

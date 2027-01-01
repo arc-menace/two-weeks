@@ -29,6 +29,7 @@
             </div>
         </div>
         <ResumeImportDialog v-if="aiEnabled" v-model="importOpen" />
+        <UnsavedChangesDialog ref="unsaved" />
     </div>
 </template>
 
@@ -44,11 +45,14 @@ import SkillsSection from '../components/journal/SkillsSection.vue'
 import StandaloneEntriesSection from '../components/journal/StandaloneEntriesSection.vue'
 import WorkExperienceSection from '../components/journal/WorkExperienceSection.vue'
 import IconFileImport from '../assets/icons/file-import.svg?component'
+import { useUnsavedEditsGuard } from '../composables/unsavedEdits'
 import { useDeviceSettingsStore } from '../store/deviceSettings'
 import AppButton from '../components/ui/AppButton.vue'
+import UnsavedChangesDialog from '../components/ui/UnsavedChangesDialog.vue'
 
 const deviceStore = useDeviceSettingsStore()
 // Reading a resume is AI-only (sc-327), like the interview.
 const aiEnabled = computed(() => deviceStore.aiEnabled)
 const importOpen = ref(false)
+useUnsavedEditsGuard()
 </script>

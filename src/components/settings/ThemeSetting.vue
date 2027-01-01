@@ -18,6 +18,7 @@
 import { computed, type Component } from 'vue'
 import { t } from '../../i18n'
 import type { Theme } from '../../models'
+import { showIfFailed } from '../../composables/failureNotice'
 import { useDeviceSettingsStore } from '../../store/deviceSettings'
 import SegmentedControl from '../ui/SegmentedControl.vue'
 import type { SegmentedOption } from '../ui/segmentedOption'
@@ -36,6 +37,6 @@ const theme = computed(() => deviceStore.settings?.theme ?? null)
 
 function pick(value: Theme | null) {
     if (value === theme.value) return
-    void deviceStore.updateDeviceSettings({ theme: value })
+    showIfFailed(deviceStore.updateDeviceSettings({ theme: value }))
 }
 </script>

@@ -120,6 +120,7 @@ libSQL, Vitest.
 | `npm test`              | all tests (`-- --project main` or `renderer`)                                                     |
 | `npm run test:smoke`    | the fast core subset, for iterating                                                               |
 | `npm run test:e2e`      | builds the app and drives it in its own windows, on throwaway profiles                            |
+| `npm run test:packaged` | starts the app `npm run make` packaged and checks it logs no errors                               |
 | `npm run test:coverage` | tests with coverage, html in `coverage/`                                                          |
 | `npm run typecheck`     | node and web projects                                                                             |
 | `npm run lint`          | eslint                                                                                            |

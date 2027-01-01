@@ -58,7 +58,7 @@
                                     {{ $t('settings.languageSetting.aiNote') }}
                                 </p>
                             </div>
-                            <LanguageSetting class="w-48 flex-none" />
+                            <LanguageSetting class="w-48 flex-none" :confirm-leave="confirmLeave" />
                         </section>
 
                         <section class="tw-setting-row flex items-center justify-between gap-4">
@@ -337,25 +337,28 @@
                                             :model="deviceStore.taskModel('company-research')"
                                         />
                                     </div>
-                                    <div class="mt-1 flex flex-none gap-2">
-                                        <SelectField
-                                            id="settings-research-ai-model"
-                                            v-model="researchAiModel"
-                                            :aria-label="$t('pages.settings.ai.researchModel')"
-                                            :options="modelOptions"
-                                            :disabled="!researchAvailable"
-                                            class="w-40"
-                                        />
-                                        <SelectField
-                                            v-if="researchModelSupportsEffort"
-                                            id="settings-research-ai-effort"
-                                            v-model="researchAiEffort"
-                                            :aria-label="$t('pages.settings.ai.researchEffort')"
-                                            :options="effortOptions"
-                                            :disabled="!researchAvailable"
-                                            class="w-28"
-                                        />
-                                    </div>
+                                    <TaskModelControls
+                                        :supports-effort="researchModelSupportsEffort"
+                                    >
+                                        <template #model>
+                                            <SelectField
+                                                id="settings-research-ai-model"
+                                                v-model="researchAiModel"
+                                                :aria-label="$t('pages.settings.ai.researchModel')"
+                                                :options="modelOptions"
+                                                :disabled="!researchAvailable"
+                                            />
+                                        </template>
+                                        <template #effort>
+                                            <SelectField
+                                                id="settings-research-ai-effort"
+                                                v-model="researchAiEffort"
+                                                :aria-label="$t('pages.settings.ai.researchEffort')"
+                                                :options="effortOptions"
+                                                :disabled="!researchAvailable"
+                                            />
+                                        </template>
+                                    </TaskModelControls>
                                 </section>
 
                                 <AiTaskModelSetting
@@ -415,6 +418,7 @@
                 </div>
             </div>
         </div>
+        <UnsavedChangesDialog ref="unsaved" />
     </div>
 </template>
 
@@ -444,6 +448,7 @@ import ShortcutSettings from '../components/settings/ShortcutSettings.vue'
 import CalendarSettings from '../components/settings/CalendarSettings.vue'
 import StatusOptionsSettings from '../components/settings/StatusOptionsSettings.vue'
 import SupportSettings from '../components/settings/SupportSettings.vue'
+import TaskModelControls from '../components/settings/TaskModelControls.vue'
 import LanguageSetting from '../components/settings/LanguageSetting.vue'
 import ThemeSetting from '../components/settings/ThemeSetting.vue'
 import AiModelsError from '../components/ui/AiModelsError.vue'
@@ -452,9 +457,12 @@ import AiProvidersMissing from '../components/ui/AiProvidersMissing.vue'
 import AiSignIn from '../components/ui/AiSignIn.vue'
 import SelectField from '../components/ui/SelectField.vue'
 import ToggleSwitch from '../components/ui/ToggleSwitch.vue'
+import UnsavedChangesDialog from '../components/ui/UnsavedChangesDialog.vue'
 import IconWarning from '../assets/icons/triangle-exclamation.svg?component'
 import { devFeaturesEnabled } from '../composables/devFeatures'
 import { useScrollSpy } from '../composables/scrollSpy'
+import { useUnsavedEditsGuard } from '../composables/unsavedEdits'
+import { showIfFailed } from '../composables/failureNotice'
 import { useSaveStatusStore } from '../store/saveStatus'
 import { useUserStore } from '../store/user'
 import { useDeviceSettingsStore } from '../store/deviceSettings'
@@ -469,6 +477,7 @@ const userStore = useUserStore()
 const deviceStore = useDeviceSettingsStore()
 const route = useRoute()
 const tour = useAppTour(useRouter())
+const confirmLeave = useUnsavedEditsGuard()
 
 // Ids double as `/settings#<id>` links from elsewhere in the app.
 const ALL_GROUPS = [
@@ -524,12 +533,12 @@ watch(
 // which is the whole confirmation the change needs.
 const autoCompleteStatuses = computed({
     get: () => userStore.autoCompleteStatuses,
-    set: (value: boolean) => void userStore.updateUser({ autoCompleteStatuses: value }),
+    set: (value: boolean) => showIfFailed(userStore.updateUser({ autoCompleteStatuses: value })),
 })
 
 const saveEditsWithoutAsking = computed({
     get: () => userStore.user?.saveEditsWithoutAsking ?? false,
-    set: (value: boolean) => void userStore.updateUser({ saveEditsWithoutAsking: value }),
+    set: (value: boolean) => showIfFailed(userStore.updateUser({ saveEditsWithoutAsking: value })),
 })
 
 // Kept in localStorage, so there is no write to track; it reports one.
@@ -543,12 +552,14 @@ const devFeatures = computed({
 
 const aiFeaturesEnabled = computed({
     get: () => deviceStore.settings?.aiFeaturesEnabled ?? false,
-    set: (value: boolean) => void deviceStore.updateDeviceSettings({ aiFeaturesEnabled: value }),
+    set: (value: boolean) =>
+        showIfFailed(deviceStore.updateDeviceSettings({ aiFeaturesEnabled: value })),
 })
 
 const aiWebSearchEnabled = computed({
     get: () => deviceStore.webSearchEnabled,
-    set: (value: boolean) => void deviceStore.updateDeviceSettings({ aiWebSearchEnabled: value }),
+    set: (value: boolean) =>
+        showIfFailed(deviceStore.updateDeviceSettings({ aiWebSearchEnabled: value })),
 })
 
 const checkingProviders = ref(false)
@@ -593,10 +604,12 @@ const aiProvider = computed({
     set: (value: string) => {
         if (value === deviceStore.settings?.aiProvider) return
         if (providerOptions.value.some((p) => p.value === value)) {
-            void deviceStore.updateDeviceSettings({
-                aiProvider: value,
-                ...CLEARED_AI_MODELS,
-            })
+            showIfFailed(
+                deviceStore.updateDeviceSettings({
+                    aiProvider: value,
+                    ...CLEARED_AI_MODELS,
+                }),
+            )
         }
     },
 })
@@ -609,7 +622,7 @@ const listingAiModel = computed({
     get: () => deviceStore.taskModel('listing-parse')?.id ?? '',
     set: (value: string) => {
         if (modelOptions.value.some((m) => m.value === value)) {
-            void deviceStore.updateDeviceSettings({ listingAiModel: value })
+            showIfFailed(deviceStore.updateDeviceSettings({ listingAiModel: value }))
         }
     },
 })
@@ -618,7 +631,7 @@ const researchAiModel = computed({
     get: () => deviceStore.taskModel('company-research')?.id ?? '',
     set: (value: string) => {
         if (modelOptions.value.some((m) => m.value === value)) {
-            void deviceStore.updateDeviceSettings({ researchAiModel: value })
+            showIfFailed(deviceStore.updateDeviceSettings({ researchAiModel: value }))
         }
     },
 })
@@ -630,7 +643,8 @@ const effortOptions = computed(() =>
 const researchAiEffort = computed({
     get: () => deviceStore.taskEffort('company-research'),
     set: (value: string) => {
-        if (isAiEffort(value)) void deviceStore.updateDeviceSettings({ researchAiEffort: value })
+        if (isAiEffort(value))
+            showIfFailed(deviceStore.updateDeviceSettings({ researchAiEffort: value }))
     },
 })
 

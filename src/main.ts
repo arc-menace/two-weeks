@@ -14,7 +14,7 @@ import {
 import { startedByCli, withoutCliStart } from './rpc/protocol'
 import { registerIpc } from './main/ipc/ipc'
 import { createServices } from './main/services'
-import { MigrationFailedError } from './main/backup/migrationBackup'
+import { MigrationFailedError, NewerDatabaseError } from './main/backup/migrationBackup'
 import { cancelRestore, RestoreFailedError, settleRestore } from './main/backup/restore'
 import { stopAllRenders } from './main/render/renderDocument'
 import { shutdownAi } from './main/ai/aiTask'
@@ -143,7 +143,9 @@ if (started) {
 // contend for the write lock, and each would hold its own stale view of data
 // the other had already changed. The loser quits; the winner gets told about
 // it via 'second-instance' below and surfaces the window that already exists.
-const isPrimaryInstance = app.requestSingleInstanceLock()
+// An installer's hook never asks: holding the lock would make the app the installer starts next quit, and
+// losing it would bring the open window forward (sc-183).
+const isPrimaryInstance = !started && app.requestSingleInstanceLock()
 if (!isPrimaryInstance) {
     app.quit()
 } else {
@@ -170,7 +172,7 @@ if (!isPrimaryInstance) {
     })
 }
 
-// A losing instance never leaves booting, so it opens no window and records no exit.
+// A losing instance or an installer's hook never leaves booting, so it opens no window and records no exit.
 const lifecycle = createLifecycle({ windowWanted: !launchedByCli })
 
 function openWindow() {
@@ -190,9 +192,15 @@ function openWindow() {
 }
 
 const SHOW_BACKUP_MS = 5000
+const RELEASES_URL = `${REPO_URL}/releases`
 async function showStartFailed(err: unknown) {
     const title = t('dialogs.startFailed.title')
     const error = err instanceof Error ? err.message : String(err)
+    if (err instanceof NewerDatabaseError) {
+        // The updater never starts here either.
+        dialog.showErrorBox(title, t('dialogs.startFailed.newerData', { url: RELEASES_URL }))
+        return
+    }
     let backup: string
     let detail: string
     if (err instanceof MigrationFailedError) {
@@ -201,7 +209,7 @@ async function showStartFailed(err: unknown) {
         detail = t('dialogs.startFailed.updateFailed', {
             error,
             backup,
-            url: `${REPO_URL}/releases`,
+            url: RELEASES_URL,
         })
     } else if (err instanceof RestoreFailedError) {
         backup = err.previous
@@ -341,8 +349,8 @@ async function bootstrap() {
 // Fired once Electron has finished initialization; some APIs are only usable
 // after this point.
 app.on('ready', () => {
-    // app.quit() above is not guaranteed to land before 'ready' fires, and a
-    // losing instance must never touch the database.
+    // app.quit() above is not guaranteed to land before 'ready' fires, and neither a
+    // losing instance nor an installer's hook may touch the database.
     if (!isPrimaryInstance) return
     // app.getLocale() is only reliable once ready. English until bootstrap() has read the user's language
     initLocale(app.getLocale())

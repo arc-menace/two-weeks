@@ -6,13 +6,11 @@ import {
     edited,
     IDLE,
     keptMine,
-    renderSettled,
-    renderStarted,
+    renderState,
     reverted,
     tookTheirs,
     written,
     type OutsideChange,
-    type RenderState,
     type Sync,
 } from '../../../src/composables/documentSync'
 
@@ -146,17 +144,12 @@ describe('sync', () => {
 })
 
 describe('render', () => {
-    const one: RenderState = { kind: 'rendering', pending: 1 }
-    const two: RenderState = { kind: 'rendering', pending: 2 }
+    it('is idle with no render in flight and rendering with any', () => {
+        expect(renderState(0)).toBe(IDLE)
+        expect(renderState(1)).toEqual({ kind: 'rendering' })
+    })
 
-    it.each([
-        ['idle', 'started', IDLE, renderStarted, one],
-        ['rendering 1', 'started', one, renderStarted, two],
-        ['rendering 2', 'started', two, renderStarted, { kind: 'rendering', pending: 3 }],
-        ['idle', 'settled', IDLE, renderSettled, IDLE],
-        ['rendering 1', 'settled', one, renderSettled, IDLE],
-        ['rendering 2', 'settled', two, renderSettled, one],
-    ] as const)('%s, %s', (_state, _event, from, event, to) => {
-        expect(event(from)).toEqual(to)
+    it('is the same object however many are in flight, so a superseded render changes nothing', () => {
+        expect(renderState(2)).toBe(renderState(1))
     })
 })

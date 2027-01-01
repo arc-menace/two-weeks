@@ -38,7 +38,7 @@ const outsideWrite = new AsyncLocalStorage<true>()
 const CLI_WRITE_MS = 5000
 
 /** A path as typed and as the disk has it can differ in case and Unicode form (Windows, macOS). */
-const samePath = (p: string) => p.normalize('NFC').toLowerCase()
+export const samePath = (p: string) => p.normalize('NFC').toLowerCase()
 
 /** Runs `fn` with its folder writes reported to the window by the watcher, as another
  *  program's are; history still notes them as the app's own. For the CLI. */

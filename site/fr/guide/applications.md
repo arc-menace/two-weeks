@@ -29,6 +29,8 @@ Le moyen le plus rapide d’ajouter un poste est de coller son lien et de laisse
    Vérifiez la date à côté.
 6. Cliquez sur Ajouter.
 
+![Clip : le lien d’une annonce est collé dans le formulaire, l’application remplit l’intitulé, l’entreprise et la rémunération, et la nouvelle candidature s’ouvre dans un onglet.](clip:add-from-link)
+
 La candidature s’ouvre dans un onglet à côté de la liste, et sa chronologie a déjà commencé : un événement
 « Enregistrée » à la date choisie, suivi d’un événement « Envoyée » si vous avez choisi « Envoyée ».
 
@@ -113,6 +115,8 @@ ce que contient chaque total.
 Cliquer sur une fiche ouvre la candidature dans un onglet d’aperçu. Cet onglet est réutilisé : la prochaine
 fiche sur laquelle vous cliquez prend sa place. C’est pratique pour parcourir la liste.
 
+![La page Candidatures : à gauche les fiches avec leur chronologie, à droite la candidature choisie, ouverte dans un onglet.](shot:applications)
+
 Quand vous voulez qu’une candidature reste ouverte, double-cliquez sur sa fiche, ou faites Ctrl+clic ou un clic
 du milieu dessus. Vous pouvez aussi garder un onglet d’aperçu en double-cliquant dessus ou en cliquant sur sa
 punaise (« Garder ouvert »). Modifier l’annonce garde l’onglet pour vous : cliquer sur une autre fiche ne
@@ -133,6 +137,8 @@ Quand vous hésitez entre plusieurs postes, placez-les l’un à côté de l’a
 fiche vers le bord droit et déposez-le sur « Déposer ici pour ouvrir côte à côte ». Vous pouvez avoir jusqu’à
 trois volets, et moins quand la fenêtre est étroite. « Réunir les volets », dans le menu du clic droit d’un
 onglet, revient à un seul.
+
+![Clip : une fiche est glissée de la liste vers le bord droit, et la candidature s’ouvre à côté de celle qui était déjà affichée.](clip:side-by-side)
 
 ## Retrouver une candidature {#find-an-application}
 
