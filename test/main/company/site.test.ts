@@ -263,6 +263,11 @@ describe('about and careers pages', () => {
         'Chief Operating Officer',
         'Senior Vice President, Space Defense',
         'VP of Engineering',
+        'VP of Sales and Marketing',
+        'Co-founder & CEO',
+        'Chief R&D Officer and President',
+        'Vice President of Engineering, EMEA',
+        'VP of Product & Design, CTO and Co-Founder',
     ])('skips the bio under "%s", up to the next heading', async (title) => {
         expect(
             await aboutOf(
@@ -278,6 +283,68 @@ describe('about and careers pages', () => {
         'Founder of modern scheduling',
     ])('keeps what is under "%s"', async (heading) => {
         expect(await aboutOf(`<h2>${heading}</h2><p>${sentence(1)}</p>`)).toBe(sentence(1))
+    })
+
+    // Under the length cap, each took over 100 ms while the parts of a title could overlap.
+    it('reads headings built to make the job title match backtrack', async () => {
+        const headings = `<h2>${'vp of a / '.repeat(14)}!</h2>`.repeat(100)
+        const start = performance.now()
+        expect(await aboutOf(`${headings}<p>${sentence(1)}</p>`)).toBe(sentence(1))
+        expect(performance.now() - start).toBeLessThan(3000)
+    })
+
+    it('does not take a heading too long for a job title as one', async () => {
+        const heading = `CEO${' and CEO'.repeat(20)}`
+        expect(await aboutOf(`<h2>${heading}</h2><p>${sentence(1)}</p>`)).toBe(sentence(1))
+    })
+
+    it.each([
+        ['a name heading', '<h3>Jo Bloggs</h3><h4>CEO</h4>'],
+        ['a name that is not a heading', '<strong>Jo Bloggs</strong><h4>CEO</h4>'],
+        ['the title above the name', '<h4>CEO</h4><h3>Jo Bloggs</h3>'],
+    ])('leaves out bios in list cards with %s, and keeps what follows', async (_, head) => {
+        expect(
+            await aboutOf(
+                `<ul><li>${head}<p>${sentence(1)}</p></li><li>${head}<p>${sentence(2)}</p></li></ul>
+                <p>${sentence(3)}</p>`,
+            ),
+        ).toBe(sentence(3))
+    })
+
+    it('leaves out a list inside a bio card, and keeps the item the cards are in', async () => {
+        expect(
+            await aboutOf(
+                `<ul><li><h2>Leadership</h2><p>${sentence(1)}</p>
+                <ul><li><h3>Jo Bloggs</h3><h4>CEO</h4><ul><li>${sentence(2)}</li></ul></li></ul></li>
+                <li>${sentence(3)}</li></ul>`,
+            ),
+        ).toBe(`Leadership ${sentence(1)}\n\n${sentence(3)}`)
+    })
+
+    it('keeps items with a heading and text, with a space between them', async () => {
+        expect(
+            await aboutOf(
+                `<ol><li><h3>Integrity</h3><p>${sentence(1)}</p></li>
+                <li><span>2</span><h3>Care</h3><p>${sentence(2)}</p></li></ol>`,
+            ),
+        ).toBe(`Integrity ${sentence(1)}\n\nCare ${sentence(2)}`)
+    })
+
+    it('keeps the company text above a bio in the same item', async () => {
+        expect(
+            await aboutOf(
+                `<ul><li><h2>Our story</h2><p>${sentence(1)}</p>
+                <h3>Jo Bloggs</h3><h4>CEO</h4><p>${sentence(2)}</p></li></ul>`,
+            ),
+        ).toBe(`Our story ${sentence(1)}`)
+    })
+
+    it('skips a list under a job title that is outside it', async () => {
+        expect(
+            await aboutOf(
+                `<h2>CEO</h2><ul><li><h3>Background</h3><p>${sentence(1)}</p></li></ul><h2>Our mission</h2><p>${sentence(2)}</p>`,
+            ),
+        ).toBe(sentence(2))
     })
 
     it('caps the about prose', async () => {

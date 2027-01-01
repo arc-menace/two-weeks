@@ -1607,7 +1607,8 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   that came back empty; one that couldn't be reached (offline, timeout, server error) isn't listed.
 - CO-46: A summary taken from the company's own about page gives each paragraph once, without the number of a
   numbered list, and leaves out the text under a heading that is only an executive's job title ("CEO and
-  Co-Founder"). (sc-813)
+  Co-Founder"), up to the next heading. When that heading is in a list item, the rest of that item is left
+  out and the text after the item is kept. (sc-813)
 - CO-13: Contacts: everyone whose "Works at" is this company, by name, with photo or monogram, name,
   job title, "Prefers <method>" and their email, phone and profile url, the preferred one first.
   "None yet." when empty.

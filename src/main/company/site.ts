@@ -173,42 +173,80 @@ function findPage(links: Anchor[], host: string, path: RegExp, text: RegExp): st
 }
 
 const VICE_PRESIDENT = String.raw`(?:(?:senior |executive )?vice president|[se]?vp)`
-const ROLE = String.raw`(?:(?:co-?)?founder|c[etfo]o|chief (?:[a-z&]+ ){1,4}officer|chief (?:engineer|scientist|architect|of staff)|managing director|president|${VICE_PRESIDENT}(?: of [^.!?,]{1,60})?)`
+// Only one way to split a heading into roles, or a hostile one backtracks exponentially: "of …" runs
+// to the next comma, and the words of "chief … officer" can't hold another chief or officer.
+const ROLE = String.raw`(?:(?:co-?)?founder|c[etfo]o|chief (?:(?!\S*\b(?:chief|officer)\b)[a-z&]+ ){1,4}officer|chief (?:engineer|scientist|architect|of staff)|managing director|president|${VICE_PRESIDENT}(?: of [^.!?,]+(?=,|$))?)`
 // A heading that is only a job title, as over a person's bio. Not "Our founder's story" or "A letter
 // from Jane Doe, CEO", whose text may well describe the company.
 const ROLE_HEADING = new RegExp(
     String.raw`^${ROLE}(?:\s*(?:,|&|/|\band\b)\s*${ROLE})*(?:, [^.!?]{1,60})?$`,
     'i',
 )
+const ROLE_HEADING_MAX_CHARS = 150
+
+const isHeading = (node: HTMLElement) => /^h\d$/i.test(node.tagName ?? '')
+
+function isRoleHeading(node: HTMLElement): boolean {
+    if (!isHeading(node)) return false
+    const text = blockText(node)
+    return text.length <= ROLE_HEADING_MAX_CHARS && ROLE_HEADING.test(text)
+}
 
 /** A paragraph's or item's text, without a nested item's, which is read on its own. */
-function ownText(node: HTMLElement): string {
-    const parts = node.childNodes.map((child) => {
+function ownText(node: HTMLElement, children = node.childNodes): string {
+    const parts = children.map((child) => {
         if (!(child instanceof HTMLElement)) return child.text
         const tag = child.tagName?.toLowerCase()
         if (tag === 'br' || tag === 'li') return ' '
-        return tag === 'p' ? ` ${ownText(child)} ` : ownText(child)
+        return tag === 'p' || isHeading(child) ? ` ${ownText(child)} ` : ownText(child)
     })
     // A designed list writes its number beside the paragraph: `<li><span>1</span><p>…`.
     const numbered = node.querySelector('p') && /^\s*\d{1,2}[.)]?\s*$/.test(parts[0] ?? '')
     return (numbered ? parts.slice(1) : parts).join('')
 }
 
+const blockText = (node: HTMLElement, children = node.childNodes) =>
+    ownText(node, children).replace(/\s+/g, ' ').trim()
+
+/** What a list item says before the bio in it: not the job title, the name over it or anything after. */
+function textBeforeBio(item: HTMLElement): string {
+    const title = item.childNodes.findIndex(
+        (child) => child instanceof HTMLElement && isRoleHeading(child),
+    )
+    const before = item.childNodes.slice(0, Math.max(title, 0))
+    while (before.length) {
+        const last = before.at(-1)!
+        if (last.text.trim() && !(last instanceof HTMLElement && isHeading(last))) break
+        before.pop()
+    }
+    return blockText(item, before)
+}
+
 /** The about page's prose: paragraphs long enough to be sentences, not nav or buttons. */
 function aboutText(root: HTMLElement, base: string): string | null {
     const html = cleanHtml(root.querySelector('main') ?? root.querySelector('body') ?? root, base)
-    let inBio = false
-    const paragraphs = parseHtml(html)
+    const blocks = parseHtml(html)
         .querySelectorAll('h1, h2, h3, h4, h5, h6, p, li')
-        .flatMap((node) => {
-            const text = ownText(node).replace(/\s+/g, ' ').trim()
-            if (!/^h\d$/i.test(node.tagName ?? '')) {
-                // Read with its item, so a list item of short paragraphs is long enough to keep.
-                const inItem = /^p$/i.test(node.tagName ?? '') && node.closest('li')
-                return inBio || inItem ? [] : [text]
+        .map((node) => ({ node, item: node.closest('li') }))
+    // An item comes before the headings in it, so the items holding a bio are found first.
+    const bioCards = new Set<HTMLElement>()
+    for (const { node, item } of blocks) if (item && isRoleHeading(node)) bioCards.add(item)
+    let inBio = false
+    const paragraphs = blocks
+        .flatMap(({ node, item }) => {
+            if (isHeading(node)) {
+                // A job title in a list item covers that item only, not what follows the list.
+                inBio = !item && isRoleHeading(node)
+                return []
             }
-            inBio = ROLE_HEADING.test(text)
-            return []
+            // A paragraph is read with its item, so an item of short ones is long enough to keep.
+            if (inBio || (item && node !== item)) return []
+            const outer = item && node.parentNode?.closest('li')
+            if (outer && bioCards.has(outer)) {
+                bioCards.add(node)
+                return []
+            }
+            return [bioCards.has(node) ? textBeforeBio(node) : blockText(node)]
         })
         .filter((text) => text.length >= 80 && /[.!?]$/.test(text))
     let out = ''
