@@ -43,6 +43,23 @@ describe('useNow', () => {
         stop()
     })
 
+    it('keeps its value on a focus within the minute it shows, so an alt-tab redraws nothing', () => {
+        const { now, stop } = use()
+        const before = now.value
+        vi.setSystemTime(new Date(2026, 9, 14, 23, 59, 45))
+        window.dispatchEvent(new Event('focus'))
+        expect(now.value).toBe(before)
+        stop()
+    })
+
+    it('catches up on a focus in another minute, also an earlier one', () => {
+        const { now, stop } = use()
+        vi.setSystemTime(new Date(2026, 9, 14, 23, 58, 30))
+        window.dispatchEvent(new Event('focus'))
+        expect(now.value.getMinutes()).toBe(58)
+        stop()
+    })
+
     it('gives every user the same value', () => {
         const a = use()
         const b = use()

@@ -360,6 +360,14 @@ amount has no rates to other currencies; benefits are read off every package, si
 A condition is JSON, normalized on write and read; an unreadable one maps to null and never matches. Like
 favorites, pros and cons don't move Last Update.
 
+**A card reads the shared clock itself and keeps what it showed when a tick changes nothing** (`composables/now.ts`).
+Passed down as a prop, the time redrew every card and timeline each minute and on every window focus. Now a focus
+within the minute shown is skipped, and what reads the time (the filtered list, the board's columns, a card's pay
+and counts, a timeline's steps) hands back its old value when the new one is the same, so only a card whose text
+changed is redrawn. The list and the sort score through `prosConsWeighed`, which skips the titles. The Add and
+Import dialogs are built when first opened and then kept, not unmounted on close, so a close never cuts their
+own closing short; Import is its own chunk.
+
 **Favorites are a flag on the tracker, not a rating.** A 1-5 interest scale was planned (sc-49) and dropped
 for a star the list can filter to. It has its own channel, `applicationTracker:setFavorite`, which skips
 `objectUpdated`, so starring doesn't move a card in the Last Update sort. The row's sync `version` still

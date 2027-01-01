@@ -3,7 +3,7 @@ import { computed, type ComputedRef, type Ref } from 'vue'
 import type { ApplicationTracker } from '../models'
 import { useApplicationStore } from '../store/applications'
 import { useUserStore } from '../store/user'
-import { filterApplications } from './applicationFilter'
+import { filterApplications, sameTrackers } from './applicationFilter'
 
 /**
  * The active search's applications, filtered and sorted, on the caller's clock. The board passes
@@ -15,16 +15,18 @@ export function useShownApplications(
 ): ComputedRef<ApplicationTracker[]> {
     const userStore = useUserStore()
     const applicationStore = useApplicationStore()
-    return computed(() =>
-        filterApplications(
+    return computed((shown?: ApplicationTracker[]) => {
+        const next = filterApplications(
             applicationStore.activeApplicationTrackers,
             savedOnly
                 ? applicationStore.applicationFilter
                 : { ...applicationStore.applicationFilter, savedOnly: false },
             userStore.autoCompleteStatuses,
             now.value,
-            (tracker) => applicationStore.prosConsOf(tracker, now.value),
+            (tracker) => applicationStore.prosConsWeighedOf(tracker, now.value),
             applicationStore.payCurrency,
-        ),
-    )
+        )
+        // The clock's tick reruns this and rarely moves a card; the same list back redraws nothing.
+        return shown && sameTrackers(shown, next) ? shown : next
+    })
 }

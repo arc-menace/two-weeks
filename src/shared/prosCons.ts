@@ -169,9 +169,16 @@ export type ProConSubject = {
     now?: Date
 }
 
-export function conditionMatches(condition: ProConCondition, subject: ProConSubject): boolean {
+const summaryOf = (subject: ProConSubject) =>
+    summaryCompensation(subject.tracker, subject.autoComplete, subject.now)
+
+/** `pay` is the subject's summary package, for a caller matching many rules to work it out once. */
+export function conditionMatches(
+    condition: ProConCondition,
+    subject: ProConSubject,
+    pay = summaryOf(subject),
+): boolean {
     const listing: JobListing = subject.tracker.jobListing
-    const pay = summaryCompensation(subject.tracker, subject.autoComplete, subject.now)
     // A rule's amount has no rates to other currencies, so pay in one never matches.
     const sameCurrency = pay?.compensation.currency === subject.currency
     const yearly = sameCurrency ? (pay?.compensation.estimatedAnnualMax ?? null) : null
@@ -227,21 +234,24 @@ export type ProConEntry = {
     item: ApplicationProCon | null
 }
 
+function matchedRules(rules: readonly ProConRule[], subject: ProConSubject): ProConRule[] {
+    const pay = summaryOf(subject)
+    return rules.filter((r) => r.condition && conditionMatches(r.condition, subject, pay))
+}
+
 export function prosConsFor(
     items: readonly ApplicationProCon[],
     rules: readonly ProConRule[],
     subject: ProConSubject,
 ): ProConEntry[] {
-    const auto: ProConEntry[] = rules
-        .filter((r) => r.condition && conditionMatches(r.condition, subject))
-        .map((r) => ({
-            key: `rule:${r.id}`,
-            side: r.side,
-            title: ruleTitle(r, subject.labelCurrency ?? null),
-            notes: null,
-            weight: r.weight,
-            item: null,
-        }))
+    const auto: ProConEntry[] = matchedRules(rules, subject).map((r) => ({
+        key: `rule:${r.id}`,
+        side: r.side,
+        title: ruleTitle(r, subject.labelCurrency ?? null),
+        notes: null,
+        weight: r.weight,
+        item: null,
+    }))
     const manual: ProConEntry[] = items.map((i) => ({
         key: i.id,
         side: i.side,
@@ -255,6 +265,15 @@ export function prosConsFor(
 }
 
 type Weighed = readonly Pick<ProConEntry, 'side' | 'weight'>[]
+
+/** `prosConsFor` for a count or a score: no titles, which cost a message and a money format per matched rule. */
+export function prosConsWeighed(
+    items: readonly ApplicationProCon[],
+    rules: readonly ProConRule[],
+    subject: ProConSubject,
+): Weighed {
+    return [...items, ...matchedRules(rules, subject)]
+}
 
 /** How many entries each side has. */
 export function proConCounts(entries: Weighed): { pros: number; cons: number } {

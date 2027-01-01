@@ -299,7 +299,7 @@ describe("ApplicationsPage, arriving from Home's Add", () => {
             },
         })
         await flushPromises()
-        return wrapper.find('[data-test="add-dialog"]').attributes('data-open')
+        return wrapper.find('[data-test="add-dialog"]')
     }
 
     // covers HOME-36
@@ -307,13 +307,13 @@ describe("ApplicationsPage, arriving from Home's Add", () => {
         seedSearch({}, [sentOn(13)])
         useApplicationStore().addRequested = true
 
-        expect(await applications()).toBe('true')
+        expect((await applications()).attributes('data-open')).toBe('true')
         expect(useApplicationStore().addRequested).toBe(false)
     })
 
     // covers HOME-36
-    it('opens nothing on an ordinary visit', async () => {
+    it('opens nothing on an ordinary visit, and builds no dialog until one is', async () => {
         seedSearch({}, [sentOn(13)])
-        expect(await applications()).toBe('false')
+        expect((await applications()).exists()).toBe(false)
     })
 })

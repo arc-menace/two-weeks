@@ -176,7 +176,6 @@
                                 v-for="tracker in group.trackers"
                                 :key="tracker.id"
                                 :application-tracker="tracker"
-                                :now="now"
                                 :heading-level="showGroupHeadings ? 4 : 3"
                                 @select="openApplication"
                             />
@@ -235,7 +234,6 @@ import IconPen from '../assets/icons/pen.svg?component'
 import IconTrash from '../assets/icons/trash.svg?component'
 import { ipcErrorMessage } from '../composables/ipcError'
 import { useOutsideChange } from '../composables/outsideChange'
-import { useNow } from '../composables/now'
 import { formatDate, t } from '../i18n'
 import { recordUndo, type UndoEntry } from '../composables/undo'
 import { companyLogoNeedsLookup } from '../shared/companyLogo'
@@ -260,8 +258,6 @@ const tabStore = useTabStore()
 const researchStore = useResearchStore()
 
 const company = computed(() => companyStore.companies.find((c) => c.id === route.params.id))
-
-const now = useNow()
 
 /** Every search's applications here, as the company or the agency that listed it.
  *  The active search first, then the sidebar menu's order; newest first in each. */

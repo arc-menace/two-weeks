@@ -19,6 +19,7 @@ import {
     proConCounts,
     proConScore,
     prosConsFor,
+    prosConsWeighed,
     ruleTitle,
     signedScore,
     type ProConCondition,
@@ -510,6 +511,34 @@ describe('prosConsFor', () => {
         const tied = rule({ title: 'Tied', weight: 3, condition: { type: 'noBenefits' } })
         const titles = prosConsFor([light, mine], [tied, heavy], remote).map((e) => e.title)
         expect(titles).toEqual(['Heavy', 'Mine', 'Tied', 'Light'])
+    })
+})
+
+describe('prosConsWeighed', () => {
+    const rules = [
+        rule({ side: 'pro', weight: 4, condition: { type: 'payAtLeast', amount: 100 * K } }),
+        rule({ side: 'con', weight: 2, condition: { type: 'noBenefits' } }),
+        rule({ side: 'con', weight: 5, condition: { type: 'workplaceIs', value: 'onsite' } }),
+        rule({ condition: null }),
+    ]
+    const items = [proCon({ side: 'con', weight: 1 }), proCon({ side: 'pro', weight: 3 })]
+    const subjects = [
+        subject({ workplaceType: 'remote', compensation: pay(200 * K) }),
+        subject({ workplaceType: 'onsite' }),
+        subject({ compensation: pay(50 * K) }, { offer: pay(150 * K) }),
+    ]
+
+    it('scores and counts as the titled entries do', () => {
+        for (const s of subjects) {
+            const full = prosConsFor(items, rules, s)
+            const weighed = prosConsWeighed(items, rules, s)
+            expect(proConScore(weighed)).toBe(proConScore(full))
+            expect(proConCounts(weighed)).toEqual(proConCounts(full))
+        }
+    })
+
+    it('is empty when nothing matches and the user wrote nothing', () => {
+        expect(prosConsWeighed([], [rules[2]!], subjects[0]!)).toEqual([])
     })
 })
 

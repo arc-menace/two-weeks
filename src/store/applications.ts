@@ -35,7 +35,7 @@ import type { ChangeTable, DataChanges } from '../shared/dataChanges'
 import { samePick, type ResumeSentPick } from '../drafts/resumeSent'
 import type { DocumentKind } from '../shared/documents'
 import { jobListingUpdateOf } from '../shared/jobListing'
-import { prosConsFor, type ProConEntry } from '../shared/prosCons'
+import { prosConsFor, prosConsWeighed, type ProConEntry } from '../shared/prosCons'
 import { payCurrency as pickPayCurrency, payCurrencyLabel } from '../shared/compensation'
 import { closedTabOf } from '../composables/tabLayout'
 import { defaultApplicationFilter } from '../composables/applicationFilter'
@@ -177,6 +177,19 @@ export const useApplicationStore = defineStore('applications', {
                     autoComplete: useUserStore().autoCompleteStatuses,
                     currency: this.payCurrency,
                     labelCurrency: this.payRuleCurrency,
+                    now,
+                })
+            }
+        },
+
+        /** `prosConsOf` as sides and weights only, for the cards' counts and the score sort. */
+        prosConsWeighedOf() {
+            return (tracker: ApplicationTracker, now: Date): ReturnType<typeof prosConsWeighed> => {
+                return prosConsWeighed(tracker.prosCons, useSettingsStore().proConRules, {
+                    tracker,
+                    company: useCompanyStore().companyOf(tracker.jobListing.company),
+                    autoComplete: useUserStore().autoCompleteStatuses,
+                    currency: this.payCurrency,
                     now,
                 })
             }

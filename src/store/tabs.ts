@@ -42,7 +42,7 @@ function noTabLayouts(): Record<string, TabLayout> {
 }
 
 function isLive(trackerId: string): boolean {
-    return useApplicationStore().applicationTrackers.some((t) => t.id === trackerId)
+    return useApplicationStore().trackerById.has(trackerId)
 }
 
 /** By search, since a tracker's tab belongs only in its own search's layout. */
@@ -175,9 +175,7 @@ export const useTabStore = defineStore('tabs', {
             pin = false,
             show = false,
         ): Promise<void> {
-            const tracker = useApplicationStore().applicationTrackers.find(
-                (t) => t.id === trackerId,
-            )
+            const tracker = useApplicationStore().trackerById.get(trackerId)
             if (!tracker) return
             const searches = useJobSearchStore()
             if (tracker.jobSearchId !== searches.activeJobSearchId)

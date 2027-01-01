@@ -315,6 +315,11 @@ A toggle or a pick slides the list's width with a script animation, not a CSS tr
 a resize. The list's contents keep one width for the whole slide and are clipped, so cards don't rewrap on every frame.
 Closing, the cards also shrink to exactly how their logos are then drawn (`ApplicationSummaryCard.vue`), since swapping
 200px cards for 56px ones in one frame was jarring; a change to either size has to be made to both.
+Only the cards that can come into view shrink, here and between the two sizes of card: the selected card is held in
+view, so those are the ones within a window's worth of it, counted at the least height a card has meanwhile. The
+skipped ones above it are made up for by one margin on the first card, which moves the rest as they would have, so
+what is on screen doesn't change; a height animated on every card was a layout per card per frame. With no
+selected card in the list nothing holds the view, and every card animates as before.
 The application list's sizes are one dropdown rather than a collapse button beside a size setting, so there is one
 control for how much the list shows.
 

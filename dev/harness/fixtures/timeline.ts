@@ -58,7 +58,7 @@ export default defineComponent(
             h(
                 'div',
                 { class: 'bg-card rounded-card shadow-card max-w-80 p-4' },
-                h(ApplicationTimelineSummary, { statuses: few, autoComplete: true, now }),
+                h(ApplicationTimelineSummary, { statuses: few, autoComplete: true }),
             ),
         ]),
 )

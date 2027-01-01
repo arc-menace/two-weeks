@@ -15,17 +15,24 @@ function tick() {
     now.value = new Date()
 }
 
+const minuteOf = (date: Date) => Math.floor(date.getTime() / TICK_MS)
+
+// Every alt-tab fires this and a new value redraws each reader, so a focus within the minute shown is skipped.
+function catchUp() {
+    if (minuteOf(new Date()) !== minuteOf(now.value)) tick()
+}
+
 function start() {
     tick()
     timer = setInterval(tick, TICK_MS)
     // Timers are throttled while the window is hidden.
-    window.addEventListener('focus', tick)
+    window.addEventListener('focus', catchUp)
 }
 
 function stop() {
     clearInterval(timer)
     timer = undefined
-    window.removeEventListener('focus', tick)
+    window.removeEventListener('focus', catchUp)
 }
 
 export function useNow(): ComputedRef<Date> {
