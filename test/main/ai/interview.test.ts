@@ -1348,7 +1348,7 @@ describe('transcripts', () => {
         await idle()
         await transcriptsSettled()
         const { startCopy: _startCopy, ...old } = (await readTranscript(ID))!
-        writeTranscript(old as InterviewTranscript)
+        await writeTranscript(old as InterviewTranscript)
         expect(await open()).toMatchObject({ id: ID, startCopy: null })
     })
 

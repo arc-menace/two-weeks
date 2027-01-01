@@ -328,7 +328,7 @@ describe('the Journal', () => {
         it('asks about the text left in the card once the interview is discarded', async () => {
             await interview()
             await button('Hide interview').trigger('click')
-            await wrapper
+            wrapper
                 .findAllComponents(InterviewButtons)
                 .find((b) => b.text().includes('Continue interview'))!
                 .vm.$emit('discard')
