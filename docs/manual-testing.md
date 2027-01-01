@@ -2796,7 +2796,7 @@ says so.
 ### T-UNDO-1: Undo and redo across pages
 
 **Manual:** [ ] · **Automated UI:** None — none
-**Covers:** UNDO-1–7, UNDO-10, CO-44
+**Covers:** UNDO-1–7, UNDO-10, CO-44, CO-47
 **Setup:** Demo profile.
 
 - [ ] Applications: create an application with a new company in Add → Mod+Z removes both in one press; Mod+Shift+Z brings both back. Icon toast shows under a second (mirrored for redo).
@@ -2804,7 +2804,7 @@ says so.
 - [ ] Delete an application with tabs open → Mod+Z brings it back with its steps and the tab in its old place.
 - [ ] Add/delete a timeline step and a pro/con → each undoes. Close several tabs at once → one undo reopens all. Pin/unpin a tab → undoes.
 - [ ] Switch job search → Mod+Z doesn't undo the other search's changes; switch back → it does.
-- [ ] Companies: delete a company (CO-25) with a contact and a work experience → undo brings it back, and both show it again. Journal: create/delete a work experience, entry, contact, reference → each undoes. A new job with interview entries → one undo.
+- [ ] Companies: delete a company (CO-25) with a contact and a work experience → undo brings it back, and both show it again. Delete a location an application is at, add a step to the application, undo → its Office shows the location again. Journal: create/delete a work experience, entry, contact, reference → each undoes. A new job with interview entries → one undo.
 - [ ] Resumes: create, move, delete a navigator folder and drag a document into one → each undoes.
 - [ ] Settings: delete a job search → undo brings it back.
 - [ ] Not undoable: edit and Save an application's details, then Mod+Z → no change; change a Settings switch → no change; the automatic pin on edit isn't undone.

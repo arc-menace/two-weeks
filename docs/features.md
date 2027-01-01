@@ -1677,6 +1677,9 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
 - CO-34: "Edit location" has a trashcan ("Delete location") asking "Delete this location? Applications at
   it will have none." Undo brings it back, and the applications at it show it again. Deleting the
   company deletes its locations; undoing that brings them back.
+- CO-47: Undoing a location delete, or restoring the location with the CLI, sets Office back to it at once on
+  the applications at it, even after a step was added to one meanwhile. Saving one then keeps it. One whose
+  details were saved while the location was deleted stays at "Not specified". (sc-832)
 - CO-30: Notes are markdown. With text they show rendered, with "Edit" to switch to the textarea and
   "Preview" back; empty, they are the textarea. Opening a company, Save and Revert show them rendered
   again.

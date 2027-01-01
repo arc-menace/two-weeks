@@ -16,6 +16,10 @@ import {
     RestoreApplicationTracker,
 } from '../../../src/main/handlers/applicationTrackerHandler'
 import { DeleteCompany, RestoreCompany } from '../../../src/main/handlers/companyHandler'
+import {
+    DeleteCompanyLocation,
+    RestoreCompanyLocation,
+} from '../../../src/main/handlers/companyLocationHandler'
 import { DeleteContact, RestoreContact } from '../../../src/main/handlers/contactHandler'
 import { DeleteJobSearch } from '../../../src/main/handlers/jobSearchHandler'
 import type { DataChanges } from '../../../src/shared/dataChanges'
@@ -30,6 +34,7 @@ import {
     makeAward,
     makeCertification,
     makeCompany,
+    makeCompanyLocation,
     makeCompensation,
     makeCompensationItem,
     makeContact,
@@ -309,6 +314,31 @@ describe('a company coming back', () => {
         await makeContact({ companyId: company.id })
 
         expect(await announced(() => RestoreCompany(company.id))).toEqual([])
+    })
+})
+
+// Its listings read no office while it was gone (sc-832).
+describe('an office coming back', () => {
+    it('names the listings at it, and no others, on every undo', async () => {
+        const office = await makeCompanyLocation()
+        const other = await makeCompanyLocation({ companyId: office.companyId })
+        const at = { companyId: office.companyId, companyLocationId: office.id }
+        const listing = await makeJobListing(at)
+        await makeJobListing({ ...at, companyLocationId: other.id })
+        await makeJobListing({ ...at, objectDeleted: new Date().toISOString() })
+        const named = { companyLocation: [office.id], jobListing: [listing.id] }
+
+        await DeleteCompanyLocation(office.id)
+        expect(await announced(() => RestoreCompanyLocation(office.id))).toEqual([named])
+        await DeleteCompanyLocation(office.id)
+        expect(await announced(() => RestoreCompanyLocation(office.id))).toEqual([named])
+    })
+
+    it('names nothing when there was no delete to undo', async () => {
+        const office = await makeCompanyLocation()
+        await makeJobListing({ companyId: office.companyId, companyLocationId: office.id })
+
+        expect(await announced(() => RestoreCompanyLocation(office.id))).toEqual([])
     })
 })
 

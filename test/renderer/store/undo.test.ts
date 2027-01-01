@@ -2,7 +2,12 @@
 // covered in composables/undo.test.ts.
 import { afterEach, beforeEach, describe, expect, it, type Mock } from 'vitest'
 import type { TabLayout } from '../../../src/composables/tabLayout'
-import type { ApplicationTracker, Compensation, ProConRule } from '../../../src/models'
+import type {
+    ApplicationTracker,
+    CompanyLocation,
+    Compensation,
+    ProConRule,
+} from '../../../src/models'
 import { emptyContactDraft, newContactFromDraft } from '../../../src/drafts/contactDraft'
 import {
     noUndo,
@@ -15,6 +20,7 @@ import {
 } from '../../../src/composables/undo'
 import { useDeviceSettingsStore } from '../../../src/store/deviceSettings'
 import { useJobSearchStore } from '../../../src/store/jobSearches'
+import { useAppStore } from '../../../src/store/app'
 import { useApplicationStore } from '../../../src/store/applications'
 import { useCompanyStore } from '../../../src/store/companies'
 import { useJournalStore } from '../../../src/store/journal'
@@ -779,6 +785,68 @@ describe('creating a contact', () => {
 
         expect(await undo()).toBe(false)
         expect(api.deleteContact).not.toHaveBeenCalled()
+    })
+})
+
+// Which ids the push names is main's side, in main/db/changes.test.ts.
+describe('deleting an office an application is at', () => {
+    it('each undo gives the application its office back, and its next save keeps it', async () => {
+        useAppStore().initialized = true
+        const company = buildCompany()
+        const office: CompanyLocation = {
+            id: 'o',
+            objectCreated: new Date(),
+            objectUpdated: null,
+            objectDeleted: null,
+            companyId: company.id,
+            label: 'HQ',
+            address: '1 Main St',
+            commuteMinutes: null,
+            commuteMiles: null,
+        }
+        const built = buildApplicationTracker({ jobSearchId: search.id })
+        const at = { company, workplaceType: 'onsite' as const, companyLocationId: office.id }
+        const tracker = { ...built, jobListing: { ...built.jobListing, ...at } }
+        seedApplicationTrackers([tracker])
+        const companyStore = useCompanyStore()
+        companyStore.locations = [office]
+        const listing = () => useApplicationStore().applicationTrackers[0].jobListing
+
+        // As main reads them: a deleted office is none.
+        let live = true
+        const read = () => ({ ...tracker.jobListing, companyLocationId: live ? office.id : null })
+        api.deleteCompanyLocation.mockImplementation(() => {
+            live = false
+            return Promise.resolve(true)
+        })
+        api.restoreCompanyLocation.mockImplementation(() => {
+            live = true
+            return Promise.resolve(true)
+        })
+        api.getAllCompanyLocations.mockImplementation(() => Promise.resolve(live ? [office] : []))
+        api.getJobListing.mockImplementation(() => Promise.resolve(read()))
+        api.getApplicationTracker.mockImplementation(() =>
+            Promise.resolve({ ...tracker, jobListing: read() }),
+        )
+        api.updateJobListing.mockImplementation(() => Promise.resolve(read()))
+        const rereadThenUndo = async () => {
+            await useApplicationStore().refreshApplicationTracker(tracker.id)
+            expect(listing().companyLocationId).toBeNull()
+            expect(await undo()).toBe(true)
+            await useAppStore().applyChanges({
+                companyLocation: [office.id],
+                jobListing: [tracker.jobListing.id],
+            })
+            expect(listing().companyLocationId).toBe(office.id)
+        }
+
+        await companyStore.deleteLocation(office.id)
+        await rereadThenUndo()
+        expect(await redo()).toBe(true)
+        await rereadThenUndo()
+
+        await useApplicationStore().updateJobListing({ ...listing(), jobTitle: 'Renamed' })
+        expect(api.updateJobListing.mock.calls[0][0].companyLocationId).toBe(office.id)
     })
 })
 
