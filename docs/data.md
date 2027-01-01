@@ -84,7 +84,11 @@ with the watcher's folder changes into one `data:changed` (`main/app/changes.ts`
   from a whole read. Deleted rows still name their tracker, which is how it learns to drop them. The store
   swaps in those rows and lists only (`placeTrackerParts`), skipping trackers the same push re-reads whole, so
   the tracker row (but for a new `stepsUpdated`) and its other lists keep their identity. A listing is re-read with `jobListing:get`.
-- More than 25 trackers in one push (an import) reload the whole list instead of one read each.
+- More than 25 trackers, companies, searches, experiences or contacts in one push (an import) reload that list
+  whole instead of one read each. Listings keep a read each: their only whole read is every tracker hydrated,
+  which costs more than that many single rows.
+- A created company is read back alone, since a whole re-read gave every company a new identity and so rebuilt
+  every joined tracker. It goes last in the store: `company:getAll` is unordered, so no other place was promised.
 
 **A restore is the delete in reverse.** `restoreDeleted` clears the row's stamp and every owned row carrying
 the same moment, so a row deleted on its own earlier stays deleted. It refuses when an owner is deleted.

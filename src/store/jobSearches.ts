@@ -4,7 +4,7 @@ import { recordUndo } from '../composables/undo'
 import { jobSearchFromDraft, newJobSearchDraft } from '../drafts/jobSearchDraft'
 import { activeJobSearchIdOf } from '../shared/jobSearch'
 import type { DataChanges } from '../shared/dataChanges'
-import { placeRow } from './reconcile'
+import { MAX_SINGLE_READS, placeRow, reconcile } from './reconcile'
 import { useTabStore } from './tabs'
 import { recordDelete } from './undoable'
 import { useSaveStatusStore } from './saveStatus'
@@ -29,13 +29,17 @@ export const useJobSearchStore = defineStore('jobSearches', {
     },
     actions: {
         async loadJobSearches() {
-            this.jobSearches = await window.api.getAllJobSearches()
+            this.jobSearches = reconcile(this.jobSearches, await window.api.getAllJobSearches())
         },
 
         async applyChanges(changes: DataChanges) {
             const ids = changes.jobSearch ?? []
-            const searches = await Promise.all(ids.map((id) => window.api.getJobSearch(id)))
-            ids.forEach((id, i) => placeRow(this.jobSearches, id, searches[i]))
+            if (ids.length > MAX_SINGLE_READS) {
+                await this.loadJobSearches()
+            } else {
+                const searches = await Promise.all(ids.map((id) => window.api.getJobSearch(id)))
+                ids.forEach((id, i) => placeRow(this.jobSearches, id, searches[i]))
+            }
             if (ids.length) useTabStore().ensureTabLayout()
         },
 

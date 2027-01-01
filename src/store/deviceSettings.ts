@@ -27,6 +27,9 @@ import { patchedDeviceSettings } from '../shared/settingsPatch'
 import { reconcile } from './reconcile'
 import { rowFromMain, writePatch } from './singletonWrites'
 
+/** The latest provider check, per store: main runs every provider's CLI for one. */
+const providerChecks = new WeakMap<object, { running: boolean; done: Promise<void> }>()
+
 export const useDeviceSettingsStore = defineStore('deviceSettings', {
     state: () => ({
         /** Null only until initStore() loads it, as the user store's row. */
@@ -113,17 +116,32 @@ export const useDeviceSettingsStore = defineStore('deviceSettings', {
             this.settings = this.settings ? reconcile(this.settings, next) : next
         },
 
-        async loadAiProviders() {
-            const providers = await window.api.listAiProviders()
-            this.aiProviders =
-                devFeaturesEnabled.value && pretendNoAiProviders.value
-                    ? providers.map((p) => ({
-                          ...p,
-                          installed: false,
-                          version: null,
-                          signedIn: null,
-                      }))
-                    : providers
+        /** Joins a check already running: callers guard on an empty list, which it still is until the
+         *  first check lands. `fresh` starts another, for what changed after that one began (a sign-in,
+         *  a server address, a tool installed); the latest check answers for both. */
+        loadAiProviders({ fresh = false } = {}): Promise<void> {
+            const last = providerChecks.get(this)
+            if (last?.running && !fresh) return last.done
+            const check = { running: true, done: Promise.resolve() }
+            providerChecks.set(this, check)
+            check.done = (async () => {
+                const reply = window.api.listAiProviders()
+                await Promise.allSettled([reply])
+                check.running = false
+                const latest = providerChecks.get(this)
+                if (latest && latest !== check) return latest.done
+                const providers = await reply
+                this.aiProviders =
+                    devFeaturesEnabled.value && pretendNoAiProviders.value
+                        ? providers.map((p) => ({
+                              ...p,
+                              installed: false,
+                              version: null,
+                              signedIn: null,
+                          }))
+                        : providers
+            })()
+            return check.done
         },
 
         /** A pick saved at once is applied here; one that needs a yes comes back for the caller to ask. */

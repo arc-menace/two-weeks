@@ -19,7 +19,7 @@ const checking = ref(false)
 async function retry() {
     checking.value = true
     try {
-        await deviceStore.loadAiProviders()
+        await deviceStore.loadAiProviders({ fresh: true })
     } catch (err) {
         console.error('[ai] model listing retry failed:', err)
     } finally {

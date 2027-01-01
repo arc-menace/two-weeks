@@ -13,6 +13,7 @@ import {
     buildApplicationTracker,
     buildCompany,
     buildContact,
+    buildJobListing,
     buildWorkExperience,
     buildWorkExperienceReference,
 } from '../helpers/models'
@@ -54,13 +55,14 @@ function names(companies: Company[]) {
 }
 
 describe('createCompany', () => {
-    it('replaces the list with what the api returns afterwards', async () => {
+    it('reads the new company alone and adds it after the ones held', async () => {
         const created = buildCompany({ name: 'Initech' })
         const existing = buildCompany({ name: 'Acme' })
         api.createCompany.mockResolvedValue(created.id)
-        api.getAllCompanies.mockResolvedValue([existing, created])
+        api.getCompany.mockResolvedValue(created)
         const companyStore = useCompanyStore()
         companyStore.companies = [existing]
+        const held = companyStore.companies[0]
 
         const id = await companyStore.createCompany({
             name: 'Initech',
@@ -73,11 +75,38 @@ describe('createCompany', () => {
 
         expect(id).toBe(created.id)
         expect(names(companyStore.companies)).toEqual(['Acme', 'Initech'])
+        expect(api.getCompany).toHaveBeenCalledExactlyOnceWith(created.id)
+        expect(api.getAllCompanies).not.toHaveBeenCalled()
+        expect(companyStore.companies[0]).toBe(held)
+    })
+
+    // The join caches each tracker on its company's identity, so a whole-list reload rebuilt them all.
+    it('leaves the trackers at other companies as they were', async () => {
+        const created = buildCompany({ name: 'Initech' })
+        seedApplicationTrackers([
+            buildApplicationTracker({ jobListing: buildJobListing({ company: buildCompany() }) }),
+            buildApplicationTracker({ jobListing: buildJobListing({ hirer: buildCompany() }) }),
+        ])
+        const shown = [...useApplicationStore().applicationTrackers]
+        api.createCompany.mockResolvedValue(created.id)
+        api.getCompany.mockResolvedValue(created)
+
+        await useCompanyStore().createCompany({
+            name: 'Initech',
+            url: null,
+            description: null,
+            phone: null,
+            reviewsUrl: null,
+            reviewsRating: null,
+        })
+
+        const now = useApplicationStore().applicationTrackers
+        expect(now).toHaveLength(2)
+        now.forEach((tracker, i) => expect(tracker).toBe(shown[i]))
     })
 
     it('passes the input through to the api', async () => {
         api.createCompany.mockResolvedValue('id')
-        api.getAllCompanies.mockResolvedValue([])
         const input = {
             name: 'Initech',
             url: 'https://initech.example',
@@ -110,13 +139,13 @@ describe('createCompany', () => {
         ).rejects.toThrow('name taken')
 
         expect(companyStore.companies).toEqual([existing])
-        expect(api.getAllCompanies).not.toHaveBeenCalled()
+        expect(api.getCompany).not.toHaveBeenCalled()
     })
 
     it('keeps the list when the refetch fails', async () => {
         const existing = buildCompany()
         api.createCompany.mockResolvedValue('id')
-        api.getAllCompanies.mockRejectedValue(new Error('db down'))
+        api.getCompany.mockRejectedValue(new Error('db down'))
         const companyStore = useCompanyStore()
         companyStore.companies = [existing]
 

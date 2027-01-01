@@ -71,7 +71,7 @@
                             v-model:ai-enabled="draft.aiEnabled"
                             v-model:ai-provider="draft.aiProvider"
                             :providers="aiProviders"
-                            @refresh="loadAiProviders"
+                            @refresh="loadAiProviders({ fresh: true })"
                         />
                     </Transition>
                 </div>
@@ -183,7 +183,7 @@ const aiProviders = ref<AiProviderInfo[] | null>(null)
 
 let latestCheck = 0
 
-async function loadAiProviders() {
+async function loadAiProviders(options?: { fresh: boolean }) {
     const check = ++latestCheck
     aiProviders.value = null
     const shown = new Promise((resolve) =>
@@ -191,7 +191,7 @@ async function loadAiProviders() {
     )
     let found: AiProviderInfo[] = []
     try {
-        await deviceStore.loadAiProviders()
+        await deviceStore.loadAiProviders(options)
         found = deviceStore.aiProviders
     } catch (err) {
         console.error('[onboarding] provider check failed:', err)

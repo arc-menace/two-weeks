@@ -49,6 +49,9 @@ beforeEach(() => {
     let next = 0
     const id = (kind: string) => `${kind}-${++next}`
     api.getAllCompanies.mockImplementation(() => Promise.resolve([...companies]))
+    api.getCompany.mockImplementation((companyId) =>
+        Promise.resolve(companies.find((c) => c.id === companyId) ?? null),
+    )
     api.createCompany.mockImplementation((input) => {
         const company = buildCompany({ id: id('company'), name: input.name })
         companies.push(company)

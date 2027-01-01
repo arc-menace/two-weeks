@@ -35,7 +35,7 @@ beforeEach(async () => {
     api.readCompanySiteName.mockImplementation(() => new Promise((resolve) => reads.push(resolve)))
     api.cancelReadCompanySiteName.mockResolvedValue(undefined)
     api.createCompany.mockResolvedValue('new-company')
-    api.getAllCompanies.mockResolvedValue([ACME])
+    api.getCompany.mockResolvedValue(buildCompany({ id: 'new-company', name: 'Hooli' }))
     api.resolveCompanyLogo.mockResolvedValue(ACME)
     useCompanyStore().companies = [ACME]
 

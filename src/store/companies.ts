@@ -17,7 +17,7 @@ import { companyProfileNeedsLookup } from '../shared/companyProfile'
 import { findCompanyByName, newCompanyNamed } from '../shared/companyName'
 import type { DataChanges } from '../shared/dataChanges'
 import { noUndo, recordUndo } from '../composables/undo'
-import { placeRow, reconcile } from './reconcile'
+import { MAX_SINGLE_READS, placeRow, reconcile } from './reconcile'
 import { recordCreate, recordDelete } from './undoable'
 
 const logoLookups = new Map<string, Promise<void>>()
@@ -67,7 +67,13 @@ export const useCompanyStore = defineStore('companies', {
     },
     actions: {
         async loadCompanies() {
-            this.companies = await window.api.getAllCompanies()
+            this.companies = reconcile(this.companies, await window.api.getAllCompanies())
+        },
+
+        /** Re-reads one company and swaps it in, so the rest keep their identity
+         *  and the trackers joined to them aren't rebuilt. */
+        async refreshCompany(id: string) {
+            placeRow(this.companies, id, await window.api.getCompany(id))
         },
 
         async applyChanges(changes: DataChanges) {
@@ -75,10 +81,12 @@ export const useCompanyStore = defineStore('companies', {
             // A company delete's cascade announces its offices too, so this covers it.
             const reloadLocations = !!changes.companyLocation?.length
             const [companies] = await Promise.all([
-                Promise.all(ids.map((id) => window.api.getCompany(id))),
+                ids.length > MAX_SINGLE_READS
+                    ? this.loadCompanies()
+                    : Promise.all(ids.map((id) => window.api.getCompany(id))),
                 reloadLocations ? this.loadLocations() : null,
             ])
-            ids.forEach((id, i) => placeRow(this.companies, id, companies[i]))
+            if (companies) ids.forEach((id, i) => placeRow(this.companies, id, companies[i]))
         },
 
         async loadLocations() {
@@ -124,7 +132,7 @@ export const useCompanyStore = defineStore('companies', {
          *  deleted company. */
         async createCompany(input: NewCompany, record = recordUndo, imported?: true) {
             const id = await window.api.createCompany(input, imported)
-            await this.loadCompanies()
+            await this.refreshCompany(id)
             recordCreate(
                 record,
                 () => this.replayCompanyDelete(id),
@@ -185,7 +193,7 @@ export const useCompanyStore = defineStore('companies', {
 
         async restoreCompany(id: string, deletion: CompanyDeletion | null = null) {
             if (!(await window.api.restoreCompany(id, deletion))) return false
-            placeRow(this.companies, id, await window.api.getCompany(id))
+            await this.refreshCompany(id)
             return true
         },
 
