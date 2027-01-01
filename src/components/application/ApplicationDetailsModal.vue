@@ -34,7 +34,7 @@
 <script setup lang="ts">
 // The board's way into an application: the details pane the tabs show, in a modal. Closing it
 // treats unsaved edits as closing a tab does.
-import { computed, ref, useTemplateRef, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 
 import IconClose from '../../assets/icons/xmark.svg?component'
 import { hasOpenPopover } from '../../composables/popoverFocus'
@@ -78,6 +78,11 @@ watch(
         tabStore.dirtyApplicationTabs = new Set(id ? [id] : [])
     },
 )
+
+// Not onUnmounted, which can run after the view replacing this one has set its own marks.
+onBeforeUnmount(() => {
+    tabStore.dirtyApplicationTabs = new Set()
+})
 
 /** A second ask while the prompt is up would drop the first one's answer. */
 let settling = false
