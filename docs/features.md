@@ -4072,6 +4072,8 @@ text field has focus; the ones marked "typing" run anyway.
 - UNDO-9: On Settings, deleting a status option or an "Auto pros and cons" rule is undoable, and it comes back in
   its old place. "Reset to defaults" (SET-9) is undoable too: undo brings back the old statuses and
   removes the defaults, and redo resets again. A failed undo or redo leaves the list as it was.
+- UNDO-10: Undoing an application's create, or redoing its delete, fails (UNDO-6) while the application has unsaved
+  edits, in a tab or in the board's modal: it and the edits stay, and so does a company added with it. (sc-187)
 
 ## CLI and headless
 

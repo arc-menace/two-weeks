@@ -373,7 +373,7 @@ export async function createSingletonRows() {
     })
 }
 
-export async function UpdateUser(patch: UserPatch) {
+export async function UpdateUser(patch: UserPatch, replay?: true) {
     const { before, after } = await writeTransaction(async (tx) => {
         const [current] = await tx
             .select()
@@ -393,6 +393,7 @@ export async function UpdateUser(patch: UserPatch) {
 
         return { before: mapUser(current), after: mapUser(row) }
     })
+    if (replay) return after
     // A setting picked in the save that finishes onboarding was picked during it.
     const onboarding = before.onboardingCompletedAt === null
     trackSettingChanges(before, after, USER_SETTINGS, onboarding ? 'onboarding' : 'later')

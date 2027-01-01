@@ -44,12 +44,14 @@ import { redo, undo } from '../../composables/undo'
 import { t } from '../../i18n'
 import { useApplicationStore } from '../../store/applications'
 import { useDeviceSettingsStore } from '../../store/deviceSettings'
+import { useTabStore } from '../../store/tabs'
 import AppButton from '../ui/AppButton.vue'
 import UnsavedChangesDialog from '../ui/UnsavedChangesDialog.vue'
 import ApplicationTrackerDetails from './ApplicationTrackerDetails.vue'
 
 const applicationStore = useApplicationStore()
 const deviceStore = useDeviceSettingsStore()
+const tabStore = useTabStore()
 
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const details = useTemplateRef<InstanceType<typeof ApplicationTrackerDetails>>('details')
@@ -68,6 +70,14 @@ const title = computed(
 watch(tracker, (found) => {
     if (trackerId.value && !found) dialog.value?.close()
 })
+
+// So an undo can't delete the application under its draft, as with the tabs.
+watch(
+    () => (details.value?.dirty ? trackerId.value : null),
+    (id) => {
+        tabStore.dirtyApplicationTabs = new Set(id ? [id] : [])
+    },
+)
 
 /** A second ask while the prompt is up would drop the first one's answer. */
 let settling = false

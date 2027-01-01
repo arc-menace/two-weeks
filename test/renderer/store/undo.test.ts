@@ -20,7 +20,8 @@ import { useCompanyStore } from '../../../src/store/companies'
 import { useJournalStore } from '../../../src/store/journal'
 import { useSettingsStore } from '../../../src/store/settings'
 import { useTabStore } from '../../../src/store/tabs'
-import { fakeApi, type FakeApi, savedDevicePatch } from '../helpers/api'
+import { useUserStore } from '../../../src/store/user'
+import { fakeApi, type FakeApi, savedDevicePatch, savedUserPatch } from '../helpers/api'
 import {
     buildApplicationContact,
     buildApplicationDocument,
@@ -36,6 +37,7 @@ import {
     buildJobSearch,
     buildJournalEntry,
     buildSkill,
+    buildUser,
     buildDeviceSettings,
     buildWorkExperience,
     buildWorkExperienceReference,
@@ -195,6 +197,158 @@ describe('deleting an application', () => {
         await applicationStore.deleteApplicationTracker('t')
 
         expect(await undo()).toBe(false)
+    })
+})
+
+// covers UNDO-10
+describe('an application with unsaved edits', () => {
+    const noTabs: TabLayout = { panes: [], recent: [], preview: null }
+
+    it('is not deleted by the undo of its create', async () => {
+        const { applicationStore, tabStore } = storeWith([], noTabs)
+        const tracker = buildApplicationTracker({ id: 'n', jobSearchId: search.id })
+        api.createApplication.mockResolvedValue('n')
+        api.getApplicationTracker.mockResolvedValue(tracker)
+        await applicationStore.createApplication(inputOf(tracker.jobListing) as never)
+        tabStore.dirtyApplicationTabs = new Set(['n'])
+
+        expect(await undo()).toBe(false)
+
+        expect(api.deleteApplicationTracker).not.toHaveBeenCalled()
+        expect(applicationStore.applicationTrackers.map((t) => t.id)).toEqual(['n'])
+    })
+
+    it('keeps the company made with it too', async () => {
+        const { applicationStore, tabStore } = storeWith([], noTabs)
+        const company = buildCompany({ id: 'made' })
+        const tracker = buildApplicationTracker({ id: 'n', jobSearchId: search.id })
+        tracker.jobListing = { ...tracker.jobListing, company }
+        api.createApplication.mockResolvedValue('n')
+        api.getApplicationTracker.mockResolvedValue(tracker)
+        api.getAllCompanies.mockResolvedValue([company])
+        await undoBatch((record) =>
+            applicationStore.createApplication(
+                inputOf(tracker.jobListing) as never,
+                null,
+                { newCompany: { name: 'Made Co' } as never },
+                record,
+            ),
+        )
+        tabStore.dirtyApplicationTabs = new Set(['n'])
+
+        expect(await undo()).toBe(false)
+
+        expect(api.deleteApplicationTracker).not.toHaveBeenCalled()
+        expect(api.deleteCompany).not.toHaveBeenCalled()
+    })
+
+    it('is not deleted again by the redo of its delete', async () => {
+        const { applicationStore, tabStore } = storeWith(['t'], noTabs)
+        const tracker = applicationStore.applicationTrackers[0]
+        api.deleteApplicationTracker.mockResolvedValue(true)
+        api.restoreApplicationTracker.mockResolvedValue(true)
+        api.getApplicationTracker.mockResolvedValue(tracker)
+        await applicationStore.deleteApplicationTracker('t')
+        await undo()
+        tabStore.dirtyApplicationTabs = new Set(['t'])
+
+        expect(await redo()).toBe(false)
+
+        expect(api.deleteApplicationTracker).toHaveBeenCalledOnce()
+        expect(applicationStore.applicationTrackers.map((t) => t.id)).toEqual(['t'])
+    })
+
+    it('does not stop the undo of another one', async () => {
+        const { applicationStore, tabStore } = storeWith(['other'], noTabs)
+        const tracker = buildApplicationTracker({ id: 'n', jobSearchId: search.id })
+        api.createApplication.mockResolvedValue('n')
+        api.getApplicationTracker.mockResolvedValue(tracker)
+        api.deleteApplicationTracker.mockResolvedValue(true)
+        await applicationStore.createApplication(inputOf(tracker.jobListing) as never)
+        tabStore.dirtyApplicationTabs = new Set(['other'])
+
+        expect(await undo()).toBe(true)
+    })
+})
+
+// Main sends no usage event for a call marked so (sc-752); the handlers' own suites cover that side.
+describe('a replay says it is one, and the action it repeats does not', () => {
+    const deletion = {
+        movedTo: null,
+        companyListingIds: [],
+        hirerListingIds: [],
+        companyLocationIds: {},
+    }
+
+    it('deleting an application', async () => {
+        const { applicationStore } = storeWith(['t'], { panes: [], recent: [], preview: null })
+        api.deleteApplicationTracker.mockResolvedValue(true)
+        api.restoreApplicationTracker.mockResolvedValue(true)
+        api.getApplicationTracker.mockResolvedValue(applicationStore.applicationTrackers[0])
+
+        await applicationStore.deleteApplicationTracker('t')
+        await undo()
+        await redo()
+
+        expect(api.deleteApplicationTracker.mock.calls).toEqual([
+            ['t', undefined],
+            ['t', true],
+        ])
+    })
+
+    it('undoing an added application and its company', async () => {
+        const { applicationStore } = storeWith([], { panes: [], recent: [], preview: null })
+        const company = buildCompany({ id: 'made' })
+        const tracker = buildApplicationTracker({ id: 'n', jobSearchId: search.id })
+        tracker.jobListing = { ...tracker.jobListing, company }
+        api.createApplication.mockResolvedValue('n')
+        api.getApplicationTracker.mockResolvedValue(tracker)
+        api.getAllCompanies.mockResolvedValue([company])
+        api.deleteApplicationTracker.mockResolvedValue(true)
+        api.deleteCompany.mockResolvedValue(deletion)
+        await undoBatch((record) =>
+            applicationStore.createApplication(
+                inputOf(tracker.jobListing) as never,
+                null,
+                { newCompany: { name: 'Made Co' } as never },
+                record,
+            ),
+        )
+
+        await undo()
+
+        expect(api.deleteApplicationTracker.mock.calls).toEqual([['n', true]])
+        expect(api.deleteCompany.mock.calls).toEqual([['made', null, true]])
+    })
+
+    it('deleting a company', async () => {
+        api.deleteCompany.mockResolvedValue(deletion)
+        api.restoreCompany.mockResolvedValue(true)
+
+        await useCompanyStore().deleteCompany('c', 'd', recordUndo)
+        await undo()
+        await redo()
+
+        expect(api.deleteCompany.mock.calls).toEqual([
+            ['c', 'd', undefined],
+            ['c', 'd', true],
+        ])
+    })
+
+    it('saving the user', async () => {
+        const userStore = useUserStore()
+        userStore.user = buildUser({ firstName: 'Ann' })
+        api.updateUser.mockImplementation(savedUserPatch)
+
+        await userStore.updateUser({ firstName: 'Bea' }, recordUndo)
+        await undo()
+        await redo()
+
+        expect(api.updateUser.mock.calls).toEqual([
+            [{ firstName: 'Bea' }, undefined],
+            [{ firstName: 'Ann' }, true],
+            [{ firstName: 'Bea' }, true],
+        ])
     })
 })
 
@@ -654,7 +808,7 @@ describe('creating a company', () => {
         await undo()
         await redo()
 
-        expect(api.deleteCompany).toHaveBeenCalledExactlyOnceWith('c', null)
+        expect(api.deleteCompany).toHaveBeenCalledExactlyOnceWith('c', null, true)
         expect(api.restoreCompany).toHaveBeenCalledExactlyOnceWith('c', null)
     })
 
@@ -672,7 +826,7 @@ describe('creating a company', () => {
         await useCompanyStore().deleteCompany('c', 'd', recordUndo)
         await undo()
 
-        expect(api.deleteCompany).toHaveBeenCalledExactlyOnceWith('c', 'd')
+        expect(api.deleteCompany).toHaveBeenCalledExactlyOnceWith('c', 'd', undefined)
         expect(api.restoreCompany).toHaveBeenCalledExactlyOnceWith('c', deletion)
     })
 
@@ -1315,7 +1469,8 @@ describe.each(creates)('creating %s', (_, make) => {
         await c.create()
 
         expect(await undo()).toBe(true)
-        expect(mock(c.del)).toHaveBeenCalledExactlyOnceWith(c.id)
+        expect(mock(c.del)).toHaveBeenCalledOnce()
+        expect(mock(c.del).mock.calls[0][0]).toBe(c.id)
         expect(await redo()).toBe(true)
         expect(mock(c.restore)).toHaveBeenCalledExactlyOnceWith(...c.restoredWith)
 
@@ -1635,7 +1790,7 @@ describe('adding an application with a new company', () => {
             api.deleteCompany.mock.invocationCallOrder[0],
         ]
         expect(order[0]).toBeLessThan(order[1])
-        expect(api.deleteCompany).toHaveBeenCalledWith('made', null)
+        expect(api.deleteCompany).toHaveBeenCalledWith('made', null, true)
 
         expect(await redo()).toBe(true)
         expect(api.restoreCompany).toHaveBeenCalledWith('made', null)

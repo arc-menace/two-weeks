@@ -127,7 +127,7 @@ export const useCompanyStore = defineStore('companies', {
             await this.loadCompanies()
             recordCreate(
                 record,
-                () => this.deleteCompany(id),
+                () => this.replayCompanyDelete(id),
                 () => this.restoreCompany(id),
             )
             return id
@@ -155,10 +155,15 @@ export const useCompanyStore = defineStore('companies', {
 
         /** With `moveTo`, its applications go to that company first. Recorded only
          *  when given a recorder: undo calls it too. */
-        async deleteCompany(id: string, moveTo: string | null = null, record = noUndo) {
+        async deleteCompany(
+            id: string,
+            moveTo: string | null = null,
+            record = noUndo,
+            replay?: true,
+        ) {
             // Listings, contacts and jobs that show it catch up from the push.
-            const remove = async () => {
-                const deletion = await window.api.deleteCompany(id, moveTo)
+            const remove = async (again = replay) => {
+                const deletion = await window.api.deleteCompany(id, moveTo, again)
                 this.companies = this.companies.filter((c) => c.id !== id)
                 return deletion
             }
@@ -168,9 +173,14 @@ export const useCompanyStore = defineStore('companies', {
                 record,
                 !!deletion,
                 () => this.restoreCompany(id, deletion),
-                async () => !!(deletion = await remove()),
+                async () => !!(deletion = await remove(true)),
             )
             return !!deletion
+        },
+
+        /** The undo of a create. */
+        replayCompanyDelete(id: string) {
+            return this.deleteCompany(id, null, noUndo, true)
         },
 
         async restoreCompany(id: string, deletion: CompanyDeletion | null = null) {

@@ -291,7 +291,7 @@ export async function MarkApplicationTrackerCelebrated(id: string) {
 }
 
 // Owns its statuses, its listing and its contact links; not the contacts.
-export async function DeleteApplicationTracker(id: string) {
+export async function DeleteApplicationTracker(id: string, replay?: true) {
     const autoComplete = (await readForUsage(autoCompleteSetting)) ?? true
     const deleted = await writeTransaction(async (tx) => {
         // Read first: the cascade takes the steps the stage comes from.
@@ -304,6 +304,7 @@ export async function DeleteApplicationTracker(id: string) {
         return { created: tracker ? parseDate(tracker.objectCreated) : nowDate(), stage }
     })
     if (!deleted) return false
+    if (replay) return true
     const age = trackerAge(deleted.created, nowDate())
     track('application deleted', { age, stage: deleted.stage })
     return true

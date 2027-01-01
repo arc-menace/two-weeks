@@ -216,6 +216,7 @@ function updateCompanyIn(tx: Tx, current: Company, input: CompanyUpdate) {
 export async function DeleteCompany(
     id: string,
     moveTo: string | null = null,
+    replay?: true,
 ): Promise<CompanyDeletion | null> {
     if (moveTo === id) throw new AppError('errors.data.companyHandler.moveToSameCompany')
     const movedAt = nowIso()
@@ -267,7 +268,7 @@ export async function DeleteCompany(
                 .where(eq(schema.companyTable.id, id))
         return deletion
     })
-    if (result) track('company deleted', { applications })
+    if (result && !replay) track('company deleted', { applications })
     return result
 }
 
