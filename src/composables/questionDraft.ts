@@ -140,7 +140,7 @@ export function createQuestionDraft(trackerId: string, questionId: string) {
     }
 
     /** Typing whose save failed, over a question changed elsewhere since: saving would write over that. */
-    const stuck = () => changedOutside.value && timer === undefined
+    const stuck = () => changedOutside.value && timer === undefined && error.value !== null
 
     /** Saves now rather than after the pause, and again what failed to save. */
     function flush() {
@@ -149,9 +149,14 @@ export function createQuestionDraft(trackerId: string, questionId: string) {
 
     function dispose() {
         disposed = true
-        const unsaved = stored.value && fields.value && saved && !same(fields.value, saved)
-        if (stuck() && unsaved && error.value !== null) showFailure(error.value)
-        else void flush()
+        const question = stored.value
+        const unsaved =
+            question &&
+            fields.value &&
+            ![saved, fieldsOf(question)].some((kept) => kept && same(fields.value!, kept))
+        if (stuck()) {
+            if (unsaved && error.value !== null) showFailure(error.value)
+        } else void save()
         scope.stop()
     }
 

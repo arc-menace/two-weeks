@@ -217,6 +217,15 @@ describe('closing the editor after its save failed', () => {
     })
 
     // covers APP-29
+    it('says nothing when the same text has been stored since', async () => {
+        changeOutside({ answer: 'Because.' })
+        await nextTick()
+        draft.dispose()
+        await vi.advanceTimersByTimeAsync(0)
+        expect(failureNotice.value).toBeNull()
+    })
+
+    // covers APP-29
     it('says so when that fails too', async () => {
         api.updateApplicationQuestion.mockRejectedValueOnce(new Error('Still full.'))
         draft.dispose()
@@ -274,4 +283,22 @@ describe('closing an emptied question that changed elsewhere', () => {
         await vi.advanceTimersByTimeAsync(0)
         expect(failureNotice.value).toBeNull()
     })
+})
+
+// covers APP-29
+it('saves text put back while its save was on its way, after a change made elsewhere', async () => {
+    let land!: () => void
+    api.updateApplicationQuestion.mockImplementationOnce(
+        (q) => new Promise((resolve) => (land = () => resolve({ ...q }))),
+    )
+    await type({ answer: 'Because.' })
+    await vi.advanceTimersByTimeAsync(QUESTION_SAVE_DELAY_MS)
+    await type({ answer: '' })
+    land()
+    await vi.advanceTimersByTimeAsync(0)
+    changeOutside({ question: 'Why them?' })
+    await nextTick()
+    draft.dispose()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(stored()).toMatchObject({ question: 'Why them?', answer: '' })
 })
