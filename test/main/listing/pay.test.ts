@@ -337,6 +337,16 @@ describe('mergeCompensation', () => {
         expect(merged?.currency).toBe('EUR')
     })
 
+    it('takes the notes of the same figure from either side', () => {
+        const base = (amountMin: number, notes: string | null) =>
+            pkg('USD', item('pay', 'base', { amountMin, notes }))
+        const notesOf = (first: NewCompensation, second: NewCompensation) =>
+            mergeCompensation(first, second)?.items[0]!.notes
+        expect(notesOf(base(1, null), base(1, 'Ontario'))).toBe('Ontario')
+        expect(notesOf(base(1, 'Zone A'), base(1, 'Ontario'))).toBe('Zone A')
+        expect(notesOf(base(2, null), base(1, 'Ontario'))).toBeNull()
+    })
+
     it('returns either side when the other is missing', () => {
         const only = pkg('USD', item('pay', 'base'))
         expect(mergeCompensation(only, null)).toBe(only)

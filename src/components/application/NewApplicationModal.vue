@@ -462,7 +462,12 @@ const duplicate = computed(() =>
     ),
 )
 
+/** The warning as it was when Add was clicked, or the application just made would be taken for the
+ *  duplicate while the modal fades out. */
+const heldWarning = ref<string | null>()
+
 const duplicateWarning = computed(() => {
+    if (heldWarning.value !== undefined) return heldWarning.value
     const tracker = duplicate.value
     if (!tracker) return null
     const { jobTitle, company } = tracker.jobListing
@@ -577,6 +582,7 @@ function reset() {
     filled = emptyFill()
     titlePlaceholder.value = pickTitle()
     error.value = undefined
+    heldWarning.value = undefined
     saving.value = false
 }
 
@@ -634,6 +640,7 @@ async function submit() {
         savedAt: startedAt,
         applied: startKind.value === 'applied' ? { eventDate: startedAt } : null,
     }
+    heldWarning.value = duplicateWarning.value
     saving.value = true
     error.value = undefined
     const newName = companyName.value.trim()
@@ -661,6 +668,7 @@ async function submit() {
         close()
         emit('created', id)
     } catch (err) {
+        heldWarning.value = undefined
         error.value = ipcErrorMessage(err)
     } finally {
         saving.value = false

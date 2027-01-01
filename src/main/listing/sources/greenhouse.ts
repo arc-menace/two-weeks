@@ -16,6 +16,7 @@ import {
     type Obj,
 } from '../normalize'
 import { basePackage, payFromNumbers } from '../pay'
+import { payLabel, payNotes } from '../payNotes'
 import { trimListingHtml } from '../trimListingHtml'
 import type { ListingSource, SourceRead } from './source'
 
@@ -68,6 +69,18 @@ function metadata(posting: Obj, name: RegExp): unknown {
     return isObj(field) ? field.value : null
 }
 
+/** One of the posting's ranges, with the heading shown over it ("Ontario Pay Range"). */
+function payRange(range: unknown) {
+    if (!isObj(range)) return null
+    const pay = payFromNumbers(
+        Number(range.min_cents) / 100,
+        Number(range.max_cents) / 100,
+        range.currency_type,
+        range.title,
+    )
+    return pay && { label: payLabel(cleanText(range.title)), pay }
+}
+
 /** Null when the API answers with something other than a posting. */
 async function readJob({ board, id }: Job, url: URL, fetcher: Fetcher): Promise<SourceRead | null> {
     // EU boards too: boards-api.eu.greenhouse.io has no DNS record, and this host serves them.
@@ -78,17 +91,16 @@ async function readJob({ board, id }: Job, url: URL, fetcher: Fetcher): Promise<
     const posting = await fetcher.json(api)
     if (!isObj(posting)) return null
 
-    const range: unknown = Array.isArray(posting.pay_input_ranges)
-        ? posting.pay_input_ranges[0]
-        : null
-    const pay = isObj(range)
-        ? payFromNumbers(
-              Number(range.min_cents) / 100,
-              Number(range.max_cents) / 100,
-              range.currency_type,
-              range.title,
-          )
-        : null
+    const ranges: unknown[] = Array.isArray(posting.pay_input_ranges)
+        ? posting.pay_input_ranges
+        : []
+    const [chosen, ...others] = ranges.map(payRange)
+    const notes =
+        chosen &&
+        payNotes(
+            chosen,
+            others.filter((range) => range !== null),
+        )
     const base = typeof posting.absolute_url === 'string' ? posting.absolute_url : url.toString()
 
     return {
@@ -100,7 +112,7 @@ async function readJob({ board, id }: Job, url: URL, fetcher: Fetcher): Promise<
             ...mapEmployment(metadata(posting, /employment|job type/i)),
             workplaceType: mapWorkplace(metadata(posting, /location type|workplace|remote/i)),
             location: isObj(posting.location) ? cleanText(posting.location.name) : null,
-            compensation: basePackage(pay),
+            compensation: basePackage(chosen?.pay ?? null, notes),
         },
         page: null,
     }

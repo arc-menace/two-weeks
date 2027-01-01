@@ -49,8 +49,20 @@ UI text is quoted as it appears on screen, with the app's curly quotes written a
   least as wide as the field, with a check on the current choice. Arrow keys, Home and End move through
   it, Enter or Space picks, and Escape or clicking away closes it without closing a dialog it is in.
   App shortcuts don't run while a select has focus.
+- APP-25: A select that filters as you type (such as a style's font) shows the text cursor over its text
+  and the pointer over its caret. Clicking the caret opens the list, or closes it when open.
 - APP-9: A popover that would run off the window's right or bottom edge opens toward the other side
   instead, so it stays fully on screen.
+- APP-24: Menus, popovers, select lists and search lists fade in over 0.18 s as they slide 6px away
+  from what opened them (up when they open above it) and grow from 96% to full size, and reverse over 0.12 s on closing, when they no longer take clicks and
+  keep the rows they had. Right-click menus grow from the pointer without the slide. With reduced
+  motion they only fade. The tour's popover opens and closes at once.
+- APP-26: Every modal fades in over 0.18 s as it grows from 97% to full size and the page behind it dims,
+  and reverses over 0.12 s on closing, when it no longer takes clicks or keys and keeps what it showed. The
+  offer accepted dialog fades without growing. With reduced motion they only fade.
+- APP-27: In "Interview me", the resume import and the AI chat's settings, picking a model with thinking levels
+  slides the level's select in over 0.2 s, and picking one without slides it out, as in Settings (SET-134). The
+  limited model warning slides in and out too.
 - APP-10: Clicking a sidebar link switches pages at once. The first visit to Applications, Companies,
   a company, Journal, Resumes or Settings shows a pulsing outline of the page (`Loading` status) while it
   draws. The outline appears, without fading in, only once the page has taken 100 ms, and once it
@@ -61,6 +73,8 @@ UI text is quoted as it appears on screen, with the app's curly quotes written a
   editor has loaded and those tabs are back. Both appear on the same 100 ms timing, or at once with no
   blink if the page outline was showing; with no tabs left open the editor area shows "No documents
   open" from the start.
+- APP-28: On a page switch the old page goes at once and the new one fades in where it is over 0.16 s, usable
+  from the start. One that showed its outline (APP-10) only has the outline fade away.
 - APP-11: A page whose code fails to load shows "This page could not load." with "Try again", which
   shows the outline and loads it again. If the documents folder can't be read, the Resumes document
   list shows the error without placeholder rows.
@@ -168,9 +182,11 @@ UI text is quoted as it appears on screen, with the app's curly quotes written a
 - NAV-20: In a window too short for every item, everything below the divider (the page links through
   "Collapse") scrolls, while the job search switcher and goal stay put. Expanded, it has the
   system's scrollbar; collapsed, it scrolls without one.
+- NAV-21: The switcher's menu opens and closes as APP-24, but slides out sideways from the button.
 
 ### History navigation
 
+- NAV-22: On a page switch the old item's teal fades out and the new one's fades in over 0.2 s.
 - NAV-8: Back and forward walk the in-app page history: mouse buttons 4 and 5, the keyboard's
   Back/Forward keys, and the `navigation.back`/`navigation.forward` shortcuts (Alt+Left/Right, Cmd+[
   and Cmd+] on macOS).
@@ -534,6 +550,8 @@ filters over the tabbed details panes. The header's view switch swaps both for a
   text gives the order it starts in ("Highest pay first"). Hover nouns: Last Update "update", Pay
   "pay", Upcoming "step", Pros/Cons "pros/cons score".
 - APPS-HDR-16: Each sort button's accessible name includes its direction, e.g. "Pay (highest first)".
+- APPS-HDR-17: Whether "Sort & filter" is open is kept across page changes and restarts, for the list and the
+  board together, and while a wide window shows the single row. It starts closed.
 
 ### Cards
 
@@ -615,10 +633,11 @@ filters over the tabbed details panes. The header's view switch swaps both for a
   Documents, Application questions), with a "Close" x button after Delete. The modal is centered in the
   window and its sections fill its width, with no gap at the right. The modal is named for the
   job title, or "Untitled application". The list view's tabs are not changed.
-- APPS-BOARD-7: "Close" and Escape close the modal. With unsaved edits they run the unsaved-changes
+- APPS-BOARD-7: "Close", Escape and a click outside the modal close it. With unsaved edits they run the unsaved-changes
   prompt first (APPS-TAB-20, APPS-TAB-21); Cancel, or a Save that fails, keeps the modal open. An Escape
   that closes a select list, a popover, the event form or the new question field inside the modal does
-  not close it. Deleting the application (APPS-DET-3), here or outside the window, closes the modal, and
+  not close it, nor does a click outside that closes a select list or popover, or a drag from inside the modal
+  let go outside it. Deleting the application (APPS-DET-3), here or outside the window, closes the modal, and
   focus goes to the next card on the board, else the one before, else "Add".
 - APPS-BOARD-8: In the modal the "Save application" shortcut (Mod+S unless remapped) saves the details
   as the header's Save does, and the modal stays open. Undo and Redo (Mod+Z, Mod+Shift+Z unless
@@ -806,6 +825,13 @@ filters over the tabbed details panes. The header's view switch swaps both for a
   the details yourself, or paste the link to the same job on the company's own site.", with no spinner, Retry or
   "Read with AI", until the url changes. The url saves with Add. A pasted link on another site that redirects to
   LinkedIn shows the same once the redirect is seen, and LinkedIn isn't asked.
+- APPS-ADD-37: When a listing says what its base pay range is for, a read puts that in the Base pay row's
+  Notes, in the listing's words ("Ontario Pay Range"), which opens the row's details. With other pay ranges for the
+  same period nearby, the notes add "Other pay ranges in the listing: " and each one with its
+  heading ("All other states: $146,000–$206,000"), up to six. Which range is filled in doesn't change
+  (APPS-ADD-15), and a heading that only says it is pay ("Annual Salary") adds nothing. (sc-813)
+- APPS-ADD-38: A read description drops a "\n" that stands alone between paragraphs, as Lever's do; one inside
+  a sentence stays. (sc-813)
 
 ### Import from a spreadsheet
 
@@ -1018,7 +1044,9 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
 - COMP-8: A details toggle reveals Label and Notes, plus "Vests over (years)", "Cliff (months)",
   Shares and Strike price for Equity. Rows open on load when they hold label, notes or equity details,
   or are Equity.
-- COMP-9: The x on a row removes it.
+- COMP-9: The x on a row removes it. A second click as the row slides out does nothing more.
+- COMP-19: A row added or removed slides in or out over 0.2 s as it fades, moving what is below, and the
+  "No pay listed." or "No benefits listed." it replaces does the same. With reduced motion they only fade.
 - COMP-10: A saved kind, period or unit the app does not know stays selectable.
 - COMP-11: The first problem in the package blocks the form's save, phrased "<item>: <problem>".
 - COMP-12: The estimate line under the editor reads "Expected $X/yr · Guaranteed $Y/yr · One-time $Z ·
@@ -1053,10 +1081,11 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   tooltip. A dirty tab shows a dot in place of its close button until hovered; that button is labeled
   "Close (unsaved edits)".
 - APPS-TAB-7: Close (x), middle-click or Mod+W closes a tab, asking first when it has unsaved edits.
-- APPS-TAB-8: Right-click menu: "Close all to the right", "Close all to the left", "Close all
-  others", "Close group", "Create tab group", "Unsplit panes". Closes act on the tab's own group,
-  ask about each dirty tab in turn, and stop at the first Cancel. Items with nothing to act on are
-  disabled.
+- APPS-TAB-8: Right-click menu: "Keep open" or "Unpin" (APPS-TAB-29), "Close all to the right", "Close all to
+  the left", "Close all others", "Close group", the moves of APPS-TAB-28, "Split right", "Create tab group",
+  "Unsplit panes". Closes act on the tab's own group, ask about each dirty tab in turn, and stop at the first
+  Cancel. "Split right" moves the tab to the end of the next pane's shown group, or into a new pane (sc-660).
+  Items with nothing to act on are disabled.
 - APPS-TAB-9: "Create tab group" moves the tab into a new group right after its own (needs at least
   two tabs in the group). A pane shows one group at a time, its most recently focused.
 - APPS-TAB-10: With more than one group, each group has a grip handle ("Drag to move this group") to drag it to another spot in
@@ -1091,11 +1120,22 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
 - APPS-TAB-23: Each tab shows its company's logo (or monogram, CO-5) at 16px left of the title; a tab
   with no company shows a building icon there instead.
 - APPS-TAB-24: With a tab focused, Enter or Space activates it. With its thumbtack or close
-  button focused, Enter or Space presses that button and does not activate the tab.
+  button focused by a click, Enter or Space presses that button and does not activate the tab.
 - APPS-TAB-25: Double-clicking a tab's thumbtack counts as one click on it, and double-clicking
   the thumbtack or close button does not pin the tab (APPS-TAB-3).
 - APPS-TAB-26: An application deleted outside the window (for example by the CLI) loses its
   tab, in every job search's layout; its group shows its next most recently used tab.
+- APPS-TAB-27: (sc-660) Ctrl+Shift+PageUp and Ctrl+Shift+PageDown move a tab left and right: past its
+  neighbour, then from the end of its group to the near end of the next group or pane. They do nothing at either
+  end of the strip. With a tab focused they move that tab and focus stays on it; otherwise they move the open
+  tab and focus stays in its pane. The moved tab is pinned and shown, as after a drag.
+- APPS-TAB-28: (sc-660) The tab menu's "Move left" and "Move right" do the same. With more than one group it
+  also has "Move group left" and "Move group right", which move the tab's whole group past the group beside it,
+  then into the next pane, and right from the last pane into a new one while there are fewer than three and the
+  group isn't alone in its pane. Each is disabled where it can go no further, and focus lands on the tab.
+- APPS-TAB-29: (sc-661) Delete on a focused tab closes it as its close button does, once per press. The tab
+  menu's first item is the thumbtack's: "Keep open" on the preview tab, "Unpin" on a pinned one, disabled while it
+  has unsaved edits.
 
 ### Application details
 
@@ -1122,7 +1162,14 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
 - APPS-DET-10: "Edit details" replaces the overview with the "Details" form: Listing URL, Company,
   "Listed by (agency)", Date posted, Origin (APPS-DET-16), the Position fields (LIST-2 to LIST-6, LIST-14, LIST-15), Skills and Compensation.
   "Done" shows the overview again, keeping the edits unsaved; it is disabled while the draft has a
-  problem. Save, Revert and Reload close the form too.
+  problem. "Cancel", left of it, also shows the overview and drops what was changed in the form since it
+  opened; unsaved edits from before that, and to the title, description and notes, stay. Save, Revert and
+  Reload close the form too.
+- APPS-DET-17: Opening or closing the "Details" form fades the overview (or the form) out over 0.12 s, then the
+  other in over 0.2 s while what is below moves with the height. With reduced motion the height changes at once.
+  Switching to another application shows it at once.
+- APPS-DET-18: The "Details" form's header, with "Cancel" and "Done", stays at the top of the pane (and of the
+  board's modal) while the form scrolls under it. Closing the form from partway down it scrolls to the overview.
 - APPS-DET-11: Below the overview: Timeline, Description, Notes, People, Documents, Application
   questions, Pros and cons. When the pane is at least 64rem wide, People, Documents and Application
   questions sit in a side column at the right instead,
@@ -1147,7 +1194,9 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   company was deleted in another window), the stated pay stays as it was too.
 - APPS-DET-15: The header's pen ("Edit job title") swaps the title for a "Job title" field with focus and a
   "Done" button; the star and "View listing" hide meanwhile. Enter or "Done" returns to the title, which
-  shows the edit. An empty title shows "Add a job title." and disables Save. Save and Revert close the field.
+  shows the edit. An empty title shows "Add a job title." beside the field and disables Save. Save and Revert
+  close the field. The title and field fade into each other (out over 0.12 s, in over 0.2 s), and the header
+  keeps its height throughout.
 - APPS-DET-14: The description is read when the pane opens and after any change to the listing; its
   field shows once it has loaded. A Save that did not change the description leaves it as stored.
 - APPS-DET-16: "Origin" (placeholder "How you found it"), after Date posted in the "Details" form, is how
@@ -1230,7 +1279,7 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   last.
 - TL-15: Steps can be dragged along the rail. Moving a dated step past one on another day asks "Clear
   the date?"; "Clear date and move" clears its date, Cancel leaves it. Undated and same-day steps move
-  freely. Dragging is off while the editor is open.
+  freely. Dragging is off while the editor is open. TL-52 does the same from the keyboard.
 - TL-16: "Attach pay" / "Edit pay" opens a pay form for the step. A step with no pay starts from a
   copy of the closest earlier package, saying "Starts from "<step>"." or "Starts from the listing."
   Nothing is written until Save.
@@ -1282,7 +1331,7 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   "Mail" and "Online", with "For the work search report. Left blank, steps with a link count as Online."
   under it: an Applied step on a listing with a link, or a step at a link. The work search report prints
   it (HOME-47).
-- TL-32: The selected step's panel shows its time range ("10:00 AM – 11:00 AM", one hour when no
+- TL-32: The selected step's panel shows its time range ("10:00 – 11:00 AM", one hour when no
   duration is set) after the date when it has a time, and its location under the title, as a link
   when it is a web address, with or without http:// or https:// ("zoom.us/j/123").
 - TL-33: A dated step's panel has "Add to calendar", which sends it to the default calendar (SET-51),
@@ -1317,6 +1366,12 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   your edits on top of it; Reload drops them." with "Reload", which drops the edits. Save writes only
   the fields the user changed, so the outside change to the rest stays. A new step's form isn't
   affected.
+
+- TL-52: (sc-660, sc-188) With a step on the rail focused, Mod+Shift+Left and Mod+Shift+Right move it one place
+  earlier or later, and its right-click menu has "Move earlier" and "Move later", each disabled at its end of the
+  rail. Both follow TL-15, its "Clear the date?" included, are off while the editor is open, and leave focus on
+  the step.
+- TL-53: (sc-188) A step on the rail is read with "Happened" or "Not happened yet" after its name and date.
 
 ### Pay over time
 
@@ -1504,7 +1559,8 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   or the agency, whose current step (the last one done) is not a Saved, Accepted, Rejected, Withdrawn
   or Ghosted kind. A step planned ahead does not count until it is done. Its heading adds "· open
   applications in your current search". Soonest dated step ahead first, then newest update, then
-  name. The first 6 show; past that "Show all <n>" shows the rest and reads "Show fewer".
+  name. The first 6 show; past that "Show all <n>" shows the rest and reads "Show fewer". The rest fade in
+  or out over 0.2 s as the list's height eases, moving what is below. With reduced motion they only fade.
 - COMP-LIST-17: An In play card shows the logo at 48px, the name, and one application's job title (or
   "Untitled application"): the one with the soonest dated step ahead, else the newest update, with
   " + <n> more" when the company has other open applications in the search. Under it: the current
@@ -1598,6 +1654,10 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   link was found. Sites turned off in Settings' "Company links" are left out (Glassdoor's search
   link too); a saved Reviews url still shows. "Nothing found on Wikidata, a job board." lists sources
   that came back empty; one that couldn't be reached (offline, timeout, server error) isn't listed.
+- CO-46: A summary taken from the company's own about page gives each paragraph once, without the number of a
+  numbered list, and leaves out the text under a heading that is only an executive's job title ("CEO and
+  Co-Founder"), up to the next heading. When that heading is in a list item, the rest of that item is left
+  out and the text after the item is kept. (sc-813)
 - CO-13: Contacts: everyone whose "Works at" is this company, by name, with photo or monogram, name,
   job title, "Prefers <method>" and their email, phone and profile url, the preferred one first.
   "None yet." when empty.
@@ -1775,6 +1835,11 @@ A role's projects, accomplishments and shoutouts ("entries" in the code).
 - JRN-EN-5: Removing a key metric moves focus to the "Remove metric <n>" button of the metric that took its
   place, else of the one before it, else to "Add metric", and each remaining row keeps what was typed in it. (sc-720)
 
+- JRN-EN-6: "Add highlight" under a role fades out over 0.12 s, then its form in over 0.2 s while what is below
+  moves with the height, and back on Save or Cancel. A saved highlight slides in as it fades, and a deleted one
+  slides out. In "Outside work" the form slides open and shut under the list, or trades places with the empty
+  state the same way as a role's. With reduced motion the height changes at once.
+
 ### Outside work
 
 Highlights that belong to no job: side projects, volunteering, mentoring.
@@ -1923,6 +1988,9 @@ Highlights that belong to no job: side projects, volunteering, mentoring.
   fields below them scroll.
 - JRN-REF-13: One form is open at a time in a role's References: "Add reference" closes an
   open relationship edit, and Edit closes the add form, dropping what was typed.
+- JRN-REF-14: "Add reference" and its fields trade places, and references slide in and out, as in JRN-EN-6. A
+  reference's Edit and Remove buttons trade places with its relationship field, Save and Cancel the same way,
+  which open out from the row's end and close back to it.
 
 ### AI interview
 
@@ -1931,8 +1999,9 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
 - JRN-AI-1: The new-experience card shows "Interview me" ("Continue interview" once started). It is
   hidden with AI features off.
 - JRN-AI-2: The dialog picks a Model from the AI provider's list (Claude Code: Haiku, Sonnet default,
-  Opus, each its family's latest model; Antigravity: what `agy models` lists, with Gemini 3.8 Flash as one
-  model, the default; Codex: what it lists, with its own default model as the default; GitHub Copilot:
+  Opus, each its family's latest model; Antigravity: what `agy models` lists, a model's thinking levels
+  (XHigh included) as one model, with Gemini 3.8 Flash as the default, or the first listed when it isn't
+  there, and Max runs XHigh where the model has it (sc-735); Codex: what it lists, with its own default model as the default; GitHub Copilot:
   "Auto" only) and Thinking (low default, medium, high, max; hidden for a model or provider
   without it, such as Haiku or GitHub Copilot). The choice is saved and kept across launches.
 - JRN-AI-3: "Start interview" starts it with what the form already holds, which is also where the
@@ -2284,9 +2353,8 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
 - RES-32: A markdown tab's header has an arrow-out-of-a-box button ("Open PDF in a new tab") that opens the document's PDF
   tab ("acme.pdf") in the pane to the right, starting one if there is room (three panes at most), or focuses
   it if already open.
-- RES-33: Document tabs drag, group, split and close like application tabs (APPS-TAB-7 to 17, 19, 24), with no
-  thumbtack or preview tab. Each pane needs 360px. The tab menu adds "Split right", which moves the tab to
-  the end of the next pane's shown group, or into a new pane; it is disabled when that would change nothing.
+- RES-33: Document tabs drag, move, group, split and close like application tabs (APPS-TAB-7 to 17, 19, 24, 27 to
+  29), with no thumbtack or preview tab. Each pane needs 360px.
 - RES-34: Closing the last open tab of a document with unsaved edits, of any kind, asks "Save your
   changes?" (Cancel, Discard, Save; no "Don't ask again"). Cancel or a failed save keeps it open. Closing
   a clean tab never asks.
@@ -2964,7 +3032,7 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   the master resume to the AI provider's small model (Haiku for Claude Code) at low thinking, in a
   session of its own that the chat doesn't see; it changes neither the conversation nor the document.
   While edits wait for review (RES-352) it checks the document as it would read with them all
-  accepted, and its claims get no marks in the editor, only the card's list.
+  accepted, and its claims are marked in the diff (RES-402). (sc-725)
 - RES-228: The check shows as a "Claim check" card under the conversation, with "Checking
   claims against your journal…", a spinner and "Stop" while it runs (Stop ends it and shows nothing),
   and a close button ("Close the claim check") that ends it and takes the card away. When nothing is
@@ -2987,8 +3055,15 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   change that fails to save stays listed, with "Some changes were not saved." and the reason. The next
   check or chat message reads the saved entries.
 - RES-231: Flagged claims found in the document are underlined as warnings in the editor,
-  over the claim's text (or the whole line), with the label and reason on hover. Closing the check or
-  running it again replaces them.
+  over the claim's text (or the whole line), with the label and reason on hover. The underline
+  follows the claim as text around it changes, goes once the claim's own words are changed, moved or
+  removed (or the app can't tell which text is the claim's), and comes back when that is undone. Closing the check removes them and running it again
+  replaces them. (sc-725)
+- RES-402: While edits wait for review (RES-352), flagged claims are underlined the same way in the
+  diff, on the text with the edits in, whether the check ran before or after the edits were made. A
+  claim inside an accepted edit is then underlined in the editor, also when only part of the edits
+  is accepted; one inside a rejected edit is underlined in neither, unless the editor's text has the
+  same words in the same place. The card's list stays as the check left it. (sc-725)
 - RES-177: The AI also gets the document's look file (`style.typ` or `pandoc-template.typ`, its Style
   tab's unsaved text when that is open) and can edit it. With review off (RES-351), a style edit opens the document's Style tab
   beside the markdown, if it isn't open, and changes its text there, unsaved, without saving the
@@ -3170,6 +3245,10 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   (RES-109) on the right, icons only.
 - RES-190: "Collapse all" closes the tab's top folders and every subfolder, and closes every open
   application; "Expand all" opens them all, and on the Documents tab opens every listed application.
+- RES-401: In the Documents panel, opening or closing a top folder, a subfolder or an application, "Collapse
+  all" and "Expand all" grow or shrink the rows over 0.2 s as they fade, and what is below moves with them.
+  A search or filter that opens folders (RES-192) shows them at once. With reduced motion the rows only fade.
+  A top folder whose rows all fit once open shows no scroll bar on the way.
 - RES-191: "Sort" offers "Name (A–Z)" (the default), "Name (Z–A)", "Last updated" and "Needs work", the
   picked one ticked. Names sort in natural order ignoring case ("Resume 2" before "Resume 10");
   applications by job title, then company. "Last updated" is newest first, using the most recent change
@@ -3450,6 +3529,10 @@ All controls write immediately unless they have their own Save.
 - SET-7: Application statuses: each row shows color/icon, name and what it counts as, with Edit
   (name, Counts as, icon, color) and Remove (no confirm). "Add status" adds a row (default color).
   Save/Add is disabled without a name.
+- SET-132: Edit, Save and Cancel on a status, a job search or a pros and cons rule fade the row out over
+  0.12 s, then its form (or the row) in over 0.2 s while the box eases to its new height. "New job search"
+  and "Add rule" trade places with their forms the same way, and "Add status" slides its form open and
+  shut. With reduced motion the height changes at once.
 - SET-8: While typing a status name, "Counts as" follows a guess from the name until the user picks
   one.
 - SET-9: "Reset to defaults" asks "Replace all statuses with the defaults?". Defaults: Saved, Applied,
@@ -3631,6 +3714,13 @@ All controls write immediately unless they have their own Save.
   claims, Read with AI, Company research,
   Spreadsheet import: suggest mapping, Spreadsheet import: rewrite rows). A row's right side reads "Notes", "Own prompt" or "Own
   prompt, notes" when set, and is blank otherwise.
+- SET-133: A "Prompts" row, its "Advanced", the boxes under "Use my own prompt" and the notice of SET-63 slide
+  open and shut over 0.2 s as they fade, and what is below moves with them.
+- SET-135: A "Prompts" row and its "Advanced" each have a caret at the right end, left while shut and turning
+  down as it opens. Clicking anywhere on the line opens or shuts it.
+- SET-134: In the AI group, picking a model with thinking levels slides the level's select in beside the model's
+  over 0.2 s, and picking one without slides it out; the text beside them doesn't rewrap. The limited model
+  warning slides in and out under the text. With reduced motion they only fade.
 - SET-60: A task's "Notes" save half a second after typing stops, and on leaving the page. The task's next
   session gets them after its instructions under "## Notes from the user", ahead of the reply format;
   other tasks don't. Blank notes add nothing. Over 10,000 characters is not saved and shows "Keep notes
@@ -3841,6 +3931,10 @@ All controls write immediately unless they have their own Save.
   as it was, and the app opens on it. If the undo fails too, the app doesn't open, the dialog has the backup
   of the replaced data, and the next start tries again. It doesn't open either while another program keeps it
   from reading whether a restore is waiting: "two weeks could not start" gives the error.
+- SET-137: (sc-788) On data a newer version has updated, as after installing an older version over it, the app
+  doesn't open: "two weeks could not start" says "Your data was updated by a newer version of two weeks, and
+  this version can't open it. Nothing was changed. Get the newest version here:" with the releases page's
+  address. The data, its backups and a restore waiting for the next start stay as they were.
 - SET-114: Data > "App log" > "Open log folder" opens the folder holding `main.log` (DEV-6). If it can't,
   "Couldn't open the log folder." shows in red.
 - SET-115: Data > "Export data" > "Export…" opens "Export data": checkboxes "Applications", "Companies" and
@@ -3921,11 +4015,13 @@ text field has focus; the ones marked "typing" run anyway.
 | Add application | Mod+N | Applications | no |
 | Search applications (focus and select the box) | Mod+F | Applications | yes |
 | Save application | Mod+S | Applications | yes |
+| Move timeline event earlier / later (with a step on the rail focused, TL-52, sc-660) | Mod+Shift+Left / Mod+Shift+Right | Applications | no |
 | Save document | Mod+S | Resumes | yes |
 | Bold / Italic / Insert link (in the markdown editor) | Mod+B / Mod+I / Mod+K | Resumes | yes |
 | Close tab | Mod+W | Applications, Resumes | yes |
 | Next / previous tab (across groups and panes, wrapping) | Ctrl+PageDown / Ctrl+PageUp | Applications, Resumes | yes |
 | Previously / least recently used tab in group | Ctrl+Tab / Ctrl+Shift+Tab | Applications, Resumes | yes |
+| Move tab left / right (APPS-TAB-27, sc-660) | Ctrl+Shift+PageUp / Ctrl+Shift+PageDown | Applications, Resumes | yes |
 | Go to tab 1 to 9 in the focused group | Alt+1..9 (macOS Ctrl+1..9) | Applications, Resumes | yes |
 | Go to last tab | Alt+0 (macOS Ctrl+0) | Applications, Resumes | yes |
 | Focus pane 1 to 3 | Mod+1..3 | Applications, Resumes | yes |
@@ -3974,7 +4070,9 @@ text field has focus; the ones marked "typing" run anyway.
   growing or shrinking to its width. Resizing doesn't slide it, and with reduced motion it moves at once.
 - A11Y-9: Document and application tab strips are one Tab stop (the shown tab). Left and Right move focus
   across the strip's tabs without opening them; Enter or Space opens. Each tab controls a `tabpanel`
-  labelled by it. Closing a tab with its close button puts focus on the shown tab.
+  labelled by it. Closing a tab with its close button or Delete puts focus on the shown tab. The `tablist` owns
+  only tabs, and a tab holds nothing to press: its thumbtack and close button sit beside it and aren't Tab stops,
+  and a group's grip is for the pointer only (sc-661).
 - A11Y-10: Shift+F10 or the Menu key on a focused element opens its context menu under that element. Up
   and Down move through items (wrapping), Home and End jump to the ends, Tab closes the menu, and Escape
   returns focus to where it was.
@@ -4044,6 +4142,8 @@ text field has focus; the ones marked "typing" run anyway.
   that goes too: the document's links in other applications, and applications and folders a search or
   filter then hides. Cancelling "Delete document?", or a delete that fails, puts focus back on the
   document.
+- A11Y-34: (sc-188) In a search picker (a company, a contact), Up and Down move the highlight, which the field
+  names as its `aria-activedescendant`, and scroll the list to keep it in view. Enter takes it.
 
 ## Undo and redo
 

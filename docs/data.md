@@ -382,6 +382,11 @@ a NOT NULL key (a live tracker's listing) is kept. Hard deletes announce nothing
   device settings come along, since most restores are on the same machine.
 - **A backup is too new when it has a migration this version doesn't**, not by comparing versions: that is what
   makes it unreadable, and most releases change no schema.
+- **A start refuses a database by the same rule** (`refuseNewerDatabase`, sc-788), before a waiting restore or
+  anything else touches the data. By name, never by hash, which a checkout's line endings change. It reads through
+  `node:sqlite`, since libsql would hold the file and fail the restore's rename on Windows, and as `immutable`
+  when there is no WAL, so not even a `-wal` appears. In dev this also stops a profile that ran another branch's
+  migration: use a profile per branch (`npm start <name>`), or delete that one.
 - fflate checks no CRCs, so the manifest carries its own, and it lists every file, so a missing one is caught too.
 - Writing streams, but restore reads the zip whole: fflate's streaming reader finds an entry's end by its signature, which
   an attached .docx (itself a zip) contains. Hence the 1.9 GB cap, under Node's 2 GiB read limit.

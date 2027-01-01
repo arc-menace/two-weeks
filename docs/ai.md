@@ -163,10 +163,15 @@ agent file, which would then sit in the user's resume folder.
 `tools: []` (or the web list below) and the prompt as its body, picked with `--agent`. Turns go in as
 `{"event":"user","message":{"content":…}}`; `AgySession` reads `step_update` text deltas and the per-turn
 `result`. `-p` takes the prompt as its value, so it's passed as `--print=`. Effort is part of the Gemini
-model ids (`-low|medium|high`) and `--effort` is rejected for the others, so `agy models` is folded into
-one model per base and the effort picks the id; the listing is cached per run. A failed listing is
+model ids (`-low|medium|high|xhigh`) and `--effort` is rejected for the others, so `agy models` is folded into
+one model per base and the effort picks the id (`max` asks for `xhigh`, as on Codex, or the nearest level
+the model has); the listing is cached per run. A failed listing is
 reported as `modelsError` with no models, never a guessed list, so no one picks a model the CLI no
-longer has (sc-527); it isn't cached, so Settings' "Try again" asks again.
+longer has (sc-527); it isn't cached, so Settings' "Try again" asks again. The list moves with each Gemini
+release, so the defaults are read from it (sc-735): Gemini 3.8 Flash while it is listed, else agy's first
+model, rather than an id to bump each time. A saved model agy dropped runs on that default but stays
+saved, in case it comes back. One saved as a single level before its levels were folded (`…-xhigh`) runs
+on the folded model at the task's saved thinking level (`variantIds`).
 A `tools: 'web'` session's agent lists only `search_web` (sc-422), which also answers for a URL; agy
 has no separate fetch tool (`read_url_content` is accepted but not offered). Tried with agy 1.5.25 and
 `--dangerously-skip-permissions`, asked to search, run a shell command and write a file: only the
@@ -703,13 +708,16 @@ the same model, but still a fresh session that sees only the document and the so
   (`entryChangesFromInterview`), so a rewrite that changes nothing drops out, and saves through the
   journal store as one undo, writing an update's old row back since store updates have no undo.
 - Flagged claims show in a card in the chat panel rather than as chat messages: the chat's state is its
-  conversation's. They stay out of the diff review (sc-291), which shows only the AI's edits. While
+  conversation's. The card stays out of the diff review (sc-291), which only underlines them. While
   edits wait for review the check reads the proposed text (`proposedFiles()`), since that is what the
-  user is judging. Lines are also marked in Monaco (owner `claim-check`), but only when the check read
-  the buffer: a proposal's lines aren't the buffer's, and the diff's proposed side is a scratch model
-  inside `ProposalDiff`, so marking it would need the claims passed down. Gap: a mark stays until the
-  next check or Close, also after its text is rewritten; a proposal's claims get no marks after it is
-  accepted until the next check.
+  user is judging.
+- Claims are also marked in Monaco (owner `claim-check`), on the buffer and on `ProposalDiff`'s scratch
+  model alike (sc-725). Their lines are the checked text's, so `placeClaims` lines that text up with the
+  model's on every change and marks a claim only where its own line, or its own words in an edited line,
+  still are. It never searches the document for the quote: the same words under another job are another
+  claim. When unsure it leaves the mark out, so a moved line loses it, as does one edited on both sides of
+  the claim, or one whose identical copy elsewhere was added or removed. Only the diff's proposed side draws them; Monaco hides warnings in
+  a read-only editor, and turning them on for the buffer's side would show its spelling marks too.
 
 **"Tailor with AI" is the chat's "Tailor Resume", run as fixed steps in the renderer** (sc-293,
 `composables/resumeTailor.ts`). One way to tailor: the chat's quick action, a linked resume's

@@ -146,6 +146,7 @@
                         class="min-h-0 flex-1"
                         :model="documents.find(pathOf(id))!.model"
                         :proposed="proposedFor(pathOf(id), 'document')!"
+                        :claims="claimChecks.get(documents.find(pathOf(id))!.model)?.flagged.value"
                         :side-by-side="layout.proposalSideBySide"
                         :busy="chatOf(pathOf(id))!.status.value === 'replying'"
                         @accept="(hunk) => chatOf(pathOf(id))?.acceptHunk('document', hunk)"
@@ -848,12 +849,11 @@ watch(
             const owned = chat
             model.onDidChangeContent(() => owned.bufferChanged())
             chats.set(model, owned)
-            const markClaims = claimMarker(model)
             const claimCheck = createClaimCheck({
                 // Edits waiting for review are what the user is judging, so their claims are checked.
                 read: () => ({ path: doc.path, text: owned.proposedFiles().document }),
-                // Lines of a proposal aren't the buffer's, so they go unmarked; the card still lists them.
-                mark: (claims) => markClaims(owned.proposal.value?.files.document ? [] : claims),
+                // The diff marks the proposal's own text, from `flagged`.
+                mark: claimMarker(model),
             })
             claimChecks.set(model, claimCheck)
             tailors.set(

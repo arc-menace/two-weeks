@@ -475,7 +475,8 @@ it is a dry run: the same builds as workflow artifacts, and no release.
 
 **The release is a draft because nothing sees a draft.** update.electronjs.org, the app's `releases/latest`
 check and the site's download page all skip it, so a bad build costs a deleted draft, not an update pushed to
-every install. Nothing smoke-tests the packaged build in CI yet; installing from the draft is that test.
+every install. CI starts a packaged build on Linux only, unsigned and not installed (`testing.md`, "Packaged build");
+installing from the draft is the only test of the rest.
 
 **Betas are published as normal releases, not GitHub pre-releases** (`1.0.0-beta.N`). Everything above skips a
 pre-release too, so a beta marked as one would never update and never reach the download page. Once 1.0.0 is

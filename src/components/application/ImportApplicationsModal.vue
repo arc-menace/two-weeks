@@ -445,6 +445,7 @@ import {
 } from '../../shared/applicationImport'
 import { sortJobSearches } from '../../shared/jobSearch'
 import { formatNumber, t, tm } from '../../i18n'
+import { afterFade } from '../../composables/afterFade'
 import { useImportWizard } from '../../composables/importWizard'
 import {
     firstDataRowOf,
@@ -674,12 +675,15 @@ function close() {
 }
 
 function onClose() {
-    wizard.close()
     open.value = false
+    // The file goes then too: dropping it fails a run in progress, which would show.
+    afterFade(dialog.value, wizard.close)
 }
 
 watch(open, (isOpen) => {
     if (isOpen) {
+        // Opened again before it had faded, it still holds the last file.
+        wizard.close()
         wizard.reset(jobSearchStore.activeJobSearchId ?? searchOptions.value[0]?.value ?? '')
         dragging.value = false
         dragDepth = 0
