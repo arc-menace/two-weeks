@@ -29,8 +29,9 @@ const FIRST: Line = {
 const SECOND: Line = { text: 'Taught the night class at', url: 'https://kiln.example/second' }
 const markdown = ({ text, url }: Line) => `- ${text} [the kiln](${url})`
 
+// Its name takes in its close button while that is inside it (sc-660)
 const tab = (page: Page, name: string) =>
-    page.getByRole('tab', { name: `${name} Close`, exact: true })
+    page.getByRole('tab', { name: new RegExp(`^${name}( Close)?$`) })
 const preview = (page: Page) => page.getByRole('region', { name: 'PDF preview' })
 const applicationRow = (page: Page) => page.getByRole('button', { name: new RegExp(`^${JOB} `) })
 const resumeRow = (page: Page) =>
@@ -114,7 +115,7 @@ test('a resume made from an application is edited, saved and reopened', async ({
         // Only a focused editor shows this
         await expect(page.getByText(/to Tab out of the editor$/)).toBeVisible()
         // One for each pane
-        await expect(page.getByRole('button', { name: 'Move group' })).toHaveCount(2)
+        await expect(page.getByTitle('Drag to move this group')).toHaveCount(2)
         await tab(page, 'Classic Resume.pdf').click()
         await expect(
             preview(page).getByRole('link', { name: 'alex.morgan@example.com' }),

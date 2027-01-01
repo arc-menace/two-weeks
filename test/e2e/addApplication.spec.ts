@@ -71,15 +71,15 @@ test('an application added as Applied gets both steps, its pay and a new company
     await test.step('it opens in a tab that stays', async () => {
         const tab = page.getByRole('tab', { name: 'Line Cook' })
         await expect(tab).toHaveAttribute('aria-selected', 'true')
-        await expect(tab.getByRole('button', { name: 'Unpin' })).toBeVisible()
+        await expect(page.getByRole('button', { name: 'Unpin' })).toBeVisible()
         await expect(page.getByRole('region', { name: 'Overview' })).toContainText('Pay 60K/yr')
     })
 
     await test.step('with a Saved and an Applied step that day, both happened', async () => {
         for (const status of ['Saved', 'Applied']) {
-            // The year shows once it is no longer this one
+            // The year shows once it is no longer this one, and sc-661 adds whether it happened
             const step = main.getByRole('button', {
-                name: new RegExp(`^${status} Mar 2(, 2026)?$`),
+                name: new RegExp(`^${status} Mar 2(, 2026)?( Happened)?$`),
             })
             await step.click()
             await expect(step).toHaveAttribute('aria-pressed', 'true')

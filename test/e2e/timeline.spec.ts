@@ -30,8 +30,11 @@ test('an interview is added, edited, marked happened and deleted, and the card a
     await app.goTo('Applications')
     await main.getByRole('button', { name: 'Line Cook Harbor Kitchen' }).click()
 
+    // sc-661 adds whether it happened
     const railStep = (day: { shown: string }) =>
-        main.getByRole('button', { name: new RegExp(`^Interview ${day.shown}$`) })
+        main.getByRole('button', {
+            name: new RegExp(`^Interview ${day.shown}( Happened| Not happened yet)?$`),
+        })
     const card = main
         .locator('[draggable="true"]')
         .filter({ has: page.getByRole('button', { name: 'Line Cook Harbor Kitchen' }) })
