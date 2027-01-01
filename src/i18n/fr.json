@@ -1990,6 +1990,13 @@
                 "resetNotice": "L’historique des versions du dossier de CV n’a pas pu être lu ; il repart donc de zéro. Vos documents n’ont pas été modifiés."
             }
         },
+        "listing": {
+            "payNotes": {
+                "labelled": "{label} : {range}",
+                "others": "Autres fourchettes de rémunération dans l’offre : {ranges}",
+                "labelAndOthers": "{label}. Autres fourchettes de rémunération dans l’offre : {ranges}"
+            }
+        },
         "render": {
             "documentTemplate": {
                 "settingsTooLarge": "template-settings.json est trop volumineux",

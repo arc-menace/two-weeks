@@ -248,7 +248,10 @@ describe('each board, end to end', () => {
             seniority: null,
             location: 'US, CA, Santa Clara, United States of America',
             skills: null,
-            compensation: yearly(92000, 143750),
+            compensation: basePackage(
+                { min: 92000, max: 143750, currency: 'USD', period: 'year' },
+                'Level 3. Other pay ranges in the listing: Level 4: $128,000–$195,500',
+            ),
         })
     })
 
@@ -273,6 +276,67 @@ describe('each board, end to end', () => {
             location: 'New York, NY; San Francisco, CA',
             skills: null,
             compensation: yearly(165000, 182000),
+        })
+    })
+})
+
+describe('what a pay range was for', () => {
+    const greenhouse = async (pay_input_ranges: unknown[], content = '') => {
+        const posting = {
+            ...(JSON.parse(fixture('greenhouse.json')) as object),
+            pay_input_ranges,
+            ...(content ? { content } : {}),
+        }
+        const { listing } = await read(
+            'https://job-boards.greenhouse.io/anthropic/jobs/4461450008',
+            { [GREENHOUSE_API]: JSON.stringify(posting) },
+        )
+        return listing.compensation?.items.find((i) => i.kind === 'base')
+    }
+    const range = (min: number, max: number, title: string) => ({
+        min_cents: min * 100,
+        max_cents: max * 100,
+        currency_type: 'USD',
+        title,
+    })
+
+    // Fivetran's Denver job, whose one range is headed for Ontario.
+    it("keeps a board range's heading with the pay", async () => {
+        expect(await greenhouse([range(163920, 196712, 'Ontario Pay Range')])).toMatchObject({
+            amountMin: 16392000,
+            amountMax: 19671200,
+            notes: 'Ontario Pay Range',
+        })
+    })
+
+    it("names a board's other ranges, still taking the first", async () => {
+        expect(
+            await greenhouse([
+                range(165000, 225000, 'CA, WA, NY, NJ and CT'),
+                range(146000, 206000, 'All other states'),
+            ]),
+        ).toMatchObject({
+            amountMin: 16500000,
+            notes: 'CA, WA, NY, NJ and CT. Other pay ranges in the listing: All other states: $146,000–$206,000',
+        })
+    })
+
+    it("leaves out a board's range for another period", async () => {
+        expect(
+            await greenhouse([
+                range(120000, 150000, 'Annual Salary'),
+                range(30, 40, 'Intern hourly rate'),
+            ]),
+        ).toMatchObject({ amountMin: 12000000, notes: null })
+    })
+
+    it('reads the ranges of a description when the board gives none', async () => {
+        const content =
+            '<p>USA base pay range (CA, WA, NY, NJ, CT) per year: $165,000 - $225,000</p>' +
+            '<p>USA base pay range (all other states) per year: $146,000 - $206,000</p>'
+        expect(await greenhouse([], content)).toMatchObject({
+            amountMin: 16500000,
+            notes: 'USA base pay range (CA, WA, NY, NJ, CT) per year. Other pay ranges in the listing: USA base pay range (all other states) per year: $146,000–$206,000',
         })
     })
 })
