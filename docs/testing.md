@@ -42,6 +42,8 @@
     what would open in the browser or another app. A new way for main to reach the network needs a stub there.
     No AI CLI (or Ollama on its default port) is ever found, since it would run signed in as whoever runs the tests, and
     starting any program outside `vendor/` throws and fails the test. File dialogs answer what the test set with `answerSaveDialog` / `answerOpenDialog`.
+    With `TWOWEEKS_E2E_PICTURES_AT`, set only for the guide's pictures (build.md, "Pictures in the guide"), it also starts
+    the clock at that moment, draws at 2x and leaves company profiles as seeded.
   - A test fails on any `console.error` or uncaught error from launch to exit, in the window or main (the launcher
     writes them to a file, as Playwright isn't connected for all of it), a quit that hangs or a nonzero exit code. One that provokes
     an error names it with `app.allowError()`. A failed test leaves `main.log` and a picture of the window as files in

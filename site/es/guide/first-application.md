@@ -18,6 +18,8 @@ vacante abierta en tu navegador.
 4. Corrige lo que haya leído mal. Deja “Estado” en “Guardada”.
 5. Haz clic en “Agregar”.
 
+![Clip: se pega el enlace de una vacante en el formulario, la app completa el puesto, la empresa y el sueldo, y la nueva postulación se abre en una pestaña.](clip:add-from-link)
+
 La postulación se abre en una pestaña junto a la lista. Por ahora, su línea de tiempo tiene un solo evento,
 “Guardada”, con la fecha de hoy.
 
@@ -58,6 +60,8 @@ El orden “Próximos” de la página Postulaciones pone esta postulación cerc
 
 Cuando pasa la fecha de la entrevista, Inicio te pregunta “¿Esto ya ocurrió?” en “Pendientes”. Haz clic en
 “Sí”. El estado de la postulación ahora es la entrevista, y eso es lo que muestra su tarjeta.
+
+![Cuatro tarjetas que esperan respuesta: dos ofertas por decidir, una entrevista que quizá ya ocurrió y una postulación a la que dar seguimiento.](shot:waiting-on-you)
 
 Este paso parece pequeño, pero de ahí lee la app cómo va tu búsqueda. El estado de una postulación es su
 último evento que ya ocurrió, así que tu respuesta mantiene correctos la lista, los filtros y los números

@@ -73,6 +73,8 @@ Si l’entreprise revient avec un nouveau montant, ajoutez un autre événement 
 rémunération. « Évolution de la rémunération », sous la chronologie, place alors côte à côte l’annonce,
 l’offre, votre contre-offre et la nouvelle offre.
 
+![Le tableau des rémunérations : le salaire de base et le total annuel de l’annonce, de l’offre, de votre contre-offre et de l’offre révisée, en colonnes.](shot:pay-over-time)
+
 ## 7. Décider {#_7-decide}
 
 La rémunération n’est qu’une partie de la décision. Cliquez sur « Ajouter un pour » ou « Ajouter un contre »
@@ -81,10 +83,12 @@ poids des pour moins celle des contre.
 
 Quand vous avez plus d’un poste en jeu, comparez-les dans la page Candidatures :
 
-- Faites glisser l’onglet d’une candidature sur « Déposer ici pour ouvrir côte à côte » pour en lire deux ou
+- Faites glisser la fiche ou l’onglet d’une candidature sur « Déposer ici pour ouvrir côte à côte » pour en lire deux ou
   trois ensemble.
 - Utilisez le tri « Rémunération » pour les classer par rémunération annuelle, ou « Pour/contre » pour les
   classer par score.
+
+![Clip : une fiche est glissée de la liste vers le bord droit, et la candidature s’ouvre à côté de celle qui était déjà affichée.](clip:side-by-side)
 
 ## 8. Accepter {#_8-accept}
 

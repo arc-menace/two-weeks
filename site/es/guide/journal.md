@@ -52,6 +52,8 @@ Un destacado es algo específico que vale la pena recordar: un proyecto, un logr
 de tu equipo. Ponle un título y, cuando puedas, métricas clave como “40%” y “compilaciones más rápidas”. Los CV
 y las herramientas de IA trabajan con tus destacados, así que vale la pena que sean específicos.
 
+![La Bitácora profesional: arriba el perfil y debajo un trabajo con su descripción, sus habilidades y un destacado con dos métricas.](shot:journal)
+
 Las descripciones y las notas son markdown, así que las viñetas que pegues de un CV anterior conservan su forma.
 
 ## Deja que la IA te entreviste {#let-the-ai-interview-you}

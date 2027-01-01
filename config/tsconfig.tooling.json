@@ -16,6 +16,7 @@
         "../scripts/postject.d.ts",
         "../scripts/squirrel-version.ts",
         "../src/shared/buildChannel.ts",
-        "../src/shared/safariExtension.ts"
+        "../src/shared/safariExtension.ts",
+        "../test/guideShots/options.ts"
     ]
 }

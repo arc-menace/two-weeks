@@ -170,6 +170,28 @@ its meaning. New theme text goes in all four catalogs. `test/i18n.test.ts` compa
 values, since CI doesn't type-check the site. UI words a guide page quotes are the app's own
 translation (`src/i18n/`), so renaming one there means grepping the guide in that language.
 
+**Pictures in the guide** (sc-571) are all taken by `npm run guide:shots`. It builds the app as the
+end-to-end tests do, fills it with the marketing seed plus `test/guideShots/data.ts`, and writes every picture to
+`site/public/guide/<language>/`, once per site language and theme. It needs `ffmpeg` on the PATH and takes about
+10 minutes; `npm run guide:shots -- --project=en-light -g company` takes one.
+- `shots.spec.ts` and `clips.spec.ts` are the list: each `take('name')` has its page, window size and clicks
+  above it. None is a manual shot; the splash and the native window frame, which it can't capture, aren't shown.
+- Run it when a pictured page looks different, and look at the result before committing. CI doesn't: the files
+  would differ with each machine's fonts.
+- A page names a picture as `![what it shows](shot:home)` or `(clip:edit-resume)`, and
+  `.vitepress/guidePictures.ts` finds the file for the language and writes out both themes. The same line goes
+  in each translation with its alt text translated. `test/guidePictures.test.ts` fails on a picture that's
+  missing and on a file no page shows.
+- The app's clock starts at a set moment (`TWOWEEKS_E2E_PICTURES_AT`) and the sample data is written in a fixed
+  order, so a second run on the same machine gives the same screenshots, byte for byte. A clip is
+  timed by the machine, so each run rewrites it: commit one only when what it shows changed.
+- The app itself is pictured, not the component harness, since a page's layout is most of what a reader needs.
+  Sample job titles and event names stay English in every language: they are the user's data.
+- Clips are MP4 that the reader starts, not GIF: a GIF is several times the size, limited to 256 colors and
+  can't be paused.
+- All the pictures weigh about 13 MB, and git keeps every version, which is the reason to retake only what
+  changed.
+
 **The home page shows UI pieces drawn in HTML, not screenshots** (`theme/home/pieces/`). Full-window captures
 read as empty and couldn't change with the AI switch. They are hand-kept, so they can drift from the app:
 check them when a card, timeline or company page changes look. Their data is invented, with the marketing

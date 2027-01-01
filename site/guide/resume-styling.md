@@ -48,6 +48,8 @@ The app sets the PDF's title and author. The style decides everything else about
 - text: fonts, sizes, weights, colors, and the spacing of paragraphs and bullets
 - images: a logo or photo from the document's folder
 
+![The Style form with its settings for the page, text, headings and header, beside the PDF they change.](shot:style-form)
+
 Think about who reads a resume first. Many employers run resumes through a parser, and parsers
 read a single column of real text most reliably. Columns, sidebars and text inside images can come
 out scrambled or not at all. The [resume checks](/guide/resumes#check-a-resume-before-you-send-it)

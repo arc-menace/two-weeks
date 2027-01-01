@@ -29,6 +29,8 @@ La forma más rápida de agregar un empleo es pegar su enlace y dejar que la app
    que está al lado.
 6. Haz clic en “Agregar”.
 
+![Clip: se pega el enlace de una vacante en el formulario, la app completa el puesto, la empresa y el sueldo, y la nueva postulación se abre en una pestaña.](clip:add-from-link)
+
 La postulación se abre en una pestaña junto a la lista, y su línea de tiempo ya empezó: un evento “Guardada”
 en la fecha que elegiste, seguido de un evento “Enviada” si elegiste “Enviada”.
 
@@ -108,6 +110,8 @@ total.
 Al hacer clic en una tarjeta, la postulación se abre en una pestaña de vista previa. Esa pestaña se reutiliza, así que la
 siguiente tarjeta en la que hagas clic toma su lugar. Es práctico para recorrer la lista.
 
+![La página Postulaciones: a la izquierda las tarjetas con su línea de tiempo y a la derecha la postulación elegida, abierta en una pestaña.](shot:applications)
+
 Cuando quieras que una postulación se quede abierta, haz doble clic en su tarjeta, o haz Ctrl+clic o clic con el botón
 central. También puedes conservar una pestaña de vista previa con doble clic en ella o con un clic en su tachuela
 (“Mantener abierta”). Al editar la vacante, la pestaña se conserva sola, así que hacer clic en otra tarjeta nunca
@@ -126,6 +130,8 @@ Tus pestañas regresan la próxima vez que abres la app.
 Cuando estés eligiendo entre empleos, ponlos uno junto al otro. Arrastra una pestaña o una tarjeta hacia el
 borde derecho y suéltala en “Suelta para abrir al lado”. Puedes tener hasta tres paneles, y menos
 si la ventana es angosta. “Unir paneles”, en el menú del clic derecho de una pestaña, vuelve a uno solo.
+
+![Clip: se arrastra una tarjeta de la lista al borde derecho y su postulación se abre junto a la que ya estaba abierta.](clip:side-by-side)
 
 ## Encuentra una postulación {#find-an-application}
 

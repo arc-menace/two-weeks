@@ -40,6 +40,8 @@ Die Zeitleiste ist die Geschichte der Bewerbung, vom Speichern des Jobs bis zur 
 auch, was noch vor dir liegt. Ein Vorstellungsgespräch am nächsten Dienstag trägst du also ein, sobald du das
 Datum kennst. Aus diesen Ereignissen baut die [Startseite](/de/guide/home) deine Woche auf.
 
+![Das Ende einer Zeitleiste: ein Gespräch, ein Angebot, ein Gegenangebot, ein neues Angebot und eine Antwortfrist, darunter Schaltflächen für den nächsten Schritt.](shot:timeline)
+
 1. Klicke auf „Ereignis hinzufügen“.
 2. Wähle einen Status, zum Beispiel „Beworben“ oder „Vorstellungsgespräch“. Das ist das einzige erforderliche
    Feld.
@@ -103,6 +105,8 @@ Sobald ein Ereignis ein Gehalt hat, erscheint unter der Zeitleiste „Gehalt im 
 und Jahresgehalt der Anzeige und jedes Ereignisses nebeneinander, und deine Gegenangebote sowie das Gehalt, das
 auf der Karte steht, sind gekennzeichnet.
 
+![Die Gehaltstabelle: Grundgehalt und Jahresgehalt der Anzeige, des Angebots, deines Gegenangebots und des neuen Angebots in Spalten.](shot:pay-over-time)
+
 Wenn du zusagst, füge ein Ereignis hinzu, das als „Angenommen“ zählt. Sobald es stattgefunden hat, gratuliert
 dir ein Fenster und bietet „Diese Jobsuche beenden“ an. Siehe [Ein Angebot annehmen](#accepting-an-offer).
 
@@ -127,6 +131,8 @@ Wenn mehrere Bewerbungen im Rennen sind, hilft dir eine Punktzahl, sie zu ordnen
 hinzufügen“ oder „Nachteil hinzufügen“, gib dem Eintrag einen Titel und gewichte ihn von 1 bis 5. Die Punktzahl
 ist die Summe der Vorteile minus die der Nachteile. Sie steht auf der Karte der Bewerbung, und die Sortierung
 „Vor-/Nachteile“ auf der Seite „Bewerbungen“ verwendet sie.
+
+![Vier Vorteile und ein Nachteil mit ihrer Gewichtung, zwei Vorteile davon mit „Auto“ markiert, und eine Punktzahl von +12.](shot:pros-and-cons)
 
 Einträge mit der Kennzeichnung „Auto“ stammen aus den Regeln, die du in den [Einstellungen](/de/guide/settings)
 festgelegt hast, zum Beispiel ein Vorteil für jeden Remote-Job. Sie aktualisieren sich, wenn sich die Regel oder

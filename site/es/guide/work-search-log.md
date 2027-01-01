@@ -61,6 +61,8 @@ Cuando llegue el momento de certificar tu semana:
 2. Elige las fechas.
 3. Haz clic en “Guardar PDF”.
 
+![El diálogo del reporte de búsqueda de empleo: las fechas que cubre, el número de actividades encontradas y el botón que guarda el PDF.](shot:work-search-report)
+
 El PDF tiene una tabla por semana: la fecha, la actividad, el empleador y sus datos de contacto,
 con quién trataste, cómo fue el contacto, el puesto y en qué va ahora. Compáralo con
 el formulario de tu dependencia antes de entregarlo.

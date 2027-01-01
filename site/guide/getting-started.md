@@ -48,6 +48,8 @@ later, click "Take the tour" under "Guided tour" in [Settings](/guide/settings).
 
 The sidebar lists the app's pages. You will spend most of your time in the first two.
 
+![The Home page: the week's goal and board at the top, the cards waiting on you under it, and the search so far at the bottom.](shot:home)
+
 - [Home](/guide/home) is this week: your goal, your interviews and what needs an answer from you.
 - [Applications](/guide/applications) has every job you saved or applied to in the current search.
 - [Companies](/guide/companies) has the companies you track, across all searches.

@@ -32,6 +32,8 @@ that day, such as interviews and phone screens, along with the applications you 
 ahead of you are tinted. Past days keep what happened on them, so by Friday the board is a record
 of the week.
 
+![The week board, one column per day, with offers on Tuesday, interviews on Wednesday and Friday, and today outlined.](shot:week-board)
+
 Click anything on the board to open that application. When you apply to something today, click
 "Add" in today's column. It takes you to Applications with the add dialog open.
 
@@ -49,6 +51,8 @@ you deal with it. There are three kinds:
 3. "Follow up" shows an application that has been quiet for a week after an interview. Contact the
    company, then click "Followed up". That adds a follow-up event to the application's timeline, and
    the card comes back only if another week passes with no reply.
+
+![Four cards waiting for an answer: two offers to decide on, an interview that may have happened, and an application to follow up on.](shot:waiting-on-you)
 
 The Home item in the sidebar shows how many cards are waiting, so you can see it from any page.
 
@@ -101,6 +105,8 @@ so it appears on the report too.
 The bottom of the page sums up the whole search: how many applications you sent, how many led to
 interviews and offers, and how many companies that covers. Once you have sent 5 applications, four
 charts appear under it. Each one answers a different question.
+
+![The search so far, as four panels: applications sent per day, the response rate, the spread of pay, and the skills listings ask for.](shot:search-so-far)
 
 - Activity: am I applying steadily? It shows how many applications you sent each day.
 - Responses: are companies answering, and how long do they take?

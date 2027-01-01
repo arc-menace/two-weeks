@@ -61,6 +61,8 @@ Wenn du deine Jobsuche bei der Behörde bestätigen musst:
 2. Wähle den Zeitraum.
 3. Klicke auf „PDF speichern“.
 
+![Der Dialog für den Bericht zur Jobsuche: der Zeitraum, die Zahl der gefundenen Aktivitäten und die Schaltfläche zum Speichern des PDFs.](shot:work-search-report)
+
 Das PDF enthält eine Tabelle für jede Woche: das Datum, die Aktivität, das Unternehmen und seine Kontaktdaten,
 mit wem du zu tun hattest, auf welchem Weg der Kontakt lief, die Position und ihren aktuellen Stand. Vergleiche
 es mit dem Formular deiner Behörde, bevor du es einreichst.

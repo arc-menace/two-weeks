@@ -40,6 +40,8 @@ The timeline is the story of the application, from saving the job to the final a
 holds what is still ahead of you, so an interview next Tuesday goes on it as soon as you know the
 date. [Home](/guide/home) builds your week from these events.
 
+![The end of a timeline: an interview, an offer, a counteroffer, a revised offer and a date to respond by, with shortcut buttons for what comes next.](shot:timeline)
+
 1. Click "Add event".
 2. Pick a Status, such as Applied or Interview. This is the only required field.
 3. Set the date. Add a time and duration if the event has them. An event with no time is an all-day
@@ -103,6 +105,8 @@ and keep showing the company's latest offer.
 Once any event has pay, "Pay over time" appears under the timeline. It puts the base and yearly pay
 of the listing and of each event side by side, and marks your counters and the pay the card shows.
 
+![The pay table: base and yearly pay for the listing, the offer, your counter and the revised offer, in columns.](shot:pay-over-time)
+
 When you accept, add an event that counts as Accepted. Once it has happened, a dialog congratulates
 you and offers "Finish this job search". See [Accepting an offer](#accepting-an-offer).
 
@@ -126,6 +130,8 @@ When you have several applications in play, a score helps you rank them. Click "
 con", give the entry a title and set its weight from 1 to 5. The score is the pros' weights minus
 the cons' weights. It shows on the application's card, and the Pros/Cons sort on the Applications
 page uses it.
+
+![Four pros and one con with their weights, two of the pros marked Auto, and a score of +12.](shot:pros-and-cons)
 
 Entries with an "Auto" badge come from the rules you set up in [Settings](/guide/settings), such as
 a pro for every remote job. They update when the rule or the application changes, and you can't edit

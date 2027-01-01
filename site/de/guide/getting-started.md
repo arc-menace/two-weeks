@@ -50,6 +50,8 @@ noch einmal zu machen, klicke in den [Einstellungen](/de/guide/settings) unter �
 
 Die Seitenleiste zeigt die Seiten der App. Die meiste Zeit verbringst du auf den ersten beiden.
 
+![Die Startseite: oben Wochenziel und Wochenübersicht, darunter die Karten, die auf dich warten, und unten die bisherige Suche.](shot:home)
+
 - [Startseite](/de/guide/home): deine Woche mit deinem Ziel, deinen Vorstellungsgesprächen und allem, was eine
   Antwort von dir braucht.
 - [Bewerbungen](/de/guide/applications): jeder Job, den du in der aktuellen Suche gespeichert oder auf den du dich

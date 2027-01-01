@@ -77,6 +77,8 @@ Cliquez sur le bouton flèche dans l’en-tête d’un onglet markdown (« Ouvr
 ouvrir le PDF du document à côté. Le PDF se met à jour après chaque modification, même non enregistrée : vous
 voyez ainsi une ligne passer à la suivante ou une page se remplir à mesure que vous écrivez.
 
+![Clip : une puce est saisie dans le markdown d’un CV, et le PDF à côté se met à jour.](clip:edit-resume)
+
 Gardez un œil sur le bouton des vérifications dans l’en-tête de l’aperçu. Il prend la couleur d’avertissement
 quand le document dépasse votre limite de pages, qui est de 1 page sauf si vous la changez, ou quand une autre
 vérification émet un avertissement.
@@ -98,6 +100,8 @@ réussies, par exemple « 6/6 », ou « 5/6 » avec une icône d’avertisse
 d’œil. Cliquez dessus pour ouvrir la liste par-dessus le PDF, corrigez ce qu’elle signale, et les vérifications
 s’exécutent de nouveau à la prochaine génération. Pour un CV associé à une candidature, une vérification liste
 les compétences de l’annonce que votre CV ne mentionne pas.
+
+![La liste des vérifications du CV ouverte sur le PDF, les 11 réussies.](shot:resume-checks)
 
 [Ce que contrôlent les vérifications](#what-the-checks-look-for) donne la liste complète.
 

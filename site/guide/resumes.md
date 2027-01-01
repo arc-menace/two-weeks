@@ -77,6 +77,8 @@ Click the arrow button in a markdown tab's header ("Open PDF in a new tab") to o
 PDF beside it. The PDF updates after every edit, unsaved edits included, so you can watch a line
 wrap or a page fill as you type.
 
+![Clip: a bullet is typed into a resume's markdown, and the PDF beside it updates.](clip:edit-resume)
+
 Keep an eye on the checks button in the preview's header. It turns the warning color when the
 document is longer than your page limit, which is 1 page unless you change it, or when another check
 warns.
@@ -97,6 +99,8 @@ Once a document has rendered, a button in the preview's header shows how many ch
 as "6/6", or "5/6" with a warning icon when one needs a look. Click it to open the list over the
 PDF, fix what it names, and the checks run again on the next render. On a resume linked to an application, one check lists the skills from the listing that your
 resume doesn't mention.
+
+![The list of resume checks open over the PDF, all 11 passed.](shot:resume-checks)
 
 [What the checks look for](#what-the-checks-look-for) has the full list.
 

@@ -70,6 +70,8 @@ Si la empresa responde con otra cifra, agrega otro evento “Oferta recibida” 
 “Sueldo a lo largo del tiempo”, debajo de la línea de tiempo, pone entonces lado a lado la vacante, la oferta, tu
 contraoferta y la nueva oferta.
 
+![La tabla de sueldos: el sueldo base y el anual de la vacante, la oferta, tu contraoferta y la oferta revisada, en columnas.](shot:pay-over-time)
+
 ## 7. Decide {#_7-decide}
 
 El sueldo es solo una parte de la decisión. Haz clic en “Agregar pro” o “Agregar contra” para anotar lo que te importa
@@ -77,8 +79,10 @@ de este empleo y dale a cada cosa un peso de 1 a 5. La puntuación es el peso de
 
 Cuando tengas más de un empleo en curso, compáralos en la página Postulaciones:
 
-- Arrastra la pestaña de una postulación a “Suelta para abrir al lado” para leer dos o tres juntas.
+- Arrastra la tarjeta o la pestaña de una postulación a “Suelta para abrir al lado” para leer dos o tres juntas.
 - Usa el orden “Sueldo” para ordenarlas por sueldo anual o “Pros/contras” para ordenarlas por puntuación.
+
+![Clip: se arrastra una tarjeta de la lista al borde derecho y su postulación se abre junto a la que ya estaba abierta.](clip:side-by-side)
 
 ## 8. Acepta {#_8-accept}
 

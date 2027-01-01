@@ -61,6 +61,8 @@ When it is time to certify:
 2. Pick the dates.
 3. Click "Save PDF".
 
+![The work search report dialog: the dates to cover, the number of activities found, and the button that saves the PDF.](shot:work-search-report)
+
 The PDF has a table for each week: the date, the activity, the employer and its contact details,
 who you dealt with, how you made contact, the position and where it stands now. Read it against
 your agency's form before you submit it.

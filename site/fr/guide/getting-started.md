@@ -51,6 +51,8 @@ plus tard, cliquez sur « Faire la visite » sous « Visite guidée » dans 
 La barre latérale liste les pages de l’application. Vous passerez l’essentiel de votre temps dans les deux
 premières.
 
+![La page Accueil : en haut l’objectif et le tableau de la semaine, puis les fiches qui vous attendent, et en bas la recherche jusqu’ici.](shot:home)
+
 - [Accueil](/fr/guide/home) présente votre semaine : votre objectif, vos entretiens et ce qui attend une réponse de
   votre part.
 - [Candidatures](/fr/guide/applications) contient tous les postes que vous avez enregistrés ou auxquels vous avez

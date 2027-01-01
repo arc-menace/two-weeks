@@ -50,6 +50,8 @@ L’application définit le titre et l’auteur du PDF. Le style décide de tout
 - le texte : les polices, les tailles, les graisses, les couleurs, et l’espacement des paragraphes et des puces
 - les images : un logo ou une photo qui se trouve dans le dossier du document
 
+![Le formulaire de style avec ses réglages de page, de texte, de titres et d’en-tête, à côté du PDF qu’ils modifient.](shot:style-form)
+
 Pensez à qui lit un CV en premier. Beaucoup d’employeurs font passer les CV dans un analyseur, et les analyseurs
 lisent le mieux une seule colonne de vrai texte. Les colonnes, les colonnes latérales et le texte contenu dans
 des images peuvent ressortir dans le désordre, ou pas du tout. Les [vérifications du
