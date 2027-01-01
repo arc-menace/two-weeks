@@ -193,7 +193,7 @@
                                                 variant="tonal"
                                                 size="x-small"
                                                 :loading="checkingProviders"
-                                                @click="checkProviders"
+                                                @click="checkProviders({ fresh: true })"
                                             >
                                                 {{ $t('pages.settings.ai.checkAgain') }}
                                             </AppButton>
@@ -216,12 +216,12 @@
                                     "
                                     :providers="deviceStore.aiProviders"
                                     :checking="checkingProviders"
-                                    @refresh="checkProviders"
+                                    @refresh="checkProviders({ fresh: true })"
                                 />
 
                                 <LocalAiSettings
                                     v-if="providersChecked && localSelected"
-                                    @changed="checkProviders"
+                                    @changed="checkProviders({ fresh: true })"
                                 />
 
                                 <AiSignIn
@@ -232,7 +232,7 @@
                                     "
                                     :key="deviceStore.aiProvider.id"
                                     :provider="deviceStore.aiProvider"
-                                    @signed-in="checkProviders"
+                                    @signed-in="checkProviders({ fresh: true })"
                                 />
 
                                 <section class="flex items-start justify-between gap-4">
@@ -554,10 +554,10 @@ const aiWebSearchEnabled = computed({
 const checkingProviders = ref(false)
 const providersChecked = ref(deviceStore.aiProviders.length > 0)
 
-async function checkProviders() {
+async function checkProviders(options?: { fresh: boolean }) {
     checkingProviders.value = true
     try {
-        await deviceStore.loadAiProviders()
+        await deviceStore.loadAiProviders(options)
     } catch (err) {
         console.error('[settings] provider check failed:', err)
     } finally {

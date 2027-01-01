@@ -57,7 +57,9 @@
                         v-if="noProviderInstalled"
                         :providers="deviceStore.aiProviders"
                         :checking="checkingProviders"
-                        @refresh="void checkProviders(() => deviceStore.loadAiProviders())"
+                        @refresh="
+                            void checkProviders(() => deviceStore.loadAiProviders({ fresh: true }))
+                        "
                     />
                     <p
                         v-else-if="savedProviderMissing"

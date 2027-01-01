@@ -240,6 +240,59 @@ describe('initStore', () => {
             expect(deviceStore.aiProviders).toEqual([provider])
         })
 
+        it.each(['older', 'newer'])(
+            'a fresh check answers for one already running, with the %s reply landing first',
+            async (first) => {
+                const lands: ((providers: AiProviderInfo[]) => void)[] = []
+                api.listAiProviders.mockImplementation(
+                    () => new Promise<AiProviderInfo[]>((resolve) => lands.push(resolve)),
+                )
+                const deviceStore = useDeviceSettingsStore()
+                const before = buildAiProvider({ signedIn: false })
+                const after = buildAiProvider({ signedIn: true })
+
+                const older = deviceStore.loadAiProviders()
+                const newer = deviceStore.loadAiProviders({ fresh: true })
+                const joined = deviceStore.loadAiProviders()
+                expect(lands).toHaveLength(2)
+                const replies = [() => lands[0]([before]), () => lands[1]([after])]
+                for (const land of first === 'older' ? replies : replies.reverse()) {
+                    land()
+                    await flushPromises()
+                    expect(deviceStore.aiProviders).not.toEqual([before])
+                }
+                await Promise.all([older, newer, joined])
+
+                expect(deviceStore.aiProviders).toEqual([after])
+            },
+        )
+
+        it.each(['older', 'newer'])(
+            'a fresh check answers for one already running when the %s one fails first',
+            async (failing) => {
+                const asks: PromiseWithResolvers<AiProviderInfo[]>[] = []
+                api.listAiProviders.mockImplementation(() => {
+                    asks.push(Promise.withResolvers<AiProviderInfo[]>())
+                    return asks.at(-1)!.promise
+                })
+                const deviceStore = useDeviceSettingsStore()
+                const provider = buildAiProvider()
+
+                const checks = Promise.allSettled([
+                    deviceStore.loadAiProviders(),
+                    deviceStore.loadAiProviders({ fresh: true }),
+                ])
+                const [fails, lands] = failing === 'older' ? asks : asks.toReversed()
+                fails.reject(new Error('no reply'))
+                await flushPromises()
+                lands.resolve([provider])
+
+                const status = failing === 'older' ? 'fulfilled' : 'rejected'
+                expect((await checks).map((c) => c.status)).toEqual([status, status])
+                expect(deviceStore.aiProviders).toEqual(failing === 'older' ? [provider] : [])
+            },
+        )
+
         it('a check after one has landed, or failed, asks again', async () => {
             const provider = buildAiProvider()
             api.listAiProviders
