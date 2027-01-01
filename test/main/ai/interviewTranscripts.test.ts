@@ -105,6 +105,23 @@ describe('the open interview of a target', () => {
         expect(await Promise.all([JOB, SCHOOL].map(openId))).toEqual([null, school.id])
     })
 
+    it.each([
+        [
+            'finish',
+            (job: InterviewTranscript) => writeTranscript({ ...job, state: 'done' }),
+            'write',
+        ],
+        ['delete', (job: InterviewTranscript) => deleteTranscript(job.id), 'delete'],
+    ] as const)('is still one whose %s failed', async (_, change, method) => {
+        const job = transcript(JOB)
+        await writeTranscript(job)
+        expect(await openId(JOB)).toBe(job.id)
+        vi.spyOn(TranscriptFolder.prototype, method).mockRejectedValueOnce(new Error('disk full'))
+
+        await expect(change(job)).rejects.toThrow('disk full')
+        expect(await openId(JOB)).toBe(job.id)
+    })
+
     it('is read from the folder the store was last pointed at', async () => {
         const job = transcript(JOB)
         await writeTranscript(job)

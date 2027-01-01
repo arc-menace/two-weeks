@@ -101,6 +101,19 @@ async function startAndHide({ answer }: { answer: boolean }) {
     expect(dialog().element.open).toBe(false)
 }
 
+describe("a saved role's interview dialog", () => {
+    it('is not built until it first opens, and opens as it is built', async () => {
+        useJournalStore().workExperiences = [buildWorkExperience({ id: 'job', title: 'Engineer' })]
+        mountSection()
+        await flushPromises()
+        expect(dialog().exists()).toBe(false)
+
+        await button('Interview me').trigger('click')
+        await flushPromises()
+        expect(dialog().element.open).toBe(true)
+    })
+})
+
 describe('discarding a hidden interview', () => {
     it('stops the session and the button goes back to "Interview me"', async () => {
         mountSection()

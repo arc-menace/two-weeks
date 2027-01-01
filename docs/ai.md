@@ -384,7 +384,7 @@ The Journal asks for the open one of every item on each visit, and done ones pil
 lookups that arrive meanwhile, and changed by every write and delete. A lookup reads only its target's files,
 and the file still decides, so an entry whose file is gone or no longer open costs a read and nothing else.
 What could hide an open one drops the index instead: a failed write or delete, and the purge, which deletes
-in the folder itself. `initTranscripts` starts it empty, and a restore only lands before that, at start.
+in the folder itself. It lives with the folder in the object `createServices` installs (`createTranscripts`), so each start has a new one, and a restore only lands before that.
 Transcripts held in memory were the other option; this holds no text. On the page, a saved item's or
 section's dialog is built at its first open and kept (`opened`, `journalInterview.ts`), not one per item per visit.
 Token counts live there too, per reply and in total, since a resume starts a new provider session whose

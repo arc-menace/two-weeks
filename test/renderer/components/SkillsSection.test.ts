@@ -100,7 +100,8 @@ describe('typing', () => {
         expect(rendered).toEqual([])
     })
 
-    it("in a row's note renders that row alone", async () => {
+    it("in a row's note, and saving it, renders that row alone", async () => {
+        api.updateSkill.mockReturnValue(new Promise(() => {}))
         await button('Edit note on Rust').trigger('click')
         await flushPromises()
         rendered = []
@@ -108,5 +109,11 @@ describe('typing', () => {
         await wrapper.get('#skill-note-rust').setValue('Hobby')
         await flushPromises()
         expect(rendered).toEqual(['Rust'])
+
+        // The save is still out, so this is the busy state alone, before the list changes.
+        await row('rust').get('form').trigger('submit')
+        await flushPromises()
+        expect(row('rust').get('button[type="submit"]').attributes('aria-busy')).toBe('true')
+        expect(new Set(rendered)).toEqual(new Set(['Rust']))
     })
 })

@@ -6,7 +6,7 @@ import { initDb } from '../db'
 import { newestVersion, startClock } from '../db/startClock'
 import type { DocumentChange } from '../shared/documents'
 import { initAbout } from './about'
-import { initTranscripts } from './ai/interviewTranscripts'
+import { createTranscripts, installTranscripts } from './ai/interviewTranscripts'
 import { initChatTranscripts } from './ai/chatTranscripts'
 import { initPrompts } from './ai/prompts'
 import { initResearchJobsFile } from './ai/researchJobsFile'
@@ -125,7 +125,8 @@ export async function createServices(paths: ServicePaths, options: ServiceOption
     initSec(paths.cacheDir)
     if (paths.sourceSwitchFile) initSourceSwitch(paths.sourceSwitchFile, options.version)
     initPrompts(paths.promptsFolder)
-    initTranscripts(paths.interviewsDir)
+    const transcripts = createTranscripts(paths.interviewsDir)
+    installTranscripts(transcripts)
     initChatTranscripts(paths.chatsDir)
     initResearchJobsFile(paths.researchJobsFile)
     initAttachments(paths.attachmentsDir)
@@ -166,5 +167,5 @@ export async function createServices(paths: ServicePaths, options: ServiceOption
         downloadsFolder: paths.downloadsFolder,
     })
     console.log('[startup] services ready')
-    return { backups, history, documentStore }
+    return { backups, history, documentStore, transcripts }
 }

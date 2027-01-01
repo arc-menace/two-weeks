@@ -57,6 +57,10 @@ export function useJournalInterview(
     watch(open, (isOpen) => {
         if (isOpen) opened.value = true
     })
+    // AI turned off takes the dialog away; turned back on, it waits to be asked for again.
+    watch(aiEnabled, (enabled) => {
+        if (!enabled) open.value = opened.value = false
+    })
     const started = computed(() => interview.status.value !== 'idle')
     const answered = computed(() => interview.messages.value.some((m) => m.role === 'user'))
     const { kind, id } = target()

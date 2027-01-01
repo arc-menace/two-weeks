@@ -414,6 +414,24 @@ describe("A saved item's dialog", () => {
         )
     })
 
+    it('is gone with AI turned off, and not back until asked for with AI on again', async () => {
+        const device = useDeviceSettingsStore()
+        await mountSection(EducationSection)
+        await button('Interview me').trigger('click')
+        await flushPromises()
+
+        device.settings = buildDeviceSettings({ aiFeaturesEnabled: false })
+        await flushPromises()
+        expect(dialog().exists()).toBe(false)
+        device.settings = buildDeviceSettings({ aiFeaturesEnabled: true })
+        await flushPromises()
+        expect(dialog().exists()).toBe(false)
+
+        await button('Interview me').trigger('click')
+        await flushPromises()
+        expect(dialog().attributes('open')).toBeDefined()
+    })
+
     it('shows an unfinished interview found on the page, built only when continued', async () => {
         api.getOpenInterview.mockImplementation((target) =>
             Promise.resolve(target.id === 'edu' ? saved : null),
