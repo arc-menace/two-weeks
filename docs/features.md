@@ -1081,10 +1081,11 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   tooltip. A dirty tab shows a dot in place of its close button until hovered; that button is labeled
   "Close (unsaved edits)".
 - APPS-TAB-7: Close (x), middle-click or Mod+W closes a tab, asking first when it has unsaved edits.
-- APPS-TAB-8: Right-click menu: "Close all to the right", "Close all to the left", "Close all
-  others", "Close group", "Create tab group", "Unsplit panes". Closes act on the tab's own group,
-  ask about each dirty tab in turn, and stop at the first Cancel. Items with nothing to act on are
-  disabled.
+- APPS-TAB-8: Right-click menu: "Keep open" or "Unpin" (APPS-TAB-29), "Close all to the right", "Close all to
+  the left", "Close all others", "Close group", the moves of APPS-TAB-28, "Split right", "Create tab group",
+  "Unsplit panes". Closes act on the tab's own group, ask about each dirty tab in turn, and stop at the first
+  Cancel. "Split right" moves the tab to the end of the next pane's shown group, or into a new pane (sc-660).
+  Items with nothing to act on are disabled.
 - APPS-TAB-9: "Create tab group" moves the tab into a new group right after its own (needs at least
   two tabs in the group). A pane shows one group at a time, its most recently focused.
 - APPS-TAB-10: With more than one group, each group has a grip handle ("Drag to move this group") to drag it to another spot in
@@ -1119,11 +1120,22 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
 - APPS-TAB-23: Each tab shows its company's logo (or monogram, CO-5) at 16px left of the title; a tab
   with no company shows a building icon there instead.
 - APPS-TAB-24: With a tab focused, Enter or Space activates it. With its thumbtack or close
-  button focused, Enter or Space presses that button and does not activate the tab.
+  button focused by a click, Enter or Space presses that button and does not activate the tab.
 - APPS-TAB-25: Double-clicking a tab's thumbtack counts as one click on it, and double-clicking
   the thumbtack or close button does not pin the tab (APPS-TAB-3).
 - APPS-TAB-26: An application deleted outside the window (for example by the CLI) loses its
   tab, in every job search's layout; its group shows its next most recently used tab.
+- APPS-TAB-27: (sc-660) Ctrl+Shift+PageUp and Ctrl+Shift+PageDown move a tab left and right: past its
+  neighbour, then from the end of its group to the near end of the next group or pane. They do nothing at either
+  end of the strip. With a tab focused they move that tab and focus stays on it; otherwise they move the open
+  tab and focus stays in its pane. The moved tab is pinned and shown, as after a drag.
+- APPS-TAB-28: (sc-660) The tab menu's "Move left" and "Move right" do the same. With more than one group it
+  also has "Move group left" and "Move group right", which move the tab's whole group past the group beside it,
+  then into the next pane, and right from the last pane into a new one while there are fewer than three and the
+  group isn't alone in its pane. Each is disabled where it can go no further, and focus lands on the tab.
+- APPS-TAB-29: (sc-661) Delete on a focused tab closes it as its close button does, once per press. The tab
+  menu's first item is the thumbtack's: "Keep open" on the preview tab, "Unpin" on a pinned one, disabled while it
+  has unsaved edits.
 
 ### Application details
 
@@ -1267,7 +1279,7 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   last.
 - TL-15: Steps can be dragged along the rail. Moving a dated step past one on another day asks "Clear
   the date?"; "Clear date and move" clears its date, Cancel leaves it. Undated and same-day steps move
-  freely. Dragging is off while the editor is open.
+  freely. Dragging is off while the editor is open. TL-52 does the same from the keyboard.
 - TL-16: "Attach pay" / "Edit pay" opens a pay form for the step. A step with no pay starts from a
   copy of the closest earlier package, saying "Starts from "<step>"." or "Starts from the listing."
   Nothing is written until Save.
@@ -1354,6 +1366,12 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   your edits on top of it; Reload drops them." with "Reload", which drops the edits. Save writes only
   the fields the user changed, so the outside change to the rest stays. A new step's form isn't
   affected.
+
+- TL-52: (sc-660, sc-188) With a step on the rail focused, Mod+Shift+Left and Mod+Shift+Right move it one place
+  earlier or later, and its right-click menu has "Move earlier" and "Move later", each disabled at its end of the
+  rail. Both follow TL-15, its "Clear the date?" included, are off while the editor is open, and leave focus on
+  the step.
+- TL-53: (sc-188) A step on the rail is read with "Happened" or "Not happened yet" after its name and date.
 
 ### Pay over time
 
@@ -2335,9 +2353,8 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
 - RES-32: A markdown tab's header has an arrow-out-of-a-box button ("Open PDF in a new tab") that opens the document's PDF
   tab ("acme.pdf") in the pane to the right, starting one if there is room (three panes at most), or focuses
   it if already open.
-- RES-33: Document tabs drag, group, split and close like application tabs (APPS-TAB-7 to 17, 19, 24), with no
-  thumbtack or preview tab. Each pane needs 360px. The tab menu adds "Split right", which moves the tab to
-  the end of the next pane's shown group, or into a new pane; it is disabled when that would change nothing.
+- RES-33: Document tabs drag, move, group, split and close like application tabs (APPS-TAB-7 to 17, 19, 24, 27 to
+  29), with no thumbtack or preview tab. Each pane needs 360px.
 - RES-34: Closing the last open tab of a document with unsaved edits, of any kind, asks "Save your
   changes?" (Cancel, Discard, Save; no "Don't ask again"). Cancel or a failed save keeps it open. Closing
   a clean tab never asks.
@@ -3991,11 +4008,13 @@ text field has focus; the ones marked "typing" run anyway.
 | Add application | Mod+N | Applications | no |
 | Search applications (focus and select the box) | Mod+F | Applications | yes |
 | Save application | Mod+S | Applications | yes |
+| Move timeline event earlier / later (with a step on the rail focused, TL-52, sc-660) | Mod+Shift+Left / Mod+Shift+Right | Applications | no |
 | Save document | Mod+S | Resumes | yes |
 | Bold / Italic / Insert link (in the markdown editor) | Mod+B / Mod+I / Mod+K | Resumes | yes |
 | Close tab | Mod+W | Applications, Resumes | yes |
 | Next / previous tab (across groups and panes, wrapping) | Ctrl+PageDown / Ctrl+PageUp | Applications, Resumes | yes |
 | Previously / least recently used tab in group | Ctrl+Tab / Ctrl+Shift+Tab | Applications, Resumes | yes |
+| Move tab left / right (APPS-TAB-27, sc-660) | Ctrl+Shift+PageUp / Ctrl+Shift+PageDown | Applications, Resumes | yes |
 | Go to tab 1 to 9 in the focused group | Alt+1..9 (macOS Ctrl+1..9) | Applications, Resumes | yes |
 | Go to last tab | Alt+0 (macOS Ctrl+0) | Applications, Resumes | yes |
 | Focus pane 1 to 3 | Mod+1..3 | Applications, Resumes | yes |
@@ -4044,7 +4063,9 @@ text field has focus; the ones marked "typing" run anyway.
   growing or shrinking to its width. Resizing doesn't slide it, and with reduced motion it moves at once.
 - A11Y-9: Document and application tab strips are one Tab stop (the shown tab). Left and Right move focus
   across the strip's tabs without opening them; Enter or Space opens. Each tab controls a `tabpanel`
-  labelled by it. Closing a tab with its close button puts focus on the shown tab.
+  labelled by it. Closing a tab with its close button or Delete puts focus on the shown tab. The `tablist` owns
+  only tabs, and a tab holds nothing to press: its thumbtack and close button sit beside it and aren't Tab stops,
+  and a group's grip is for the pointer only (sc-661).
 - A11Y-10: Shift+F10 or the Menu key on a focused element opens its context menu under that element. Up
   and Down move through items (wrapping), Home and End jump to the ends, Tab closes the menu, and Escape
   returns focus to where it was.
@@ -4114,6 +4135,8 @@ text field has focus; the ones marked "typing" run anyway.
   that goes too: the document's links in other applications, and applications and folders a search or
   filter then hides. Cancelling "Delete document?", or a delete that fails, puts focus back on the
   document.
+- A11Y-34: (sc-188) In a search picker (a company, a contact), Up and Down move the highlight, which the field
+  names as its `aria-activedescendant`, and scroll the list to keep it in view. Enter takes it.
 
 ## Undo and redo
 

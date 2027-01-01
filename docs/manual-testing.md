@@ -774,7 +774,7 @@ them after the per-page flows.
 ### T-TABS-1: Preview and pinned tabs
 
 **Manual:** [ ] · **Automated UI:** Partial — TabStrip.test.ts, ApplicationSummaryCard.test.ts
-**Covers:** APPS-TAB-1–6, APPS-TAB-16, APPS-TAB-23–25, APPS-CARD-8–9, APPS-CARD-11
+**Covers:** APPS-TAB-1–6, APPS-TAB-16, APPS-TAB-23–25, APPS-TAB-29, APPS-CARD-8–9, APPS-CARD-11
 **Setup:** Demo profile; close all tabs.
 
 - [ ] Nothing open → "Nothing is open" centered.
@@ -785,7 +785,7 @@ them after the per-page flows.
 - [ ] Ctrl/Cmd+click, middle-click and double-click cards → each opens pinned just after the active tab.
 - [ ] Edit the preview tab's listing → it pins; its thumbtack is disabled ("Kept open while it has unsaved edits"); a dot replaces the close button until hovered.
 - [ ] Cards: focused tab's card has a solid border, other open tabs' cards faint, rest none. Focus a tab whose card is off-screen → list scrolls it into view.
-- [ ] Keyboard: Tab to a tab, Enter/Space activates it; focus its thumbtack or close button, Enter/Space presses that only.
+- [ ] Keyboard: Tab to a tab, Enter/Space activates it; Tab again → past the strip, not to its thumbtack or close button. Shift+F10 → "Keep open"/"Unpin" first in the menu; pick it → pinned/unpinned. Delete → the tab closes.
 - [ ] Click into a second pane's body (see T-TABS-3) → its tab focuses; card clicks now open there.
 
 **Not automated:** card borders, scroll into view, logo/tooltip, Ctrl/middle-click on cards, Enter/Space on tab buttons, pane focus.
@@ -799,7 +799,7 @@ them after the per-page flows.
 - [ ] x closes a clean tab; middle-click another; Mod+W the focused one.
 - [ ] Close a dirty tab → "Save your changes?" with Cancel, Discard, Save; Escape → Cancel, tab stays.
 - [ ] Discard → closes without saving. Save on a draft with a problem (e.g. travel 200) → tab stays open with the error.
-- [ ] Right-click a middle tab → "Close all to the right", "Close all to the left", "Close all others", "Close group", "Create tab group", "Unsplit panes"; on the last tab "Close all to the right" is disabled; "Unsplit panes" disabled with one pane.
+- [ ] Right-click a middle tab → "Keep open" or "Unpin", "Close all to the right", "Close all to the left", "Close all others", "Close group", "Move left", "Move right", "Split right", "Create tab group", "Unsplit panes"; on the last tab "Close all to the right" is disabled; "Unsplit panes" disabled with one pane.
 - [ ] "Close all others" with two dirty tabs → asked about each in turn; Cancel on the first stops, nothing more closes.
 - [ ] Prompt again → check "Don't ask again, always save" → Discard disables; Save → SET-5 is on in Settings. Edit and close → saves silently. Make the save fail → prompt shows.
 - [ ] Turn SET-5 back off.
@@ -809,11 +809,12 @@ them after the per-page flows.
 ### T-TABS-3: Groups, panes and dragging
 
 **Manual:** [ ] · **Automated UI:** None — none
-**Covers:** APPS-TAB-9–15, APPS-TAB-17, APPS-TAB-19, APPS-TAB-22, APPS-CARD-10
+**Covers:** APPS-TAB-9–15, APPS-TAB-17, APPS-TAB-19, APPS-TAB-22, APPS-CARD-10, APPS-TAB-27–28
 **Setup:** Wide window (1500px+), eight pinned tabs, one with unsaved edits.
 
 - [ ] Right-click a tab → "Create tab group" → it moves to a new group after its own; the pane shows one group at a time; grips ("Drag to move this group") appear on each group.
 - [ ] Drag a group grip to another spot → a bar shows where it lands.
+- [ ] Tab menu with two groups → "Move group left"/"Move group right" move the group past the other, then into the next pane or a new one. "Move left"/"Move right", and Ctrl+Shift+PageUp/PageDown on a focused tab, walk the tab through groups and panes; focus ring stays on it. In a field of its pane the keys move it too and the caret stays.
 - [ ] Drag a tab along the strip → insertion bar, drops there; the moved tab is pinned and focused.
 - [ ] Drag a card onto the strip → opens there; onto a details pane body → added at the end of that group.
 - [ ] While dragging, "Drop to open side by side" appears at the right; drop → new pane. Repeat to three panes; a fourth drag shows "New pane" on the last strip instead.
@@ -970,15 +971,16 @@ them after the per-page flows.
 
 **Not automated:** the earlier-events popover's list and buttons, marking from Edit; delete.
 
-### T-TL-4: Reordering steps by dragging
+### T-TL-4: Reordering steps by dragging and by keyboard
 
 **Manual:** [ ] · **Automated UI:** None — none
-**Covers:** TL-14, TL-15
+**Covers:** TL-14, TL-15, TL-52
 
 - [ ] Drag an undated step between two others → it moves, no prompt.
 - [ ] Drag a step past another on the same day → it moves freely.
 - [ ] Drag a dated step past one on another day → "Clear the date?"; Cancel → stays put; repeat and "Clear date and move" → it moves and reads "No date".
 - [ ] Open the editor and try to drag → nothing moves.
+- [ ] Focus a step, Mod+Shift+Left/Right → it moves one place and keeps the focus ring; a dated step past another day → "Clear the date?". Shift+F10 (or right-click) → "Move earlier", "Move later", disabled at the ends. Alt+Left still goes back a page.
 - [ ] Redate a step to a later day via Edit → it jumps before the first step on a later day.
 
 ### T-TL-5: Pay on steps and pay over time
@@ -2745,7 +2747,7 @@ says so.
 ### T-A11Y-1: Keyboard-only pass over every page
 
 **Manual:** [ ] · **Automated UI:** Partial — SegmentedControl.test.ts, TemplatePicker.test.ts, TabStrip.test.ts, ApplicationSummaryCard.test.ts, CompaniesPage.test.ts
-**Covers:** A11Y-3–16, A11Y-33
+**Covers:** A11Y-3–16, A11Y-33, TL-53, A11Y-34
 **Setup:** Demo profile. Mouse put away; walk Home, Applications, Companies, a company, Journal, Resumes, Settings.
 
 - [ ] Tab through each page → every focusable control shows a visible focus ring.
