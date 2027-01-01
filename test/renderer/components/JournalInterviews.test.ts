@@ -88,11 +88,15 @@ const emit = (body: InterviewEventBody) =>
     })
 const transcriptId = () => startOptions().transcriptId
 
-/** Opens the dialog, starts, and has the AI hand over `copy` and the turn. */
-async function interview(copy: InterviewWorkingCopy, opener = 'Interview me') {
+/** Opens the dialog, starts on `start`, and has the AI hand over `copy` and the turn. */
+async function interview(
+    copy: InterviewWorkingCopy,
+    { opener = 'Interview me', start = copy } = {},
+) {
     await button(opener).trigger('click')
     await button('Start interview').trigger('click')
     await flushPromises()
+    emit({ type: 'workingCopy', workingCopy: start, changed: [] })
     emit({ type: 'workingCopy', workingCopy: copy, changed: [] })
     emit({ type: 'text', text: 'Anything else?' })
     emit({ type: 'turnEnd' })
@@ -136,14 +140,25 @@ describe('Outside work', () => {
             removedIds: ['meetup'],
         })
         await mountSection(StandaloneEntriesSection)
-        await interview({
-            subject: null,
-            entries: [
-                entry('entry-1', { id: 'reader', title: 'Feed reader v2', updated: true }),
-                entry('entry-2', { id: 'meetup', title: 'Meetup', removal: { reason: 'Dup' } }),
-                entry('new-1', { title: 'Chess engine' }),
-            ],
-        })
+        await interview(
+            {
+                subject: null,
+                entries: [
+                    entry('entry-1', { id: 'reader', title: 'Feed reader v2', updated: true }),
+                    entry('entry-2', { id: 'meetup', title: 'Meetup', removal: { reason: 'Dup' } }),
+                    entry('new-1', { title: 'Chess engine' }),
+                ],
+            },
+            {
+                start: {
+                    subject: null,
+                    entries: [
+                        entry('entry-1', { id: 'reader', title: 'Feed reader' }),
+                        entry('entry-2', { id: 'meetup', title: 'Meetup' }),
+                    ],
+                },
+            },
+        )
         await button('Save changes').trigger('click')
         await flushPromises()
 
@@ -246,6 +261,7 @@ describe('Education', () => {
             draft: { ...FIELDS, school: 'Caltech' },
             messages: [{ role: 'assistant', text: 'Hi' }],
             workingCopy: { subject: FIELDS, entries: [] },
+            startCopy: null,
             usage: null,
         }
         api.getOpenInterview.mockImplementation((target) =>
@@ -260,10 +276,13 @@ describe('Education', () => {
     })
 
     it('saves a saved one whole from its interview, and keeps the history', async () => {
-        useJournalStore().education = [buildEducation({ id: 'edu', school: 'MIT' })]
+        useJournalStore().education = [buildEducation({ id: 'edu', ...FIELDS })]
         api.updateEducation.mockImplementation((input) => Promise.resolve(input as never))
         await mountSection(EducationSection)
-        await interview({ subject: { ...FIELDS, fieldOfStudy: 'Optics' }, entries: [] })
+        await interview(
+            { subject: { ...FIELDS, fieldOfStudy: 'Optics' }, entries: [] },
+            { start: { subject: FIELDS, entries: [] } },
+        )
 
         expect(startOptions()).toMatchObject({ target: { kind: 'education', id: 'edu' } })
         expect(startOptions()).not.toHaveProperty('draft')
@@ -275,6 +294,39 @@ describe('Education', () => {
             fieldOfStudy: 'Optics',
         })
         expect(api.finishInterview).toHaveBeenCalledExactlyOnceWith(transcriptId(), 'edu')
+    })
+})
+
+// covers JRN-AI-42
+it("leaves an education's fields as an undo put them while its interview was open", async () => {
+    const fields = {
+        school: 'MIT',
+        degree: 'Imported degree',
+        fieldOfStudy: null,
+        gpa: null,
+        startMonth: null,
+        endMonth: null,
+        graduated: true,
+        description: null,
+        tags: [],
+    }
+    const journal = useJournalStore()
+    journal.education = [buildEducation({ id: 'edu', ...fields })]
+    api.updateEducation.mockImplementation((input) => Promise.resolve(input as never))
+    await mountSection(EducationSection)
+    await interview(
+        { subject: { ...fields, fieldOfStudy: 'Optics' }, entries: [] },
+        { start: { subject: fields, entries: [] } },
+    )
+    journal.education = [buildEducation({ id: 'edu', ...fields, degree: 'BSc' })]
+    await flushPromises()
+    await button('Save changes').trigger('click')
+    await flushPromises()
+    expect(api.updateEducation).toHaveBeenCalledExactlyOnceWith({
+        id: 'edu',
+        ...fields,
+        degree: 'BSc',
+        fieldOfStudy: 'Optics',
     })
 })
 
@@ -346,7 +398,15 @@ describe('Awards', () => {
         useJournalStore().awards = [buildAward({ id: 'aw', name: 'Old', workExperienceId: 'job' })]
         api.updateAward.mockImplementation((input) => Promise.resolve(input as never))
         await mountSection(AwardSection)
-        await interview({ subject: FIELDS, entries: [] })
+        await interview(
+            { subject: FIELDS, entries: [] },
+            {
+                start: {
+                    subject: { ...FIELDS, name: 'Old', issuer: null, receivedMonth: null },
+                    entries: [],
+                },
+            },
+        )
 
         expect(heading()).toBe('Interview: Old')
         await button('Save changes').trigger('click')

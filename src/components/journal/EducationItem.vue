@@ -106,6 +106,7 @@ const { draft, saving, deleting, error, changedOutside, reload, edit, cancel, sa
 
 const { aiEnabled, interview, open, started, answered, discard, interviewError, saveInterview } =
     useSavedItemInterview('education', () => props.education.id, {
+        row: () => props.education,
         write: (fields) => journalStore.updateEducation({ id: props.education.id, ...fields }),
         closeForm: cancel,
     })

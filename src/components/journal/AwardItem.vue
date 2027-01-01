@@ -117,6 +117,7 @@ const { draft, saving, deleting, error, changedOutside, reload, edit, cancel, sa
 // The interview doesn't see the award's job, so its Save keeps the one it has.
 const { aiEnabled, interview, open, started, answered, discard, interviewError, saveInterview } =
     useSavedItemInterview('award', () => props.award.id, {
+        row: () => props.award,
         write: (fields) =>
             journalStore.updateAward({
                 id: props.award.id,

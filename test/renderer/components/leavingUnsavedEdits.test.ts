@@ -59,7 +59,7 @@ beforeEach(() => {
 
 afterEach(() => wrapper.unmount())
 
-async function visit(path: string, stubs: Record<string, unknown> = {}) {
+async function visit(path: string, stubs: Record<string, boolean> = {}) {
     router = createRouter({
         history: createMemoryHistory(),
         routes: [
@@ -357,6 +357,7 @@ describe('the Journal', () => {
                           },
                           messages: [{ role: 'assistant', text: 'Hi' }],
                           workingCopy: null,
+                          startCopy: null,
                           usage: null,
                       }
                     : null,
@@ -370,7 +371,7 @@ describe('the Journal', () => {
 })
 
 describe('Settings', () => {
-    // covers SET-136
+    // covers SET-138
     it('asks about a changed list form, and Save writes it', async () => {
         api.createApplicationStatusOption.mockResolvedValue('new')
         api.getAllApplicationStatusOptions.mockResolvedValue([])

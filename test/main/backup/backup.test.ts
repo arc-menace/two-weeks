@@ -361,6 +361,7 @@ describe('Back up now', () => {
             draft: null,
             messages: [],
             workingCopy: null,
+            startCopy: null,
             usage: null,
             startedAt: '',
             updatedAt: '',

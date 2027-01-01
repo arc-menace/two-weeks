@@ -24,7 +24,13 @@ import {
 import { shutdownAi } from '../../../src/main/ai/aiTask'
 import { setAiTraceSink } from '../../../src/main/ai/aiTrace'
 import type { AiTraceEvent } from '../../../src/shared/aiTrace'
-import { readTranscript, transcriptsSettled } from '../../../src/main/ai/interviewTranscripts'
+import {
+    readTranscript,
+    transcriptsSettled,
+    writeTranscript,
+    type InterviewTranscript,
+} from '../../../src/main/ai/interviewTranscripts'
+import { UpdateWorkExperience } from '../../../src/main/handlers/workExperienceHandler'
 import {
     MAX_INTERVIEW_MESSAGE_LENGTH,
     type InterviewEvent,
@@ -1316,6 +1322,34 @@ describe('transcripts', () => {
         expect((await readTranscript(ID))?.state).toBe('done')
         second.reply('Welcome back.')
         expect((await open(job.id))?.id).toBe(OTHER_ID)
+    })
+
+    it('keeps the saved job it started from, through a resume after the job moved (sc-742)', async () => {
+        const row = await makeWorkExperience({ title: 'Engineer' })
+        const review = {
+            model: 'fake-large',
+            effort: 'low',
+            target: { kind: 'job', id: row.id },
+        } as const
+        const first = await begin(ID, review)
+        first.reply('First question?')
+        await send(ID, 'Call it lead')
+        first.reply(GOOD_BLOCK)
+        await StopInterview(ID)
+        await UpdateWorkExperience({ ...row, tags: [], title: 'Moved' })
+
+        await begin(OTHER_ID, { ...review, transcriptId: ID, resume: { message: 'Go on' } })
+        const saved = await open(row.id)
+        expect(job(saved?.startCopy?.subject)?.title).toBe('Engineer')
+        expect(job(saved?.workingCopy?.subject)?.title).toBe('Staff Engineer')
+    })
+
+    it('opens a transcript from before the start copy was kept (sc-742)', async () => {
+        await idle()
+        await transcriptsSettled()
+        const { startCopy: _startCopy, ...old } = (await readTranscript(ID))!
+        writeTranscript(old as InterviewTranscript)
+        expect(await open()).toMatchObject({ id: ID, startCopy: null })
     })
 
     it('says there are no earlier interviews on a job with none', async () => {

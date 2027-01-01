@@ -85,6 +85,7 @@ import {
     type InterviewTarget,
     type InterviewWorkingCopy,
 } from '../../shared/ai'
+import { rebaseInterview } from '../../shared/interviewRebase'
 import { useJournalStore } from '../../store/journal'
 import AddButton from '../ui/AddButton.vue'
 
@@ -115,10 +116,12 @@ async function saveInterview(copy: InterviewWorkingCopy) {
     interviewError.value = null
     open.value = false
     try {
-        const changes = entryChangesFromInterview(
-            entriesOfWorkingCopy(copy),
-            journalStore.standaloneEntries,
-        )
+        const rows = journalStore.standaloneEntries
+        const rebased = rebaseInterview(copy, interview.startCopy.value, {
+            subject: null,
+            entries: rows,
+        })
+        const changes = entryChangesFromInterview(entriesOfWorkingCopy(rebased), rows)
         await journalStore.saveStandaloneEntries(entrySaveOf(changes))
         void interview.finish(null)
     } catch (err) {

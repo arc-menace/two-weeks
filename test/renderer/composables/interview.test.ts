@@ -468,6 +468,7 @@ describe('edit', () => {
             draft: null,
             messages: [{ role: 'assistant', text: 'Hi' }],
             workingCopy: COPY,
+            startCopy: null,
             usage: null,
         })
         expect(await interview.edit(EDIT)).toBe(true)
@@ -566,6 +567,7 @@ describe('token usage', () => {
             draft: null,
             messages: [{ role: 'assistant', text: 'Hi?', usage: U }],
             workingCopy: COPY,
+            startCopy: null,
             usage: U,
         })
         expect(interview.usage.value).toEqual(U)
@@ -582,6 +584,7 @@ describe('a kept transcript', () => {
             { role: 'user', text: 'Billing' },
         ],
         workingCopy: COPY,
+        startCopy: null,
         usage: null,
     }
 

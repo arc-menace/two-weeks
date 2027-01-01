@@ -149,6 +149,7 @@ import {
     type InterviewExperienceFields,
     type InterviewWorkingCopy,
 } from '../../shared/ai'
+import { interviewJobFields, rebaseInterview } from '../../shared/interviewRebase'
 import { formatMonthRange } from '../../shared/journal'
 import { skillKey } from '../../shared/skills'
 import { useCompanyStore } from '../../store/companies'
@@ -295,7 +296,14 @@ watch(interviewOpen, (isOpen) => {
 /** One write, so a refusal saves nothing and keeps the interview to save again. */
 async function saveInterview(copy: InterviewWorkingCopy) {
     if (saving.value) return
-    const result = resultOfWorkingCopy(copy as InterviewWorkingCopy<InterviewExperienceFields>)
+    // Only what the interview changed, on top of the job as an undo or an edit has left it.
+    type JobCopy = InterviewWorkingCopy<InterviewExperienceFields>
+    const result = resultOfWorkingCopy(
+        rebaseInterview(copy as JobCopy, interview.startCopy.value as JobCopy | null, {
+            subject: interviewJobFields(props.experience),
+            entries: props.experience.entries,
+        }),
+    )
     saving.value = true
     error.value = null
     interviewOpen.value = false

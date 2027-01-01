@@ -12,6 +12,7 @@ import {
     type InterviewWorkingCopy,
     type SavedInterview,
 } from '../shared/ai'
+import { rebaseInterview } from '../shared/interviewRebase'
 import { experienceLabel } from '../shared/journal'
 import { useDeviceSettingsStore } from '../store/deviceSettings'
 import { useJournalStore } from '../store/journal'
@@ -145,6 +146,8 @@ export function useSavedItemInterview<K extends FieldsKind>(
     kind: K,
     id: () => string,
     item: {
+        /** The row as it is now. */
+        row: () => InterviewSubjects[K]
         write: (fields: InterviewSubjects[K]) => Promise<unknown>
         /** Shuts the item's open form, which would otherwise hide what was saved. */
         closeForm: () => void
@@ -155,11 +158,17 @@ export function useSavedItemInterview<K extends FieldsKind>(
 
     async function saveInterview(copy: InterviewWorkingCopy) {
         interviewError.value = null
+        const startCopy = base.interview.startCopy.value
         base.open.value = false
         item.closeForm()
         try {
-            // The dialog's copy is of this kind's interview.
-            await item.write(copy.subject as InterviewSubjects[K])
+            // The dialog's copies are of this kind's interview.
+            const { subject } = rebaseInterview(
+                copy as InterviewWorkingCopy<InterviewSubjects[K]>,
+                startCopy as InterviewWorkingCopy<InterviewSubjects[K]> | null,
+                { subject: item.row(), entries: [] },
+            )
+            await item.write(subject)
             void base.interview.finish(id())
         } catch (err) {
             interviewError.value = ipcErrorMessage(err)

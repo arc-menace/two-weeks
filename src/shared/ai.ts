@@ -180,6 +180,8 @@ export type SavedInterview = {
     messages: InterviewTranscriptMessage[]
     /** Null only before the first session has started. */
     workingCopy: InterviewWorkingCopy | null
+    /** A saved item or section as the interview read it, to tell its changes by (interviewRebase.ts); null for a new item. */
+    startCopy: InterviewWorkingCopy | null
     /** Tokens over every session of this interview; null until a provider reports any. */
     usage: AiUsage | null
 }

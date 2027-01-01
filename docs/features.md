@@ -2066,6 +2066,10 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
 - JRN-AI-41: The draft panel and the chat open at half the width each, split by a handle named
   "Resize the draft and the conversation". Dragging it or its arrow keys resize them, neither below
   320px; double-clicking it puts them back at half each. Long words in either wrap rather than widen it.
+- JRN-AI-42: (sc-742) Saving an interview on a saved job, education, award or "Outside work" writes only what
+  the interview changed. Fields and highlights it left alone keep what an undo, an edit or the CLI
+  gave them while it was open, and a tag or metric removed meanwhile doesn't come back. An interview
+  begun in beta 9 or earlier still saves everything it holds.
 
 ### Import from resume
 
@@ -3462,7 +3466,7 @@ All controls write immediately unless they have their own Save.
 - SET-7: Application statuses: each row shows color/icon, name and what it counts as, with Edit
   (name, Counts as, icon, color) and Remove (no confirm). "Add status" adds a row (default color).
   Save/Add is disabled without a name.
-- SET-136: (sc-185) Leaving Settings with a job search, a status or a pros and cons rule being added or edited and
+- SET-138: (sc-185) Leaving Settings with a job search, a status or a pros and cons rule being added or edited and
   changed asks "Save your changes?", as JRN-6.
 - SET-8: While typing a status name, "Counts as" follows a guess from the name until the user picks
   one.
