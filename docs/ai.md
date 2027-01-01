@@ -508,7 +508,8 @@ some templates keep the contact line; the profile is then filled by hand.
   saved item), as journal forms do. The transcript keeps the copy it started from to compare with. One
   kept by beta 9 or earlier has none, so it saves whole as before. Dropping the interview on undo was the
   alternative, and loses the conversation. A text field the interview rewrote is its text in full, so
-  imported wording it built on stays in that field.
+  imported wording it built on stays in that field. Lists merge by item: unchanged items pair up first, then
+  metrics by label, so two metrics with one label stay two.
 
 **The resume chat keeps the document in the renderer and edits a copy of it in main** (sc-292,
 `resumeChat.ts`, `resumeChatEdits.ts`, `composables/resumeChat.ts`). The buffer is a Monaco model with

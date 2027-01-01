@@ -78,6 +78,156 @@ describe('the job', () => {
     })
 })
 
+describe('a range the merge would turn around', () => {
+    it("takes both of a job's months from the interview", () => {
+        const mine = copy(job({ startMonth: '2021-06' })) // was 2020-01 to 2022-01
+        const now = copy(job({ endMonth: '2020-12', title: 'Lead' }))
+        expect(rebase(mine, copy(), now).subject).toMatchObject({
+            title: 'Lead',
+            startMonth: '2021-06',
+            endMonth: '2022-01',
+            current: false,
+        })
+    })
+
+    it('does so for an education', () => {
+        const school = (startMonth: string, endMonth: string) => ({
+            subject: { school: 'MIT', startMonth, endMonth, graduated: true },
+            entries: [],
+        })
+        const out = rebaseInterview(school('2018-09', '2019-06'), school('2014-09', '2019-06'), {
+            subject: school('2014-09', '2018-06').subject,
+            entries: [],
+        })
+        expect(out.subject).toMatchObject({ startMonth: '2018-09', endMonth: '2019-06' })
+    })
+
+    it('does so for a highlight', () => {
+        const dated = (startMonth: string, endMonth: string) =>
+            copy(job(), [entry({ startMonth, endMonth })])
+        const out = rebase(
+            dated('2020-01', '2020-03'),
+            dated('2020-01', '2020-09'),
+            dated('2020-06', '2020-09'),
+        )
+        expect(out.entries[0]).toMatchObject({ startMonth: '2020-01', endMonth: '2020-03' })
+    })
+
+    it('leaves a valid mix alone', () => {
+        const mine = copy(job({ startMonth: '2021-06' }))
+        const now = copy(job({ endMonth: '2021-12' }))
+        expect(rebase(mine, copy(), now).subject).toMatchObject({
+            startMonth: '2021-06',
+            endMonth: '2021-12',
+        })
+    })
+})
+
+describe('a merged list', () => {
+    /** Tags as words, metrics as "value label". */
+    const tags = (list: string) => list.split(' ').filter(Boolean)
+    const metricsOf = (list: string) =>
+        list
+            .split(',')
+            .filter(Boolean)
+            .map((m) => ({ value: m.trim().split(' ')[0]!, label: m.trim().split(' ')[1] ?? '' }))
+    const mergedTags = (mine: string, was: string, now: string) =>
+        rebase(
+            copy(job({ tags: tags(mine) })),
+            copy(job({ tags: tags(was) })),
+            copy(job({ tags: tags(now) })),
+        ).subject.tags.join(' ')
+    const mergedMetrics = (mine: string, was: string, now: string) => {
+        const held = (list: string) => copy(job(), [entry({ keyMetrics: metricsOf(list) })])
+        return rebase(held(mine), held(was), held(now))
+            .entries[0]!.keyMetrics.map((m) => `${m.value} ${m.label}`.trim())
+            .join(', ')
+    }
+
+    it.each([
+        // interview, start, now, merged
+        ['a b c x', 'a b c', 'a b c', 'a b c x'],
+        ['a x b c', 'a b c', 'a b c y', 'a x b c y'],
+        ['a b c x', 'a b c', 'a y b c', 'a y b c x'],
+        ['a x', 'a', 'a y', 'a x y'],
+        ['a x', 'a', 'a x', 'a x'],
+        ['b c', 'a b c', 'a b c y', 'b c y'],
+        ['a b c x', 'a b c', 'b c', 'b c x'],
+        ['c b a', 'a b c', 'a b c y', 'c b a y'],
+        ['a b c x', 'a b c', 'c b a', 'c b a x'],
+        ['x', '', 'y', 'x y'],
+    ])('of tags: %j from %j onto %j is %j', (mine, was, now, out) => {
+        expect(mergedTags(mine, was, now)).toBe(out)
+    })
+
+    it.each([
+        // A metric added meanwhile under a label the interview holds.
+        [
+            '10 growth, 5 teams',
+            '10 growth',
+            '10 growth, 20 growth',
+            '10 growth, 5 teams, 20 growth',
+        ],
+        ['12 growth', '10 growth', '10 growth, 20 growth', '12 growth, 20 growth'],
+        // One changed meanwhile keeps its place.
+        ['1 a, 2 b, 3 c', '1 a, 2 b', '9 a, 2 b', '9 a, 2 b, 3 c'],
+        ['1 a, 5 b', '1 a, 2 b', '9 a, 2 b', '9 a, 5 b'],
+        // Both changed it: the interview's.
+        ['5 a, 2 b', '1 a, 2 b', '9 a, 2 b', '5 a, 2 b'],
+        // Changed here, gone there: nothing typed is dropped.
+        ['5 a, 2 b', '1 a, 2 b', '2 b', '5 a, 2 b'],
+        ['2 b', '1 a, 2 b', '9 a, 2 b', '9 a, 2 b'],
+        ['2 b', '1 a, 2 b', '1 a, 2 b, 3 c', '2 b, 3 c'],
+        // The same label twice from the start.
+        ['1 a, 7 a', '1 a, 2 a', '1 a, 2 a, 3 a', '1 a, 7 a, 3 a'],
+        ['2 a, 4 c', '1 a, 2 a', '1 a, 2 a', '2 a, 4 c'],
+        // No label to match by.
+        ['12', '10', '10, 20', '12, 20'],
+        ['1 a, 1 a', '1 a', '1 a', '1 a, 1 a'],
+    ])('of metrics: %j from %j onto %j is %j', (mine, was, now, out) => {
+        expect(mergedMetrics(mine, was, now)).toBe(out)
+    })
+
+    it('never loses an addition, repeats an item or reorders what neither side did', () => {
+        const lists = [
+            '',
+            'a',
+            'b',
+            'a b',
+            'b a',
+            'a b c',
+            'b c',
+            'a x',
+            'x a b',
+            'a y b',
+            'c y',
+            'x y',
+        ]
+        for (const was of lists)
+            for (const mine of lists)
+                for (const now of lists) {
+                    const out = tags(mergedTags(mine, was, now))
+                    const [w, m, n] = [tags(was), tags(mine), tags(now)]
+                    const name = `${mine} | ${was} | ${now} -> ${out.join(' ')}`
+                    expect(new Set(out).size, name).toBe(out.length)
+                    const expected = [...new Set([...w, ...m, ...n])].filter((x) =>
+                        w.includes(x) ? m.includes(x) && n.includes(x) : true,
+                    )
+                    expect([...out].sort(), name).toEqual(expected.sort())
+                    // With the two sides at odds over a pair, no order suits both.
+                    const shared = m.filter((x) => n.includes(x))
+                    const inNow = n.filter((x) => m.includes(x))
+                    if (shared.join() !== inNow.join()) continue
+                    for (const x of out)
+                        for (const y of out) {
+                            const both = [m, n].filter((l) => l.includes(x) && l.includes(y))
+                            if (both.length && both.every((l) => l.indexOf(x) < l.indexOf(y)))
+                                expect(out.indexOf(x), name).toBeLessThan(out.indexOf(y))
+                        }
+                }
+    })
+})
+
 describe('its entries', () => {
     const was = copy(job(), [entry()])
     const row = entry({ description: 'Before the import', keyMetrics: [] })

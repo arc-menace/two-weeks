@@ -62,6 +62,7 @@ export function createQuestionDraft(trackerId: string, questionId: string) {
         // An empty question can't be stored; it waits until there is text.
         if (!next.question.trim()) {
             error.value = t('composables.questionDraft.questionRequired')
+            if (disposed) showFailure(error.value)
             return
         }
         if (saving.value) {
@@ -80,8 +81,8 @@ export function createQuestionDraft(trackerId: string, questionId: string) {
             if (fields.value && same(fields.value, typed)) fields.value = { ...sent }
         } catch (err) {
             error.value = ipcErrorMessage(err)
-            // The editor and its error line are gone.
-            if (disposed) showFailure(error.value)
+            // The editor and its error line are gone. One queued behind it tries again first.
+            if (disposed && !queued) showFailure(error.value)
         } finally {
             saving.value = false
         }
@@ -146,7 +147,8 @@ export function createQuestionDraft(trackerId: string, questionId: string) {
 
     function dispose() {
         disposed = true
-        void flush()
+        // Not flush(): typing whose save failed has no timer, and gets its last try here.
+        void save()
         scope.stop()
     }
 

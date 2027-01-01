@@ -438,8 +438,9 @@ trackUnsavedEdit({
     discard: resetDraft,
     problem: () => {
         if (draft.value && !draft.value.name.trim()) return t('pages.companyDetails.nameRequired')
-        return ratingProblem.value ?? saveError.value
+        return ratingProblem.value ?? null
     },
+    error: () => saveError.value,
 })
 const confirmLeave = useUnsavedEditsGuard(() => company.value?.name ?? null)
 // Back and forward can go from one company to another, which keeps this page mounted.

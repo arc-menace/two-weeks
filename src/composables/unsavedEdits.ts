@@ -12,8 +12,12 @@ export type UnsavedEdit = {
     /** Resolves false when nothing was saved and the form stays open. */
     save: () => Promise<boolean>
     discard: () => void
-    /** Why `save` can't go or didn't, when the form knows. */
+    /** Why the form can't be saved as it is. Checked on every form before any is saved. */
     problem?: () => string | null
+    /** Why its last save failed. */
+    error?: () => string | null
+    /** Its save can mount other forms again, which would lose what is typed in them, so it goes after them. */
+    saveLast?: boolean
     /** Its save ends something else too, so "save without asking" doesn't cover it. */
     alwaysAsk?: () => boolean
 }
@@ -40,12 +44,16 @@ export function useUnsavedEditsGuard(title: () => string | null = () => null) {
     async function settle(): Promise<boolean> {
         let problem: string | null = null
 
-        /** In turn, stopping at the first that fails. */
+        /** In turn, stopping at the first that fails; none when one can't be saved yet. */
         async function save() {
-            problem = null
-            for (const edit of dirty()) {
+            const open = dirty()
+            problem =
+                open.map((edit) => edit.problem?.() ?? null).find((why) => why !== null) ?? null
+            if (problem !== null) return false
+            const last = (edit: UnsavedEdit) => Number(edit.saveLast ?? false)
+            for (const edit of open.toSorted((a, b) => last(a) - last(b))) {
                 if (await edit.save()) continue
-                problem = edit.problem?.() ?? t('composables.unsavedEdits.checkForm')
+                problem = edit.error?.() ?? t('composables.unsavedEdits.checkForm')
                 return false
             }
             return true

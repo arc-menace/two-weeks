@@ -107,7 +107,8 @@ export function useListEditor<Add, Edit = Add>(
                 return mode.value.kind === 'idle'
             },
             discard: cancel,
-            problem: () => problem?.() ?? error.value,
+            problem,
+            error: () => error.value,
         })
     }
 

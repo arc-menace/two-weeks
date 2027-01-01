@@ -220,12 +220,14 @@ const problem = () => draft.value && experienceDraftProblem(draft.value)
 trackUnsavedEdit({
     dirty: () => edited.value,
     async save() {
-        if (problem() !== null) return false
         await save()
         return draft.value === null
     },
     discard: cancel,
-    problem: () => problem() ?? error.value,
+    problem,
+    error: () => error.value,
+    // Another company or start can move the job to another card.
+    saveLast: true,
 })
 
 const root = useTemplateRef<HTMLElement>('root')
@@ -273,12 +275,12 @@ const entryProblem = () => newEntry.value && entryDraftProblem(newEntry.value)
 trackUnsavedEdit({
     dirty: () => newEntry.value !== null && !sameDraft(newEntry.value, entryDraftOf(null)),
     async save() {
-        if (entryProblem() !== null) return false
         await saveEntry()
         return newEntry.value === null
     },
     discard: () => (newEntry.value = null),
-    problem: () => entryProblem() ?? entryError.value,
+    problem: entryProblem,
+    error: () => entryError.value,
 })
 
 const {

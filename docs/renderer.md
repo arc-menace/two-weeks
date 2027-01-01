@@ -313,6 +313,8 @@ call `askBeforeLeaving`, since only they know how their form saves. Only Company
 the applications page has its own rule per tab. An interview that is still going doesn't count, since its
 transcript brings it back, and a new item's form counts only what was typed after the last reply
 (`watchKeptForm`). Once it has filled the form it counts, because edits to the form from there are on no disk.
+Every form is checked before any is saved, and a job's fields go last (`saveLast`): a new company moves the
+job to another card, which mounts its forms again and would lose a highlight still being typed.
 A failed save on the way out is shown by `FailureNotice.vue`, as the form may be in a collapsed section.
 Closing the window asks only about documents: an application's edits aren't covered there either.
 

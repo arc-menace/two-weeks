@@ -184,3 +184,43 @@ it('says so when the last typing fails to save as the editor closes', async () =
     await vi.advanceTimersByTimeAsync(0)
     expect(failureNotice.value).toEqual({ text: "Your change wasn't saved: The disk is full." })
 })
+
+describe('closing the editor after its save failed', () => {
+    beforeEach(async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {})
+        failureNotice.value = null
+        api.updateApplicationQuestion.mockRejectedValueOnce(new Error('The disk is full.'))
+        await type({ answer: 'Because.' })
+        await vi.advanceTimersByTimeAsync(QUESTION_SAVE_DELAY_MS)
+        expect(draft.error.value).toBe('The disk is full.')
+        expect(failureNotice.value).toBeNull()
+    })
+
+    // covers APP-29
+    it('tries again', async () => {
+        draft.dispose()
+        await vi.advanceTimersByTimeAsync(0)
+        expect(stored()?.answer).toBe('Because.')
+        expect(failureNotice.value).toBeNull()
+    })
+
+    // covers APP-29
+    it('says so when that fails too', async () => {
+        api.updateApplicationQuestion.mockRejectedValueOnce(new Error('Still full.'))
+        draft.dispose()
+        await vi.advanceTimersByTimeAsync(0)
+        expect(failureNotice.value).toEqual({ text: "Your change wasn't saved: Still full." })
+    })
+})
+
+// covers APP-29
+it('says an answer is lost when the editor closes with no question to keep it under', async () => {
+    failureNotice.value = null
+    await type({ question: '', answer: 'Because.' })
+    draft.dispose()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(api.updateApplicationQuestion).not.toHaveBeenCalled()
+    expect(failureNotice.value).toEqual({
+        text: expect.stringContaining("Your change wasn't saved") as unknown,
+    })
+})

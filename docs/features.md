@@ -119,7 +119,8 @@ UI text is quoted as it appears on screen, with the app's curly quotes written a
   onboarding), the language (the page doesn't reload), switching the job search in the sidebar, a task's
   model and thinking pickers, "Add to dictionary", a company research job's Cancel and Dismiss, and opening
   an application from a company ("The application didn't open: <why>"), a document folder's changes and
-  moves, a skill's years on a tag, the chat's settings, and a question's last typing when its editor closes.
+  moves, a skill's years on a tag, the chat's settings, and a question's typing that
+  can't be saved as its editor closes (a failed save is tried once more then).
   Over an open dialog the notice shows, but its Close works only once the dialog shuts. Forms with a Save
   button show the error beside it instead.
 
@@ -1720,7 +1721,9 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
 - JRN-5: The page heading is "Career Journal", with no subtitle under it.
 - JRN-6: (sc-185) Leaving the page with a form changed (any section's, in an edit or a new item) asks "Save your
   changes?" ("This page has edits that have not been saved."), once for all of them, as CO-45. Save saves
-  each and stops at the first that can't be saved, whose reason the notice gives. A form opened but not
+  each, a job's own fields after its highlights and references. If a form isn't ready to save (a
+  highlight with no title, say) none is saved; if a save is refused the rest stay open. Either way the
+  notice gives the reason. A form opened but not
   changed doesn't ask. A new experience, education or award an interview filled counts as changed, with
   its highlights; Discard drops it with its conversation, as Cancel does. An interview not yet saved to
   its form doesn't ask, since it comes back (JRN-AI-19). If the card was typed in since the interview's
@@ -2079,7 +2082,9 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   320px; double-clicking it puts them back at half each. Long words in either wrap rather than widen it.
 - JRN-AI-42: (sc-742) Saving an interview on a saved job, education, award or "Outside work" writes only what
   the interview changed. Fields and highlights it left alone keep what an undo, an edit or the CLI
-  gave them while it was open, and a tag or metric removed meanwhile doesn't come back. An interview
+  gave them while it was open, and a tag or metric removed meanwhile doesn't come back. One added or
+  changed meanwhile stays, in its place, unless the interview changed that same metric. If the start from
+  one and the end from the other would be the wrong way round, both months are the interview's. An interview
   begun in beta 9 or earlier still saves everything it holds.
 
 ### Import from resume

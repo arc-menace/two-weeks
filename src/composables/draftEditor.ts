@@ -75,12 +75,12 @@ export function useDraftEditor<D>(options: {
     trackUnsavedEdit({
         dirty: () => outside.edited.value,
         async save() {
-            if (problem() !== null) return false
             await save()
             return draft.value === null
         },
         discard: cancel,
-        problem: () => problem() ?? error.value,
+        problem,
+        error: () => error.value,
         ...options.leaving,
     })
 

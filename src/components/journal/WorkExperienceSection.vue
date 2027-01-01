@@ -373,13 +373,15 @@ trackUnsavedEdit({
         newDraft.value !== null &&
         (pendingEntries.value.length > 0 || !sameDraft(newDraft.value, keptDraft)),
     async save() {
-        if (problem() !== null) return false
         await saveNew()
         return newDraft.value === null
     },
     // An interview still going stays on disk; only Cancel or its own Discard drops it.
     discard: () => (started.value ? closeDraft() : cancelNew()),
-    problem: () => problem() ?? error.value,
+    problem,
+    error: () => error.value,
+    // A new job can split the card two others share.
+    saveLast: true,
     // Saving the job would end the interview.
     alwaysAsk: () => started.value,
 })

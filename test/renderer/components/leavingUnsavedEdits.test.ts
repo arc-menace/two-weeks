@@ -5,6 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
 
 import InterviewButtons from '../../../src/components/journal/InterviewButtons.vue'
+import WorkExperienceForm from '../../../src/components/journal/WorkExperienceForm.vue'
 import FailureNotice from '../../../src/components/layout/FailureNotice.vue'
 import { failureNotice } from '../../../src/composables/failureNotice'
 import CompanyDetailsPage from '../../../src/pages/CompanyDetailsPage.vue'
@@ -247,6 +248,58 @@ describe('the Journal', () => {
         expect(at()).toBe('/journal')
         expect(api.updateWorkExperience).not.toHaveBeenCalled()
         expect(notice()).toContain('Add a title.')
+    })
+
+    describe('a job moved to another company beside a changed highlight', () => {
+        const globex = buildCompany({ id: 'globex', name: 'Globex' })
+
+        // A new company is a new card, which mounts the job's forms again.
+        async function moveJobAndAddHighlight() {
+            useCompanyStore().companies = [globex]
+            api.updateWorkExperience.mockImplementation((patch) =>
+                Promise.resolve({ ...job, ...patch, company: globex } as never),
+            )
+            await visit('/journal')
+            await wrapper.find('[data-focus-row="job"] [aria-label="Edit"]').trigger('click')
+            const form = wrapper.findComponent(WorkExperienceForm)
+            form.vm.$emit('update:modelValue', {
+                ...form.props('modelValue'),
+                companyId: globex.id,
+            })
+            await button('Add highlight').trigger('click')
+            await field('experience-job-new-entry-description').setValue('Half typed')
+        }
+        const highlight = () => field('experience-job-new-entry-description')
+
+        // covers JRN-6
+        it('writes nothing while the highlight has no title, and keeps it', async () => {
+            await moveJobAndAddHighlight()
+            await leave()
+            await answer('Save')
+            expect(at()).toBe('/journal')
+            expect(notice()).toContain('Add a title.')
+            expect(api.updateWorkExperience).not.toHaveBeenCalled()
+            expect(highlight().element.value).toBe('Half typed')
+        })
+
+        // covers JRN-6
+        it('keeps a highlight that is refused, and can save both after', async () => {
+            await moveJobAndAddHighlight()
+            await field('experience-job-new-entry-title').setValue('Billing')
+            api.createJournalEntry.mockRejectedValueOnce(new Error('The disk is full.'))
+            await leave()
+            await answer('Save')
+            expect(at()).toBe('/journal')
+            expect(notice()).toContain('The disk is full.')
+            expect(highlight().element.value).toBe('Half typed')
+
+            api.createJournalEntry.mockResolvedValue({} as never)
+            await leave()
+            await answer('Save')
+            expect(api.createJournalEntry).toHaveBeenCalledTimes(2)
+            expect(api.updateWorkExperience).toHaveBeenCalledOnce()
+            expect(at()).toBe('/home')
+        })
     })
 
     describe("a new experience's interview", () => {
