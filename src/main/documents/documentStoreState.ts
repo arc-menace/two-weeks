@@ -8,8 +8,8 @@
  */
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import type { DocumentChange } from '../../shared/documents'
-import { resetIdRepair } from './documentIdRepair'
+import type { DocumentChange, DocumentEntry, FrontMatter } from '../../shared/documents'
+import { resetIdRepair, type IdHolder } from './documentIdRepair'
 import { toRelative } from './documentPaths'
 import {
     createFolderWatchers,
@@ -36,11 +36,23 @@ export type DocumentStoreOptions = FolderWatchersOptions & {
     exampleFolder?: string
 }
 
+/** What the index keeps of a file's front matter. */
+export type FrontMatterFacts = Pick<FrontMatter, 'id' | 'kind' | 'template' | 'templateName'>
+
+/** One walk of the resume folders: the index's entries, and each document with an id, in list order. */
+export type DocumentScan = { entries: DocumentEntry[]; holders: IdHolder[] }
+
 export type DocumentStore = {
     options: DocumentStoreOptions & { exampleFolder: string }
     watchers: FolderWatchers
     /** Set while the tour's example shows; it is then the only resume folder. */
     example: string | null
+    /** Each file's front matter as last read, by `frontMatterKey`, with the stamp it had then (docs/documents.md). */
+    frontMatter: Map<string, { stamp: string; front: FrontMatterFacts }>
+    /** Counts the app's own writes, so a read one of them overlapped isn't kept. */
+    writes: number
+    /** A walk that hasn't read the folders yet, which later callers join. */
+    scan: Promise<DocumentScan> | null
 }
 
 let current: DocumentStore | null = null
@@ -53,6 +65,9 @@ export function createDocumentStore(options: DocumentStoreOptions): DocumentStor
         },
         watchers: createFolderWatchers(options),
         example: null,
+        frontMatter: new Map(),
+        writes: 0,
+        scan: null,
     }
 }
 
@@ -88,7 +103,27 @@ export async function watchersIdle() {
     await current?.watchers.idle()
 }
 
-/** The installed store's `watchers.own()`, with the paths as segments. Never nest these. */
-export function own<T>(folder: string, segments: string[][], change: () => Promise<T>) {
-    return documentStore().watchers.own(folder, segments.map(toRelative), change)
+/** A file's key in `frontMatter`: its resume folder and the path inside it, which is how `own()` names a write. */
+export const frontMatterKey = (folder: string, inside: string) => `${folder}\n${inside}`
+
+/**
+ * The installed store's `watchers.own()`, with the paths as segments. Never nest these.
+ * Forgets the front matter read under the paths, since a write can leave a file's stamp
+ * as it was (an id swapped for another within one tick of a coarse clock).
+ */
+export async function own<T>(folder: string, segments: string[][], change: () => Promise<T>) {
+    const store = documentStore()
+    const paths = segments.map(toRelative)
+    try {
+        return await store.watchers.own(folder, paths, change)
+    } finally {
+        store.writes++
+        for (const inside of paths) {
+            const at = frontMatterKey(folder, inside)
+            // An empty path is the folder itself.
+            const under = inside ? `${at}/` : at
+            for (const key of store.frontMatter.keys())
+                if (key === at || key.startsWith(under)) store.frontMatter.delete(key)
+        }
+    }
 }

@@ -146,6 +146,44 @@ describe('the sent mark', () => {
     })
 })
 
+// covers APPS-DOC-6
+describe('where the links point is checked again on window focus', () => {
+    const FOLDER_LINK = buildApplicationDocument({ id: 'link', fileName: null, documentId: 'doc' })
+
+    async function focusWindow() {
+        window.dispatchEvent(new Event('focus'))
+        await flushPromises()
+    }
+
+    it('shows a document that went missing while the window was away', async () => {
+        await mountWith(FOLDER_LINK)
+        expect(wrapper.text()).not.toContain('Not in your resume folders')
+        api.resolveApplicationDocuments.mockResolvedValue([{ id: 'link', name: null, path: null }])
+
+        await focusWindow()
+
+        expect(wrapper.text()).toContain('Not in your resume folders')
+    })
+
+    it('asks nothing of main for an application with no documents', async () => {
+        await mountWith(null)
+        await focusWindow()
+
+        expect(api.resolveApplicationDocuments).not.toHaveBeenCalled()
+    })
+
+    it('renders nothing again when the answer is the same', async () => {
+        await mountWith(FOLDER_LINK)
+        const section = wrapper.findComponent(ApplicationDocumentsSection).vm.$
+        const rendered = section.subTree
+
+        await focusWindow()
+
+        expect(api.resolveApplicationDocuments).toHaveBeenCalledTimes(2)
+        expect(section.subTree).toBe(rendered)
+    })
+})
+
 // covers APPS-DOC-19
 describe('the attached date (sc-821)', () => {
     const file = (id: string, day: number, overrides: Partial<ApplicationDocument> = {}) =>

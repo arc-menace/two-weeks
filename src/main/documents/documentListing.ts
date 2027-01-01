@@ -4,9 +4,10 @@
  * index and lookup by id.
  */
 import type { Dirent } from 'node:fs'
-import { readdir, stat } from 'node:fs/promises'
+import { lstat, readdir, readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 import {
+    MAX_DOCUMENT_BYTES,
     isMarkdownName,
     isPdfName,
     parseFrontMatter,
@@ -17,12 +18,19 @@ import {
 } from '../../shared/documents'
 import { compareText } from '../../i18n'
 import { documentFile, entryAt, isDocumentFolder, styleFile } from './documentFolder'
-import { mountedSegments, pathSegments, resolveInside, toRelative } from './documentPaths'
+import { mountedSegments, resolveInside, toRelative } from './documentPaths'
 import { repairSharedIds, type IdHolder, type IdRepairStore } from './documentIdRepair'
 import { writeAtomic } from '../atomicWrite'
 import { readDocument, readLoose } from './documentDisk'
 import { ResumeRoots, type ResumeRoot } from './documentRoots'
-import { documentStore, own } from './documentStoreState'
+import {
+    documentStore,
+    frontMatterKey,
+    own,
+    type DocumentScan,
+    type DocumentStore,
+    type FrontMatterFacts,
+} from './documentStoreState'
 
 function compareNodes(a: DocumentNode, b: DocumentNode) {
     if ((a.type === 'folder') !== (b.type === 'folder')) return a.type === 'folder' ? -1 : 1
@@ -78,9 +86,12 @@ async function listFolder(absolute: string, segments: string[]): Promise<Documen
 
 /** Each resume folder's tree, with paths as the renderer names them. */
 export async function listRoots() {
-    const all = await ResumeRoots()
+    return treesOf(await ResumeRoots())
+}
+
+function treesOf(roots: ResumeRoot[]) {
     return Promise.all(
-        all.map(async (root) => ({
+        roots.map(async (root) => ({
             root,
             nodes: await listFolder(root.folder, root.mount ? [root.mount] : []),
         })),
@@ -121,8 +132,67 @@ export async function ListDocumentPaths() {
  * matter says. Unreadable markdown is left out. Only a document can be a template.
  */
 export async function IndexDocuments(): Promise<DocumentEntry[]> {
+    const { entries, holders } = await scanDocuments()
+    const idByPath = await repairDuplicateIds(holders)
+    return idByPath.size
+        ? entries.map((e) => (idByPath.has(e.path) ? { ...e, id: idByPath.get(e.path)! } : e))
+        : entries
+}
+
+/**
+ * The file's front matter, read again only when its stamp has moved: every save
+ * and window focus walks the folders, and most documents haven't changed.
+ */
+async function frontMatterOf(
+    store: DocumentStore,
+    key: string,
+    info: { mtimeMs: number; size: number; ino: number },
+    read: () => Promise<string>,
+): Promise<FrontMatterFacts> {
+    const stamp = `${info.mtimeMs}:${info.size}:${info.ino}`
+    const kept = store.frontMatter.get(key)
+    if (kept?.stamp === stamp) return kept.front
+    const { writes } = store
+    const { id, kind, template, templateName } = parseFrontMatter(await read())
+    const front = { id, kind, template, templateName }
+    // Text read before one of the app's writes landed could otherwise be kept under the stamp that write left.
+    if (store.writes === writes) store.frontMatter.set(key, { stamp, front })
+    return front
+}
+
+/** A document's front matter, after the checks `readDocument` makes. */
+async function documentFrontMatter(store: DocumentStore, key: string, absolute: string) {
+    const file = documentFile(absolute)
+    const info = await lstat(file)
+    if (!info.isFile() || !(await lstat(absolute)).isDirectory()) throw new Error('not a document')
+    if (info.size > MAX_DOCUMENT_BYTES) throw new Error('too large')
+    return frontMatterOf(store, key, info, () => readFile(file, 'utf8'))
+}
+
+/**
+ * One walk for every caller that asks before it reads the folders. A caller
+ * after that may have just written, so it starts a walk of its own.
+ */
+function scanDocuments(): Promise<DocumentScan> {
+    const store = documentStore()
+    if (store.scan) return store.scan
+    const roots = ResumeRoots()
+    const scan = roots.then(async (all) => walkRoots(store, await treesOf(all)))
+    store.scan = scan
+    const close = () => {
+        if (store.scan === scan) store.scan = null
+    }
+    void roots.then(close, close)
+    return scan
+}
+
+async function walkRoots(
+    store: DocumentStore,
+    trees: Awaited<ReturnType<typeof treesOf>>,
+): Promise<DocumentScan> {
     const entries: DocumentEntry[] = []
     const holders: IdHolder[] = []
+    const seen = new Set<string>()
     const walk = async ({ folder, mount }: ResumeRoot, nodes: DocumentNode[]) => {
         for (const node of nodes) {
             if (node.type === 'folder') {
@@ -143,13 +213,16 @@ export async function IndexDocuments(): Promise<DocumentEntry[]> {
                 continue
             }
             try {
-                const full = pathSegments(node.path)
-                const absolute = await resolveInside(folder, mount ? full.slice(1) : full)
+                const { inside } = mountedSegments(node.path, mount)
+                const absolute = await resolveInside(folder, inside)
                 const isDocument = node.type === 'document'
-                const content = isDocument
-                    ? (await readDocument(full, absolute)).content
-                    : await readLoose(absolute)
-                const front = parseFrontMatter(content)
+                const key = frontMatterKey(folder, toRelative(inside))
+                seen.add(key)
+                const front = isDocument
+                    ? await documentFrontMatter(store, key, absolute)
+                    : await frontMatterOf(store, key, await stat(absolute), () =>
+                          readLoose(absolute),
+                      )
                 if (isDocument && front.id)
                     holders.push({ root: { folder, mount }, path: node.path, id: front.id })
                 entries.push({
@@ -168,28 +241,14 @@ export async function IndexDocuments(): Promise<DocumentEntry[]> {
             }
         }
     }
-    for (const { root, nodes } of await listRoots()) await walk(root, nodes)
-    const idByPath = await repairDuplicateIds(holders)
-    return idByPath.size
-        ? entries.map((e) => (idByPath.has(e.path) ? { ...e, id: idByPath.get(e.path)! } : e))
-        : entries
+    for (const { root, nodes } of trees) await walk(root, nodes)
+    // Files that are gone, so the map doesn't grow with every rename and delete.
+    for (const key of store.frontMatter.keys()) if (!seen.has(key)) store.frontMatter.delete(key)
+    return { entries, holders }
 }
 
 /** Every document with an id, in list order. */
-async function documentIds(): Promise<IdHolder[]> {
-    const holders: IdHolder[] = []
-    for (const { root, nodes } of await listRoots())
-        for (const relative of documentPaths(nodes)) {
-            try {
-                const { full, inside } = mountedSegments(relative, root.mount)
-                const doc = await readDocument(full, await resolveInside(root.folder, inside))
-                if (doc.id) holders.push({ root, path: relative, id: doc.id })
-            } catch {
-                // Gone, locked or too large.
-            }
-        }
-    return holders
-}
+const documentIds = async () => (await scanDocuments()).holders
 
 // The repair's writes go through `own`, so the watcher doesn't report them back as outside edits (sc-521).
 const idRepairStore: IdRepairStore = {

@@ -2,6 +2,7 @@
 // document folders and their round trips, the atomic save and the folder setting.
 import { existsSync } from 'node:fs'
 import {
+    lstat,
     mkdir,
     readdir,
     readFile,
@@ -10,6 +11,7 @@ import {
     stat,
     symlink,
     truncate,
+    utimes,
     writeFile,
 } from 'node:fs/promises'
 import path from 'node:path'
@@ -19,6 +21,9 @@ vi.mock('node:fs/promises', async (importOriginal) => {
     const real = await importOriginal<typeof import('node:fs/promises')>()
     return {
         ...real,
+        lstat: vi.fn(real.lstat),
+        readdir: vi.fn(real.readdir),
+        readFile: vi.fn(real.readFile),
         rename: vi.fn(real.rename),
         stat: vi.fn(real.stat),
         writeFile: vi.fn(real.writeFile),
@@ -652,6 +657,129 @@ describe('index', () => {
             },
         ])
         expect(entries.every((e) => e.modified instanceof Date)).toBe(true)
+    })
+})
+
+describe('front matter is read once per version of a file', () => {
+    const resume = '---\nid: r1\nkind: resume\n---\n'
+    const kinds = async () =>
+        Object.fromEntries((await IndexDocuments()).map((e) => [e.path, [e.id, e.kind]]))
+    const reads = (relative: string) =>
+        vi.mocked(readFile).mock.calls.filter(([target]) => target === file(relative)).length
+
+    beforeEach(() => void vi.mocked(readFile).mockClear())
+
+    it('does not reread a document or a loose file that has not changed', async () => {
+        await doc('Resume', resume)
+        await put('loose.md', '---\nid: l1\n---\n')
+        const first = await IndexDocuments()
+
+        expect(await IndexDocuments()).toEqual(first)
+        expect(await FindDocumentPaths(['r1'])).toEqual(new Map([['r1', 'Resume']]))
+
+        expect(reads('Resume/document.md')).toBe(1)
+        expect(reads('loose.md')).toBe(1)
+    })
+
+    it('rereads a document another program changed, by its size or its modified time alone', async () => {
+        await doc('Resume', resume)
+        await kinds()
+
+        await put('Resume/document.md', '---\nid: r1\nkind: cover-letter\n---\n')
+        expect(await kinds()).toEqual({ Resume: ['r1', 'cover-letter'] })
+
+        // The same size, and written in place so the inode stays: only the time tells.
+        const before = await lstat(file('Resume/document.md'))
+        await put('Resume/document.md', '---\nid: r2\nkind: cover-letter\n---\n')
+        await utimes(file('Resume/document.md'), before.atime, new Date(before.mtimeMs + 5000))
+        expect(await kinds()).toEqual({ Resume: ['r2', 'cover-letter'] })
+        expect(await FindDocumentPaths(['r1', 'r2'])).toEqual(new Map([['r2', 'Resume']]))
+    })
+
+    it("sees the app's own save even on a disk whose stamp it did not move", async () => {
+        const real = await vi.importActual<typeof import('node:fs/promises')>('node:fs/promises')
+        vi.mocked(lstat).mockImplementation((async (target: string) => {
+            const info = await real.lstat(target)
+            if (path.basename(target) === 'document.md') Object.assign(info, { mtimeMs: 1, ino: 1 })
+            return info
+        }) as typeof lstat)
+        try {
+            await doc('Resume', resume)
+            await kinds()
+
+            // The same length as the text it replaces.
+            await WriteDocument('Resume', resume.replace('r1', 'r2'))
+
+            expect(await kinds()).toEqual({ Resume: ['r2', 'resume'] })
+            expect(await FindDocumentPaths(['r1', 'r2'])).toEqual(new Map([['r2', 'Resume']]))
+        } finally {
+            vi.mocked(lstat).mockImplementation(real.lstat)
+        }
+    })
+
+    it('forgets a document that is gone, so another at its path is read', async () => {
+        await doc('Resume', resume)
+        await kinds()
+        await rename(file('Resume'), file('Old'))
+        await kinds()
+
+        await rename(file('Old'), file('Resume'))
+
+        expect(await kinds()).toEqual({ Resume: ['r1', 'resume'] })
+        expect(reads('Resume/document.md')).toBe(2)
+    })
+})
+
+describe('lookups that overlap share a walk', () => {
+    const resume = '---\nid: r1\nkind: resume\n---\n'
+    const walks = () => vi.mocked(readdir).mock.calls.filter(([target]) => target === root).length
+
+    beforeEach(() => void vi.mocked(readdir).mockClear())
+
+    it('walks the folders once for lookups made together', async () => {
+        await doc('Resume', resume)
+
+        const [index, paths, again] = await Promise.all([
+            IndexDocuments(),
+            FindDocumentPaths(['r1']),
+            IndexDocuments(),
+        ])
+
+        expect(walks()).toBe(1)
+        expect(index.map((e) => e.path)).toEqual(['Resume'])
+        expect(again).toEqual(index)
+        expect(paths).toEqual(new Map([['r1', 'Resume']]))
+    })
+
+    it('gives a lookup made after a write its own walk, not one that listed the folder before it', async () => {
+        await doc('Resume', resume)
+        const real = await vi.importActual<typeof import('node:fs/promises')>('node:fs/promises')
+        let release!: () => void
+        const held = new Promise<void>((resolve) => (release = resolve))
+        // The first walk lists the folder, then is held until the write and the second lookup are in.
+        vi.mocked(readdir).mockImplementationOnce(async (...args: Parameters<typeof readdir>) => {
+            const listed = await real.readdir(...args)
+            await held
+            return listed
+        })
+        const early = IndexDocuments()
+        await vi.waitFor(() => expect(walks()).toBe(1))
+
+        await CreateDocument('Letter', 'cover-letter')
+        const late = IndexDocuments()
+        release()
+
+        expect((await early).map((e) => e.path)).toEqual(['Resume'])
+        expect((await late).map((e) => e.path)).toEqual(['Letter', 'Resume'])
+    })
+
+    it('walks again for a lookup made once the last one is done', async () => {
+        await doc('Resume', resume)
+
+        await IndexDocuments()
+        await IndexDocuments()
+
+        expect(walks()).toBe(2)
     })
 })
 

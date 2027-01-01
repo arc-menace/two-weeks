@@ -329,10 +329,22 @@ const targets = ref(new Map<string, ApplicationDocumentTarget>())
 
 async function resolve() {
     const trackerId = props.tracker.id
+    // Most applications link nothing, and every open one asks on each window focus.
+    if (!props.tracker.documents.length) {
+        if (targets.value.size) targets.value = new Map()
+        return
+    }
     try {
         const found = await window.api.resolveApplicationDocuments(trackerId)
-        if (trackerId === props.tracker.id)
-            targets.value = new Map(found.map((target) => [target.id, target]))
+        if (trackerId !== props.tracker.id) return
+        const unchanged =
+            found.length === targets.value.size &&
+            found.every((target) => {
+                const old = targets.value.get(target.id)
+                return old?.name === target.name && old.path === target.path
+            })
+        // The same answer keeps the old map, so a focus that found nothing new renders nothing.
+        if (!unchanged) targets.value = new Map(found.map((target) => [target.id, target]))
     } catch (err) {
         error.value = ipcErrorMessage(err)
     }
