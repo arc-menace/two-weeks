@@ -32,6 +32,8 @@ werden soll, oder „Nicht importieren“. Eine Spalte, deren Überschrift ein F
 dafür nennt, ist schon zugeordnet. Oft bestätigst du also nur, was dasteht. Zuordnen musst du nur das Feld
 „Jobtitel“.
 
+![Der Schritt „Spalten“: fünf Spalten mit Beispielwerten, jede einem Feld oder „Nicht importieren“ zugeordnet, und eine Vorschau mit drei Zeilen.](shot:import-columns)
+
 Deine Zellen brauchen kein bestimmtes Format. Der Import liest Datumsangaben, Gehälter und den Rest so, wie man sie
 üblicherweise schreibt. Die Regeln stehen unter [So werden Zellen gelesen](#how-cells-are-read).
 

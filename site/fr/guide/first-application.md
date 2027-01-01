@@ -18,6 +18,8 @@ annonce ouverte dans votre navigateur.
 4. Corrigez ce qui est inexact. Laissez « Statut » sur « Enregistrée ».
 5. Cliquez sur Ajouter.
 
+![Clip : le lien d’une annonce est collé dans le formulaire, l’application remplit l’intitulé, l’entreprise et la rémunération, et la nouvelle candidature s’ouvre dans un onglet.](clip:add-from-link)
+
 Le poste s’ouvre dans un onglet à côté de la liste. Sa chronologie compte un seul événement pour l’instant,
 « Enregistrée », daté d’aujourd’hui.
 
@@ -61,6 +63,8 @@ L’événement apparaît à sa date dans le tableau de la semaine de l’Accuei
 Une fois la date de l’entretien passée, l’Accueil demande « Est-ce que cela a eu lieu ? » sous « En attente de
 votre part ». Cliquez sur « Oui ». Le statut de la candidature est maintenant l’entretien, et c’est ce
 qu’affiche sa fiche.
+
+![Quatre fiches en attente d’une réponse : deux offres à trancher, un entretien qui a peut-être eu lieu et une candidature à relancer.](shot:waiting-on-you)
 
 Cette étape paraît anodine, mais c’est elle qui permet à l’application de lire votre recherche. Le statut d’une
 candidature est son dernier événement ayant eu lieu : votre réponse garde donc justes la liste, les filtres et

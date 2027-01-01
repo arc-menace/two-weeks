@@ -2991,7 +2991,7 @@
             "mayNotUse": "Deine Datei {name} verwendet vielleicht nicht alle Einstellungen hier.",
             "skipped": "Diese Einstellungen in {name} werden nicht angezeigt: {skipped}.",
             "schemaError": "Die Einstellungen von {name} konnten nicht geladen werden: {error}",
-            "addFont": "Schriftart hinzufügen …",
+            "addFont": "Neue Schrift …",
             "pickColor": "{setting} auswählen",
             "fixSettings": "Korrigiere den Einstellungsblock am Anfang des Dokuments, um diese Einstellungen zu ändern.",
             "fromComputer": "Von diesem Computer",
@@ -3842,7 +3842,7 @@
             "fontsWarn": "{count} Schriftart ist nicht verfügbar, deshalb verwendet das PDF einen Ersatz. | {count} Schriftarten sind nicht verfügbar, deshalb verwendet das PDF einen Ersatz.",
             "fontFamily": "„{family}“",
             "fontFamilyLine": "„{family}“ (Zeile {line})",
-            "fontsHint": "Füge die Schriftart mit „Schriftart hinzufügen …“ im Tab „Stil“ hinzu oder wähle eine andere."
+            "fontsHint": "Füge die Schriftart mit „Neue Schrift …“ im Tab „Stil“ hinzu oder wähle eine andere."
         },
         "shortcuts": {
             "scopes": {

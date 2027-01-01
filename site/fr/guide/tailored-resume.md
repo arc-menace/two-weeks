@@ -49,6 +49,8 @@ aucun autre CV : vous pouvez donc couper et reformuler librement.
 Le CV s’ouvre sous forme de texte markdown. Cliquez sur le bouton flèche dans l’en-tête de l’onglet (« Ouvrir
 le PDF dans un nouvel onglet ») pour voir le PDF à côté. Le PDF se met à jour à mesure que vous écrivez.
 
+![Clip : une puce est saisie dans le markdown d’un CV, et le PDF à côté se met à jour.](clip:edit-resume)
+
 Cliquez sur le bouton mallette (« Description du poste ») pour ouvrir la description du poste à côté du CV.
 Lisez ce que demande l’annonce, puis mettez en avant l’expérience qui y répond et coupez le reste.
 
@@ -68,6 +70,8 @@ Si vous modifiez le texte vous-même, appuyez sur Ctrl+S (Cmd+S sur macOS) pour 
 Beaucoup d’employeurs font passer les CV dans un analyseur avant qu’une personne ne les lise. Le bouton dans
 l’en-tête de l’aperçu indique combien de vérifications sont réussies, par exemple « 6/6 », avec une icône
 d’avertissement quand l’une d’elles mérite un coup d’œil. Cliquez dessus pour voir la liste.
+
+![La liste des vérifications du CV ouverte sur le PDF, les 11 réussies.](shot:resume-checks)
 
 Deux vérifications comptent surtout ici. Celle du nombre de pages avertit quand le CV dépasse votre limite,
 fixée au départ à 1 page. « Compétences de l’annonce » cite les compétences de l’annonce de ce poste qui ne

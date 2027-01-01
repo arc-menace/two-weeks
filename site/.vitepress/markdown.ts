@@ -1,5 +1,6 @@
 import type { MarkdownOptions, MarkdownRenderer } from 'vitepress'
 import { CATALOGS } from './catalogs'
+import { guidePictures } from './guidePictures'
 import { isEnglishOnly, LOCALES, localeOf } from './i18n/locales'
 
 /** The site's own words for the page being rendered. */
@@ -41,5 +42,6 @@ export const markdownOptions: MarkdownOptions = {
             `<div class="table-scroll" role="region" aria-label="${md.utils.escapeHtml(textOf(env).table)}" tabindex="0"><table>\n`
         md.renderer.rules.table_close = () => '</table></div>\n'
         markEnglishOnlyLinks(md)
+        guidePictures(md)
     },
 }

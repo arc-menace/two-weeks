@@ -29,6 +29,8 @@ The quickest way to add a job is to paste its link and let the app read the page
    beside it.
 6. Click Add.
 
+![Clip: a listing's link is pasted into the Add form, the app fills in the title, company and pay, and the new application opens in a tab.](clip:add-from-link)
+
 The application opens in a tab beside the list, and its timeline has already started: a "Saved"
 event on the date you picked, followed by an Applied event if you chose "Applied".
 
@@ -107,6 +109,8 @@ includes.
 Clicking a card opens the application in a preview tab. The preview tab is reused, so the next card
 you click takes its place. That suits flipping through the list.
 
+![The Applications page: cards with their timelines on the left, and the selected application open in a tab on the right.](shot:applications)
+
 When you want an application to stay open, double-click its card, or Ctrl+click or middle-click it.
 You can also keep a preview tab by double-clicking it or clicking its thumbtack ("Keep open").
 Editing the listing keeps the tab for you, so clicking another card never replaces a draft.
@@ -124,6 +128,8 @@ Your tabs come back the next time you open the app.
 When you are choosing between jobs, put them next to each other. Drag a tab or a card toward the
 right edge and drop it on "Drop to open side by side". You can have up to three panes, and fewer
 when the window is narrow. "Unsplit panes" in a tab's right-click menu goes back to one.
+
+![Clip: a card is dragged from the list to the right edge, and it opens beside the one already there.](clip:side-by-side)
 
 ## Find an application
 

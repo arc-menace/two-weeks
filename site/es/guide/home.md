@@ -32,6 +32,8 @@ eventos con esa fecha, como entrevistas y llamadas iniciales, junto con las post
 que aún no llegan tienen fondo de color. Los días pasados conservan lo que ocurrió, así que para el viernes el
 tablero es un registro de la semana.
 
+![El tablero de la semana, con una columna por día: ofertas el martes, entrevistas el miércoles y el viernes, y el día de hoy enmarcado.](shot:week-board)
+
 Haz clic en cualquier cosa del tablero para abrir esa postulación. Cuando te postules a algo hoy, haz clic en
 “Agregar” en la columna de hoy. Te lleva a Postulaciones con la ventana para agregar ya abierta.
 
@@ -49,6 +51,8 @@ queda ahí hasta que la atiendes. Hay tres tipos:
 3. “Da seguimiento” muestra una postulación que lleva una semana sin actividad después de una entrevista.
    Contacta a la empresa y luego haz clic en “Ya di seguimiento”. Eso agrega un evento de seguimiento a la línea de
    tiempo de la postulación, y la tarjeta solo regresa si pasa otra semana sin respuesta.
+
+![Cuatro tarjetas que esperan respuesta: dos ofertas por decidir, una entrevista que quizá ya ocurrió y una postulación a la que dar seguimiento.](shot:waiting-on-you)
 
 El elemento Inicio de la barra lateral muestra cuántas tarjetas hay pendientes, para que lo veas desde cualquier página.
 
@@ -101,6 +105,8 @@ de trabajo, para que también aparezca en el reporte.
 La parte de abajo de la página resume toda la búsqueda: cuántas postulaciones enviaste, cuántas llevaron a
 entrevistas y ofertas, y cuántas empresas abarca. Cuando hayas enviado 5 postulaciones, aparecen cuatro
 gráficas debajo. Cada una responde una pregunta distinta.
+
+![La búsqueda hasta ahora en cuatro paneles: postulaciones enviadas por día, tasa de respuesta, distribución de sueldos y habilidades que piden las vacantes.](shot:search-so-far)
 
 - Actividad: ¿me estoy postulando con constancia? Muestra cuántas postulaciones enviaste cada día.
 - Respuestas: ¿las empresas están respondiendo y cuánto tardan?

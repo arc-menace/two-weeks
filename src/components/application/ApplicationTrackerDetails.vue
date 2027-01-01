@@ -207,7 +207,7 @@
                                 :now="now"
                             />
                             <PayComparison
-                                class="mt-4 max-w-[40rem]"
+                                class="mt-4 max-w-[50rem]"
                                 :tracker="applicationTracker"
                                 :now="now"
                             />

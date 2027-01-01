@@ -48,6 +48,8 @@ ni ningún otro CV, así que puedes cortar y reescribir con libertad.
 El CV se abre como texto markdown. Haz clic en el botón de la flecha en el encabezado de la pestaña (“Abrir PDF en una
 pestaña nueva”) para ver el PDF a un lado. El PDF se actualiza mientras escribes.
 
+![Clip: se escribe una viñeta en el markdown de un CV y el PDF de al lado se actualiza.](clip:edit-resume)
+
 Haz clic en el botón del maletín (“Descripción del puesto”) para abrir la descripción del puesto junto al CV.
 Lee lo que pide la vacante, empieza con la experiencia que responde a eso y quita lo que no.
 
@@ -67,6 +69,8 @@ Si editas el texto por tu cuenta, presiona Ctrl+S (Cmd+S en macOS) para guardar.
 Muchos empleadores pasan los CV por un lector automático antes de que los lea una persona. El botón en el encabezado
 de la vista previa muestra cuántas revisiones se aprobaron, como “6/6”, con un ícono de advertencia cuando hay una que
 debes ver. Haz clic en él para ver la lista.
+
+![La lista de revisiones del CV abierta sobre el PDF, con las 11 aprobadas.](shot:resume-checks)
 
 Dos revisiones son las más importantes aquí. La del número de páginas avisa cuando el CV rebasa tu límite,
 que empieza en 1 página. La de “Habilidades de la vacante” indica las habilidades de la vacante que

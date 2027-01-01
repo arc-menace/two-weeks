@@ -41,6 +41,8 @@ La chronologie raconte l’histoire de la candidature, de l’enregistrement du 
 contient aussi ce qui est à venir : un entretien mardi prochain y figure donc dès que vous connaissez la date.
 L’[Accueil](/fr/guide/home) construit votre semaine à partir de ces événements.
 
+![La fin d’une chronologie : un entretien, une offre, une contre-offre, une offre révisée et une date limite de réponse, avec des boutons pour la suite.](shot:timeline)
+
 1. Cliquez sur « Ajouter un événement ».
 2. Choisissez un statut, comme Envoyée ou Entretien. C’est le seul champ obligatoire.
 3. Réglez la date. Ajoutez une heure et une durée si l’événement en a. Un événement sans heure dure toute la
@@ -103,6 +105,8 @@ Dès qu’un événement a une rémunération, « Évolution de la rémunérati
 voyez côte à côte le salaire de base et la rémunération annuelle de l’annonce et de chaque événement, avec une
 indication pour vos contre-offres et pour la rémunération affichée sur la fiche.
 
+![Le tableau des rémunérations : le salaire de base et le total annuel de l’annonce, de l’offre, de votre contre-offre et de l’offre révisée, en colonnes.](shot:pay-over-time)
+
 Quand vous acceptez, ajoutez un événement qui compte comme Acceptée. Une fois qu’il a eu lieu, une fenêtre vous
 félicite et propose « Terminer cette recherche d’emploi ». Consultez [Accepter une offre](#accepting-an-offer).
 
@@ -126,6 +130,8 @@ Quand vous avez plusieurs candidatures en jeu, un score vous aide à les classer
 pour » ou « Ajouter un contre », donnez un titre à l’entrée et réglez son poids de 1 à 5. Le score est la somme
 des poids des pour moins celle des contre. Il s’affiche sur la fiche de la candidature et sert au tri
 « Pour/contre » de la page Candidatures.
+
+![Quatre pour et un contre avec leur poids, deux des pour marqués Auto, et un score de +12.](shot:pros-and-cons)
 
 Les entrées qui portent un badge « Auto » viennent des règles que vous avez définies dans
 [Paramètres](/fr/guide/settings), comme un pour attribué à chaque poste en télétravail. Elles se mettent à jour

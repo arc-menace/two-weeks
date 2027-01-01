@@ -46,7 +46,9 @@ más adelante, haz clic en “Hacer el recorrido”, en “Recorrido guiado”, 
 
 <!-- covers NAV-1, NAV-2, NAV-8 -->
 
-La barra lateral muestra las páginas de la app. Pasarás la mayor parte del tiempo en las dos primeras.
+La barra lateral muestra las páginas de la app.
+
+![La página Inicio: arriba la meta y el tablero de la semana, debajo las tarjetas pendientes y al final la búsqueda hasta ahora.](shot:home)
 
 - [Inicio](/es/guide/home) es esta semana: tu meta, tus entrevistas y lo que necesita una respuesta tuya.
 - [Postulaciones](/es/guide/applications) tiene cada vacante que guardaste o a la que te postulaste en la búsqueda actual.

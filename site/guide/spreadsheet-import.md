@@ -30,6 +30,8 @@ The Columns step lists each column of your sheet. For each one, choose the field
 or "Don't import". A column whose header names a field, or a common alias for it, starts out
 matched, so often you only confirm what is there. Job title is the only field you have to map.
 
+![The Columns step: five columns with sample values, each matched to a field or to "Don't import", and a preview of three rows.](shot:import-columns)
+
 Your cells don't need a set format. The importer reads dates, pay and the rest as people usually
 write them. [How cells are read](#how-cells-are-read) has the rules.
 

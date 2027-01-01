@@ -29,6 +29,8 @@ Am schnellsten fügst du einen Job hinzu, indem du seinen Link einfügst und die
    Prüfe das Datum daneben.
 6. Klicke auf „Hinzufügen“.
 
+![Clip: Der Link einer Anzeige wird in das Formular eingefügt, die App trägt Titel, Unternehmen und Gehalt ein, und die neue Bewerbung öffnet sich in einem Tab.](clip:add-from-link)
+
 Die Bewerbung öffnet sich in einem Tab neben der Liste, und ihre Zeitleiste hat schon begonnen: mit einem
 Ereignis „Gespeichert“ an dem Datum, das du gewählt hast, gefolgt von einem Ereignis „Beworben“, wenn du
 „Beworben“ gewählt hast.
@@ -114,6 +116,8 @@ einzugeben, und was jede Summe enthält.
 Ein Klick auf eine Karte öffnet die Bewerbung in einem Vorschau-Tab. Dieser Tab wird wiederverwendet, die
 nächste Karte, auf die du klickst, nimmt also seinen Platz ein. Das passt gut, um die Liste durchzublättern.
 
+![Die Seite „Bewerbungen“: links Karten mit ihren Zeitleisten, rechts die ausgewählte Bewerbung in einem Tab.](shot:applications)
+
 Wenn eine Bewerbung offen bleiben soll, doppelklicke auf ihre Karte oder klicke sie mit Strg oder der mittleren
 Maustaste an. Einen Vorschau-Tab behältst du auch, indem du ihn doppelklickst oder auf seine Reißzwecke klickst
 („Offen halten“). Wenn du die Anzeige bearbeitest, bleibt der Tab von selbst offen. Ein Klick auf eine andere
@@ -132,6 +136,8 @@ Deine Tabs sind beim nächsten Öffnen der App wieder da.
 Wenn du dich zwischen Jobs entscheiden musst, stell sie nebeneinander. Zieh einen Tab oder eine Karte zum
 rechten Rand und leg sie auf „Ablegen, um nebeneinander zu öffnen“ ab. Bis zu drei Bereiche sind möglich, bei
 schmalem Fenster weniger. „Teilung aufheben“ im Rechtsklickmenü eines Tabs führt zurück zu einem.
+
+![Clip: Eine Karte wird aus der Liste an den rechten Rand gezogen, und die Bewerbung öffnet sich neben der Bewerbung, die schon offen ist.](clip:side-by-side)
 
 ## Eine Bewerbung finden {#find-an-application}
 

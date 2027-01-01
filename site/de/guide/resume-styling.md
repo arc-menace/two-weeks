@@ -49,6 +49,8 @@ Die App setzt Titel und Autor des PDFs. Alles andere daran, wie der Text aussieh
 - Text: Schriftarten, Größen, Schriftstärken, Farben und die Abstände von Absätzen und Aufzählungspunkten
 - Bilder: ein Logo oder Foto aus dem Ordner des Dokuments
 
+![Das Stil-Formular mit Einstellungen für Seite, Text, Überschriften und Kopfbereich, daneben das PDF, das sie ändern.](shot:style-form)
+
 Denk daran, wer einen Lebenslauf zuerst liest. Viele Unternehmen schicken Lebensläufe durch einen Parser, und
 Parser lesen eine einzelne Spalte mit echtem Text am zuverlässigsten. Spalten, Seitenleisten und Text in Bildern
 können durcheinander ankommen oder gar nicht. Die

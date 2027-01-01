@@ -81,6 +81,8 @@ Klicke in der Kopfzeile eines Markdown-Tabs auf die Schaltfläche mit dem Pfeil 
 das PDF des Dokuments daneben zu öffnen. Es aktualisiert sich nach jeder Änderung, auch nach ungespeicherten. So
 siehst du beim Tippen, wie eine Zeile umbricht oder eine Seite voll wird.
 
+![Clip: Ein Stichpunkt wird in das Markdown eines Lebenslaufs getippt, und das PDF daneben aktualisiert sich.](clip:edit-resume)
+
 Behalte die Schaltfläche für die Checks oben in der Vorschau im Auge. Sie nimmt die Warnfarbe an, wenn das
 Dokument länger ist als dein Seitenlimit, das 1 Seite beträgt, solange du es nicht änderst, oder wenn ein
 anderer Check warnt.
@@ -102,6 +104,8 @@ sind, zum Beispiel „6/6“, oder „5/6“ mit einem Warnsymbol, wenn du dir e
 die Liste über dem PDF zu öffnen, und behebe, was sie nennt. Beim nächsten Rendern laufen die Checks erneut. Bei
 einem Lebenslauf, der mit einer Bewerbung verknüpft ist, führt ein Check die Skills aus der Anzeige auf, die
 dein Lebenslauf nicht erwähnt.
+
+![Die Liste der Checks über dem PDF geöffnet, alle 11 bestanden.](shot:resume-checks)
 
 Unter [Worauf die Checks achten](#what-the-checks-look-for) steht die vollständige Liste.
 

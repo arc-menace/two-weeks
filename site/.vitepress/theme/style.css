@@ -730,6 +730,23 @@ button {
     background: var(--surface);
 }
 
+/* A guide screenshot or clip, one per theme (guidePictures.ts). `.only-dark` shows as a flex box, so
+   the picture is held to the top or it would stretch. */
+.prose .picture {
+    max-width: 100%;
+    vertical-align: top;
+}
+
+.prose .picture > * {
+    display: block;
+    align-self: flex-start;
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
 /* Fenced blocks come with the default theme's copy button and language label, which this theme
    doesn't use. Shiki writes both themes' colors as variables; pick as every other color is. */
 .prose [class*='language-'] > .copy,

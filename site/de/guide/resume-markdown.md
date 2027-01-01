@@ -172,7 +172,7 @@ zeigt drei Gruppen:
 - Die Schriftarten im Ordner `.fonts` in deinem Lebenslauf-Ordner. Jedes Dokument kann sie verwenden.
 - Die Schriftarten, die auf diesem Computer installiert sind, jeweils mit dem Hinweis „Von diesem Computer“.
 
-Um eine eigene Schriftdatei zu verwenden, klicke auf „Schriftart hinzufügen …“ und wähle eine `.ttf`- oder
+Um eine eigene Schriftdatei zu verwenden, klicke auf „Neue Schrift …“ und wähle eine `.ttf`- oder
 `.otf`-Datei.
 
 Wenn ein Dokument eine Schriftart nennt, die nicht verfügbar ist, entsteht das PDF trotzdem, mit der
@@ -286,8 +286,8 @@ verwenden kann, lässt es scheitern, und die Meldung nennt die Zeile, zum Beispi
 
 Beim Rendern werden die auf deinem Computer installierten Schriftarten nie direkt gelesen. Wenn du eine
 Schriftart mit dem Hinweis „Von diesem Computer“ wählst, kopiert die App ihre Dateien nach `.fonts` und schreibt
-dann den Schlüssel `font`. So behält das Dokument seine Schriftart auch auf einem anderen Computer. „Schriftart
-hinzufügen …“ macht dasselbe mit einer eigenen Datei.
+dann den Schlüssel `font`. So behält das Dokument seine Schriftart auch auf einem anderen Computer. „Neue
+Schrift …“ macht dasselbe mit einer eigenen Datei.
 
 ### So wird eine Vorlage gekennzeichnet {#how-a-template-is-marked}
 

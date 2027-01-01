@@ -40,6 +40,8 @@ La línea de tiempo es la historia de la postulación, desde que guardas la vaca
 contiene lo que aún está por venir, así que una entrevista del próximo martes va ahí en cuanto sepas la
 fecha. [Inicio](/es/guide/home) arma tu semana con estos eventos.
 
+![El final de una línea de tiempo: una entrevista, una oferta, una contraoferta, una oferta revisada y una fecha límite para responder, con botones para lo que sigue.](shot:timeline)
+
 1. Haz clic en “Agregar evento”.
 2. Elige un Estado, como Enviada o Entrevista. Es el único campo obligatorio.
 3. Pon la fecha. Agrega una hora y una duración si el evento las tiene. Un evento sin hora es de todo el
@@ -100,6 +102,8 @@ y siguen mostrando la última oferta de la empresa.
 En cuanto un evento tiene sueldo, aparece “Sueldo a lo largo del tiempo” debajo de la línea de tiempo. Pone lado a lado
 el sueldo base y el anual de la vacante y de cada evento, y marca tus contraofertas y el sueldo que muestra la tarjeta.
 
+![La tabla de sueldos: el sueldo base y el anual de la vacante, la oferta, tu contraoferta y la oferta revisada, en columnas.](shot:pay-over-time)
+
 Cuando aceptes, agrega un evento que cuente como Aceptada. Cuando ya ocurrió, una ventana te felicita
 y te ofrece “Terminar esta búsqueda de empleo”. Consulta [Aceptar una oferta](#accepting-an-offer).
 
@@ -123,6 +127,8 @@ Cuando tienes varias postulaciones en curso, una puntuación te ayuda a ordenarl
 contra”, ponle un título y dale un peso de 1 a 5. La puntuación es el peso de los pros menos
 el de los contras. Aparece en la tarjeta de la postulación, y la usa el orden Pros/contras de la página
 Postulaciones.
+
+![Cuatro pros y un contra con su peso, dos de los pros marcados como Auto, y una puntuación de +12.](shot:pros-and-cons)
 
 Los elementos con la insignia “Auto” vienen de las reglas que definiste en [Configuración](/es/guide/settings), como
 un pro para cada trabajo remoto. Se actualizan cuando cambia la regla o la postulación, y no se pueden editar

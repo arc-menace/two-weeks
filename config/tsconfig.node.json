@@ -59,6 +59,7 @@
         "../test/main/**/*.ts",
         "../test/shared/**/*.ts",
         "../test/e2e/**/*.ts",
+        "../test/guideShots/**/*.ts",
         "../test/packaged/**/*.ts"
     ]
 }

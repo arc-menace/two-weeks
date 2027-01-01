@@ -41,6 +41,7 @@
         "test:watch:smoke": "vitest --config config/vitest.config.mts --mode smoke",
         "test:coverage": "vitest run --config config/vitest.config.mts --coverage",
         "test:e2e": "node scripts/e2e-build.mts && playwright test --config config/playwright.config.ts",
+        "guide:shots": "node scripts/e2e-build.mts && playwright test --config config/playwright.shots.config.ts",
         "test:packaged": "playwright test --config config/playwright.packaged.config.ts",
         "test:mutation": "stryker run config/stryker.config.mjs",
         "render:probe": "tsx scripts/render-probe.ts"

@@ -18,6 +18,8 @@ listing open in your browser.
 4. Fix anything it got wrong. Leave "Status" on "Saved".
 5. Click Add.
 
+![Clip: a listing's link is pasted into the Add form, the app fills in the title, company and pay, and the new application opens in a tab.](clip:add-from-link)
+
 The job opens in a tab beside the list. Its timeline has one event so far, "Saved", dated today.
 
 Saving first is useful when you find jobs faster than you can apply to them. The "Saved only"
@@ -57,6 +59,8 @@ The event shows on Home's week board on its day, tinted while it is still ahead 
 
 After the interview's date passes, Home asks "Did this happen?" under "Waiting on you". Click "Yes".
 The application's status is now the interview, and that is what its card shows.
+
+![Four cards waiting for an answer: two offers to decide on, an interview that may have happened, and an application to follow up on.](shot:waiting-on-you)
 
 This step looks small, but the app reads your search from it. An application's status is its
 latest event that has happened, so your answer keeps the list, the filters and Home's numbers

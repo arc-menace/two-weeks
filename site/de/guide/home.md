@@ -32,6 +32,8 @@ Ereignisse mit diesem Datum, zum Beispiel Vorstellungsgespräche und Telefoninte
 du verschickt hast. Ereignisse, die noch vor dir liegen, sind farblich hinterlegt. Vergangene Tage behalten, was
 an ihnen war. So ist die Übersicht am Freitag ein Protokoll deiner Woche.
 
+![Die Wochenübersicht mit einer Spalte pro Tag: Angebote am Dienstag, Gespräche am Mittwoch und Freitag, der heutige Tag ist umrandet.](shot:week-board)
+
 Klicke auf einen beliebigen Eintrag, um die Bewerbung zu öffnen. Wenn du dich heute irgendwo bewirbst, klicke in
 der Spalte von heute auf „Hinzufügen“. Damit kommst du zu den Bewerbungen, wo sich das Fenster zum Hinzufügen
 schon geöffnet hat.
@@ -50,6 +52,8 @@ bleibt, bis du dich darum gekümmert hast. Es gibt drei Arten:
 3. „Nachfassen“ zeigt eine Bewerbung, um die es nach einem Vorstellungsgespräch eine Woche lang still war. Melde
    dich beim Unternehmen und klicke dann auf „Nachgefasst“. Damit kommt ein entsprechendes Ereignis auf die
    Zeitleiste der Bewerbung, und die Karte erscheint nur wieder, wenn noch eine Woche ohne Antwort vergeht.
+
+![Vier Karten, die auf eine Antwort warten: zwei Angebote zum Entscheiden, ein Gespräch, das vielleicht stattgefunden hat, und eine Bewerbung zum Nachfassen.](shot:waiting-on-you)
 
 Der Eintrag „Startseite“ in der Seitenleiste zeigt, wie viele Karten warten. So siehst du es von jeder Seite
 aus.
@@ -104,6 +108,8 @@ Bericht zur Jobsuche enthält](#what-the-work-search-report-includes) stehen die
 Der untere Teil der Seite fasst die ganze Suche zusammen: wie viele Bewerbungen du verschickt hast, wie viele zu
 Vorstellungsgesprächen und Angeboten geführt haben und bei wie vielen Unternehmen das war. Sobald du 5
 Bewerbungen verschickt hast, erscheinen darunter vier Diagramme. Jedes beantwortet eine andere Frage.
+
+![Die bisherige Suche in vier Bereichen: gesendete Bewerbungen pro Tag, Antwortquote, Gehaltsverteilung und gefragte Skills.](shot:search-so-far)
 
 - Aktivität: Bewerbe ich mich regelmäßig? Hier siehst du, wie viele Bewerbungen du an jedem Tag verschickt hast.
 - Antworten: Antworten die Unternehmen, und wie lange brauchen sie?
