@@ -443,6 +443,11 @@ in text, one-time pay and a lone weekly, monthly or daily figure (too often a st
 `parsePayText` runs over whole page text, so it skips ranges that are funding ("$50-$100 million"), side pay
 ("Referral bonus of $500 - $1,000") or a "401(k)", and prefers a range after a pay word, then one with a unit,
 over the first. "Up to $X" is a max with no min. Dots are thousands only for EUR and BRL.
+A listing with several regional ranges still fills one, and nothing judges whether it fits the job's place: the
+location is free text, and a wrong guess would hide the right range. `payNotes.ts` keeps the range's heading and
+the other ranges in the base pay's notes instead (sc-813). It takes only ranges close by and worded as pay, since
+a page also has deal sizes and related jobs' pay. A board's own figure (JSON-LD, Lever) gets the text's notes only
+when the text's best range is the same figure; otherwise the notes could be about another one.
 `payExtras.ts` reads bonus, equity, benefits and hours off prose (description, JSON-LD `jobBenefits` and
 `incentiveCompensation`). It names a kind only by unambiguous wording ("RSUs", never bare "equity", which is
 as often "pay equity"; lowercase "commission" so the EEOC doesn't match) and gives it a figure only across

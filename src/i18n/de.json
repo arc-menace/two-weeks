@@ -1989,6 +1989,13 @@
                 "resetNotice": "Der Versionsverlauf des Lebenslauf-Ordners war nicht lesbar und beginnt deshalb neu. Deine Dokumente wurden nicht geändert."
             }
         },
+        "listing": {
+            "payNotes": {
+                "labelled": "{label}: {range}",
+                "others": "Weitere Gehaltsspannen in der Anzeige: {ranges}",
+                "labelAndOthers": "{label}. Weitere Gehaltsspannen in der Anzeige: {ranges}"
+            }
+        },
         "render": {
             "documentTemplate": {
                 "settingsTooLarge": "template-settings.json ist zu groß",

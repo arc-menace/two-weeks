@@ -1989,6 +1989,13 @@
                 "resetNotice": "The resume folder's version history couldn't be read, so it started over. Your documents weren't changed."
             }
         },
+        "listing": {
+            "payNotes": {
+                "labelled": "{label}: {range}",
+                "others": "Other pay ranges in the listing: {ranges}",
+                "labelAndOthers": "{label}. Other pay ranges in the listing: {ranges}"
+            }
+        },
         "render": {
             "documentTemplate": {
                 "settingsTooLarge": "template-settings.json is too large",

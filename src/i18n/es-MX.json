@@ -1989,6 +1989,13 @@
                 "resetNotice": "No se pudo leer el historial de versiones de la carpeta de CV, así que el historial se reinició. Tus documentos no cambiaron."
             }
         },
+        "listing": {
+            "payNotes": {
+                "labelled": "{label}: {range}",
+                "others": "Otros rangos de pago en la vacante: {ranges}",
+                "labelAndOthers": "{label}. Otros rangos de pago en la vacante: {ranges}"
+            }
+        },
         "render": {
             "documentTemplate": {
                 "settingsTooLarge": "template-settings.json es demasiado grande",

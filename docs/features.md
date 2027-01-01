@@ -806,6 +806,13 @@ filters over the tabbed details panes. The header's view switch swaps both for a
   the details yourself, or paste the link to the same job on the company's own site.", with no spinner, Retry or
   "Read with AI", until the url changes. The url saves with Add. A pasted link on another site that redirects to
   LinkedIn shows the same once the redirect is seen, and LinkedIn isn't asked.
+- APPS-ADD-37: When a listing says what its base pay range is for, a read puts that in the Base pay row's
+  Notes, in the listing's words ("Ontario Pay Range"), which opens the row's details. With other pay ranges for the
+  same period nearby, the notes add "Other pay ranges in the listing: " and each one with its
+  heading ("All other states: $146,000–$206,000"), up to six. Which range is filled in doesn't change
+  (APPS-ADD-15), and a heading that only says it is pay ("Annual Salary") adds nothing. (sc-813)
+- APPS-ADD-38: A read description drops a "\n" that stands alone between paragraphs, as Lever's do; one inside
+  a sentence stays. (sc-813)
 
 ### Import from a spreadsheet
 
@@ -1598,6 +1605,9 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   link was found. Sites turned off in Settings' "Company links" are left out (Glassdoor's search
   link too); a saved Reviews url still shows. "Nothing found on Wikidata, a job board." lists sources
   that came back empty; one that couldn't be reached (offline, timeout, server error) isn't listed.
+- CO-46: A summary taken from the company's own about page gives each paragraph once, without the number of a
+  numbered list, and leaves out the text under a heading that is only an executive's job title ("CEO and
+  Co-Founder"). (sc-813)
 - CO-13: Contacts: everyone whose "Works at" is this company, by name, with photo or monogram, name,
   job title, "Prefers <method>" and their email, phone and profile url, the preferred one first.
   "None yet." when empty.

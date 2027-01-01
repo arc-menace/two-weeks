@@ -1,6 +1,6 @@
 // Reads what a company says about itself on its homepage and about page: meta tags, its
 // schema.org Organization, social links, and where its careers page and job board are.
-import type { HTMLElement } from 'node-html-parser'
+import { HTMLElement } from 'node-html-parser'
 import type { SiteProfile, SocialLinks, SocialNetwork } from '../../shared/companyProfile'
 import { cleanText, isObj, type Obj } from '../listing/normalize'
 import { cleanHtml, meta, parseHtml, structuredData } from '../listing/trimListingHtml'
@@ -172,12 +172,44 @@ function findPage(links: Anchor[], host: string, path: RegExp, text: RegExp): st
     return links.find((a) => text.test(a.text) && /^https?:/.test(a.href))?.href ?? null
 }
 
+const VICE_PRESIDENT = String.raw`(?:(?:senior |executive )?vice president|[se]?vp)`
+const ROLE = String.raw`(?:(?:co-?)?founder|c[etfo]o|chief (?:[a-z&]+ ){1,4}officer|chief (?:engineer|scientist|architect|of staff)|managing director|president|${VICE_PRESIDENT}(?: of [^.!?,]{1,60})?)`
+// A heading that is only a job title, as over a person's bio. Not "Our founder's story" or "A letter
+// from Jane Doe, CEO", whose text may well describe the company.
+const ROLE_HEADING = new RegExp(
+    String.raw`^${ROLE}(?:\s*(?:,|&|/|\band\b)\s*${ROLE})*(?:, [^.!?]{1,60})?$`,
+    'i',
+)
+
+/** A paragraph's or item's text, without a nested item's, which is read on its own. */
+function ownText(node: HTMLElement): string {
+    const parts = node.childNodes.map((child) => {
+        if (!(child instanceof HTMLElement)) return child.text
+        const tag = child.tagName?.toLowerCase()
+        if (tag === 'br' || tag === 'li') return ' '
+        return tag === 'p' ? ` ${ownText(child)} ` : ownText(child)
+    })
+    // A designed list writes its number beside the paragraph: `<li><span>1</span><p>…`.
+    const numbered = node.querySelector('p') && /^\s*\d{1,2}[.)]?\s*$/.test(parts[0] ?? '')
+    return (numbered ? parts.slice(1) : parts).join('')
+}
+
 /** The about page's prose: paragraphs long enough to be sentences, not nav or buttons. */
 function aboutText(root: HTMLElement, base: string): string | null {
     const html = cleanHtml(root.querySelector('main') ?? root.querySelector('body') ?? root, base)
+    let inBio = false
     const paragraphs = parseHtml(html)
-        .querySelectorAll('p, li')
-        .map((node) => node.text.replace(/\s+/g, ' ').trim())
+        .querySelectorAll('h1, h2, h3, h4, h5, h6, p, li')
+        .flatMap((node) => {
+            const text = ownText(node).replace(/\s+/g, ' ').trim()
+            if (!/^h\d$/i.test(node.tagName ?? '')) {
+                // Read with its item, so a list item of short paragraphs is long enough to keep.
+                const inItem = /^p$/i.test(node.tagName ?? '') && node.closest('li')
+                return inBio || inItem ? [] : [text]
+            }
+            inBio = ROLE_HEADING.test(text)
+            return []
+        })
         .filter((text) => text.length >= 80 && /[.!?]$/.test(text))
     let out = ''
     for (const paragraph of new Set(paragraphs)) {
