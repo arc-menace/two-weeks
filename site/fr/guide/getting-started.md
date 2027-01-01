@@ -48,8 +48,7 @@ plus tard, cliquez sur « Faire la visite » sous « Visite guidée » dans 
 
 <!-- covers NAV-1, NAV-2, NAV-8 -->
 
-La barre latérale liste les pages de l’application. Vous passerez l’essentiel de votre temps dans les deux
-premières.
+La barre latérale liste les pages de l’application.
 
 ![La page Accueil : en haut l’objectif et le tableau de la semaine, puis les fiches qui vous attendent, et en bas la recherche jusqu’ici.](shot:home)
 
