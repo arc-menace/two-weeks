@@ -4,14 +4,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import type { ApplicationDocument, ApplicationTracker, NavigatorFolder } from '../../../src/models'
 import {
+    applicationCards,
+    cardBases,
+    currentStatuses,
     matchesQuery,
-    navigatorCards,
     navigatorItems,
     navigatorRank,
     navigatorTemplates,
     otherDocuments,
     navigatorTree,
     parseNavigatorView,
+    shownCards,
     treeKeys,
     type NavigatorSort,
     type NavigatorView,
@@ -286,6 +289,20 @@ describe('navigatorRank', () => {
     })
 })
 
+// The navigator's two steps together: every card, then the ones the view shows.
+const navigatorCards = (
+    trackers: ApplicationTracker[],
+    links: ReturnType<typeof documentLinks>,
+    view: Parameters<typeof shownCards>[1],
+    options: Parameters<typeof currentStatuses>[1],
+) => shownCards(cardsOf(trackers, links, options), view)
+
+const cardsOf = (
+    trackers: ApplicationTracker[],
+    links: ReturnType<typeof documentLinks>,
+    options: Parameters<typeof currentStatuses>[1],
+) => applicationCards(cardBases(trackers, links), currentStatuses(trackers, options))
+
 describe('navigatorCards', () => {
     const options = { autoComplete: true, now }
     const view = (overrides: Partial<NavigatorView> = {}) => ({
@@ -417,6 +434,77 @@ describe('navigatorCards', () => {
             navigatorCards([t], documentLinks([first, copy], [t]), view(), options)[0].items[0]
                 .entry,
         ).toBe(first)
+    })
+
+    it("carries the application's current status, which the rank is read from", () => {
+        const applied = tracker({ status: 'applied' })
+        const cards = cardsOf([applied, tracker()], documentLinks([], []), options)
+        expect(cards.map((c) => c.status)).toEqual([applied.statuses[0], null])
+    })
+
+    it('makes a card for every application in the order given, whatever the view hides', () => {
+        const all = [tracker({ title: 'B', status: 'rejected' }), tracker({ title: 'A' })]
+        expect(titles(cardsOf(all, documentLinks([], []), options))).toEqual(['B', 'A'])
+    })
+
+    it('filters and sorts the cards it is given, without making them again or reordering them', () => {
+        const all = [tracker({ title: 'B' }), tracker({ title: 'A' }), tracker({ title: 'C' })]
+        const cards = cardsOf(all, documentLinks([], []), options)
+        const [match, ...rest] = shownCards(cards, view({ query: 'b' }))
+        expect(match).toBe(cards[0])
+        expect(rest).toEqual([])
+        expect(titles(shownCards(cards, view({ sort: 'name-desc' })))).toEqual(['C', 'B', 'A'])
+        expect(titles(cards)).toEqual(['B', 'A', 'C'])
+    })
+
+    describe('as the clock ticks', () => {
+        // An interview at noon on the 15th, logged before: done once the clock passes it.
+        const interview = () =>
+            buildApplicationTracker({
+                statuses: [
+                    buildApplicationTrackerStatus({
+                        objectCreated: LONG_AGO,
+                        kind: 'interview',
+                        eventDate: new Date(2026, 5, 15, 12),
+                        eventHasTime: true,
+                    }),
+                ],
+            })
+        const at = (hour: number, minute = 0) => ({
+            autoComplete: true,
+            now: new Date(2026, 5, 15, hour, minute),
+        })
+
+        it('keeps the statuses and every card when a tick completes no step', () => {
+            const trackers = [interview(), tracker({ status: 'applied' })]
+            const bases = cardBases(trackers, documentLinks([], []))
+            const before = currentStatuses(trackers, at(9))
+            const after = currentStatuses(trackers, at(9, 1), before)
+            expect(after).toBe(before)
+            const cards = applicationCards(bases, before)
+            const again = applicationCards(bases, after, cards)
+            expect(again.map((c, i) => c === cards[i])).toEqual([true, true])
+        })
+
+        it('changes only the card whose step completed', () => {
+            const trackers = [interview(), tracker({ status: 'applied' })]
+            const bases = cardBases(trackers, documentLinks([], []))
+            const before = currentStatuses(trackers, at(11, 59))
+            const after = currentStatuses(trackers, at(12), before)
+            expect(after).not.toBe(before)
+            const cards = applicationCards(bases, before)
+            const again = applicationCards(bases, after, cards)
+            expect(again.map((c, i) => c === cards[i])).toEqual([false, true])
+            expect([cards[0].status, again[0].status]).toEqual([null, trackers[0].statuses[0]])
+        })
+
+        it("makes a card again when the application's documents were read again", () => {
+            const trackers = [tracker()]
+            const statuses = currentStatuses(trackers, at(9))
+            const cards = applicationCards(cardBases(trackers, documentLinks([], [])), statuses)
+            const reread = cardBases(trackers, documentLinks([], []))
+            expect(applicationCards(reread, statuses, cards)[0]).not.toBe(cards[0])
+        })
     })
 })
 

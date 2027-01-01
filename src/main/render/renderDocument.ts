@@ -141,7 +141,8 @@ export function renderCacheKey(relativePath: string) {
 /**
  * Renders `content` (the editor's buffer) or, when null, the saved file.
  * Resolves null when a later call for the same document replaced this one.
- * Unless `force`, a cached PDF made from the same inputs comes back at once.
+ * Unless `force`, a cached PDF made from the same inputs comes back without a render:
+ * at once, or after the debounce for a call that replaced one.
  */
 export async function RenderDocument(
     relativePath: string,
@@ -181,42 +182,59 @@ export async function RenderDocument(
             reject(err instanceof Error ? err : new Error(String(err)))
         }
         const { signal } = entry.controller
-        const start = () => {
+        const hit = (cached: RenderedPdf): RenderResult => ({
+            ok: true,
+            durationMs: 0,
+            cached: true,
+            ...cached,
+        })
+        const start = (check: boolean) => {
             entry.timer = setTimeout(() => {
                 entry.timer = null
-                // A document deleted while open has no folder; its render fails on that.
-                DocumentFolderPath(relativePath)
-                    .catch(() => null)
-                    .then((folder) => render(source, key, signal, folder, [], true))
+                const cached = check ? reusable(relativePath, source, key, signal) : null
+                Promise.resolve(cached)
+                    .then((fresh) => {
+                        if (fresh) return hit(fresh)
+                        if (signal.aborted) return null
+                        // A document deleted while open has no folder; its render fails on that.
+                        return DocumentFolderPath(relativePath)
+                            .catch(() => null)
+                            .then((folder) => render(source, key, signal, folder, [], true))
+                    })
                     .then((result) => entry.settle(signal.aborted ? null : result), fail)
             }, debounceMs)
         }
         pending.set(key, entry)
-        if (force) return start()
-        reusable(relativePath, source, key).then((cached) => {
+        if (force) return start(false)
+        // Replacing a call is typing: its check waits out the debounce, so a keystroke reads no files.
+        if (previous) return start(true)
+        reusable(relativePath, source, key, signal).then((cached) => {
             if (signal.aborted) return
-            if (cached) entry.settle({ ok: true, durationMs: 0, cached: true, ...cached })
-            else start()
+            if (cached) entry.settle(hit(cached))
+            else start(false)
         }, fail)
     })
 }
 
 /** The cached PDF, when it was made from what a render now would read. */
-async function reusable(relativePath: string, source: string, key: string) {
+async function reusable(relativePath: string, source: string, key: string, signal: AbortSignal) {
     const folder = await DocumentFolderPath(relativePath).catch(() => null)
-    if (!folder) return null
-    const inputs = await documentInputs(source, folder, await fontPaths())
+    if (!folder || signal.aborted) return null
+    const fonts = await fontPaths()
+    if (signal.aborted) return null
+    const inputs = await documentInputs(source, folder, fonts, signal)
     const fresh = inputs && (await freshPdf(renderedPdfPath(key), inputs))
     if (fresh) lastGood.set(key, fresh)
     return fresh || null
 }
 
-function documentInputs(source: string, folder: string, fonts: string[]) {
+function documentInputs(source: string, folder: string, fonts: string[], signal?: AbortSignal) {
     const { templateFolder, tool } = getOptions()
     return inputsStamp({
         source,
         folder,
         fonts,
+        signal,
         files: [
             path.join(templateFolder, 'two-weeks.lua'),
             path.join(templateFolder, 'markdown-lines.lua'),

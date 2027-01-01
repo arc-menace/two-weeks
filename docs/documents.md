@@ -8,6 +8,8 @@ only the folders (`deviceSettings.resumeFolder`, null for `Documents/two weeks`,
 only the `documents:*Folder` channels write; a new path only ever comes from the dialog, or typed into the CLI (cli.md). A document's identity is the `id`
 in its YAML front matter, so links to it survive renames and moves outside the app; one without an id
 reads as a resume and gets one on its first save. Front matter that doesn't parse is saved untouched.
+`parseFrontMatter` hands back the same object for the same block (the last 16 read), because the editor's
+markers and forms each parsed it on every keystroke, mostly for edits below it. Callers only read it.
 
 **The store's state is one object behind one holder** (sc-683). The store is several modules (roots, files,
 listing, templates, the watchers; each file's header says which). Its options and watchers are a

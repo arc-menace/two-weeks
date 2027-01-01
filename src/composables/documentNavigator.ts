@@ -3,7 +3,12 @@
 // apart from the per-machine view state, which is in localStorage like the layout.
 import type { DocumentLinks } from './documentLinks'
 import { persisted, storedRecord } from './persisted'
-import type { ApplicationDocument, ApplicationTracker, NavigatorFolder } from '../models'
+import type {
+    ApplicationDocument,
+    ApplicationTracker,
+    ApplicationTrackerStatus,
+    NavigatorFolder,
+} from '../models'
 import {
     currentStatus,
     isClosed,
@@ -79,6 +84,8 @@ export type NavigatorCard = {
     /** Newest of the application's and its documents' changes. */
     updated: number
     rank: number
+    /** The application's current status, which `rank` is read from. */
+    status: ApplicationTrackerStatus | null
 }
 
 export function parseNavigatorView(stored: unknown): NavigatorView {
@@ -162,8 +169,8 @@ export function navigatorRank(kind: StatusKind | null, documentCount: number) {
 
 const CLOSED_RANK = 3
 
-/** Natural order, so "Resume 2" comes before "Resume 10". */
-const byName = (a: string, b: string) => compareText(NAME_ORDER)(a, b)
+/** Natural order, so "Resume 2" comes before "Resume 10". Called once per sort, not per pair. */
+const byName = () => compareText(NAME_ORDER)
 
 export const applicationName = (tracker: ApplicationTracker) =>
     tracker.jobListing.jobTitle.trim() || t('composables.documentNavigator.untitledApplication')
@@ -175,42 +182,87 @@ function compareBy<T>(
     updated: (item: T) => number,
     rank: (item: T) => number = () => 0,
 ) {
+    const names = byName()
     return (a: T, b: T) => {
-        if (sort === 'name-asc') return byName(name(a), name(b)) || updated(b) - updated(a)
-        if (sort === 'name-desc') return byName(name(b), name(a)) || updated(b) - updated(a)
+        if (sort === 'name-asc') return names(name(a), name(b)) || updated(b) - updated(a)
+        if (sort === 'name-desc') return names(name(b), name(a)) || updated(b) - updated(a)
         if (sort === 'needs-work') return rank(a) - rank(b) || updated(b) - updated(a)
-        return updated(b) - updated(a) || byName(name(a), name(b))
+        return updated(b) - updated(a) || names(name(a), name(b))
     }
 }
 
-/** The search's applications, filtered and sorted as the view says. */
-export function navigatorCards(
+/** A card before its status: the part neither the clock nor a search or sort changes. */
+export type NavigatorCardBase = Pick<NavigatorCard, 'tracker' | 'items' | 'updated'>
+
+/** Every application's documents and last change, in the trackers' order. */
+export function cardBases(
     trackers: readonly ApplicationTracker[],
     links: DocumentLinks,
-    view: Pick<NavigatorView, 'query' | 'onlyWithDocuments' | 'sort' | 'hideClosed'>,
-    { autoComplete, now }: { autoComplete: boolean; now: Date },
-): NavigatorCard[] {
-    return trackers
-        .filter((t) => matchesQuery(t, view.query))
-        .filter((t) => !view.onlyWithDocuments || t.documents.length > 0)
-        .map((tracker) => {
-            const items = navigatorItems(tracker, links)
-            const updated = Math.max(
-                lastUpdated(tracker),
-                ...items.map((i) => i.entry?.modified.getTime() ?? 0),
-            )
-            const kind = currentStatus(tracker.statuses, autoComplete, now)?.kind ?? null
-            return { tracker, items, updated, rank: navigatorRank(kind, items.length) }
-        })
-        .filter((card) => !view.hideClosed || card.rank !== CLOSED_RANK)
-        .sort(
-            compareBy<NavigatorCard>(
-                view.sort,
-                (c) => `${applicationName(c.tracker)} ${c.tracker.jobListing.company?.name ?? ''}`,
-                (c) => c.updated,
-                (c) => c.rank,
-            ),
+): NavigatorCardBase[] {
+    return trackers.map((tracker) => {
+        const items = navigatorItems(tracker, links)
+        const updated = Math.max(
+            lastUpdated(tracker),
+            ...items.map((i) => i.entry?.modified.getTime() ?? 0),
         )
+        return { tracker, items, updated }
+    })
+}
+
+export type CurrentStatuses = ReadonlyMap<string, ApplicationTrackerStatus | null>
+
+/** Each application's current status by tracker id; `previous` itself when none changed, so a clock tick that completes nothing changes nothing. */
+export function currentStatuses(
+    trackers: readonly ApplicationTracker[],
+    { autoComplete, now }: { autoComplete: boolean; now: Date },
+    previous?: CurrentStatuses,
+): CurrentStatuses {
+    const next = new Map(
+        trackers.map((t) => [t.id, currentStatus(t.statuses, autoComplete, now)] as const),
+    )
+    const same =
+        previous?.size === next.size &&
+        [...next].every(([id, status]) => previous.has(id) && previous.get(id) === status)
+    return same ? previous : next
+}
+
+/** The bases with their status and rank; a card of `previous` is kept when neither changed, so only a changed row redraws. */
+export function applicationCards(
+    bases: readonly NavigatorCardBase[],
+    statuses: CurrentStatuses,
+    previous: readonly NavigatorCard[] = [],
+): NavigatorCard[] {
+    const before = new Map(previous.map((card) => [card.tracker.id, card]))
+    return bases.map((base) => {
+        const status = statuses.get(base.tracker.id) ?? null
+        // Read each time, since the store may change a status's kind in place.
+        const rank = navigatorRank(status?.kind ?? null, base.items.length)
+        const kept = before.get(base.tracker.id)
+        // The same items array means the same base: `cardBases` makes a new one each time.
+        if (kept?.items === base.items && kept.status === status && kept.rank === rank) return kept
+        return { ...base, rank, status }
+    })
+}
+
+/** `cards` filtered and sorted as the view says. */
+export function shownCards(
+    cards: readonly NavigatorCard[],
+    view: Pick<NavigatorView, 'query' | 'onlyWithDocuments' | 'sort' | 'hideClosed'>,
+): NavigatorCard[] {
+    const shown = cards
+        .filter((c) => matchesQuery(c.tracker, view.query))
+        .filter((c) => !view.onlyWithDocuments || c.tracker.documents.length > 0)
+        .filter((c) => !view.hideClosed || c.rank !== CLOSED_RANK)
+    const company = (c: NavigatorCard) => c.tracker.jobListing.company?.name ?? ''
+    const names = new Map(shown.map((c) => [c, `${applicationName(c.tracker)} ${company(c)}`]))
+    return shown.sort(
+        compareBy<NavigatorCard>(
+            view.sort,
+            (c) => names.get(c)!,
+            (c) => c.updated,
+            (c) => c.rank,
+        ),
+    )
 }
 
 /** Documents and loose files that are not a template and that no application links; `links` spans every search. */
@@ -263,19 +315,24 @@ export function navigatorTree<T>(
     for (const item of items) {
         const id = folderOf(item)
         const at = id && live.has(id) ? id : null
-        itemsIn.set(at, [...(itemsIn.get(at) ?? []), item])
+        const list = itemsIn.get(at)
+        if (list) list.push(item)
+        else itemsIn.set(at, [item])
     }
     const childrenOf = new Map<string | null, NavigatorFolder[]>()
     for (const f of folders) {
         const parent = f.parentId && live.has(f.parentId) ? f.parentId : null
-        childrenOf.set(parent, [...(childrenOf.get(parent) ?? []), f])
+        const list = childrenOf.get(parent)
+        if (list) list.push(f)
+        else childrenOf.set(parent, [f])
     }
     const order = sort === 'name-desc' ? -1 : 1
+    const names = byName()
     const seen = new Set<string>()
     const level = (id: string | null, depth: number): NavigatorTreeLevel<T> => {
         const subfolders = (childrenOf.get(id) ?? [])
             .filter((f) => !seen.has(f.id) && seen.add(f.id))
-            .sort((a, b) => order * byName(a.name, b.name))
+            .sort((a, b) => order * names(a.name, b.name))
             .map((folder): NavigatorFolderNode<T> => ({
                 folder,
                 depth,

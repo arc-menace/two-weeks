@@ -594,7 +594,8 @@ export type IpcContract = {
     'documents:removeFolder': (path: string) => Promise<ResumeFolderChange>
     /** Renders `content` (the editor's buffer), or the saved file when null, after an
      *  800ms debounce. Null when a later call for the same document replaced it. Unless
-     *  `force`, a cached PDF made from the same inputs comes back at once (sc-272). */
+     *  `force`, a cached PDF made from the same inputs comes back without a render (sc-272):
+     *  at once, or after the debounce when the call replaced one. */
     'documents:render': (
         path: string,
         content: string | null,

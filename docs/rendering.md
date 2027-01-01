@@ -72,7 +72,10 @@ fields reach the template as pandoc metadata.
   file name, so sc-317's `style.typ` counts with no change here), the font folders, the Lua filter and the
   tool binaries (a tool or app update changes them). The sidecar is removed before the PDF is replaced and
   written after, so a crash between can't vouch for the wrong PDF; a failed render leaves both, still true
-  of each other. The check runs before the debounce, so a hit is instant. Stamps rather than content
+  of each other. A call with nothing waiting (opening a tab) checks before the debounce, so a hit is instant.
+  One that replaces a waiting or running call (typing) checks after it, and a replaced check stops between
+  files: checked first, every keystroke walked the document and font folders in main. So undoing back to the
+  rendered text reads "Unchanged" a debounce later, not at once. Stamps rather than content
   hashes since the folder may hold images; a touch with no change re-renders once. "Rerender" passes
   `force`, the escape hatch if a stamp is ever wrong. The sweep removes a stamp with its PDF.
 - Template thumbnails (sc-303) are the template's PDF from the same cache, through `documents:templatePreview`:

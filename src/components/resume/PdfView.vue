@@ -5,6 +5,7 @@
         ref="scroller"
         class="bg-card h-full overflow-auto [scrollbar-gutter:stable]"
         @wheel="onWheel"
+        @scroll.passive="onScroll"
     >
         <div ref="pages" class="flex w-fit min-w-full flex-col items-center gap-3 p-3"></div>
     </div>
@@ -13,7 +14,8 @@
 <script setup lang="ts">
 // Draws a PDF's pages to canvases with pdf.js, with its web links laid over them. New bytes for the same `viewKey`
 // are drawn off screen and swapped in at the same scroll offset, so a re-render
-// doesn't jump back to page 1. Scroll is kept per key while the view lives. Mod+scroll (or a
+// doesn't jump back to page 1. Scroll is kept per key while the view lives. A view with no width
+// (its tab is hidden) draws nothing until it shows. Mod+scroll (or a
 // pinch, which arrives as a Ctrl wheel) zooms on top of the fit: the pages stretch at once and
 // redraw sharp once the wheel stops, keeping the spot under the pointer.
 import { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
@@ -49,6 +51,10 @@ let zoomBy = scale.value
 let drawnScale = zoomBy
 /** The document `zoomBy` was set for; unlike `shownKey`, an empty view doesn't clear it. */
 let zoomKey: string | null = null
+/** What came while the view had no width, owed when it shows: new bytes, or only a new fit or zoom. */
+let stale: 'data' | 'fit' | null = null
+/** The observer last saw no width. */
+let hidden = false
 
 /** `point`: the spot at `left`/`top` in the view, as fractions of the content, stays put. */
 type Keep =
@@ -75,6 +81,9 @@ function failed(gen: number, err: unknown, stage: 'open' | 'draw') {
 
 async function load() {
     const gen = ++generation
+    // A hidden tab's body has no size, and pages fitted to none would be swapped in.
+    stale = scroller.value?.clientWidth ? null : 'data'
+    if (stale) return
     loadingGen = gen
     try {
         await loadAs(gen)
@@ -131,6 +140,11 @@ function clear() {
 async function draw(doc: PDFDocumentProxy, gen: number, keep: Keep): Promise<boolean> {
     const el = scroller.value
     if (!el) return false
+    // Hidden since the load began, or for a redraw.
+    if (!el.clientWidth) {
+        stale ??= doc === pdf ? 'fit' : 'data'
+        return false
+    }
     const width = Math.max(el.clientWidth - PADDING * 2, 50)
     // Not clientHeight: a horizontal bar would shrink a zoomed page until the bar goes, then loop.
     const height = Math.max(el.offsetHeight - PADDING * 2, 50)
@@ -220,6 +234,12 @@ function onWheel(event: WheelEvent) {
     zoomTimer = setTimeout(() => redraw(pointAt(el, left, top)), ZOOM_DELAY_MS)
 }
 
+// A hidden view reads 0, so the offset is kept as it moves rather than read when it is needed.
+function onScroll() {
+    const el = scroller.value
+    if (!hidden && el?.clientWidth && shownKey) scrollByKey.set(shownKey, el.scrollTop)
+}
+
 // target=_blank hands the url to the window's open handler, which opens it in the browser.
 function linkElement(link: PdfLinkArea) {
     const a = document.createElement('a')
@@ -255,12 +275,31 @@ function redraw(keep?: Keep) {
 let resizeTimer: ReturnType<typeof setTimeout> | null = null
 let lastSize = ''
 const observer = new ResizeObserver(([entry]) => {
+    // No width is a hidden tab, not a new size: `lastSize` stays, so showing it again redraws nothing.
+    if (!Math.round(entry.contentRect.width)) return void (hidden = true)
+    if (hidden) shownAgain()
     const size = `${Math.round(entry.contentRect.width)}x${Math.round(entry.contentRect.height)}`
+    if (stale) {
+        // The pages it has at another fit keep their spot by ratio, as a redraw while shown does.
+        const redrawn = stale === 'fit' && pdf
+        stale = null
+        lastSize = size
+        if (resizeTimer) clearTimeout(resizeTimer)
+        return redrawn ? redraw() : void load()
+    }
     if (size === lastSize) return
     lastSize = size
     if (resizeTimer) clearTimeout(resizeTimer)
     resizeTimer = setTimeout(() => redraw(), RESIZE_DELAY_MS)
 })
+
+/** Back from hidden with the pages it had: the offset may not have come back with them. */
+function shownAgain() {
+    hidden = false
+    const el = scroller.value
+    const top = shownKey === null ? undefined : scrollByKey.get(shownKey)
+    if (el && top !== undefined && el.scrollTop !== top) el.scrollTop = top
+}
 
 watch(() => [props.data, props.viewKey], load)
 watch(

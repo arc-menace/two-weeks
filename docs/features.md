@@ -2364,6 +2364,9 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   restarts (per machine).
 - RES-383: At any pane size the preview settles on one page size, never flickering between having scrollbars
   and not. At 100%, a one-page PDF that fits the pane shows none, and "Fit page" shows none for one page.
+- RES-403: Switching to another tab of the pane and back shows a PDF tab as it was left: the same pages at
+  the same scroll position, with no smaller pages showing first. A render that finishes while the tab is
+  behind another is drawn when the tab shows again, at that scroll position.
 - RES-376: Ctrl+scroll over the preview (⌘+scroll or a pinch on macOS) zooms it in or out from the fit,
   between 25% and 400%, keeping the spot under the pointer in place, instead of zooming the window.
   Before "Fit width" are "Zoom out" and "Zoom in" buttons (tooltips "Zoom out" / "Zoom in") with the
@@ -2643,8 +2646,9 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
 - RES-98: Opening a document whose saved text, folder files, fonts and the app's render setup are unchanged
   since its last render (in this or an earlier session, including tabs restored at launch) shows that PDF
   at once without rendering, with "Unchanged since last render" at the bottom right of the preview in
-  place of "Rendered in N ms". The same applies to an outside touch that changes nothing. "Rerender"
-  always renders (RES-25).
+  place of "Rendered in N ms". The same applies to an outside touch that changes nothing. Text typed or
+  undone back to what was last rendered shows "Unchanged since last render" too, after the render delay.
+  "Rerender" always renders (RES-25).
 - RES-99: With "Auto-render" off, saving a document that shows "Out of date" renders it.
 - RES-100: The template picker shows each template as a card with the first page of its saved
   `document.md` rendered with its template, and its name (as in RES-45) under it. The default's card is
