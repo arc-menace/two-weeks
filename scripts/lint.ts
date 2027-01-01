@@ -4,12 +4,18 @@
 // after one rechecks against a changed program; mixed in with web's .ts files the run took 4 minutes, not 1.
 // Extra arguments (`-- --fix`) go to every run; for one file, `npx eslint <file>`.
 import { spawn } from 'node:child_process'
+import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const ESLINT = path.join(ROOT, 'node_modules', 'eslint', 'bin', 'eslint.js')
+// Resolved as Node would: a worktree without its own node_modules uses the main checkout's (sc-722)
+const ESLINT = path.join(
+    path.dirname(createRequire(import.meta.url).resolve('eslint/package.json')),
+    'bin',
+    'eslint.js',
+)
 
 // typed lint's project service puts a file in both programs (src/shared, src/models) in node, the first reference
 const nodeConfig = ts.readConfigFile(
