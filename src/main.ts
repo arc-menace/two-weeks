@@ -143,7 +143,9 @@ if (started) {
 // contend for the write lock, and each would hold its own stale view of data
 // the other had already changed. The loser quits; the winner gets told about
 // it via 'second-instance' below and surfaces the window that already exists.
-const isPrimaryInstance = app.requestSingleInstanceLock()
+// An installer's hook never asks: holding the lock would make the app the installer starts next quit, and
+// losing it would bring the open window forward (sc-183).
+const isPrimaryInstance = !started && app.requestSingleInstanceLock()
 if (!isPrimaryInstance) {
     app.quit()
 } else {
@@ -170,7 +172,7 @@ if (!isPrimaryInstance) {
     })
 }
 
-// A losing instance never leaves booting, so it opens no window and records no exit.
+// A losing instance or an installer's hook never leaves booting, so it opens no window and records no exit.
 const lifecycle = createLifecycle({ windowWanted: !launchedByCli })
 
 function openWindow() {
@@ -341,8 +343,8 @@ async function bootstrap() {
 // Fired once Electron has finished initialization; some APIs are only usable
 // after this point.
 app.on('ready', () => {
-    // app.quit() above is not guaranteed to land before 'ready' fires, and a
-    // losing instance must never touch the database.
+    // app.quit() above is not guaranteed to land before 'ready' fires, and neither a
+    // losing instance nor an installer's hook may touch the database.
     if (!isPrimaryInstance) return
     // app.getLocale() is only reliable once ready. English until bootstrap() has read the user's language
     initLocale(app.getLocale())
