@@ -32,6 +32,7 @@
         "startFailed": {
             "title": "two weeks could not start",
             "detail": "The database could not be prepared.\n\n{error}",
+            "newerData": "Your data was updated by a newer version of two weeks, and this version can't open it. Nothing was changed. Get the newest version here: {url}",
             "updateFailed": "Your data could not be updated for this version, so it was left as it was. A newer version may fix this: {url}\n\nA backup is at:\n{backup}\n\n{error}",
             "restoreFailed": "The backup could not be put in place, and your data from before could not be put back. Open two weeks again to retry.\n\nYour data from before the restore is at:\n{backup}\n\n{error}",
             "showBackup": "Show backup",

@@ -3895,6 +3895,10 @@ All controls write immediately unless they have their own Save.
   as it was, and the app opens on it. If the undo fails too, the app doesn't open, the dialog has the backup
   of the replaced data, and the next start tries again. It doesn't open either while another program keeps it
   from reading whether a restore is waiting: "two weeks could not start" gives the error.
+- SET-137: (sc-788) On data a newer version has updated, as after installing an older version over it, the app
+  doesn't open: "two weeks could not start" says "Your data was updated by a newer version of two weeks, and
+  this version can't open it. Nothing was changed. Get the newest version here:" with the releases page's
+  address. The data, its backups and a restore waiting for the next start stay as they were.
 - SET-114: Data > "App log" > "Open log folder" opens the folder holding `main.log` (DEV-6). If it can't,
   "Couldn't open the log folder." shows in red.
 - SET-115: Data > "Export data" > "Export…" opens "Export data": checkboxes "Applications", "Companies" and

@@ -2660,7 +2660,7 @@ says so.
 ### T-SET-15: Data: import, export, backup, old AI conversations, usage data
 
 **Manual:** [ ] · **Automated UI:** Partial — DataSettings.test.ts (backup and restore only), DataExportDialog.test.ts
-**Covers:** SET-24, SET-47, SET-80–82, SET-105–109, SET-115–119
+**Covers:** SET-24, SET-47, SET-80–82, SET-105–109, SET-115–119, SET-137
 **Setup:** some AI interviews / kept AI chats, one untouched for 30+ days (back-date the system clock or edit `updatedAt` in `npm run db:studio`).
 
 - [ ] "Data" > "Import applications" > "Import applications…" → the import dialog opens (APPS-IMP-1); Escape closes it.
@@ -2671,6 +2671,7 @@ says so.
 - [ ] Again with unsaved edits in a resume tab, and keep them at the quit's prompt → the app stays open; quit and relaunch → nothing was restored.
 - [ ] Restore any other zip → "That file isn't a two weeks backup, or it's damaged."
 - [ ] Add a folder `drizzle/20990101000000_broken/` with a `migration.sql` of `ALTER TABLE missing ADD COLUMN x text` and start → "two weeks could not start" with the backup's path; "Show backup" shows it. Remove the folder → starts with everything there.
+- [ ] On a copy of a profile, change that folder's SQL to `CREATE TABLE newer (id text)`, start once, quit, remove the folder and start → "two weeks could not start" says a newer version updated the data and gives the releases page; `backups/` is as it was. Put the folder back → starts.
 - [ ] "Old AI conversations" > "Delete old conversations" → popover "Delete AI conversations not touched in 30 days?" with "Delete"/"Cancel". Cancel → nothing. Delete → "Deleted 1 conversation." (or N); the old interview/chat is gone, newer ones and a running one stay. Again → "No conversations were older than 30 days."
 - [ ] Last row "Share anonymous usage data" with the onboarding text minus its last sentence; on unless it was turned off in onboarding. Turn it off and on again, open onboarding from the Dev page → its switch shows on; turn it off there → Settings shows off.
 - [ ] (needs a build with `TWOWEEKS_CRASH_KEY`/`TWOWEEKS_USAGE_KEY` and access to the Sentry/Aptabase projects) Off: provoke an error and add an application → nothing arrives. On: add an application with url `https://acme.greenhouse.io/jobs/1` → "listing added" with `greenhouse.io`; one without a url → `none`; a spreadsheet import → nothing. Errors from before turning it on never arrive. Turning it off stops sends at once.

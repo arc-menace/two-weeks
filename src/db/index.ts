@@ -56,13 +56,16 @@ export async function withDbFile<T>(file: string, use: (db: Db) => Promise<T>): 
 export const migrateFile = (file: string, migrationsFolder: string) =>
     withDbFile(file, (db) => migrate(db, { migrationsFolder }))
 
+/** Drizzle's own table, read here and by the check before the database opens (migrationBackup.ts). */
+export const HAS_MIGRATIONS_SQL =
+    "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = '__drizzle_migrations'"
+export const MIGRATION_NAMES_SQL = 'SELECT name FROM __drizzle_migrations'
+
 /** The names of the migrations a database has had; empty for a new one. */
 export async function appliedMigrations(client: Pick<Client, 'execute'> = fullDb().$client) {
-    const { rows: tables } = await client.execute(
-        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = '__drizzle_migrations'",
-    )
+    const { rows: tables } = await client.execute(HAS_MIGRATIONS_SQL)
     if (!tables.length) return []
-    const { rows } = await client.execute('SELECT name FROM __drizzle_migrations')
+    const { rows } = await client.execute(MIGRATION_NAMES_SQL)
     return rows.map((row) => row.name as string)
 }
 
