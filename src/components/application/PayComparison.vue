@@ -9,7 +9,7 @@
                     <tr>
                         <td></td>
                         <th v-for="stage in columns" :key="stage.key" scope="col">
-                            <span class="block truncate font-medium" :title="stage.label">
+                            <span class="block max-w-40 truncate font-medium" :title="stage.label">
                                 {{ stage.label }}
                             </span>
                             <span class="text-ink-faint block text-xs font-normal">
@@ -95,7 +95,6 @@ const columns = computed(() => {
 }
 
 .tw-compare thead th {
-    max-width: 10rem;
     vertical-align: bottom;
 }
 

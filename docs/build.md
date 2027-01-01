@@ -176,6 +176,8 @@ end-to-end tests do, fills it with the marketing seed plus `test/guideShots/data
 10 minutes; `npm run guide:shots -- --project=en-light -g company` takes one.
 - `shots.spec.ts` and `clips.spec.ts` are the list: each `take('name')` has its page, window size and clicks
   above it. None is a manual shot; the splash and the native window frame, which it can't capture, aren't shown.
+- `whole(part)` fails when a part scrolls sideways, for one that must be pictured in full in every language
+  (the pay table). The timeline scrolls by design, so it isn't a rule for every picture.
 - Run it when a pictured page looks different, and look at the result before committing. CI doesn't: the files
   would differ with each machine's fonts.
 - A page names a picture as `![what it shows](shot:home)` or `(clip:edit-resume)`, and

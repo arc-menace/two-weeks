@@ -183,6 +183,24 @@ export class Shots {
         await touchable()
     }
 
+    /** `part`, or an error when something in it scrolls sideways and would be pictured cut off. */
+    async whole(part: Locator) {
+        const cut = await part.evaluate((el) => {
+            type Box = { scrollWidth: number; clientWidth: number }
+            const view = globalThis as unknown as {
+                getComputedStyle(box: Box): { overflowX: string }
+            }
+            const root = el as unknown as { querySelectorAll(selector: string): Iterable<Box> }
+            return [...root.querySelectorAll('*')].some(
+                (box) =>
+                    box.scrollWidth > box.clientWidth &&
+                    ['auto', 'scroll'].includes(view.getComputedStyle(box).overflowX),
+            )
+        })
+        if (cut) throw new Error(`Scrolls sideways, so it would be cut off: ${String(part)}`)
+        return part
+    }
+
     /** Animations over, fonts and pictures in. */
     async settled() {
         await this.page.evaluate(`(async () => {

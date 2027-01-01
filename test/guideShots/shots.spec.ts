@@ -30,9 +30,14 @@ test('an offer', async ({ shots }) => {
     await shots.resize({ width: 2000, height: 2000 })
     const details = await shots.openApplication('Staff Software Engineer, Payments Platform')
     await shots.take('timeline', [details.locator('[data-tour="application-timeline"]:visible')])
+    // One column, which leaves the pay table the most room: money is longer in some languages
+    await shots.resize({ width: 1600, height: 2000 })
     await shots.take('pay-over-time', [
-        details.getByRole('region', { name: t('application.payComparison.label') }),
+        await shots.whole(
+            details.getByRole('region', { name: t('application.payComparison.label') }),
+        ),
     ])
+    await shots.resize({ width: 2000, height: 2000 })
     await shots.take('pros-and-cons', [shots.section(t('application.prosConsSection.title'))])
 })
 
