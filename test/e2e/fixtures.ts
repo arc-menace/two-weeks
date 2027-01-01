@@ -13,6 +13,8 @@ export { expect } from '@playwright/test'
 export type Site = {
     /** Serves `body` at `path` and returns its url. Any other path is a 404. */
     serve(path: string, body: string): string
+    /** Every path asked for so far, in order. */
+    requests: string[]
 }
 
 export const test = base.extend<{ start: Start; userData: string; app: TestApp; site: Site }>({
@@ -41,6 +43,8 @@ export const test = base.extend<{ start: Start; userData: string; app: TestApp; 
                 // can't be drawn must not hide why the test failed, nor skip the cleanup below
                 const picture = path.join(userData, 'window.png')
                 await app.screenshot(picture).catch(() => null)
+                // Or the quit waits on the box about edits the failed test left unsaved, and hides why it failed
+                if (!passed) await app.answerUnsavedOnClose('discard').catch(() => null)
                 let quitClean = false
                 try {
                     await app.finish()
@@ -63,7 +67,9 @@ export const test = base.extend<{ start: Start; userData: string; app: TestApp; 
     // eslint-disable-next-line no-empty-pattern -- as above
     site: async ({}, use) => {
         const pages = new Map<string, string>()
+        const requests: string[] = []
         const server = createServer((req, res) => {
+            requests.push(req.url ?? '')
             const body = pages.get(req.url ?? '')
             res.writeHead(body === undefined ? 404 : 200, {
                 'content-type': 'text/html; charset=utf-8',
@@ -73,6 +79,7 @@ export const test = base.extend<{ start: Start; userData: string; app: TestApp; 
         await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
         const { port } = server.address() as AddressInfo
         await use({
+            requests,
             serve(page, body) {
                 pages.set(page, body)
                 return `http://127.0.0.1:${port}${page}`
