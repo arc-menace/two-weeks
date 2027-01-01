@@ -36,20 +36,12 @@
 // The applications of the current job search, as a list beside their details or as a board.
 // Only one of the two is mounted, so an application's details never exist twice with one draft
 // each; what both need (adding, importing, leaving) lives here.
-import {
-    computed,
-    defineAsyncComponent,
-    onBeforeUnmount,
-    onMounted,
-    ref,
-    useTemplateRef,
-    watch,
-    type Ref,
-} from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch, type Ref } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
 import ApplicationBoardView from '../components/application/ApplicationBoardView.vue'
 import ApplicationListView from '../components/application/ApplicationListView.vue'
 import FinishedSearchDialog from '../components/application/FinishedSearchDialog.vue'
+import ImportApplicationsModal from '../components/application/ImportApplicationsModal.vue'
 import NewApplicationModal from '../components/application/NewApplicationModal.vue'
 import { applicationsView, type ApplicationsView } from '../composables/applicationsView'
 import { setLeaveGuard } from '../composables/leaveGuard'
@@ -62,11 +54,6 @@ const applicationStore = useApplicationStore()
 const tabStore = useTabStore()
 const adding = ref(false)
 const importing = ref(false)
-
-// Its own chunk: the wizard is as much code as the page, and most visits never open it.
-const ImportApplicationsModal = defineAsyncComponent(
-    () => import('../components/application/ImportApplicationsModal.vue'),
-)
 
 /** True from the first time `open` is. Set as it changes, so the dialog mounts already open. */
 function everOpen(open: Ref<boolean>) {

@@ -366,7 +366,8 @@ within the minute shown is skipped, and what reads the time (the filtered list, 
 and counts, a timeline's steps) hands back its old value when the new one is the same, so only a card whose text
 changed is redrawn. The list and the sort score through `prosConsWeighed`, which skips the titles. The Add and
 Import dialogs are built when first opened and then kept, not unmounted on close, so a close never cuts their
-own closing short; Import is its own chunk.
+own closing short. Import stays in the page's chunk: Settings imports it too, so a chunk of its own saved little
+and a failed load would have left the Import button dead.
 
 **Favorites are a flag on the tracker, not a rating.** A 1-5 interest scale was planned (sc-49) and dropped
 for a star the list can filter to. It has its own channel, `applicationTracker:setFavorite`, which skips
