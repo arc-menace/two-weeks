@@ -1931,8 +1931,9 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
 - JRN-AI-1: The new-experience card shows "Interview me" ("Continue interview" once started). It is
   hidden with AI features off.
 - JRN-AI-2: The dialog picks a Model from the AI provider's list (Claude Code: Haiku, Sonnet default,
-  Opus, each its family's latest model; Antigravity: what `agy models` lists, with Gemini 3.8 Flash as one
-  model, the default; Codex: what it lists, with its own default model as the default; GitHub Copilot:
+  Opus, each its family's latest model; Antigravity: what `agy models` lists, a model's thinking levels
+  (XHigh included) as one model, with Gemini 3.8 Flash as the default, or the first listed when it isn't
+  there, and Max runs XHigh where the model has it (sc-735); Codex: what it lists, with its own default model as the default; GitHub Copilot:
   "Auto" only) and Thinking (low default, medium, high, max; hidden for a model or provider
   without it, such as Haiku or GitHub Copilot). The choice is saved and kept across launches.
 - JRN-AI-3: "Start interview" starts it with what the form already holds, which is also where the

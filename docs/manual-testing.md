@@ -1556,7 +1556,7 @@ covers AI off, signed out and a provider that can't list its models.
 - [ ] Model lists Haiku, Sonnet (default), Opus; Thinking lists Low (default), Medium, High, Max; pick Haiku → Thinking hides.
 - [ ] Pick Opus / High, close, quit, relaunch, reopen → Opus / High kept.
 - [ ] Open "Import from resume" → same Model and Thinking as the interview; change to Sonnet / Medium there → the interview dialog shows Sonnet / Medium.
-- [ ] Switch AI provider to Antigravity (SET-26) → intro names "Antigravity"; Model shows `agy models`' list with Gemini 3.8 Flash as default.
+- [ ] Switch AI provider to Antigravity (SET-26) → intro names "Antigravity"; Model shows `agy models`' list, each Gemini once (no separate "(XHigh)"), with Gemini 3.8 Flash as default, or the first listed if it's gone.
 - [ ] Make `agy models` fail (e.g. offline / signed out of agy) and relaunch → interview shows "Couldn't list Antigravity's models." with "Try again" in place of Model and Thinking; "Start interview" disabled.
 - [ ] Same in "Import from resume" → "Read resume" disabled even with a file read.
 - [ ] Fix it, click "Try again" → pickers return, start and read enabled. Switch back to Claude Code.
