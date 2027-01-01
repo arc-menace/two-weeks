@@ -24,28 +24,32 @@
             />
 
             <!-- A manual popover like SelectField's, so a card or modal can't clip it. -->
-            <ul
-                :id="`${id}-list`"
-                ref="list"
-                popover="manual"
-                role="listbox"
-                class="tw-combo-list bg-paper border-line rounded-card shadow-card m-0 max-h-64 list-none overflow-y-auto border-[1px] border-solid p-1"
-                :style="{ positionAnchor: anchorName }"
-            >
-                <li
-                    v-for="(option, index) in shown"
-                    :id="`${id}-option-${index}`"
-                    :key="option"
-                    role="option"
-                    :aria-selected="option === model"
-                    class="text-ink cursor-pointer truncate rounded-md px-2 py-1.5 text-sm"
-                    :class="index === active ? 'bg-brand-50' : ''"
-                    @mousedown.prevent="choose(option)"
-                    @mouseenter="active = index"
+            <Transition name="tw-pop">
+                <ul
+                    v-if="listShown"
+                    :id="`${id}-list`"
+                    ref="list"
+                    popover="manual"
+                    role="listbox"
+                    class="tw-pop tw-combo-list bg-paper border-line rounded-card shadow-card m-0 max-h-64 list-none overflow-y-auto border-[1px] border-solid p-1"
+                    :style="{ positionAnchor: anchorName }"
+                    @beforetoggle="markPopoverSide"
                 >
-                    {{ option }}
-                </li>
-            </ul>
+                    <li
+                        v-for="(option, index) in shown"
+                        :id="`${id}-option-${index}`"
+                        :key="option"
+                        role="option"
+                        :aria-selected="option === model"
+                        class="text-ink cursor-pointer truncate rounded-md px-2 py-1.5 text-sm"
+                        :class="index === active ? 'bg-brand-50' : ''"
+                        @mousedown.prevent="choose(option)"
+                        @mouseenter="active = index"
+                    >
+                        {{ option }}
+                    </li>
+                </ul>
+            </Transition>
         </div>
     </div>
 </template>
@@ -53,7 +57,9 @@
 <script setup lang="ts">
 // Free text with suggestions: the list offers, the field takes whatever is typed.
 // SelectField is the one for a fixed set of choices.
-import { computed, nextTick, onBeforeUnmount, ref, useId, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
+
+import { markPopoverSide } from '../../composables/popoverSide'
 
 const props = defineProps<{
     id: string
@@ -78,14 +84,9 @@ const shown = computed(() => {
         : props.suggestions
 })
 
-// jsdom has no popover API.
-function sync() {
-    const el = list.value
-    const want = open.value && shown.value.length > 0
-    if (want && !el?.matches?.(':popover-open')) el?.showPopover?.()
-    if (!want && el?.matches?.(':popover-open')) el.hidePopover()
-}
-watch([open, shown], () => void nextTick(sync))
+const listShown = computed(() => open.value && shown.value.length > 0)
+// Mounted by the v-if, then lifted into the top layer. jsdom has no popover API.
+watch(listShown, (now) => now && list.value?.showPopover?.(), { flush: 'post' })
 
 function show(typed: boolean) {
     if (typed || !open.value) active.value = null
@@ -131,10 +132,6 @@ function onKeydown(event: KeyboardEvent) {
         hide()
     }
 }
-
-onBeforeUnmount(() => {
-    if (list.value?.matches?.(':popover-open')) list.value.hidePopover()
-})
 </script>
 
 <style scoped>

@@ -1,5 +1,5 @@
-// Every translation but English. Imported by the app's entry points only: the site shares modules that
-// read the English catalog, and must not ship the rest (docs/i18n.md).
+// Every translation but English, for main, the harness and tests. Not the window, which loads one
+// (loadTranslation.ts), nor the site, which shares modules that read the English catalog (docs/i18n.md).
 import de from './de.json'
 import esMX from './es-MX.json'
 import fr from './fr.json'

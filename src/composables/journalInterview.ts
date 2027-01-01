@@ -12,10 +12,11 @@ import {
     type InterviewWorkingCopy,
     type SavedInterview,
 } from '../shared/ai'
+import { rebaseInterview } from '../shared/interviewRebase'
 import { experienceLabel } from '../shared/journal'
 import { useDeviceSettingsStore } from '../store/deviceSettings'
 import { useJournalStore } from '../store/journal'
-import { useInterview } from './interview'
+import { useInterview, type Interview } from './interview'
 import { ipcErrorMessage } from './ipcError'
 import { trackOpenEdit } from './openEdits'
 
@@ -132,6 +133,36 @@ export function useJournalInterview(
     }
 }
 
+/**
+ * A new item's form is kept on disk as it was when a message was sent, once the reply to it lands, so
+ * leaving the page loses only what was typed since. `kept` gets that form.
+ */
+export function watchKeptForm<D>(
+    interview: Interview,
+    form: () => D | null,
+    kept: (form: D) => void,
+) {
+    let sent: D | null = null
+    watch(
+        interview.status,
+        (status) => {
+            // A JSON copy is exact: drafts are plain data.
+            if (status === 'replying') sent = JSON.parse(JSON.stringify(form())) as D | null
+            // A refused send leaves an error, and may not have reached the disk.
+            else if (
+                status === 'waiting' &&
+                sent !== null &&
+                form() !== null &&
+                !interview.error.value
+            )
+                kept(sent)
+            if (status !== 'replying') sent = null
+        },
+        // Sync, so the form is taken as it was sent.
+        { flush: 'sync' },
+    )
+}
+
 /** The kinds whose draft is the item's own fields and nothing else. */
 type FieldsKind = 'education' | 'award'
 
@@ -143,6 +174,8 @@ export function useSavedItemInterview<K extends FieldsKind>(
     kind: K,
     id: () => string,
     item: {
+        /** The row as it is now. */
+        row: () => InterviewSubjects[K]
         write: (fields: InterviewSubjects[K]) => Promise<unknown>
         /** Shuts the item's open form, which would otherwise hide what was saved. */
         closeForm: () => void
@@ -153,11 +186,17 @@ export function useSavedItemInterview<K extends FieldsKind>(
 
     async function saveInterview(copy: InterviewWorkingCopy) {
         interviewError.value = null
+        const startCopy = base.interview.startCopy.value
         base.open.value = false
         item.closeForm()
         try {
-            // The dialog's copy is of this kind's interview.
-            await item.write(copy.subject as InterviewSubjects[K])
+            // The dialog's copies are of this kind's interview.
+            const { subject } = rebaseInterview(
+                copy as InterviewWorkingCopy<InterviewSubjects[K]>,
+                startCopy as InterviewWorkingCopy<InterviewSubjects[K]> | null,
+                { subject: item.row(), entries: [] },
+            )
+            await item.write(subject)
             void base.interview.finish(id())
         } catch (err) {
             interviewError.value = ipcErrorMessage(err)
@@ -171,35 +210,55 @@ export function useSavedItemInterview<K extends FieldsKind>(
  * A new education or award card's interview. It belongs to the card: Cancel drops it, and
  * an unfinished one reopens the card with the form as the transcript kept it.
  */
-export function useNewItemInterview<K extends FieldsKind>(
+export function useNewItemInterview<K extends FieldsKind, D>(
     kind: K,
     card: {
-        isOpen: () => boolean
+        /** The card's form, null while it is shut. */
+        form: () => D | null
         open: () => void
         /** Puts the interview's fields in the form; Save writes them. */
         fill: (fields: InterviewSubjects[K]) => void
         cancel: () => void
+        /** The form as the transcript has it, which leaving the page doesn't lose; null once there is none. */
+        kept: (form: D | null) => void
     },
 ) {
     const base = useJournalInterview(
         () => ({ kind, id: null }),
         (saved) => {
-            if (card.isOpen()) return false
+            if (card.form() !== null) return false
             card.open()
             if (saved.draft) card.fill(saved.draft as InterviewSubjects[K])
+            const form = card.form()
+            if (form !== null) card.kept(form)
             return true
         },
     )
+    watchKeptForm(base.interview, card.form, card.kept)
 
     function cancelNew() {
         card.cancel()
         void base.discard()
     }
 
+    /** The card stays open with what was typed, which is now nowhere else. */
+    function discard() {
+        card.kept(null)
+        return base.discard()
+    }
+
     function applyInterview(copy: InterviewWorkingCopy) {
         card.fill(copy.subject as InterviewSubjects[K])
+        card.kept(null)
         void base.end()
     }
 
-    return { ...base, cancelNew, applyInterview }
+    /** An interview still going stays on disk; only the card's Cancel or the interview's Discard drops it. */
+    const leaving = {
+        discard: () => (base.started.value ? card.cancel() : cancelNew()),
+        // Saving the item would end the interview.
+        alwaysAsk: () => base.started.value,
+    }
+
+    return { ...base, discard, cancelNew, applyInterview, leaving }
 }

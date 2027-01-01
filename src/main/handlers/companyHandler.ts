@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises'
 import { and, eq, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm'
 import { getDb, writeTransaction, type Tx } from '../../db'
+import { logUntouched } from '../../db/changes'
+import { notDeleted } from '../../db/filters'
 import * as schema from '../../db/schema'
 import { mapCompany } from '../../db/mappers'
 import type { NewCompany, Company, CompanyDeletion, CompanyUpdate } from '../../models'
@@ -214,6 +216,7 @@ function updateCompanyIn(tx: Tx, current: Company, input: CompanyUpdate) {
 export async function DeleteCompany(
     id: string,
     moveTo: string | null = null,
+    replay?: true,
 ): Promise<CompanyDeletion | null> {
     if (moveTo === id) throw new AppError('errors.data.companyHandler.moveToSameCompany')
     const movedAt = nowIso()
@@ -265,7 +268,7 @@ export async function DeleteCompany(
                 .where(eq(schema.companyTable.id, id))
         return deletion
     })
-    if (result) track('company deleted', { applications })
+    if (result && !replay) track('company deleted', { applications })
     return result
 }
 
@@ -320,6 +323,30 @@ async function officesBack(tx: Tx, companyId: string, offices: Record<string, st
     return sql<string | null>`CASE ${listingId} ${sql.join(arms, sql` `)} END`
 }
 
+/** Its people, jobs and listings read no company while it was deleted, so the renderer can't
+ *  tell which of them to re-read when it comes back (sc-832). */
+async function logRowsShowing(tx: Tx, id: string) {
+    const { contactTable, workExperienceTable, jobListingTable } = schema
+    await logUntouched(
+        tx,
+        contactTable,
+        and(eq(contactTable.companyId, id), notDeleted(contactTable)),
+    )
+    await logUntouched(
+        tx,
+        workExperienceTable,
+        and(eq(workExperienceTable.companyId, id), notDeleted(workExperienceTable)),
+    )
+    await logUntouched(
+        tx,
+        jobListingTable,
+        and(
+            or(eq(jobListingTable.companyId, id), eq(jobListingTable.hirerId, id)),
+            notDeleted(jobListingTable),
+        ),
+    )
+}
+
 /** Also moves its listings back, those still at the company they went to, each to the
  *  office it had there or to none. Without the delete's result it uses the one the delete
  *  stored, so `trash list` can restore it from the id alone (sc-455). */
@@ -331,6 +358,7 @@ export async function RestoreCompany(id: string, given: CompanyDeletion | null =
             .from(company)
             .where(eq(company.id, id))
         if ((await restoreDeleted(tx, company, id, 'company')) === false) return false
+        await logRowsShowing(tx, id)
         await tx.update(company).set({ deletion: null }).where(eq(company.id, id))
         const deletion = given ?? storedDeletion(row?.deletion ?? null)
         const to = deletion?.movedTo

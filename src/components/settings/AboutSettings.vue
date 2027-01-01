@@ -135,6 +135,7 @@ import { RENDER_TOOLS, type RenderToolStatus, type RenderToolsStatus } from '../
 import { REPO_URL } from '../../shared/support'
 import { useAppUpdate } from '../../composables/appUpdate'
 import type { UpdateState } from '../../shared/appUpdate'
+import { showIfFailed } from '../../composables/failureNotice'
 import { useDeviceSettingsStore } from '../../store/deviceSettings'
 import { useUserStore } from '../../store/user'
 import AppButton from '../ui/AppButton.vue'
@@ -186,7 +187,8 @@ const { state: update, check: checkForUpdates, install: installUpdate } = useApp
 const deviceStore = useDeviceSettingsStore()
 const automaticUpdates = computed({
     get: () => deviceStore.settings?.updateChecksEnabled ?? true,
-    set: (value: boolean) => void deviceStore.updateDeviceSettings({ updateChecksEnabled: value }),
+    set: (value: boolean) =>
+        showIfFailed(deviceStore.updateDeviceSettings({ updateChecksEnabled: value })),
 })
 
 function describeUpdate(state: UpdateState): string {

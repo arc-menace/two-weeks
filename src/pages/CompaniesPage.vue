@@ -76,7 +76,7 @@
                                 }}
                             </span>
                         </h2>
-                        <div :class="CONTAINER[layout]">
+                        <div ref="inPlayBox" :class="CONTAINER[layout]">
                             <component
                                 :is="layout === 'list' ? CompanyInPlayRow : CompanyInPlayCard"
                                 v-for="{ company, inPlay } in shownInPlay"
@@ -92,7 +92,7 @@
                             variant="tonal"
                             size="small"
                             class="mt-2"
-                            @click="allInPlay = !allInPlay"
+                            @click="toggleInPlay"
                         >
                             {{
                                 allInPlay
@@ -154,7 +154,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import CompanyCard from '../components/company/CompanyCard.vue'
@@ -167,6 +167,7 @@ import CompanyRow from '../components/company/CompanyRow.vue'
 import NewCompanyModal from '../components/company/NewCompanyModal.vue'
 import { useCompanyLayout, type CompanyLayout } from '../composables/companyLayout'
 import { useDevOptions } from '../composables/devTools'
+import { useListExpand } from '../composables/listExpand'
 import { useNow } from '../composables/now'
 import { formatNumber, t } from '../i18n'
 import type { Company } from '../models'
@@ -233,7 +234,11 @@ const tabs = computed(() => [
 
 const adding = ref(false)
 const search = ref('')
-const allInPlay = ref(false)
+const {
+    expanded: allInPlay,
+    drawn: allInPlayDrawn,
+    toggle: toggleInPlay,
+} = useListExpand(useTemplateRef<HTMLElement>('inPlayBox'), IN_PLAY_LIMIT)
 const view = companyStore.listView
 const layout = useCompanyLayout()
 /** Rows have no size, and would put one on their button as an attribute. */
@@ -267,7 +272,7 @@ const results = computed(() =>
 const sections = computed(() => companySections(companies.value, activity.value, view))
 const listedCount = computed(() => counts.value[view.show])
 const shownInPlay = computed(() =>
-    allInPlay.value ? sections.value.inPlay : sections.value.inPlay.slice(0, IN_PLAY_LIMIT),
+    allInPlayDrawn.value ? sections.value.inPlay : sections.value.inPlay.slice(0, IN_PLAY_LIMIT),
 )
 
 const searchStatus = computed(() => {

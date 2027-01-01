@@ -11,7 +11,7 @@ import { initChatTranscripts } from './ai/chatTranscripts'
 import { initPrompts } from './ai/prompts'
 import { initResearchJobsFile } from './ai/researchJobsFile'
 import { createBackups, installBackups } from './backup/backupState'
-import { migrateWithBackup } from './backup/migrationBackup'
+import { migrateWithBackup, refuseNewerDatabase } from './backup/migrationBackup'
 import { applyPendingRestore } from './backup/restore'
 import { initSec } from './company/registries'
 import { initSourceSwitch } from './company/sourceSwitch'
@@ -104,6 +104,7 @@ export async function createServices(paths: ServicePaths, options: ServiceOption
         downloadsFolder: paths.downloadsFolder,
     })
     installBackups(backups)
+    refuseNewerDatabase()
     // Before the database opens, since it may replace the file.
     const undone = await applyPendingRestore()
     if (undone) options.onRestoreUndone?.(undone)

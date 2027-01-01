@@ -95,6 +95,9 @@ describe('a call that fits', () => {
         expect(problem('company:delete', 'id')).toBeNull()
         expect(problem('company:delete', 'id', null)).toBeNull()
         expect(problem('company:delete', 'id', 'other')).toBeNull()
+        expect(problem('company:delete', 'id', null, true)).toBeNull()
+        expect(problem('applicationTracker:delete', 'id', true)).toBeNull()
+        expect(problem('user:update', {}, true)).toBeNull()
     })
 
     it('passes with optional fields left off', () => {

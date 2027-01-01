@@ -2,6 +2,7 @@
 // board at once. Unknown input must read as null: a guess becomes a value the
 // user has to notice and undo.
 import { describe, expect, it } from 'vitest'
+import { htmlToMarkdown } from '../../../src/main/listing/toMarkdown'
 import {
     cleanText,
     descriptionHtml,
@@ -375,5 +376,34 @@ describe('mapSeniority', () => {
         [3],
     ])('reads %j as null', (value) => {
         expect(mapSeniority(value)).toBeNull()
+    })
+})
+
+describe('an escaped line break left in a description', () => {
+    // Both of sc-813's Lever listings have this between the intro and the first heading.
+    it('is dropped where it stands alone between blocks', () => {
+        const html = descriptionHtml(
+            '<p>We build value.&nbsp;</p>\n<p></p>\\n<p></p><p><br></p><b>Primary Duties:</b><ul>\n<li>Ship</li></ul>',
+            'https://jobs.lever.co/aledade/1',
+        )
+        expect(htmlToMarkdown(html)).toBe('We build value.\n\n**Primary Duties:**\n\n- Ship')
+    })
+
+    it('is dropped at the end, and between a block and inline markup', () => {
+        const html = descriptionHtml(
+            '<div>$124,000 a year</div>\\n<b>Benefits</b><div><small>Dental</small></div>\\n',
+            'https://jobs.lever.co/aledade/1',
+        )
+        expect(htmlToMarkdown(html)).toBe('$124,000 a year\n**Benefits**\nDental')
+    })
+
+    it('is kept inside text, where it may be meant', () => {
+        const html = descriptionHtml(
+            '<p>Split on \\n and C:\\new</p><p>\\n is a newline</p><b>a</b>\\n<b>b</b>',
+            'https://jobs.lever.co/aledade/1',
+        )
+        expect(html).toContain('Split on \\n and C:\\new')
+        expect(html).toContain('\\n is a newline')
+        expect(html).toContain('<b>a</b>\\n<b>b</b>')
     })
 })

@@ -14,13 +14,14 @@ Where things live and why. Only the non-obvious parts; file header comments cove
     - Only the quit that leaves running flushes history, so the idle quit flushes after its socket close.
     - Electron doesn't announce a cancelled quit, so keeping unsaved work at the window's prompt is what returns to running.
     - A losing second instance never leaves booting, so it records no exit.
+    - A Squirrel hook run (`--squirrel-updated` and the like) doesn't ask for the instance lock (sc-183). Holding it would make the `--squirrel-firstrun` launch quit, and losing it would bring the open window forward. It too never leaves booting.
   - `background.ts` — sweeps, the dev tools check.
   - `devServer.ts` — dev only: the window waits up to 60s for Vite to answer, since a cold dep pre-bundle outlasts a fixed few retries.
   - `restartWatch.ts` — dev only: the title bar's warning icon when the main bundle or a migration changed since start. Forge rebuilds main on save but never restarts it; renderer and preload edits only reload the page, so those never show it. `npm run start:no-hmr` sets `TWOWEEKS_HMR=off`, which turns that reload off too.
   - `autoUpdate.ts` — Squirrel as the updater's install driver and the update channels' one updater; the rules are in `src/main/update/` (`docs/build.md`, Updates).
 - Startup, on ready: `createServices(servicePaths(), hooks)` → `seedIfEmpty` → `registerIpc` → window → `SweepImages`.
   - `createServices` (`src/main/services.ts`) is electron-free, so `test/main/services.test.ts` builds the same graph from a temp folder; electron calls and pushes come in as callbacks.
-  - It opens the database only after `applyPendingRestore`, which may replace the file, and migrates through `migrateWithBackup` (`src/main/backup/`, `docs/data.md`, Backups).
+  - It first refuses a database from a newer version (`refuseNewerDatabase`), then opens it only after `applyPendingRestore`, which may replace the file, and migrates through `migrateWithBackup` (`src/main/backup/`, `docs/data.md`, Backups).
   - Other suites still init only the services they use, since many pass test-only options such as a fake render tool or a short watch debounce.
   - A service's state goes in one object that a `create…` function builds and `createServices` installs and returns, not in module `let`s (sc-683): installing replaces all of it, so nothing from the last profile or test carries over piece by piece. History, the document store and backups do this; other modules move when next touched.
   - `seedIfEmpty` runs in dev or with `TWOWEEKS_SEED=on`; `=marketing` seeds the marketing captures. Plain `npm start` is the seeded `profiles/demo/`; `npm start <name>` runs `=off` in `profiles/<name>/`.

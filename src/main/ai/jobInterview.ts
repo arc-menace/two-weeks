@@ -8,6 +8,7 @@ import {
     type InterviewWorkingCopy,
 } from '../../shared/ai'
 import { sameCompanyName } from '../../shared/companyName'
+import { interviewJobFields } from '../../shared/interviewRebase'
 import { isValidMonth, normalizeTags } from '../../shared/journal'
 import type { WorkExperience } from '../../models'
 import { AppError } from '../handlers/shared'
@@ -72,15 +73,7 @@ function workingCopyOf(
     experience: WorkExperience,
 ): InterviewWorkingCopy<InterviewExperienceFields> {
     return {
-        subject: {
-            title: experience.title,
-            companyName: experience.company?.name ?? null,
-            startMonth: experience.startMonth,
-            endMonth: experience.endMonth,
-            current: experience.endMonth === null && experience.startMonth !== null,
-            description: experience.description,
-            tags: [...experience.tags],
-        },
+        subject: interviewJobFields(experience),
         entries: workingEntriesOf(experience.entries),
     }
 }

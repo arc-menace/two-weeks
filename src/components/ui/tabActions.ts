@@ -14,6 +14,5 @@ export interface TabActions {
     moveGroup(from: GroupRef, pane: number, index: number): void
     createGroup(id: string): void
     unsplit(): void
-    /** Adds "Split right" to the tab menu. */
-    splitRight?(id: string): void
+    splitRight(id: string): void
 }

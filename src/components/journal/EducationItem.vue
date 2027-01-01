@@ -76,7 +76,11 @@ import IconGraduation from '../../assets/icons/graduation-cap.svg?component'
 import IconTrash from '../../assets/icons/trash.svg?component'
 import { useDraftEditor } from '../../composables/draftEditor'
 import { useSavedItemInterview } from '../../composables/journalInterview'
-import { educationDraftOf, educationFromDraft } from '../../drafts/journalDraft'
+import {
+    educationDraftOf,
+    educationDraftProblem,
+    educationFromDraft,
+} from '../../drafts/journalDraft'
 import type { Education } from '../../models'
 import { educationDates, educationSummary } from '../../shared/journal'
 import { skillKey } from '../../shared/skills'
@@ -96,6 +100,7 @@ const { draft, saving, deleting, error, changedOutside, reload, edit, cancel, sa
         draftOf: () => educationDraftOf(props.education),
         save: (d) =>
             journalStore.updateEducation({ id: props.education.id, ...educationFromDraft(d) }),
+        problem: educationDraftProblem,
         remove: () => journalStore.deleteEducation(props.education.id),
     })
 
@@ -111,6 +116,7 @@ const {
     interviewError,
     saveInterview,
 } = useSavedItemInterview('education', () => props.education.id, {
+    row: () => props.education,
     write: (fields) => journalStore.updateEducation({ id: props.education.id, ...fields }),
     closeForm: cancel,
 })

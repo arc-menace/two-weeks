@@ -404,6 +404,7 @@ async function transcriptFor(
         draft,
         messages: [],
         workingCopy: null,
+        startCopy: null,
         userEdits: [],
         usage: null,
     }
@@ -470,7 +471,12 @@ export function StartInterview(
         const session = new Interview(
             sessionId,
             emit,
-            { ...transcript, workingCopy },
+            // One already under way keeps what it has: today's rows aren't what it started from.
+            {
+                ...transcript,
+                workingCopy,
+                startCopy: transcript.workingCopy ? transcript.startCopy : saved,
+            },
             spec,
             editsPrompt,
         )
@@ -540,6 +546,7 @@ export async function GetOpenInterview(target: unknown): Promise<SavedInterview 
             draft: open.draft,
             messages: open.messages,
             workingCopy: open.workingCopy,
+            startCopy: open.startCopy,
             usage: open.usage,
         }
     )

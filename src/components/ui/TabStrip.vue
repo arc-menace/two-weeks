@@ -3,7 +3,6 @@
          the pointer first, then the strip once that group can go no further. -->
     <div
         ref="root"
-        role="tablist"
         class="tw-tab-scroll flex min-w-0 items-end overflow-x-auto overflow-y-hidden"
         :class="{ 'tw-gutter-clip': stripScrolled }"
         @wheel="scrollSideways"
@@ -11,6 +10,9 @@
         @focusin="onFocusIn"
         @focusout="onFocusOut"
     >
+        <!-- A tablist may hold only tabs, and a tab nothing to press, so it owns the tabs from
+             beside them, leaving their buttons and the grips outside it (sc-661). -->
+        <div role="tablist" :aria-owns="ownedTabs" />
         <template v-for="(p, pi) in panes" :key="p.pane">
             <!-- Only when a narrow window stacks panes into one column. -->
             <span
@@ -41,20 +43,20 @@
                     @dragover="groupDragOver($event, p.pane, gi)"
                     @drop="groupDropped"
                 >
-                    <button
+                    <!-- Only for the pointer: the tab menu moves a group from the keyboard. -->
+                    <span
                         v-if="movableGroups"
-                        type="button"
                         draggable="true"
+                        aria-hidden="true"
                         :title="$t('ui.tabStrip.moveGroupTitle')"
-                        :aria-label="$t('ui.tabStrip.moveGroup')"
-                        class="text-ink-faint hover:text-ink flex h-7 shrink-0 cursor-grab items-center border-none bg-transparent px-1"
+                        class="text-ink-faint hover:text-ink flex h-7 shrink-0 cursor-grab items-center px-1"
                         @dragstart="
                             startGroupDrag($event, { pane: p.pane, group: g.group }, g.tabs.length)
                         "
                         @dragend="endDrag"
                     >
-                        <IconGripVertical class="h-3 w-3" aria-hidden="true" />
-                    </button>
+                        <IconGripVertical class="h-3 w-3" />
+                    </span>
                     <!-- Tabs shrink to their min width, then the group scrolls on its own; the
                          padding leaves room for the focus ring and drop bars. None at the strip's
                          end, so the last tab scrolls flush with the pane's right edge. -->
@@ -77,17 +79,11 @@
                     >
                         <div
                             v-for="(id, i) in g.tabs"
-                            :id="domId(id, 'tab')"
                             :key="id"
                             data-tab
                             :data-tab-id="id"
-                            role="tab"
-                            :tabindex="id === tabStop ? 0 : -1"
                             draggable="true"
-                            :aria-selected="id === shownId"
-                            :aria-controls="domId(id, 'panel')"
-                            :title="(tooltip ?? title)(id)"
-                            class="group relative flex h-7 max-w-56 min-w-32 shrink cursor-pointer items-center gap-1 rounded-t-lg border-[1px] border-b-0 border-solid pe-1.5 ps-3 text-sm select-none focus-visible:-outline-offset-2"
+                            class="tw-tab-box group relative flex h-7 max-w-56 min-w-32 shrink cursor-pointer items-center gap-1 rounded-t-lg border-[1px] border-b-0 border-solid pe-1.5 text-sm select-none"
                             :class="[
                                 tabClass(id, g.active),
                                 {
@@ -99,9 +95,6 @@
                                 },
                             ]"
                             @click="emit('activate', id)"
-                            @keydown.enter.self.prevent="emit('activate', id)"
-                            @keydown.space.self.prevent="emit('activate', id)"
-                            @keydown.self="moveFocus"
                             @dblclick="emit('pin', id)"
                             @mousedown.middle.prevent
                             @auxclick.middle="emit('close', id)"
@@ -109,8 +102,6 @@
                             @dragstart="startTabDrag($event, id)"
                             @dragend="endDrag"
                         >
-                            <!-- Its keys are `.self`: one bubbling up from the pin or close button
-                                 is that button's, and preventing it would swallow its click. -->
                             <!-- Spans, since the tab's ::before and ::after are its drop bars. -->
                             <template v-if="id === shownId">
                                 <span
@@ -140,19 +131,35 @@
                                     aria-hidden="true"
                                 />
                             </template>
-                            <slot :id="id" name="tab-icon" />
-                            <span
-                                class="min-w-0 flex-1 truncate"
-                                :class="{ italic: id === previewId }"
+                            <div
+                                :id="domId(id, 'tab')"
+                                role="tab"
+                                :tabindex="id === tabStop ? 0 : -1"
+                                :aria-selected="id === shownId"
+                                :aria-controls="domId(id, 'panel')"
+                                aria-keyshortcuts="Delete"
+                                :title="(tooltip ?? title)(id)"
+                                class="flex h-full min-w-0 flex-1 items-center gap-1 ps-3 outline-none"
+                                @keydown.enter.prevent="emit('activate', id)"
+                                @keydown.space.prevent="emit('activate', id)"
+                                @keydown="onTabKey($event, id)"
                             >
-                                {{ title(id) }}
-                            </span>
-                            <slot :id="id" name="tab-actions" />
+                                <slot :id="id" name="tab-icon" />
+                                <span
+                                    class="min-w-0 flex-1 truncate"
+                                    :class="{ italic: id === previewId }"
+                                >
+                                    {{ title(id) }}
+                                </span>
+                                <slot :id="id" name="tab-actions" />
+                            </div>
+                            <!-- Not Tab stops: Delete closes a tab and its menu pins it. -->
                             <!-- The buttons keep their double clicks, or the tab would pin again after an unpin. -->
                             <!-- A tab with unsaved edits stays pinned, so its pin does nothing. -->
                             <button
                                 v-if="pinnable"
                                 type="button"
+                                tabindex="-1"
                                 :title="pinTitle(id)"
                                 :aria-label="pinTitle(id)"
                                 :aria-pressed="id !== previewId"
@@ -172,6 +179,7 @@
                             <!-- A dirty tab shows a dot where its close button is, until hovered. -->
                             <button
                                 type="button"
+                                tabindex="-1"
                                 :aria-label="
                                     dirtyIds.has(id)
                                         ? $t('ui.tabStrip.closeUnsaved')
@@ -299,6 +307,8 @@ const emit = defineEmits<{
     groupOver: [pane: number, index: number]
     groupDrop: [event: DragEvent]
     edgeCovered: [covered: EdgeCover]
+    /** The strip is going, as its column closed, with the focus in it. */
+    focusLost: []
 }>()
 
 /** Each group's selected tab is primary: solid for the one the body shows,
@@ -352,13 +362,35 @@ const tabStop = computed(() => {
     return props.shownId && ids.includes(props.shownId) ? props.shownId : ids[0]
 })
 
+const ownedTabs = computed(() =>
+    props.panes
+        .flatMap((p) => p.groups.flatMap((g) => g.tabs))
+        .map((id) => props.domId(id, 'tab'))
+        .join(' '),
+)
+
 function stripTabs() {
     return [...(root.value?.querySelectorAll<HTMLElement>('[data-tab]') ?? [])]
 }
 
+/** The part of a tab that takes focus. */
+function focusTarget(tab: HTMLElement | null | undefined) {
+    return tab?.querySelector<HTMLElement>('[role="tab"]')
+}
+
 // Left and Right walk every tab in the strip, across groups; Enter or Space then opens it.
-function moveFocus(event: KeyboardEvent) {
-    moveRovingFocus(event, { axis: 'horizontal', options: stripTabs() })
+function onTabKey(event: KeyboardEvent, id: string) {
+    const plain = !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey
+    // Once per press, or holding it would close every tab.
+    if (event.key === 'Delete' && plain && !event.repeat) {
+        event.preventDefault()
+        emit('close', id)
+        return
+    }
+    moveRovingFocus(event, {
+        axis: 'horizontal',
+        options: stripTabs().flatMap((tab) => focusTarget(tab) ?? []),
+    })
 }
 
 // A closed tab takes the focus with it; hand it to the shown tab rather than drop it on <body>.
@@ -377,8 +409,12 @@ watch(
         if (!focusInStrip) return
         await nextTick()
         const active = document.activeElement
-        if (active && active !== document.body) return
-        const shown = shownTab() ?? stripTabs()[0]
+        if (active && active !== document.body) {
+            // A tab moved to another strip takes the focus with it.
+            focusInStrip = !!root.value?.contains(active)
+            return
+        }
+        const shown = focusTarget(shownTab() ?? stripTabs()[0])
         if (shown) shown.focus({ preventScroll: true })
         else focusInStrip = false
     },
@@ -465,7 +501,10 @@ onMounted(() => {
     if (root.value) resizeObserver.observe(root.value)
     trackShown()
 })
-onBeforeUnmount(() => resizeObserver.disconnect())
+onBeforeUnmount(() => {
+    resizeObserver.disconnect()
+    if (root.value?.contains(document.activeElement)) emit('focusLost')
+})
 
 // A new shown tab, or tabs and groups coming and going, can move it on or off an edge.
 watch(
@@ -551,6 +590,12 @@ function dropNewPane(event: DragEvent) {
 </script>
 
 <style scoped>
+/* Around the whole tab, its buttons included, though only the part before them takes focus. */
+.tw-tab-box:has(> [role='tab']:focus-visible) {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: -2px;
+}
+
 /* The card's shadow, clipped to the strip's 8px and off the panel; above neighbors so its feet cover their outlines.
    Sticky so it stays in view as its group scrolls; -8px reaches past the group's padding to sit flush with its edge. */
 .tw-tab--shown {

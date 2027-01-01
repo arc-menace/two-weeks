@@ -4,10 +4,10 @@
     <dialog
         ref="dialog"
         class="bg-raised text-ink m-auto h-[min(48rem,90vh)] border-0 p-0 backdrop:bg-black/40"
-        :class="workingCopy ? 'w-[min(84rem,95vw)]' : 'w-[min(46rem,92vw)]'"
+        :class="shownCopy ? 'w-[min(84rem,95vw)]' : 'w-[min(46rem,92vw)]'"
         style="border-radius: var(--radius-card); box-shadow: var(--shadow-card)"
         aria-labelledby="interview-title"
-        @close="open = false"
+        @close="onClose"
     >
         <div class="flex h-full flex-col">
             <header
@@ -34,106 +34,112 @@
                 </button>
             </header>
 
-            <div
-                class="border-line flex flex-wrap items-end gap-3 border-x-0 border-t-0 border-b-[1px] border-solid px-5 py-3"
-            >
-                <template v-if="running">
-                    <span class="text-ink-soft self-center text-sm">
-                        {{ [startedWith, usageText(usage)].filter(Boolean).join(' · ') }}
-                    </span>
-                    <span class="flex-1" />
-                    <span
-                        v-if="workingCopy && applyHint"
-                        class="text-ink-faint self-center text-xs"
-                    >
-                        {{ applyHint }}
-                    </span>
-                    <AppButton
-                        v-if="workingCopy"
-                        variant="flat"
-                        color="primary"
-                        :disabled="!canApply"
-                        @click="apply"
-                    >
-                        {{ $t('journal.interviewDialog.saveChanges') }}
-                    </AppButton>
-                </template>
-                <template v-else>
-                    <AiModelsError v-if="deviceStore.aiModelsError" class="mb-1" />
-                    <SelectField
-                        v-else
-                        id="interview-model"
-                        v-model="model"
-                        :label="$t('journal.interviewDialog.model')"
-                        :options="modelOptions"
-                        class="w-40"
-                    />
-                    <SelectField
-                        v-if="modelSupportsEffort && !deviceStore.aiModelsError"
-                        id="interview-effort"
-                        v-model="effort"
-                        :label="$t('journal.interviewDialog.thinking')"
-                        :options="effortOptions"
-                        class="w-32"
-                    />
-                    <!-- Its own line under the row's buttons. -->
-                    <LimitedModelNote
-                        v-if="!deviceStore.aiModelsError"
-                        class="order-last basis-full"
-                        :model="taskModel"
-                    />
-                    <span v-if="usage" class="text-ink-soft mb-2.5 text-sm">
-                        {{
-                            $t('journal.interviewDialog.thisInterview', { usage: usageText(usage) })
-                        }}
-                    </span>
-                    <span class="flex-1" />
-                    <span v-if="workingCopy && applyHint" class="text-ink-faint mb-2.5 text-xs">
-                        {{ applyHint }}
-                    </span>
-                    <AppButton
-                        v-if="workingCopy"
-                        variant="flat"
-                        color="primary"
-                        class="mb-1"
-                        :disabled="!canApply"
-                        @click="apply"
-                    >
-                        {{ $t('journal.interviewDialog.saveChanges') }}
-                    </AppButton>
-                    <AppButton
-                        variant="tonal"
-                        color="ai"
-                        class="mb-1"
-                        :disabled="!taskModel || held"
-                        @click="begin"
-                    >
-                        {{
-                            status === 'idle'
-                                ? $t('journal.interviewDialog.startInterview')
-                                : $t('journal.interviewDialog.startOver')
-                        }}
-                    </AppButton>
-                </template>
+            <div class="border-line border-x-0 border-t-0 border-b-[1px] border-solid px-5 py-3">
+                <div class="flex flex-wrap items-end gap-3">
+                    <template v-if="running">
+                        <span class="text-ink-soft self-center text-sm">
+                            {{ [startedWith, usageText(usage)].filter(Boolean).join(' · ') }}
+                        </span>
+                        <span class="flex-1" />
+                        <span
+                            v-if="workingCopy && applyHint"
+                            class="text-ink-faint self-center text-xs"
+                        >
+                            {{ applyHint }}
+                        </span>
+                        <AppButton
+                            v-if="workingCopy"
+                            variant="flat"
+                            color="primary"
+                            :disabled="!canApply"
+                            @click="apply"
+                        >
+                            {{ $t('journal.interviewDialog.saveChanges') }}
+                        </AppButton>
+                    </template>
+                    <template v-else>
+                        <AiModelsError v-if="deviceStore.aiModelsError" class="mb-1" />
+                        <div v-else class="flex">
+                            <SelectField
+                                id="interview-model"
+                                v-model="model"
+                                :label="$t('journal.interviewDialog.model')"
+                                :options="modelOptions"
+                                class="w-40"
+                            />
+                            <Transition name="tw-reveal-inline">
+                                <div v-if="modelSupportsEffort" class="ms-3 w-32 flex-none">
+                                    <SelectField
+                                        id="interview-effort"
+                                        v-model="effort"
+                                        :label="$t('journal.interviewDialog.thinking')"
+                                        :options="effortOptions"
+                                        class="w-32"
+                                    />
+                                </div>
+                            </Transition>
+                        </div>
+                        <span v-if="usage" class="text-ink-soft mb-2.5 text-sm">
+                            {{
+                                $t('journal.interviewDialog.thisInterview', {
+                                    usage: usageText(usage),
+                                })
+                            }}
+                        </span>
+                        <span class="flex-1" />
+                        <span v-if="workingCopy && applyHint" class="text-ink-faint mb-2.5 text-xs">
+                            {{ applyHint }}
+                        </span>
+                        <AppButton
+                            v-if="workingCopy"
+                            variant="flat"
+                            color="primary"
+                            class="mb-1"
+                            :disabled="!canApply"
+                            @click="apply"
+                        >
+                            {{ $t('journal.interviewDialog.saveChanges') }}
+                        </AppButton>
+                        <AppButton
+                            variant="tonal"
+                            color="ai"
+                            class="mb-1"
+                            :disabled="!taskModel || held"
+                            @click="begin"
+                        >
+                            {{
+                                status === 'idle'
+                                    ? $t('journal.interviewDialog.startInterview')
+                                    : $t('journal.interviewDialog.startOver')
+                            }}
+                        </AppButton>
+                    </template>
+                </div>
+                <LimitedModelNote
+                    v-if="!running && !deviceStore.aiModelsError"
+                    class="mt-3"
+                    :model="taskModel"
+                />
             </div>
 
             <!-- The split is a share, so it holds as the window resizes; the script keeps both panes usable. -->
             <div ref="panes" class="flex min-h-0 flex-1 [overflow-wrap:anywhere]">
                 <InterviewDraftPanel
-                    v-if="workingCopy"
+                    v-if="shownCopy"
                     v-model:editing="panelEditing"
                     class="border-line flex-none border-y-0 border-s-0 border-e-[1px] border-solid"
                     :style="{ width: panesWidth ? `${panelWidth}px` : '50%' }"
                     :kind="target.kind"
-                    :working-copy="workingCopy"
+                    :working-copy="shownCopy"
                     :changed="changed"
                     :locked="status === 'replying'"
                     :reviewing="saved"
                     :submit-edit="interview.edit"
+                    :submit-error="error"
                 />
                 <!-- No width of its own: it straddles the panel's border. -->
                 <ResizeHandle
-                    v-if="workingCopy"
+                    v-if="shownCopy"
                     v-model="panelWidth"
                     :label="$t('journal.interviewDialog.resize')"
                     grows="right"
@@ -222,7 +228,7 @@
                                 ref="input"
                                 v-model="reply"
                                 :placeholder="placeholder"
-                                :disabled="!canReply"
+                                :disabled="!canReply && !unsent()"
                                 :maxlength="MAX_INTERVIEW_MESSAGE_LENGTH"
                                 aria-describedby="interview-reply-count"
                                 @send="submit"
@@ -260,7 +266,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import {
+    computed,
+    nextTick,
+    onBeforeUnmount,
+    onMounted,
+    ref,
+    shallowRef,
+    useTemplateRef,
+    watch,
+} from 'vue'
 
 import InterviewDraftPanel from './InterviewDraftPanel.vue'
 import AiTraceToggle from '../dev/AiTraceToggle.vue'
@@ -276,12 +291,14 @@ import IconCheck from '../../assets/icons/check.svg?component'
 import IconCopy from '../../assets/icons/copy.svg?component'
 import IconXmark from '../../assets/icons/xmark.svg?component'
 import { formatNumber, t } from '../../i18n'
+import { afterFade } from '../../composables/afterFade'
 import { fullAiMessagesShown, useChatTrace } from '../../composables/aiTrace'
 import { usageText } from '../../composables/aiUsage'
 import { usePinnedScroll } from '../../composables/chatScroll'
 import type { Interview, InterviewOptions } from '../../composables/interview'
 import { savedItemName } from '../../composables/journalInterview'
 import { useTaskModelPicker } from '../../composables/taskModelPicker'
+import { trackUnsavedEdit } from '../../composables/unsavedEdits'
 import {
     AI_EFFORTS,
     isAiEffort,
@@ -482,6 +499,17 @@ async function copyTranscript() {
 const reply = ref('')
 const input = useTemplateRef<InstanceType<typeof ChatInput>>('input')
 
+/** What an interview that was saved or discarded leaves in the box can't be sent, so it doesn't count. */
+const unsent = () => status.value !== 'idle' && !!reply.value.trim()
+// Leaving the page never sends an answer to the AI: Save stays and says what to do with it.
+trackUnsavedEdit({
+    dirty: unsent,
+    open: unsent,
+    save: () => Promise.resolve(false),
+    discard: () => (reply.value = ''),
+    problem: () => t('journal.interviewDialog.unsentAnswer', { interview: heading.value }),
+})
+
 const nearLimit = computed(() => reply.value.length > MAX_INTERVIEW_MESSAGE_LENGTH * 0.9)
 
 async function submit() {
@@ -542,8 +570,19 @@ const panelWidth = computed({
     },
 })
 
+/** The draft on show. Saving or discarding ends the interview as this closes, and it keeps its panel and width until it has faded. */
+const shownCopy = shallowRef(workingCopy.value)
+watch([workingCopy, open], ([copy, isOpen]) => {
+    if (copy || isOpen) shownCopy.value = copy
+})
+
 function close() {
     dialog.value?.close()
+}
+
+function onClose() {
+    open.value = false
+    afterFade(dialog.value, () => (shownCopy.value = workingCopy.value))
 }
 
 watch(

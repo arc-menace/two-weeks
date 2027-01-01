@@ -284,6 +284,42 @@ describe('a company id', () => {
         expect(calls(api.getContact)).toEqual([contactThere.id])
     })
 
+    it('coming back shows again on the contacts, references, jobs and listings the push names', async () => {
+        const company = buildCompany()
+        const contact = buildContact({ company: null })
+        const job = buildWorkExperience({ company: null })
+        const reference = buildWorkExperienceReference({ contact })
+        const referencedOn = buildWorkExperience({ references: [reference] })
+        const tracker = buildApplicationTracker({ jobListing: buildJobListing({ company: null }) })
+        holdTrackers([tracker])
+        holdJournal([job, referencedOn], [contact])
+        api.getCompany.mockImplementation(readsFrom([company]))
+        api.getContact.mockImplementation(readsFrom([{ ...contact, company }]))
+        api.getWorkExperience.mockImplementation(
+            readsFrom([
+                { ...job, company },
+                {
+                    ...referencedOn,
+                    references: [{ ...reference, contact: { ...contact, company } }],
+                },
+            ]),
+        )
+        api.getJobListing.mockImplementation(readsFrom([{ ...tracker.jobListing, company }]))
+
+        await apply({
+            company: [company.id],
+            contact: [contact.id],
+            workExperience: [job.id],
+            jobListing: [tracker.jobListing.id],
+        })
+
+        const journal = useJournalStore()
+        expect(journal.contacts[0].company?.id).toBe(company.id)
+        expect(journal.workExperiences[0].company?.id).toBe(company.id)
+        expect(journal.workExperiences[1].references[0].contact.company?.id).toBe(company.id)
+        expect(useApplicationStore().applicationTrackers[0].jobListing.company?.id).toBe(company.id)
+    })
+
     it('drops a company the api no longer returns', async () => {
         const [gone, kept] = [buildCompany(), buildCompany()]
         useCompanyStore().companies = [gone, kept]

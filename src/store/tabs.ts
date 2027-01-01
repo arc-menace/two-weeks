@@ -16,6 +16,7 @@ import {
     pinTab,
     reopenTab,
     retainTabs,
+    splitRightTab,
     unpinTab,
     unsplitPanes,
     type ClosedTab,
@@ -55,7 +56,8 @@ export const useTabStore = defineStore('tabs', {
     state: () => ({
         /** Per job search id. */
         applicationTabs: noTabLayouts(),
-        /** Tabs with unsaved edits, which may not become the preview. Set by the page. */
+        /** Applications with unsaved edits, in a tab or the board's modal, whichever is showing:
+         *  none may become the preview, or be deleted by an undo or redo. */
         dirtyApplicationTabs: new Set<string>(),
         /** An application asked for from outside the page's cards, for the page to take: its
          *  board has no tab to show it in. */
@@ -259,6 +261,10 @@ export const useTabStore = defineStore('tabs', {
 
         createApplicationTabGroup(trackerId: string) {
             this.setTabLayout(createTabGroup(this.tabLayout, trackerId))
+        },
+
+        splitApplicationTabRight(trackerId: string) {
+            this.setTabLayout(splitRightTab(this.tabLayout, trackerId))
         },
 
         unsplitApplicationTabPanes() {

@@ -12,7 +12,7 @@
         style="border-radius: var(--radius-card); box-shadow: var(--shadow-card)"
         @keydown.esc="busy && $event.preventDefault()"
         @cancel="busy && $event.preventDefault()"
-        @close="pending = null"
+        @close="afterFade(dialog, () => (pending = null))"
     >
         <div v-if="pending" class="flex max-h-[calc(100vh-4rem)] flex-col">
             <h2 :id="titleId" class="px-5 pt-5 pb-3 text-lg font-semibold">{{ heading }}</h2>
@@ -113,6 +113,7 @@
 import { computed, ref, useId, useTemplateRef } from 'vue'
 
 import IconTrash from '../../assets/icons/trash.svg?component'
+import { afterFade } from '../../composables/afterFade'
 import { statusKey, type CurrentStatusOption } from '../../composables/applicationFilter'
 import { useBusy } from '../../composables/busy'
 import { ipcErrorMessage } from '../../composables/ipcError'

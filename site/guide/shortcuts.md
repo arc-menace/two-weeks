@@ -32,6 +32,8 @@ A shortcut runs only on its own page, and never while a dialog is open.
 | Add application | Ctrl+N | Cmd+N |
 | Search applications | Ctrl+F | Cmd+F |
 | Save application | Ctrl+S | Cmd+S |
+| Move timeline event earlier (with an event in the timeline focused) | Ctrl+Shift+Left | Cmd+Shift+Left |
+| Move timeline event later (with an event in the timeline focused) | Ctrl+Shift+Right | Cmd+Shift+Right |
 
 **Documents**
 
@@ -51,6 +53,8 @@ A shortcut runs only on its own page, and never while a dialog is open.
 | Previous tab | Ctrl+PageUp | Ctrl+PageUp |
 | Previously used tab in group | Ctrl+Tab | Ctrl+Tab |
 | Least recently used tab in group | Ctrl+Shift+Tab | Ctrl+Shift+Tab |
+| Move tab left | Ctrl+Shift+PageUp | Ctrl+Shift+PageUp |
+| Move tab right | Ctrl+Shift+PageDown | Ctrl+Shift+PageDown |
 | Go to tab 1 to 9 | Alt+1 to Alt+9 | Ctrl+1 to Ctrl+9 |
 | Go to last tab | Alt+0 | Ctrl+0 |
 | Focus pane 1 to 3 | Ctrl+1 to Ctrl+3 | Cmd+1 to Cmd+3 |

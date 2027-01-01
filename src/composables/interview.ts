@@ -179,6 +179,7 @@ export function useInterview() {
         sessionIds,
         messages: computed(() => state.value.messages),
         workingCopy: computed(() => state.value.workingCopy),
+        startCopy: computed(() => state.value.startCopy),
         changed: computed(() => state.value.changed),
         error: computed(() => state.value.error),
         /** The error showing is one signing in again would fix (sc-391). */

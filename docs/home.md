@@ -13,6 +13,11 @@ seeing from every page, and applications are added on Applications, where Home's
 Both read `useGoalProgress()` in `composables/goal.ts`, so they can't disagree. With no goal the
 sidebar shows nothing and Home's band carries the prompt to set one.
 
+**A step dated now moves the clock rather than the rule** (sc-831). The shared clock (`composables/now.ts`)
+ticks once a minute, so a step just added was later than "now" and didn't count. The application store ticks
+it early when it takes in a step whose time has passed. Counting steps a little later than the clock would
+have let one still to come count, and ticking on every store write would re-render every card.
+
 **The board is always a week, whatever the goal's period.** Only the band follows the period. A
 daily or monthly goal still plans in weeks, and a month of columns would not fit.
 

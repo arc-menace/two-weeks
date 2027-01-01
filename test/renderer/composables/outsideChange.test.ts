@@ -146,7 +146,7 @@ describe('useWrittenFields', () => {
     function setup() {
         const stored = ref<number | null>(5)
         const field = ref<string>('5')
-        const write = vi.fn((value: number | null) => (stored.value = value))
+        const write = vi.fn((value: number | null) => Promise.resolve((stored.value = value)))
         const fields = inScope(() =>
             useWrittenFields({
                 row: () => stored.value,

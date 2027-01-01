@@ -1,5 +1,6 @@
 import { and, eq } from 'drizzle-orm'
 import { getDb, writeTransaction } from '../../db'
+import { logUntouched } from '../../db/changes'
 import { notDeleted } from '../../db/filters'
 import * as schema from '../../db/schema'
 import { mapCompanyLocation } from '../../db/mappers'
@@ -17,7 +18,7 @@ import {
     deleteOwned,
     optionalText,
     requireText,
-    restoreOwned,
+    restoreDeleted,
     selectAllNotDeleted,
     selectByIdNotDeleted,
     updateNotDeletedOrThrow,
@@ -95,8 +96,19 @@ export async function DeleteCompanyLocation(id: string) {
     return deleteOwned(table, id)
 }
 
+/** Its listings read no office while it was deleted, so the renderer can't tell which of
+ *  them to re-read, and saving one would write the none it holds (sc-832). */
 export async function RestoreCompanyLocation(id: string) {
-    return restoreOwned(table, id, 'companyLocation')
+    return writeTransaction(async (tx) => {
+        if ((await restoreDeleted(tx, table, id, 'companyLocation')) === false) return false
+        const listings = schema.jobListingTable
+        await logUntouched(
+            tx,
+            listings,
+            and(eq(listings.companyLocationId, id), notDeleted(listings)),
+        )
+        return true
+    })
 }
 
 /**

@@ -1,13 +1,15 @@
 // createServices() as main.ts runs it, against one temp folder: the whole graph builds
 // from paths alone, in an order where each service finds what it needs.
 import { existsSync } from 'node:fs'
-import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from 'vitest'
 import { closeDb } from '../../src/db'
 import { startClock } from '../../src/db/startClock'
 import { writeTranscript, type InterviewTranscript } from '../../src/main/ai/interviewTranscripts'
 import { readPrompt } from '../../src/main/ai/prompts'
+import { NewerDatabaseError } from '../../src/main/backup/migrationBackup'
 import { GetDeviceIdPrefix } from '../../src/main/device'
 import { documentStore } from '../../src/main/documents/documentStoreState'
 import { stopHistory } from '../../src/main/documents/history'
@@ -101,6 +103,7 @@ describe('createServices', () => {
             draft: null,
             messages: [],
             workingCopy: null,
+            startCopy: null,
             usage: null,
             startedAt: '',
             updatedAt: '',
@@ -130,6 +133,28 @@ describe('createServices', () => {
 
     it('empties the template staging folder', () => {
         expect(existsSync(paths.documentImportsFolder)).toBe(false)
+    })
+
+    it('stops on a database from a newer version before making anything beside it (sc-788)', async () => {
+        const folder = path.join(root, 'newer')
+        const at = (name: string) => path.join(folder, name)
+        await mkdir(folder)
+        const db = new DatabaseSync(at('two-weeks.db'))
+        db.exec('CREATE TABLE __drizzle_migrations (name text)')
+        db.exec("INSERT INTO __drizzle_migrations VALUES ('20990101000000_newer')")
+        db.close()
+        const newer = {
+            ...paths,
+            dbFile: at('two-weeks.db'),
+            deviceFile: at('device.json'),
+            backupsFolder: at('backups'),
+            restoreFolder: at('restore'),
+            appVersionFile: at('app-version'),
+        }
+        await expect(
+            createServices(newer, { version: '1.2.3', trash: () => Promise.resolve() }),
+        ).rejects.toThrow(NewerDatabaseError)
+        expect(await readdir(folder)).toEqual(['two-weeks.db'])
     })
 
     // Last: it restarts the services, as the next launch after the file was damaged would.
