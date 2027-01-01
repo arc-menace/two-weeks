@@ -4,10 +4,9 @@
  * index and lookup by id.
  */
 import type { Dirent } from 'node:fs'
-import { lstat, readdir, readFile, stat } from 'node:fs/promises'
+import { readdir, readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 import {
-    MAX_DOCUMENT_BYTES,
     isMarkdownName,
     isPdfName,
     parseFrontMatter,
@@ -21,8 +20,9 @@ import { documentFile, entryAt, isDocumentFolder, styleFile } from './documentFo
 import { mountedSegments, resolveInside, toRelative } from './documentPaths'
 import { repairSharedIds, type IdHolder, type IdRepairStore } from './documentIdRepair'
 import { writeAtomic } from '../atomicWrite'
-import { readDocument, readLoose } from './documentDisk'
+import { documentInfo, readDocument, readLoose } from './documentDisk'
 import { ResumeRoots, type ResumeRoot } from './documentRoots'
+import { stampOf } from './documentWatcher'
 import {
     documentStore,
     frontMatterKey,
@@ -146,10 +146,10 @@ export async function IndexDocuments(): Promise<DocumentEntry[]> {
 async function frontMatterOf(
     store: DocumentStore,
     key: string,
-    info: { mtimeMs: number; size: number; ino: number },
+    info: Parameters<typeof stampOf>[0],
     read: () => Promise<string>,
 ): Promise<FrontMatterFacts> {
-    const stamp = `${info.mtimeMs}:${info.size}:${info.ino}`
+    const stamp = Object.values(stampOf(info)).join(':')
     const kept = store.frontMatter.get(key)
     if (kept?.stamp === stamp) return kept.front
     const { writes } = store
@@ -158,15 +158,6 @@ async function frontMatterOf(
     // Text read before one of the app's writes landed could otherwise be kept under the stamp that write left.
     if (store.writes === writes) store.frontMatter.set(key, { stamp, front })
     return front
-}
-
-/** A document's front matter, after the checks `readDocument` makes. */
-async function documentFrontMatter(store: DocumentStore, key: string, absolute: string) {
-    const file = documentFile(absolute)
-    const info = await lstat(file)
-    if (!info.isFile() || !(await lstat(absolute)).isDirectory()) throw new Error('not a document')
-    if (info.size > MAX_DOCUMENT_BYTES) throw new Error('too large')
-    return frontMatterOf(store, key, info, () => readFile(file, 'utf8'))
 }
 
 /**
@@ -219,7 +210,9 @@ async function walkRoots(
                 const key = frontMatterKey(folder, toRelative(inside))
                 seen.add(key)
                 const front = isDocument
-                    ? await documentFrontMatter(store, key, absolute)
+                    ? await frontMatterOf(store, key, await documentInfo(node.path, absolute), () =>
+                          readFile(documentFile(absolute), 'utf8'),
+                      )
                     : await frontMatterOf(store, key, await stat(absolute), () =>
                           readLoose(absolute),
                       )

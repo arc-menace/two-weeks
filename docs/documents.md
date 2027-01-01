@@ -162,9 +162,9 @@ shouldn't cost a walk of all of them.
 
 **The index keeps each file's front matter by its stamp, and lookups that overlap share a walk**
 (`documentListing.ts`). Finding one id read every document, on each save, link lookup and window focus. A
-walk still stats every file but reads one only when its mtime, size or inode moved, the stamp the watcher
-already trusts. The app's own writes also drop what `own()` names, since a same-length rewrite (an id
-repair) can keep the stamp on a disk with coarse times, and a walk drops the files it no longer finds. The
+walk still stats every file but reads one only when its stamp moved (mtime, size, inode, device: the
+watcher's `stampOf`), the one the watcher already trusts. The app's own writes also drop what `own()`
+names, whatever case they name it in, since a same-length rewrite (an id repair) can keep the stamp on a disk with coarse times, and a walk drops the files it no longer finds. The
 map is on the `DocumentStore`, so a profile or a test starts empty. A lookup joins a walk only until that
 walk starts listing the folders, or the folder list changes: later, the caller may have just written, so it
 gets its own.

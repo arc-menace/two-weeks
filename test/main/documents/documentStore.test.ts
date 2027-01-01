@@ -52,7 +52,11 @@ import {
     ListDocuments,
 } from '../../../src/main/documents/documentListing'
 import { GetResumeFolder } from '../../../src/main/documents/documentRoots'
-import { initDocumentStore, stopWatching } from '../../../src/main/documents/documentStoreState'
+import {
+    initDocumentStore,
+    own,
+    stopWatching,
+} from '../../../src/main/documents/documentStoreState'
 import {
     CopyDocumentInto,
     CreateStarter,
@@ -685,10 +689,13 @@ describe('front matter is read once per version of a file', () => {
         await doc('Resume', resume)
         await kinds()
 
+        // Written in place, so the inode stays, and the time is put back: only the size tells.
+        const first = await lstat(file('Resume/document.md'))
         await put('Resume/document.md', '---\nid: r1\nkind: cover-letter\n---\n')
+        await utimes(file('Resume/document.md'), first.atime, first.mtime)
         expect(await kinds()).toEqual({ Resume: ['r1', 'cover-letter'] })
 
-        // The same size, and written in place so the inode stays: only the time tells.
+        // The same size and inode: only the time tells.
         const before = await lstat(file('Resume/document.md'))
         await put('Resume/document.md', '---\nid: r2\nkind: cover-letter\n---\n')
         await utimes(file('Resume/document.md'), before.atime, new Date(before.mtimeMs + 5000))
@@ -712,6 +719,30 @@ describe('front matter is read once per version of a file', () => {
 
             expect(await kinds()).toEqual({ Resume: ['r2', 'resume'] })
             expect(await FindDocumentPaths(['r1', 'r2'])).toEqual(new Map([['r2', 'Resume']]))
+        } finally {
+            vi.mocked(lstat).mockImplementation(real.lstat)
+        }
+    })
+
+    it("forgets what a write names in another case than the disk's, and nothing beside it", async () => {
+        const real = await vi.importActual<typeof import('node:fs/promises')>('node:fs/promises')
+        vi.mocked(lstat).mockImplementation((async (target: string) => {
+            const info = await real.lstat(target)
+            if (path.basename(target) === 'document.md') Object.assign(info, { mtimeMs: 1, ino: 1 })
+            return info
+        }) as typeof lstat)
+        try {
+            await doc('Resume', resume)
+            await doc('Resume2', resume.replace('r1', 'x1'))
+            await kinds()
+
+            // As a case-insensitive disk takes a write to `resume`: the text lands in `Resume`.
+            await own(root, [['resume']], () =>
+                put('Resume/document.md', resume.replace('r1', 'r2')),
+            )
+
+            expect(await kinds()).toEqual({ Resume: ['r2', 'resume'], Resume2: ['x1', 'resume'] })
+            expect(reads('Resume2/document.md')).toBe(1)
         } finally {
             vi.mocked(lstat).mockImplementation(real.lstat)
         }
@@ -771,6 +802,17 @@ describe('lookups that overlap share a walk', () => {
 
         expect((await early).map((e) => e.path)).toEqual(['Resume'])
         expect((await late).map((e) => e.path)).toEqual(['Letter', 'Resume'])
+    })
+
+    it('fails every lookup that joined a walk that failed, and walks again for the next', async () => {
+        await doc('Resume', resume)
+        vi.mocked(readdir).mockRejectedValueOnce(new Error('unplugged'))
+
+        const joined = await Promise.allSettled([IndexDocuments(), FindDocumentPaths(['r1'])])
+
+        expect(joined.map((r) => r.status)).toEqual(['rejected', 'rejected'])
+        expect(await FindDocumentPaths(['r1'])).toEqual(new Map([['r1', 'Resume']]))
+        expect(walks()).toBe(2)
     })
 
     it('walks again for a lookup made once the last one is done', async () => {

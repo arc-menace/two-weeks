@@ -13,6 +13,7 @@ import { resetIdRepair, type IdHolder } from './documentIdRepair'
 import { toRelative } from './documentPaths'
 import {
     createFolderWatchers,
+    samePath,
     type FolderWatchers,
     type FolderWatchersOptions,
 } from './folderWatchers'
@@ -103,8 +104,11 @@ export async function watchersIdle() {
     await current?.watchers.idle()
 }
 
-/** A file's key in `frontMatter`: its resume folder and the path inside it, which is how `own()` names a write. */
-export const frontMatterKey = (folder: string, inside: string) => `${folder}\n${inside}`
+/**
+ * A file's key in `frontMatter`: its resume folder and the path inside it, which is how `own()` names a
+ * write. Folded like `samePath`, since a write can name a document in another case than the disk has it.
+ */
+export const frontMatterKey = (folder: string, inside: string) => samePath(`${folder}\n${inside}`)
 
 /**
  * The installed store's `watchers.own()`, with the paths as segments. Never nest these.

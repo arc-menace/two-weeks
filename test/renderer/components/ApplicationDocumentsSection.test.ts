@@ -32,8 +32,15 @@ const ConfirmStub = defineComponent({
     },
 })
 
+// Renders the section's rows in its slot, so its render count is theirs.
+let paneRenders = 0
+const PaneStub = defineComponent((_props, { slots }) => () => {
+    paneRenders++
+    return h('section', slots.default?.())
+})
+
 const STUBS = {
-    PaneSection: { template: '<section><slot /></section>' },
+    PaneSection: PaneStub,
     AnchoredPopover: true,
     NewApplicationDocumentDialog: true,
     ConfirmDialog: ConfirmStub,
@@ -174,13 +181,56 @@ describe('where the links point is checked again on window focus', () => {
 
     it('renders nothing again when the answer is the same', async () => {
         await mountWith(FOLDER_LINK)
-        const section = wrapper.findComponent(ApplicationDocumentsSection).vm.$
-        const rendered = section.subTree
+        const rendered = paneRenders
 
         await focusWindow()
 
         expect(api.resolveApplicationDocuments).toHaveBeenCalledTimes(2)
-        expect(section.subTree).toBe(rendered)
+        expect(paneRenders).toBe(rendered)
+    })
+
+    const rowText = () => wrapper.find('[data-focus-row="link"]').text()
+
+    async function unlinkIt() {
+        api.deleteApplicationDocument.mockResolvedValue(true)
+        await byLabel('Unlink').trigger('click')
+        await flushPromises()
+    }
+
+    /** Undoes the unlink, with main yet to say where the link points. */
+    async function relinkUnresolved() {
+        api.resolveApplicationDocuments.mockReturnValue(new Promise(() => undefined))
+        api.restoreApplicationDocument.mockResolvedValue(true)
+        const tracker = useApplicationStore().trackerById.get('tracker')!
+        api.getApplicationTracker.mockResolvedValue({ ...tracker, documents: [FOLDER_LINK] })
+        await useApplicationStore().restoreApplicationDocument('tracker', 'link')
+        await flushPromises()
+    }
+
+    it('forgets where the links pointed once the last one is unlinked', async () => {
+        await mountWith(FOLDER_LINK)
+        expect(rowText()).toContain('resume.pdf')
+
+        await unlinkIt()
+        await relinkUnresolved()
+
+        expect(rowText()).not.toContain('resume.pdf')
+    })
+
+    it('ignores a reply that lands after the last link was unlinked', async () => {
+        await mountWith(FOLDER_LINK)
+        let reply!: (found: { id: string; name: string; path: string }[]) => void
+        api.resolveApplicationDocuments.mockReturnValueOnce(
+            new Promise((resolve) => (reply = resolve)),
+        )
+        await focusWindow()
+
+        await unlinkIt()
+        reply([{ id: 'link', name: 'resume.pdf', path: 'jobs/Acme/Resume' }])
+        await flushPromises()
+        await relinkUnresolved()
+
+        expect(rowText()).not.toContain('resume.pdf')
     })
 })
 

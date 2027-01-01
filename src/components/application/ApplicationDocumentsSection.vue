@@ -278,6 +278,7 @@ import type {
 } from '../../models'
 import { attachedLabels, sentLabel } from '../../shared/documentExport'
 import { isPdfName, type DocumentFile, type DocumentKind } from '../../shared/documents'
+import { sameValue } from '../../shared/sameValue'
 import { APPLICATION_DOCUMENT_NAMES } from '../../shared/documentStarters'
 import { useApplicationStore } from '../../store/applications'
 import { useDeviceSettingsStore } from '../../store/deviceSettings'
@@ -327,8 +328,12 @@ const attached = computed(() => attachedLabels(props.tracker.documents))
 
 const targets = ref(new Map<string, ApplicationDocumentTarget>())
 
+// Only the latest request's reply counts: an older one can land after a newer, or after the last link went.
+let requests = 0
+
 async function resolve() {
     const trackerId = props.tracker.id
+    const request = ++requests
     // Most applications link nothing, and every open one asks on each window focus.
     if (!props.tracker.documents.length) {
         if (targets.value.size) targets.value = new Map()
@@ -336,13 +341,10 @@ async function resolve() {
     }
     try {
         const found = await window.api.resolveApplicationDocuments(trackerId)
-        if (trackerId !== props.tracker.id) return
+        if (request !== requests || trackerId !== props.tracker.id) return
         const unchanged =
             found.length === targets.value.size &&
-            found.every((target) => {
-                const old = targets.value.get(target.id)
-                return old?.name === target.name && old.path === target.path
-            })
+            found.every((target) => sameValue(target, targets.value.get(target.id)))
         // The same answer keeps the old map, so a focus that found nothing new renders nothing.
         if (!unchanged) targets.value = new Map(found.map((target) => [target.id, target]))
     } catch (err) {
