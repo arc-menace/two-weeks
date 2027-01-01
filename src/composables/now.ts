@@ -1,7 +1,8 @@
 // One shared "now" for every page that reads the time: the Applications list and
-// details, the company page and Home. One value at a time, so two components
-// never land on opposite sides of a step's date; ticking, so a page left open
-// overnight or past an interview doesn't go stale. Runs only while in use.
+// details, the company page, Home and the Documents navigator. One value at a
+// time, so two components never land on opposite sides of a step's date; ticking,
+// so a page left open overnight or past an interview doesn't go stale. Runs only
+// while in use.
 import { computed, getCurrentScope, onScopeDispose, shallowRef, type ComputedRef } from 'vue'
 
 const TICK_MS = 60_000

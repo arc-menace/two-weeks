@@ -43,6 +43,18 @@ describe('parseFrontMatter', () => {
         expect(parseFrontMatter('# Hi')).toBe(parseFrontMatter('# Hi there'))
     })
 
+    it('refuses a write to what it hands back, since every caller shares it', () => {
+        const front = parseFrontMatter('---\nid: abc\nlinks:\n  - b.example\n  - a.example\n---\n')
+        const data = front.data as { id: string; links: string[] }
+        expect(() => (data.id = 'other')).toThrow(TypeError)
+        expect(() => data.links.sort()).toThrow(TypeError)
+        expect(() => Object.assign(front, { id: 'other' })).toThrow(TypeError)
+        expect(() => Object.assign(parseFrontMatter('# Hi'), { id: 'other' })).toThrow(TypeError)
+        expect(
+            parseFrontMatter('---\nid: abc\nlinks:\n  - b.example\n  - a.example\n---\n'),
+        ).toEqual({ ...front, id: 'abc', data: { id: 'abc', links: ['b.example', 'a.example'] } })
+    })
+
     it('reads a changed block again', () => {
         const front = parseFrontMatter('---\nid: abc\n---\n# Hi')
         const next = parseFrontMatter('---\nid: abd\n---\n# Hi')

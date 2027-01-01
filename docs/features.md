@@ -2526,8 +2526,9 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
 - RES-98: Opening a document whose saved text, folder files, fonts and the app's render setup are unchanged
   since its last render (in this or an earlier session, including tabs restored at launch) shows that PDF
   at once without rendering, with "Unchanged since last render" at the bottom right of the preview in
-  place of "Rendered in N ms". The same applies to an outside touch that changes nothing. "Rerender"
-  always renders (RES-25).
+  place of "Rendered in N ms". The same applies to an outside touch that changes nothing. Text typed or
+  undone back to what was last rendered shows "Unchanged since last render" too, after the render delay.
+  "Rerender" always renders (RES-25).
 - RES-99: With "Auto-render" off, saving a document that shows "Out of date" renders it.
 - RES-100: The template picker shows each template as a card with the first page of its saved
   `document.md` rendered with its template, and its name (as in RES-45) under it. The default's card is

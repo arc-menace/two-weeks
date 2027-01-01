@@ -191,21 +191,56 @@ function compareBy<T>(
     }
 }
 
-/** Every application's card, in the trackers' order: the part a search or sort doesn't change. */
-export function applicationCards(
+/** A card before its status: the part neither the clock nor a search or sort changes. */
+export type NavigatorCardBase = Pick<NavigatorCard, 'tracker' | 'items' | 'updated'>
+
+/** Every application's documents and last change, in the trackers' order. */
+export function cardBases(
     trackers: readonly ApplicationTracker[],
     links: DocumentLinks,
-    { autoComplete, now }: { autoComplete: boolean; now: Date },
-): NavigatorCard[] {
+): NavigatorCardBase[] {
     return trackers.map((tracker) => {
         const items = navigatorItems(tracker, links)
         const updated = Math.max(
             lastUpdated(tracker),
             ...items.map((i) => i.entry?.modified.getTime() ?? 0),
         )
-        const status = currentStatus(tracker.statuses, autoComplete, now)
-        const rank = navigatorRank(status?.kind ?? null, items.length)
-        return { tracker, items, updated, rank, status }
+        return { tracker, items, updated }
+    })
+}
+
+export type CurrentStatuses = ReadonlyMap<string, ApplicationTrackerStatus | null>
+
+/** Each application's current status by tracker id; `previous` itself when none changed, so a clock tick that completes nothing changes nothing. */
+export function currentStatuses(
+    trackers: readonly ApplicationTracker[],
+    { autoComplete, now }: { autoComplete: boolean; now: Date },
+    previous?: CurrentStatuses,
+): CurrentStatuses {
+    const next = new Map(
+        trackers.map((t) => [t.id, currentStatus(t.statuses, autoComplete, now)] as const),
+    )
+    const same =
+        previous?.size === next.size &&
+        [...next].every(([id, status]) => previous.has(id) && previous.get(id) === status)
+    return same ? previous : next
+}
+
+/** The bases with their status and rank; a card of `previous` is kept when neither changed, so only a changed row redraws. */
+export function applicationCards(
+    bases: readonly NavigatorCardBase[],
+    statuses: CurrentStatuses,
+    previous: readonly NavigatorCard[] = [],
+): NavigatorCard[] {
+    const before = new Map(previous.map((card) => [card.tracker.id, card]))
+    return bases.map((base) => {
+        const status = statuses.get(base.tracker.id) ?? null
+        // Read each time, since the store may change a status's kind in place.
+        const rank = navigatorRank(status?.kind ?? null, base.items.length)
+        const kept = before.get(base.tracker.id)
+        // The same items array means the same base: `cardBases` makes a new one each time.
+        if (kept?.items === base.items && kept.status === status && kept.rank === rank) return kept
+        return { ...base, rank, status }
     })
 }
 

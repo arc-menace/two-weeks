@@ -174,7 +174,8 @@ export function withoutMarkdownExtension(name: string) {
 
 const FRONT_MATTER = /^(\uFEFF?---[ \t]*\r?\n)(?:([\s\S]*?)\r?\n)?---[ \t]*(?:\r?\n|$)/
 
-export type FrontMatter = {
+/** Read-only and frozen: `parseFrontMatter` hands the same object to every caller. */
+export type FrontMatter = Readonly<{
     /** Whether the file opens with a `---` block at all. */
     present: boolean
     /** The first YAML error, when the block doesn't parse. */
@@ -188,8 +189,8 @@ export type FrontMatter = {
     template: TemplateRole
     templateName: string | null
     /** The block's parsed value when it is a mapping or empty. */
-    data: Record<string, unknown> | null
-}
+    data: Readonly<Record<string, unknown>> | null
+}>
 
 const NO_BLOCK = {
     error: null,
@@ -200,7 +201,15 @@ const NO_BLOCK = {
     templateName: null,
     data: null,
 } as const
-const NO_FRONT_MATTER: FrontMatter = { present: false, ...NO_BLOCK }
+const NO_FRONT_MATTER: FrontMatter = Object.freeze({ present: false, ...NO_BLOCK })
+
+/** Freezes a parsed YAML value through its lists and mappings, so a write to a shared one throws. */
+function frozen<T>(value: T): T {
+    if (typeof value !== 'object' || value === null || Object.isFrozen(value)) return value
+    Object.freeze(value)
+    for (const inner of Object.values(value)) frozen(inner)
+    return value
+}
 
 /** The latest blocks read, by their text: the editor asks several times per keystroke, mostly in the body. */
 const parsed = new Map<string, FrontMatter>()
@@ -213,7 +222,7 @@ export function parseFrontMatter(content: string): FrontMatter {
     const block = match[0]
     let front = parsed.get(block)
     if (front) return front
-    front = parseBlock(match[2] ?? '')
+    front = frozen(parseBlock(match[2] ?? ''))
     if (parsed.size >= MAX_PARSED) parsed.delete(parsed.keys().next().value!)
     parsed.set(block, front)
     return front

@@ -51,8 +51,8 @@ let zoomBy = scale.value
 let drawnScale = zoomBy
 /** The document `zoomBy` was set for; unlike `shownKey`, an empty view doesn't clear it. */
 let zoomKey: string | null = null
-/** A load or draw came while the view had no width; it loads when it shows. */
-let stale = false
+/** What came while the view had no width, owed when it shows: new bytes, or only a new fit or zoom. */
+let stale: 'data' | 'fit' | null = null
 /** The observer last saw no width. */
 let hidden = false
 
@@ -82,7 +82,7 @@ function failed(gen: number, err: unknown, stage: 'open' | 'draw') {
 async function load() {
     const gen = ++generation
     // A hidden tab's body has no size, and pages fitted to none would be swapped in.
-    stale = !scroller.value?.clientWidth
+    stale = scroller.value?.clientWidth ? null : 'data'
     if (stale) return
     loadingGen = gen
     try {
@@ -142,7 +142,7 @@ async function draw(doc: PDFDocumentProxy, gen: number, keep: Keep): Promise<boo
     if (!el) return false
     // Hidden since the load began, or for a redraw.
     if (!el.clientWidth) {
-        stale = true
+        stale ??= doc === pdf ? 'fit' : 'data'
         return false
     }
     const width = Math.max(el.clientWidth - PADDING * 2, 50)
@@ -280,9 +280,12 @@ const observer = new ResizeObserver(([entry]) => {
     if (hidden) shownAgain()
     const size = `${Math.round(entry.contentRect.width)}x${Math.round(entry.contentRect.height)}`
     if (stale) {
+        // The pages it has at another fit keep their spot by ratio, as a redraw while shown does.
+        const redrawn = stale === 'fit' && pdf
+        stale = null
         lastSize = size
         if (resizeTimer) clearTimeout(resizeTimer)
-        return void load()
+        return redrawn ? redraw() : void load()
     }
     if (size === lastSize) return
     lastSize = size

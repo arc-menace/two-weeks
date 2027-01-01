@@ -289,6 +289,30 @@ describe('while its tab is hidden', () => {
         expect(scrollerOf(view).scrollTop).toBe(300)
     })
 
+    it('redraws the pages it has, keeping the same spot by ratio, when only the fit changed while hidden', async () => {
+        // "Fit page" in another tab changes every preview's fit; the taller pages double the height.
+        let height = 1000
+        vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(() => height)
+        const scales = onePager()
+        const view = await shown()
+        resize(1024, 600)
+        scrollTo(view, 300)
+        getDocument.mockClear()
+        scales.length = 0
+
+        hide(view)
+        await view.setProps({ zoom: 'page' })
+        await flushPromises()
+        expect(scales).toEqual([])
+
+        resize(1024, 600)
+        height = 2000
+        await flushPromises()
+        expect(getDocument).not.toHaveBeenCalled()
+        expect(scales.length).toBeGreaterThan(0)
+        expect(scrollerOf(view).scrollTop).toBe(600)
+    })
+
     it('redraws at the new size when the pane was resized while hidden', async () => {
         const scales = onePager()
         const view = await shown()

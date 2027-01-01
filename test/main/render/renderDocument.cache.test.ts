@@ -4,7 +4,6 @@ import { rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { initRenderService, RenderDocument } from '../../../src/main/render/renderDocument'
-import { inputsStamp } from '../../../src/main/render/renderStamp'
 import {
     FAKE,
     TEMPLATES,
@@ -22,7 +21,7 @@ import {
 // Every disk call passes through here, so a test can say a step made none.
 const disk = vi.hoisted(() => ({
     calls: 0,
-    onCall: null as ((name: string) => void) | null,
+    onCall: null as ((name: string, args: unknown[]) => void) | null,
 }))
 vi.mock('node:fs/promises', async (importOriginal) => {
     const real = await importOriginal<Record<string, unknown>>()
@@ -32,7 +31,7 @@ vi.mock('node:fs/promises', async (importOriginal) => {
             typeof value === 'function'
                 ? (...args: unknown[]) => {
                       disk.calls++
-                      disk.onCall?.(name)
+                      disk.onCall?.(name, args)
                       return (value as (...args: unknown[]) => unknown)(...args)
                   }
                 : value,
@@ -190,15 +189,27 @@ describe('a call that replaces a waiting one, as each keystroke does', () => {
 
     it('stops reading for its stamp once it is replaced', async () => {
         await tree(path.join(folder, 'r'), { 'a.png': '', 'b.png': '', 'c.png': '' })
-        const replaced = new AbortController()
+        await RenderDocument('r', doc('a'))
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+        const edited = RenderDocument('r', doc('a', 'edited'))
+        await waiting()
+        const undone = RenderDocument('r', doc('a'))
+        // The next call lands while the one before it is partway through the folder.
         const stamped: string[] = []
-        disk.onCall = (name) => {
-            if (name !== 'lstat') return
-            stamped.push(name)
-            replaced.abort()
+        const replacing: { call?: ReturnType<typeof RenderDocument> } = {}
+        disk.onCall = (name, args) => {
+            const file = path.basename(String(args[0]))
+            if (name !== 'lstat' || !file.endsWith('.png')) return
+            stamped.push(file)
+            replacing.call ??= RenderDocument('r', doc('a'))
         }
-        const inputs = { source: '', folder: path.join(folder, 'r'), fonts: [], files: [] }
-        expect(await inputsStamp({ ...inputs, signal: replaced.signal })).toBeNull()
-        expect(stamped).toHaveLength(1)
+        await vi.advanceTimersByTimeAsync(20)
+        while (!replacing.call) await new Promise(setImmediate)
+        expect([await edited, await undone]).toEqual([null, null])
+
+        await vi.advanceTimersByTimeAsync(20)
+        expect(await replacing.call).toMatchObject({ ok: true, cached: true })
+        // The replaced check's one file, then the whole folder for the call that replaced it.
+        expect(stamped).toEqual(['a.png', 'a.png', 'b.png', 'c.png'])
     })
 })

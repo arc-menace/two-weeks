@@ -348,6 +348,8 @@ import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
 import {
     applicationCards,
     applicationName,
+    cardBases,
+    currentStatuses,
     folderKey,
     indent,
     navigatorTemplates,
@@ -357,6 +359,7 @@ import {
     treeKeys,
     useNavigatorView,
     type CollapseKey,
+    type CurrentStatuses,
     type NavigatorCard,
     type NavigatorSectionKey,
     type NavigatorSort,
@@ -527,11 +530,17 @@ const activeJobSearchId = computed(() => jobSearchStore.activeJobSearchId)
 const links = computed(() => documentLinks(entries.value, applicationStore.applicationTrackers))
 const now = useNow()
 // Apart from `cards`, so a search keystroke or a new sort only filters and orders these.
-const allCards = computed(() =>
-    applicationCards(applicationStore.activeApplicationTrackers, links.value, {
-        autoComplete: userStore.autoCompleteStatuses,
-        now: now.value,
-    }),
+const bases = computed(() => cardBases(applicationStore.activeApplicationTrackers, links.value))
+// The clock is read here alone: a tick that completes no step hands back the same map, so nothing below runs.
+const statuses = computed<CurrentStatuses>((previous) =>
+    currentStatuses(
+        applicationStore.activeApplicationTrackers,
+        { autoComplete: userStore.autoCompleteStatuses, now: now.value },
+        previous,
+    ),
+)
+const allCards = computed<NavigatorCard[]>((previous) =>
+    applicationCards(bases.value, statuses.value, previous),
 )
 const cards = computed(() => shownCards(allCards.value, view))
 // One list per link, so a row's `notes` prop is the same array from render to render.

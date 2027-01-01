@@ -26,9 +26,12 @@ it to the trackers' links in the renderer, so the cards need no IPC of their own
   and reopening, so unsaved edits and undo survive. The model's uri keeps the old path, which nothing reads.
 - Cards sort by what needs work: saved with nothing linked first, applied with documents in and closed
   ones last (`navigatorRank`), so the cards worth opening are at the top without filtering.
-- The cards are built in two steps: `applicationCards` does the per-application work (items, last change,
-  current status) and `shownCards` filters and sorts them, so a search keystroke redoes only the second. A
-  row's status dot is the card's, read on the shared clock (`useNow`), so it and the rank can't disagree.
+- The cards are built in steps, so each change redoes only its own: `cardBases` (items, last change) on a
+  tracker or folder change, `currentStatuses` on the shared clock (`useNow`), `applicationCards` joining
+  them, and `shownCards` filtering and sorting on a search keystroke. The clock ticks each minute and on
+  window focus, so `currentStatuses` hands back its last map when no status changed and `applicationCards`
+  keeps every card that didn't: a tick redraws nothing, a step that completes redraws its row. A row's
+  status dot is the card's, so it and the rank can't disagree.
 - Expanded cards and the filter are per machine in localStorage, one shared object like `resumeLayout`.
 - The panel rereads on folder events (sc-146) and after each of its own actions.
 
