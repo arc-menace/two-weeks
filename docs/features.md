@@ -317,6 +317,8 @@ slide in the direction of travel.
 - HOME-8: The goal band reads "Today", "This week" or "This month" for the goal's period,
   then "· N to go", or "· Goal met!" at or over the goal, with "count/goal" at its right end. A goal of
   20 or fewer shows one pip per application, filled for each one sent; a larger goal shows one bar.
+- HOME-54 (sc-831): An application counts as sent on Home and in the sidebar's goal as soon as it is added
+  as "Applied" or gets an Applied step dated now, in the app or from the command line.
 - HOME-9: With no goal the page has no goal band; the week board is first.
 - HOME-33: The week board has a column for each day of the current week, Monday first, headed
   by the short weekday and the day of the month. Today's column is headed "Today" and outlined; earlier
