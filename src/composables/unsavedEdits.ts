@@ -1,6 +1,6 @@
 // The open forms on the page on screen whose typing a route change would lose (sc-185). Each form
 // registers itself, so the page asks once about all of them without knowing its sections.
-import { onScopeDispose, useTemplateRef } from 'vue'
+import { computed, onScopeDispose, shallowReactive, useTemplateRef } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
 
 import { t } from '../i18n'
@@ -16,13 +16,14 @@ export type UnsavedEdit = {
     problem?: () => string | null
     /** Why its last save failed. */
     error?: () => string | null
-    /** Its save can mount other forms again, which would lose what is typed in them, so it goes after them. */
-    saveLast?: boolean
     /** Its save ends something else too, so "save without asking" doesn't cover it. */
     alwaysAsk?: () => boolean
 }
 
-const edits = new Set<UnsavedEdit>()
+const edits = shallowReactive(new Set<UnsavedEdit>())
+
+/** Whether any form on the page has typing a remount would lose. */
+export const hasUnsavedEdits = computed(() => [...edits].some((edit) => edit.dirty()))
 
 /** Call during setup. */
 export function trackUnsavedEdit(edit: UnsavedEdit) {
@@ -50,10 +51,11 @@ export function useUnsavedEditsGuard(title: () => string | null = () => null) {
             problem =
                 open.map((edit) => edit.problem?.() ?? null).find((why) => why !== null) ?? null
             if (problem !== null) return false
-            const last = (edit: UnsavedEdit) => Number(edit.saveLast ?? false)
-            for (const edit of open.toSorted((a, b) => last(a) - last(b))) {
+            for (const edit of open) {
                 if (await edit.save()) continue
-                problem = edit.error?.() ?? t('composables.unsavedEdits.checkForm')
+                // An earlier save can be what this one now conflicts with.
+                problem =
+                    edit.problem?.() ?? edit.error?.() ?? t('composables.unsavedEdits.checkForm')
                 return false
             }
             return true

@@ -226,8 +226,6 @@ trackUnsavedEdit({
     discard: cancel,
     problem,
     error: () => error.value,
-    // Another company or start can move the job to another card.
-    saveLast: true,
 })
 
 const root = useTemplateRef<HTMLElement>('root')

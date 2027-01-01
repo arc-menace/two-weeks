@@ -282,6 +282,57 @@ describe('the Journal', () => {
             expect(highlight().element.value).toBe('Half typed')
         })
 
+        // covers JRN-7
+        it("keeps a half-typed highlight when the job's own Save moves it", async () => {
+            await moveJobAndAddHighlight()
+            wrapper.findComponent(WorkExperienceForm).vm.$emit('save')
+            await flushPromises()
+            expect(api.updateWorkExperience).toHaveBeenCalledOnce()
+            expect(wrapper.text()).toContain('Globex')
+            expect(highlight().element.value).toBe('Half typed')
+        })
+
+        // covers JRN-7
+        it('keeps a changed job when a new one splits its card and its own save is refused', async () => {
+            const acme = buildCompany({ id: 'acme', name: 'Acme' })
+            const at2 = (id: string, company: typeof acme, startMonth: string, endMonth: string) =>
+                buildWorkExperience({
+                    id,
+                    title: id,
+                    company,
+                    startMonth,
+                    endMonth,
+                })
+            useCompanyStore().companies = [acme, globex]
+            useJournalStore().workExperiences = [
+                at2('job', acme, '2022-01', '2023-01'),
+                at2('older', acme, '2018-01', '2019-01'),
+            ]
+            api.createWorkExperienceWithEntries.mockResolvedValue(
+                at2('between', globex, '2020-01', '2021-01'),
+            )
+            api.updateWorkExperience.mockRejectedValueOnce(new Error('The disk is full.'))
+            await visit('/journal')
+            await wrapper.find('[data-focus-row="job"] [aria-label="Edit"]').trigger('click')
+            await field('experience-job-title').setValue('Lead')
+            await button('Add experience').trigger('click')
+            await field('experience-new-title').setValue('between')
+            await leave()
+            await answer('Save')
+            expect(at()).toBe('/journal')
+            expect(notice()).toContain('The disk is full.')
+            expect(wrapper.find('[data-focus-row="between"]').exists()).toBe(true)
+            expect(field('experience-job-title').element.value).toBe('Lead')
+
+            // With nothing unsaved the cards are the real ones again: three, with two for Acme.
+            await wrapper.findAllComponents(WorkExperienceForm).at(-1)!.vm.$emit('cancel')
+            await flushPromises()
+            const order = wrapper
+                .findAll('[data-focus-row]')
+                .map((r) => r.attributes('data-focus-row'))
+            expect(order.filter((id) => id !== 'edu')).toEqual(['job', 'between', 'older'])
+        })
+
         // covers JRN-6
         it('keeps a highlight that is refused, and can save both after', async () => {
             await moveJobAndAddHighlight()
@@ -438,6 +489,24 @@ describe('the Journal', () => {
         await leave()
         expect(at()).toBe('/home')
     })
+})
+
+// covers JRN-6
+it('says why a form can not be saved once another has been', async () => {
+    const edu = buildEducation({ id: 'edu', school: 'MIT' })
+    useJournalStore().education = [edu]
+    api.updateEducation.mockImplementation((patch) =>
+        Promise.resolve({ ...edu, ...patch, tags: ['Kafka'] } as never),
+    )
+    await visit('/journal')
+    await wrapper.find('[data-focus-row="edu"] [aria-label="Edit"]').trigger('click')
+    await field('education-edu-school').setValue('Caltech')
+    await button('Add skill').trigger('click')
+    await wrapper.find('input[id^="skill-"]').setValue('Kafka')
+    await leave()
+    await answer('Save')
+    expect(at()).toBe('/journal')
+    expect(notice()).toContain('Already in your skills.')
 })
 
 describe('Settings', () => {

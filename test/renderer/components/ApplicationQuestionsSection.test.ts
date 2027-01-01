@@ -3,9 +3,11 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { computed, defineComponent, h } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ApplicationQuestionsSection from '../../../src/components/application/ApplicationQuestionsSection.vue'
+import QuestionEditor from '../../../src/components/application/QuestionEditor.vue'
+import { failureNotice } from '../../../src/composables/failureNotice'
 import { useApplicationStore } from '../../../src/store/applications'
 import { useDeviceSettingsStore } from '../../../src/store/deviceSettings'
-import { fakeApi } from '../helpers/api'
+import { fakeApi, type FakeApi } from '../helpers/api'
 import {
     buildApplicationQuestion,
     buildApplicationTracker,
@@ -29,9 +31,11 @@ const Host = defineComponent(() => {
 })
 
 let wrapper: VueWrapper
+let api: FakeApi
 
 beforeEach(() => {
-    fakeApi()
+    failureNotice.value = null
+    api = fakeApi()
     seedApplicationTrackers([
         buildApplicationTracker({
             id: 'tracker',
@@ -63,5 +67,30 @@ describe('"Answer with AI" on an open question', () => {
         await openQuestion(false)
         expect(answerWithAi()).toHaveLength(0)
         expect(wrapper.find('[aria-label="Delete question"]').exists()).toBe(true)
+    })
+})
+
+// covers APP-29
+describe('deleting an open question', () => {
+    async function emptyAndDelete() {
+        await openQuestion(true)
+        wrapper.findComponent(QuestionEditor).props('draft').fields.value!.question = ''
+        await flushPromises()
+        await wrapper.find('[aria-label="Delete question"]').trigger('click')
+        await flushPromises()
+    }
+
+    it('says nothing of an emptied one that could not be saved', async () => {
+        api.deleteApplicationQuestion.mockResolvedValue(true)
+        await emptyAndDelete()
+        expect(wrapper.findComponent(QuestionEditor).exists()).toBe(false)
+        expect(failureNotice.value).toBeNull()
+    })
+
+    it('keeps its editor open when the delete fails', async () => {
+        api.deleteApplicationQuestion.mockRejectedValue(new Error('The disk is full.'))
+        await emptyAndDelete()
+        expect(wrapper.findComponent(QuestionEditor).exists()).toBe(true)
+        expect(wrapper.text()).toContain('The disk is full.')
     })
 })

@@ -184,6 +184,9 @@ describe('a merged list', () => {
         // No label to match by.
         ['12', '10', '10, 20', '12, 20'],
         ['1 a, 1 a', '1 a', '1 a', '1 a, 1 a'],
+        // One side's edit comes to what the other added.
+        ['2 a', '1 a', '1 a, 2 a', '2 a'],
+        ['1 a, 2 a', '1 a', '2 a', '2 a'],
     ])('of metrics: %j from %j onto %j is %j', (mine, was, now, out) => {
         expect(mergedMetrics(mine, was, now)).toBe(out)
     })

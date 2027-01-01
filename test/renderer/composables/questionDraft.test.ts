@@ -205,6 +205,18 @@ describe('closing the editor after its save failed', () => {
     })
 
     // covers APP-29
+    it('leaves a change made elsewhere since alone, and says so', async () => {
+        changeOutside({ answer: 'Theirs.' })
+        await nextTick()
+        draft.dispose()
+        await vi.advanceTimersByTimeAsync(0)
+        expect(stored()?.answer).toBe('Theirs.')
+        expect(failureNotice.value).toEqual({
+            text: "Your change wasn't saved: The disk is full.",
+        })
+    })
+
+    // covers APP-29
     it('says so when that fails too', async () => {
         api.updateApplicationQuestion.mockRejectedValueOnce(new Error('Still full.'))
         draft.dispose()

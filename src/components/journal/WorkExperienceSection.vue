@@ -135,7 +135,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 
 import ContactModal from '../company/ContactModal.vue'
 import InterviewButtons from './InterviewButtons.vue'
@@ -149,7 +149,7 @@ import CompanyLogo from '../company/CompanyLogo.vue'
 import IconBriefcase from '../../assets/icons/briefcase.svg?component'
 import { ipcErrorMessage } from '../../composables/ipcError'
 import { useJournalInterview, watchKeptForm } from '../../composables/journalInterview'
-import { trackUnsavedEdit } from '../../composables/unsavedEdits'
+import { hasUnsavedEdits, trackUnsavedEdit } from '../../composables/unsavedEdits'
 import {
     entryDraftFromInterview,
     experienceDraftFromInterview,
@@ -186,7 +186,7 @@ type Group = { key: string; company: Company | null; experiences: WorkExperience
  * old employer after a job elsewhere is a separate stint. No company is
  * never grouped, since "unknown" is not a shared employer.
  */
-const groups = computed<Group[]>(() => {
+const grouped = computed<Group[]>(() => {
     const sorted = [...journalStore.workExperiences].sort(compareWorkExperiences)
     const result: Group[] = []
     for (const experience of sorted) {
@@ -209,6 +209,31 @@ const groups = computed<Group[]>(() => {
         group.key = stint === 1 ? `company-${id}` : `company-${id}-${stint}`
     }
     return result
+})
+
+/** `shown` with its jobs as they are now: a gone one dropped, a new one on a card of its own. */
+function heldGroups(shown: Group[], next: Group[]): Group[] {
+    const jobs = new Map(next.flatMap((g) => g.experiences).map((e) => [e.id, e]))
+    const held = shown.flatMap((group) => {
+        const experiences = group.experiences.flatMap(({ id }) => jobs.get(id) ?? [])
+        experiences.forEach(({ id }) => jobs.delete(id))
+        return experiences.length
+            ? [{ ...group, company: experiences[0]!.company, experiences }]
+            : []
+    })
+    const added = [...jobs.values()].map((e) => ({
+        key: `new-${e.id}`,
+        company: e.company,
+        experiences: [e],
+    }))
+    return [...added, ...held]
+}
+
+// Moving a job to another card mounts its forms again, which loses what is typed in them, so the
+// cards stay as they are until nothing is unsaved.
+const groups = shallowRef(grouped.value)
+watch([grouped, hasUnsavedEdits], ([next, unsaved]) => {
+    groups.value = unsaved ? heldGroups(groups.value, next) : next
 })
 
 // Collapse state is in the store, so it survives leaving the page.
@@ -238,7 +263,7 @@ function collapsedSummary(group: Group) {
 // "Add experience" opens a draft card; nothing is written until Save.
 const newDraft = ref<ExperienceDraft | null>(null)
 /** The form as it opened, or as the interview's transcript has it: what leaving the page doesn't lose. */
-let keptDraft = experienceDraftOf(null)
+const keptDraft = shallowRef(experienceDraftOf(null))
 const saving = ref(false)
 const error = ref<string | null>(null)
 /** From an interview; written with the experience in one transaction. */
@@ -267,15 +292,15 @@ const {
         if (newDraft.value) return false
         startAdding()
         if (saved.draft)
-            keptDraft = experienceDraftFromContext(saved.draft as InterviewDraftContext)
-        newDraft.value = { ...keptDraft, tags: [...keptDraft.tags] }
+            keptDraft.value = experienceDraftFromContext(saved.draft as InterviewDraftContext)
+        newDraft.value = { ...keptDraft.value, tags: [...keptDraft.value.tags] }
         return true
     },
 )
 watchKeptForm(
     interview,
     () => newDraft.value,
-    (form) => (keptDraft = form),
+    (form) => (keptDraft.value = form),
 )
 
 /** The form as the transcript kept it. A company is matched by name, else made on save. */
@@ -302,7 +327,7 @@ const interviewContext = computed(() => {
 })
 
 function startAdding() {
-    keptDraft = experienceDraftOf(null)
+    keptDraft.value = experienceDraftOf(null)
     newDraft.value = experienceDraftOf(null)
     pendingEntries.value = []
     error.value = null
@@ -319,7 +344,7 @@ function closeDraft() {
 
 /** The card stays open with what was typed, which is now nowhere else. */
 function discardConversation() {
-    keptDraft = experienceDraftOf(null)
+    keptDraft.value = experienceDraftOf(null)
     void discardInterview()
 }
 
@@ -337,7 +362,7 @@ function applyInterview(copy: InterviewWorkingCopy) {
     // A company it names that doesn't exist yet is made by Save, so Cancel leaves none behind.
     const company = companyStore.companyLinkFor(result.experience.companyName, picked ?? null)
     newDraft.value = experienceDraftFromInterview(result, company)
-    keptDraft = experienceDraftOf(null)
+    keptDraft.value = experienceDraftOf(null)
     pendingEntries.value = result.entries.map(entryDraftFromInterview)
     void endInterview()
 }
@@ -371,7 +396,7 @@ const problem = () =>
 trackUnsavedEdit({
     dirty: () =>
         newDraft.value !== null &&
-        (pendingEntries.value.length > 0 || !sameDraft(newDraft.value, keptDraft)),
+        (pendingEntries.value.length > 0 || !sameDraft(newDraft.value, keptDraft.value)),
     async save() {
         await saveNew()
         return newDraft.value === null
@@ -380,8 +405,6 @@ trackUnsavedEdit({
     discard: () => (started.value ? closeDraft() : cancelNew()),
     problem,
     error: () => error.value,
-    // A new job can split the card two others share.
-    saveLast: true,
     // Saving the job would end the interview.
     alwaysAsk: () => started.value,
 })

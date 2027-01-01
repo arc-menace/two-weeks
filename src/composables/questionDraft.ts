@@ -147,8 +147,10 @@ export function createQuestionDraft(trackerId: string, questionId: string) {
 
     function dispose() {
         disposed = true
-        // Not flush(): typing whose save failed has no timer, and gets its last try here.
-        void save()
+        // Not flush(): typing whose save failed has no timer, and gets its last try here, unless
+        // that would write over a change made elsewhere since.
+        if (changedOutside.value && error.value !== null) showFailure(error.value)
+        else void save()
         scope.stop()
     }
 

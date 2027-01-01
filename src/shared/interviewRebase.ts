@@ -103,7 +103,14 @@ function mergedList(mine: unknown[], was: unknown[], now: unknown[]): unknown[] 
         if (at < 0) merged.splice(++after, 0, item)
         else after = Math.max(after, at)
     }
-    return merged.map(valueOf)
+    const values = merged.map(valueOf)
+    // One side's edit can come to what the other added: no more copies than a side has.
+    const copies = (list: unknown[], value: unknown) => list.filter((v) => same(v, value)).length
+    return values.filter(
+        (value, i) =>
+            copies(values.slice(0, i + 1), value) <=
+            Math.max(copies(mine, value), copies(now, value)),
+    )
 }
 
 /** `now` with the fields `mine` changed since `was`, holding only the fields `mine` has. */

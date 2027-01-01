@@ -1721,7 +1721,7 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
 - JRN-5: The page heading is "Career Journal", with no subtitle under it.
 - JRN-6: (sc-185) Leaving the page with a form changed (any section's, in an edit or a new item) asks "Save your
   changes?" ("This page has edits that have not been saved."), once for all of them, as CO-45. Save saves
-  each, a job's own fields after its highlights and references. If a form isn't ready to save (a
+  each. If a form isn't ready to save (a
   highlight with no title, say) none is saved; if a save is refused the rest stay open. Either way the
   notice gives the reason. A form opened but not
   changed doesn't ask. A new experience, education or award an interview filled counts as changed, with
@@ -1730,6 +1730,9 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   last reply it asks even with SET-5 on, without "Don't ask again", adding "Saving ends the interview, and
   answers it hasn't put in the form yet stay only in its history."; Discard drops only the typing. After
   "Discard interview" the card's text counts as unsaved again.
+- JRN-7: (sc-185) While any form on the page has unsaved typing, a saved job stays on the card it was on, even with
+  a new company or dates, and a new job gets its own card at the top. They regroup once nothing is unsaved,
+  so a half-typed highlight survives its job's Save.
 
 ### Profile
 
