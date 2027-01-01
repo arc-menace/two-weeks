@@ -284,6 +284,78 @@ describe('origin', () => {
     })
 })
 
+// covers APPS-DET-15
+it('focuses the title field, and says an empty title is needed', async () => {
+    wrapper.unmount()
+    wrapper = mount(ApplicationTrackerDetails, {
+        attachTo: document.body,
+        props: { trackerId: 'tracker' },
+        global: { stubs: STUBS },
+    })
+    await wrapper.find('button[aria-label="Edit job title"]').trigger('click')
+    const field = wrapper.find('#job-title')
+    expect(document.activeElement).toBe(field.element)
+
+    await field.setValue(' ')
+    expect(wrapper.find('#job-title-error').text()).toBe('Add a job title.')
+    expect(field.attributes('aria-describedby')).toBe('job-title-error')
+})
+
+// covers APPS-DET-10
+describe("the details form's Cancel", () => {
+    const dirty = () => (wrapper.vm as unknown as { dirty: boolean }).dirty
+    const overview = () => wrapper.find('section[aria-label="Overview"]')
+
+    beforeEach(() => {
+        wrapper.unmount()
+        mountDetails(['JobListingFields', 'CompensationEditor'])
+    })
+
+    it('drops what was changed in the form and shows the overview', async () => {
+        await button('Edit details').trigger('click')
+        await wrapper.find('#job-location').setValue('Denver')
+        await wrapper.find('#job-origin').setValue('Union hall')
+        await button('Add pay').trigger('click')
+        expect(dirty()).toBe(true)
+
+        await button('Cancel').trigger('click')
+        expect(wrapper.find('#job-location').exists()).toBe(false)
+        expect(overview().text()).not.toContain('Denver')
+        expect(overview().text()).not.toContain('Union hall')
+        expect(dirty()).toBe(false)
+    })
+
+    it('keeps edits from before the form opened, and to fields outside it', async () => {
+        await button('Edit details').trigger('click')
+        await wrapper.find('#job-location').setValue('Denver')
+        await button('Done').trigger('click')
+
+        await button('Edit details').trigger('click')
+        await wrapper.find('#job-location').setValue('Boston')
+        await editTitle('My title')
+        await wrapper.find('#application-notes').setValue('Mine')
+        await button('Cancel').trigger('click')
+
+        expect(overview().text()).toContain('Denver')
+        expect(heading()).toBe('My title')
+        expect((wrapper.find('#application-notes').element as HTMLTextAreaElement).value).toBe(
+            'Mine',
+        )
+    })
+
+    it('follows an outside change once no edits are left', async () => {
+        await button('Edit details').trigger('click')
+        await wrapper.find('#job-location').setValue('Denver')
+        await changeOutside({ location: 'Boston' })
+        expect(bar().exists()).toBe(true)
+
+        await button('Cancel').trigger('click')
+        expect(bar().exists()).toBe(false)
+        expect(overview().text()).toContain('Boston')
+        expect(dirty()).toBe(false)
+    })
+})
+
 describe('an open pro/con form', () => {
     const dirty = () => (wrapper.vm as unknown as { dirty: boolean }).dirty
     const details = () => wrapper.vm as unknown as { save(): Promise<boolean>; discard(): void }

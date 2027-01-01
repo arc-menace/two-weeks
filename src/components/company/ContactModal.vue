@@ -221,7 +221,11 @@ const applicationStore = useApplicationStore()
 const journalStore = useJournalStore()
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 
-const contact = computed(() => journalStore.contacts.find((c) => c.id === props.contactId) ?? null)
+const row = computed(() => journalStore.contacts.find((c) => c.id === props.contactId) ?? null)
+/** The row, or as it last was once deleted, for the modal to show as it fades out. */
+const contact = computed<typeof row.value>(
+    (last) => row.value ?? (last?.id === props.contactId ? last : null) ?? null,
+)
 // From how it was opened, not whether the row still exists: an edited contact
 // deleted while open must not turn into a new one on Save.
 const isNew = computed(() => props.contactId === null)
@@ -271,7 +275,7 @@ const outside = useOutsideChange({
         get: () => (open.value && !isNew.value ? draft.value : null),
         set: (d) => (draft.value = d),
     }),
-    current: () => (contact.value ? contactDraftOf(contact.value) : null),
+    current: () => (row.value ? contactDraftOf(row.value) : null),
     saving: () => saving.value,
 })
 const { changedOutside, reload } = outside
@@ -332,7 +336,7 @@ watch(open, (isOpen) => {
 })
 
 // Deleted while open, by its own button or from elsewhere: nothing left to edit.
-watch(contact, (now) => {
+watch(row, (now) => {
     if (!now && !isNew.value) close()
 })
 
@@ -355,7 +359,7 @@ async function run(flag: typeof saving, action: () => Promise<unknown>) {
 }
 
 async function save() {
-    const current = contact.value
+    const current = row.value
     if (!draft.value || !draft.value.firstName.trim() || saving.value) return
     // Only the fields the user changed, on top of the contact as it is now.
     const edited = outside.rebased(draft.value).draft

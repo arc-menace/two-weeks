@@ -240,6 +240,7 @@ import {
     type ApplicationSort,
 } from '../../composables/applicationFilter'
 import { iconComponent } from '../../composables/icons'
+import { persisted } from '../../composables/persisted'
 import AnchoredPopover from '../ui/AnchoredPopover.vue'
 import { formatNumber, type MessageKey } from '../../i18n'
 import { statusShade } from '../../composables/statusColor'
@@ -280,7 +281,8 @@ const filtersId = `list-filters-${id}`
 const root = useTemplateRef<HTMLElement>('root')
 const searchInput = useTemplateRef<HTMLInputElement>('searchInput')
 const compact = ref(false)
-const filtersOpen = ref(false)
+/** Remembered for both views, and kept while a wide row needs no toggle. */
+const filtersOpen = persisted('applicationFiltersOpen', (stored) => stored === true)
 const animate = ref(false)
 /** The full row's width when it last overflowed, to know when it fits again. */
 let fullWidth = 0
@@ -297,7 +299,6 @@ function fit() {
     } else if (el.clientWidth >= fullWidth) {
         animate.value = false
         compact.value = false
-        filtersOpen.value = false
         // The filters may have grown while hidden.
         void nextTick(fit)
     }
