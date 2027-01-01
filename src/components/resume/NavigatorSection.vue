@@ -53,6 +53,7 @@
                  a new folder's name field, the first row. -->
             <div
                 v-if="!collapsed"
+                data-nav-rows
                 class="pe-bar-gap -me-bar-gap -ms-1 flex min-h-0 grow flex-col gap-0.5 overflow-y-auto pt-0.5 pb-1 ps-1"
             >
                 <slot />

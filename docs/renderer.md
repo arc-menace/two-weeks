@@ -323,6 +323,12 @@ set again by whatever opens it, since one opened again mid-fade is never cleared
 fades: without that, a double click on "Add" would add twice. A modal with `position: fixed` content opts out of the
 scale, which would make the modal that content's containing block.
 
+**A list whose rows slide in and out has no `gap`**: each row is a wrapper holding the space under it, so
+`<TransitionGroup name="tw-reveal">` closes the space with the row instead of jumping by it at the end. A grid can't
+do that, since what comes and goes can share a row with what stays, so "Show all" on the Companies page measures the
+whole box from script (`composables/listExpand.ts`). `SwapTransition` clips with `overflow: clip`: `hidden` would make
+it a scroller and unpin a sticky header inside.
+
 **The Documents panel's folders move by two means** (`composables/sectionFold.ts`). Rows under a subfolder or an
 application grow by CSS (`.tw-reveal`), and the top folders around them follow. A top folder's own height is measured
 and animated from script: open ones shrink to share the panel, so animating toward its rows' natural height would

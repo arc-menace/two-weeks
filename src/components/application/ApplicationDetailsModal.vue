@@ -10,6 +10,8 @@
         style="border-radius: var(--radius-card); box-shadow: var(--shadow-card)"
         @keydown="onKeydown"
         @cancel="onCancel"
+        @pointerdown="pressedOutside = isOutside($event) && !hasOpenPopover(dialog)"
+        @click="onClick"
         @close="afterFade(dialog, () => (trackerId = null))"
     >
         <!-- Mounted only while open, so a closed modal holds no draft. -->
@@ -133,6 +135,29 @@ function onKeydown(event: KeyboardEvent) {
         event.preventDefault()
         void (binding === bindings['edit.undo'] ? undo() : redo())
     }
+}
+
+/** The press began outside, so a selection dragged out of a field doesn't close it. One that closes an
+ *  open popover doesn't count either, as with Escape. */
+let pressedOutside = false
+
+/** On the backdrop, which is the dialog itself but past its edges. */
+function isOutside(event: MouseEvent) {
+    const el = dialog.value
+    if (!el || event.target !== el) return false
+    const box = el.getBoundingClientRect()
+    return (
+        event.clientX < box.left ||
+        event.clientX > box.right ||
+        event.clientY < box.top ||
+        event.clientY > box.bottom
+    )
+}
+
+// Not closedby="any", whose cancel Chromium may not let us refuse: that would skip the unsaved edits prompt.
+function onClick(event: MouseEvent) {
+    if (pressedOutside && isOutside(event)) void requestClose()
+    pressedOutside = false
 }
 
 /** Any close request but Escape, handled above. */

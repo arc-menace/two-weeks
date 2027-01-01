@@ -16,15 +16,28 @@ export function useSectionFold(root: Readonly<Ref<HTMLElement | null>>) {
         ...(root.value?.querySelectorAll<HTMLElement>('[data-nav-section]') ?? []),
     ]
 
-    /** Every top folder's height once all the rows have finished moving. */
-    function settledHeights(panel: HTMLElement) {
+    /** The rows held without a scrollbar while their folder moves. */
+    const barless: Animation[] = []
+
+    /** An open top folder's scrolling rows, not the ones still fading out. */
+    const rowsOf = (section: HTMLElement) =>
+        section.querySelector<HTMLElement>('[data-nav-rows]:not(.tw-nav-rows-leave-active)')
+
+    /** Every top folder's height once all the rows have finished moving, and its rows if they all fit by then. */
+    function settled(panel: HTMLElement) {
         panel.dataset.navMeasure = 'end'
-        const heights = new Map(sections().map((el) => [el, el.offsetHeight]))
+        const ends = new Map(
+            sections().map((el) => {
+                const rows = rowsOf(el)
+                const fits = !!rows && rows.scrollHeight <= rows.clientHeight
+                return [el, { height: el.offsetHeight, fitting: fits ? rows : null }]
+            }),
+        )
         // Laid out at the start again before transitions come back, or the rows would run from the end.
         panel.dataset.navMeasure = 'start'
         void panel.offsetHeight
         delete panel.dataset.navMeasure
-        return heights
+        return ends
     }
 
     /** Runs `change`, which opens or closes folders, and moves what it changes. */
@@ -46,10 +59,17 @@ export function useSectionFold(root: Readonly<Ref<HTMLElement | null>>) {
         )
         if (!moving.length) return
         for (const [el] of moving) for (const running of el.getAnimations()) running.cancel()
-        const after = settledHeights(panel)
+        for (const held of barless.splice(0)) held.cancel()
+        const after = settled(panel)
         for (const [el, { height }] of moving) {
+            const end = after.get(el)
+            // Partway its box is shorter than its rows, which would flash a scrollbar it doesn't end up with.
+            if (end?.fitting)
+                barless.push(
+                    end.fitting.animate([{ overflowY: 'hidden' }, { overflowY: 'hidden' }], FOLD),
+                )
             el.animate(
-                [height, after.get(el) ?? height].map((px) => ({
+                [height, end?.height ?? height].map((px) => ({
                     height: `${px}px`,
                     minHeight: '0',
                     flex: 'none',

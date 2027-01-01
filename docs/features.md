@@ -550,6 +550,8 @@ filters over the tabbed details panes. The header's view switch swaps both for a
   text gives the order it starts in ("Highest pay first"). Hover nouns: Last Update "update", Pay
   "pay", Upcoming "step", Pros/Cons "pros/cons score".
 - APPS-HDR-16: Each sort button's accessible name includes its direction, e.g. "Pay (highest first)".
+- APPS-HDR-17: Whether "Sort & filter" is open is kept across page changes and restarts, for the list and the
+  board together, and while a wide window shows the single row. It starts closed.
 
 ### Cards
 
@@ -631,10 +633,11 @@ filters over the tabbed details panes. The header's view switch swaps both for a
   Documents, Application questions), with a "Close" x button after Delete. The modal is centered in the
   window and its sections fill its width, with no gap at the right. The modal is named for the
   job title, or "Untitled application". The list view's tabs are not changed.
-- APPS-BOARD-7: "Close" and Escape close the modal. With unsaved edits they run the unsaved-changes
+- APPS-BOARD-7: "Close", Escape and a click outside the modal close it. With unsaved edits they run the unsaved-changes
   prompt first (APPS-TAB-20, APPS-TAB-21); Cancel, or a Save that fails, keeps the modal open. An Escape
   that closes a select list, a popover, the event form or the new question field inside the modal does
-  not close it. Deleting the application (APPS-DET-3), here or outside the window, closes the modal, and
+  not close it, nor does a click outside that closes a select list or popover, or a drag from inside the modal
+  let go outside it. Deleting the application (APPS-DET-3), here or outside the window, closes the modal, and
   focus goes to the next card on the board, else the one before, else "Add".
 - APPS-BOARD-8: In the modal the "Save application" shortcut (Mod+S unless remapped) saves the details
   as the header's Save does, and the modal stays open. Undo and Redo (Mod+Z, Mod+Shift+Z unless
@@ -1035,6 +1038,8 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   Shares and Strike price for Equity. Rows open on load when they hold label, notes or equity details,
   or are Equity.
 - COMP-9: The x on a row removes it.
+- COMP-19: A row added or removed slides in or out over 0.2 s as it fades, moving what is below, and the
+  "No pay listed." or "No benefits listed." it replaces does the same. With reduced motion they only fade.
 - COMP-10: A saved kind, period or unit the app does not know stays selectable.
 - COMP-11: The first problem in the package blocks the form's save, phrased "<item>: <problem>".
 - COMP-12: The estimate line under the editor reads "Expected $X/yr · Guaranteed $Y/yr · One-time $Z ·
@@ -1138,7 +1143,14 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
 - APPS-DET-10: "Edit details" replaces the overview with the "Details" form: Listing URL, Company,
   "Listed by (agency)", Date posted, Origin (APPS-DET-16), the Position fields (LIST-2 to LIST-6, LIST-14, LIST-15), Skills and Compensation.
   "Done" shows the overview again, keeping the edits unsaved; it is disabled while the draft has a
-  problem. Save, Revert and Reload close the form too.
+  problem. "Cancel", left of it, also shows the overview and drops what was changed in the form since it
+  opened; unsaved edits from before that, and to the title, description and notes, stay. Save, Revert and
+  Reload close the form too.
+- APPS-DET-17: Opening or closing the "Details" form fades the overview (or the form) out over 0.12 s, then the
+  other in over 0.2 s while what is below moves with the height. With reduced motion the height changes at once.
+  Switching to another application shows it at once.
+- APPS-DET-18: The "Details" form's header, with "Cancel" and "Done", stays at the top of the pane (and of the
+  board's modal) while the form scrolls under it. Closing the form from partway down it scrolls to the overview.
 - APPS-DET-11: Below the overview: Timeline, Description, Notes, People, Documents, Application
   questions, Pros and cons. When the pane is at least 64rem wide, People, Documents and Application
   questions sit in a side column at the right instead,
@@ -1163,7 +1175,9 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   company was deleted in another window), the stated pay stays as it was too.
 - APPS-DET-15: The header's pen ("Edit job title") swaps the title for a "Job title" field with focus and a
   "Done" button; the star and "View listing" hide meanwhile. Enter or "Done" returns to the title, which
-  shows the edit. An empty title shows "Add a job title." and disables Save. Save and Revert close the field.
+  shows the edit. An empty title shows "Add a job title." beside the field and disables Save. Save and Revert
+  close the field. The title and field fade into each other (out over 0.12 s, in over 0.2 s), and the header
+  keeps its height throughout.
 - APPS-DET-14: The description is read when the pane opens and after any change to the listing; its
   field shows once it has loaded. A Save that did not change the description leaves it as stored.
 - APPS-DET-16: "Origin" (placeholder "How you found it"), after Date posted in the "Details" form, is how
@@ -1520,7 +1534,8 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   or the agency, whose current step (the last one done) is not a Saved, Accepted, Rejected, Withdrawn
   or Ghosted kind. A step planned ahead does not count until it is done. Its heading adds "· open
   applications in your current search". Soonest dated step ahead first, then newest update, then
-  name. The first 6 show; past that "Show all <n>" shows the rest and reads "Show fewer".
+  name. The first 6 show; past that "Show all <n>" shows the rest and reads "Show fewer". The rest fade in
+  or out over 0.2 s as the list's height eases, moving what is below. With reduced motion they only fade.
 - COMP-LIST-17: An In play card shows the logo at 48px, the name, and one application's job title (or
   "Untitled application"): the one with the soonest dated step ahead, else the newest update, with
   " + <n> more" when the company has other open applications in the search. Under it: the current
@@ -1791,6 +1806,11 @@ A role's projects, accomplishments and shoutouts ("entries" in the code).
 - JRN-EN-5: Removing a key metric moves focus to the "Remove metric <n>" button of the metric that took its
   place, else of the one before it, else to "Add metric", and each remaining row keeps what was typed in it. (sc-720)
 
+- JRN-EN-6: "Add highlight" under a role fades out over 0.12 s, then its form in over 0.2 s while what is below
+  moves with the height, and back on Save or Cancel. A saved highlight slides in as it fades, and a deleted one
+  slides out. In "Outside work" the form slides open and shut under the list, or trades places with the empty
+  state the same way as a role's. With reduced motion the height changes at once.
+
 ### Outside work
 
 Highlights that belong to no job: side projects, volunteering, mentoring.
@@ -1939,6 +1959,9 @@ Highlights that belong to no job: side projects, volunteering, mentoring.
   fields below them scroll.
 - JRN-REF-13: One form is open at a time in a role's References: "Add reference" closes an
   open relationship edit, and Edit closes the add form, dropping what was typed.
+- JRN-REF-14: "Add reference" and its fields trade places, and references slide in and out, as in JRN-EN-6. A
+  reference's Edit and Remove buttons trade places with its relationship field, Save and Cancel the same way,
+  which open out from the row's end and close back to it.
 
 ### AI interview
 
@@ -3189,6 +3212,7 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
 - RES-401: In the Documents panel, opening or closing a top folder, a subfolder or an application, "Collapse
   all" and "Expand all" grow or shrink the rows over 0.2 s as they fade, and what is below moves with them.
   A search or filter that opens folders (RES-192) shows them at once. With reduced motion the rows only fade.
+  A top folder whose rows all fit once open shows no scroll bar on the way.
 - RES-191: "Sort" offers "Name (A–Z)" (the default), "Name (Z–A)", "Last updated" and "Needs work", the
   picked one ticked. Names sort in natural order ignoring case ("Resume 2" before "Resume 10");
   applications by job title, then company. "Last updated" is newest first, using the most recent change
