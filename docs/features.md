@@ -4048,6 +4048,8 @@ text field has focus; the ones marked "typing" run anyway.
   that goes too: the document's links in other applications, and applications and folders a search or
   filter then hides. Cancelling "Delete document?", or a delete that fails, puts focus back on the
   document.
+- A11Y-35: On the Resumes navigator, focus stays on its row when the list re-sorts and moves the row, as
+  when deleting an application's last document moves the application up under "Needs work". (sc-760)
 
 ## Undo and redo
 
