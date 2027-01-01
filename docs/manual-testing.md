@@ -2756,7 +2756,7 @@ says so.
 
 ### T-A11Y-1: Keyboard-only pass over every page
 
-**Manual:** [ ] · **Automated UI:** Partial — SegmentedControl.test.ts, TemplatePicker.test.ts, TabStrip.test.ts, ApplicationSummaryCard.test.ts, CompaniesPage.test.ts
+**Manual:** [ ] · **Automated UI:** Partial — SegmentedControl.test.ts, TemplatePicker.test.ts, TabStrip.test.ts, ApplicationSummaryCard.test.ts, CompaniesPage.test.ts, IconPicker.test.ts, ConfirmButton.test.ts
 **Covers:** A11Y-3–16, A11Y-33, TL-53, A11Y-34
 **Setup:** Demo profile. Mouse put away; walk Home, Applications, Companies, a company, Journal, Resumes, Settings.
 
@@ -2775,7 +2775,7 @@ says so.
 - [ ] Tag input (listing skills) → remove a chip with the keyboard → focus stays in its text box.
 - [ ] Resumes navigator → focus a row → its hover actions appear.
 
-**Not automated:** focus rings, focus rescue in the real layout, IconPicker/ColorSwatches/PageTabs/ContextMenu/popover menus/ConfirmButton focus, tag input focus, navigator row actions.
+**Not automated:** focus rings, focus rescue in the real layout, ColorSwatches/PageTabs/ContextMenu/popover menus focus, IconPicker scrolling a cell into view, tag input focus, navigator row actions.
 
 ### T-A11Y-2: Screen reader pass
 

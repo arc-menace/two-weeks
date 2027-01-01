@@ -25,6 +25,7 @@ import {
     buildWorkExperience,
 } from '../helpers/models'
 import { usePiniaPerTest } from '../helpers/pinia'
+import { openConfirms } from '../helpers/popover'
 
 usePiniaPerTest()
 
@@ -318,6 +319,7 @@ describe('editing', () => {
         await startWaiting()
         await item('new-1').find('[aria-label="Remove highlight"]').trigger('click')
         expect(api.editInterview).not.toHaveBeenCalled()
+        await openConfirms(wrapper)
         await wrapper
             .find('[role="alertdialog"]')
             .findAll('button')

@@ -4,8 +4,9 @@
 // script or navigate the app window, which must not. Assertions parse the
 // output and inspect the DOM rather than comparing strings, so harmless
 // serialisation changes in marked or DOMPurify do not break them.
-import { describe, expect, it } from 'vitest'
-import { renderMarkdown } from '../../../src/composables/markdown'
+import { marked } from 'marked'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { MEMO_ENTRIES, MEMO_SOURCE_LENGTH, renderMarkdown } from '../../../src/composables/markdown'
 
 function render(source: string): HTMLDivElement {
     const root = document.createElement('div')
@@ -400,5 +401,51 @@ describe('lists', () => {
 
     it('leaves a bullet inside a line alone', () => {
         expect(renderMarkdown('one • two')).not.toContain('<li>')
+    })
+})
+
+// A page visit renders the same text again, so results are remembered, within a bound.
+describe('remembered results', () => {
+    const parse = () => vi.spyOn(marked, 'parse')
+    afterEach(() => vi.restoreAllMocks())
+
+    it('returns the same html for the same source without parsing it again', () => {
+        const first = renderMarkdown('memo **same**')
+        const spy = parse()
+        expect(renderMarkdown('memo **same**')).toBe(first)
+        expect(spy).not.toHaveBeenCalled()
+        expect(first).toContain('<strong>same</strong>')
+    })
+
+    it('keeps sources that differ only in whitespace apart', () => {
+        expect(renderMarkdown('memo one\ntwo')).not.toBe(renderMarkdown('memo one\n\ntwo'))
+    })
+
+    it('forgets the oldest once it holds its limit', () => {
+        renderMarkdown('memo oldest')
+        for (let i = 0; i < MEMO_ENTRIES; i++) renderMarkdown(`memo filler ${i}`)
+        const spy = parse()
+        renderMarkdown(`memo filler ${MEMO_ENTRIES - 1}`)
+        expect(spy).not.toHaveBeenCalled()
+        renderMarkdown('memo oldest')
+        expect(spy).toHaveBeenCalledOnce()
+    })
+
+    it('does not remember a source over the length limit', () => {
+        const long = 'memo ' + 'x'.repeat(MEMO_SOURCE_LENGTH)
+        renderMarkdown(long)
+        const spy = parse()
+        renderMarkdown(long)
+        expect(spy).toHaveBeenCalledOnce()
+    })
+
+    it('does not remember text it is told is still changing, but still reads what it has', () => {
+        renderMarkdown('memo streaming', false)
+        const spy = parse()
+        renderMarkdown('memo streaming', false)
+        expect(spy).toHaveBeenCalledOnce()
+        renderMarkdown('memo kept')
+        renderMarkdown('memo kept', false)
+        expect(spy).toHaveBeenCalledTimes(2)
     })
 })

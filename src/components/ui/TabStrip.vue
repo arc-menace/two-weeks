@@ -554,7 +554,9 @@ function dragOver(event: DragEvent, pane: number, group: StripGroup) {
         const box = el.getBoundingClientRect()
         return event.clientX < box.left + box.width / 2
     })
-    marker.value = { pane, group: group.group, index: index === -1 ? group.tabs.length : index }
+    const at = index === -1 ? group.tabs.length : index
+    // dragover fires many times a second over one spot, and an equal marker would still redraw.
+    if (!isMarker(pane, group.group, at)) marker.value = { pane, group: group.group, index: at }
 }
 
 function dragLeave(event: DragEvent) {

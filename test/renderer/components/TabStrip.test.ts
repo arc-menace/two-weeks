@@ -3,6 +3,7 @@
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import TabStrip from '../../../src/components/ui/TabStrip.vue'
+import { endDrag, startTabDrag } from '../../../src/composables/tabDrag'
 
 // jsdom has none of the layout apis the strip measures and scrolls with.
 vi.stubGlobal('CSS', { escape: (value: string) => value })
@@ -11,8 +12,12 @@ Element.prototype.scrollIntoView = () => {}
 let wrapper: VueWrapper
 
 /** Tabs a (shown), b and c in one group; c is the preview and b has unsaved edits. */
-function mountStrip(props: { pinnable?: boolean; movableGroups?: boolean } = {}) {
+function mountStrip({
+    slots,
+    ...props
+}: { pinnable?: boolean; movableGroups?: boolean; slots?: Record<string, () => null> } = {}) {
     wrapper = mount(TabStrip, {
+        slots,
         props: {
             panes: [{ pane: 0, groups: [{ group: 0, tabs: ['a', 'b', 'c'], active: 'a' }] }],
             title: (id: string) => `Tab ${id}`,
@@ -47,6 +52,26 @@ async function press(target: ReturnType<typeof tab>, key: string, init: Keyboard
     await wrapper.vm.$nextTick()
     return event.defaultPrevented
 }
+
+// dragover fires many times a second, so the strip redraws only when the drop marker moves.
+describe('a tab dragged over the strip', () => {
+    afterEach(endDrag)
+
+    it('redraws for the marker once, not for each dragover on the same spot', async () => {
+        const icon = vi.fn(() => null)
+        mountStrip({ slots: { 'tab-icon': icon } })
+        startTabDrag(new Event('dragstart') as DragEvent, 'a')
+        const over = async () => {
+            await wrapper.get('.tw-tab-group').trigger('dragover')
+            return icon.mock.calls.length
+        }
+
+        const before = icon.mock.calls.length
+        const first = await over()
+        expect(first).toBeGreaterThan(before)
+        expect(await over()).toBe(first)
+    })
+})
 
 describe('a tab', () => {
     it('shows its title, marks the shown one selected and the preview in italics', () => {

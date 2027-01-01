@@ -26,6 +26,7 @@ import {
     buildWorkExperience,
 } from '../helpers/models'
 import { usePiniaPerTest } from '../helpers/pinia'
+import { openConfirms } from '../helpers/popover'
 
 usePiniaPerTest()
 
@@ -625,6 +626,7 @@ describe('with an unfinished interview', () => {
         await openOver([{ kind: 'job', id: 'job' }])
         await clickInImport('Choose file…')
         await clickInImport('Discard interview')
+        await openConfirms(importDialog())
         expect(importText()).toContain('Discard this interview? The conversation will be lost.')
         expect(api.deleteInterview).not.toHaveBeenCalled()
         await clickInImport('Discard')

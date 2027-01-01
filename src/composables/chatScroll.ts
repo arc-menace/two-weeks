@@ -9,6 +9,7 @@ const PINNED_WITHIN = 48
 /** `growth` is everything that makes the list longer: messages, their text, the status line. */
 export function usePinnedScroll(scroller: Readonly<Ref<HTMLElement | null>>, growth: WatchSource) {
     let pinned = true
+    let frameDue = false
 
     function onScroll() {
         const el = scroller.value
@@ -17,7 +18,16 @@ export function usePinnedScroll(scroller: Readonly<Ref<HTMLElement | null>>, gro
 
     async function scrollDown() {
         await nextTick()
-        scroller.value?.scrollTo({ top: scroller.value.scrollHeight })
+        const toBottom = () => scroller.value?.scrollTo({ top: scroller.value.scrollHeight })
+        toBottom()
+        // One frame for a whole burst, and a hidden window, which runs none, holds only the one.
+        if (frameDue) return
+        frameDue = true
+        // MarkdownView holds the last text of a burst for a frame, so the list grows once more after this.
+        requestAnimationFrame(() => {
+            frameDue = false
+            if (pinned) toBottom()
+        })
     }
 
     /** Follows again from the bottom, as after the user sends something. */

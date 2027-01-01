@@ -15,7 +15,7 @@
                     :key="c"
                     class="relative z-[1] -mt-2 -ms-2 h-9 ps-2"
                     :style="{ gridColumn: c + 1, gridRow: 1 }"
-                    :panes="stripPanes(column)"
+                    :panes="stripPanes[c]"
                     :title="title"
                     :tooltip="tooltip"
                     :pinnable="!!actions.pin"
@@ -171,7 +171,6 @@ import {
     tabColumns,
     tabStepPosition,
     type RecentWalk,
-    type TabColumn,
     type TabLayout,
 } from '../../composables/tabLayout'
 import { useShortcuts } from '../../composables/shortcuts'
@@ -230,16 +229,19 @@ function columnOf(id: string) {
     )
 }
 
-function stripPanes(column: TabColumn) {
-    return column.panes.map((pane) => ({
-        pane,
-        groups: layout.value.panes[pane].map((tabs, group) => ({
-            group,
-            tabs,
-            active: activeTab(layout.value, { pane, group }),
+// Computed, so a re-render for a drag marker doesn't hand every strip a new array to redraw.
+const stripPanes = computed(() =>
+    columns.value.map((column) =>
+        column.panes.map((pane) => ({
+            pane,
+            groups: layout.value.panes[pane].map((tabs, group) => ({
+                group,
+                tabs,
+                active: activeTab(layout.value, { pane, group }),
+            })),
         })),
-    }))
-}
+    ),
+)
 
 /** Per column, from its strip. */
 const edgeCovered = reactive<EdgeCover[]>([])
@@ -394,7 +396,10 @@ const groupSlot = ref<{ pane: number; index: number } | null>(null)
 
 function overGroup(pane: number, index: number) {
     const from = draggedGroup()
-    groupSlot.value = from && !isGroupNoop(from, pane, index) ? { pane, index } : null
+    const slot = from && !isGroupNoop(from, pane, index) ? { pane, index } : null
+    const now = groupSlot.value
+    // dragover fires many times a second over one spot, and an equal slot would still redraw.
+    if (slot?.pane !== now?.pane || slot?.index !== now?.index) groupSlot.value = slot
 }
 
 function dropGroup(event: DragEvent) {

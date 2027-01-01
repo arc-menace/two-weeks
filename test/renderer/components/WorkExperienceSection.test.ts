@@ -22,6 +22,7 @@ import {
     buildWorkExperience,
 } from '../helpers/models'
 import { usePiniaPerTest } from '../helpers/pinia'
+import { openConfirms } from '../helpers/popover'
 
 usePiniaPerTest()
 
@@ -152,6 +153,7 @@ describe('discarding a hidden interview', () => {
         const trigger = button('Discard interview')
         await trigger.trigger('click')
         await flushPromises()
+        await openConfirms(wrapper)
         expect(api.stopInterview).not.toHaveBeenCalled()
         expect(confirmDialog().text()).toContain(
             'Discard this interview? The conversation will be lost.',
@@ -171,6 +173,7 @@ describe('discarding a hidden interview', () => {
         mountSection()
         await startAndHide({ answer: true })
 
+        await openConfirms(wrapper)
         await button('Discard').trigger('click')
         await flushPromises()
 
