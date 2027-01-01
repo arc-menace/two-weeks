@@ -51,6 +51,7 @@ import {
     customLinkProblem,
     isCalendarTarget,
 } from '../../shared/calendar'
+import { showIfFailed } from '../../composables/failureNotice'
 import { useUserStore } from '../../store/user'
 import { tm } from '../../i18n'
 
@@ -69,7 +70,7 @@ const userStore = useUserStore()
 const target = computed({
     get: () => userStore.user?.calendarTarget ?? 'ics',
     set: (value: string) => {
-        if (isCalendarTarget(value)) void userStore.updateUser({ calendarTarget: value })
+        if (isCalendarTarget(value)) showIfFailed(userStore.updateUser({ calendarTarget: value }))
     },
 })
 
@@ -89,7 +90,7 @@ function save() {
     if (linkError.value) return
     const text = linkText.value || null
     if (text !== (userStore.user?.calendarCustomLink ?? null))
-        void userStore.updateUser({ calendarCustomLink: text })
+        showIfFailed(userStore.updateUser({ calendarCustomLink: text }))
 }
 
 watch(link, () => {

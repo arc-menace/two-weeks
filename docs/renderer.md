@@ -80,6 +80,12 @@ IPC write inside each user, settings and job search store action, so a new secti
 no wiring. Writes from other pages count too; harmless, since only Settings shows the line. It is the one setup
 store, for the timer rule in `docs/testing.md` (sc-728).
 
+**A write with no error line of its own goes through `showIfFailed`** (`composables/failureNotice.ts`, sc-184),
+and `FailureNotice.vue` in `App.vue` shows why it failed. A form or dialog keeps its own error beside the button
+(`useBusy`). Settings has some thirty controls that write as they change, so a line per control was the
+alternative. Showing every unhandled rejection was another, but most are background reads nobody asked for;
+those stay in `crashReports.ts`.
+
 **`updateUser` and `updateDeviceSettings` send only the fields they change, and show them at once**
 (`store/singletonWrites.ts`, sc-537). Main sets only those columns, so a CLI or other-window write landing
 between this window's read and its send survives, which no queue of one window's own writes could promise; a

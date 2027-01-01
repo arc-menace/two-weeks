@@ -208,7 +208,13 @@ function close() {
 }
 
 async function discard() {
-    if (job.value) await researchStore.remove(job.value.id)
+    error.value = null
+    try {
+        if (job.value) await researchStore.remove(job.value.id)
+    } catch (err) {
+        error.value = ipcErrorMessage(err)
+        return
+    }
     close()
 }
 

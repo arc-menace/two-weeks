@@ -159,6 +159,7 @@ import {
 import { useDebouncedSave } from '../../composables/debouncedSave'
 import { ipcErrorMessage } from '../../composables/ipcError'
 import { formatNumber, t } from '../../i18n'
+import { showIfFailed } from '../../composables/failureNotice'
 import { useUserStore } from '../../store/user'
 import AppButton from '../ui/AppButton.vue'
 
@@ -223,9 +224,11 @@ function write(id: AiPromptTaskId, change: (setting: AiPromptSetting) => AiPromp
     const patch = aiPromptsPatch(id, setting, change(setting))
     if (!patch) return
     inFlight.set(id, (inFlight.get(id) ?? 0) + 1)
-    void userStore
-        .updateUser({ aiPrompts: patch })
-        .finally(() => inFlight.set(id, inFlight.get(id)! - 1))
+    showIfFailed(
+        userStore
+            .updateUser({ aiPrompts: patch })
+            .finally(() => inFlight.set(id, inFlight.get(id)! - 1)),
+    )
 }
 
 /** `setting` with the drafts' text laid over the parts it has. */

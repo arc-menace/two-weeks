@@ -121,14 +121,14 @@ describe('a company', () => {
         await visit('/companies/acme', STUBS)
     })
 
-    // covers CO-44
+    // covers CO-45
     it('is left without asking when nothing changed', async () => {
         await leave()
         expect(prompt()).toBeUndefined()
         expect(at()).toBe('/home')
     })
 
-    // covers CO-44
+    // covers CO-45
     it('asks about changes by name, and Cancel stays with them', async () => {
         await field('company-phone').setValue('555-0100')
         await leave()
@@ -138,7 +138,7 @@ describe('a company', () => {
         expect(field('company-phone').element.value).toBe('555-0100')
     })
 
-    // covers CO-44
+    // covers CO-45
     it('Save writes them and leaves; Discard leaves without', async () => {
         await field('company-url').setValue('https://acme.test')
         await leave()
@@ -157,7 +157,7 @@ describe('a company', () => {
         expect(at()).toBe('/home')
     })
 
-    // covers CO-44
+    // covers CO-45
     it('asks when going to another company, which keeps the page mounted', async () => {
         await field('company-name').setValue('Acme Ltd')
         await leave('/companies/globex')
@@ -165,7 +165,7 @@ describe('a company', () => {
         expect(at()).toBe('/companies/acme')
     })
 
-    // covers CO-44
+    // covers CO-45
     it('stays and says why when the save fails', async () => {
         api.updateCompany.mockRejectedValue(new Error('disk full'))
         await field('company-name').setValue('Acme Ltd')

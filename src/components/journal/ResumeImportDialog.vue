@@ -523,6 +523,7 @@ import {
 import { AI_EFFORTS, isAiEffort, type AiUsage } from '../../shared/ai'
 import { formatMonth, formatMonthRange } from '../../shared/journal'
 import type { ResumeExperienceProposal, ResumeFile } from '../../shared/resumeImport'
+import { showIfFailed } from '../../composables/failureNotice'
 import { useJournalStore } from '../../store/journal'
 import { useUserStore } from '../../store/user'
 import { useDeviceSettingsStore } from '../../store/deviceSettings'
@@ -589,14 +590,14 @@ const model = computed({
     get: () => taskModel.value?.id ?? '',
     set: (value: string) => {
         if (modelOptions.value.some((m) => m.value === value)) {
-            void deviceStore.updateDeviceSettings({ aiModel: value })
+            showIfFailed(deviceStore.updateDeviceSettings({ aiModel: value }))
         }
     },
 })
 const effort = computed({
     get: () => deviceStore.taskEffort('resume-import'),
     set: (value: string) => {
-        if (isAiEffort(value)) void deviceStore.updateDeviceSettings({ aiEffort: value })
+        if (isAiEffort(value)) showIfFailed(deviceStore.updateDeviceSettings({ aiEffort: value }))
     },
 })
 const modelSupportsEffort = computed(

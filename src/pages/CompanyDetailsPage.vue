@@ -239,6 +239,7 @@ import { ipcErrorMessage } from '../composables/ipcError'
 import { useOutsideChange } from '../composables/outsideChange'
 import { useNow } from '../composables/now'
 import { trackUnsavedEdit, useUnsavedEditsGuard } from '../composables/unsavedEdits'
+import { showIfFailed } from '../composables/failureNotice'
 import { formatDate, t } from '../i18n'
 import { recordUndo, type UndoEntry } from '../composables/undo'
 import { companyLogoNeedsLookup } from '../shared/companyLogo'
@@ -300,8 +301,11 @@ async function onDeleted(undo: UndoEntry | null) {
 async function openApplication(trackerId: string, pin: boolean) {
     // First, so staying here opens no tab and switches no search.
     if (!(await confirmLeave())) return
-    await tabStore.revealApplicationTracker(trackerId, pin, true)
-    await router.push('/applications')
+    showIfFailed(
+        tabStore
+            .revealApplicationTracker(trackerId, pin, true)
+            .then(() => router.push('/applications')),
+    )
 }
 
 // The editable fields, held apart from the store row so an in-progress edit is

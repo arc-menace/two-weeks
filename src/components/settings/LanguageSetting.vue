@@ -16,6 +16,7 @@ import { computed } from 'vue'
 import { isLocale, uiLocale } from '../../i18n'
 import { reloadPage } from '../../composables/reloadPage'
 import { LANGUAGES } from '../../shared/language'
+import { showIfFailed } from '../../composables/failureNotice'
 import { useDeviceSettingsStore } from '../../store/deviceSettings'
 import SelectField from '../ui/SelectField.vue'
 
@@ -27,10 +28,9 @@ defineProps<{
 const deviceStore = useDeviceSettingsStore()
 const language = computed(() => deviceStore.settings?.language ?? uiLocale())
 
-async function pick(value: unknown) {
+function pick(value: unknown) {
     if (!isLocale(value) || value === language.value) return
-    await deviceStore.updateDeviceSettings({ language: value })
-    // After the save, which is what moves main to the language the page starts in
-    reloadPage()
+    // Reloads after the save, which is what moves main to the language the page starts in
+    showIfFailed(deviceStore.updateDeviceSettings({ language: value }).then(reloadPage))
 }
 </script>

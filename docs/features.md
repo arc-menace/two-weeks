@@ -113,6 +113,12 @@ UI text is quoted as it appears on screen, with the app's curly quotes written a
   light tint for a colored one ("Tailor", "Interview me", "Accept"). Bare text is for "Cancel", "Close", "Back",
   "Later", "Not now" and "Dismiss", and for another answer in the same row as a bare "Cancel" or "Later", like
   "Retry" when mapping a shortcut or "Discard" in "Save your changes?". Icon-only buttons have no fill.
+- APP-29: (sc-184) A change that saves as it is made and can't be saved shows a notice at the bottom of the
+  window, "Your change wasn't saved: <why>", until its "Close" button is clicked or another failure replaces
+  it. A switch or picker goes back to what is saved. This covers Settings, the theme (and its button in
+  onboarding), the language (the page doesn't reload), switching the job search in the sidebar, a task's
+  model and thinking pickers, "Add to dictionary", a company research job's Cancel and Dismiss, and opening
+  an application from a company. Forms with a Save button show the error beside it instead.
 
 ### Sidebar
 
@@ -1683,7 +1689,7 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   it; Reload drops them." with "Reload", which drops the edits. Save writes only the fields the user
   changed. The location modal and the contact modal ("Edit location", an existing contact) do the same;
   a new one isn't affected.
-- CO-44: (sc-185) Leaving the company's page with unsaved edits, for another page, another company or one of its
+- CO-45: (sc-185) Leaving the company's page with unsaved edits, for another page, another company or one of its
   applications, asks "Save your changes?" ("“<name>” has edits that have not been saved.") with Cancel,
   Discard, Save and "Don't ask again, always save", as APPS-TAB-20. Cancel stays with the edits. A save
   that fails, or can't go (no name, a bad rating), stays too, and a notice at the bottom of the window
@@ -1710,7 +1716,7 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   "Edit notes" in the section headers are pencil buttons named by those labels.
 - JRN-5: The page heading is "Career Journal", with no subtitle under it.
 - JRN-6: (sc-185) Leaving the page with a form changed (any section's, in an edit or a new item) asks "Save your
-  changes?" ("This page has edits that have not been saved."), once for all of them, as CO-44. Save saves
+  changes?" ("This page has edits that have not been saved."), once for all of them, as CO-45. Save saves
   each and stops at the first that can't be saved, whose reason the notice gives. A form opened but not
   changed doesn't ask. A new experience, education or award an interview filled counts as changed, with
   its highlights; Discard drops it with its conversation, as Cancel does. An interview not yet saved to
