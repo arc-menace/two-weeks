@@ -1858,6 +1858,7 @@
             "thinkingStatus": "Pensando…",
             "yourAnswer": "Tu respuesta",
             "finishEditFirst": "Primero guarda o cancela tu cambio al borrador.",
+            "unsentAnswer": "“{interview}” tiene una respuesta que no has enviado. Primero envíala o bórrala.",
             "characterCount": "{count} / {max}",
             "send": "Enviar",
             "applyHint": {

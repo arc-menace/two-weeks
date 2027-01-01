@@ -1858,6 +1858,7 @@
             "thinkingStatus": "Thinking…",
             "yourAnswer": "Your answer",
             "finishEditFirst": "Save or cancel your edit to the draft first.",
+            "unsentAnswer": "“{interview}” has an answer you haven't sent. Send it or clear it first.",
             "characterCount": "{count} / {max}",
             "send": "Send",
             "applyHint": {

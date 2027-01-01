@@ -58,7 +58,7 @@
                                     {{ $t('settings.languageSetting.aiNote') }}
                                 </p>
                             </div>
-                            <LanguageSetting class="w-48 flex-none" />
+                            <LanguageSetting class="w-48 flex-none" :confirm-leave="confirmLeave" />
                         </section>
 
                         <section class="tw-setting-row flex items-center justify-between gap-4">
@@ -473,7 +473,7 @@ const userStore = useUserStore()
 const deviceStore = useDeviceSettingsStore()
 const route = useRoute()
 const tour = useAppTour(useRouter())
-useUnsavedEditsGuard()
+const confirmLeave = useUnsavedEditsGuard()
 
 // Ids double as `/settings#<id>` links from elsewhere in the app.
 const ALL_GROUPS = [

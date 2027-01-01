@@ -29,6 +29,8 @@ export type UnsavedEdit = {
     error?: () => string | null
     /** Its save ends something else too, so "save without asking" doesn't cover it. */
     alwaysAsk?: () => boolean
+    /** Saved before the rest, as one of their saves can end what it is saved to. */
+    savesFirst?: boolean
 }
 
 const edits = new Set<UnsavedEdit>()
@@ -68,7 +70,11 @@ export function useUnsavedEditsGuard(title: () => string | null = () => null) {
 
         /** In turn, stopping at the first that fails; none when one can't be saved yet. */
         async function save() {
-            const open = dirty()
+            const all = dirty()
+            const open = [
+                ...all.filter((edit) => edit.savesFirst),
+                ...all.filter((edit) => !edit.savesFirst),
+            ]
             problem =
                 open.map((edit) => edit.problem?.() ?? null).find((why) => why !== null) ?? null
             if (problem !== null) return false

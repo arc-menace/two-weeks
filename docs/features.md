@@ -1726,14 +1726,15 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   notice gives the reason. A form opened but not
   changed doesn't ask. A new experience, education or award an interview filled counts as changed, with
   its highlights; Discard drops it with its conversation, as Cancel does. An interview not yet saved to
-  its form doesn't ask, since it comes back (JRN-AI-19). If the card was typed in since the interview's
-  last reply it asks even with SET-5 on, without "Don't ask again", adding "Saving ends the interview, and
-  answers it hasn't put in the form yet stay only in its history."; Discard drops only the typing. After
-  "Discard interview" the card's text counts as unsaved again.
-- JRN-7: (sc-185) While a form is open on any job card (a job, a highlight, a reference), a job saved with a new
-  company or dates stays on the card it was on, with its new company beside its title if the card has
-  another job, and a new job gets its own card at the top. They regroup once those forms are closed, so a
-  half-typed highlight survives its job's Save.
+  its form doesn't ask, since it comes back (JRN-AI-19), unless JRN-AI-43 applies. If the card was typed in
+  since the interview's last reply it asks even with SET-5 on, without "Don't ask again", adding "Saving ends
+  the interview, and answers it hasn't put in the form yet stay only in its history."; Discard drops only the
+  typing. After "Discard interview" the card's text counts as unsaved again.
+- JRN-7: (sc-185) While a form is open on any job card (a job, a highlight, a reference), or a job's interview
+  has an unsent answer or an edit open in its draft panel, a job saved with a new company or dates stays on
+  the card it was on, with its new company beside its title if the card has another job, and a new job gets
+  its own card at the top. They regroup once those are closed or cleared, so a half-typed highlight survives
+  its job's Save.
 
 ### Profile
 
@@ -2090,6 +2091,12 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   changed meanwhile stays, in its place, unless the interview changed that same metric. If the start from
   one and the end from the other would be the wrong way round, both months are the interview's. An interview
   begun in beta 9 or earlier still saves everything it holds.
+- JRN-AI-43: (sc-185) Leaving the Journal with text in an interview's answer box that wasn't sent, or an edit open
+  in its draft panel and changed, asks "Save your changes?" as in JRN-6, also with the dialog hidden. Save
+  keeps the draft edit in the interview, as the edit's own Save does. It never sends an answer: the page stays,
+  nothing is saved and the notice says "“Interview: <title>” has an answer you haven't sent. Send it or clear it
+  first.", so an unsent answer asks even with SET-5 on. Discard drops both and keeps the interview. A blank
+  answer, an edit that changed nothing and text left from an interview since saved or discarded don't ask.
 
 ### Import from resume
 
@@ -3489,6 +3496,8 @@ All controls write immediately unless they have their own Save.
 - SET-138: (sc-185) Leaving Settings with a job search, a status or a pros and cons rule being added or edited and
   changed asks "Save your changes?", as JRN-6. Fields that save as they change don't ask, nor does a local
   AI server address typed without "Connect".
+- SET-139: (sc-185) Picking a language (SET-110) with a form of SET-138 changed asks the same before it is saved.
+  Cancel keeps the language and the form as they were; Save and Discard settle the form, then the window reloads.
 - SET-8: While typing a status name, "Counts as" follows a guess from the name until the user picks
   one.
 - SET-9: "Reset to defaults" asks "Replace all statuses with the defaults?". Defaults: Saved, Applied,

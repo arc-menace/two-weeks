@@ -130,6 +130,7 @@
                     :locked="status === 'replying'"
                     :reviewing="saved"
                     :submit-edit="interview.edit"
+                    :submit-error="error"
                 />
                 <!-- No width of its own: it straddles the panel's border. -->
                 <ResizeHandle
@@ -222,7 +223,7 @@
                                 ref="input"
                                 v-model="reply"
                                 :placeholder="placeholder"
-                                :disabled="!canReply"
+                                :disabled="!canReply && !unsent()"
                                 :maxlength="MAX_INTERVIEW_MESSAGE_LENGTH"
                                 aria-describedby="interview-reply-count"
                                 @send="submit"
@@ -282,6 +283,7 @@ import { usePinnedScroll } from '../../composables/chatScroll'
 import type { Interview, InterviewOptions } from '../../composables/interview'
 import { savedItemName } from '../../composables/journalInterview'
 import { useTaskModelPicker } from '../../composables/taskModelPicker'
+import { trackUnsavedEdit } from '../../composables/unsavedEdits'
 import {
     AI_EFFORTS,
     isAiEffort,
@@ -481,6 +483,17 @@ async function copyTranscript() {
 
 const reply = ref('')
 const input = useTemplateRef<InstanceType<typeof ChatInput>>('input')
+
+/** What an interview that was saved or discarded leaves in the box can't be sent, so it doesn't count. */
+const unsent = () => status.value !== 'idle' && !!reply.value.trim()
+// Leaving the page never sends an answer to the AI: Save stays and says what to do with it.
+trackUnsavedEdit({
+    dirty: unsent,
+    open: unsent,
+    save: () => Promise.resolve(false),
+    discard: () => (reply.value = ''),
+    problem: () => t('journal.interviewDialog.unsentAnswer', { interview: heading.value }),
+})
 
 const nearLimit = computed(() => reply.value.length > MAX_INTERVIEW_MESSAGE_LENGTH * 0.9)
 

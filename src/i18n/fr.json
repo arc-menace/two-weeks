@@ -1858,6 +1858,7 @@
             "thinkingStatus": "Réflexion…",
             "yourAnswer": "Votre réponse",
             "finishEditFirst": "Enregistrez ou annulez d’abord votre modification du brouillon.",
+            "unsentAnswer": "« {interview} » contient une réponse que vous n’avez pas envoyée. Envoyez-la ou effacez-la d’abord.",
             "characterCount": "{count} / {max}",
             "send": "Envoyer",
             "applyHint": {

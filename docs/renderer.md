@@ -311,8 +311,11 @@ a close request only once per user activation, so a second Escape after "Keep ed
 down, or a prompt per form, would grow with each one. `useDraftEditor` registers its users; `useListEditor`'s
 call `askBeforeLeaving`, since only they know how their form saves. Only Company, Journal and Settings ask;
 the applications page has its own rule per tab. An interview that is still going doesn't count, since its
-transcript brings it back, and a new item's form counts only what was typed after the last reply
-(`watchKeptForm`). Once it has filled the form it counts, because edits to the form from there are on no disk.
+transcript brings it back, but an unsent answer and an open draft edit do. Save refuses an unsent answer:
+sending it would start an AI turn the page is about to stop, and the transcript has no place to keep it. A
+draft edit saves before the other forms, as a new item's Save ends the interview it goes to. A new item's form
+counts only what was typed after the last reply (`watchKeptForm`). Once it has filled the form it counts,
+because edits to the form from there are on no disk.
 Every form is checked before any is saved. The Journal's job cards hold their layout while a form in them is open
 (`useOpenFormsInside`): moving a job to another card mounts its forms again and would lose what is typed in them.
 A failed save on the way out is shown by `FailureNotice.vue`, as the form may be in a collapsed section.
@@ -321,7 +324,8 @@ Closing the window asks only about documents: an application's edits aren't cove
 **Changes from outside a page go through `composables/leaveGuard.ts`.** The page on screen registers one
 guard (the applications page registers its prompt over every dirty tab), and the sidebar's job search switch awaits it.
 Route changes still use `onBeforeRouteLeave`. Company, Journal and Settings register only the route guard: a job
-search switch leaves their forms as they are. The sidebar's collapsed state is per machine, in localStorage.
+search switch leaves their forms as they are. A language pick reloads the window, which skips the route guard, so
+Settings hands `LanguageSetting` its question. The sidebar's collapsed state is per machine, in localStorage.
 
 **A page's list collapses to a rail, by itself in a narrow window** (`composables/collapsibleList.ts`, sc-783:
 the application cards, the documents panel). At the 720px minimum the cards' 400px left the details about 80px,
