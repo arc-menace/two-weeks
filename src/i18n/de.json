@@ -484,7 +484,9 @@
             "removePayPrompt": "Das Gehalt dieses Ereignisses entfernen?"
         },
         "timelineRail": {
-            "addEvent": "Ereignis hinzufügen"
+            "addEvent": "Ereignis hinzufügen",
+            "moveEarlier": "Nach vorne verschieben",
+            "moveLater": "Nach hinten verschieben"
         },
         "jobListingFields": {
             "listing": "Anzeige",
@@ -3843,7 +3845,9 @@
                 "applications": {
                     "add": "Bewerbung hinzufügen",
                     "search": "Bewerbungen durchsuchen",
-                    "save": "Bewerbung speichern"
+                    "save": "Bewerbung speichern",
+                    "stepEarlier": "Ereignis auf der Zeitleiste nach vorne verschieben",
+                    "stepLater": "Ereignis auf der Zeitleiste nach hinten verschieben"
                 },
                 "documents": {
                     "save": "Dokument speichern",
@@ -3859,7 +3863,9 @@
                     "recentBack": "Am längsten nicht verwendeter Tab der Gruppe",
                     "goToLast": "Zum letzten Tab",
                     "goTo": "Zu Tab {n}",
-                    "focusPane": "Bereich {n} fokussieren"
+                    "focusPane": "Bereich {n} fokussieren",
+                    "moveLeft": "Tab nach links verschieben",
+                    "moveRight": "Tab nach rechts verschieben"
                 }
             }
         },
@@ -4154,11 +4160,14 @@
             "closeGroup": "Gruppe schließen",
             "splitRight": "Nach rechts teilen",
             "createGroup": "Tab-Gruppe erstellen",
-            "unsplit": "Teilung aufheben"
+            "unsplit": "Teilung aufheben",
+            "moveLeft": "Nach links verschieben",
+            "moveRight": "Nach rechts verschieben",
+            "moveGroupLeft": "Gruppe nach links verschieben",
+            "moveGroupRight": "Gruppe nach rechts verschieben"
         },
         "tabStrip": {
             "moveGroupTitle": "Ziehen, um diese Gruppe zu verschieben",
-            "moveGroup": "Gruppe verschieben",
             "newPane": "Neuer Bereich",
             "closeUnsaved": "Schließen (nicht gespeichert)",
             "keepOpen": "Offen halten",

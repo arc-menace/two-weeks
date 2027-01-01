@@ -1,5 +1,5 @@
 // The timeline rail's resting scroll: where it opens, and again each time its
-// tab shows (TL-46).
+// tab shows (TL-46). And what its steps say to a screen reader.
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import TimelineRail from '../../../src/components/application/TimelineRail.vue'
@@ -80,6 +80,16 @@ function mountRail(done: number, selectedId: string | null = null) {
     })
     return wrapper.find('.tw-rail').element
 }
+
+describe('a step', () => {
+    it('says whether it has happened, which the marker only shows', () => {
+        mountRail(1)
+
+        const names = wrapper.findAll('[data-step-id]').map((b) => b.text())
+        expect(names[0]).toContain('Happened')
+        expect(names[1]).toContain('Not happened yet')
+    })
+})
 
 describe('TimelineRail resting scroll (TL-46)', () => {
     it('opens with the step before the next event at the left edge', () => {

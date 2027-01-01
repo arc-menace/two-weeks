@@ -484,7 +484,9 @@
             "removePayPrompt": "¿Quitar el sueldo de este evento?"
         },
         "timelineRail": {
-            "addEvent": "Agregar evento"
+            "addEvent": "Agregar evento",
+            "moveEarlier": "Mover antes",
+            "moveLater": "Mover después"
         },
         "jobListingFields": {
             "listing": "Vacante",
@@ -3843,7 +3845,9 @@
                 "applications": {
                     "add": "Agregar postulación",
                     "search": "Buscar postulaciones",
-                    "save": "Guardar postulación"
+                    "save": "Guardar postulación",
+                    "stepEarlier": "Mover evento antes en la línea de tiempo",
+                    "stepLater": "Mover evento después en la línea de tiempo"
                 },
                 "documents": {
                     "save": "Guardar documento",
@@ -3859,7 +3863,9 @@
                     "recentBack": "Pestaña del grupo con más tiempo sin usar",
                     "goToLast": "Ir a la última pestaña",
                     "goTo": "Ir a la pestaña {n}",
-                    "focusPane": "Enfocar panel {n}"
+                    "focusPane": "Enfocar panel {n}",
+                    "moveLeft": "Mover pestaña a la izquierda",
+                    "moveRight": "Mover pestaña a la derecha"
                 }
             }
         },
@@ -4154,11 +4160,14 @@
             "closeGroup": "Cerrar grupo",
             "splitRight": "Dividir a la derecha",
             "createGroup": "Crear grupo de pestañas",
-            "unsplit": "Unir paneles"
+            "unsplit": "Unir paneles",
+            "moveLeft": "Mover a la izquierda",
+            "moveRight": "Mover a la derecha",
+            "moveGroupLeft": "Mover grupo a la izquierda",
+            "moveGroupRight": "Mover grupo a la derecha"
         },
         "tabStrip": {
             "moveGroupTitle": "Arrastra para mover este grupo",
-            "moveGroup": "Mover grupo",
             "newPane": "Nuevo panel",
             "closeUnsaved": "Cerrar (cambios sin guardar)",
             "keepOpen": "Mantener abierta",

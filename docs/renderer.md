@@ -126,6 +126,9 @@ destroy the layout. Details are one flat list placed by grid column, so moving a
 loses its draft. Layouts are per job search, in localStorage (per machine, like the sidebar); a search with no
 stored layout opens its first application. The tab menu's closes act on the tab's own group and ask about each
 dirty tab in turn. With more than one group, each has a handle to drag it between groups or panes.
+- Every drag has a keyboard way, one step at a time (`tabStepPosition`, `groupStepSlot`, sc-660), rather than a
+  "Move to…" picker: groups and panes have no names to list, and a step crosses into the next one. Tabs have keys
+  (VS Code's Ctrl+Shift+PageUp/PageDown); groups only the tab menu, as they move rarely.
 - The model is `tabLayout.ts`, not named for either page (sc-462): the resume page's tabs use it too, each
   owner keeping its own storage key.
 - A local delete closes the tab itself and remembers where it was for the undo. A tracker that a pushed
@@ -133,8 +136,10 @@ dirty tab in turn. With more than one group, each has a handle to drag it betwee
   remembers nothing: there is no undo here to reopen it.
 - The Ctrl+Tab walk is `stepRecentWalk`, which starts over whenever the focused tab isn't the one it last
   put there or one of its tabs closed, so the tab area never has to notice closes and clicks mid-walk.
-- A tab's Enter and Space handlers are `.self`: its pin and close buttons sit inside it, and preventing a
-  key that bubbled up from one swallowed that button's click.
+- A tab's pin and close buttons are siblings of its `role="tab"`, and the `tablist` is an empty element that
+  names the tabs with `aria-owns` (sc-661): a tab may hold nothing to press and a tablist only tabs, but the
+  buttons have to be drawn between the tabs. Hiding them from screen readers instead would have left voice
+  control nothing to click.
 
 **Pages mount on click behind a skeleton, never after their chunk** (`composables/lazyPage.ts`). A plain
 `() => import()` route makes vue-router keep the old page until the chunk downloads and runs, which felt like
@@ -172,7 +177,7 @@ goes back to the company page last open, unless the user returned to the grid.
 **Keyboard shortcuts are actions in a registry, not keys in components** (`shared/shortcuts.ts`). Pages
 register handlers by action id (`useShortcuts`); one window listener in `AppLayout` runs the handler for the
 pressed binding, skipping while a `<dialog>` is open and, unless the action is `whileTyping`, while a text field
-has focus. The applications board's modal reads `applications.save`, `edit.undo` and `edit.redo` off its own keydown (`applications.md`, Board). Only overrides are stored (`deviceSettings.keyboardShortcuts`, JSON, null unbinds), so new defaults reach
+has focus. The applications board's modal reads `applications.save`, `edit.undo` and `edit.redo` off its own keydown (`applications.md`, Board), and the timeline its two step moves, which need a focused step. Only overrides are stored (`deviceSettings.keyboardShortcuts`, JSON, null unbinds), so new defaults reach
 existing users; a default that collides with a user's binding reads as unbound. Keys are read by `code` for
 letters, digits and punctuation, so Shift and macOS Alt don't change them. Tab defaults follow VS Code
 (Mod+W, Ctrl+PageUp/Down, Ctrl+Tab walks the group's recent tabs while held, Alt+1..9/0, Mod+1..3 panes). Reset only drops the override, never taking the key back.

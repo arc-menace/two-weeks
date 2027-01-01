@@ -484,7 +484,9 @@
             "removePayPrompt": "Retirer la rémunération de cet événement ?"
         },
         "timelineRail": {
-            "addEvent": "Ajouter un événement"
+            "addEvent": "Ajouter un événement",
+            "moveEarlier": "Placer plus tôt",
+            "moveLater": "Placer plus tard"
         },
         "jobListingFields": {
             "listing": "Annonce",
@@ -3843,7 +3845,9 @@
                 "applications": {
                     "add": "Ajouter une candidature",
                     "search": "Rechercher des candidatures",
-                    "save": "Enregistrer la candidature"
+                    "save": "Enregistrer la candidature",
+                    "stepEarlier": "Placer l’événement plus tôt dans la chronologie",
+                    "stepLater": "Placer l’événement plus tard dans la chronologie"
                 },
                 "documents": {
                     "save": "Enregistrer le document",
@@ -3859,7 +3863,9 @@
                     "recentBack": "Onglet du groupe utilisé le moins récemment",
                     "goToLast": "Aller au dernier onglet",
                     "goTo": "Aller à l’onglet {n}",
-                    "focusPane": "Aller au volet {n}"
+                    "focusPane": "Aller au volet {n}",
+                    "moveLeft": "Déplacer l’onglet vers la gauche",
+                    "moveRight": "Déplacer l’onglet vers la droite"
                 }
             }
         },
@@ -4154,11 +4160,14 @@
             "closeGroup": "Fermer le groupe",
             "splitRight": "Diviser à droite",
             "createGroup": "Créer un groupe d’onglets",
-            "unsplit": "Réunir les volets"
+            "unsplit": "Réunir les volets",
+            "moveLeft": "Déplacer vers la gauche",
+            "moveRight": "Déplacer vers la droite",
+            "moveGroupLeft": "Déplacer le groupe vers la gauche",
+            "moveGroupRight": "Déplacer le groupe vers la droite"
         },
         "tabStrip": {
             "moveGroupTitle": "Faites glisser pour déplacer ce groupe",
-            "moveGroup": "Déplacer le groupe",
             "newPane": "Nouveau volet",
             "closeUnsaved": "Fermer (modifications non enregistrées)",
             "keepOpen": "Garder ouvert",
