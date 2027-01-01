@@ -178,23 +178,30 @@ const options = computed<Option[]>(() => {
     const same = (label: string) =>
         label.toLowerCase() === needle || (!!needle && !!props.sameName?.(label, term.value))
     const compare = compareText()
-    const rank = (label: string) =>
-        same(label) ? 0 : label.toLowerCase().startsWith(needle) ? 1 : 2
-    const matches = props.items
-        .filter((i) => !needle || i.label.toLowerCase().includes(needle) || same(i.label))
+    // Ranked once per item, not on every comparison of the sort.
+    const ranked: { item: PickerItem; rank: number }[] = []
+    for (const item of props.items) {
+        const lower = item.label.toLowerCase()
+        const isSame = same(item.label)
+        if (needle && !lower.includes(needle) && !isSame) continue
+        ranked.push({ item, rank: isSame ? 0 : lower.startsWith(needle) ? 1 : 2 })
+    }
+    const matches = ranked
         // Same name, then prefix matches, then alphabetical (or the caller's order).
         .sort(
             (a, b) =>
-                rank(a.label) - rank(b.label) || (props.keepOrder ? 0 : compare(a.label, b.label)),
+                a.rank - b.rank || (props.keepOrder ? 0 : compare(a.item.label, b.item.label)),
         )
         .slice(0, props.limit)
-        .map((item): Option => ({ kind: 'item', item }))
-    const exact = props.items.some((i) => same(i.label))
+        .map(({ item }): Option => ({ kind: 'item', item }))
+    // Every same-named item passes the filter, so the ranks already say whether one exists.
+    const exact = ranked.some((r) => r.rank === 0)
     if (props.allowCreate && needle && !exact) matches.push({ kind: 'create' })
     return matches
 })
 
-watch(options, () => (active.value = 0))
+// The highlight restarts when the list can differ. Watching `options` would sort it while closed too.
+watch([() => props.items, term], () => (active.value = 0))
 
 const list = useTemplateRef<HTMLElement>('list')
 const anchorName = `--search-${useId().replace(/[^\w-]/g, '')}`

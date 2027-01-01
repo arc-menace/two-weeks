@@ -36,28 +36,33 @@
         ref="popover"
         :anchor="anchorName"
         class="w-56"
+        @opening="onOpening"
+        @closed="open = false"
         @toggle="onToggle"
     >
-        <TextField
-            :id="`${popoverId}-input`"
-            v-model="pending"
-            type="number"
-            :label="yearsLabel"
-            :suffix="$t('ui.skillChip.yearsSuffix')"
-            input-class="w-20"
-            min="0"
-            :max="MAX_SKILL_YEARS"
-            :error="problem ?? undefined"
-            @keydown.enter.prevent="save"
-        />
-        <div class="mt-3 flex justify-end gap-2">
-            <AppButton variant="text" size="small" @click="popover?.hide()">
-                {{ $t('common.cancel') }}
-            </AppButton>
-            <AppButton color="primary" size="small" :disabled="problem !== null" @click="save">
-                {{ $t('common.save') }}
-            </AppButton>
-        </div>
+        <!-- Built while open: a skills list has one of these per chip, nearly always closed. -->
+        <template v-if="open">
+            <TextField
+                :id="`${popoverId}-input`"
+                v-model="pending"
+                type="number"
+                :label="yearsLabel"
+                :suffix="$t('ui.skillChip.yearsSuffix')"
+                input-class="w-20"
+                min="0"
+                :max="MAX_SKILL_YEARS"
+                :error="problem ?? undefined"
+                @keydown.enter.prevent="save"
+            />
+            <div class="mt-3 flex justify-end gap-2">
+                <AppButton variant="text" size="small" @click="popover?.hide()">
+                    {{ $t('common.cancel') }}
+                </AppButton>
+                <AppButton color="primary" size="small" :disabled="problem !== null" @click="save">
+                    {{ $t('common.save') }}
+                </AppButton>
+            </div>
+        </template>
     </AnchoredPopover>
 </template>
 
@@ -116,6 +121,7 @@ const id = useId()
 const popoverId = `skill-${id}`
 const anchorName = `--skill-${id}`
 const popover = useTemplateRef<InstanceType<typeof AnchoredPopover>>('popover')
+const open = ref(false)
 const pending = ref<string | number | null>('')
 
 const yearsText = computed(() => formatSkillYears(props.years, props.atLeast))
@@ -126,9 +132,14 @@ const problem = computed(() => {
     return t('ui.skillChip.yearsInvalid', { max: MAX_SKILL_YEARS })
 })
 
+// Filled before the field is built, so it never shows the last visit's text.
+function onOpening() {
+    pending.value = props.years?.toString() ?? ''
+    open.value = true
+}
+
 async function onToggle(event: Event) {
     if ((event as ToggleEvent).newState !== 'open') return
-    pending.value = props.years?.toString() ?? ''
     await nextTick()
     document.getElementById(`${popoverId}-input`)?.focus()
 }

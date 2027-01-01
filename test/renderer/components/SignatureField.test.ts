@@ -6,6 +6,7 @@ import type * as Monaco from 'monaco-editor/editor/editor.api'
 import { markRaw } from 'vue'
 import * as pad from '../../../src/composables/signaturePad'
 import { usePiniaPerTest } from '../helpers/pinia'
+import { openConfirms } from '../helpers/popover'
 
 // Monaco's theme service reads matchMedia when it starts.
 vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {} }))
@@ -285,9 +286,11 @@ describe('saved signatures (RES-394)', () => {
         api.savedSignatures.mockResolvedValue([saved(1), saved(2)])
         await mountPanel(letter('signature-image: signature.png'))
         api.savedSignatures.mockResolvedValue([saved(2)])
+        await openConfirms(wrapper)
         await click(button('Remove'))
         expect(document.activeElement).toBe(labelled('Use saved signature 1').element)
         api.savedSignatures.mockResolvedValue([])
+        await openConfirms(wrapper)
         await click(button('Remove'))
         expect(document.activeElement).toBe(button('Choose image…').element)
     })
@@ -306,6 +309,7 @@ describe('saved signatures (RES-394)', () => {
         const signed = letter('signature-image: signature.png')
         await mountPanel(signed)
         api.savedSignatures.mockResolvedValue([])
+        await openConfirms(wrapper)
         expect(wrapper.text()).toContain('Letters signed with it stay signed.')
         await click(button('Remove'))
 

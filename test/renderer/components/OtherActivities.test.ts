@@ -8,6 +8,7 @@ import type { JobSearchActivity } from '../../../src/models'
 import { fakeApi, type FakeApi } from '../helpers/api'
 import { HOME_NOW, oct } from '../helpers/home'
 import { usePiniaPerTest } from '../helpers/pinia'
+import { openConfirms } from '../helpers/popover'
 
 beforeAll(() => {
     Object.assign(HTMLDialogElement.prototype, {
@@ -223,6 +224,7 @@ describe('a logged activity', () => {
         vi.mocked(api.deleteJobSearchActivity).mockResolvedValue(true)
         mountList([fair])
         await rows()[0].trigger('click')
+        await openConfirms(wrapper)
         const confirm = wrapper.find('[role="alertdialog"]')
         expect(confirm.text()).toContain('Delete this activity?')
         await confirm

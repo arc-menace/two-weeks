@@ -41,39 +41,53 @@
                 />
 
                 <!-- A grid rather than a list: the name matters far less than the
-                     shape, and 56 icons in a single column is a scroll nobody
-                     finishes. -->
+                     shape, and every icon in a single column is a scroll nobody
+                     finishes. Every row has its track, but only the cells near the
+                     scroll position are built, each placed in its own row and column. -->
                 <div
+                    ref="grid"
                     class="mt-2 grid max-h-[220px] grid-cols-6 gap-1 overflow-y-auto"
+                    :style="{ gridTemplateRows: `repeat(${rowCount}, ${cellSize}px)` }"
+                    @scroll="onGridScroll"
+                    @focusin="focusedCell = cellOf($event.target)"
+                    @focusout="focusedCell = null"
                     @keydown="onGridKey"
                 >
-                    <button
-                        type="button"
-                        class="text-ink-soft hover:bg-surface flex aspect-square cursor-pointer items-center justify-center rounded-md border-none bg-transparent focus-visible:-outline-offset-2"
-                        :class="{ 'tw-icon-picker__option--selected': modelValue === null }"
-                        :aria-pressed="modelValue === null"
-                        :tabindex="tabStop === null ? 0 : -1"
-                        :aria-label="$t('ui.iconPicker.noIcon')"
-                        :title="$t('ui.iconPicker.noIcon')"
-                        @click="choose(null)"
-                    >
-                        <span class="bg-ink-faint h-2 w-2 rounded-full"></span>
-                    </button>
+                    <template v-for="cell in shownCells" :key="cell.name ?? 0">
+                        <button
+                            v-if="cell.name === null"
+                            type="button"
+                            class="text-ink-soft hover:bg-surface flex cursor-pointer items-center justify-center rounded-md border-none bg-transparent focus-visible:-outline-offset-2"
+                            :class="{ 'tw-icon-picker__option--selected': modelValue === null }"
+                            :style="cell.place"
+                            :data-cell="cell.index"
+                            :aria-pressed="modelValue === null"
+                            :tabindex="tabStop === cell.index ? 0 : -1"
+                            :aria-label="$t('ui.iconPicker.noIcon')"
+                            :title="$t('ui.iconPicker.noIcon')"
+                            @click="choose(null)"
+                        >
+                            <span class="bg-ink-faint h-2 w-2 rounded-full"></span>
+                        </button>
 
-                    <button
-                        v-for="name in matches"
-                        :key="name"
-                        type="button"
-                        class="text-ink-soft hover:bg-surface flex aspect-square cursor-pointer items-center justify-center rounded-md border-none bg-transparent focus-visible:-outline-offset-2"
-                        :class="{ 'tw-icon-picker__option--selected': modelValue === name }"
-                        :aria-pressed="modelValue === name"
-                        :tabindex="tabStop === name ? 0 : -1"
-                        :aria-label="name"
-                        :title="name"
-                        @click="choose(name)"
-                    >
-                        <component :is="ICONS[name]" class="h-4 w-4" aria-hidden="true" />
-                    </button>
+                        <button
+                            v-else
+                            type="button"
+                            class="text-ink-soft hover:bg-surface flex cursor-pointer items-center justify-center rounded-md border-none bg-transparent focus-visible:-outline-offset-2"
+                            :class="{
+                                'tw-icon-picker__option--selected': modelValue === cell.name,
+                            }"
+                            :style="cell.place"
+                            :data-cell="cell.index"
+                            :aria-pressed="modelValue === cell.name"
+                            :tabindex="tabStop === cell.index ? 0 : -1"
+                            :aria-label="cell.name"
+                            :title="cell.name"
+                            @click="choose(cell.name)"
+                        >
+                            <component :is="ICONS[cell.name]" class="h-4 w-4" aria-hidden="true" />
+                        </button>
+                    </template>
                 </div>
 
                 <p v-if="matches.length === 0" class="text-ink-faint mt-2 text-center text-xs">
@@ -88,7 +102,7 @@
 // A searchable dropdown over every SVG vendored in src/assets/icons. The list
 // is the folder, not a hand-kept array (see composables/icons.ts), so adding an
 // icon to the app adds it here.
-import { computed, ref, useId, useTemplateRef } from 'vue'
+import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
 
 import IconChevronDown from '../../assets/icons/chevron-down.svg?component'
 import AnchoredPopover from './AnchoredPopover.vue'
@@ -108,30 +122,91 @@ const search = ref('')
 function onClosed() {
     open.value = false
     search.value = ''
+    scrollTop.value = 0
 }
 
 const matches = computed(() => searchIcons(search.value))
 const selectedIcon = computed(() => iconComponent(props.modelValue))
 
+// Cells are numbered from "No icon" at 0; icon `matches[i]` is cell i + 1.
+const cellCount = computed(() => matches.value.length + 1)
+
 // The grid is one Tab stop: the chosen icon, or "No icon" when the search hides it.
 const tabStop = computed(() =>
-    props.modelValue !== null && matches.value.includes(props.modelValue) ? props.modelValue : null,
+    props.modelValue === null ? 0 : matches.value.indexOf(props.modelValue) + 1,
 )
 
 const COLUMNS = 6
+/** The grid's `gap-1` and `max-h-[220px]`, in px. */
+const GAP = 4
+const MAX_HEIGHT = 220
+/** Rows built past each end of the view, so a scroll shows icons before this catches up. */
+const OVERSCAN = 4
+
+const grid = useTemplateRef<HTMLElement>('grid')
+const gridWidth = ref(0)
+const scrollTop = ref(0)
+const focusedCell = ref<number | null>(null)
+
+// The bar comes and goes with the search's matches, and takes its width from the columns.
+watch(grid, (el, _, onCleanup) => {
+    if (!el) return
+    const observer = new ResizeObserver(() => (gridWidth.value = el.clientWidth))
+    observer.observe(el)
+    onCleanup(() => observer.disconnect())
+})
+
+function onGridScroll(event: Event) {
+    scrollTop.value = (event.currentTarget as HTMLElement).scrollTop
+}
+
+// Square: a column's width, which is also each row's height. 36 until measured, about what the popover gives.
+const cellSize = computed(() =>
+    gridWidth.value ? (gridWidth.value - GAP * (COLUMNS - 1)) / COLUMNS : 36,
+)
+const rowCount = computed(() => Math.ceil(cellCount.value / COLUMNS))
+
+/** The cells to build: the rows in view, plus the Tab stop and the focused cell wherever they are. */
+const shownCells = computed(() => {
+    const pitch = cellSize.value + GAP
+    // A search that shortens the grid leaves the old position until its scroll event.
+    const top = Math.min(scrollTop.value, Math.max(0, rowCount.value * pitch - MAX_HEIGHT))
+    const first = Math.max(0, Math.floor(top / pitch) - OVERSCAN) * COLUMNS
+    const last = Math.min(
+        cellCount.value,
+        (Math.ceil((top + MAX_HEIGHT) / pitch) + OVERSCAN) * COLUMNS,
+    )
+    const indexes = new Set([tabStop.value, focusedCell.value ?? tabStop.value])
+    for (let index = first; index < last; index++) indexes.add(index)
+    return [...indexes]
+        .filter((index) => index < cellCount.value)
+        .sort((a, b) => a - b)
+        .map((index) => ({
+            index,
+            name: index === 0 ? null : matches.value[index - 1],
+            place: { gridRow: Math.floor(index / COLUMNS) + 1, gridColumn: (index % COLUMNS) + 1 },
+        }))
+})
+
+function cellOf(target: EventTarget | null): number | null {
+    const cell = (target as HTMLElement | null)?.dataset.cell
+    return cell === undefined ? null : Number(cell)
+}
 
 // Arrows walk the grid by cell and row, Home and End to its ends.
-function onGridKey(event: KeyboardEvent) {
+async function onGridKey(event: KeyboardEvent) {
     if (event.altKey || event.ctrlKey || event.metaKey) return
-    const cells = [...(event.currentTarget as HTMLElement).children] as HTMLElement[]
-    const at = cells.indexOf(event.target as HTMLElement)
-    if (at === -1) return
+    const at = cellOf(event.target)
+    if (at === null) return
     const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -COLUMNS, ArrowDown: COLUMNS }[event.key]
     // Arrows stop at the grid's edges rather than wrap; Home and End are the kit's own.
-    const next = step === undefined ? rovingIndex(event.key, at, cells.length) : at + step
-    if (next === null || next < 0 || next >= cells.length) return
+    const next = step === undefined ? rovingIndex(event.key, at, cellCount.value) : at + step
+    if (next === null || next < 0 || next >= cellCount.value) return
     event.preventDefault()
-    cells[next]?.focus()
+    // Built first if it is out of view; focusing it then scrolls its row in.
+    focusedCell.value = next
+    await nextTick()
+    grid.value?.querySelector<HTMLElement>(`[data-cell="${next}"]`)?.focus()
 }
 
 function choose(name: string | null) {

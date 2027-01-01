@@ -107,6 +107,18 @@ lookup, `ImportTemplateDialog` and `RenderPreview` still keep separate refs unti
 **Markdown is rendered with `marked` + DOMPurify, renderer-side.** `composables/markdown.ts` is the only HTML
 producer. Links are forced to `target=_blank rel=noopener`; forms, buttons, `<style>` and `style` attributes
 are stripped; inputs become disabled checkboxes (GFM task lists). The CSP blocks remote images.
+`renderMarkdown` remembers its last 500 results for sources up to 4,000 characters, oldest out first: enough for
+a large journal's entries at a few MB at worst, where an unbounded cache would keep every job description read.
+`MarkdownView` renders a change at once and then at most once a frame, since a streaming reply is parsed whole
+each time; waiting a frame for every change would have left a lone edit a frame late. Those renders aren't
+remembered, or a reply's prefixes would push out the journal. The text held for a frame lands after
+`usePinnedScroll`'s scroll, so that scrolls again on the next frame.
+
+**A popover in a list row builds its content on open** (`ConfirmButton`, `SkillChip`, as `IconPicker` did): a
+journal page held several hundred closed prompts. The popover element stays, since `popovertarget` needs it.
+`IconPicker` gives every row of icons a grid track but builds only the cells near the scroll position, plus the
+Tab stop and the focused cell wherever they are, each placed by row and column. A render limit that grows on
+scroll was the alternative; it never shrinks, and End would have built all 2,000 anyway.
 
 **Links open in the default browser, never in Electron.** `main/app/window.ts` denies every new window and off-origin
 navigation and passes the url to `shell.openExternal` only for http, https and mailto, since `openExternal`

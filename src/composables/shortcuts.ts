@@ -168,7 +168,6 @@ export function dispatchShortcut(
     mac = IS_MAC,
 ): boolean {
     if (event.defaultPrevented || event.isComposing) return false
-    if (document.querySelector('dialog[open]')) return false
     const binding = bindingFromEvent(event, mac)
     if (!binding) return false
     const typing = isTypingTarget(event.target)
@@ -177,6 +176,8 @@ export function dispatchShortcut(
         if (typing && !action.whileTyping) continue
         const handler = handlerFor(action.id)
         if (!handler) continue
+        // Asked only for a key that would run something: it searches the page, and most keys are typing.
+        if (document.querySelector('dialog[open]')) return false
         event.preventDefault()
         handler(event)
         return true

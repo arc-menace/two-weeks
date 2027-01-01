@@ -206,8 +206,34 @@ describe('dispatching', () => {
         register({ 'applications.add': add })
         mount('dialog', { open: '' })
 
-        expect(dispatchShortcut(key(ctrlN), bindings, false)).toBe(false)
+        const event = key(ctrlN)
+        expect(dispatchShortcut(event, bindings, false)).toBe(false)
         expect(add).not.toHaveBeenCalled()
+        expect(event.defaultPrevented).toBe(false)
+    })
+
+    it('runs again once the dialog has closed', () => {
+        const add = vi.fn()
+        register({ 'applications.add': add })
+        const dialog = mount('dialog', { open: '' })
+        dispatchShortcut(key(ctrlN), bindings, false)
+        dialog.removeAttribute('open')
+
+        expect(dispatchShortcut(key(ctrlN), bindings, false)).toBe(true)
+        expect(add).toHaveBeenCalledOnce()
+    })
+
+    // Most keys are typing, so only a key that would run something looks for a dialog.
+    it('looks for an open dialog only for a key bound to a registered action', () => {
+        register({ 'applications.add': vi.fn() })
+        const find = vi.spyOn(document, 'querySelector')
+
+        dispatchShortcut(key({ key: 'a', code: 'KeyA' }), bindings, false)
+        dispatchShortcut(key(ctrlW), bindings, false)
+        expect(find).not.toHaveBeenCalled()
+        dispatchShortcut(key(ctrlN), bindings, false)
+        expect(find).toHaveBeenCalledExactlyOnceWith('dialog[open]')
+        find.mockRestore()
     })
 
     it('lets the latest registration win, and hands back on unregister', () => {

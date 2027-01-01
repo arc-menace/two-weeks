@@ -25,11 +25,24 @@ const FORBID_ATTR = ['style', 'class', 'id']
 // leaves as text.
 const TYPOGRAPHIC_BULLET = /^(\s*)[•‣◦▪·]\s*/gm
 
-export function renderMarkdown(source: string): string {
-    const html = marked.parse(source.replace(TYPOGRAPHIC_BULLET, '$1- '), {
+// A page visit renders the same journal text again, so the last results are kept, oldest out first.
+export const MEMO_ENTRIES = 500
+export const MEMO_SOURCE_LENGTH = 4000
+const memo = new Map<string, string>()
+
+/** `remember: false` is for text still changing (a streaming reply), which would push out text that returns. */
+export function renderMarkdown(source: string, remember = true): string {
+    const known = memo.get(source)
+    if (known !== undefined) return known
+    const parsed = marked.parse(source.replace(TYPOGRAPHIC_BULLET, '$1- '), {
         async: false,
         gfm: true,
         breaks: true,
     })
-    return DOMPurify.sanitize(html, { FORBID_TAGS, FORBID_ATTR })
+    const html = DOMPurify.sanitize(parsed, { FORBID_TAGS, FORBID_ATTR })
+    if (remember && source.length <= MEMO_SOURCE_LENGTH) {
+        if (memo.size >= MEMO_ENTRIES) memo.delete(memo.keys().next().value ?? '')
+        memo.set(source, html)
+    }
+    return html
 }

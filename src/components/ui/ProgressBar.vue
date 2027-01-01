@@ -50,16 +50,19 @@ const percent = computed(() => Math.min(100, Math.max(0, (props.value / props.ma
 
 .tw-bar--indeterminate .tw-bar__fill {
     position: absolute;
+    left: 0;
     width: 40%;
     animation: tw-bar-slide 1.4s ease-in-out infinite;
 }
 
+/* A transform, not `left`, which is laid out on every frame of an import that runs for minutes. */
 @keyframes tw-bar-slide {
     from {
-        left: -40%;
+        transform: translateX(-100%);
     }
+    /* The fill is 40% of the track, so 250% of itself is the track's far end. */
     to {
-        left: 100%;
+        transform: translateX(250%);
     }
 }
 

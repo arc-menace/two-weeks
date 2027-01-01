@@ -17,7 +17,10 @@ export function usePinnedScroll(scroller: Readonly<Ref<HTMLElement | null>>, gro
 
     async function scrollDown() {
         await nextTick()
-        scroller.value?.scrollTo({ top: scroller.value.scrollHeight })
+        const toBottom = () => scroller.value?.scrollTo({ top: scroller.value.scrollHeight })
+        toBottom()
+        // MarkdownView holds the last text of a burst for a frame, so the list grows once more after this.
+        requestAnimationFrame(() => pinned && toBottom())
     }
 
     /** Follows again from the bottom, as after the user sends something. */

@@ -24,23 +24,28 @@
             role="alertdialog"
             :aria-label="prompt"
             class="w-72"
+            @opening="open = true"
+            @closed="open = false"
             @toggle="onToggle"
         >
-            <p class="text-sm">{{ prompt }}</p>
-            <div class="mt-3 flex justify-end gap-2">
-                <AppButton variant="text" size="small" :disabled="busy" @click="hide">
-                    {{ cancelLabel ?? $t('common.cancel') }}
-                </AppButton>
-                <AppButton
-                    variant="tonal"
-                    size="small"
-                    color="error"
-                    :loading="busy"
-                    @click="confirm"
-                >
-                    {{ confirmLabel ?? label }}
-                </AppButton>
-            </div>
+            <!-- Built while open: a list has one of these per row, nearly always closed. -->
+            <template v-if="open">
+                <p class="text-sm">{{ prompt }}</p>
+                <div class="mt-3 flex justify-end gap-2">
+                    <AppButton variant="text" size="small" :disabled="busy" @click="hide">
+                        {{ cancelLabel ?? $t('common.cancel') }}
+                    </AppButton>
+                    <AppButton
+                        variant="tonal"
+                        size="small"
+                        color="error"
+                        :loading="busy"
+                        @click="confirm"
+                    >
+                        {{ confirmLabel ?? label }}
+                    </AppButton>
+                </div>
+            </template>
         </AnchoredPopover>
     </span>
 </template>
@@ -48,7 +53,7 @@
 <script setup lang="ts">
 // A destructive action asked twice, in a small popup under its button so the
 // row it sits in keeps its layout.
-import { nextTick, useId, useTemplateRef, watch } from 'vue'
+import { nextTick, ref, useId, useTemplateRef, watch } from 'vue'
 
 import AnchoredPopover from './AnchoredPopover.vue'
 import AppButton from './AppButton.vue'
@@ -87,15 +92,19 @@ const id = useId()
 const popoverId = `confirm-${id}`
 const anchorName = `--confirm-${id}`
 const popover = useTemplateRef<InstanceType<typeof AnchoredPopover>>('popover')
+const open = ref(false)
 
 function hide() {
     popover.value?.hide()
 }
 
 // Focus starts on Cancel, the safe answer, so a keyboard user lands in the question.
-function onToggle(event: Event) {
+async function onToggle(event: Event) {
     if ((event as ToggleEvent).newState !== 'open') return
-    ;(event.currentTarget as HTMLElement).querySelector<HTMLElement>('button:enabled')?.focus()
+    const content = event.currentTarget as HTMLElement
+    // The buttons are built on `opening`; this waits out that render in case it hasn't landed.
+    await nextTick()
+    content.querySelector<HTMLElement>('button:enabled')?.focus()
 }
 
 // Stays open while the caller works, so the spinner shows; a success usually
