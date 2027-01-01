@@ -2,7 +2,7 @@
 // catching up when the window regains focus.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { effectScope } from 'vue'
-import { useNow } from '../../../src/composables/now'
+import { catchUpNow, useNow } from '../../../src/composables/now'
 
 const START = new Date(2026, 9, 14, 23, 59)
 
@@ -48,6 +48,24 @@ describe('useNow', () => {
         const before = now.value
         vi.setSystemTime(new Date(2026, 9, 14, 23, 59, 45))
         window.dispatchEvent(new Event('focus'))
+        expect(now.value).toBe(before)
+        stop()
+    })
+
+    it('catches up at once to a date passed since its last tick', () => {
+        const { now, stop } = use()
+        const added = new Date(START.getTime() + 30_000)
+        vi.setSystemTime(added)
+        catchUpNow([added])
+        expect(now.value).toEqual(added)
+        stop()
+    })
+
+    it('stays put for a date it is already past, or one still to come', () => {
+        const { now, stop } = use()
+        const before = now.value
+        vi.setSystemTime(START.getTime() + 30_000)
+        catchUpNow([START, new Date(START.getTime() + 31_000)])
         expect(now.value).toBe(before)
         stop()
     })

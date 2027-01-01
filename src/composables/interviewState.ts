@@ -68,6 +68,8 @@ export type InterviewState = {
     messages: InterviewMessage[]
     nextId: number
     workingCopy: InterviewWorkingCopy | null
+    /** The copy the interview started on; null when it isn't known (interviewRebase.ts). */
+    startCopy: InterviewWorkingCopy | null
     /** Refs, and SUBJECT_KEY, the model changed since the user last sent something. */
     changed: ReadonlySet<string>
     error: string | null
@@ -104,6 +106,7 @@ export const blankInterview = (): InterviewState => ({
     messages: [],
     nextId: 0,
     workingCopy: null,
+    startCopy: null,
     changed: new Set(),
     error: null,
     signInError: null,
@@ -265,6 +268,7 @@ function reduce(state: InterviewState, action: InterviewAction): InterviewState 
             return {
                 ...restored,
                 workingCopy: saved.workingCopy,
+                startCopy: saved.startCopy,
                 usage: saved.usage,
                 turn: stoppedTurn(restored),
             }
@@ -330,6 +334,8 @@ function onEvent(state: InterviewState, event: InterviewEvent): InterviewState {
                 {
                     ...state,
                     workingCopy: event.workingCopy,
+                    // A session's first copy is what it read, before any change.
+                    startCopy: state.workingCopy ? state.startCopy : event.workingCopy,
                     changed: event.changed.length
                         ? new Set([...state.changed, ...event.changed])
                         : state.changed,

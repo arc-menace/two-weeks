@@ -93,9 +93,12 @@ dated on or after the computed day blocks a rewrite until new activity moves the
 
 **Status icons are a folder, not a list.** `composables/icons.ts` reads `src/assets/icons/*.svg` through
 `virtual:icons` (`config/iconsModule.mts`), one module of markup: an eager glob was ~2,000 dev requests that
-held the window back ~40s. The plugin rejects a root `<svg>` with anything but `viewBox`. The stored
-value is a basename validated as `[a-z0-9-]{1,64}` and resolved by lookup; colors are validated `#rrggbb`
-because they go into a style attribute.
+held the window back ~40s. A component is made on an icon's first lookup and kept, not 2,002 at import, since
+the module is in the entry chunk and runs before first paint. The data stays an object literal: as
+`JSON.parse` of a string it read about 2 ms faster (4 against 6 in Node's V8), not worth an escaping layer.
+The plugin rejects a root `<svg>` with anything but `viewBox`. The stored value is a basename validated as
+`[a-z0-9-]{1,64}` and resolved by lookup; colors are validated `#rrggbb` because they go into a style
+attribute.
 
 **Timeline order is a stored `position`, kept in date order by the writes.** A computed sort can't put an
 undated or dragged step at a chosen spot among dated ones, so the handlers give the placed step a fractional
@@ -268,7 +271,8 @@ edits as in a tab. It closes like a tab (`composables/settleEdits.ts`, shared wi
 Save/Discard/Cancel prompt, or a silent save with `saveEditsWithoutAsking`. Not the form modals'
 "Discard changes?" (`renderer.md`): that rule is for a form whose Save creates something, and here Save
 writes an application that exists. The details' own Escape handlers (event form, new question) prevent the
-key, so the modal only closes on one nothing inside used. It handles "Save application", Undo and Redo
+key, so the modal only closes on one nothing inside used. A click outside closes it from script, not `closedby="any"`:
+Chromium may not let a page refuse that close, which would skip the prompt. It handles "Save application", Undo and Redo
 itself, since the page's shortcuts are off while a dialog is open and a step deleted by mistake would
 otherwise stay gone until the modal closed.
 
@@ -317,7 +321,7 @@ than through the status filter.
 
 **The details pane reads first, edits on request.** `ApplicationOverview.vue` shows the listing's facts off
 the drafts in a few lines; the form (`JobListingFields` without title and description) opens in its place from
-"Edit details" and closes on Done, Save or Revert, so the page is mostly things to act on (timeline, notes,
+"Edit details" and closes on Done, Cancel, Save or Revert, so the page is mostly things to act on (timeline, notes,
 people, documents) rather than inputs. Sections share `ui/PaneSection.vue` for one header style. The body is a
 `@container` grid: one column, or a 22rem side column for People and Documents from `@5xl`; below that the
 column wrappers are `display: contents` and `order-*` interleaves the sections.
@@ -452,6 +456,11 @@ in text, one-time pay and a lone weekly, monthly or daily figure (too often a st
 `parsePayText` runs over whole page text, so it skips ranges that are funding ("$50-$100 million"), side pay
 ("Referral bonus of $500 - $1,000") or a "401(k)", and prefers a range after a pay word, then one with a unit,
 over the first. "Up to $X" is a max with no min. Dots are thousands only for EUR and BRL.
+A listing with several regional ranges still fills one, and nothing judges whether it fits the job's place: the
+location is free text, and a wrong guess would hide the right range. `payNotes.ts` keeps the range's heading and
+the other ranges in the base pay's notes instead (sc-813). It takes only ranges close by and worded as pay, since
+a page also has deal sizes and related jobs' pay. A board's own figure (JSON-LD, Lever) gets the text's notes only
+when the text's best range is the same figure; otherwise the notes could be about another one.
 `payExtras.ts` reads bonus, equity, benefits and hours off prose (description, JSON-LD `jobBenefits` and
 `incentiveCompensation`). It names a kind only by unambiguous wording ("RSUs", never bare "equity", which is
 as often "pay equity"; lowercase "commission" so the EEOC doesn't match) and gives it a figure only across

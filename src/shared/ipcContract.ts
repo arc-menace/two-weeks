@@ -168,10 +168,13 @@ import type { SafariExtensionState } from './safariExtension'
 /** Usage only: set by the journal's resume import, whose saves aren't counted as adds (sc-750). */
 type Imported = true
 
+/** Usage only: set by an undo or redo, which isn't counted as the action it repeats (sc-752). */
+type Replay = true
+
 export type IpcContract = {
     //User
     'user:get': () => Promise<User>
-    'user:update': (patch: UserPatch) => Promise<User>
+    'user:update': (patch: UserPatch, replay?: Replay) => Promise<User>
     /** A data URL of the icon of a profile link's site, or null. Writes nothing. */
     'user:linkIcon': (url: string) => Promise<string | null>
     'deviceSettings:get': () => Promise<DeviceSettings>
@@ -183,7 +186,11 @@ export type IpcContract = {
     'company:create': (input: NewCompany, imported?: Imported) => Promise<string>
     'company:update': (input: CompanyUpdate) => Promise<Company>
     /** `moveTo` first moves its listings to that company. Null when the company is missing. */
-    'company:delete': (id: string, moveTo?: string | null) => Promise<CompanyDeletion | null>
+    'company:delete': (
+        id: string,
+        moveTo?: string | null,
+        replay?: Replay,
+    ) => Promise<CompanyDeletion | null>
     /** Undoes a delete; false if the row is live or missing. Every `*:restore` reads the same.
      *  Given the delete's result, it also moves the listings back. */
     'company:restore': (id: string, deletion?: CompanyDeletion | null) => Promise<boolean>
@@ -251,7 +258,7 @@ export type IpcContract = {
     'applicationTracker:setFavorite': (id: string, favorite: boolean) => Promise<void>
     /** Stamps celebratedAt once; later calls leave the first stamp. */
     'applicationTracker:markCelebrated': (id: string) => Promise<void>
-    'applicationTracker:delete': (id: string) => Promise<boolean>
+    'applicationTracker:delete': (id: string, replay?: Replay) => Promise<boolean>
     'applicationTracker:restore': (id: string) => Promise<boolean>
 
     //Application Tracker Status

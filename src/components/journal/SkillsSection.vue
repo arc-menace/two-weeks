@@ -203,6 +203,7 @@ const {
     cancel,
     submitAdd,
     submitEdit,
+    askBeforeLeaving,
 } = useListEditor<NewSkillDraft, string>({
     editDraftOf: (key) => {
         const item = skills.value.find((s) => skillKey(s.name) === key)
@@ -262,6 +263,15 @@ function startAdding() {
     openAdd({ name: '', years: '', note: '' })
     journalStore.setJournalCollapsed('section:skills', false)
 }
+
+askBeforeLeaving(
+    async () => {
+        if (adding.value) return saveNew()
+        const item = skills.value.find((s) => skillKey(s.name) === editingId.value)
+        if (item) await saveNote(item.name)
+    },
+    () => problem.value,
+)
 
 async function saveNew() {
     if (problem.value !== null) return

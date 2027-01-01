@@ -33,6 +33,8 @@ Ein Tastenkürzel wirkt nur auf seiner eigenen Seite und nie, während ein Dialo
 | Bewerbung hinzufügen | Strg+N | Cmd+N |
 | Bewerbungen durchsuchen | Strg+F | Cmd+F |
 | Bewerbung speichern | Strg+S | Cmd+S |
+| Ereignis auf der Zeitleiste nach vorne verschieben (mit fokussiertem Ereignis) | Strg+Umschalt+← | Cmd+Umschalt+← |
+| Ereignis auf der Zeitleiste nach hinten verschieben (mit fokussiertem Ereignis) | Strg+Umschalt+→ | Cmd+Umschalt+→ |
 
 **Dokumente**
 
@@ -52,6 +54,8 @@ Ein Tastenkürzel wirkt nur auf seiner eigenen Seite und nie, während ein Dialo
 | Vorheriger Tab | Strg+Bild auf | Ctrl+Bild auf |
 | Zuletzt verwendeter Tab der Gruppe | Strg+Tab | Ctrl+Tab |
 | Am längsten nicht verwendeter Tab der Gruppe | Strg+Umschalt+Tab | Ctrl+Umschalt+Tab |
+| Tab nach links verschieben | Strg+Umschalt+Bild auf | Ctrl+Umschalt+Bild auf |
+| Tab nach rechts verschieben | Strg+Umschalt+Bild ab | Ctrl+Umschalt+Bild ab |
 | Zu Tab 1 bis 9 | Alt+1 bis Alt+9 | Ctrl+1 bis Ctrl+9 |
 | Zum letzten Tab | Alt+0 | Ctrl+0 |
 | Bereich 1 bis 3 fokussieren | Strg+1 bis Strg+3 | Cmd+1 bis Cmd+3 |

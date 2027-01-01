@@ -71,7 +71,11 @@ describe('source switch', () => {
         ['1.2.0', '1.3', false],
         ['1.3.0', '1.3', true],
         ['1.10.0', '1.9.0', true],
-        ['1.3.0-beta.1', '1.3.0', true],
+        ['1.3.0-beta.1', '1.3.0', false],
+        ['1.3.0-beta.1', '1.2.9', true],
+        ['1.0.0-beta.9', '1.0.0-beta.10', false],
+        ['1.0.0-beta.10', '1.0.0-beta.10', true],
+        ['1.0.0', '1.0.0-beta.10', true],
         ['0.9.9', '1.0.0', false],
     ])('version %s with disabledBelow %s is on: %s', async (version, below, on) => {
         fakeWeb({ [SOURCE_SWITCH_URL]: served({ sec: { enabled: true, disabledBelow: below } }) })

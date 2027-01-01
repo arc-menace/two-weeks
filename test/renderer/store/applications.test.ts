@@ -488,7 +488,7 @@ describe('new application', () => {
 
         await applicationStore.deleteApplicationTracker(doomed.id)
 
-        expect(api.deleteApplicationTracker).toHaveBeenCalledExactlyOnceWith(doomed.id)
+        expect(api.deleteApplicationTracker.mock.calls.map(([id]) => id)).toEqual([doomed.id])
         expect(applicationStore.applicationTrackers).toEqual([kept])
         expect(applicationStore.applicationTrackers.map((t) => t.jobListing)).toEqual([keptListing])
         expect(tabStore.applicationTabs.s?.recent).toEqual([kept.id])
@@ -1137,6 +1137,14 @@ describe('application trackers', () => {
                 tabStore.createApplicationTabGroup('b')
 
                 expect(tabStore.tabLayout.panes).toEqual([[['a'], ['b']]])
+            })
+
+            it('splitting right puts the tab in a pane of its own', () => {
+                const { tabStore } = tabsWith(layoutOf([[['a', 'b']]], ['b', 'a']))
+
+                tabStore.splitApplicationTabRight('b')
+
+                expect(tabStore.tabLayout.panes).toEqual([[['a']], [['b']]])
             })
 
             it('unsplitting puts every group in one pane', () => {

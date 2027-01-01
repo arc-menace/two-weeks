@@ -111,7 +111,7 @@
                     :to="linkTo(item.to)"
                     :data-tour="item.tour"
                     draggable="false"
-                    class="group relative flex h-10 flex-none items-center gap-3 rounded-full ps-[11px] no-underline transition-colors"
+                    class="group relative flex h-10 flex-none items-center gap-3 rounded-full ps-[11px] no-underline transition-colors duration-200"
                     :class="[
                         collapsed ? 'w-10' : 'w-full pe-3',
                         isCurrent(item.to) ? 'bg-brand-500' : 'hover:bg-brand-500',
@@ -121,7 +121,7 @@
                 >
                     <component
                         :is="item.icon"
-                        class="h-[18px] w-[18px] flex-none transition-colors"
+                        class="h-[18px] w-[18px] flex-none transition-colors duration-200"
                         :class="
                             isCurrent(item.to)
                                 ? 'text-card'
@@ -131,7 +131,7 @@
                     />
                     <span
                         v-if="!collapsed"
-                        class="flex-1 truncate text-sm font-medium whitespace-nowrap transition-colors"
+                        class="flex-1 truncate text-sm font-medium whitespace-nowrap transition-colors duration-200"
                         :class="
                             isCurrent(item.to) ? 'text-card' : 'text-ink group-hover:text-surface'
                         "
@@ -141,7 +141,7 @@
                     <!-- Collapsed, the count rides the icon's corner so the 40px box keeps its size. -->
                     <span
                         v-if="item.badge"
-                        class="flex-none rounded-full px-1.5 text-xs font-semibold tabular-nums transition-colors"
+                        class="flex-none rounded-full px-1.5 text-xs font-semibold tabular-nums transition-colors duration-200"
                         :class="[
                             collapsed ? 'absolute -top-0.5 -right-0.5 text-[10px]' : '',
                             isCurrent(item.to) && !collapsed

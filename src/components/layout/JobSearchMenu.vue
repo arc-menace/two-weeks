@@ -41,7 +41,7 @@
         :id="menuId"
         ref="menu"
         popover="auto"
-        class="tw-search-menu bg-raised border-line rounded-card shadow-card w-[280px] border-[1px] border-solid p-2"
+        class="tw-pop tw-search-menu bg-raised border-line rounded-card shadow-card w-[280px] border-[1px] border-solid p-2"
         :style="{ positionAnchor: anchorName }"
     >
         <div class="flex flex-col">
@@ -106,6 +106,7 @@ import { confirmLeave } from '../../composables/leaveGuard'
 import { formatNumber, t } from '../../i18n'
 import type { JobSearch } from '../../models'
 import { DEFAULT_JOB_SEARCH_ICON, sortJobSearches } from '../../shared/jobSearch'
+import { showIfFailed } from '../../composables/failureNotice'
 import { useJobSearchStore } from '../../store/jobSearches'
 import { useApplicationStore } from '../../store/applications'
 
@@ -153,7 +154,7 @@ function hide() {
 async function choose(id: string) {
     hide()
     if (id === jobSearchStore.activeJobSearchId) return
-    if (await confirmLeave()) await jobSearchStore.setActiveJobSearch(id)
+    if (await confirmLeave()) showIfFailed(jobSearchStore.setActiveJobSearch(id))
 }
 </script>
 
@@ -167,5 +168,7 @@ async function choose(id: string) {
     max-height: calc(100vh - 16px);
     overflow: auto;
     position-try-fallbacks: flip-block;
+    --tw-pop-x: -8px;
+    --tw-pop-y: 0px;
 }
 </style>

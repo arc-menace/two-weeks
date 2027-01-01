@@ -60,7 +60,10 @@ export function goalDaysLeft(period: GoalPeriod, now: Date): number {
     return Math.round((end.getTime() - startOfDay(now).getTime()) / DAY_MS)
 }
 
-function statusDate(status: ApplicationTrackerStatus): Date {
+/** When a step counts from: its own date, else when it was added. */
+export function statusDate(
+    status: Pick<ApplicationTrackerStatus, 'eventDate' | 'objectCreated'>,
+): Date {
     return status.eventDate ?? status.objectCreated
 }
 

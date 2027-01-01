@@ -10,6 +10,8 @@ export type FolderTreeController<T> = {
     renamingId: string | null
     dropTargetId: string | null
     disabled: boolean
+    /** Set while the user opens or closes something, so it moves. */
+    animate: boolean
     add: (folder: NavigatorFolder, event: MouseEvent) => void
     menu: (folder: NavigatorFolder, event: MouseEvent) => void
     rename: (folder: NavigatorFolder, name: string) => void

@@ -6,6 +6,7 @@
             type="button"
             role="tab"
             class="tw-tabs__tab"
+            :data-tour="tab.tour"
             :aria-selected="tab.value === model"
             :tabindex="tab.value === model ? 0 : -1"
             @click="model = tab.value"
@@ -26,7 +27,8 @@ import { prefersReducedMotion } from '../../composables/reducedMotion'
 import { moveRovingFocus } from '../../composables/rovingFocus'
 
 const props = defineProps<{
-    tabs: readonly { value: T; label: string }[]
+    /** `tour` is the `data-tour` anchor of a tab the guided tour opens. */
+    tabs: readonly { value: T; label: string; tour?: string }[]
     /** Tabs share the full width instead of hugging their labels. */
     grow?: boolean
 }>()

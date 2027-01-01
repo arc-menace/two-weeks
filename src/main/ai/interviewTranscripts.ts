@@ -43,6 +43,8 @@ function transcriptOf(raw: unknown): InterviewTranscript | null {
         ...t,
         userEdits: Array.isArray(t.userEdits) ? t.userEdits : [],
         usage: t.usage ?? null,
+        // Beta 9 and earlier didn't keep it.
+        startCopy: t.startCopy ?? null,
     } as InterviewTranscript
 }
 

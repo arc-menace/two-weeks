@@ -46,6 +46,7 @@ export const useUserStore = defineStore('user', {
         async updateUser(
             patch: UserPatch | ((user: User) => UserPatch),
             record: RecordUndo = noUndo,
+            replay?: true,
         ): Promise<User> {
             const row = this.loadedUser
             const fields = typeof patch === 'function' ? patch(row) : patch
@@ -60,18 +61,18 @@ export const useUserStore = defineStore('user', {
                 row,
                 fields,
                 patchedUser,
-                (next) => window.api.updateUser(next),
+                (next) => window.api.updateUser(next, replay),
                 (next) => {
                     this.user = next
                 },
             )
             // What main stored, not the patch, so a field it normalized still counts as unmoved.
             const wrote = pick(saved, undoable)
-            const replay = (from: UserPatch, to: UserPatch) => async () => {
-                await this.updateUser((row) => unmovedFields(row, from, to))
+            const write = (from: UserPatch, to: UserPatch) => async () => {
+                await this.updateUser((row) => unmovedFields(row, from, to), noUndo, true)
                 return true
             }
-            record({ undo: replay(wrote, old), redo: replay(old, wrote) })
+            record({ undo: write(wrote, old), redo: write(old, wrote) })
             return saved
         },
 

@@ -7,7 +7,7 @@
         :aria-label="$t('pages.companyDetails.logoDialog.title')"
         @keydown="onKeydown"
         @cancel="onCancel"
-        @close="reset"
+        @close="afterFade(dialog, reset)"
     >
         <div class="flex flex-col gap-4 p-5">
             <div class="flex items-center gap-4">
@@ -101,6 +101,7 @@ import { computed, ref, useTemplateRef } from 'vue'
 
 import IconRefresh from '../../assets/icons/arrows-rotate.svg?component'
 import IconTrash from '../../assets/icons/trash.svg?component'
+import { afterFade } from '../../composables/afterFade'
 import { useEscapeDiscard } from '../../composables/escapeDiscard'
 import { ipcErrorMessage } from '../../composables/ipcError'
 import { formatNumber, t } from '../../i18n'

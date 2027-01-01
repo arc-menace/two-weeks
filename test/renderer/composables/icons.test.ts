@@ -3,7 +3,7 @@
 // degrade to "no icon" rather than break a status that still names it. Checked
 // against an independent glob of the folder so the registry cannot drift from it.
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ICON_NAMES, ICONS, iconComponent, searchIcons } from '../../../src/composables/icons'
 
 const files = import.meta.glob('../../../src/assets/icons/*.svg', {
@@ -26,6 +26,23 @@ describe('the registry', () => {
     it('lists the names sorted, so the picker is stable', () => {
         expect(ICON_NAMES).toEqual([...ICON_NAMES].sort())
         expect(new Set(ICON_NAMES).size).toBe(ICON_NAMES.length)
+    })
+
+    it('resolves every name to a component, and to the same one each time', () => {
+        for (const name of ICON_NAMES) {
+            const component = iconComponent(name)
+            expect(component, name).toBeTypeOf('function')
+            expect(iconComponent(name), name).toBe(component)
+            expect(ICONS[name], name).toBe(component)
+        }
+    })
+
+    it('gives each icon its own component', () => {
+        expect(new Set(ICON_NAMES.map((name) => ICONS[name])).size).toBe(ICON_NAMES.length)
+    })
+
+    it('lists each icon with its component when read as a plain map', () => {
+        expect(Object.entries(ICONS).find(([name]) => name === 'gear')?.[1]).toBe(ICONS.gear)
     })
 
     it('holds components that render an svg', () => {
@@ -105,5 +122,60 @@ describe('searchIcons', () => {
 
     it('gives only real icons for every match', () => {
         for (const name of searchIcons('e')) expect(iconComponent(name)).not.toBeNull()
+    })
+})
+
+// A component is made from its icon's markup, so the markup being read is the component being made.
+describe('a freshly loaded registry', () => {
+    async function freshRegistry() {
+        const read: string[] = []
+        const entry = (name: string) => ({
+            viewBox: '0 0 1 1',
+            get body() {
+                read.push(name)
+                return `<path id="${name}"/>`
+            },
+        })
+        vi.resetModules()
+        vi.doMock('virtual:icons', () => ({
+            default: { beta: entry('beta'), alpha: entry('alpha') },
+        }))
+        const registry = await import('../../../src/composables/icons')
+        return { ...registry, read }
+    }
+
+    afterEach(() => {
+        vi.doUnmock('virtual:icons')
+        vi.resetModules()
+    })
+
+    it('makes no component on import', async () => {
+        const { read } = await freshRegistry()
+        expect(read).toEqual([])
+    })
+
+    it('knows its names before any icon is looked up, without making one', async () => {
+        const { ICONS: fresh, ICON_NAMES: names, searchIcons: search, read } = await freshRegistry()
+        expect('alpha' in fresh).toBe(true)
+        expect('no-such-icon' in fresh).toBe(false)
+        expect('constructor' in fresh).toBe(false)
+        expect(names).toEqual(['alpha', 'beta'])
+        expect(search('et')).toEqual(['beta'])
+        expect(read).toEqual([])
+    })
+
+    it('lists its names as keys before any icon is looked up', async () => {
+        const { ICONS: fresh } = await freshRegistry()
+        expect(Object.keys(fresh).sort()).toEqual(['alpha', 'beta'])
+    })
+
+    it('makes only the icon looked up, once, and returns it from then on', async () => {
+        const { ICONS: fresh, iconComponent: find, read } = await freshRegistry()
+        const alpha = find('alpha')
+        expect(alpha).toBeTypeOf('function')
+        expect(read).toEqual(['alpha'])
+        expect(find('alpha')).toBe(alpha)
+        expect(fresh.alpha).toBe(alpha)
+        expect(read).toEqual(['alpha'])
     })
 })

@@ -869,6 +869,28 @@ describe('duplicate link', () => {
         await wrapper.find('#new-application-url').setValue('https://jobs.example.com/2')
         expect(warning().exists()).toBe(false)
     })
+
+    it("doesn't take the application just added for a duplicate as it fades out", async () => {
+        const url = 'https://jobs.example.com/1'
+        api.getApplicationTracker.mockResolvedValue(
+            buildApplicationTracker({
+                id: 'tracker-1',
+                jobSearchId: 'search',
+                jobListing: buildJobListing({ jobTitle: 'Engineer', jobListingUrl: url }),
+            }),
+        )
+        await wrapper.find('#new-application-url').setValue(url)
+        await wrapper.find('#new-application-title').setValue('Engineer')
+        await add()
+        expect(useApplicationStore().applicationTrackers.map((t) => t.id)).toContain('tracker-1')
+        expect(warning().exists()).toBe(false)
+
+        // Opened again, the same link is one.
+        await wrapper.setProps({ modelValue: false })
+        await wrapper.setProps({ modelValue: true })
+        await wrapper.find('#new-application-url').setValue(url)
+        expect(warning().text()).toContain('Already added: Engineer')
+    })
 })
 
 describe('origin', () => {

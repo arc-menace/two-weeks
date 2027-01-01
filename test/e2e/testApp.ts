@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { promisify } from 'node:util'
 import { CLI_START_FLAG } from '../../src/rpc/protocol'
+import { finishOnboarding } from './onboard'
 
 const ROOT = path.resolve(__dirname, '..', '..')
 // Together under the app fixture's timeout, so a hung app is killed here before its profile is deleted
@@ -138,14 +139,7 @@ export class TestApp {
     /** Gets past onboarding for a test that isn't about it. */
     async skipOnboarding() {
         if (this.start === 'fresh') {
-            await this.page.getByRole('button', { name: 'Get started' }).click()
-            // The kit's checkboxes are hidden inside their label, which is what a user clicks
-            await this.page.getByText('I accept the terms').click()
-            await this.page.getByRole('button', { name: 'Next' }).click()
-            await this.page.getByLabel('I started looking on').waitFor()
-            await this.page.getByRole('button', { name: 'Next' }).click()
-            await this.page.getByRole('button', { name: 'Finish' }).click()
-            await this.page.getByRole('button', { name: 'Not now' }).click()
+            await finishOnboarding(this.page)
         } else {
             // Not through the steps: Finish would move the seeded search's start date
             await this.page.evaluate(() => {

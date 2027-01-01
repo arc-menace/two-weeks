@@ -13,6 +13,7 @@ import {
     focusTab,
     focusedTab,
     groupRecent,
+    groupStepSlot,
     isGroupNoop,
     moveTab,
     moveTabGroup,
@@ -26,6 +27,7 @@ import {
     stepRecentWalk,
     tabAtIndex,
     tabColumns,
+    tabStepPosition,
     unpinTab,
     unsplitPanes,
     type RecentWalk,
@@ -353,6 +355,66 @@ describe('groups', () => {
         expect(unsplitPanes(l)).toEqual(layout([[['a'], ['b'], ['c']]], ['c', 'a', 'b'], 'b'))
         const single = layout([[['a'], ['b']]])
         expect(unsplitPanes(single)).toBe(single)
+    })
+})
+
+describe('moving a step at a time', () => {
+    const stepTab = (from: TabLayout, id: string, step: 1 | -1) => {
+        const to = tabStepPosition(from, id, step)
+        return to && moveTab(from, id, to).panes
+    }
+    const stepGroup = (from: TabLayout, pane: number, group: number, step: 1 | -1) => {
+        const to = groupStepSlot(from, { pane, group }, step)
+        return to && moveTabGroup(from, { pane, group }, to.pane, to.index).panes
+    }
+
+    it('walks a tab past each neighbour, then into the next group and pane', () => {
+        const start = layout([[['a', 'b'], ['c']], [['d']]])
+
+        expect(stepTab(start, 'a', 1)).toEqual([[['b', 'a'], ['c']], [['d']]])
+        expect(stepTab(start, 'b', 1)).toEqual([[['a'], ['b', 'c']], [['d']]])
+        expect(stepTab(start, 'c', 1)).toEqual([[['a', 'b']], [['c', 'd']]])
+        expect(stepTab(start, 'd', -1)).toEqual([
+            [
+                ['a', 'b'],
+                ['c', 'd'],
+            ],
+        ])
+        expect(stepTab(start, 'c', -1)).toEqual([[['a', 'b', 'c']], [['d']]])
+        expect(stepTab(start, 'b', -1)).toEqual([[['b', 'a'], ['c']], [['d']]])
+    })
+
+    it('stops a tab at both ends, and has nowhere to put a closed one', () => {
+        const start = layout([[['a', 'b']], [['c']]])
+
+        expect(stepTab(start, 'a', -1)).toBeNull()
+        expect(stepTab(start, 'c', 1)).toBeNull()
+        expect(stepTab(start, 'x', 1)).toBeNull()
+    })
+
+    it('walks a group past its neighbour, then to the near end of the next pane', () => {
+        const start = layout([
+            [['a'], ['b']],
+            [['c'], ['d']],
+        ])
+
+        expect(stepGroup(start, 0, 0, 1)).toEqual([
+            [['b'], ['a']],
+            [['c'], ['d']],
+        ])
+        expect(stepGroup(start, 0, 1, 1)).toEqual([[['a']], [['b'], ['c'], ['d']]])
+        expect(stepGroup(start, 1, 0, -1)).toEqual([[['a'], ['b'], ['c']], [['d']]])
+        expect(stepGroup(start, 1, 1, -1)).toEqual([
+            [['a'], ['b']],
+            [['d'], ['c']],
+        ])
+        expect(stepGroup(start, 0, 0, -1)).toBeNull()
+    })
+
+    it('starts a pane for the last group only when it leaves one behind and there is room', () => {
+        expect(stepGroup(layout([[['a'], ['b']]]), 0, 1, 1)).toEqual([[['a']], [['b']]])
+        expect(stepGroup(layout([[['a']], [['b']]]), 1, 0, 1)).toBeNull()
+        expect(stepGroup(layout([[['a']], [['b']], [['c'], ['d']]]), 2, 1, 1)).toBeNull()
     })
 })
 

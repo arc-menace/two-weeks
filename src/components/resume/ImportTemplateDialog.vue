@@ -87,6 +87,7 @@
 // Template import (sc-302, sc-316): main opens and checks the package and
 // renders a preview; this shows what's in it and installs only on Install.
 import { computed, ref, useTemplateRef } from 'vue'
+import { afterFade } from '../../composables/afterFade'
 import { ipcErrorMessage } from '../../composables/ipcError'
 import { formatList } from '../../i18n'
 import type { DocumentImport } from '../../shared/documentPackages'
@@ -135,8 +136,10 @@ function close() {
 function onClose() {
     const token = pending.value?.token
     if (token && !installed) void window.api.discardDocumentPackage(token).catch(() => undefined)
-    pending.value = null
-    pdf.value = null
+    afterFade(dialog.value, () => {
+        pending.value = null
+        pdf.value = null
+    })
 }
 
 async function install() {

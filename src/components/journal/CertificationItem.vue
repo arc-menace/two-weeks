@@ -84,7 +84,11 @@ import TagList from '../ui/TagList.vue'
 import IconAward from '../../assets/icons/award.svg?component'
 import IconTrash from '../../assets/icons/trash.svg?component'
 import { useDraftEditor } from '../../composables/draftEditor'
-import { certificationDraftOf, certificationFromDraft } from '../../drafts/journalDraft'
+import {
+    certificationDraftOf,
+    certificationDraftProblem,
+    certificationFromDraft,
+} from '../../drafts/journalDraft'
 import type { Certification } from '../../models'
 import { t } from '../../i18n'
 import { toSiteUrl } from '../../shared/externalLink'
@@ -120,6 +124,7 @@ const { draft, saving, deleting, error, changedOutside, reload, edit, cancel, sa
                 id: props.certification.id,
                 ...certificationFromDraft(d),
             }),
+        problem: certificationDraftProblem,
         remove: () => journalStore.deleteCertification(props.certification.id),
     })
 </script>

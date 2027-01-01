@@ -3,7 +3,7 @@
         ref="popover"
         :popover="manual ? 'manual' : 'auto'"
         class="tw-anchored-popover bg-paper text-ink border-line rounded-lg border-[1px] border-solid p-3"
-        :class="{ 'tw-anchored-popover--right': align === 'right' }"
+        :class="{ 'tw-anchored-popover--right': align === 'right', 'tw-pop': !manual }"
         :style="{ positionAnchor: anchor }"
         @beforetoggle="onBeforeToggle"
         @toggle="onToggle"
@@ -19,14 +19,16 @@
 // and it brings light dismiss and Escape with it.
 import { useTemplateRef } from 'vue'
 
+import { afterFade } from '../../composables/afterFade'
 import { usePopoverFocus } from '../../composables/popoverFocus'
+import { markPopoverSide } from '../../composables/popoverSide'
 
 const props = withDefaults(
     defineProps<{
         anchor: string
         /** Which edge of the anchor it lines up with. */
         align?: 'left' | 'right'
-        /** Stays open until hide(): no light dismiss or Escape, for the tour. */
+        /** Stays open until hide(): no light dismiss, Escape or motion, for the tour. */
         manual?: boolean
     }>(),
     { align: 'left', manual: false },
@@ -35,6 +37,7 @@ const props = withDefaults(
 const emit = defineEmits<{
     /** Before it shows, so content mounted on open is there for the first paint. */
     opening: []
+    /** Once it has faded out, so content dropped on close doesn't vanish from it first. */
     closed: []
 }>()
 
@@ -55,6 +58,7 @@ const { rememberOpener, restoreFocus, menuItems, onMenuKeydown } = usePopoverFoc
 let focusWasInside = false
 
 function onBeforeToggle(event: Event) {
+    markPopoverSide(event)
     if ((event as ToggleEvent).newState === 'open') {
         rememberOpener()
         emit('opening')
@@ -72,7 +76,7 @@ function onToggle(event: Event) {
     // The tour moves focus itself between its stops.
     restoreFocus(!props.manual && focusWasInside)
     focusWasInside = false
-    emit('closed')
+    afterFade(popover.value, () => emit('closed'))
 }
 
 defineExpose({ show, hide })
@@ -100,5 +104,6 @@ defineExpose({ show, hide })
 .tw-anchored-popover--right {
     left: auto;
     right: anchor(right);
+    --tw-pop-edge: right;
 }
 </style>

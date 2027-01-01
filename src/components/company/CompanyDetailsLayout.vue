@@ -40,7 +40,11 @@ import PageTabs from '../ui/PageTabs.vue'
 // Per viewer and per visit: not worth a db column or localStorage.
 const tabs = computed(() => [
     { value: 'details' as const, label: t('company.detailsLayout.details') },
-    { value: 'profile' as const, label: t('company.detailsLayout.profile') },
+    {
+        value: 'profile' as const,
+        label: t('company.detailsLayout.profile'),
+        tour: 'company-profile-tab',
+    },
 ])
 const tab = ref<'details' | 'profile'>('details')
 </script>

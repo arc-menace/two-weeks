@@ -1,5 +1,5 @@
 <template>
-    <div class="flex min-h-0 flex-1 flex-col gap-2">
+    <div ref="root" class="flex min-h-0 flex-1 flex-col gap-2">
         <PageTabs v-model="view.tab" :tabs="TABS" grow class="flex-none" />
 
         <NavigatorHeader
@@ -48,6 +48,7 @@
                 v-for="kind in KINDS"
                 :key="kind.value"
                 :collapsed="isCollapsed(kind.section)"
+                :animate="folding"
                 :title="$t(kind.heading)"
                 :count="loaded ? templates[kind.value].length : undefined"
                 :add-label="$t(kind.add)"
@@ -97,6 +98,7 @@
             <div class="pe-bar-gap -me-3 flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
                 <NavigatorSection
                     :collapsed="isCollapsed('applications')"
+                    :animate="folding"
                     :title="$t('resume.documentNavigator.applications')"
                     :count="appTree.count"
                     :add-label="$t('resume.documentNavigator.newFolderInApplications')"
@@ -126,7 +128,7 @@
                             <div
                                 :data-focus-row="card.tracker.id"
                                 data-focus-list
-                                class="flex flex-col gap-0.5"
+                                class="flex flex-none flex-col"
                                 v-on="
                                     drag.listeners({
                                         section: 'applications',
@@ -155,7 +157,10 @@
                                     "
                                     @dragend="drag.end()"
                                 />
-                                <template v-if="isExpanded(card.tracker.id)">
+                                <NavigatorReveal
+                                    :open="isExpanded(card.tracker.id)"
+                                    :animate="folding"
+                                >
                                     <p
                                         v-if="!card.items.length && !card.tracker.questions.length"
                                         class="text-ink-faint m-0 py-1 pe-2 text-xs"
@@ -236,7 +241,7 @@
                                             {{ questionCount(question) }}
                                         </span>
                                     </button>
-                                </template>
+                                </NavigatorReveal>
                             </div>
                         </template>
                     </NavigatorFolderTree>
@@ -244,6 +249,7 @@
 
                 <NavigatorSection
                     :collapsed="isCollapsed('other')"
+                    :animate="folding"
                     :title="$t('resume.documentNavigator.otherDocuments')"
                     :count="loaded ? otherTree.count : undefined"
                     :add-label="$t('resume.documentNavigator.addToOther')"
@@ -317,7 +323,7 @@
             :aria-labelledby="titleId"
             closedby="any"
             class="bg-raised text-ink rounded-card shadow-card m-auto w-[min(22rem,90vw)] border-0 p-0 backdrop:bg-black/40"
-            @close="coloring = null"
+            @close="afterFade(colorDialog, () => (coloring = null))"
         >
             <div class="flex flex-col gap-3 p-4">
                 <h2 :id="titleId" class="text-ink m-0 text-base font-semibold">
@@ -328,7 +334,7 @@
                     @update:model-value="setColor"
                 />
                 <div class="flex justify-end">
-                    <AppButton variant="tonal" size="small" @click="coloring = null">{{
+                    <AppButton variant="tonal" size="small" @click="colorDialog?.close()">{{
                         $t('common.done')
                     }}</AppButton>
                 </div>
@@ -360,8 +366,12 @@ import {
     type NavigatorSectionKey,
     type NavigatorSort,
 } from '../../composables/documentNavigator'
-import { focusRow, neighbourFocus, removeRow } from '../../composables/deleteFocus'
+import { afterFade } from '../../composables/afterFade'
+import { focusRow, keepFocusOnMove, neighbourFocus, removeRow } from '../../composables/deleteFocus'
+import { showFailure } from '../../composables/failureNotice'
+import { ipcErrorMessage } from '../../composables/ipcError'
 import { documentLinks } from '../../composables/documentLinks'
+import { useSectionFold } from '../../composables/sectionFold'
 import { t, type MessageKey } from '../../i18n'
 import type {
     ApplicationDocument,
@@ -408,6 +418,7 @@ import NavigatorHeader from './NavigatorHeader.vue'
 import NavigatorMoveDialog from './NavigatorMoveDialog.vue'
 import type { MoveRequest } from './moveRequest'
 import NavigatorSection from './NavigatorSection.vue'
+import NavigatorReveal from './NavigatorReveal.vue'
 import NavigatorRowsSkeleton from './NavigatorRowsSkeleton.vue'
 import PdfDragHandle from './PdfDragHandle.vue'
 import IconCircleQuestion from '../../assets/icons/circle-question.svg?component'
@@ -579,16 +590,27 @@ const otherTree = computed(() =>
     }),
 )
 
+// A delete's push can re-sort the rows after focus has moved on.
+keepFocusOnMove([appTree, otherTree, templates])
+
 const isCollapsed = (key: CollapseKey) => view.collapsed.includes(key)
+// Only what the user opens or closes moves; a search opens its matches at once.
+const { folding, fold } = useSectionFold(useTemplateRef<HTMLElement>('root'))
 function setCollapsed(key: CollapseKey, collapsed: boolean) {
-    view.collapsed = collapsed
-        ? [...new Set([...view.collapsed, key])]
-        : view.collapsed.filter((k) => k !== key)
+    void fold(() => {
+        view.collapsed = collapsed
+            ? [...new Set([...view.collapsed, key])]
+            : view.collapsed.filter((k) => k !== key)
+    })
 }
 
 const isExpanded = (id: string) => view.expanded.includes(id)
 function toggle(id: string) {
-    view.expanded = isExpanded(id) ? view.expanded.filter((e) => e !== id) : [...view.expanded, id]
+    void fold(() => {
+        view.expanded = isExpanded(id)
+            ? view.expanded.filter((e) => e !== id)
+            : [...view.expanded, id]
+    })
 }
 
 /** The keys this tab folds: its top folders and, on Documents, every subfolder. */
@@ -599,14 +621,18 @@ function tabKeys(): CollapseKey[] {
 
 function collapseAll() {
     const keys = tabKeys()
-    view.collapsed = [...new Set([...view.collapsed, ...keys])]
-    if (view.tab === 'documents') view.expanded = []
+    void fold(() => {
+        view.collapsed = [...new Set([...view.collapsed, ...keys])]
+        if (view.tab === 'documents') view.expanded = []
+    })
 }
 
 function expandAll() {
     const keys = new Set(tabKeys())
-    view.collapsed = view.collapsed.filter((k) => !keys.has(k))
-    if (view.tab === 'documents') view.expanded = cards.value.map((c) => c.tracker.id)
+    void fold(() => {
+        view.collapsed = view.collapsed.filter((k) => !keys.has(k))
+        if (view.tab === 'documents') view.expanded = cards.value.map((c) => c.tracker.id)
+    })
 }
 
 function openSortMenu(event: MouseEvent) {
@@ -819,7 +845,10 @@ watch(coloring, (folder) => {
     if (folder && !colorDialog.value?.open) colorDialog.value?.showModal()
     else if (!folder && colorDialog.value?.open) colorDialog.value.close()
 })
-const folderError = (err: unknown) => console.error('[navigator] folder change failed:', err)
+function folderError(err: unknown) {
+    console.error('[navigator] folder change failed:', err)
+    showFailure(ipcErrorMessage(err))
+}
 
 async function newFolder(section: NavigatorFolderSection, parentId: string | null) {
     const jobSearchId = section === 'applications' ? activeJobSearchId.value : null
@@ -928,6 +957,9 @@ function folderTreeController<T>(
             isCollapsed(folderKey(id)) &&
             !(section === 'applications' ? narrowed.value : searching.value),
         setCollapsed: (id, collapsed) => setCollapsed(folderKey(id), collapsed),
+        get animate() {
+            return folding.value
+        },
         get renamingId() {
             return renamingFolder.value
         },

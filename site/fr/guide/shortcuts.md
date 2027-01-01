@@ -32,6 +32,8 @@ Un raccourci ne fonctionne que sur sa propre page, et jamais quand une fenêtre 
 | Ajouter une candidature | Ctrl+N | Cmd+N |
 | Rechercher des candidatures | Ctrl+F | Cmd+F |
 | Enregistrer la candidature | Ctrl+S | Cmd+S |
+| Placer l’événement plus tôt dans la chronologie (avec un événement sélectionné au clavier) | Ctrl+Maj+← | Cmd+Maj+← |
+| Placer l’événement plus tard dans la chronologie (avec un événement sélectionné au clavier) | Ctrl+Maj+→ | Cmd+Maj+→ |
 
 **Documents**
 
@@ -51,6 +53,8 @@ Un raccourci ne fonctionne que sur sa propre page, et jamais quand une fenêtre 
 | Onglet précédent | Ctrl+Page préc. | Ctrl+Page préc. |
 | Dernier onglet utilisé du groupe | Ctrl+Tab | Ctrl+Tab |
 | Onglet du groupe utilisé le moins récemment | Ctrl+Maj+Tab | Ctrl+Maj+Tab |
+| Déplacer l’onglet vers la gauche | Ctrl+Maj+Page préc. | Ctrl+Maj+Page préc. |
+| Déplacer l’onglet vers la droite | Ctrl+Maj+Page suiv. | Ctrl+Maj+Page suiv. |
 | Aller à l’onglet 1 à 9 | Alt+1 à Alt+9 | Ctrl+1 à Ctrl+9 |
 | Aller au dernier onglet | Alt+0 | Ctrl+0 |
 | Aller au volet 1 à 3 | Ctrl+1 à Ctrl+3 | Cmd+1 à Cmd+3 |

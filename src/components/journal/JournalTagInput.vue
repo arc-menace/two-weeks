@@ -14,6 +14,7 @@
 // years are saved at once and shared by every tag with the name, so they don't
 // wait for the form's Save.
 import TagInput from '../ui/TagInput.vue'
+import { showIfFailed } from '../../composables/failureNotice'
 import { skillKey } from '../../shared/skills'
 import { useJournalStore } from '../../store/journal'
 
@@ -22,11 +23,7 @@ defineProps<{ id: string; label: string }>()
 const model = defineModel<string[]>({ required: true })
 const journalStore = useJournalStore()
 
-async function setYears(tag: string, years: number | null) {
-    try {
-        await journalStore.setSkillYears(tag, years)
-    } catch (err) {
-        console.error('[skills] could not save the years for a skill:', err)
-    }
+function setYears(tag: string, years: number | null) {
+    showIfFailed(journalStore.setSkillYears(tag, years))
 }
 </script>
