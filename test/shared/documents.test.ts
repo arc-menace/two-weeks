@@ -55,6 +55,12 @@ describe('parseFrontMatter', () => {
         ).toEqual({ ...front, id: 'abc', data: { id: 'abc', links: ['b.example', 'a.example'] } })
     })
 
+    it('reads a block holding a `!!binary` value, whose bytes cannot be frozen', () => {
+        const front = parseFrontMatter('---\nid: abc\nphoto: !!binary aGVsbG8=\n---\n')
+        expect(front).toMatchObject({ id: 'abc', error: null })
+        expect(() => Object.assign(front.data!, { id: 'other' })).toThrow(TypeError)
+    })
+
     it('reads a changed block again', () => {
         const front = parseFrontMatter('---\nid: abc\n---\n# Hi')
         const next = parseFrontMatter('---\nid: abd\n---\n# Hi')

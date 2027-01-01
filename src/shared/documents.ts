@@ -206,6 +206,8 @@ const NO_FRONT_MATTER: FrontMatter = Object.freeze({ present: false, ...NO_BLOCK
 /** Freezes a parsed YAML value through its lists and mappings, so a write to a shared one throws. */
 function frozen<T>(value: T): T {
     if (typeof value !== 'object' || value === null || Object.isFrozen(value)) return value
+    // The bytes of a `!!binary` value, which can't be frozen.
+    if (ArrayBuffer.isView(value)) return value
     Object.freeze(value)
     for (const inner of Object.values(value)) frozen(inner)
     return value
