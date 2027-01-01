@@ -2,7 +2,7 @@
 import en from './en.json'
 
 export const DEFAULT_LOCALE = 'en'
-// A translation adds its catalog to translations.ts and its code to this list (docs/i18n.md).
+// A translation adds its catalog to translations.ts and loadTranslation.ts, and its code here (docs/i18n.md).
 export const SUPPORTED_LOCALES = ['en', 'de', 'es-MX', 'fr'] as const
 export type Locale = (typeof SUPPORTED_LOCALES)[number]
 

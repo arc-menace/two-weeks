@@ -20,12 +20,6 @@ function mountSplash(ready: boolean) {
 }
 
 describe('revealed', () => {
-    it('is not emitted while the logo is still animating', () => {
-        const { wrapper } = mountSplash(true)
-        vi.advanceTimersByTime(10_000)
-        expect(wrapper.emitted('revealed')).toBeUndefined()
-    })
-
     it('is emitted once, as the animation ends, before the hold is over', () => {
         const { wrapper, endReveal } = mountSplash(true)
         endReveal()

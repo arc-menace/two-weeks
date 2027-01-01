@@ -146,7 +146,8 @@ switched by the time a chunk can fail, so the wrapper shows `PageLoadError` with
 the skeleton up or keeping the old page. Chunks are fetched one by
 one in idle time once the data is loaded and the splash's logo has stopped moving (`prefetchPages`), not at
 startup, since eager imports held first paint, and not after the splash's hold, which is a second of idle
-time before the first click. Monaco isn't prefetched: evaluating it blocks for long enough to jank whatever the user is doing, so
+time before the first click (`startupPrefetch.ts`). So the prefetch can finish during the hold, and the first
+page visited may then mount directly, without its skeleton. Monaco isn't prefetched: evaluating it blocks for long enough to jank whatever the user is doing, so
 the Resumes editor area has its own skeleton instead. That skeleton draws as many tabs as are stored
 (`documentTabsHint.ts`, read from localStorage without loading the page) and stays up through the restore,
 or is the empty state when none are stored, so a visit never flashes placeholders that turn into nothing. Leave guards still work from inside the wrapper

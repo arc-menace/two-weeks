@@ -23,15 +23,14 @@ const made = Object.create(null) as Record<string, Component>
 
 function lookUp(name: string | symbol): Component | undefined {
     if (typeof name !== 'string' || !Object.hasOwn(icons, name)) return undefined
-    const { viewBox, body } = icons[name]
-    return (made[name] ??= iconFor(viewBox, body))
+    return (made[name] ??= iconFor(icons[name].viewBox, icons[name].body))
 }
 
 /** Icon name (the file's basename, no extension) -> component. Own names only,
  *  so a stored name like "constructor" finds nothing. */
 export const ICONS: Record<string, Component | undefined> = new Proxy(made, {
     get: (_, name) => lookUp(name),
-    has: (_, name) => lookUp(name) !== undefined,
+    has: (_, name) => typeof name === 'string' && Object.hasOwn(icons, name),
     ownKeys: () => Object.keys(icons),
     getOwnPropertyDescriptor(_, name) {
         const value = lookUp(name)

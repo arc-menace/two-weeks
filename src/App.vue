@@ -79,6 +79,7 @@ import { defineAsyncComponent, onMounted, onUnmounted, ref, useTemplateRef, watc
 import { useEffectiveDark } from './composables/theme'
 import { isMac, useMacFullScreen } from './composables/macFullScreen'
 import { useAiTraceCollector } from './composables/aiTrace'
+import { prefetchAfterStartup, type StartupPhase } from './composables/startupPrefetch'
 import { useUserStore } from './store/user'
 import { useAppStore } from './store/app'
 import { prefetchPages, router } from './router'
@@ -102,7 +103,7 @@ const isDark = useEffectiveDark()
 // SplashScreen's `finished` swaps it out for the real UI.
 const userStore = useUserStore()
 const appStore = useAppStore()
-const startup = ref<'loading' | 'revealing' | 'ready' | 'failed'>('loading')
+const startup = ref<StartupPhase>('loading')
 
 onMounted(async () => {
     try {
@@ -122,13 +123,8 @@ onMounted(async () => {
     startup.value = 'revealing'
 })
 
-// Once the data is in and the logo has stopped moving, so the chunks compete with neither; the hold after is idle.
 const logoRevealed = ref(false)
-watch(
-    () => logoRevealed.value && (startup.value === 'revealing' || startup.value === 'ready'),
-    (canPrefetch) => canPrefetch && prefetchPages(),
-    { once: true },
-)
+prefetchAfterStartup(startup, logoRevealed, prefetchPages)
 
 // The drag strip swallows its own clicks, so dragging the window is replayed
 // as a click on it so menus that close on an outside click still do.

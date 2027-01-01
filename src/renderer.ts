@@ -30,9 +30,6 @@ void loadTranslation(uiLocale()).then((loaded) => {
     app.use(router)
     reportRendererErrors(app)
 
-    // Mounted right away rather than waiting on the store: App.vue shows the
-    // splash screen (logo reveal, then a loading bar if needed) while it loads
-    // data in the background, instead of the empty #app div this used to leave
-    // on screen until that finished.
+    // Not waiting on the store, only the catalog above: App.vue's splash covers the data load, not an empty #app
     app.mount('#app')
 })
