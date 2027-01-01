@@ -329,7 +329,8 @@ body {
 }
 
 /* <Transition name="tw-reveal"> for content a switch shows: it grows from nothing so the
-   rows below slide rather than jump. A top margin on the revealed element collapses with it. */
+   rows below slide rather than jump. A top margin on the revealed element collapses with it.
+   Reduced motion keeps its full size while it fades, or it would be cut off at once. */
 .tw-reveal-enter-active,
 .tw-reveal-leave-active {
     interpolate-size: allow-keywords;
@@ -340,11 +341,22 @@ body {
         opacity 200ms ease;
 }
 
+/* On its way out, so a second click mustn't act on it again. */
+.tw-reveal-leave-active {
+    pointer-events: none;
+}
+
 .tw-reveal-enter-from,
 .tw-reveal-leave-to {
-    height: 0;
-    margin-top: 0;
     opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .tw-reveal-enter-from,
+    .tw-reveal-leave-to {
+        height: 0;
+        margin-top: 0;
+    }
 }
 
 /* The same sideways, for a control that joins a row: its width and the space before it grow. What is
@@ -361,9 +373,15 @@ body {
 
 .tw-reveal-inline-enter-from,
 .tw-reveal-inline-leave-to {
-    width: 0;
-    margin-inline-start: 0;
     opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .tw-reveal-inline-enter-from,
+    .tw-reveal-inline-leave-to {
+        width: 0;
+        margin-inline-start: 0;
+    }
 }
 
 /* A <details> that slides open and shut. Space above its content must be padding: a margin would
@@ -603,6 +621,19 @@ dialog[open]::backdrop {
         transition-property:
             color, background-color, border-color, outline-color, text-decoration-color, fill,
             stroke, opacity, box-shadow, display, overlay !important;
+    }
+
+    /* Closing would snap these to where they slide or shrink to, then fade them there. */
+    dialog,
+    .tw-pop {
+        scale: none !important;
+        translate: none !important;
+    }
+
+    /* `*` doesn't reach it. Full height while shut too, as its content is skipped then. */
+    .tw-details::details-content {
+        height: auto;
+        transition-property: opacity, content-visibility;
     }
 }
 

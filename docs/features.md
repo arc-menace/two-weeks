@@ -1037,7 +1037,7 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
 - COMP-8: A details toggle reveals Label and Notes, plus "Vests over (years)", "Cliff (months)",
   Shares and Strike price for Equity. Rows open on load when they hold label, notes or equity details,
   or are Equity.
-- COMP-9: The x on a row removes it.
+- COMP-9: The x on a row removes it. A second click as the row slides out does nothing more.
 - COMP-19: A row added or removed slides in or out over 0.2 s as it fades, moving what is below, and the
   "No pay listed." or "No benefits listed." it replaces does the same. With reduced motion they only fade.
 - COMP-10: A saved kind, period or unit the app does not know stays selectable.

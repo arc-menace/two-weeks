@@ -468,7 +468,9 @@ function add(category: CompensationCategory) {
 }
 
 function remove(item: CompensationItemDraft) {
-    model.value.items.splice(model.value.items.indexOf(item), 1)
+    const at = model.value.items.indexOf(item)
+    // Gone already on a second click as the row slides out.
+    if (at !== -1) model.value.items.splice(at, 1)
 }
 
 /** Puts `item` beside `target`, in the same section. Saved order is array order. */
