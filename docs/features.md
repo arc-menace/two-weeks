@@ -127,6 +127,16 @@ UI text is quoted as it appears on screen, with the app's curly quotes written a
   light tint for a colored one ("Tailor", "Interview me", "Accept"). Bare text is for "Cancel", "Close", "Back",
   "Later", "Not now" and "Dismiss", and for another answer in the same row as a bare "Cancel" or "Later", like
   "Retry" when mapping a shortcut or "Discard" in "Save your changes?". Icon-only buttons have no fill.
+- APP-29: (sc-184) A change that saves as it is made and can't be saved shows a notice at the bottom of the
+  window, "Your change wasn't saved: <why>", until its "Close" button is clicked or another failure replaces
+  it. A switch or picker goes back to what is saved. This covers Settings, the theme (and its button in
+  onboarding), the language (the page doesn't reload), switching the job search in the sidebar, a task's
+  model and thinking pickers, "Add to dictionary", a company research job's Cancel and Dismiss, and opening
+  an application from a company ("The application didn't open: <why>"), a document folder's changes and
+  moves, a skill's years on a tag, the chat's settings, and a question's typing that
+  can't be saved as its editor closes (a failed save is tried once more then).
+  Over an open dialog the notice shows, but its Close works only once the dialog shuts. Forms with a Save
+  button show the error beside it instead.
 
 ### Sidebar
 
@@ -829,6 +839,13 @@ filters over the tabbed details panes. The header's view switch swaps both for a
   the details yourself, or paste the link to the same job on the company's own site.", with no spinner, Retry or
   "Read with AI", until the url changes. The url saves with Add. A pasted link on another site that redirects to
   LinkedIn shows the same once the redirect is seen, and LinkedIn isn't asked.
+- APPS-ADD-37: When a listing says what its base pay range is for, a read puts that in the Base pay row's
+  Notes, in the listing's words ("Ontario Pay Range"), which opens the row's details. With other pay ranges for the
+  same period nearby, the notes add "Other pay ranges in the listing: " and each one with its
+  heading ("All other states: $146,000–$206,000"), up to six. Which range is filled in doesn't change
+  (APPS-ADD-15), and a heading that only says it is pay ("Annual Salary") adds nothing. (sc-813)
+- APPS-ADD-38: A read description drops a "\n" that stands alone between paragraphs, as Lever's do; one inside
+  a sentence stays. (sc-813)
 
 ### Import from a spreadsheet
 
@@ -1078,10 +1095,11 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   tooltip. A dirty tab shows a dot in place of its close button until hovered; that button is labeled
   "Close (unsaved edits)".
 - APPS-TAB-7: Close (x), middle-click or Mod+W closes a tab, asking first when it has unsaved edits.
-- APPS-TAB-8: Right-click menu: "Close all to the right", "Close all to the left", "Close all
-  others", "Close group", "Create tab group", "Unsplit panes". Closes act on the tab's own group,
-  ask about each dirty tab in turn, and stop at the first Cancel. Items with nothing to act on are
-  disabled.
+- APPS-TAB-8: Right-click menu: "Keep open" or "Unpin" (APPS-TAB-29), "Close all to the right", "Close all to
+  the left", "Close all others", "Close group", the moves of APPS-TAB-28, "Split right", "Create tab group",
+  "Unsplit panes". Closes act on the tab's own group, ask about each dirty tab in turn, and stop at the first
+  Cancel. "Split right" moves the tab to the end of the next pane's shown group, or into a new pane (sc-660).
+  Items with nothing to act on are disabled.
 - APPS-TAB-9: "Create tab group" moves the tab into a new group right after its own (needs at least
   two tabs in the group). A pane shows one group at a time, its most recently focused.
 - APPS-TAB-10: With more than one group, each group has a grip handle ("Drag to move this group") to drag it to another spot in
@@ -1116,11 +1134,22 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
 - APPS-TAB-23: Each tab shows its company's logo (or monogram, CO-5) at 16px left of the title; a tab
   with no company shows a building icon there instead.
 - APPS-TAB-24: With a tab focused, Enter or Space activates it. With its thumbtack or close
-  button focused, Enter or Space presses that button and does not activate the tab.
+  button focused by a click, Enter or Space presses that button and does not activate the tab.
 - APPS-TAB-25: Double-clicking a tab's thumbtack counts as one click on it, and double-clicking
   the thumbtack or close button does not pin the tab (APPS-TAB-3).
 - APPS-TAB-26: An application deleted outside the window (for example by the CLI) loses its
   tab, in every job search's layout; its group shows its next most recently used tab.
+- APPS-TAB-27: (sc-660) Ctrl+Shift+PageUp and Ctrl+Shift+PageDown move a tab left and right: past its
+  neighbour, then from the end of its group to the near end of the next group or pane. They do nothing at either
+  end of the strip. With a tab focused they move that tab and focus stays on it; otherwise they move the open
+  tab and focus stays in its pane. The moved tab is pinned and shown, as after a drag.
+- APPS-TAB-28: (sc-660) The tab menu's "Move left" and "Move right" do the same. With more than one group it
+  also has "Move group left" and "Move group right", which move the tab's whole group past the group beside it,
+  then into the next pane, and right from the last pane into a new one while there are fewer than three and the
+  group isn't alone in its pane. Each is disabled where it can go no further, and focus lands on the tab.
+- APPS-TAB-29: (sc-661) Delete on a focused tab closes it as its close button does, once per press. The tab
+  menu's first item is the thumbtack's: "Keep open" on the preview tab, "Unpin" on a pinned one, disabled while it
+  has unsaved edits.
 
 ### Application details
 
@@ -1264,7 +1293,7 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   last.
 - TL-15: Steps can be dragged along the rail. Moving a dated step past one on another day asks "Clear
   the date?"; "Clear date and move" clears its date, Cancel leaves it. Undated and same-day steps move
-  freely. Dragging is off while the editor is open.
+  freely. Dragging is off while the editor is open. TL-52 does the same from the keyboard.
 - TL-16: "Attach pay" / "Edit pay" opens a pay form for the step. A step with no pay starts from a
   copy of the closest earlier package, saying "Starts from "<step>"." or "Starts from the listing."
   Nothing is written until Save.
@@ -1316,7 +1345,7 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   "Mail" and "Online", with "For the work search report. Left blank, steps with a link count as Online."
   under it: an Applied step on a listing with a link, or a step at a link. The work search report prints
   it (HOME-47).
-- TL-32: The selected step's panel shows its time range ("10:00 AM – 11:00 AM", one hour when no
+- TL-32: The selected step's panel shows its time range ("10:00 – 11:00 AM", one hour when no
   duration is set) after the date when it has a time, and its location under the title, as a link
   when it is a web address, with or without http:// or https:// ("zoom.us/j/123").
 - TL-33: A dated step's panel has "Add to calendar", which sends it to the default calendar (SET-51),
@@ -1351,6 +1380,12 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   your edits on top of it; Reload drops them." with "Reload", which drops the edits. Save writes only
   the fields the user changed, so the outside change to the rest stays. A new step's form isn't
   affected.
+
+- TL-52: (sc-660, sc-188) With a step on the rail focused, Mod+Shift+Left and Mod+Shift+Right move it one place
+  earlier or later, and its right-click menu has "Move earlier" and "Move later", each disabled at its end of the
+  rail. Both follow TL-15, its "Clear the date?" included, are off while the editor is open, and leave focus on
+  the step.
+- TL-53: (sc-188) A step on the rail is read with "Happened" or "Not happened yet" after its name and date.
 
 ### Pay over time
 
@@ -1633,6 +1668,10 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   link was found. Sites turned off in Settings' "Company links" are left out (Glassdoor's search
   link too); a saved Reviews url still shows. "Nothing found on Wikidata, a job board." lists sources
   that came back empty; one that couldn't be reached (offline, timeout, server error) isn't listed.
+- CO-46: A summary taken from the company's own about page gives each paragraph once, without the number of a
+  numbered list, and leaves out the text under a heading that is only an executive's job title ("CEO and
+  Co-Founder"), up to the next heading. When that heading is in a list item, the rest of that item is left
+  out and the text after the item is kept. (sc-813)
 - CO-13: Contacts: everyone whose "Works at" is this company, by name, with photo or monogram, name,
   job title, "Prefers <method>" and their email, phone and profile url, the preferred one first.
   "None yet." when empty.
@@ -1718,6 +1757,11 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   it; Reload drops them." with "Reload", which drops the edits. Save writes only the fields the user
   changed. The location modal and the contact modal ("Edit location", an existing contact) do the same;
   a new one isn't affected.
+- CO-45: (sc-185) Leaving the company's page with unsaved edits, for another page, another company or one of its
+  applications, asks "Save your changes?" ("“<name>” has edits that have not been saved.") with Cancel,
+  Discard, Save and "Don't ask again, always save", as APPS-TAB-20. Cancel stays with the edits. A save
+  that fails, or can't go (no name, a bad rating), stays too, and a notice at the bottom of the window
+  reads "Your change wasn't saved: <why>". Switching the job search in the sidebar doesn't ask.
 
 ## Journal
 
@@ -1739,6 +1783,22 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   A profile link row and a key metric row are removed with a red trash button. "Edit profile" and
   "Edit notes" in the section headers are pencil buttons named by those labels.
 - JRN-5: The page heading is "Career Journal", with no subtitle under it.
+- JRN-6: (sc-185) Leaving the page with a form changed (any section's, in an edit or a new item) asks "Save your
+  changes?" ("This page has edits that have not been saved."), once for all of them, as CO-45. Save saves
+  each. If a form isn't ready to save (a
+  highlight with no title, say) none is saved; if a save is refused the rest stay open. Either way the
+  notice gives the reason. A form opened but not
+  changed doesn't ask. A new experience, education or award an interview filled counts as changed, with
+  its highlights; Discard drops it with its conversation, as Cancel does. An interview not yet saved to
+  its form doesn't ask, since it comes back (JRN-AI-19), unless JRN-AI-43 applies. If the card was typed in
+  since the interview's last reply it asks even with SET-5 on, without "Don't ask again", adding "Saving ends
+  the interview, and answers it hasn't put in the form yet stay only in its history."; Discard drops only the
+  typing. After "Discard interview" the card's text counts as unsaved again.
+- JRN-7: (sc-185) While a form is open on any job card (a job, a highlight, a reference), or a job's interview
+  has an unsent answer or an edit open in its draft panel, a job saved with a new company or dates stays on
+  the card it was on, with its new company beside its title if the card has another job, and a new job gets
+  its own card at the top. They regroup once those are closed or cleared, so a half-typed highlight survives
+  its job's Save.
 
 ### Profile
 
@@ -1974,8 +2034,9 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
 - JRN-AI-1: The new-experience card shows "Interview me" ("Continue interview" once started). It is
   hidden with AI features off.
 - JRN-AI-2: The dialog picks a Model from the AI provider's list (Claude Code: Haiku, Sonnet default,
-  Opus, each its family's latest model; Antigravity: what `agy models` lists, with Gemini 3.8 Flash as one
-  model, the default; Codex: what it lists, with its own default model as the default; GitHub Copilot:
+  Opus, each its family's latest model; Antigravity: what `agy models` lists, a model's thinking levels
+  (XHigh included) as one model, with Gemini 3.8 Flash as the default, or the first listed when it isn't
+  there, and Max runs XHigh where the model has it (sc-735); Codex: what it lists, with its own default model as the default; GitHub Copilot:
   "Auto" only) and Thinking (low default, medium, high, max; hidden for a model or provider
   without it, such as Haiku or GitHub Copilot). The choice is saved and kept across launches.
 - JRN-AI-3: "Start interview" starts it with what the form already holds, which is also where the
@@ -2097,6 +2158,18 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
 - JRN-AI-41: The draft panel and the chat open at half the width each, split by a handle named
   "Resize the draft and the conversation". Dragging it or its arrow keys resize them, neither below
   320px; double-clicking it puts them back at half each. Long words in either wrap rather than widen it.
+- JRN-AI-42: (sc-742) Saving an interview on a saved job, education, award or "Outside work" writes only what
+  the interview changed. Fields and highlights it left alone keep what an undo, an edit or the CLI
+  gave them while it was open, and a tag or metric removed meanwhile doesn't come back. One added or
+  changed meanwhile stays, in its place, unless the interview changed that same metric. If the start from
+  one and the end from the other would be the wrong way round, both months are the interview's. An interview
+  begun in beta 9 or earlier still saves everything it holds.
+- JRN-AI-43: (sc-185) Leaving the Journal with text in an interview's answer box that wasn't sent, or an edit open
+  in its draft panel and changed, asks "Save your changes?" as in JRN-6, also with the dialog hidden. Save
+  keeps the draft edit in the interview, as the edit's own Save does. It never sends an answer: the page stays,
+  nothing is saved and the notice says "“Interview: <title>” has an answer you haven't sent. Send it or clear it
+  first.", so an unsent answer asks even with SET-5 on. Discard drops both and keeps the interview. A blank
+  answer, an edit that changed nothing and text left from an interview since saved or discarded don't ask.
 
 ### Import from resume
 
@@ -2327,9 +2400,8 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
 - RES-32: A markdown tab's header has an arrow-out-of-a-box button ("Open PDF in a new tab") that opens the document's PDF
   tab ("acme.pdf") in the pane to the right, starting one if there is room (three panes at most), or focuses
   it if already open.
-- RES-33: Document tabs drag, group, split and close like application tabs (APPS-TAB-7 to 17, 19, 24), with no
-  thumbtack or preview tab. Each pane needs 360px. The tab menu adds "Split right", which moves the tab to
-  the end of the next pane's shown group, or into a new pane; it is disabled when that would change nothing.
+- RES-33: Document tabs drag, move, group, split and close like application tabs (APPS-TAB-7 to 17, 19, 24, 27 to
+  29), with no thumbtack or preview tab. Each pane needs 360px.
 - RES-34: Closing the last open tab of a document with unsaved edits, of any kind, asks "Save your
   changes?" (Cancel, Discard, Save; no "Don't ask again"). Cancel or a failed save keeps it open. Closing
   a clean tab never asks.
@@ -3007,7 +3079,7 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   the master resume to the AI provider's small model (Haiku for Claude Code) at low thinking, in a
   session of its own that the chat doesn't see; it changes neither the conversation nor the document.
   While edits wait for review (RES-352) it checks the document as it would read with them all
-  accepted, and its claims get no marks in the editor, only the card's list.
+  accepted, and its claims are marked in the diff (RES-402). (sc-725)
 - RES-228: The check shows as a "Claim check" card under the conversation, with "Checking
   claims against your journal…", a spinner and "Stop" while it runs (Stop ends it and shows nothing),
   and a close button ("Close the claim check") that ends it and takes the card away. When nothing is
@@ -3030,8 +3102,15 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   change that fails to save stays listed, with "Some changes were not saved." and the reason. The next
   check or chat message reads the saved entries.
 - RES-231: Flagged claims found in the document are underlined as warnings in the editor,
-  over the claim's text (or the whole line), with the label and reason on hover. Closing the check or
-  running it again replaces them.
+  over the claim's text (or the whole line), with the label and reason on hover. The underline
+  follows the claim as text around it changes, goes once the claim's own words are changed, moved or
+  removed (or the app can't tell which text is the claim's), and comes back when that is undone. Closing the check removes them and running it again
+  replaces them. (sc-725)
+- RES-402: While edits wait for review (RES-352), flagged claims are underlined the same way in the
+  diff, on the text with the edits in, whether the check ran before or after the edits were made. A
+  claim inside an accepted edit is then underlined in the editor, also when only part of the edits
+  is accepted; one inside a rejected edit is underlined in neither, unless the editor's text has the
+  same words in the same place. The card's list stays as the check left it. (sc-725)
 - RES-177: The AI also gets the document's look file (`style.typ` or `pandoc-template.typ`, its Style
   tab's unsaved text when that is open) and can edit it. With review off (RES-351), a style edit opens the document's Style tab
   beside the markdown, if it isn't open, and changes its text there, unsaved, without saving the
@@ -3491,7 +3570,7 @@ All controls write immediately unless they have their own Save.
 - SET-4: "Complete timeline events automatically": a step counts as happened once its date passes.
   Steps the user marked keep their marking.
 - SET-5: "Save edits without asking": leaving or closing an application with unsaved edits
-  saves them.
+  saves them. So does leaving a company, the Journal or Settings (sc-185).
 - SET-6: "AI features" heads the AI group, with its switch on the heading line. Off hides every AI tool.
   The group's settings slide open and shut with the switch, like SET-29.
 - SET-7: Application statuses: each row shows color/icon, name and what it counts as, with Edit
@@ -3501,6 +3580,11 @@ All controls write immediately unless they have their own Save.
   0.12 s, then its form (or the row) in over 0.2 s while the box eases to its new height. "New job search"
   and "Add rule" trade places with their forms the same way, and "Add status" slides its form open and
   shut. With reduced motion the height changes at once.
+- SET-138: (sc-185) Leaving Settings with a job search, a status or a pros and cons rule being added or edited and
+  changed asks "Save your changes?", as JRN-6. Fields that save as they change don't ask, nor does a local
+  AI server address typed without "Connect".
+- SET-139: (sc-185) Picking a language (SET-110) with a form of SET-138 changed asks the same before it is saved.
+  Cancel keeps the language and the form as they were; Save and Discard settle the form, then the window reloads.
 - SET-8: While typing a status name, "Counts as" follows a guess from the name until the user picks
   one.
 - SET-9: "Reset to defaults" asks "Replace all statuses with the defaults?". Defaults: Saved, Applied,
@@ -3983,11 +4067,13 @@ text field has focus; the ones marked "typing" run anyway.
 | Add application | Mod+N | Applications | no |
 | Search applications (focus and select the box) | Mod+F | Applications | yes |
 | Save application | Mod+S | Applications | yes |
+| Move timeline event earlier / later (with a step on the rail focused, TL-52, sc-660) | Mod+Shift+Left / Mod+Shift+Right | Applications | no |
 | Save document | Mod+S | Resumes | yes |
 | Bold / Italic / Insert link (in the markdown editor) | Mod+B / Mod+I / Mod+K | Resumes | yes |
 | Close tab | Mod+W | Applications, Resumes | yes |
 | Next / previous tab (across groups and panes, wrapping) | Ctrl+PageDown / Ctrl+PageUp | Applications, Resumes | yes |
 | Previously / least recently used tab in group | Ctrl+Tab / Ctrl+Shift+Tab | Applications, Resumes | yes |
+| Move tab left / right (APPS-TAB-27, sc-660) | Ctrl+Shift+PageUp / Ctrl+Shift+PageDown | Applications, Resumes | yes |
 | Go to tab 1 to 9 in the focused group | Alt+1..9 (macOS Ctrl+1..9) | Applications, Resumes | yes |
 | Go to last tab | Alt+0 (macOS Ctrl+0) | Applications, Resumes | yes |
 | Focus pane 1 to 3 | Mod+1..3 | Applications, Resumes | yes |
@@ -4036,7 +4122,9 @@ text field has focus; the ones marked "typing" run anyway.
   growing or shrinking to its width. Resizing doesn't slide it, and with reduced motion it moves at once.
 - A11Y-9: Document and application tab strips are one Tab stop (the shown tab). Left and Right move focus
   across the strip's tabs without opening them; Enter or Space opens. Each tab controls a `tabpanel`
-  labelled by it. Closing a tab with its close button puts focus on the shown tab.
+  labelled by it. Closing a tab with its close button or Delete puts focus on the shown tab. The `tablist` owns
+  only tabs, and a tab holds nothing to press: its thumbtack and close button sit beside it and aren't Tab stops,
+  and a group's grip is for the pointer only (sc-661).
 - A11Y-10: Shift+F10 or the Menu key on a focused element opens its context menu under that element. Up
   and Down move through items (wrapping), Home and End jump to the ends, Tab closes the menu, and Escape
   returns focus to where it was.
@@ -4106,6 +4194,8 @@ text field has focus; the ones marked "typing" run anyway.
   that goes too: the document's links in other applications, and applications and folders a search or
   filter then hides. Cancelling "Delete document?", or a delete that fails, puts focus back on the
   document.
+- A11Y-34: (sc-188) In a search picker (a company, a contact), Up and Down move the highlight, which the field
+  names as its `aria-activedescendant`, and scroll the list to keep it in view. Enter takes it.
 - A11Y-35: On the Resumes navigator, focus stays on its row when the list re-sorts and moves the row, as
   when deleting an application's last document moves the application up under "Needs work". (sc-760)
 

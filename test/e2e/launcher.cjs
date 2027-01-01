@@ -94,7 +94,18 @@ shell.openPath = (file) => {
 }
 shell.showItemInFolder = (file) => void globalThis.e2eOpened.push(file)
 
-// So a run doesn't take the keyboard from whoever is using the machine
-BrowserWindow.prototype.show = BrowserWindow.prototype.showInactive
+// So a run doesn't get in the way of whoever is using the machine. Off screen as well as inactive, since
+// Windows puts a new window on top either way; hidden or minimized, it would stop drawing.
+// TWOWEEKS_E2E_SHOW=1 leaves the windows in view, to watch a test.
+const { showInactive } = BrowserWindow.prototype
+if (process.env.TWOWEEKS_E2E_SHOW === '1') BrowserWindow.prototype.show = showInactive
+else {
+    BrowserWindow.prototype.show = function () {
+        this.setPosition(-10_000, -10_000)
+        showInactive.call(this)
+        this.setSkipTaskbar(true)
+    }
+    BrowserWindow.prototype.focus = () => {}
+}
 
 require('./build/main.cjs')

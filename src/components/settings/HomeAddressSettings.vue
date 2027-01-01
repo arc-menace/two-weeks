@@ -25,6 +25,7 @@ import { ref, watch } from 'vue'
 
 import TextField from '../ui/TextField.vue'
 import { useDebouncedSave } from '../../composables/debouncedSave'
+import { showIfFailed } from '../../composables/failureNotice'
 import { useUserStore } from '../../store/user'
 
 const SAVE_DELAY_MS = 500
@@ -35,7 +36,7 @@ const address = ref<string | number | null>(userStore.user?.homeAddress ?? '')
 function save() {
     const text = String(address.value ?? '').trim() || null
     if (text !== (userStore.user?.homeAddress ?? null))
-        void userStore.updateUser({ homeAddress: text })
+        showIfFailed(userStore.updateUser({ homeAddress: text }))
 }
 
 const { schedule } = useDebouncedSave(save, SAVE_DELAY_MS)

@@ -64,6 +64,7 @@ import {
     resumeValidationPatch,
     type ValidationCheckId,
 } from '../../shared/resumeValidation'
+import { showIfFailed } from '../../composables/failureNotice'
 import { useUserStore } from '../../store/user'
 import { formatNumber, t } from '../../i18n'
 
@@ -73,7 +74,9 @@ const settings = computed(() => userStore.user?.resumeValidation ?? DEFAULT_VALI
 const disabled = computed(() => settings.value.disabled)
 
 function setEnabled(id: ValidationCheckId, on: boolean) {
-    void userStore.updateUser({ resumeValidation: resumeValidationPatch({ checks: { [id]: on } }) })
+    showIfFailed(
+        userStore.updateUser({ resumeValidation: resumeValidationPatch({ checks: { [id]: on } }) }),
+    )
 }
 
 const maxPages = ref<string | number | null>(settings.value.maxPages)
@@ -102,6 +105,6 @@ watch([maxPages, maxFileSizeKb], ([pages, size]) => {
     if (Number(pages) !== settings.value.maxPages) change.maxPages = Number(pages)
     if (Number(size) !== settings.value.maxFileSizeKb) change.maxFileSizeKb = Number(size)
     if (Object.keys(change).length)
-        void userStore.updateUser({ resumeValidation: resumeValidationPatch(change) })
+        showIfFailed(userStore.updateUser({ resumeValidation: resumeValidationPatch(change) }))
 })
 </script>

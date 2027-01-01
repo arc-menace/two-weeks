@@ -485,7 +485,9 @@
             "removePayPrompt": "Das Gehalt dieses Ereignisses entfernen?"
         },
         "timelineRail": {
-            "addEvent": "Ereignis hinzufügen"
+            "addEvent": "Ereignis hinzufügen",
+            "moveEarlier": "Nach vorne verschieben",
+            "moveLater": "Nach hinten verschieben"
         },
         "jobListingFields": {
             "listing": "Anzeige",
@@ -890,6 +892,9 @@
         }
     },
     "composables": {
+        "unsavedEdits": {
+            "checkForm": "Prüfe das geöffnete Formular und versuche es noch einmal."
+        },
         "eventDate": {
             "since": "Seit {date}",
             "noStartDate": "Kein Startdatum",
@@ -1856,6 +1861,7 @@
             "thinkingStatus": "Denkt nach …",
             "yourAnswer": "Deine Antwort",
             "finishEditFirst": "Speichere zuerst deine Änderung am Entwurf oder brich sie ab.",
+            "unsentAnswer": "„{interview}“ enthält eine Antwort, die du noch nicht gesendet hast. Sende oder lösche sie zuerst.",
             "characterCount": "{count} / {max}",
             "send": "Senden",
             "applyHint": {
@@ -1923,6 +1929,10 @@
         }
     },
     "layout": {
+        "failureNotice": {
+            "notOpened": "Die Bewerbung ließ sich nicht öffnen: {error}",
+            "notSaved": "Deine Änderung wurde nicht gespeichert: {error}"
+        },
         "appLogo": {
             "wordmark": "two weeks"
         },
@@ -1988,6 +1998,13 @@
             },
             "history": {
                 "resetNotice": "Der Versionsverlauf des Lebenslauf-Ordners war nicht lesbar und beginnt deshalb neu. Deine Dokumente wurden nicht geändert."
+            }
+        },
+        "listing": {
+            "payNotes": {
+                "labelled": "{label}: {range}",
+                "others": "Weitere Gehaltsspannen in der Anzeige: {ranges}",
+                "labelAndOthers": "{label}. Weitere Gehaltsspannen in der Anzeige: {ranges}"
             }
         },
         "render": {
@@ -2165,6 +2182,7 @@
             }
         },
         "companyDetails": {
+            "nameRequired": "Gib einen Namen ein.",
             "back": "← Zurück",
             "deleteCompany": "Unternehmen löschen",
             "findLogoAgain": "Logo erneut suchen",
@@ -3296,6 +3314,7 @@
             "fixed": "Fest"
         },
         "statusOptionsSettings": {
+            "nameRequired": "Gib einen Namen ein.",
             "intro": "Änderungen wirken sich nicht auf vergangene Ereignisse aus. „Zählt als“ ist die Kategorie, die die App verwendet, unabhängig vom eigenen Titel.",
             "status": "Status",
             "countsAs": "Zählt als",
@@ -3844,7 +3863,9 @@
                 "applications": {
                     "add": "Bewerbung hinzufügen",
                     "search": "Bewerbungen durchsuchen",
-                    "save": "Bewerbung speichern"
+                    "save": "Bewerbung speichern",
+                    "stepEarlier": "Ereignis auf der Zeitleiste nach vorne verschieben",
+                    "stepLater": "Ereignis auf der Zeitleiste nach hinten verschieben"
                 },
                 "documents": {
                     "save": "Dokument speichern",
@@ -3860,7 +3881,9 @@
                     "recentBack": "Am längsten nicht verwendeter Tab der Gruppe",
                     "goToLast": "Zum letzten Tab",
                     "goTo": "Zu Tab {n}",
-                    "focusPane": "Bereich {n} fokussieren"
+                    "focusPane": "Bereich {n} fokussieren",
+                    "moveLeft": "Tab nach links verschieben",
+                    "moveRight": "Tab nach rechts verschieben"
                 }
             }
         },
@@ -4155,11 +4178,14 @@
             "closeGroup": "Gruppe schließen",
             "splitRight": "Nach rechts teilen",
             "createGroup": "Tab-Gruppe erstellen",
-            "unsplit": "Teilung aufheben"
+            "unsplit": "Teilung aufheben",
+            "moveLeft": "Nach links verschieben",
+            "moveRight": "Nach rechts verschieben",
+            "moveGroupLeft": "Gruppe nach links verschieben",
+            "moveGroupRight": "Gruppe nach rechts verschieben"
         },
         "tabStrip": {
             "moveGroupTitle": "Ziehen, um diese Gruppe zu verschieben",
-            "moveGroup": "Gruppe verschieben",
             "newPane": "Neuer Bereich",
             "closeUnsaved": "Schließen (nicht gespeichert)",
             "keepOpen": "Offen halten",
@@ -4175,7 +4201,9 @@
             "keepEditing": "Weiter bearbeiten"
         },
         "unsavedChangesDialog": {
+            "endsInterview": "Beim Speichern endet das Interview. Was noch nicht ins Formular übernommen ist, bleibt nur in seinem Verlauf.",
             "title": "Änderungen speichern?",
+            "page": "Auf dieser Seite gibt es Änderungen, die nicht gespeichert wurden.",
             "always": "Nicht mehr fragen, immer speichern"
         },
         "weightPicker": {

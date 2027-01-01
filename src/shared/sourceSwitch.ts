@@ -9,7 +9,7 @@ export type SwitchedSource = (typeof SWITCHED_SOURCES)[number]
 
 export type SourceRule = {
     enabled: boolean
-    /** Off for app versions below this one ("1.2.0"). */
+    /** Off for app versions below this one ("1.2.0" or "1.2.0-beta.3"). */
     disabledBelow?: string
     /** At least this long between requests, where the source spaces them (SEC). */
     minGapMs?: number
@@ -20,7 +20,7 @@ export type SourceSwitch = Partial<Record<SwitchedSource, SourceRule>>
 const isObj = (value: unknown): value is Record<string, unknown> =>
     typeof value === 'object' && value !== null && !Array.isArray(value)
 
-const VERSION = /^\d+(?:\.\d+){0,2}$/
+const VERSION = /^\d+(?:\.\d+){0,2}(?:-[0-9a-z-]+(?:\.[0-9a-z-]+)*)?$/i
 
 function parseRule(value: unknown): SourceRule | null {
     if (!isObj(value) || typeof value.enabled !== 'boolean') return null
@@ -49,19 +49,32 @@ export function parseSourceSwitch(data: unknown): SourceSwitch | null {
     return result
 }
 
-/** -1, 0 or 1. Missing parts are 0, and anything after a "-" (a prerelease) is ignored. */
+/** Two dotted parts of a prerelease: numbers by size, and below words. */
+function comparePart(a: string, b: string): number {
+    const [x, y] = [/^\d+$/.test(a), /^\d+$/.test(b)]
+    if (x && y) return Math.sign(Number(a) - Number(b))
+    if (x !== y) return x ? -1 : 1
+    return a === b ? 0 : a < b ? -1 : 1
+}
+
+/** -1, 0 or 1, ordered as semver does: a prerelease comes before its release, and beta.9 before
+ *  beta.10. Missing parts are 0, and build metadata ("+5") is ignored. */
 export function compareVersions(a: string, b: string): number {
-    const parts = (v: string) =>
-        v
-            .split('-')[0]!
-            .split('.')
-            .map((p) => Number(p) || 0)
-    const [x, y] = [parts(a), parts(b)]
-    for (let i = 0; i < Math.max(x.length, y.length); i++) {
-        const d = (x[i] ?? 0) - (y[i] ?? 0)
+    const parse = (version: string) => {
+        const [, core, prerelease] = version.match(/^([^-+]*)(?:-([^+]*))?/)!
+        return { core: core!.split('.').map((p) => Number(p) || 0), pre: prerelease?.split('.') }
+    }
+    const [x, y] = [parse(a), parse(b)]
+    for (let i = 0; i < Math.max(x.core.length, y.core.length); i++) {
+        const d = (x.core[i] ?? 0) - (y.core[i] ?? 0)
         if (d) return Math.sign(d)
     }
-    return 0
+    if (!x.pre || !y.pre) return x.pre ? -1 : y.pre ? 1 : 0
+    for (let i = 0; i < Math.min(x.pre.length, y.pre.length); i++) {
+        const d = comparePart(x.pre[i]!, y.pre[i]!)
+        if (d) return d
+    }
+    return Math.sign(x.pre.length - y.pre.length)
 }
 
 export function sourceAllowed(rule: SourceRule | undefined, appVersion: string): boolean {

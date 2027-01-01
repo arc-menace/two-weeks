@@ -59,7 +59,11 @@
                                 : $t('company.researchQueue.researching')
                         }}
                     </span>
-                    <AppButton variant="text" size="small" @click="researchStore.remove(job.id)">
+                    <AppButton
+                        variant="text"
+                        size="small"
+                        @click="showIfFailed(researchStore.remove(job.id))"
+                    >
                         {{ $t('common.cancel') }}
                     </AppButton>
                 </template>
@@ -90,7 +94,11 @@
                     >
                         {{ $t('company.researchQueue.tryAgain') }}
                     </AppButton>
-                    <AppButton variant="text" size="small" @click="researchStore.remove(job.id)">
+                    <AppButton
+                        variant="text"
+                        size="small"
+                        @click="showIfFailed(researchStore.remove(job.id))"
+                    >
                         {{ $t('company.researchQueue.dismiss') }}
                     </AppButton>
                 </template>
@@ -109,6 +117,7 @@
 import { computed, ref, useTemplateRef } from 'vue'
 
 import ResearchReviewModal from './ResearchReviewModal.vue'
+import { showIfFailed } from '../../composables/failureNotice'
 import { ipcErrorMessage } from '../../composables/ipcError'
 import { formatNumber, numberFormatter, t, tm, type MessageKey } from '../../i18n'
 import { useCompanyStore } from '../../store/companies'

@@ -2,7 +2,7 @@
 // page text gives "$120,000 - $150,000" or "$45/hr". One-time pay, and a lone
 // weekly, monthly or daily figure in text (too often a stipend), read as null
 // rather than a wrong figure.
-import type { NewCompensation } from '../../models'
+import type { NewCompensation, NewCompensationItem } from '../../models'
 import {
     BENEFIT_KINDS,
     PAY_KINDS,
@@ -151,13 +151,20 @@ const amount = (digits: string, k: string | undefined, currency: string | null) 
     return Number(plain) * (k ? 1000 : 1)
 }
 
-/**
- * The best pay figure in some text that is a range or states its period: one
- * after a pay word ("Salary:") over one that states its unit, over the first.
- */
-export function parsePayText(text: string): ParsedPay | null {
+/** A pay figure and where it sits in the text. */
+export type PayFigure = {
+    pay: ParsedPay
+    start: number
+    end: number
+    isRange: boolean
+    afterPayWord: boolean
+    hasUnit: boolean
+}
+
+/** Every pay figure in some text that is a range or states its period, in order. */
+export function payFigures(text: string): PayFigure[] {
     const scanned = text.replace(RETIREMENT_PLAN, (plan) => 'x'.repeat(plan.length))
-    let best: { pay: ParsedPay; score: number } | null = null
+    const figures: PayFigure[] = []
     for (const match of scanned.matchAll(MONEY)) {
         const g = match.groups!
         const code = g.codeBefore ?? g.lowCode ?? g.highCode
@@ -183,15 +190,37 @@ export function parsePayText(text: string): ParsedPay | null {
         if (!g.highDigits && pay.period !== 'hour' && pay.period !== 'year') continue
         if (upTo) pay.min = null
 
-        const score = (PAY_WORD_BEFORE.test(before) ? 2 : 0) + (unit ? 1 : 0)
-        if (!best || score > best.score) best = { pay, score }
-        if (score === 3) break
+        figures.push({
+            pay,
+            start: match.index,
+            end: match.index + match[0].trimEnd().length,
+            isRange: Boolean(g.highDigits),
+            afterPayWord: PAY_WORD_BEFORE.test(before),
+            hasUnit: Boolean(unit),
+        })
     }
-    return best?.pay ?? null
+    return figures
 }
 
+const scoreOf = (figure: PayFigure) => (figure.afterPayWord ? 2 : 0) + (figure.hasUnit ? 1 : 0)
+
+/** One after a pay word ("Salary:") over one that states its unit, over the first. */
+export function bestFigure(figures: PayFigure[]): PayFigure | null {
+    let best: PayFigure | null = null
+    for (const figure of figures) {
+        if (!best || scoreOf(figure) > scoreOf(best)) best = figure
+    }
+    return best
+}
+
+export const parsePayText = (text: string): ParsedPay | null =>
+    bestFigure(payFigures(text))?.pay ?? null
+
 /** Base pay as a package of one item, in hundredths. */
-export function basePackage(pay: ParsedPay | null): NewCompensation | null {
+export function basePackage(
+    pay: ParsedPay | null,
+    notes: string | null = null,
+): NewCompensation | null {
     if (!pay) return null
     return {
         currency: pay.currency,
@@ -204,6 +233,7 @@ export function basePackage(pay: ParsedPay | null): NewCompensation | null {
                 amountMin: pay.min === null ? null : toHundredths(pay.min),
                 amountMax: toHundredths(pay.max),
                 period: pay.period,
+                notes,
             }),
         ],
     }
@@ -215,8 +245,12 @@ const rank = (kind: string) => {
     return i < 0 ? KIND_ORDER.length : i
 }
 
+const sameAmounts = (a: NewCompensationItem, b: NewCompensationItem) =>
+    a.amountMin === b.amountMin && a.amountMax === b.amountMax && a.period === b.period
+
 /** `first` outranks `second`: it keeps any kind both name, and the package
- *  whose base pay wins gives the currency. */
+ *  whose base pay wins gives the currency. When both give the same amounts, the
+ *  notes of either are kept: a board's own range may lack the text's heading. */
 export function mergeCompensation(
     first: NewCompensation | null,
     second: NewCompensation | null,
@@ -224,7 +258,10 @@ export function mergeCompensation(
     if (!first || !second) return first ?? second
     const hasBase = (pkg: NewCompensation) => pkg.items.some((i) => i.kind === 'base')
     const winner = !hasBase(first) && hasBase(second) ? second : first
-    const items = [...first.items]
+    const items = first.items.map((item) => {
+        const same = second.items.find((i) => i.kind === item.kind && sameAmounts(i, item))
+        return same?.notes && !item.notes ? { ...item, notes: same.notes } : item
+    })
     for (const item of second.items) {
         if (!items.some((i) => i.kind === item.kind)) items.push(item)
     }

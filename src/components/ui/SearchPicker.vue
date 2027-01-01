@@ -239,14 +239,24 @@ function onBlur() {
     if (selected.value) searching.value = false
 }
 
+function scrollActive() {
+    void nextTick(() =>
+        document
+            .getElementById(`${props.id}-option-${active.value}`)
+            ?.scrollIntoView?.({ block: 'nearest' }),
+    )
+}
+
 function onKeydown(event: KeyboardEvent) {
     if (event.key === 'ArrowDown') {
         event.preventDefault()
         open.value = true
         active.value = Math.min(active.value + 1, options.value.length - 1)
+        scrollActive()
     } else if (event.key === 'ArrowUp') {
         event.preventDefault()
         active.value = Math.max(active.value - 1, 0)
+        scrollActive()
     } else if (event.key === 'Enter') {
         const option = options.value[active.value]
         if (open.value && option) {

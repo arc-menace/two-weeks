@@ -316,6 +316,7 @@ import { AI_EFFORTS, isAiEffort, type AiEffort } from '../../shared/ai'
 import { MAX_RESUME_CHAT_MESSAGE_LENGTH } from '../../shared/resumeChat'
 import { LOCAL_AI_PROVIDER } from '../../shared/localAi'
 import type { DeviceSettingsPatch } from '../../models'
+import { showIfFailed } from '../../composables/failureNotice'
 import { useDeviceSettingsStore } from '../../store/deviceSettings'
 import AiTraceToggle from '../dev/AiTraceToggle.vue'
 import AiTraceView from '../dev/AiTraceView.vue'
@@ -401,7 +402,10 @@ const emptyText = computed(() => {
 let saving: Promise<unknown> = Promise.resolve()
 
 function save(patch: DeviceSettingsPatch) {
-    saving = deviceStore.updateDeviceSettings(patch).catch(() => undefined)
+    const write = deviceStore.updateDeviceSettings(patch)
+    showIfFailed(write)
+    // The next message goes either way, with the settings as saved.
+    saving = write.catch(() => undefined)
 }
 
 const modelOptions = computed(() =>

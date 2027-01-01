@@ -5,6 +5,7 @@ import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 import { isAiEffort } from '../shared/ai'
 import type { AiPromptTaskId } from '../shared/aiPrompts'
 import { AI_TASK_SETTINGS } from '../shared/aiTaskSettings'
+import { showIfFailed } from './failureNotice'
 import { useDeviceSettingsStore } from '../store/deviceSettings'
 
 /** Call during setup. Setting `model` or `effort` saves it unless the task has no setting for it. */
@@ -22,7 +23,7 @@ export function useTaskModelPicker(task: MaybeRefOrGetter<AiPromptTaskId>) {
         set: (value: string) => {
             const field = settings.value.model
             if (field && modelOptions.value.some((m) => m.value === value)) {
-                void deviceStore.updateDeviceSettings({ [field]: value })
+                showIfFailed(deviceStore.updateDeviceSettings({ [field]: value }))
             }
         },
     })
@@ -31,7 +32,7 @@ export function useTaskModelPicker(task: MaybeRefOrGetter<AiPromptTaskId>) {
         set: (value: string) => {
             const field = settings.value.effort
             if (typeof field === 'string' && isAiEffort(value)) {
-                void deviceStore.updateDeviceSettings({ [field]: value })
+                showIfFailed(deviceStore.updateDeviceSettings({ [field]: value }))
             }
         },
     })

@@ -190,6 +190,7 @@ const isLast = computed(() => searches.value.length === 1)
 const deleted = ref<JobSearch | null>(null)
 // Any other write replaces the "Deleted" notice and its Undo.
 const {
+    adding,
     editingId,
     addDraft,
     editDraft,
@@ -203,6 +204,7 @@ const {
     cancel,
     submitAdd,
     submitEdit,
+    askBeforeLeaving,
 } = useListEditor<JobSearchDraft>({
     onStart: () => (deleted.value = null),
     editDraftOf: (id) => {
@@ -262,6 +264,15 @@ async function add() {
         await jobSearchStore.setActiveJobSearch(id)
     })
 }
+
+askBeforeLeaving(
+    async () => {
+        if (adding.value) return add()
+        const search = searches.value.find((s) => s.id === editingId.value)
+        if (search) await saveEdit(search)
+    },
+    () => draftError.value,
+)
 
 const root = useTemplateRef<HTMLElement>('root')
 

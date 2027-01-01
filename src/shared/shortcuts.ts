@@ -112,6 +112,23 @@ export const SHORTCUT_ACTIONS: readonly ShortcutAction[] = [
         defaultBinding: 'Mod+S',
         whileTyping: true,
     },
+    // ApplicationTimelineDetails reads these off a focused step. Not Alt+arrows, which go back and forward.
+    {
+        id: 'applications.stepEarlier',
+        get label() {
+            return t('shared.shortcuts.actions.applications.stepEarlier')
+        },
+        scope: 'applications',
+        defaultBinding: 'Mod+Shift+ArrowLeft',
+    },
+    {
+        id: 'applications.stepLater',
+        get label() {
+            return t('shared.shortcuts.actions.applications.stepLater')
+        },
+        scope: 'applications',
+        defaultBinding: 'Mod+Shift+ArrowRight',
+    },
     {
         id: 'documents.save',
         get label() {
@@ -192,6 +209,24 @@ export const SHORTCUT_ACTIONS: readonly ShortcutAction[] = [
         },
         scope: 'tabs',
         defaultBinding: 'Ctrl+Shift+Tab',
+        whileTyping: true,
+    },
+    {
+        id: 'tabs.moveLeft',
+        get label() {
+            return t('shared.shortcuts.actions.tabs.moveLeft')
+        },
+        scope: 'tabs',
+        defaultBinding: 'Ctrl+Shift+PageUp',
+        whileTyping: true,
+    },
+    {
+        id: 'tabs.moveRight',
+        get label() {
+            return t('shared.shortcuts.actions.tabs.moveRight')
+        },
+        scope: 'tabs',
+        defaultBinding: 'Ctrl+Shift+PageDown',
         whileTyping: true,
     },
     ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(tabAtIndex),
