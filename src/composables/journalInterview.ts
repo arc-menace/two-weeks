@@ -127,7 +127,14 @@ export function watchKeptForm<D>(
         (status) => {
             // A JSON copy is exact: drafts are plain data.
             if (status === 'replying') sent = JSON.parse(JSON.stringify(form())) as D | null
-            else if (status === 'waiting' && sent !== null && form() !== null) kept(sent)
+            // A refused send leaves an error, and may not have reached the disk.
+            else if (
+                status === 'waiting' &&
+                sent !== null &&
+                form() !== null &&
+                !interview.error.value
+            )
+                kept(sent)
             if (status !== 'replying') sent = null
         },
         // Sync, so the form is taken as it was sent.
@@ -191,8 +198,8 @@ export function useNewItemInterview<K extends FieldsKind, D>(
         /** Puts the interview's fields in the form; Save writes them. */
         fill: (fields: InterviewSubjects[K]) => void
         cancel: () => void
-        /** The form as the transcript has it, which leaving the page doesn't lose. */
-        kept: (form: D) => void
+        /** The form as the transcript has it, which leaving the page doesn't lose; null once there is none. */
+        kept: (form: D | null) => void
     },
 ) {
     const base = useJournalInterview(
@@ -213,8 +220,15 @@ export function useNewItemInterview<K extends FieldsKind, D>(
         void base.discard()
     }
 
+    /** The card stays open with what was typed, which is now nowhere else. */
+    function discard() {
+        card.kept(null)
+        return base.discard()
+    }
+
     function applyInterview(copy: InterviewWorkingCopy) {
         card.fill(copy.subject as InterviewSubjects[K])
+        card.kept(null)
         void base.end()
     }
 
@@ -225,5 +239,5 @@ export function useNewItemInterview<K extends FieldsKind, D>(
         alwaysAsk: () => base.started.value,
     }
 
-    return { ...base, cancelNew, applyInterview, leaving }
+    return { ...base, discard, cancelNew, applyInterview, leaving }
 }

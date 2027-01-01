@@ -4,6 +4,7 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
 
+import InterviewButtons from '../../../src/components/journal/InterviewButtons.vue'
 import FailureNotice from '../../../src/components/layout/FailureNotice.vue'
 import { failureNotice } from '../../../src/composables/failureNotice'
 import CompanyDetailsPage from '../../../src/pages/CompanyDetailsPage.vue'
@@ -324,6 +325,20 @@ describe('the Journal', () => {
         })
 
         // covers JRN-6
+        it('asks about the text left in the card once the interview is discarded', async () => {
+            await interview()
+            await button('Hide interview').trigger('click')
+            await wrapper
+                .findAllComponents(InterviewButtons)
+                .find((b) => b.text().includes('Continue interview'))!
+                .vm.$emit('discard')
+            await flushPromises()
+            expect(api.deleteInterview).toHaveBeenCalledOnce()
+            await leave()
+            expect(prompt()).toBeDefined()
+        })
+
+        // covers JRN-6
         it('asks about typing since its last message, and Discard keeps the interview', async () => {
             useUserStore().user!.saveEditsWithoutAsking = true
             await interview()
@@ -331,6 +346,8 @@ describe('the Journal', () => {
             await leave()
             // Saving at once would end the interview.
             expect(api.createWorkExperienceWithEntries).not.toHaveBeenCalled()
+            expect(prompt()!.text()).toContain('Saving ends the interview')
+            expect(prompt()!.find('input[type="checkbox"]').exists()).toBe(false)
             await answer('Discard')
             expect(at()).toBe('/home')
             expect(api.deleteInterview).not.toHaveBeenCalled()

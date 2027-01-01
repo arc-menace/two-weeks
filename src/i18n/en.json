@@ -1926,6 +1926,7 @@
     },
     "layout": {
         "failureNotice": {
+            "notOpened": "The application didn't open: {error}",
             "notSaved": "Your change wasn't saved: {error}"
         },
         "appLogo": {
@@ -2170,6 +2171,7 @@
             }
         },
         "companyDetails": {
+            "nameRequired": "Add a name.",
             "back": "← Back",
             "deleteCompany": "Delete company",
             "findLogoAgain": "Find logo again",
@@ -3301,6 +3303,7 @@
             "fixed": "Fixed"
         },
         "statusOptionsSettings": {
+            "nameRequired": "Add a name.",
             "intro": "Changes do not affect past events. “Counts as” is the category used by the app, separate from a custom title.",
             "status": "Status",
             "countsAs": "Counts as",
@@ -4180,6 +4183,7 @@
             "keepEditing": "Keep editing"
         },
         "unsavedChangesDialog": {
+            "endsInterview": "Saving ends the interview, and answers it hasn't put in the form yet stay only in its history.",
             "title": "Save your changes?",
             "page": "This page has edits that have not been saved.",
             "always": "Don't ask again, always save"

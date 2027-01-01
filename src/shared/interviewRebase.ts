@@ -29,24 +29,30 @@ function textOf(value: unknown): string {
 
 const same = (a: unknown, b: unknown) => textOf(a) === textOf(b)
 
-/** The list now, with what the interview added and without what it took out. */
+/** What makes a list item the same one after an edit: a metric's label, else the whole item. */
+function keyOf(item: unknown): string {
+    const label = (item as { label?: unknown } | null)?.label
+    return typeof label === 'string' && label ? label : textOf(item)
+}
+
+/** The interview's list in its order, without what has gone from the row since and with what is new there. */
 function mergedList(mine: unknown[], was: unknown[], now: unknown[]): unknown[] {
     const holds = (list: unknown[], item: unknown) => list.some((other) => same(other, item))
-    return [
-        ...now.filter((item) => holds(mine, item) || !holds(was, item)),
-        ...mine.filter((item) => !holds(was, item) && !holds(now, item)),
-    ]
+    const kept = mine.filter((item) => holds(now, item) || !holds(was, item))
+    const keys = new Set(kept.map(keyOf))
+    // A metric both changed is the interview's, as any other field is.
+    return [...kept, ...now.filter((item) => !holds(was, item) && !keys.has(keyOf(item)))]
 }
 
 /** `now` with the fields `mine` changed since `was`, holding only the fields `mine` has. */
 function rebaseFields<T extends object>(mine: T, was: T, now: T): T {
     const merged = { ...mine }
     for (const key of Object.keys(mine) as (keyof T)[]) {
-        const [a, b, c] = [mine[key], was[key], now[key]]
-        if (same(a, b)) merged[key] = c
+        const [changed, before, current] = [mine[key], was[key], now[key]]
+        if (same(changed, before)) merged[key] = current
         // Lists merge by item, so adding a tag doesn't bring back one an undo removed.
-        else if (Array.isArray(a) && Array.isArray(b) && Array.isArray(c))
-            merged[key] = mergedList(a, b, c) as T[keyof T]
+        else if (Array.isArray(changed) && Array.isArray(before) && Array.isArray(current))
+            merged[key] = mergedList(changed, before, current) as T[keyof T]
     }
     return merged
 }

@@ -104,7 +104,7 @@ const {
         cancel()
     },
     kept(form) {
-        keptAt({ ...form, workExperienceId: '' })
+        keptAt({ ...(form ?? awardDraftOf(null)), workExperienceId: '' })
     },
 })
 

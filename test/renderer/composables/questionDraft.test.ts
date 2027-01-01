@@ -8,6 +8,7 @@ import {
     createQuestionDraft,
     type QuestionDraft,
 } from '../../../src/composables/questionDraft'
+import { failureNotice } from '../../../src/composables/failureNotice'
 import type { ApplicationQuestion } from '../../../src/models'
 import { useApplicationStore } from '../../../src/store/applications'
 import { fakeApi, type FakeApi } from '../helpers/api'
@@ -171,4 +172,15 @@ describe('changes from elsewhere', () => {
         await nextTick()
         expect(draft.fields.value?.question).toBe('Why us?')
     })
+})
+
+// covers APP-29
+it('says so when the last typing fails to save as the editor closes', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    failureNotice.value = null
+    api.updateApplicationQuestion.mockRejectedValue(new Error('The disk is full.'))
+    await type({ answer: 'Because.' })
+    draft.dispose()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(failureNotice.value).toEqual({ text: "Your change wasn't saved: The disk is full." })
 })

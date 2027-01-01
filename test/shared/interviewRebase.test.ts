@@ -31,6 +31,7 @@ const entry = (fields: Partial<InterviewWorkingEntry> = {}) => ({
     tags: [],
     ...fields,
 })
+const metrics = (...values: string[]) => values.map((value, i) => ({ value, label: `metric ${i}` }))
 const copy = (subject = job(), entries: InterviewWorkingEntry[] = []): JobCopy => ({
     subject,
     entries,
@@ -50,7 +51,13 @@ describe('the job', () => {
     it('adds and removes list items without bringing back one that is gone', () => {
         const mine = copy(job({ tags: ['Imported', 'Kafka'] })) // took out Go, added Kafka
         const now = copy(job({ tags: ['Go', 'Rust'] })) // the undo took out Imported, Rust is new
-        expect(rebase(mine, copy(), now).subject.tags).toEqual(['Rust', 'Kafka'])
+        expect(rebase(mine, copy(), now).subject.tags).toEqual(['Kafka', 'Rust'])
+    })
+
+    it('keeps the order the interview left a list in', () => {
+        const was = copy(job({ tags: ['a', 'b', 'c'] }))
+        const reordered = copy(job({ tags: ['c', 'a', 'b'] }))
+        expect(rebase(reordered, was, was).subject.tags).toEqual(['c', 'a', 'b'])
     })
 
     it('moves the end month and "current" together', () => {
@@ -91,6 +98,16 @@ describe('its entries', () => {
             added,
         ])
         expect(rebase(mine, was, copy()).entries).toEqual([removed, added])
+    })
+
+    it('keep an edited metric in its place, and once when both changed it', () => {
+        const withMetrics = (...values: string[]) =>
+            copy(job(), [entry({ keyMetrics: metrics(...values) })])
+        const mine = withMetrics('12', '20', '30')
+        const before = withMetrics('10', '20', '30')
+        const saved = (now: JobCopy) => rebase(mine, before, now).entries[0]!.keyMetrics
+        expect(saved(before)).toEqual(metrics('12', '20', '30'))
+        expect(saved(withMetrics('9', '20', '30'))).toEqual(metrics('12', '20', '30'))
     })
 
     it('compare metrics whatever order their keys are in', () => {

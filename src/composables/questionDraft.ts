@@ -2,6 +2,7 @@
 import { computed, effectScope, ref, watch } from 'vue'
 import type { ApplicationQuestion } from '../models'
 import { useApplicationStore } from '../store/applications'
+import { showFailure } from './failureNotice'
 import { ipcErrorMessage } from './ipcError'
 import { rebaseDraft } from './outsideChange'
 import { t } from '../i18n'
@@ -48,6 +49,7 @@ export function createQuestionDraft(trackerId: string, questionId: string) {
     const changedOutside = ref(false)
     let timer: ReturnType<typeof setTimeout> | undefined
     let queued = false
+    let disposed = false
 
     const pending = () => timer !== undefined || saving.value || queued
 
@@ -78,6 +80,8 @@ export function createQuestionDraft(trackerId: string, questionId: string) {
             if (fields.value && same(fields.value, typed)) fields.value = { ...sent }
         } catch (err) {
             error.value = ipcErrorMessage(err)
+            // The editor and its error line are gone.
+            if (disposed) showFailure(error.value)
         } finally {
             saving.value = false
         }
@@ -141,6 +145,7 @@ export function createQuestionDraft(trackerId: string, questionId: string) {
     }
 
     function dispose() {
+        disposed = true
         void flush()
         scope.stop()
     }

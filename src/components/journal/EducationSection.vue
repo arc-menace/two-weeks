@@ -100,7 +100,7 @@ const {
         cancel()
     },
     kept(form) {
-        keptAt(form)
+        keptAt(form ?? educationDraftOf(null))
     },
 })
 

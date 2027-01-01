@@ -29,7 +29,7 @@
                             :started="started"
                             :answered="answered"
                             @open="interviewOpen = true"
-                            @discard="discardInterview"
+                            @discard="discardConversation"
                         />
                     </div>
                     <WorkExperienceForm
@@ -317,6 +317,12 @@ function closeDraft() {
     interviewOpen.value = false
 }
 
+/** The card stays open with what was typed, which is now nowhere else. */
+function discardConversation() {
+    keptDraft = experienceDraftOf(null)
+    void discardInterview()
+}
+
 function cancelNew() {
     closeDraft()
     void discardInterview()
@@ -331,6 +337,7 @@ function applyInterview(copy: InterviewWorkingCopy) {
     // A company it names that doesn't exist yet is made by Save, so Cancel leaves none behind.
     const company = companyStore.companyLinkFor(result.experience.companyName, picked ?? null)
     newDraft.value = experienceDraftFromInterview(result, company)
+    keptDraft = experienceDraftOf(null)
     pendingEntries.value = result.entries.map(entryDraftFromInterview)
     void endInterview()
 }

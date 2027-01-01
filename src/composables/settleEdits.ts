@@ -8,10 +8,15 @@ type Editor = {
     dirty: boolean
     save: () => Promise<boolean>
     discard: () => void
-    /** Asks even with saveEditsWithoutAsking. */
+    /** Asks even with saveEditsWithoutAsking, since Save ends an interview too. */
     alwaysAsk?: boolean
 }
-export type Asker = { ask: (text: string) => Promise<'save' | 'alwaysSave' | 'discard' | 'cancel'> }
+export type Asker = {
+    ask: (
+        text: string,
+        options?: { offerAlways?: boolean },
+    ) => Promise<'save' | 'alwaysSave' | 'discard' | 'cancel'>
+}
 
 /**
  * Resolves false when the user stays, or the save failed and its error needs to stay on
@@ -29,11 +34,15 @@ export async function settleEdits(
     const userStore = useUserStore()
     const saveAtOnce = userStore.user?.saveEditsWithoutAsking && !editor.alwaysAsk
     if (saveAtOnce && (await editor.save())) return true
-    const choice = await asker?.ask(
+    const text =
         title === null
             ? t('ui.unsavedChangesDialog.page')
-            : t('application.tabs.unsavedEdits', { title }),
-    )
+            : t('application.tabs.unsavedEdits', { title })
+    const choice = await (editor.alwaysAsk
+        ? asker?.ask(`${text} ${t('ui.unsavedChangesDialog.endsInterview')}`, {
+              offerAlways: false,
+          })
+        : asker?.ask(text))
     if (!choice || choice === 'cancel') return false
     if (choice === 'discard') {
         editor.discard()

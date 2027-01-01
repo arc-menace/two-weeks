@@ -306,7 +306,10 @@ askBeforeLeaving(
         const option = settingsStore.applicationStatusOptions.find((o) => o.id === editingId.value)
         if (option) await saveEdit(option)
     },
-    () => (openDraft.value?.status.trim() === '' ? t('drafts.journalDraft.nameRequired') : null),
+    () =>
+        openDraft.value?.status.trim() === ''
+            ? t('settings.statusOptionsSettings.nameRequired')
+            : null,
 )
 
 const root = useTemplateRef<HTMLElement>('root')

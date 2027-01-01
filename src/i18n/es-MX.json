@@ -1926,6 +1926,7 @@
     },
     "layout": {
         "failureNotice": {
+            "notOpened": "La postulación no se abrió: {error}",
             "notSaved": "Tu cambio no se guardó: {error}"
         },
         "appLogo": {
@@ -2170,6 +2171,7 @@
             }
         },
         "companyDetails": {
+            "nameRequired": "Agrega un nombre.",
             "back": "← Atrás",
             "deleteCompany": "Eliminar empresa",
             "findLogoAgain": "Volver a buscar logo",
@@ -3301,6 +3303,7 @@
             "fixed": "Fijo"
         },
         "statusOptionsSettings": {
+            "nameRequired": "Agrega un nombre.",
             "intro": "Los cambios no afectan los eventos pasados. “Cuenta como” es la categoría que usa la app, aparte de un título personalizado.",
             "status": "Estado",
             "countsAs": "Cuenta como",
@@ -4180,6 +4183,7 @@
             "keepEditing": "Seguir editando"
         },
         "unsavedChangesDialog": {
+            "endsInterview": "Al guardar termina la entrevista, y lo que aún no pasó al formulario queda solo en su historial.",
             "title": "¿Guardar tus cambios?",
             "page": "Esta página tiene cambios que no se han guardado.",
             "always": "No volver a preguntar, guardar siempre"

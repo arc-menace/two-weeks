@@ -118,7 +118,10 @@ UI text is quoted as it appears on screen, with the app's curly quotes written a
   it. A switch or picker goes back to what is saved. This covers Settings, the theme (and its button in
   onboarding), the language (the page doesn't reload), switching the job search in the sidebar, a task's
   model and thinking pickers, "Add to dictionary", a company research job's Cancel and Dismiss, and opening
-  an application from a company. Forms with a Save button show the error beside it instead.
+  an application from a company ("The application didn't open: <why>"), a document folder's changes and
+  moves, a skill's years on a tag, the chat's settings, and a question's last typing when its editor closes.
+  Over an open dialog the notice shows, but its Close works only once the dialog shuts. Forms with a Save
+  button show the error beside it instead.
 
 ### Sidebar
 
@@ -1721,7 +1724,9 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   changed doesn't ask. A new experience, education or award an interview filled counts as changed, with
   its highlights; Discard drops it with its conversation, as Cancel does. An interview not yet saved to
   its form doesn't ask, since it comes back (JRN-AI-19). If the card was typed in since the interview's
-  last reply it asks even with SET-5 on, as Save would end the interview; Discard drops only the typing.
+  last reply it asks even with SET-5 on, without "Don't ask again", adding "Saving ends the interview, and
+  answers it hasn't put in the form yet stay only in its history."; Discard drops only the typing. After
+  "Discard interview" the card's text counts as unsaved again.
 
 ### Profile
 
@@ -3473,7 +3478,8 @@ All controls write immediately unless they have their own Save.
   (name, Counts as, icon, color) and Remove (no confirm). "Add status" adds a row (default color).
   Save/Add is disabled without a name.
 - SET-138: (sc-185) Leaving Settings with a job search, a status or a pros and cons rule being added or edited and
-  changed asks "Save your changes?", as JRN-6.
+  changed asks "Save your changes?", as JRN-6. Fields that save as they change don't ask, nor does a local
+  AI server address typed without "Connect".
 - SET-8: While typing a status name, "Counts as" follows a guess from the name until the user picks
   one.
 - SET-9: "Reset to defaults" asks "Replace all statuses with the defaults?". Defaults: Saved, Applied,

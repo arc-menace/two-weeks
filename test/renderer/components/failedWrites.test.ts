@@ -5,16 +5,19 @@ import { defineComponent, h, type Component } from 'vue'
 
 import FailureNotice from '../../../src/components/layout/FailureNotice.vue'
 import JobSearchMenu from '../../../src/components/layout/JobSearchMenu.vue'
+import JournalTagInput from '../../../src/components/journal/JournalTagInput.vue'
 import CalendarSettings from '../../../src/components/settings/CalendarSettings.vue'
 import LanguageSetting from '../../../src/components/settings/LanguageSetting.vue'
 import LocalAiSettings from '../../../src/components/settings/LocalAiSettings.vue'
 import PayTargetSettings from '../../../src/components/settings/PayTargetSettings.vue'
 import ThemeSetting from '../../../src/components/settings/ThemeSetting.vue'
 import SelectField from '../../../src/components/ui/SelectField.vue'
+import TagInput from '../../../src/components/ui/TagInput.vue'
 import { failureNotice, showIfFailed } from '../../../src/composables/failureNotice'
 import { reloadPage } from '../../../src/composables/reloadPage'
 import { useDeviceSettingsStore } from '../../../src/store/deviceSettings'
 import { useJobSearchStore } from '../../../src/store/jobSearches'
+import { useJournalStore } from '../../../src/store/journal'
 import { useUserStore } from '../../../src/store/user'
 import { fakeApi, type FakeApi } from '../helpers/api'
 import { buildAiProvider, buildDeviceSettings, buildJobSearch, buildUser } from '../helpers/models'
@@ -99,6 +102,18 @@ describe('a write that fails', () => {
         expect(api.updateDeviceSettings).toHaveBeenCalledOnce()
         expect(notice().text()).toBe(SAID)
         expect(wrapper.find<HTMLInputElement>('form input').element.value).toBe('')
+    })
+
+    it("is said for a skill's years, set on a form's tag", async () => {
+        vi.spyOn(useJournalStore(), 'setSkillYears').mockRejectedValue(
+            new Error('The disk is full.'),
+        )
+        mountWithNotice({
+            render: () => h(JournalTagInput, { id: 't', label: 'Tags', modelValue: ['Go'] }),
+        })
+        wrapper.getComponent(TagInput).vm.$emit('setYears', 'Go', 3)
+        await flushPromises()
+        expect(notice().text()).toBe(SAID)
     })
 
     it('is said for switching the job search, which stays', async () => {

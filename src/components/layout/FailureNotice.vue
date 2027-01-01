@@ -1,5 +1,6 @@
 <template>
-    <!-- A manual popover, so it shows over an open modal too. Always mounted: an alert region
+    <!-- A manual popover, so it draws over an open modal too, though its Close can't be
+         clicked until the modal shuts. Always mounted: an alert region
          added along with its text is often not read. -->
     <div
         ref="notice"
@@ -9,7 +10,7 @@
     >
         <div v-if="failureNotice" class="flex items-start gap-3 px-4 py-3">
             <p class="text-danger m-0 min-w-0 text-sm [overflow-wrap:anywhere]">
-                {{ $t('layout.failureNotice.notSaved', { error: failureNotice }) }}
+                {{ failureNotice.text }}
             </p>
             <AppButton
                 icon

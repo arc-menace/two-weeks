@@ -361,6 +361,8 @@ import {
     type NavigatorSort,
 } from '../../composables/documentNavigator'
 import { focusRow, neighbourFocus, removeRow } from '../../composables/deleteFocus'
+import { showFailure } from '../../composables/failureNotice'
+import { ipcErrorMessage } from '../../composables/ipcError'
 import { documentLinks } from '../../composables/documentLinks'
 import { t, type MessageKey } from '../../i18n'
 import type {
@@ -819,7 +821,10 @@ watch(coloring, (folder) => {
     if (folder && !colorDialog.value?.open) colorDialog.value?.showModal()
     else if (!folder && colorDialog.value?.open) colorDialog.value.close()
 })
-const folderError = (err: unknown) => console.error('[navigator] folder change failed:', err)
+function folderError(err: unknown) {
+    console.error('[navigator] folder change failed:', err)
+    showFailure(ipcErrorMessage(err))
+}
 
 async function newFolder(section: NavigatorFolderSection, parentId: string | null) {
     const jobSearchId = section === 'applications' ? activeJobSearchId.value : null

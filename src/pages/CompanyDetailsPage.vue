@@ -239,7 +239,7 @@ import { ipcErrorMessage } from '../composables/ipcError'
 import { useOutsideChange } from '../composables/outsideChange'
 import { useNow } from '../composables/now'
 import { trackUnsavedEdit, useUnsavedEditsGuard } from '../composables/unsavedEdits'
-import { showIfFailed } from '../composables/failureNotice'
+import { showIfNotOpened } from '../composables/failureNotice'
 import { formatDate, t } from '../i18n'
 import { recordUndo, type UndoEntry } from '../composables/undo'
 import { companyLogoNeedsLookup } from '../shared/companyLogo'
@@ -301,7 +301,7 @@ async function onDeleted(undo: UndoEntry | null) {
 async function openApplication(trackerId: string, pin: boolean) {
     // First, so staying here opens no tab and switches no search.
     if (!(await confirmLeave())) return
-    showIfFailed(
+    showIfNotOpened(
         tabStore
             .revealApplicationTracker(trackerId, pin, true)
             .then(() => router.push('/applications')),
@@ -437,7 +437,7 @@ trackUnsavedEdit({
     },
     discard: resetDraft,
     problem: () => {
-        if (draft.value && !draft.value.name.trim()) return t('drafts.journalDraft.nameRequired')
+        if (draft.value && !draft.value.name.trim()) return t('pages.companyDetails.nameRequired')
         return ratingProblem.value ?? saveError.value
     },
 })
