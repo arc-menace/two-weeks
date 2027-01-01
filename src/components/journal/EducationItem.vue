@@ -52,10 +52,10 @@
             </div>
         </SwapTransition>
         <InterviewDialog
-            v-if="aiEnabled"
+            v-if="aiEnabled && opened"
             v-model="open"
             :interview="interview"
-            :target="{ kind: 'education', id: education.id }"
+            :target="target"
             @apply="saveInterview"
         />
     </article>
@@ -99,9 +99,19 @@ const { draft, saving, deleting, error, changedOutside, reload, edit, cancel, sa
         remove: () => journalStore.deleteEducation(props.education.id),
     })
 
-const { aiEnabled, interview, open, started, answered, discard, interviewError, saveInterview } =
-    useSavedItemInterview('education', () => props.education.id, {
-        write: (fields) => journalStore.updateEducation({ id: props.education.id, ...fields }),
-        closeForm: cancel,
-    })
+const {
+    aiEnabled,
+    interview,
+    target,
+    open,
+    opened,
+    started,
+    answered,
+    discard,
+    interviewError,
+    saveInterview,
+} = useSavedItemInterview('education', () => props.education.id, {
+    write: (fields) => journalStore.updateEducation({ id: props.education.id, ...fields }),
+    closeForm: cancel,
+})
 </script>

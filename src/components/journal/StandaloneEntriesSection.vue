@@ -14,7 +14,7 @@
             />
             <!-- Here rather than in the body, which a collapsed section hides. -->
             <InterviewDialog
-                v-if="aiEnabled"
+                v-if="aiEnabled && opened"
                 v-model="open"
                 :interview="interview"
                 :target="TARGET"
@@ -102,7 +102,9 @@ function startAdding() {
     journalStore.setJournalCollapsed('section:outside-work', false)
 }
 
-const { aiEnabled, interview, open, started, answered, discard } = useJournalInterview(() => TARGET)
+const { aiEnabled, interview, open, opened, started, answered, discard } = useJournalInterview(
+    () => TARGET,
+)
 const interviewError = ref<string | null>(null)
 const savingInterview = ref(false)
 

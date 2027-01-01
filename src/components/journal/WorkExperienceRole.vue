@@ -59,10 +59,10 @@
         </SwapTransition>
 
         <InterviewDialog
-            v-if="aiEnabled"
+            v-if="aiEnabled && interviewOpened"
             v-model="interviewOpen"
             :interview="interview"
-            :target="{ kind: 'job', id: experience.id }"
+            :target="interviewTarget"
             @apply="saveInterview"
         />
 
@@ -256,6 +256,8 @@ const {
     aiEnabled,
     interview,
     open: interviewOpen,
+    opened: interviewOpened,
+    target: interviewTarget,
     started,
     answered,
     discard: discardInterview,

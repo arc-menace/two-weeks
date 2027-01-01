@@ -2,7 +2,7 @@
 // whole section. It lives until Save changes or Discard, on disk too, so an unfinished
 // one comes back after leaving the page or a crash. A new item's Save changes only fills
 // the card, so its conversation stays open on disk until the card's Save or Cancel.
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 
 import { t } from '../i18n'
 import {
@@ -52,6 +52,11 @@ export function useJournalInterview(
     const interview = useInterview()
     /** The dialog is showing; hiding it leaves the interview running. */
     const open = ref(false)
+    /** The dialog has shown once. It is built then, not with every item on the page, and kept. */
+    const opened = ref(false)
+    watch(open, (isOpen) => {
+        if (isOpen) opened.value = true
+    })
     const started = computed(() => interview.status.value !== 'idle')
     const answered = computed(() => interview.messages.value.some((m) => m.role === 'user'))
     const { kind, id } = target()
@@ -108,7 +113,19 @@ export function useJournalInterview(
         await interview.discard()
     }
 
-    return { aiEnabled, interview, open, started, answered, end, finish, discard }
+    return {
+        aiEnabled,
+        interview,
+        // One object across renders, so the item's renders don't reach into the dialog.
+        target: computed(target),
+        open,
+        opened,
+        started,
+        answered,
+        end,
+        finish,
+        discard,
+    }
 }
 
 /** The kinds whose draft is the item's own fields and nothing else. */
