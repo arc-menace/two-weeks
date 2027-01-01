@@ -703,13 +703,16 @@ the same model, but still a fresh session that sees only the document and the so
   (`entryChangesFromInterview`), so a rewrite that changes nothing drops out, and saves through the
   journal store as one undo, writing an update's old row back since store updates have no undo.
 - Flagged claims show in a card in the chat panel rather than as chat messages: the chat's state is its
-  conversation's. They stay out of the diff review (sc-291), which shows only the AI's edits. While
+  conversation's. The card stays out of the diff review (sc-291), which only underlines them. While
   edits wait for review the check reads the proposed text (`proposedFiles()`), since that is what the
-  user is judging. Lines are also marked in Monaco (owner `claim-check`), but only when the check read
-  the buffer: a proposal's lines aren't the buffer's, and the diff's proposed side is a scratch model
-  inside `ProposalDiff`, so marking it would need the claims passed down. Gap: a mark stays until the
-  next check or Close, also after its text is rewritten; a proposal's claims get no marks after it is
-  accepted until the next check.
+  user is judging.
+- Claims are also marked in Monaco (owner `claim-check`), on the buffer and on `ProposalDiff`'s scratch
+  model alike (sc-725). Their lines are the checked text's, so `placeClaims` lines that text up with the
+  model's on every change and marks a claim only where its own line, or its own words in an edited line,
+  still are. It never searches the document for the quote: the same words under another job are another
+  claim. When unsure it leaves the mark out, so a moved line loses it, as does one edited on both sides of
+  the claim, or one whose identical copy elsewhere was added or removed. Only the diff's proposed side draws them; Monaco hides warnings in
+  a read-only editor, and turning them on for the buffer's side would show its spelling marks too.
 
 **"Tailor with AI" is the chat's "Tailor Resume", run as fixed steps in the renderer** (sc-293,
 `composables/resumeTailor.ts`). One way to tailor: the chat's quick action, a linked resume's

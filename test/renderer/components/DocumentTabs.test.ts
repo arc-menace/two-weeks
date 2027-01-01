@@ -1,6 +1,9 @@
 // The tab area's AI chats and Save buttons over real Monaco models and the real tab rules, with its children stubbed.
 import { flushPromises, shallowMount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { ClaimCheck } from '../../../src/composables/claimCheck'
+import { lineHunks } from '../../../src/composables/editProposal'
+import { disposeKeptChats } from '../../../src/composables/keptChats'
 import type { OpenFolder } from '../../../src/composables/openFolder'
 import { useDeviceSettingsStore } from '../../../src/store/deviceSettings'
 import { fakeApi, type FakeApi } from '../helpers/api'
@@ -12,6 +15,12 @@ vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {} }))
 const { monaco } = await import('../../../src/composables/monaco')
 const { useOpenFolder } = await import('../../../src/composables/openFolder')
 const { default: DocumentTabs } = await import('../../../src/components/resume/DocumentTabs.vue')
+const { default: DocumentHeader } =
+    await import('../../../src/components/resume/DocumentHeader.vue')
+const { default: ProposalBar } = await import('../../../src/components/resume/ProposalBar.vue')
+const { default: ProposalDiff } = await import('../../../src/components/resume/ProposalDiff.vue')
+const { default: ResumeChatPanel } =
+    await import('../../../src/components/resume/ResumeChatPanel.vue')
 
 usePiniaPerTest()
 
@@ -81,6 +90,115 @@ describe('closing a document along with its Style tab', () => {
 
         expect(monaco.editor.getModels()).toEqual([])
         expect(thrown).toEqual([])
+    })
+})
+
+// Over the real chat and claim check, with a review the chat finds saved (sc-725).
+describe('flagged claims while edits wait for review', () => {
+    const BUFFER =
+        '---\nid: 0b8a7c1e-3f52-4d6b-9a41-5c2e7d90f113\n---\n# Me\n\n- Wrote code\n\n## Work\n\n- Fixed bugs\n'
+    const PROPOSAL = BUFFER.replace('Wrote code', 'Led a team of 12').replace(
+        'Fixed bugs',
+        'Intro\n- Cut costs by 40%',
+    )
+    const claim = (quote: string, line: number) => ({
+        quote,
+        line,
+        verdict: 'unsupported' as const,
+        reason: 'Not in the journal.',
+        question: null,
+    })
+
+    beforeEach(async () => {
+        // The last test's chat was parked as its page closed, and would come back without the review.
+        disposeKeptChats()
+        api.readDocument.mockImplementation((path) =>
+            Promise.resolve({
+                path,
+                content: BUFFER,
+                id: 'doc-1',
+                kind: 'resume',
+                modified: new Date(),
+            }),
+        )
+        api.writeDocument.mockImplementation((path, content) =>
+            Promise.resolve({ path, content, id: 'doc-1', kind: 'resume', modified: new Date() }),
+        )
+        api.getChatTranscript.mockResolvedValue([{ role: 'assistant', text: 'Done.' }])
+        api.saveChatReview.mockResolvedValue(undefined)
+        api.stopClaimCheck.mockResolvedValue(undefined)
+        api.getChatReview.mockResolvedValue({
+            files: { document: { base: BUFFER, text: PROPOSAL, stale: [] } },
+            accepted: false,
+            rejected: false,
+            untold: false,
+            pages: null,
+        })
+        api.checkClaims.mockResolvedValue({
+            claims: [claim('Led a team of 12', 6), claim('Cut costs by 40%', 11)],
+            checked: 2,
+            usage: null,
+        })
+        wrapper.unmount()
+        wrapper = shallowMount(DocumentTabs, {
+            props: { folder },
+            global: {
+                stubs: {
+                    TabArea: {
+                        setup: () => ({ id: `markdown:${PATH}` }),
+                        template: '<slot name="body" :id="id" />',
+                    },
+                },
+            },
+        })
+        await folder.tabs.open('markdown', PATH)
+        await flushPromises()
+        await vi.waitFor(() => expect(diff().exists()).toBe(true))
+    })
+
+    const diff = () => wrapper.findComponent(ProposalDiff)
+    const buffer = () => folder.documents.find(PATH)!.model
+    const marked = () =>
+        monaco.editor
+            .getModelMarkers({ resource: buffer().uri, owner: 'claim-check' })
+            .map((m) => buffer().getValueInRange(m))
+
+    async function check() {
+        const panel = () => wrapper.findComponent(ResumeChatPanel)
+        // Whether the chat is open is remembered, so another test may have opened it.
+        if (!panel().exists()) {
+            wrapper.findComponent(DocumentHeader).vm.$emit('toggleChat')
+            await flushPromises()
+        }
+        await (panel().props('claimCheck') as ClaimCheck).run()
+        await flushPromises()
+    }
+
+    it('hands them to the diff, and marks each in the editor as its edit is accepted', async () => {
+        await check()
+        expect(api.checkClaims.mock.calls[0][1].text).toBe(PROPOSAL)
+        expect(diff().props('claims')).toMatchObject({ text: PROPOSAL })
+        expect(marked()).toEqual([])
+
+        const [first, second] = lineHunks(BUFFER, PROPOSAL)
+        diff().vm.$emit('accept', second)
+        await vi.waitFor(() => expect(marked()).toEqual(['Cut costs by 40%']))
+        diff().vm.$emit('reject', first)
+        await flushPromises()
+        expect(diff().exists()).toBe(false)
+        expect(marked()).toEqual(['Cut costs by 40%'])
+
+        // Mod+Z takes the accepted edit back, and its claim with it.
+        await buffer().undo()
+        await vi.waitFor(() => expect(marked()).toEqual([]))
+    })
+
+    it('marks nothing in the editor when every edit is rejected', async () => {
+        await check()
+        wrapper.findComponent(ProposalBar).vm.$emit('rejectAll')
+        await flushPromises()
+        expect(diff().exists()).toBe(false)
+        expect(marked()).toEqual([])
     })
 })
 

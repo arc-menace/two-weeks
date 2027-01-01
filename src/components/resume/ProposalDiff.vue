@@ -40,6 +40,7 @@
 // proposal's text, so this only shows it and hands each hunk's Accept or Reject back.
 import { nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
 import { applyEditorTheme, diffEditorOptions, monaco } from '../../composables/monaco'
+import { claimMarker, type CheckedClaims } from '../../composables/claimCheck'
 import { hunkOfLineChange, isStale, type Hunk } from '../../composables/editProposal'
 import type { ProposedFile } from '../../composables/resumeChat'
 import { useEffectiveDark } from '../../composables/theme'
@@ -50,6 +51,8 @@ const props = defineProps<{
     model: monaco.editor.ITextModel
     proposed: ProposedFile
     sideBySide: boolean
+    /** What the last claim check flagged, marked where the proposal still says it (sc-725). */
+    claims?: CheckedClaims | null
     /** The AI is still editing the proposal, so hunks wait. */
     busy?: boolean
 }>()
@@ -67,6 +70,7 @@ const zones = shallowRef<Zone[]>([])
 let editor: monaco.editor.IStandaloneDiffEditor | null = null
 let scratch: monaco.editor.ITextModel | null = null
 let listeners: monaco.IDisposable[] = []
+let markClaims: ReturnType<typeof claimMarker> | null = null
 
 onMounted(() => {
     applyEditorTheme()
@@ -81,6 +85,10 @@ onMounted(() => {
         // A change in spaces is a change the user should see before it lands.
         ignoreTrimWhitespace: false,
     })
+    // Monaco hides warnings in a read-only editor. Only here: the buffer's side would show its others.
+    editor.getModifiedEditor().updateOptions({ renderValidationDecorations: 'on' })
+    markClaims = claimMarker(scratch)
+    if (props.claims) markClaims(props.claims)
     editor.setModel({ original: props.model, modified: scratch })
     editor.onDidUpdateDiff(() => placeZones(editor?.getLineChanges() ?? []))
     // Until the diff catches up with a change, its hunks would name the wrong lines.
@@ -112,6 +120,11 @@ watch(
     (text) => {
         if (scratch && scratch.getValue() !== text) scratch.setValue(text)
     },
+)
+
+watch(
+    () => props.claims,
+    (claims) => markClaims?.(claims ?? null),
 )
 
 watch(
