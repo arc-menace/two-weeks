@@ -384,8 +384,7 @@ export const useJournalStore = defineStore('journal', {
             this.journalEntryTypes = await window.api.getJournalEntryTypes()
         },
 
-        /** After an entry save: reloads the suggestions only for a type they lack. A type
-         *  the save left unused goes with the push, which reloads them on any entry write. */
+        /** After a save that takes no type out of use: reloads the suggestions only for one they lack. */
         async loadNewEntryType(type: string) {
             if (!this.journalEntryTypes.includes(type)) await this.loadJournalEntryTypes()
         },
@@ -446,10 +445,18 @@ export const useJournalStore = defineStore('journal', {
 
         /** Swapped in place: the update returns the written row. */
         async updateJournalEntry(input: JournalEntryUpdate) {
+            const previous = [this.standaloneEntries, ...this.workExperiences.map((e) => e.entries)]
+                .flat()
+                .find((n) => n.id === input.id)?.type
             const updated = await window.api.updateJournalEntry(input)
             const entries = this.entriesOf(updated.workExperienceId)
             const index = entries?.findIndex((n) => n.id === updated.id) ?? -1
-            const loads = [this.loadNewEntryType(updated.type)]
+            // A changed type may have been the old one's last use, so the list is read again.
+            const loads = [
+                previous === updated.type
+                    ? this.loadNewEntryType(updated.type)
+                    : this.loadJournalEntryTypes(),
+            ]
             if (entries && index !== -1) entries[index] = updated
             // Not in its list (moved, or not held yet): the re-read takes it from the list it left.
             else loads.push(this.refreshEntryOwner(updated.workExperienceId))

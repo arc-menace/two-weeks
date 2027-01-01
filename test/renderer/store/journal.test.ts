@@ -553,6 +553,24 @@ describe('journal entries', () => {
         expect(journalStore.journalEntryTypes).toEqual(['kudos', 'project'])
     })
 
+    it("an edit to another known type reloads them, as it may have been the old type's last use", async () => {
+        const entry = buildJournalEntry({ type: 'talk' })
+        const experience = buildWorkExperience({ entries: [entry] })
+        api.updateJournalEntry.mockResolvedValue({
+            ...entry,
+            workExperienceId: experience.id,
+            type: 'project',
+        })
+        api.getJournalEntryTypes.mockResolvedValue(['project'])
+        const journalStore = useJournalStore()
+        journalStore.workExperiences = [experience]
+        journalStore.journalEntryTypes = ['project', 'talk']
+
+        await journalStore.updateJournalEntry({ ...newEntry({ type: 'project' }), id: entry.id })
+
+        expect(journalStore.journalEntryTypes).toEqual(['project'])
+    })
+
     it('a save under a new type reloads the suggestions', async () => {
         const entry = buildJournalEntry({ type: 'talk' })
         const experience = buildWorkExperience({ entries: [entry] })

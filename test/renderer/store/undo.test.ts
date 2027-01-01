@@ -640,7 +640,7 @@ describe('creating a company', () => {
 
     it('undo deletes it and redo restores it', async () => {
         api.createCompany.mockResolvedValue('c')
-        api.getAllCompanies.mockResolvedValue([])
+        api.getCompany.mockResolvedValue(buildCompany({ id: 'c' }))
         api.deleteCompany.mockResolvedValue({
             movedTo: null,
             companyListingIds: [],
@@ -667,7 +667,7 @@ describe('creating a company', () => {
         }
         api.deleteCompany.mockResolvedValue(deletion)
         api.restoreCompany.mockResolvedValue(true)
-        api.getAllCompanies.mockResolvedValue([])
+        api.getCompany.mockResolvedValue(buildCompany({ id: 'c' }))
 
         await useCompanyStore().deleteCompany('c', 'd', recordUndo)
         await undo()
@@ -678,7 +678,7 @@ describe('creating a company', () => {
 
     it('records nothing from inside a form', async () => {
         api.createCompany.mockResolvedValue('c')
-        api.getAllCompanies.mockResolvedValue([])
+        api.getCompany.mockResolvedValue(buildCompany({ id: 'c' }))
 
         await useCompanyStore().createCompany(input, noUndo)
 

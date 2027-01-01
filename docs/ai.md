@@ -275,7 +275,9 @@ handler imports the registry.
 no login command or status, so it implements neither and keeps its terminal hint in `describeError`. Start and finish are
 separate calls so the renderer gets the page's url while the login waits. The pasted code goes straight to
 the CLI's stdin and is never kept, which keeps this on the right side of `ai-providers.md`'s credentials rule.
-Settings rechecks on every visit, since a login can expire while the app runs. A chat whose turn
+Settings rechecks on every visit, since a login can expire while the app runs. A check started while one
+is running joins it (`loadAiProviders`), a Settings refresh included: each check runs every provider's CLI, and
+two at once could land out of order. A chat whose turn
 or CLI failed on the login offers the same card under its error: `isSignInError` marks it in
 `aiTask.ts` and the error event carries `signIn`, rather than the renderer matching wording or
 running `auth status` after every error. Signing in there stops the chat's session, since a

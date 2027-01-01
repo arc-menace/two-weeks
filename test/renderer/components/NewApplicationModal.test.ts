@@ -53,10 +53,7 @@ beforeEach(async () => {
     api.createApplication.mockResolvedValue('tracker-1')
     api.getApplicationTracker.mockResolvedValue(buildApplicationTracker({ id: 'tracker-1' }))
     api.createCompany.mockResolvedValue('new-company')
-    api.getAllCompanies.mockResolvedValue([
-        ACME,
-        buildCompany({ id: 'new-company', name: 'Hooli' }),
-    ])
+    api.getCompany.mockResolvedValue(buildCompany({ id: 'new-company', name: 'Hooli' }))
 
     const jobSearchStore = useJobSearchStore()
     const companyStore = useCompanyStore()
