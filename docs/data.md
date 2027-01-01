@@ -55,7 +55,9 @@ so a tracker create, delete or restore names only the tracker. A journal
 entry with no job is the one owned row that may have no owner, so it is announced as `journalEntry`
 (`UNOWNED_CHANGE_TABLE_OF`) and the renderer keeps those in a list of their own (sc-376). A moved entry
 is announced only by the list it joins, so re-reading a list drops its entries from every other one
-(`claimEntries`). The log and
+(`claimEntries`). Restoring a company also names the contacts, jobs and listings that point at it (`logUntouched`,
+sc-832): while it was deleted they read no company, so the renderer can't match them to it. A delete needs none,
+since what it holds still shows the company. The log and
 triggers are recreated after the migrations on every start, not in a migration, because a migration that
 rebuilds a table drops its triggers. No delete triggers: deletes are soft. Main batches announcements for 50ms
 with the watcher's folder changes into one `data:changed` (`main/app/changes.ts`).

@@ -15,6 +15,7 @@ import {
     DeleteApplicationTracker,
     RestoreApplicationTracker,
 } from '../../../src/main/handlers/applicationTrackerHandler'
+import { DeleteCompany, RestoreCompany } from '../../../src/main/handlers/companyHandler'
 import { DeleteContact, RestoreContact } from '../../../src/main/handlers/contactHandler'
 import { DeleteJobSearch } from '../../../src/main/handlers/jobSearchHandler'
 import type { DataChanges } from '../../../src/shared/dataChanges'
@@ -28,6 +29,7 @@ import {
     makeApplicationTrackerStatus,
     makeAward,
     makeCertification,
+    makeCompany,
     makeCompensation,
     makeCompensationItem,
     makeContact,
@@ -273,6 +275,40 @@ describe('a contact', () => {
                 applicationContact: [link.id],
             },
         ])
+    })
+})
+
+// The undo of a company delete: these read no company while it was gone (sc-832).
+describe('a company coming back', () => {
+    it('names the people, jobs and listings that show it, and no others', async () => {
+        const company = await makeCompany()
+        const other = await makeCompany()
+        const contact = await makeContact({ companyId: company.id })
+        const job = await makeWorkExperience({ companyId: company.id })
+        const listing = await makeJobListing({ companyId: company.id })
+        const viaAgency = await makeJobListing({ companyId: other.id, hirerId: company.id })
+        await makeContact({ companyId: other.id })
+        await makeContact({ companyId: company.id, objectDeleted: new Date().toISOString() })
+        await makeWorkExperience()
+        await makeJobListing({ companyId: other.id })
+        await DeleteCompany(company.id)
+
+        const [changes, ...more] = await announced(() => RestoreCompany(company.id))
+
+        expect(more).toEqual([])
+        expect({ ...changes, jobListing: changes?.jobListing?.toSorted() }).toEqual({
+            company: [company.id],
+            contact: [contact.id],
+            workExperience: [job.id],
+            jobListing: [listing.id, viaAgency.id].toSorted(),
+        })
+    })
+
+    it('names nothing when there was no delete to undo', async () => {
+        const company = await makeCompany()
+        await makeContact({ companyId: company.id })
+
+        expect(await announced(() => RestoreCompany(company.id))).toEqual([])
     })
 })
 

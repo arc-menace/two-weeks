@@ -1636,6 +1636,8 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   company, as company or as agency; an agency that would equal the application's own company is cleared.
   Left applications show no company. Undo on the grid brings the company back and moves its applications
   back.
+- CO-44: Undoing a company delete, or restoring the company with the CLI, shows it again at once on its contacts,
+  the work experiences there, references who work there and the applications left without it. (sc-832)
 - CO-36: A moved application's Office reads "Not specified" (LIST-10); undoing the delete moves it back
   with the office it had.
 - CO-26: With AI on (as COMP-LIST-11), the profile column starts with "Research with AI" ("Research
