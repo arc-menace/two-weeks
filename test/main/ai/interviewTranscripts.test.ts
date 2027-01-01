@@ -1,7 +1,7 @@
 // The open interview of a target comes from an index of the open transcripts, not a read of
 // the folder per lookup. These guard that the index says what the folder does.
 import { randomUUID } from 'node:crypto'
-import { mkdtemp } from 'node:fs/promises'
+import { mkdtemp, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { beforeEach, describe, expect, inject, it, vi } from 'vitest'
 import {
@@ -14,6 +14,15 @@ import {
 } from '../../../src/main/ai/interviewTranscripts'
 import { TranscriptFolder } from '../../../src/main/ai/transcriptFolder'
 import type { InterviewTarget } from '../../../src/shared/ai'
+
+// The real calls, which a test can make fail once.
+const disk = vi.hoisted(() => ({ readFile: vi.fn(), readdir: vi.fn() }))
+vi.mock('node:fs/promises', async (importOriginal) => {
+    const real = await importOriginal<typeof import('node:fs/promises')>()
+    disk.readFile.mockImplementation(real.readFile)
+    disk.readdir.mockImplementation(real.readdir)
+    return { ...real, ...disk }
+})
 
 const JOB: InterviewTarget = { kind: 'job', id: randomUUID() }
 const SCHOOL: InterviewTarget = { kind: 'education', id: randomUUID() }
@@ -38,20 +47,45 @@ const transcript = (
 
 const openId = async (target: InterviewTarget) => (await openTranscriptFor(target))?.id ?? null
 
-const newFolder = async () =>
-    initTranscripts(await mkdtemp(path.join(inject('testRunDir'), 'transcripts-')))
+async function newFolder() {
+    const dir = await mkdtemp(path.join(inject('testRunDir'), 'transcripts-'))
+    initTranscripts(dir)
+    return dir
+}
 
-beforeEach(newFolder)
+beforeEach(async () => void (await newFolder()))
 
 describe('the open interview of a target', () => {
     it('reads the folder once for any number of targets, asked together or later', async () => {
         const job = transcript(JOB)
         await writeTranscript(job)
         await writeTranscript(transcript(JOB, 'done'))
-        const readFolder = vi.spyOn(TranscriptFolder.prototype, 'all')
+        const readFolder = vi.spyOn(TranscriptFolder.prototype, 'scan')
 
         expect(await Promise.all([JOB, SCHOOL, NEW_JOB].map(openId))).toEqual([job.id, null, null])
         expect(await Promise.all([SCHOOL, JOB].map(openId))).toEqual([null, job.id])
+        expect(readFolder).toHaveBeenCalledTimes(1)
+    })
+
+    it.each(['readFile', 'readdir'] as const)(
+        'is found again once the disk gives what it refused the first time (%s)',
+        async (call) => {
+            const job = transcript(JOB)
+            await writeTranscript(job)
+            disk[call].mockRejectedValueOnce(Object.assign(new Error('locked'), { code: 'EBUSY' }))
+
+            expect(await openId(JOB)).toBeNull()
+            expect(await openId(JOB)).toBe(job.id)
+        },
+    )
+
+    it('reads the folder once when a file in it can never be used', async () => {
+        const dir = await newFolder()
+        await writeFile(path.join(dir, `${randomUUID()}.json`), 'not json')
+        const readFolder = vi.spyOn(TranscriptFolder.prototype, 'scan')
+
+        await openId(JOB)
+        await openId(JOB)
         expect(readFolder).toHaveBeenCalledTimes(1)
     })
 

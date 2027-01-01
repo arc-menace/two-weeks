@@ -78,16 +78,16 @@ export function initTranscripts(dir: string) {
 
 const isOpen = (t: InterviewTranscript) => t.state === 'open'
 
-/** Read from the folder once; lookups that arrive during the read share it. */
+/** Read from the folder once; lookups that arrive during the read share it. A read the disk refused part
+ *  of answers those only, so the next lookup tries again. */
 function openTargets() {
     const store = transcripts()
     if (!store.open) {
-        const reading = store.folder
-            .all()
-            .then((all) => new Map(all.filter(isOpen).map((t) => [t.id, t.target])))
+        const reading = store.folder.scan().then(({ found, complete }) => {
+            if (!complete && store.open === reading) store.open = null
+            return new Map(found.filter(isOpen).map((t) => [t.id, t.target]))
+        })
         store.open = reading
-        // A failed read is tried again by the next lookup.
-        reading.catch(() => store.open === reading && (store.open = null))
     }
     return store.open
 }
