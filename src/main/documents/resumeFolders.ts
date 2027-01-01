@@ -226,7 +226,10 @@ function isFolder(folder: string) {
 
 /** Watches every resume folder, closing the watchers of folders no longer in the list. */
 export async function WatchResumeFolder() {
-    const { options, watchers } = documentStore()
+    const store = documentStore()
+    const { options, watchers } = store
+    // Called when the folder list changes: a walk that read the old list takes no more callers.
+    store.scan = null
     const { onChanges } = options
     if (!onChanges) return
     await watchers.watch(ResumeRoots, {

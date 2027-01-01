@@ -93,7 +93,7 @@ async function documentStamp(absolute: string): Promise<FileStamp | null> {
     return { ...stampOf(info), inner: inner.sort().join('\n') }
 }
 
-const stampOf = (info: { mtimeMs: number; size: number; ino: number; dev: number }) => ({
+export const stampOf = (info: { mtimeMs: number; size: number; ino: number; dev: number }) => ({
     mtimeMs: info.mtimeMs,
     size: info.size,
     ino: info.ino,
