@@ -61,7 +61,7 @@ const props = defineProps<{
     entranceTiming?: Partial<LogoEntrance>
     loader?: Partial<SplashLoader>
 }>()
-const emit = defineEmits<{ finished: [] }>()
+const emit = defineEmits<{ finished: []; revealed: [] }>()
 
 const bar = computed(() => ({ ...SPLASH_LOADER, ...props.loader }))
 
@@ -85,6 +85,8 @@ function maybeFinish() {
 
 function onAnimationDone() {
     animationDone.value = true
+    // The logo only holds still from here, so the caller's background work can't stutter it
+    emit('revealed')
     settleTimer = setTimeout(() => {
         settled.value = true
         maybeFinish()

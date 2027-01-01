@@ -93,9 +93,12 @@ dated on or after the computed day blocks a rewrite until new activity moves the
 
 **Status icons are a folder, not a list.** `composables/icons.ts` reads `src/assets/icons/*.svg` through
 `virtual:icons` (`config/iconsModule.mts`), one module of markup: an eager glob was ~2,000 dev requests that
-held the window back ~40s. The plugin rejects a root `<svg>` with anything but `viewBox`. The stored
-value is a basename validated as `[a-z0-9-]{1,64}` and resolved by lookup; colors are validated `#rrggbb`
-because they go into a style attribute.
+held the window back ~40s. A component is made on an icon's first lookup and kept, not 2,002 at import, since
+the module is in the entry chunk and runs before first paint. The data stays an object literal: as
+`JSON.parse` of a string it read about 2 ms faster (4 against 6 in Node's V8), not worth an escaping layer.
+The plugin rejects a root `<svg>` with anything but `viewBox`. The stored value is a basename validated as
+`[a-z0-9-]{1,64}` and resolved by lookup; colors are validated `#rrggbb` because they go into a style
+attribute.
 
 **Timeline order is a stored `position`, kept in date order by the writes.** A computed sort can't put an
 undated or dragged step at a chosen spot among dated ones, so the handlers give the placed step a fractional

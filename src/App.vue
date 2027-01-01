@@ -63,6 +63,7 @@
             <SplashScreen
                 v-else-if="startup !== 'ready'"
                 :ready="startup === 'revealing'"
+                @revealed="logoRevealed = true"
                 @finished="startup = 'ready'"
             />
             <RouterView v-else />
@@ -79,6 +80,7 @@ import { defineAsyncComponent, onMounted, onUnmounted, ref, useTemplateRef, watc
 import { useEffectiveDark } from './composables/theme'
 import { isMac, useMacFullScreen } from './composables/macFullScreen'
 import { useAiTraceCollector } from './composables/aiTrace'
+import { prefetchAfterStartup, type StartupPhase } from './composables/startupPrefetch'
 import { useUserStore } from './store/user'
 import { useAppStore } from './store/app'
 import { prefetchPages, router } from './router'
@@ -103,7 +105,7 @@ const isDark = useEffectiveDark()
 // SplashScreen's `finished` swaps it out for the real UI.
 const userStore = useUserStore()
 const appStore = useAppStore()
-const startup = ref<'loading' | 'revealing' | 'ready' | 'failed'>('loading')
+const startup = ref<StartupPhase>('loading')
 
 onMounted(async () => {
     try {
@@ -123,12 +125,8 @@ onMounted(async () => {
     startup.value = 'revealing'
 })
 
-// Once the splash is gone, so the downloads don't compete with the first paint.
-watch(
-    () => startup.value === 'ready',
-    (isReady) => isReady && prefetchPages(),
-    { once: true },
-)
+const logoRevealed = ref(false)
+prefetchAfterStartup(startup, logoRevealed, prefetchPages)
 
 // The drag strip swallows its own clicks, so dragging the window is replayed
 // as a click on it so menus that close on an outside click still do.
