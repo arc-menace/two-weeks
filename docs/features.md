@@ -1282,7 +1282,7 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   "Mail" and "Online", with "For the work search report. Left blank, steps with a link count as Online."
   under it: an Applied step on a listing with a link, or a step at a link. The work search report prints
   it (HOME-47).
-- TL-32: The selected step's panel shows its time range ("10:00 AM – 11:00 AM", one hour when no
+- TL-32: The selected step's panel shows its time range ("10:00 – 11:00 AM", one hour when no
   duration is set) after the date when it has a time, and its location under the title, as a link
   when it is a web address, with or without http:// or https:// ("zoom.us/j/123").
 - TL-33: A dated step's panel has "Add to calendar", which sends it to the default calendar (SET-51),

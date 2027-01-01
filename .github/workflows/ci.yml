@@ -80,3 +80,38 @@ jobs:
                   name: e2e-results
                   path: .e2e-results
                   include-hidden-files: true
+
+    # What only packaging can break: the asar, the database's native module, fuses and installers (docs/testing.md, "Packaged build").
+    # Unsigned and Linux only; the release workflow builds every OS.
+    package:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+            - name: Install
+              run: npm ci
+            - name: Cache pandoc, typst and Node
+              uses: actions/cache@v6
+              with:
+                  path: vendor
+                  key: render-tools-${{ runner.os }}-${{ hashFiles('scripts/fetch-tools.ts') }}
+            - name: Fetch pandoc, typst and Node
+              run: npm run tools:fetch
+            - name: Install rpmbuild
+              run: sudo apt-get update && sudo apt-get install -y rpm
+            - name: Make
+              run: npm run make
+            - name: Allow the Chromium sandbox
+              run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+            - name: Start the packaged app
+              run: xvfb-run -a npm run test:packaged
+            - name: Keep the logs of a failure
+              if: failure()
+              uses: actions/upload-artifact@v7
+              with:
+                  name: packaged-results
+                  path: .e2e-results
+                  include-hidden-files: true
