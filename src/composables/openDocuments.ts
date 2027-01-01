@@ -62,6 +62,8 @@ export function useOpenDocuments(
     const docs = reactive<OpenDocument[]>([])
     /** Each model's saved style schema; by model, so a rename keeps it. Null until read. */
     const schemas = new WeakMap<Monaco.editor.ITextModel, StyleSchema | null>()
+    /** Each model's renders in flight; not reactive, since the page shows only none against some. */
+    const inFlight = new WeakMap<Monaco.editor.ITextModel, number>()
     let monacoApi: typeof Monaco | null = null
 
     const markAll = (model: Monaco.editor.ITextModel) => {
@@ -148,7 +150,13 @@ export function useOpenDocuments(
         const finished = () => {
             doc.outOfDate = doc.model.isDisposed() || previewSource(doc) !== text
         }
-        doc.renderState = transition.renderStarted(doc.renderState)
+        const { model } = doc
+        const count = (by: 1 | -1) => {
+            const pending = (inFlight.get(model) ?? 0) + by
+            inFlight.set(model, pending)
+            doc.renderState = transition.renderState(pending)
+        }
+        count(1)
         api.renderDocument(doc.path, text, force)
             .then((result) => {
                 if (!result) return
@@ -164,9 +172,7 @@ export function useOpenDocuments(
                     lastGood: doc.render?.ok ? doc.render : (doc.render?.lastGood ?? null),
                 }
             })
-            .finally(() => {
-                doc.renderState = transition.renderSettled(doc.renderState)
-            })
+            .finally(() => count(-1))
     }
 
     const previewSource = (doc: OpenDocument) => doc.previewText ?? doc.model.getValue()

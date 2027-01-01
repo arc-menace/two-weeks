@@ -138,7 +138,7 @@
                                     :title="applicationName(card.tracker)"
                                     :company="companyOf(card.tracker)"
                                     :document-count="card.tracker.documents.length"
-                                    :status="statusOf(card.tracker)"
+                                    :status="card.status"
                                     :expanded="isExpanded(card.tracker.id)"
                                     :depth="depth"
                                     :disabled="busy"
@@ -346,13 +346,14 @@
 // things into folders through the folder store.
 import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
 import {
+    applicationCards,
     applicationName,
     folderKey,
     indent,
-    navigatorCards,
     navigatorTemplates,
     navigatorTree,
     otherDocuments,
+    shownCards,
     treeKeys,
     useNavigatorView,
     type CollapseKey,
@@ -369,7 +370,6 @@ import type {
     ApplicationTracker,
     NavigatorFolder,
 } from '../../models'
-import { currentStatus } from '../../shared/applicationStatus'
 import {
     templateName,
     type DocumentEntry,
@@ -389,6 +389,7 @@ import {
     type DropTarget,
     type MovingItem,
 } from '../../composables/navigatorMoves'
+import { useNow } from '../../composables/now'
 import { useUserStore } from '../../store/user'
 import { useApplicationStore } from '../../store/applications'
 import { useCompanyStore } from '../../store/companies'
@@ -524,22 +525,33 @@ const templates = computed(() => navigatorTemplates(entries.value))
 const activeJobSearchId = computed(() => jobSearchStore.activeJobSearchId)
 // From the entries prop rather than the document store's, so the list and the links agree.
 const links = computed(() => documentLinks(entries.value, applicationStore.applicationTrackers))
-const cards = computed(() =>
-    navigatorCards(applicationStore.activeApplicationTrackers, links.value, view, {
+const now = useNow()
+// Apart from `cards`, so a search keystroke or a new sort only filters and orders these.
+const allCards = computed(() =>
+    applicationCards(applicationStore.activeApplicationTrackers, links.value, {
         autoComplete: userStore.autoCompleteStatuses,
-        now: new Date(),
+        now: now.value,
     }),
 )
-// By application, since only files on the same one are told apart.
-const attached = computed(
-    () => new Map(cards.value.flatMap((c) => [...attachedLabels(c.tracker.documents)])),
-)
-const notesOf = (link: ApplicationDocument | null) =>
-    link
-        ? [attached.value.get(link.id), link.sentAt && sentLabel(link.sentAt)].filter(
-              (n) => n != null,
-          )
-        : []
+const cards = computed(() => shownCards(allCards.value, view))
+// One list per link, so a row's `notes` prop is the same array from render to render.
+const notes = computed(() => {
+    const byLink = new Map<string, string[]>()
+    for (const tracker of applicationStore.activeApplicationTrackers) {
+        // By application, since only files on the same one are told apart.
+        const attached = attachedLabels(tracker.documents)
+        for (const link of tracker.documents)
+            byLink.set(
+                link.id,
+                [attached.get(link.id), link.sentAt && sentLabel(link.sentAt)].filter(
+                    (n) => n != null,
+                ),
+            )
+    }
+    return byLink
+})
+const NO_NOTES: string[] = []
+const notesOf = (link: ApplicationDocument | null) => (link && notes.value.get(link.id)) ?? NO_NOTES
 const others = computed(() => otherDocuments(entries.value, links.value, view))
 
 const appFolders = computed(() =>
@@ -640,8 +652,6 @@ const questionCount = (q: ApplicationQuestion) =>
     countAgainstLimit(q.answer, q.characterLimit, true)
 
 const companyOf = (t: ApplicationTracker) => companyStore.companyOf(t.jobListing.company)
-const statusOf = (t: ApplicationTracker) =>
-    currentStatus(t.statuses, userStore.autoCompleteStatuses, new Date())
 
 function openItem(item: { entry: DocumentEntry | null; link: ApplicationDocument | null }) {
     if (item.entry) emit('open', item.entry)

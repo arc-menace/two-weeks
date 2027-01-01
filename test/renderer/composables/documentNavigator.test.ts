@@ -4,14 +4,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import type { ApplicationDocument, ApplicationTracker, NavigatorFolder } from '../../../src/models'
 import {
+    applicationCards,
     matchesQuery,
-    navigatorCards,
     navigatorItems,
     navigatorRank,
     navigatorTemplates,
     otherDocuments,
     navigatorTree,
     parseNavigatorView,
+    shownCards,
     treeKeys,
     type NavigatorSort,
     type NavigatorView,
@@ -286,6 +287,14 @@ describe('navigatorRank', () => {
     })
 })
 
+// The navigator's two steps together: every card, then the ones the view shows.
+const navigatorCards = (
+    trackers: ApplicationTracker[],
+    links: ReturnType<typeof documentLinks>,
+    view: Parameters<typeof shownCards>[1],
+    options: Parameters<typeof applicationCards>[2],
+) => shownCards(applicationCards(trackers, links, options), view)
+
 describe('navigatorCards', () => {
     const options = { autoComplete: true, now }
     const view = (overrides: Partial<NavigatorView> = {}) => ({
@@ -417,6 +426,27 @@ describe('navigatorCards', () => {
             navigatorCards([t], documentLinks([first, copy], [t]), view(), options)[0].items[0]
                 .entry,
         ).toBe(first)
+    })
+
+    it("carries the application's current status, which the rank is read from", () => {
+        const applied = tracker({ status: 'applied' })
+        const cards = applicationCards([applied, tracker()], documentLinks([], []), options)
+        expect(cards.map((c) => c.status)).toEqual([applied.statuses[0], null])
+    })
+
+    it('makes a card for every application in the order given, whatever the view hides', () => {
+        const all = [tracker({ title: 'B', status: 'rejected' }), tracker({ title: 'A' })]
+        expect(titles(applicationCards(all, documentLinks([], []), options))).toEqual(['B', 'A'])
+    })
+
+    it('filters and sorts the cards it is given, without making them again or reordering them', () => {
+        const all = [tracker({ title: 'B' }), tracker({ title: 'A' }), tracker({ title: 'C' })]
+        const cards = applicationCards(all, documentLinks([], []), options)
+        const [match, ...rest] = shownCards(cards, view({ query: 'b' }))
+        expect(match).toBe(cards[0])
+        expect(rest).toEqual([])
+        expect(titles(shownCards(cards, view({ sort: 'name-desc' })))).toEqual(['C', 'B', 'A'])
+        expect(titles(cards)).toEqual(['B', 'A', 'C'])
     })
 })
 

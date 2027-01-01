@@ -35,6 +35,27 @@ describe('parseFrontMatter', () => {
         })
     })
 
+    it('gives the same object for the same block, so an edit below it changes nothing downstream', () => {
+        const block = '---\nid: abc\nlinks:\n  - a.example\n---\n'
+        const front = parseFrontMatter(`${block}\n# Hi`)
+        expect(parseFrontMatter(`${block}\n# Hi there`)).toBe(front)
+        expect(parseFrontMatter(`${block}\n# Hi`)).toBe(front)
+        expect(parseFrontMatter('# Hi')).toBe(parseFrontMatter('# Hi there'))
+    })
+
+    it('reads a changed block again', () => {
+        const front = parseFrontMatter('---\nid: abc\n---\n# Hi')
+        const next = parseFrontMatter('---\nid: abd\n---\n# Hi')
+        expect(next).not.toBe(front)
+        expect([front.id, next.id]).toEqual(['abc', 'abd'])
+    })
+
+    it('still reads a block right after many others were read', () => {
+        const first = parseFrontMatter('---\nid: first\n---\n')
+        for (let i = 0; i < 40; i++) parseFrontMatter(`---\nid: other-${i}\n---\n`)
+        expect(parseFrontMatter('---\nid: first\n---\n')).toEqual(first)
+    })
+
     it('reads an unknown kind as a resume', () => {
         expect(parseFrontMatter('---\nkind: poem\n---\n').kind).toBe('resume')
     })

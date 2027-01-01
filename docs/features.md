@@ -2243,6 +2243,9 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   restarts (per machine).
 - RES-383: At any pane size the preview settles on one page size, never flickering between having scrollbars
   and not. At 100%, a one-page PDF that fits the pane shows none, and "Fit page" shows none for one page.
+- RES-403: Switching to another tab of the pane and back shows a PDF tab as it was left: the same pages at
+  the same scroll position, with no smaller pages showing first. A render that finishes while the tab is
+  behind another is drawn when the tab shows again, at that scroll position.
 - RES-376: Ctrl+scroll over the preview (⌘+scroll or a pinch on macOS) zooms it in or out from the fit,
   between 25% and 400%, keeping the spot under the pointer in place, instead of zooming the window.
   Before "Fit width" are "Zoom out" and "Zoom in" buttons (tooltips "Zoom out" / "Zoom in") with the

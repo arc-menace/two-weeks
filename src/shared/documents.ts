@@ -191,20 +191,35 @@ export type FrontMatter = {
     data: Record<string, unknown> | null
 }
 
+const NO_BLOCK = {
+    error: null,
+    errorLine: null,
+    id: null,
+    kind: 'resume',
+    template: null,
+    templateName: null,
+    data: null,
+} as const
+const NO_FRONT_MATTER: FrontMatter = { present: false, ...NO_BLOCK }
+
+/** The latest blocks read, by their text: the editor asks several times per keystroke, mostly in the body. */
+const parsed = new Map<string, FrontMatter>()
+const MAX_PARSED = 16
+
+/** The same object for the same block, shared by every caller, so read it and never change it. */
 export function parseFrontMatter(content: string): FrontMatter {
     const match = FRONT_MATTER.exec(content)
-    const none = {
-        error: null,
-        errorLine: null,
-        id: null,
-        kind: 'resume',
-        template: null,
-        templateName: null,
-        data: null,
-    } as const
-    if (!match) return { present: false, ...none }
+    if (!match) return NO_FRONT_MATTER
+    const block = match[0]
+    let front = parsed.get(block)
+    if (front) return front
+    front = parseBlock(match[2] ?? '')
+    if (parsed.size >= MAX_PARSED) parsed.delete(parsed.keys().next().value!)
+    parsed.set(block, front)
+    return front
+}
 
-    const yaml = match[2] ?? ''
+function parseBlock(yaml: string): FrontMatter {
     const doc = parseDocument(yaml)
     const firstError = doc.errors[0]
     if (firstError) {
@@ -214,7 +229,7 @@ export function parseFrontMatter(content: string): FrontMatter {
             .replace(/ at line \d+, column \d+:?$/, '')
         // An error found at the end of the block points past it; the closing --- is the nearest line.
         const yamlLine = Math.min(firstError.linePos?.[0].line ?? 1, yaml.split('\n').length + 1)
-        return { present: true, ...none, error: message, errorLine: yamlLine + 1 }
+        return { present: true, ...NO_BLOCK, error: message, errorLine: yamlLine + 1 }
     }
 
     const value: unknown = doc.toJS()

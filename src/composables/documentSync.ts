@@ -71,17 +71,11 @@ export function tookTheirs(sync: Sync): Sync {
     return sync.kind === 'conflict' ? CLEAN : sync
 }
 
-/** Main supersedes renders, so several can be in flight; `pending` counts them. */
-export type RenderState = { kind: 'idle' } | { kind: 'rendering'; pending: number }
+/** One object per kind, so a render started or settled while others run changes nothing a page reads. */
+export type RenderState = { kind: 'idle' } | { kind: 'rendering' }
 
 export const IDLE: RenderState = { kind: 'idle' }
+const RENDERING: RenderState = { kind: 'rendering' }
 
-export function renderStarted(state: RenderState): RenderState {
-    return { kind: 'rendering', pending: (state.kind === 'rendering' ? state.pending : 0) + 1 }
-}
-
-export function renderSettled(state: RenderState): RenderState {
-    return state.kind === 'rendering' && state.pending > 1
-        ? { kind: 'rendering', pending: state.pending - 1 }
-        : IDLE
-}
+/** Main supersedes renders, so several can be in flight; `pending` counts them. */
+export const renderState = (pending: number): RenderState => (pending > 0 ? RENDERING : IDLE)

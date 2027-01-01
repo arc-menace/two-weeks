@@ -2,8 +2,9 @@
 // cached PDF of an unchanged document.
 import { rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { initRenderService, RenderDocument } from '../../../src/main/render/renderDocument'
+import { inputsStamp } from '../../../src/main/render/renderStamp'
 import {
     FAKE,
     TEMPLATES,
@@ -17,6 +18,28 @@ import {
     tree,
     setupRenderTests,
 } from './renderHarness'
+
+// Every disk call passes through here, so a test can say a step made none.
+const disk = vi.hoisted(() => ({
+    calls: 0,
+    onCall: null as ((name: string) => void) | null,
+}))
+vi.mock('node:fs/promises', async (importOriginal) => {
+    const real = await importOriginal<Record<string, unknown>>()
+    const counted = Object.fromEntries(
+        Object.entries(real).map(([name, value]) => [
+            name,
+            typeof value === 'function'
+                ? (...args: unknown[]) => {
+                      disk.calls++
+                      disk.onCall?.(name)
+                      return (value as (...args: unknown[]) => unknown)(...args)
+                  }
+                : value,
+        ]),
+    )
+    return { ...counted, default: counted }
+})
 
 setupRenderTests()
 
@@ -123,5 +146,59 @@ describe('reusing the cached PDF', () => {
         await scenario({ typst: { exit: 1, stderr: 'error: boom' } })
         await RenderDocument('r', doc('a', 'broken'))
         expect(await RenderDocument('r', doc('a'))).toMatchObject({ ok: true, cached: true })
+    })
+})
+
+describe('a call that replaces a waiting one, as each keystroke does', () => {
+    afterEach(() => {
+        vi.useRealTimers()
+        disk.onCall = null
+    })
+
+    /** Until a call's debounce timer is set. */
+    const waiting = async () => {
+        while (!vi.getTimerCount()) await new Promise(setImmediate)
+    }
+
+    it('reads no files until the debounce ends, then reuses an unchanged render', async () => {
+        await RenderDocument('r', doc('a'))
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+        const edited = RenderDocument('r', doc('a', 'edited'))
+        await waiting()
+        disk.calls = 0
+        // Back to the rendered text, as an undo does.
+        const undone = RenderDocument('r', doc('a'))
+        expect(await edited).toBeNull()
+        await new Promise(setImmediate)
+        expect(disk.calls).toBe(0)
+
+        await vi.advanceTimersByTimeAsync(20)
+        expect(await undone).toMatchObject({ ok: true, cached: true, pdfPath: pdfFor('r') })
+        expect((await runs()).filter((r) => r.tool === 'pandoc')).toHaveLength(1)
+    })
+
+    it('renders after the debounce when the text is new', async () => {
+        await RenderDocument('r', doc('a'))
+        const results = await Promise.all([
+            RenderDocument('r', doc('a', 'one')),
+            RenderDocument('r', doc('a', 'two')),
+        ])
+        expect(results[0]).toBeNull()
+        expect(results[1]).toMatchObject({ ok: true })
+        expect(results[1]).not.toHaveProperty('cached')
+    })
+
+    it('stops reading for its stamp once it is replaced', async () => {
+        await tree(path.join(folder, 'r'), { 'a.png': '', 'b.png': '', 'c.png': '' })
+        const replaced = new AbortController()
+        const stamped: string[] = []
+        disk.onCall = (name) => {
+            if (name !== 'lstat') return
+            stamped.push(name)
+            replaced.abort()
+        }
+        const inputs = { source: '', folder: path.join(folder, 'r'), fonts: [], files: [] }
+        expect(await inputsStamp({ ...inputs, signal: replaced.signal })).toBeNull()
+        expect(stamped).toHaveLength(1)
     })
 })
