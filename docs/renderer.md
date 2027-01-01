@@ -80,6 +80,12 @@ IPC write inside each user, settings and job search store action, so a new secti
 no wiring. Writes from other pages count too; harmless, since only Settings shows the line. It is the one setup
 store, for the timer rule in `docs/testing.md` (sc-728).
 
+**A write with no error line of its own goes through `showIfFailed`** (`composables/failureNotice.ts`, sc-184),
+and `FailureNotice.vue` in `App.vue` shows why it failed. A form or dialog keeps its own error beside the button
+(`useBusy`). Settings has some thirty controls that write as they change, so a line per control was the
+alternative. Showing every unhandled rejection was another, but most are background reads nobody asked for;
+those stay in `crashReports.ts`.
+
 **`updateUser` and `updateDeviceSettings` send only the fields they change, and show them at once**
 (`store/singletonWrites.ts`, sc-537). Main sets only those columns, so a CLI or other-window write landing
 between this window's read and its send survives, which no queue of one window's own writes could promise; a
@@ -310,9 +316,26 @@ silently; a Save choice would have to validate and create an item that doesn't e
 close at once. It handles the Escape key rather than the dialog's `cancel`: Chromium lets a page refuse
 a close request only once per user activation, so a second Escape after "Keep editing" would close it.
 
+**A page's open forms register themselves, and the page asks once about all of them**
+(`composables/unsavedEdits.ts`, sc-185). The Journal has a dozen independent forms, so the page passing refs
+down, or a prompt per form, would grow with each one. `useDraftEditor` registers its users; `useListEditor`'s
+call `askBeforeLeaving`, since only they know how their form saves. Only Company, Journal and Settings ask;
+the applications page has its own rule per tab. An interview that is still going doesn't count, since its
+transcript brings it back, but an unsent answer and an open draft edit do. Save refuses an unsent answer:
+sending it would start an AI turn the page is about to stop, and the transcript has no place to keep it. A
+draft edit saves before the other forms, as a new item's Save ends the interview it goes to. A new item's form
+counts only what was typed after the last reply (`watchKeptForm`). Once it has filled the form it counts,
+because edits to the form from there are on no disk.
+Every form is checked before any is saved. The Journal's job cards hold their layout while a form in them is open
+(`useOpenFormsInside`): moving a job to another card mounts its forms again and would lose what is typed in them.
+A failed save on the way out is shown by `FailureNotice.vue`, as the form may be in a collapsed section.
+Closing the window asks only about documents: an application's edits aren't covered there either.
+
 **Changes from outside a page go through `composables/leaveGuard.ts`.** The page on screen registers one
 guard (the applications page registers its prompt over every dirty tab), and the sidebar's job search switch awaits it.
-Route changes still use `onBeforeRouteLeave`. The sidebar's collapsed state is per machine, in localStorage.
+Route changes still use `onBeforeRouteLeave`. Company, Journal and Settings register only the route guard: a job
+search switch leaves their forms as they are. A language pick reloads the window, which skips the route guard, so
+Settings hands `LanguageSetting` its question. The sidebar's collapsed state is per machine, in localStorage.
 
 **Popovers share one motion, `.tw-pop` in `index.css`.** It is CSS on the native popover (`@starting-style`,
 `transition-behavior: allow-discrete`), so openers and light dismiss need no script. A closing popover stays drawn for

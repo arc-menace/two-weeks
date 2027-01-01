@@ -504,12 +504,17 @@ some templates keep the contact line; the profile is then filled by hand.
   only at Save would mean closing it and paying for the read again.
 - An unfinished interview holds the import the same way, but often comes back from disk with nothing open
   on the page, so the dialog names it and offers Continue and Discard itself (sc-787). Letting the import
-  through and having the interview catch up was the alternative: its working copy is the whole job as the
-  model saw it, with no rebase, and the model would have to be told what changed. Continue closes the
+  through and having the interview catch up was the alternative: Save would rebase (sc-742), but the model
+  would go on asking about the job as it was unless told what changed. Continue closes the
   import rather than stacking on it, since a refused interview save shows its error on the page.
 - Gap: the whole journal is sent, with no cap; a very large one makes a slow, costly read.
-- Gap: a job's interview open across the import's undo saves the job and its entries whole, as the
-  interview saw them, so its Save puts the import's values back; it has no rebase (sc-724 left it).
+- An interview left open across an undo doesn't write back what the undo removed (sc-742): Save lays only
+  what the interview changed over the rows as they are then (`shared/interviewRebase.ts`, every kind of
+  saved item), as journal forms do. The transcript keeps the copy it started from to compare with. One
+  kept by beta 9 or earlier has none, so it saves whole as before. Dropping the interview on undo was the
+  alternative, and loses the conversation. A text field the interview rewrote is its text in full, so
+  imported wording it built on stays in that field. Lists merge by item: unchanged items pair up first, then
+  metrics by label, so two metrics with one label stay two.
 
 **The resume chat keeps the document in the renderer and edits a copy of it in main** (sc-292,
 `resumeChat.ts`, `resumeChatEdits.ts`, `composables/resumeChat.ts`). The buffer is a Monaco model with

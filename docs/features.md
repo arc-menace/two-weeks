@@ -127,6 +127,16 @@ UI text is quoted as it appears on screen, with the app's curly quotes written a
   light tint for a colored one ("Tailor", "Interview me", "Accept"). Bare text is for "Cancel", "Close", "Back",
   "Later", "Not now" and "Dismiss", and for another answer in the same row as a bare "Cancel" or "Later", like
   "Retry" when mapping a shortcut or "Discard" in "Save your changes?". Icon-only buttons have no fill.
+- APP-29: (sc-184) A change that saves as it is made and can't be saved shows a notice at the bottom of the
+  window, "Your change wasn't saved: <why>", until its "Close" button is clicked or another failure replaces
+  it. A switch or picker goes back to what is saved. This covers Settings, the theme (and its button in
+  onboarding), the language (the page doesn't reload), switching the job search in the sidebar, a task's
+  model and thinking pickers, "Add to dictionary", a company research job's Cancel and Dismiss, and opening
+  an application from a company ("The application didn't open: <why>"), a document folder's changes and
+  moves, a skill's years on a tag, the chat's settings, and a question's typing that
+  can't be saved as its editor closes (a failed save is tried once more then).
+  Over an open dialog the notice shows, but its Close works only once the dialog shuts. Forms with a Save
+  button show the error beside it instead.
 
 ### Sidebar
 
@@ -1743,6 +1753,11 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   it; Reload drops them." with "Reload", which drops the edits. Save writes only the fields the user
   changed. The location modal and the contact modal ("Edit location", an existing contact) do the same;
   a new one isn't affected.
+- CO-45: (sc-185) Leaving the company's page with unsaved edits, for another page, another company or one of its
+  applications, asks "Save your changes?" ("“<name>” has edits that have not been saved.") with Cancel,
+  Discard, Save and "Don't ask again, always save", as APPS-TAB-20. Cancel stays with the edits. A save
+  that fails, or can't go (no name, a bad rating), stays too, and a notice at the bottom of the window
+  reads "Your change wasn't saved: <why>". Switching the job search in the sidebar doesn't ask.
 
 ## Journal
 
@@ -1764,6 +1779,22 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   A profile link row and a key metric row are removed with a red trash button. "Edit profile" and
   "Edit notes" in the section headers are pencil buttons named by those labels.
 - JRN-5: The page heading is "Career Journal", with no subtitle under it.
+- JRN-6: (sc-185) Leaving the page with a form changed (any section's, in an edit or a new item) asks "Save your
+  changes?" ("This page has edits that have not been saved."), once for all of them, as CO-45. Save saves
+  each. If a form isn't ready to save (a
+  highlight with no title, say) none is saved; if a save is refused the rest stay open. Either way the
+  notice gives the reason. A form opened but not
+  changed doesn't ask. A new experience, education or award an interview filled counts as changed, with
+  its highlights; Discard drops it with its conversation, as Cancel does. An interview not yet saved to
+  its form doesn't ask, since it comes back (JRN-AI-19), unless JRN-AI-43 applies. If the card was typed in
+  since the interview's last reply it asks even with SET-5 on, without "Don't ask again", adding "Saving ends
+  the interview, and answers it hasn't put in the form yet stay only in its history."; Discard drops only the
+  typing. After "Discard interview" the card's text counts as unsaved again.
+- JRN-7: (sc-185) While a form is open on any job card (a job, a highlight, a reference), or a job's interview
+  has an unsent answer or an edit open in its draft panel, a job saved with a new company or dates stays on
+  the card it was on, with its new company beside its title if the card has another job, and a new job gets
+  its own card at the top. They regroup once those are closed or cleared, so a half-typed highlight survives
+  its job's Save.
 
 ### Profile
 
@@ -2123,6 +2154,18 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
 - JRN-AI-41: The draft panel and the chat open at half the width each, split by a handle named
   "Resize the draft and the conversation". Dragging it or its arrow keys resize them, neither below
   320px; double-clicking it puts them back at half each. Long words in either wrap rather than widen it.
+- JRN-AI-42: (sc-742) Saving an interview on a saved job, education, award or "Outside work" writes only what
+  the interview changed. Fields and highlights it left alone keep what an undo, an edit or the CLI
+  gave them while it was open, and a tag or metric removed meanwhile doesn't come back. One added or
+  changed meanwhile stays, in its place, unless the interview changed that same metric. If the start from
+  one and the end from the other would be the wrong way round, both months are the interview's. An interview
+  begun in beta 9 or earlier still saves everything it holds.
+- JRN-AI-43: (sc-185) Leaving the Journal with text in an interview's answer box that wasn't sent, or an edit open
+  in its draft panel and changed, asks "Save your changes?" as in JRN-6, also with the dialog hidden. Save
+  keeps the draft edit in the interview, as the edit's own Save does. It never sends an answer: the page stays,
+  nothing is saved and the notice says "“Interview: <title>” has an answer you haven't sent. Send it or clear it
+  first.", so an unsent answer asks even with SET-5 on. Discard drops both and keeps the interview. A blank
+  answer, an edit that changed nothing and text left from an interview since saved or discarded don't ask.
 
 ### Import from resume
 
@@ -3523,7 +3566,7 @@ All controls write immediately unless they have their own Save.
 - SET-4: "Complete timeline events automatically": a step counts as happened once its date passes.
   Steps the user marked keep their marking.
 - SET-5: "Save edits without asking": leaving or closing an application with unsaved edits
-  saves them.
+  saves them. So does leaving a company, the Journal or Settings (sc-185).
 - SET-6: "AI features" heads the AI group, with its switch on the heading line. Off hides every AI tool.
   The group's settings slide open and shut with the switch, like SET-29.
 - SET-7: Application statuses: each row shows color/icon, name and what it counts as, with Edit
@@ -3533,6 +3576,11 @@ All controls write immediately unless they have their own Save.
   0.12 s, then its form (or the row) in over 0.2 s while the box eases to its new height. "New job search"
   and "Add rule" trade places with their forms the same way, and "Add status" slides its form open and
   shut. With reduced motion the height changes at once.
+- SET-138: (sc-185) Leaving Settings with a job search, a status or a pros and cons rule being added or edited and
+  changed asks "Save your changes?", as JRN-6. Fields that save as they change don't ask, nor does a local
+  AI server address typed without "Connect".
+- SET-139: (sc-185) Picking a language (SET-110) with a form of SET-138 changed asks the same before it is saved.
+  Cancel keeps the language and the form as they were; Save and Discard settle the form, then the window reloads.
 - SET-8: While typing a status name, "Counts as" follows a guess from the name until the user picks
   one.
 - SET-9: "Reset to defaults" asks "Replace all statuses with the defaults?". Defaults: Saved, Applied,

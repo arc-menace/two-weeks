@@ -150,6 +150,7 @@ import { removeRowById } from '../../composables/deleteFocus'
 import { useListEditor } from '../../composables/listEditor'
 import { noUndo } from '../../composables/undo'
 import { contactFullName, type Contact, type WorkExperience } from '../../models'
+import { t } from '../../i18n'
 import { useJournalStore } from '../../store/journal'
 import AppButton from '../ui/AppButton.vue'
 
@@ -173,6 +174,7 @@ const {
     cancel,
     submitAdd,
     submitEdit,
+    askBeforeLeaving,
 } = useListEditor<{ contactId: string | null; relationship: string }, string>({
     editDraftOf: (id) => {
         const link = props.experience.references.find((r) => r.id === id)
@@ -228,6 +230,14 @@ async function saveRelationship() {
         }),
     )
 }
+
+askBeforeLeaving(
+    () => (addDraft.value ? add() : saveRelationship()),
+    () =>
+        addDraft.value && !addDraft.value.contactId
+            ? t('composables.unsavedEdits.checkForm')
+            : null,
+)
 
 const root = useTemplateRef<HTMLElement>('root')
 

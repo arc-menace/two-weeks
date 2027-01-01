@@ -368,6 +368,8 @@ import {
 } from '../../composables/documentNavigator'
 import { afterFade } from '../../composables/afterFade'
 import { focusRow, neighbourFocus, removeRow } from '../../composables/deleteFocus'
+import { showFailure } from '../../composables/failureNotice'
+import { ipcErrorMessage } from '../../composables/ipcError'
 import { documentLinks } from '../../composables/documentLinks'
 import { useSectionFold } from '../../composables/sectionFold'
 import { t, type MessageKey } from '../../i18n'
@@ -840,7 +842,10 @@ watch(coloring, (folder) => {
     if (folder && !colorDialog.value?.open) colorDialog.value?.showModal()
     else if (!folder && colorDialog.value?.open) colorDialog.value.close()
 })
-const folderError = (err: unknown) => console.error('[navigator] folder change failed:', err)
+function folderError(err: unknown) {
+    console.error('[navigator] folder change failed:', err)
+    showFailure(ipcErrorMessage(err))
+}
 
 async function newFolder(section: NavigatorFolderSection, parentId: string | null) {
     const jobSearchId = section === 'applications' ? activeJobSearchId.value : null

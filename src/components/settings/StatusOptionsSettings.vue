@@ -218,6 +218,7 @@ import { KIND_SELECT_OPTIONS, followNameKind, kindFromSelect } from '../../draft
 import { DEFAULT_STATUS_COLOR, STATUS_KIND_LABELS } from '../../shared/applicationStatus'
 import { useSettingsStore } from '../../store/settings'
 import type { ApplicationStatusOption } from '../../models'
+import { t } from '../../i18n'
 import AppButton from '../ui/AppButton.vue'
 
 const settingsStore = useSettingsStore()
@@ -240,6 +241,7 @@ const {
     cancel,
     submitAdd,
     submitEdit,
+    askBeforeLeaving,
 } = useListEditor<OptionDraft>({
     editDraftOf: (id) => {
         const option = settingsStore.applicationStatusOptions.find((o) => o.id === id)
@@ -298,6 +300,18 @@ async function add() {
         }),
     )
 }
+
+askBeforeLeaving(
+    async () => {
+        if (adding.value) return add()
+        const option = settingsStore.applicationStatusOptions.find((o) => o.id === editingId.value)
+        if (option) await saveEdit(option)
+    },
+    () =>
+        openDraft.value?.status.trim() === ''
+            ? t('settings.statusOptionsSettings.nameRequired')
+            : null,
+)
 
 const root = useTemplateRef<HTMLElement>('root')
 

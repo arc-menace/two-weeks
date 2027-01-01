@@ -78,7 +78,7 @@ import EditButton from '../ui/EditButton.vue'
 import IconTrash from '../../assets/icons/trash.svg?component'
 import MarkdownView from '../ui/MarkdownView.vue'
 import TagList from '../ui/TagList.vue'
-import { entryDraftOf, entryFromDraft } from '../../drafts/journalDraft'
+import { entryDraftOf, entryDraftProblem, entryFromDraft } from '../../drafts/journalDraft'
 import type { JournalEntry } from '../../models'
 import { formatMonthRange } from '../../shared/journal'
 import { skillKey } from '../../shared/skills'
@@ -100,6 +100,7 @@ const { draft, saving, deleting, error, changedOutside, reload, edit, cancel, sa
                 id: props.entry.id,
                 ...entryFromDraft(d, props.entry.workExperienceId),
             }),
+        problem: entryDraftProblem,
         remove: () => journalStore.deleteJournalEntry(props.entry),
     })
 </script>

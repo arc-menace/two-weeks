@@ -892,6 +892,9 @@
         }
     },
     "composables": {
+        "unsavedEdits": {
+            "checkForm": "Prüfe das geöffnete Formular und versuche es noch einmal."
+        },
         "eventDate": {
             "since": "Seit {date}",
             "noStartDate": "Kein Startdatum",
@@ -1858,6 +1861,7 @@
             "thinkingStatus": "Denkt nach …",
             "yourAnswer": "Deine Antwort",
             "finishEditFirst": "Speichere zuerst deine Änderung am Entwurf oder brich sie ab.",
+            "unsentAnswer": "„{interview}“ enthält eine Antwort, die du noch nicht gesendet hast. Sende oder lösche sie zuerst.",
             "characterCount": "{count} / {max}",
             "send": "Senden",
             "applyHint": {
@@ -1925,6 +1929,10 @@
         }
     },
     "layout": {
+        "failureNotice": {
+            "notOpened": "Die Bewerbung ließ sich nicht öffnen: {error}",
+            "notSaved": "Deine Änderung wurde nicht gespeichert: {error}"
+        },
         "appLogo": {
             "wordmark": "two weeks"
         },
@@ -2174,6 +2182,7 @@
             }
         },
         "companyDetails": {
+            "nameRequired": "Gib einen Namen ein.",
             "back": "← Zurück",
             "deleteCompany": "Unternehmen löschen",
             "findLogoAgain": "Logo erneut suchen",
@@ -3305,6 +3314,7 @@
             "fixed": "Fest"
         },
         "statusOptionsSettings": {
+            "nameRequired": "Gib einen Namen ein.",
             "intro": "Änderungen wirken sich nicht auf vergangene Ereignisse aus. „Zählt als“ ist die Kategorie, die die App verwendet, unabhängig vom eigenen Titel.",
             "status": "Status",
             "countsAs": "Zählt als",
@@ -4191,7 +4201,9 @@
             "keepEditing": "Weiter bearbeiten"
         },
         "unsavedChangesDialog": {
+            "endsInterview": "Beim Speichern endet das Interview. Was noch nicht ins Formular übernommen ist, bleibt nur in seinem Verlauf.",
             "title": "Änderungen speichern?",
+            "page": "Auf dieser Seite gibt es Änderungen, die nicht gespeichert wurden.",
             "always": "Nicht mehr fragen, immer speichern"
         },
         "weightPicker": {

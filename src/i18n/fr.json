@@ -892,6 +892,9 @@
         }
     },
     "composables": {
+        "unsavedEdits": {
+            "checkForm": "Vérifiez le formulaire ouvert et réessayez."
+        },
         "eventDate": {
             "since": "Depuis le {date}",
             "noStartDate": "Pas de date de début",
@@ -1858,6 +1861,7 @@
             "thinkingStatus": "Réflexion…",
             "yourAnswer": "Votre réponse",
             "finishEditFirst": "Enregistrez ou annulez d’abord votre modification du brouillon.",
+            "unsentAnswer": "« {interview} » contient une réponse que vous n’avez pas envoyée. Envoyez-la ou effacez-la d’abord.",
             "characterCount": "{count} / {max}",
             "send": "Envoyer",
             "applyHint": {
@@ -1925,6 +1929,10 @@
         }
     },
     "layout": {
+        "failureNotice": {
+            "notOpened": "La candidature ne s’est pas ouverte : {error}",
+            "notSaved": "Votre modification n’a pas été enregistrée : {error}"
+        },
         "appLogo": {
             "wordmark": "two weeks"
         },
@@ -2174,6 +2182,7 @@
             }
         },
         "companyDetails": {
+            "nameRequired": "Ajoutez un nom.",
             "back": "← Retour",
             "deleteCompany": "Supprimer l’entreprise",
             "findLogoAgain": "Rechercher à nouveau le logo",
@@ -3305,6 +3314,7 @@
             "fixed": "Fixe"
         },
         "statusOptionsSettings": {
+            "nameRequired": "Ajoutez un nom.",
             "intro": "Les modifications n’affectent pas les événements passés. « Compte comme » est la catégorie utilisée par l’application, indépendante d’un titre personnalisé.",
             "status": "Statut",
             "countsAs": "Compte comme",
@@ -4191,7 +4201,9 @@
             "keepEditing": "Continuer à modifier"
         },
         "unsavedChangesDialog": {
+            "endsInterview": "L’enregistrement met fin à l’interview, et ce qu’elle n’a pas encore mis dans le formulaire reste seulement dans son historique.",
             "title": "Enregistrer vos modifications ?",
+            "page": "Cette page contient des modifications qui n’ont pas été enregistrées.",
             "always": "Ne plus demander, toujours enregistrer"
         },
         "weightPicker": {
