@@ -23,6 +23,7 @@ import UndoToast from '../components/layout/UndoToast.vue'
 import TourLayer from '../components/tour/TourLayer.vue'
 import { installFocusRescue } from '../composables/focusRescue'
 import { installHistoryNav } from '../composables/historyNav'
+import { fadePageIn } from '../composables/pageFade'
 import { installShortcuts, useShortcuts } from '../composables/shortcuts'
 import { t } from '../i18n'
 import { redo, setUndoScope, undo } from '../composables/undo'
@@ -66,6 +67,15 @@ watch(
 )
 
 const main = useTemplateRef<HTMLElement>('main')
+
+// After the new page has replaced the old. One still behind its outline fades in when it is ready (lazyPage.ts).
+watch(
+    () => route.path,
+    () => {
+        if (!main.value?.querySelector('[data-page-cover]')) fadePageIn(main.value)
+    },
+    { flush: 'post' },
+)
 
 const uninstall: (() => void)[] = []
 onMounted(() =>

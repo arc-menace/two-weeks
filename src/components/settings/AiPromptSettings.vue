@@ -9,12 +9,20 @@
         <p v-if="loadError" role="alert" class="text-danger m-0 text-sm">{{ loadError }}</p>
         <ul class="m-0 flex list-none flex-col gap-2 p-0">
             <li v-for="task in AI_PROMPT_TASKS" :key="task.id">
-                <details class="border-line rounded-lg border-[1px] border-solid px-3 py-2">
+                <details
+                    class="tw-details border-line rounded-lg border-[1px] border-solid px-3 py-2"
+                >
                     <summary class="flex cursor-pointer items-center justify-between gap-3">
                         <span class="text-sm font-medium">{{ task.label }}</span>
-                        <span class="text-ink-faint text-xs">{{ summaryOf(task.id) }}</span>
+                        <span class="flex flex-none items-center gap-3">
+                            <span class="text-ink-faint text-xs">{{ summaryOf(task.id) }}</span>
+                            <IconChevronDown
+                                class="tw-details-caret text-ink-faint h-3 w-3 flex-none"
+                                aria-hidden="true"
+                            />
+                        </span>
                     </summary>
-                    <div class="mt-3 flex flex-col gap-4">
+                    <div class="flex flex-col gap-4 pt-3">
                         <p class="text-ink-soft m-0 text-sm">{{ task.description }}</p>
                         <AutoGrowTextarea
                             :id="`settings-prompt-notes-${task.id}`"
@@ -29,11 +37,18 @@
                             {{ notesError(task.id) }}
                         </p>
 
-                        <details :open="settingOf(task.id).custom">
-                            <summary class="text-ink-soft cursor-pointer text-sm">
+                        <details class="tw-details" :open="settingOf(task.id).custom">
+                            <summary
+                                class="text-ink-soft flex cursor-pointer items-center justify-between gap-3 text-sm"
+                            >
                                 {{ $t('settings.aiPromptSettings.advanced') }}
+                                <IconChevronDown
+                                    class="tw-details-caret text-ink-faint h-3 w-3 flex-none"
+                                    aria-hidden="true"
+                                />
                             </summary>
-                            <div class="mt-3 flex flex-col gap-3">
+                            <!-- No gap: each part below brings its own margin, which slides shut with it. -->
+                            <div class="flex flex-col pt-3">
                                 <div class="tw-setting-row flex items-start justify-between gap-4">
                                     <div class="min-w-0">
                                         <h4 class="text-sm font-semibold">
@@ -56,75 +71,82 @@
                                     />
                                 </div>
 
-                                <div
-                                    v-if="changedOf(task.id).length"
-                                    class="bg-warning/10 flex flex-col gap-2 rounded-lg p-3"
-                                    role="status"
-                                >
-                                    <p class="m-0 text-sm font-semibold">
-                                        {{ $t('settings.aiPromptSettings.changedTitle') }}
-                                    </p>
-                                    <p class="text-ink-soft m-0 text-sm">
-                                        {{ $t('settings.aiPromptSettings.changedIntro') }}
-                                    </p>
-                                    <div v-for="file in changedOf(task.id)" :key="file">
-                                        <p
-                                            v-if="task.parts.length > 1"
-                                            class="text-ink-soft m-0 mb-1 text-xs font-medium"
+                                <Transition name="tw-reveal">
+                                    <div v-if="changedOf(task.id).length" class="mt-3">
+                                        <div
+                                            class="bg-warning/10 flex flex-col gap-2 rounded-lg p-3"
+                                            role="status"
                                         >
-                                            {{ partLabel(task, file) }}
-                                        </p>
-                                        <TextDiff
-                                            :before="settingOf(task.id).parts[file]!.base"
-                                            :after="appPrompts![task.id][file]!"
-                                        />
+                                            <p class="m-0 text-sm font-semibold">
+                                                {{ $t('settings.aiPromptSettings.changedTitle') }}
+                                            </p>
+                                            <p class="text-ink-soft m-0 text-sm">
+                                                {{ $t('settings.aiPromptSettings.changedIntro') }}
+                                            </p>
+                                            <div v-for="file in changedOf(task.id)" :key="file">
+                                                <p
+                                                    v-if="task.parts.length > 1"
+                                                    class="text-ink-soft m-0 mb-1 text-xs font-medium"
+                                                >
+                                                    {{ partLabel(task, file) }}
+                                                </p>
+                                                <TextDiff
+                                                    :before="settingOf(task.id).parts[file]!.base"
+                                                    :after="appPrompts![task.id][file]!"
+                                                />
+                                            </div>
+                                            <div class="flex gap-2">
+                                                <AppButton
+                                                    variant="tonal"
+                                                    size="small"
+                                                    @click="resetToApp(task.id)"
+                                                >
+                                                    {{ $t('settings.aiPromptSettings.resetToApp') }}
+                                                </AppButton>
+                                                <AppButton
+                                                    variant="tonal"
+                                                    size="small"
+                                                    @click="keepMine(task.id)"
+                                                >
+                                                    {{ $t('settings.aiPromptSettings.keepMine') }}
+                                                </AppButton>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div class="flex gap-2">
-                                        <AppButton
-                                            variant="tonal"
-                                            size="small"
-                                            @click="resetToApp(task.id)"
-                                        >
-                                            {{ $t('settings.aiPromptSettings.resetToApp') }}
-                                        </AppButton>
-                                        <AppButton
-                                            variant="tonal"
-                                            size="small"
-                                            @click="keepMine(task.id)"
-                                        >
-                                            {{ $t('settings.aiPromptSettings.keepMine') }}
-                                        </AppButton>
-                                    </div>
-                                </div>
+                                </Transition>
 
-                                <template v-if="settingOf(task.id).custom">
-                                    <AutoGrowTextarea
-                                        v-for="part in task.parts"
-                                        :id="`settings-prompt-${task.id}-${part.file}`"
-                                        :key="part.file"
-                                        v-model="drafts[task.id].parts[part.file]!"
-                                        :label="part.label"
-                                        :min-rows="6"
-                                        :max-rows="20"
-                                        @update:model-value="schedule(task.id)"
-                                    />
-                                    <p
-                                        v-if="promptError(task.id)"
-                                        class="text-danger -mt-2 mb-0 text-xs"
-                                    >
-                                        {{ promptError(task.id) }}
-                                    </p>
-                                    <div>
-                                        <AppButton
-                                            variant="tonal"
-                                            size="small"
-                                            :disabled="!appPrompts || matchesApp(task.id)"
-                                            @click="resetToApp(task.id)"
-                                        >
-                                            {{ $t('settings.aiPromptSettings.resetToApp') }}
-                                        </AppButton>
+                                <Transition name="tw-reveal">
+                                    <div v-if="settingOf(task.id).custom" class="mt-3">
+                                        <div class="flex flex-col gap-3">
+                                            <AutoGrowTextarea
+                                                v-for="part in task.parts"
+                                                :id="`settings-prompt-${task.id}-${part.file}`"
+                                                :key="part.file"
+                                                v-model="drafts[task.id].parts[part.file]!"
+                                                :label="part.label"
+                                                :min-rows="6"
+                                                :max-rows="20"
+                                                @update:model-value="schedule(task.id)"
+                                            />
+                                            <p
+                                                v-if="promptError(task.id)"
+                                                class="text-danger -mt-2 mb-0 text-xs"
+                                            >
+                                                {{ promptError(task.id) }}
+                                            </p>
+                                            <div>
+                                                <AppButton
+                                                    variant="tonal"
+                                                    size="small"
+                                                    :disabled="!appPrompts || matchesApp(task.id)"
+                                                    @click="resetToApp(task.id)"
+                                                >
+                                                    {{ $t('settings.aiPromptSettings.resetToApp') }}
+                                                </AppButton>
+                                            </div>
+                                        </div>
                                     </div>
-                                </template>
+                                </Transition>
                             </div>
                         </details>
                     </div>
@@ -140,6 +162,7 @@
 // from main so a copy can start from them and a changed one can be shown.
 import { onMounted, reactive, ref, watch } from 'vue'
 
+import IconChevronDown from '../../assets/icons/chevron-down.svg?component'
 import AutoGrowTextarea from '../ui/AutoGrowTextarea.vue'
 import TextDiff from '../ui/TextDiff.vue'
 import ToggleSwitch from '../ui/ToggleSwitch.vue'

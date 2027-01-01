@@ -245,25 +245,26 @@
                     {{ $t('resume.resumeChatPanel.settings') }}
                 </h2>
                 <AiModelsError v-if="deviceStore.aiModelsError" />
-                <SelectField
-                    v-else
-                    :id="`${inputId}-model`"
-                    v-model="model"
-                    :label="$t('resume.resumeChatPanel.model')"
-                    :options="modelOptions"
-                />
-                <LimitedModelNote
-                    v-if="!deviceStore.aiModelsError"
-                    class="-mt-3"
-                    :model="taskModel"
-                />
-                <SelectField
-                    v-if="modelSupportsEffort && !deviceStore.aiModelsError"
-                    :id="`${inputId}-effort`"
-                    v-model="effort"
-                    :label="$t('resume.resumeChatPanel.effort')"
-                    :options="effortOptions"
-                />
+                <!-- No gap: what a model shows or hides brings its own margin, which slides shut with it. -->
+                <div v-else>
+                    <SelectField
+                        :id="`${inputId}-model`"
+                        v-model="model"
+                        :label="$t('resume.resumeChatPanel.model')"
+                        :options="modelOptions"
+                    />
+                    <LimitedModelNote class="mt-1" :model="taskModel" />
+                    <Transition name="tw-reveal">
+                        <div v-if="modelSupportsEffort" class="mt-4">
+                            <SelectField
+                                :id="`${inputId}-effort`"
+                                v-model="effort"
+                                :label="$t('resume.resumeChatPanel.effort')"
+                                :options="effortOptions"
+                            />
+                        </div>
+                    </Transition>
+                </div>
                 <ToggleSwitch
                     v-if="reviewable"
                     v-model="reviewEdits"

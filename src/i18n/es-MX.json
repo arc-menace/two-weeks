@@ -32,6 +32,7 @@
         "startFailed": {
             "title": "two weeks no pudo iniciar",
             "detail": "No se pudo preparar la base de datos.\n\n{error}",
+            "newerData": "Una versión más nueva de two weeks actualizó tus datos y esta versión no puede abrirlos. No se cambió nada. Descarga la versión más reciente aquí: {url}",
             "updateFailed": "No se pudieron actualizar tus datos para esta versión, así que se dejaron como estaban. Es posible que una versión más nueva lo corrija: {url}\n\nHay un respaldo en:\n{backup}\n\n{error}",
             "restoreFailed": "No se pudo aplicar el respaldo ni recuperar los datos que tenías antes. Vuelve a abrir two weeks para reintentarlo.\n\nTus datos de antes de la restauración están en:\n{backup}\n\n{error}",
             "showBackup": "Mostrar respaldo",

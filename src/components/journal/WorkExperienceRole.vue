@@ -67,32 +67,37 @@
             @apply="saveInterview"
         />
 
-        <div data-focus-list class="flex flex-col gap-2">
-            <h4 class="text-ink-soft text-xs font-semibold tracking-wide uppercase">
+        <!-- Each row carries the space under it, so it slides in and out with the row. -->
+        <div data-focus-list class="flex flex-col">
+            <h4 class="text-ink-soft mb-2 text-xs font-semibold tracking-wide uppercase">
                 {{ $t('journal.workExperienceRole.highlights') }}
             </h4>
-            <JournalEntryItem v-for="entry in experience.entries" :key="entry.id" :entry="entry" />
-            <div v-if="newEntry" class="border-brand-500 rounded-lg border-[1px] border-solid p-4">
-                <JournalEntryForm
-                    v-model="newEntry"
-                    :id-prefix="`experience-${experience.id}-new-entry`"
-                    :saving="savingEntry"
-                    :error="entryError"
-                    @save="saveEntry"
-                    @cancel="newEntry = null"
-                />
-            </div>
-            <AppButton
-                v-else
-                data-focus-fallback
-                variant="tonal"
-                size="small"
-                class="self-start"
-                @click="addEntry"
-            >
-                <IconPlus class="me-1.5 h-3 w-3" aria-hidden="true" />
-                {{ $t('journal.workExperienceRole.addHighlight') }}
-            </AppButton>
+            <TransitionGroup name="tw-reveal" tag="div" class="flex flex-col">
+                <div v-for="entry in experience.entries" :key="entry.id">
+                    <JournalEntryItem :entry="entry" class="mb-2" />
+                </div>
+            </TransitionGroup>
+            <SwapTransition>
+                <div
+                    v-if="newEntry"
+                    class="border-brand-500 rounded-lg border-[1px] border-solid p-4"
+                >
+                    <JournalEntryForm
+                        v-model="newEntry"
+                        :id-prefix="`experience-${experience.id}-new-entry`"
+                        :saving="savingEntry"
+                        :error="entryError"
+                        @save="saveEntry"
+                        @cancel="newEntry = null"
+                    />
+                </div>
+                <div v-else class="flex">
+                    <AppButton data-focus-fallback variant="tonal" size="small" @click="addEntry">
+                        <IconPlus class="me-1.5 h-3 w-3" aria-hidden="true" />
+                        {{ $t('journal.workExperienceRole.addHighlight') }}
+                    </AppButton>
+                </div>
+            </SwapTransition>
         </div>
 
         <div class="flex flex-col gap-2">

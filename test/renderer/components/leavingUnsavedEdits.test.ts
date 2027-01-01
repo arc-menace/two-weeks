@@ -8,6 +8,7 @@ import InterviewButtons from '../../../src/components/journal/InterviewButtons.v
 import InterviewDialog from '../../../src/components/journal/InterviewDialog.vue'
 import WorkExperienceForm from '../../../src/components/journal/WorkExperienceForm.vue'
 import FailureNotice from '../../../src/components/layout/FailureNotice.vue'
+import JobSearchSettings from '../../../src/components/settings/JobSearchSettings.vue'
 import SelectField from '../../../src/components/ui/SelectField.vue'
 import { failureNotice } from '../../../src/composables/failureNotice'
 import CompanyDetailsPage from '../../../src/pages/CompanyDetailsPage.vue'
@@ -20,6 +21,7 @@ import type {
 } from '../../../src/shared/ai'
 import { useCompanyStore } from '../../../src/store/companies'
 import { useDeviceSettingsStore } from '../../../src/store/deviceSettings'
+import { useJobSearchStore } from '../../../src/store/jobSearches'
 import { useJournalStore } from '../../../src/store/journal'
 import { useUserStore } from '../../../src/store/user'
 import { fakeApi, savedDevicePatch, savedUserPatch, type FakeApi } from '../helpers/api'
@@ -29,6 +31,7 @@ import {
     buildCompany,
     buildDeviceSettings,
     buildEducation,
+    buildJobSearch,
     buildWorkExperience,
 } from '../helpers/models'
 import { usePiniaPerTest } from '../helpers/pinia'
@@ -838,6 +841,42 @@ describe('Settings', () => {
         await answer('Save')
         expect(api.createApplicationStatusOption).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({ status: 'Panel' }),
+        )
+        expect(at()).toBe('/home')
+    })
+
+    // covers SET-138
+    it('saves a job search being added or edited', async () => {
+        const search = buildJobSearch({ id: 'search', name: 'Spring' })
+        useJobSearchStore().jobSearches = [search]
+        api.getAllJobSearches.mockResolvedValue([search])
+        api.createJobSearch.mockResolvedValue('new')
+        api.updateJobSearch.mockImplementation((input) => Promise.resolve(input))
+        api.updateDeviceSettings.mockImplementation(savedDevicePatch)
+        useDeviceSettingsStore().settings = buildDeviceSettings({ activeJobSearchId: 'search' })
+        await visit('/settings', { AboutSettings: true, DataSettings: true })
+
+        await button('New job search').trigger('click')
+        await field('job-search-name-new').setValue('Autumn')
+        await leave()
+        await answer('Save')
+        expect(api.createJobSearch).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ name: 'Autumn' }),
+        )
+        expect(at()).toBe('/home')
+
+        await router.push('/settings')
+        await flushPromises()
+        await wrapper
+            .findComponent(JobSearchSettings)
+            .findAll('button')
+            .find((b) => b.text() === 'Edit')!
+            .trigger('click')
+        await field('job-search-name-search').setValue('Summer')
+        await leave()
+        await answer('Save')
+        expect(api.updateJobSearch).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ id: 'search', name: 'Summer' }),
         )
         expect(at()).toBe('/home')
     })

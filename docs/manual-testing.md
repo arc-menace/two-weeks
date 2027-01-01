@@ -468,7 +468,7 @@ them after the per-page flows.
 ### T-APPS-4: Filter the list
 
 **Manual:** [ ] · **Automated UI:** None — none
-**Covers:** APPS-HDR-7–11, APPS-HDR-14
+**Covers:** APPS-HDR-7–11, APPS-HDR-14, APPS-HDR-17
 **Setup:** Demo profile; some apps starred, some only Saved, some Rejected/Ghosted, one with a Follow-up as its last step, one with no happened step.
 
 - [ ] Click "Favorites" → only starred cards; click again → all back.
@@ -480,7 +480,7 @@ them after the per-page flows.
 - [ ] Click "Show all" → everything checked; click "Default" → Rejected/Ghosted unchecked again.
 - [ ] Add a new status option in Settings → it shows checked without opting in.
 - [ ] Uncheck every status → an application with no happened step still shows.
-- [ ] Narrow the window until the header no longer fits → search stays, "Sort & filter" toggle appears; click it → sort and filters show on a second row; widen → single row again.
+- [ ] Narrow the window until the header no longer fits → search stays, "Sort & filter" toggle appears; click it → sort and filters show on a second row; widen → single row again; narrow → still open. Go to another page and back, then restart → still open. Close it, restart → still closed.
 
 ## Applications page: Board
 
@@ -502,7 +502,7 @@ them after the per-page flows.
 - [ ] Drag a card from Interview onto Applied → "Move “<title>” back to Applied?" with the number of later events. "Remove N events" → the card is in Applied and its timeline ends there; Mod+Z → every event is back. Again, "Add a new event" → the event form (or straight to a new Applied event with "Ask on drop" off).
 - [ ] Drag a card onto an Accepted column and add the event → the offer-accepted dialog.
 - [ ] Make the window as short as it goes and open a card → the modal's header and its buttons are clear of the window controls.
-- [ ] Edit the notes, press Escape → the unsaved-changes prompt; Cancel keeps the modal, Discard closes it. Edit again, Mod+S → saved, modal still open. Open a select or "Add event" and press Escape → only that closes.
+- [ ] Edit the notes, press Escape → the unsaved-changes prompt; Cancel keeps the modal, Discard closes it. Edit again, Mod+S → saved, modal still open. Open a select or "Add event" and press Escape → only that closes. Click outside the modal → closes, with the same prompt when edited; with a select open → only the select closes. Drag a text selection out of a field and let go outside → stays open.
 - [ ] Delete the application from the modal → the modal closes and focus is on the next card.
 - [ ] Click "Add" in the header (or Mod+N), add an application → it opens in the modal.
 - [ ] From Home, click an application row → the board, with it open in the modal. In the modal delete one of its events, Mod+Z → the event is back; close, Mod+Z again → the modal stays closed.
@@ -741,7 +741,7 @@ them after the per-page flows.
 ### T-COMP-1: Build a pay package
 
 **Manual:** [ ] · **Automated UI:** None — none
-**Covers:** COMP-1–7, COMP-9, COMP-11–13, COMP-17
+**Covers:** COMP-1–7, COMP-9, COMP-11–13, COMP-17, COMP-19
 **Setup:** Settings currency set (SET-45). Open "Add an application" (or a listing's Compensation in "Edit details"). The same editor also appears on timeline event pay (covered under Pay over time).
 
 - [ ] Empty package → Currency prefilled with Settings' currency, Hours a week placeholder 40, Notes; "No pay listed." and "No benefits listed.".
@@ -753,7 +753,7 @@ them after the per-page flows.
 - [ ] Sign-on bonus Amount one time → "One-time $Z"; Health insurance Amount per month → "Benefits $W/yr".
 - [ ] Paid time off measure offers Unlimited; Dental doesn't. Count with days on PTO; 2.5 → "Use a whole number.".
 - [ ] Commission Percent of revenue → listed as a warning under the estimate (can't annualize).
-- [ ] x on a row → removed. Clear Currency, Save → it takes Settings' currency; with Settings' currency blank, stays blank.
+- [ ] x on a row → slides out; "Add pay" slides one in. Clear Currency, Save → it takes Settings' currency; with Settings' currency blank, stays blank.
 
 ### T-COMP-2: Details, reorder and your estimate
 
@@ -857,14 +857,16 @@ them after the per-page flows.
 ### T-DET-2: Edit title, details, notes and description; Save and Revert
 
 **Manual:** [ ] · **Automated UI:** Partial — ApplicationTrackerDetails.test
-**Covers:** APPS-DET-1, APPS-DET-2, APPS-DET-4, APPS-DET-8, APPS-DET-10, APPS-DET-14, APPS-DET-15, APPS-DET-16, LIST-1
+**Covers:** APPS-DET-1, APPS-DET-2, APPS-DET-4, APPS-DET-8, APPS-DET-10, APPS-DET-14, APPS-DET-15, APPS-DET-16, APPS-DET-17, APPS-DET-18, LIST-1
 
-- [ ] Click the pen → title becomes a focused "Job title" field with "Done", and the star and "View listing" hide; clear it → "Add a job title." shows and Save is disabled; type a new title, press Enter → title shows again, Revert and Save enabled.
+- [ ] Click the pen → title becomes a focused "Job title" field with "Done" as the star, title and "View listing" fade out, and the header stays the same height; clear it → "Add a job title." shows beside it and Save is disabled; type a new title, press Enter → title shows again, Revert and Save enabled.
 - [ ] Click Revert → the old title is back, Revert and Save disabled.
 - [ ] Click "Edit details" → overview is replaced by the "Details" form, with no Job title field (Listing URL, Company, "Listed by (agency)", Date posted, Position fields, Skills, Compensation).
 - [ ] In "Origin", pick "Recruiter", click "Done" → overview shows "Origin Recruiter"; Save. Type "Union hall" instead and Save → it shows as typed. Clear it and Save → the line is gone.
 - [ ] Put a bad value in a Position field (e.g. "Onsite days per week" 9) → "Done" is disabled (tooltip shows the problem) and Save is disabled. Fix it.
 - [ ] Change the base pay and a skill, click "Done" → overview shows the new pay and skill (draft, unsaved); Revert and Save still enabled.
+- [ ] Open "Edit details" again, change the location, click "Cancel" → form fades back to the overview with the old location; the unsaved pay and skill are still there.
+- [ ] Open "Edit details" in a short window, scroll down the form → "Details", "Cancel" and "Done" stay at the top; click "Done" → scrolls to the overview. Same from the board's modal.
 - [ ] Open "Edit details" again, click Revert → form closes and the overview shows the stored values.
 - [ ] Edit details again, change pay, press Mod+S → form closes, Save/Revert disabled; switch tabs and back → change persisted.
 - [ ] Edit Notes (placeholder "Notes on this application, in markdown") → tab turns dirty; Save → notes render as markdown. Clear the notes and Save → they stay empty after reopening (saved as none).
@@ -1185,7 +1187,7 @@ them after the per-page flows.
 - [ ] Open Companies → sections "In play" ("· open applications in your current search"), "Other applications", "No applications yet", each with a count; empty sections left out.
 - [ ] Companies from non-current job searches appear too.
 - [ ] In play: soonest dated step first; 48px logo, name, job title (" + <n> more" when several), current step chip with "6 days ago", and a calendar line "<step> · Tomorrow, 10:00 AM" for a step ahead. A Rejected/Saved-only company is not In play.
-- [ ] More than 6 in play → "Show all <n>"; click → all, button reads "Show fewer".
+- [ ] More than 6 in play → "Show all <n>"; click → the rest fade in as the page below slides down, button reads "Show fewer"; click → they fade out and it slides back. Same in the List layout.
 - [ ] Other applications cards: second line "<industry> · <headquarters>" (or host), star rating "4.1", "<n> open roles", "1 application"/"<n> applications" (agency counts too).
 - [ ] No applications yet → rows with the same info in columns.
 - [ ] Hover a card → tooltip with name, url and "Ctrl+click to open the website"; Ctrl+click → website in browser; plain click → company page. No website → tooltip is the name; Ctrl+click opens the page.
@@ -1432,7 +1434,7 @@ covers AI off, signed out and a provider that can't list its models.
 ### T-JRN-6: Highlights on a role
 
 **Manual:** [ ] · **Automated UI:** None — none
-**Covers:** JRN-EN-1–4
+**Covers:** JRN-EN-1–4, JRN-EN-6
 
 - [ ] On a saved role click "Add highlight" under "Highlights" → form: Type, Title, "Start (optional)", "End (optional)", Description, "Key metrics", Tags.
 - [ ] Type box suggests project, accomplishment, shoutout and types used before; type "talk" (free text) → accepted.
@@ -1442,6 +1444,7 @@ covers AI off, signed out and a provider that can't list its models.
 - [ ] Add two more highlights → they list in the order added.
 - [ ] Edit one, change title, Save → updated in place; Delete → "Delete this highlight?", confirm.
 - [ ] Mod+Z → the highlight returns in its original position, not at the end.
+- [ ] The button and form fade into each other, and rows slide in when saved or restored and out when deleted; nothing jumps.
 - [ ] "talk" now appears in the Type suggestions of a new highlight.
 
 ### T-JRN-7: Outside work
@@ -1518,14 +1521,15 @@ covers AI off, signed out and a provider that can't list its models.
 ### T-JRN-12: References on a role
 
 **Manual:** [ ] · **Automated UI:** None — none
-**Covers:** JRN-REF-1–3, JRN-REF-13
+**Covers:** JRN-REF-1–3, JRN-REF-13, JRN-REF-14
 
 - [ ] Demo Brightwater role → References list Priya Raman with photo or monogram, name, relationship, "Agreed to be a reference" badge and "Director of Engineering · Brightwater Analytics".
 - [ ] "Add reference" → Person picker ("Search people, or type a new name") and Relationship; Add disabled until a person is picked.
 - [ ] People already on this job are not offered. Type "Jordan Lee Smith" → Create; pick it → contact "Jordan" / "Lee Smith".
 - [ ] Relationship suggests manager, peer, direct report, client, mentor; type "skip-level" (free text) → Add → listed.
-- [ ] Edit → relationship editable inline; change and save.
+- [ ] Edit → the buttons fade into an inline relationship field that opens out from the row's end; change and save → they fade back.
 - [ ] Start "Add reference" and type, then click Edit on a reference → add form closes, typing dropped; with Edit open, click "Add reference" → edit closes.
+- [ ] The button and fields fade into each other, and a reference slides in when added and out when removed.
 - [ ] Remove → "Remove from this job?", confirm → gone from the role; the contact still exists (offered again in the picker, listed on its company page).
 
 ### T-JRN-13: Contact modal from a reference
@@ -2656,7 +2660,7 @@ says so.
 ### T-SET-15: Data: import, export, backup, old AI conversations, usage data
 
 **Manual:** [ ] · **Automated UI:** Partial — DataSettings.test.ts (backup and restore only), DataExportDialog.test.ts
-**Covers:** SET-24, SET-47, SET-80–82, SET-105–109, SET-115–119
+**Covers:** SET-24, SET-47, SET-80–82, SET-105–109, SET-115–119, SET-137
 **Setup:** some AI interviews / kept AI chats, one untouched for 30+ days (back-date the system clock or edit `updatedAt` in `npm run db:studio`).
 
 - [ ] "Data" > "Import applications" > "Import applications…" → the import dialog opens (APPS-IMP-1); Escape closes it.
@@ -2667,6 +2671,7 @@ says so.
 - [ ] Again with unsaved edits in a resume tab, and keep them at the quit's prompt → the app stays open; quit and relaunch → nothing was restored.
 - [ ] Restore any other zip → "That file isn't a two weeks backup, or it's damaged."
 - [ ] Add a folder `drizzle/20990101000000_broken/` with a `migration.sql` of `ALTER TABLE missing ADD COLUMN x text` and start → "two weeks could not start" with the backup's path; "Show backup" shows it. Remove the folder → starts with everything there.
+- [ ] On a copy of a profile, change that folder's SQL to `CREATE TABLE newer (id text)`, start once, quit, remove the folder and start → "two weeks could not start" says a newer version updated the data and gives the releases page; `backups/` is as it was. Put the folder back → starts.
 - [ ] "Old AI conversations" > "Delete old conversations" → popover "Delete AI conversations not touched in 30 days?" with "Delete"/"Cancel". Cancel → nothing. Delete → "Deleted 1 conversation." (or N); the old interview/chat is gone, newer ones and a running one stay. Again → "No conversations were older than 30 days."
 - [ ] Last row "Share anonymous usage data" with the onboarding text minus its last sentence; on unless it was turned off in onboarding. Turn it off and on again, open onboarding from the Dev page → its switch shows on; turn it off there → Settings shows off.
 - [ ] (needs a build with `TWOWEEKS_CRASH_KEY`/`TWOWEEKS_USAGE_KEY` and access to the Sentry/Aptabase projects) Off: provoke an error and add an application → nothing arrives. On: add an application with url `https://acme.greenhouse.io/jobs/1` → "listing added" with `greenhouse.io`; one without a url → `none`; a spreadsheet import → nothing. Errors from before turning it on never arrive. Turning it off stops sends at once.

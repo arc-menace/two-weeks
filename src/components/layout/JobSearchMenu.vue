@@ -41,7 +41,7 @@
         :id="menuId"
         ref="menu"
         popover="auto"
-        class="tw-search-menu bg-raised border-line rounded-card shadow-card w-[280px] border-[1px] border-solid p-2"
+        class="tw-pop tw-search-menu bg-raised border-line rounded-card shadow-card w-[280px] border-[1px] border-solid p-2"
         :style="{ positionAnchor: anchorName }"
     >
         <div class="flex flex-col">
@@ -168,5 +168,7 @@ async function choose(id: string) {
     max-height: calc(100vh - 16px);
     overflow: auto;
     position-try-fallbacks: flip-block;
+    --tw-pop-x: -8px;
+    --tw-pop-y: 0px;
 }
 </style>

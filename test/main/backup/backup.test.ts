@@ -1,6 +1,6 @@
 // Backups (sc-141): the copy before a migration, "Back up now", and a restore at the next start.
 import { randomUUID } from 'node:crypto'
-import { existsSync, rmSync } from 'node:fs'
+import { existsSync, readdirSync, rmSync } from 'node:fs'
 import {
     cp,
     mkdir,
@@ -32,7 +32,12 @@ import {
     installBackups,
     type BackupOptions,
 } from '../../../src/main/backup/backupState'
-import { MigrationFailedError, migrateWithBackup } from '../../../src/main/backup/migrationBackup'
+import {
+    MigrationFailedError,
+    migrateWithBackup,
+    NewerDatabaseError,
+    refuseNewerDatabase,
+} from '../../../src/main/backup/migrationBackup'
 import {
     applyPendingRestore,
     cancelRestore,
@@ -142,6 +147,7 @@ async function start(next: BackupOptions) {
     options = next
     await mkdir(path.dirname(next.dbFile), { recursive: true })
     installBackups(createBackups(next))
+    refuseNewerDatabase()
     await applyPendingRestore()
     initDb(`file:${next.dbFile}`)
     await migrateWithBackup()
@@ -304,6 +310,114 @@ describe('a start', () => {
         expect(left).not.toContain(old('7.0.0', 2))
         expect(left).toContain(old('3.0.0', 6))
     })
+})
+
+describe('a database from another version (sc-788)', () => {
+    const NEWER = '20990101000000_newer'
+    const updateApp = async () => {
+        await addMigration(NEWER, 'CREATE TABLE newer (id text)')
+        await start(install('first', '2.0.0'))
+    }
+    const goBackToOldApp = () => rm(path.join(root, 'drizzle', NEWER), { recursive: true })
+
+    /** Every file of the install with its checksum. */
+    async function contents() {
+        const folder = path.dirname(options.dbFile)
+        const entries = await readdir(folder, { recursive: true, withFileTypes: true })
+        const sums: Record<string, number> = {}
+        for (const entry of entries.filter((found) => found.isFile())) {
+            const file = path.join(entry.parentPath, entry.name)
+            sums[path.relative(folder, file)] = crc32(await readFile(file))
+        }
+        return sums
+    }
+
+    it('is refused when newer, with every file left as it was', async () => {
+        await updateApp()
+        await goBackToOldApp()
+        await quit()
+        // A start that goes ahead deletes this, and runs the migration.
+        await put(path.join(options.backupsFolder, 'half.partial'), 'half a backup')
+        await addMigration('20980101000000_ours', 'CREATE TABLE ours (id text)')
+        const before = await contents()
+
+        const err = await start(install('first')).catch((e: unknown) => e)
+        expect(err).toBeInstanceOf(NewerDatabaseError)
+        expect((err as NewerDatabaseError).unknown).toEqual([NEWER])
+        expect(await contents()).toEqual(before)
+    })
+
+    it('is refused when the newer migration is only in the WAL a crash left', async () => {
+        await quit()
+        const crashed = install('crashed')
+        await mkdir(path.dirname(crashed.dbFile))
+        await cp(options.dbFile, crashed.dbFile)
+        const client = createClient({ url: `file:${options.dbFile}` })
+        await client.execute({
+            sql: 'INSERT INTO __drizzle_migrations (hash, created_at, name) VALUES (?, ?, ?)',
+            args: ['hash', 0, NEWER],
+        })
+        await cp(`${options.dbFile}-wal`, `${crashed.dbFile}-wal`)
+        client.close()
+
+        installBackups(createBackups(crashed))
+        expect(() => refuseNewerDatabase()).toThrow(NewerDatabaseError)
+    })
+
+    it('keeps a waiting restore for the newer version', async () => {
+        await updateApp()
+        await RestoreBackup((await OpenBackup(await backUp())).token, () => {})
+        await goBackToOldApp()
+        await expect(start(install('first'))).rejects.toThrow(NewerDatabaseError)
+        expect(isRestoreReady()).toBe(true)
+    })
+
+    it('is refused when a restore cut short puts a newer one in place', async () => {
+        await updateApp()
+        await goBackToOldApp()
+        await quit()
+        const made = await backups()
+        await put(
+            path.join(options.restoreFolder, 'ready'),
+            JSON.stringify({ token: 'cut', previous: 'before.zip' }),
+        )
+        await mkdir(path.join(options.restoreFolder, 'cut'))
+        await rename(options.dbFile, path.join(options.restoreFolder, 'cut', 'two-weeks.db'))
+
+        await expect(start(install('first'))).rejects.toThrow(NewerDatabaseError)
+        expect(await backups()).toEqual(made)
+    })
+
+    it('leaves a file it cannot read to the restore that replaces it', async () => {
+        vi.spyOn(console, 'warn').mockImplementation(() => {})
+        await makeCompany({ name: 'Acme' })
+        await RestoreBackup((await OpenBackup(await backUp())).token, () => {})
+        await quit()
+        await writeFile(options.dbFile, 'not a database')
+        await start(options)
+        expect(await names()).toEqual(['Acme'])
+    })
+
+    // Each release had the first few of these, so together they are every version's database.
+    const shipped = readdirSync(MIGRATIONS_FOLDER).sort()
+    it.each(shipped.map((last, index) => [last, index + 1] as const))(
+        'opens and updates when it stopped at %s',
+        async (_last, count) => {
+            for (const name of shipped.slice(count))
+                await rm(path.join(root, 'drizzle', name), { recursive: true })
+            await start(install('old', '1.0.0-beta.1'))
+            expect(await appliedMigrations()).toEqual(shipped.slice(0, count))
+            // A build whose checkout had other line endings recorded another hash.
+            const client = createClient({ url: `file:${options.dbFile}` })
+            await client.execute("UPDATE __drizzle_migrations SET hash = 'other'")
+            client.close()
+
+            await cp(MIGRATIONS_FOLDER, path.join(root, 'drizzle'), { recursive: true })
+            await start(install('old'))
+            expect(await appliedMigrations()).toEqual(shipped)
+            expect(await backups()).toHaveLength(count < shipped.length ? 1 : 0)
+        },
+    )
 })
 
 describe('Back up now', () => {

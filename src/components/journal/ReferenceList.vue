@@ -1,133 +1,135 @@
 <template>
-    <div ref="root" data-focus-list class="flex flex-col gap-2">
-        <ul v-if="experience.references.length > 0" class="m-0 flex list-none flex-col gap-2 p-0">
+    <!-- Each row carries the space under it, so it slides in and out with the row. -->
+    <div ref="root" data-focus-list class="flex flex-col">
+        <TransitionGroup name="tw-reveal" tag="ul" class="m-0 flex list-none flex-col p-0">
             <li
                 v-for="link in experience.references"
                 :key="link.id"
                 :data-focus-row="link.contact.id"
-                class="flex flex-wrap items-center gap-3"
             >
-                <ContactAvatar :contact="link.contact" />
-                <div class="flex min-w-0 flex-col">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button
-                            type="button"
-                            class="text-ink cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold hover:underline"
-                            @click="emit('editContact', link.contact.id)"
-                        >
-                            {{ contactFullName(link.contact) }}
-                        </button>
-                        <span v-if="link.relationship" class="text-ink-soft text-sm capitalize">
-                            {{ link.relationship }}
-                        </span>
-                        <span
-                            v-if="link.contact.agreedToBeReference"
-                            class="bg-brand-50 text-brand-700 rounded-full px-2 py-0.5 text-xs font-medium"
-                        >
-                            {{ $t('journal.referenceList.agreed') }}
+                <div class="mb-2 flex flex-wrap items-center gap-3">
+                    <ContactAvatar :contact="link.contact" />
+                    <div class="flex min-w-0 flex-col">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button
+                                type="button"
+                                class="text-ink cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold hover:underline"
+                                @click="emit('editContact', link.contact.id)"
+                            >
+                                {{ contactFullName(link.contact) }}
+                            </button>
+                            <span v-if="link.relationship" class="text-ink-soft text-sm capitalize">
+                                {{ link.relationship }}
+                            </span>
+                            <span
+                                v-if="link.contact.agreedToBeReference"
+                                class="bg-brand-50 text-brand-700 rounded-full px-2 py-0.5 text-xs font-medium"
+                            >
+                                {{ $t('journal.referenceList.agreed') }}
+                            </span>
+                        </div>
+                        <span v-if="workLine(link.contact)" class="text-ink-faint truncate text-xs">
+                            {{ workLine(link.contact) }}
                         </span>
                     </div>
-                    <span v-if="workLine(link.contact)" class="text-ink-faint truncate text-xs">
-                        {{ workLine(link.contact) }}
-                    </span>
-                </div>
 
-                <span class="ms-auto flex items-center gap-1">
-                    <template v-if="editingId === link.id && editDraft !== null">
-                        <RelationshipField
-                            :id="`ref-${link.id}-relationship`"
-                            v-model="editDraft"
-                        />
-                        <AppButton
-                            color="primary"
-                            size="small"
-                            :loading="busy"
-                            @click="saveRelationship"
+                    <SwapTransition inline class="ms-auto">
+                        <div
+                            v-if="editingId === link.id && editDraft !== null"
+                            class="flex items-center gap-1"
                         >
-                            {{ $t('common.save') }}
-                        </AppButton>
-                        <AppButton variant="text" size="small" :disabled="busy" @click="cancel">
-                            {{ $t('common.cancel') }}
-                        </AppButton>
-                    </template>
-                    <span v-else class="flex items-center">
-                        <EditButton
-                            :label="$t('common.edit')"
-                            @click="startEditing(link.id, link.relationship ?? '')"
-                        />
-                        <ConfirmButton
-                            color="error"
-                            density="comfortable"
-                            :label="$t('common.remove')"
-                            :prompt="$t('journal.referenceList.removePrompt')"
-                            :busy="busy"
-                            @confirm="remove(link.id, link.contact.id)"
-                        >
-                            <IconTrash class="h-3.5 w-3.5" aria-hidden="true" />
-                        </ConfirmButton>
-                    </span>
-                </span>
-                <ChangedOutsideBar
-                    v-if="editingId === link.id && changedOutside"
-                    class="basis-full"
-                    @reload="reload"
-                />
-            </li>
-        </ul>
-
-        <div v-if="addDraft" class="flex flex-wrap items-end gap-3">
-            <SearchPicker
-                :id="`ref-add-${experience.id}`"
-                v-model="addDraft.contactId"
-                :items="contactItems"
-                :label="$t('journal.referenceList.person')"
-                :placeholder="$t('journal.referenceList.personPlaceholder')"
-                class="w-72"
-                @create="createContact"
-            >
-                <template #icon="{ item }">
-                    <ContactAvatar
-                        v-if="contactById(item.id)"
-                        :contact="contactById(item.id)!"
-                        :size="20"
+                            <RelationshipField
+                                :id="`ref-${link.id}-relationship`"
+                                v-model="editDraft"
+                            />
+                            <AppButton
+                                color="primary"
+                                size="small"
+                                :loading="busy"
+                                @click="saveRelationship"
+                            >
+                                {{ $t('common.save') }}
+                            </AppButton>
+                            <AppButton variant="text" size="small" :disabled="busy" @click="cancel">
+                                {{ $t('common.cancel') }}
+                            </AppButton>
+                        </div>
+                        <div v-else class="flex items-center">
+                            <EditButton
+                                :label="$t('common.edit')"
+                                @click="startEditing(link.id, link.relationship ?? '')"
+                            />
+                            <ConfirmButton
+                                color="error"
+                                density="comfortable"
+                                :label="$t('common.remove')"
+                                :prompt="$t('journal.referenceList.removePrompt')"
+                                :busy="busy"
+                                @confirm="remove(link.id, link.contact.id)"
+                            >
+                                <IconTrash class="h-3.5 w-3.5" aria-hidden="true" />
+                            </ConfirmButton>
+                        </div>
+                    </SwapTransition>
+                    <ChangedOutsideBar
+                        v-if="editingId === link.id && changedOutside"
+                        class="basis-full"
+                        @reload="reload"
                     />
-                </template>
-            </SearchPicker>
-            <RelationshipField
-                :id="`ref-add-${experience.id}-relationship`"
-                v-model="addDraft.relationship"
-                :label="$t('journal.referenceList.relationship')"
-            />
-            <!-- The fields' height, so the shorter buttons center on the inputs, not their labels. -->
-            <span class="flex h-11 items-center gap-3">
-                <AppButton
-                    variant="flat"
-                    color="primary"
-                    size="small"
-                    :loading="busy"
-                    :disabled="!addDraft.contactId"
-                    @click="add"
-                >
-                    {{ $t('common.add') }}
-                </AppButton>
-                <AppButton variant="text" size="small" :disabled="busy" @click="cancel">
-                    {{ $t('common.cancel') }}
-                </AppButton>
-            </span>
-        </div>
-        <AppButton
-            v-else
-            data-focus-fallback
-            variant="tonal"
-            size="small"
-            class="self-start"
-            @click="startAdding"
-        >
-            <IconPlus class="me-1.5 h-3 w-3" aria-hidden="true" />
-            {{ $t('journal.referenceList.addReference') }}
-        </AppButton>
+                </div>
+            </li>
+        </TransitionGroup>
 
-        <p v-if="error" role="alert" class="text-danger text-sm">{{ error }}</p>
+        <SwapTransition>
+            <div v-if="addDraft" class="flex flex-wrap items-end gap-3">
+                <SearchPicker
+                    :id="`ref-add-${experience.id}`"
+                    v-model="addDraft.contactId"
+                    :items="contactItems"
+                    :label="$t('journal.referenceList.person')"
+                    :placeholder="$t('journal.referenceList.personPlaceholder')"
+                    class="w-72"
+                    @create="createContact"
+                >
+                    <template #icon="{ item }">
+                        <ContactAvatar
+                            v-if="contactById(item.id)"
+                            :contact="contactById(item.id)!"
+                            :size="20"
+                        />
+                    </template>
+                </SearchPicker>
+                <RelationshipField
+                    :id="`ref-add-${experience.id}-relationship`"
+                    v-model="addDraft.relationship"
+                    :label="$t('journal.referenceList.relationship')"
+                />
+                <!-- The fields' height, so the shorter buttons center on the inputs, not their labels. -->
+                <span class="flex h-11 items-center gap-3">
+                    <AppButton
+                        variant="flat"
+                        color="primary"
+                        size="small"
+                        :loading="busy"
+                        :disabled="!addDraft.contactId"
+                        @click="add"
+                    >
+                        {{ $t('common.add') }}
+                    </AppButton>
+                    <AppButton variant="text" size="small" :disabled="busy" @click="cancel">
+                        {{ $t('common.cancel') }}
+                    </AppButton>
+                </span>
+            </div>
+            <div v-else class="flex">
+                <AppButton data-focus-fallback variant="tonal" size="small" @click="startAdding">
+                    <IconPlus class="me-1.5 h-3 w-3" aria-hidden="true" />
+                    {{ $t('journal.referenceList.addReference') }}
+                </AppButton>
+            </div>
+        </SwapTransition>
+
+        <p v-if="error" role="alert" class="text-danger mt-2 text-sm">{{ error }}</p>
     </div>
 </template>
 
@@ -140,6 +142,7 @@ import ConfirmButton from '../ui/ConfirmButton.vue'
 import EditButton from '../ui/EditButton.vue'
 import ContactAvatar from '../company/ContactAvatar.vue'
 import SearchPicker from '../ui/SearchPicker.vue'
+import SwapTransition from '../ui/SwapTransition.vue'
 import IconPlus from '../../assets/icons/plus.svg?component'
 import IconTrash from '../../assets/icons/trash.svg?component'
 import { contactFromName } from '../../drafts/contactDraft'

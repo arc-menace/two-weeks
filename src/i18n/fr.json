@@ -32,6 +32,7 @@
         "startFailed": {
             "title": "two weeks n’a pas pu démarrer",
             "detail": "La base de données n’a pas pu être préparée.\n\n{error}",
+            "newerData": "Vos données ont été mises à jour par une version plus récente de two weeks, et cette version ne peut pas les ouvrir. Rien n’a été modifié. Téléchargez la dernière version ici : {url}",
             "updateFailed": "Vos données n’ont pas pu être mises à jour pour cette version et ont donc été laissées telles quelles. Une version plus récente corrigera peut-être le problème : {url}\n\nUne sauvegarde se trouve ici :\n{backup}\n\n{error}",
             "restoreFailed": "La sauvegarde n’a pas pu être mise en place, et vos données d’avant n’ont pas pu être rétablies. Rouvrez two weeks pour réessayer.\n\nVos données d’avant la restauration se trouvent ici :\n{backup}\n\n{error}",
             "showBackup": "Afficher la sauvegarde",

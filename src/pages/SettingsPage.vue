@@ -337,25 +337,28 @@
                                             :model="deviceStore.taskModel('company-research')"
                                         />
                                     </div>
-                                    <div class="mt-1 flex flex-none gap-2">
-                                        <SelectField
-                                            id="settings-research-ai-model"
-                                            v-model="researchAiModel"
-                                            :aria-label="$t('pages.settings.ai.researchModel')"
-                                            :options="modelOptions"
-                                            :disabled="!researchAvailable"
-                                            class="w-40"
-                                        />
-                                        <SelectField
-                                            v-if="researchModelSupportsEffort"
-                                            id="settings-research-ai-effort"
-                                            v-model="researchAiEffort"
-                                            :aria-label="$t('pages.settings.ai.researchEffort')"
-                                            :options="effortOptions"
-                                            :disabled="!researchAvailable"
-                                            class="w-28"
-                                        />
-                                    </div>
+                                    <TaskModelControls
+                                        :supports-effort="researchModelSupportsEffort"
+                                    >
+                                        <template #model>
+                                            <SelectField
+                                                id="settings-research-ai-model"
+                                                v-model="researchAiModel"
+                                                :aria-label="$t('pages.settings.ai.researchModel')"
+                                                :options="modelOptions"
+                                                :disabled="!researchAvailable"
+                                            />
+                                        </template>
+                                        <template #effort>
+                                            <SelectField
+                                                id="settings-research-ai-effort"
+                                                v-model="researchAiEffort"
+                                                :aria-label="$t('pages.settings.ai.researchEffort')"
+                                                :options="effortOptions"
+                                                :disabled="!researchAvailable"
+                                            />
+                                        </template>
+                                    </TaskModelControls>
                                 </section>
 
                                 <AiTaskModelSetting
@@ -445,6 +448,7 @@ import ShortcutSettings from '../components/settings/ShortcutSettings.vue'
 import CalendarSettings from '../components/settings/CalendarSettings.vue'
 import StatusOptionsSettings from '../components/settings/StatusOptionsSettings.vue'
 import SupportSettings from '../components/settings/SupportSettings.vue'
+import TaskModelControls from '../components/settings/TaskModelControls.vue'
 import LanguageSetting from '../components/settings/LanguageSetting.vue'
 import ThemeSetting from '../components/settings/ThemeSetting.vue'
 import AiModelsError from '../components/ui/AiModelsError.vue'

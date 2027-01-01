@@ -268,7 +268,8 @@ edits as in a tab. It closes like a tab (`composables/settleEdits.ts`, shared wi
 Save/Discard/Cancel prompt, or a silent save with `saveEditsWithoutAsking`. Not the form modals'
 "Discard changes?" (`renderer.md`): that rule is for a form whose Save creates something, and here Save
 writes an application that exists. The details' own Escape handlers (event form, new question) prevent the
-key, so the modal only closes on one nothing inside used. It handles "Save application", Undo and Redo
+key, so the modal only closes on one nothing inside used. A click outside closes it from script, not `closedby="any"`:
+Chromium may not let a page refuse that close, which would skip the prompt. It handles "Save application", Undo and Redo
 itself, since the page's shortcuts are off while a dialog is open and a step deleted by mistake would
 otherwise stay gone until the modal closed.
 
@@ -317,7 +318,7 @@ than through the status filter.
 
 **The details pane reads first, edits on request.** `ApplicationOverview.vue` shows the listing's facts off
 the drafts in a few lines; the form (`JobListingFields` without title and description) opens in its place from
-"Edit details" and closes on Done, Save or Revert, so the page is mostly things to act on (timeline, notes,
+"Edit details" and closes on Done, Cancel, Save or Revert, so the page is mostly things to act on (timeline, notes,
 people, documents) rather than inputs. Sections share `ui/PaneSection.vue` for one header style. The body is a
 `@container` grid: one column, or a 22rem side column for People and Documents from `@5xl`; below that the
 column wrappers are `display: contents` and `order-*` interleaves the sections.

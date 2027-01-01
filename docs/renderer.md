@@ -157,6 +157,11 @@ the Resumes editor area has its own skeleton instead. That skeleton draws as man
 or is the empty state when none are stored, so a visit never flashes placeholders that turn into nothing. Leave guards still work from inside the wrapper
 because `onBeforeRouteLeave` registers on the matched route, not on the route component.
 
+**A page switch never waits on its animation** (`composables/pageFade.ts`). Only the new page fades: fading the
+old one out first would delay every click, and a crossfade would keep two full pages drawn. `AppLayout` animates
+`<main>`, which by then holds only the new page, except behind a skeleton: `lazyPage` fades that page in if the
+skeleton was never seen.
+
 **A skeleton is never seen for a frame** (`composables/skeletonReveal.ts`). On a fast machine the first
 render took a few ms, so the skeleton flashed. A timer can't decide it: the render is synchronous, so the
 skeleton has to be painted before it starts. Instead a CSS animation keeps the skeleton at opacity 0 for
@@ -326,6 +331,32 @@ guard (the applications page registers its prompt over every dirty tab), and the
 Route changes still use `onBeforeRouteLeave`. Company, Journal and Settings register only the route guard: a job
 search switch leaves their forms as they are. A language pick reloads the window, which skips the route guard, so
 Settings hands `LanguageSetting` its question. The sidebar's collapsed state is per machine, in localStorage.
+
+**Popovers share one motion, `.tw-pop` in `index.css`.** It is CSS on the native popover (`@starting-style`,
+`transition-behavior: allow-discrete`), so openers and light dismiss need no script. A closing popover stays drawn for
+the fade, so what it shows must not change as it closes: `AnchoredPopover` holds `closed` until the fade is over
+(`composables/afterFade.ts`), and
+the search and combo lists are removed by `<Transition name="tw-pop">`, which freezes their rows. CSS can't tell when
+one has flipped above its anchor, so `composables/popoverSide.ts` reads it off the flipped margin as it shows. A
+transition keeps the start it began with, so what transitions is a distance and the direction stays a live factor.
+
+**Modals share one motion, on `dialog` itself in `index.css`**, so a new one needs no class. As with popovers, a
+modal that empties itself on `close` does it through `afterFade`, or it would fade out blank. The state it clears is
+set again by whatever opens it, since one opened again mid-fade is never cleared. A closed one is `inert` while it
+fades: without that, a double click on "Add" would add twice. A modal with `position: fixed` content opts out of the
+scale, which would make the modal that content's containing block.
+
+**A list whose rows slide in and out has no `gap`**: each row is a wrapper holding the space under it, so
+`<TransitionGroup name="tw-reveal">` closes the space with the row instead of jumping by it at the end. A grid can't
+do that, since what comes and goes can share a row with what stays, so "Show all" on the Companies page measures the
+whole box from script (`composables/listExpand.ts`). `SwapTransition` clips with `overflow: clip`: `hidden` would make
+it a scroller and unpin a sticky header inside.
+
+**The Documents panel's folders move by two means** (`composables/sectionFold.ts`). Rows under a subfolder or an
+application grow by CSS (`.tw-reveal`), and the top folders around them follow. A top folder's own height is measured
+and animated from script: open ones shrink to share the panel, so animating toward its rows' natural height would
+finish early, or hang before closing. The end is measured with every row laid out as if done, since "Expand all" also
+opens folders inside. Motion is on only for the render a click causes, so a search still opens its matches at once.
 
 **A page's list collapses to a rail, by itself in a narrow window** (`composables/collapsibleList.ts`, sc-783:
 the application cards, the documents panel). At the 720px minimum the cards' 400px left the details about 80px,

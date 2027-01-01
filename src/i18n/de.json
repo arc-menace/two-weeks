@@ -32,6 +32,7 @@
         "startFailed": {
             "title": "two weeks konnte nicht starten",
             "detail": "Die Datenbank konnte nicht vorbereitet werden.\n\n{error}",
+            "newerData": "Deine Daten wurden von einer neueren Version von two weeks aktualisiert, und diese Version kann sie nicht öffnen. Es wurde nichts geändert. Die neueste Version findest du hier: {url}",
             "updateFailed": "Deine Daten konnten nicht für diese Version aktualisiert werden und wurden deshalb unverändert gelassen. Eine neuere Version behebt das vielleicht: {url}\n\nEine Sicherung liegt hier:\n{backup}\n\n{error}",
             "restoreFailed": "Die Sicherung konnte nicht eingespielt werden, und deine vorherigen Daten konnten nicht zurückgeholt werden. Öffne two weeks erneut, um es noch einmal zu versuchen.\n\nDeine Daten von vor der Wiederherstellung liegen hier:\n{backup}\n\n{error}",
             "showBackup": "Sicherung anzeigen",
