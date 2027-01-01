@@ -2,7 +2,16 @@
 // are filled without overwriting what the user typed, and the rest of what was
 // read rides along on Add. Main is faked through window.api.
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+    afterEach,
+    beforeAll,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+    type MockInstance,
+} from 'vitest'
 import NewApplicationModal from '../../../src/components/application/NewApplicationModal.vue'
 import { toDateInputValue } from '../../../src/drafts/statusDraft'
 import { blankCompensationItem } from '../../../src/shared/compensation'
@@ -899,5 +908,38 @@ describe('origin', () => {
         await wrapper.find('#new-application-origin').setValue(typed)
         await add()
         expect(sentOrigin()).toBe(saved)
+    })
+})
+
+// The applications page builds the dialog on the first Add, so it mounts with its model already true.
+describe('mounted already open', () => {
+    let showModal: MockInstance
+
+    beforeEach(async () => {
+        wrapper.unmount()
+        showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal')
+        wrapper = mount(NewApplicationModal, {
+            props: { modelValue: true },
+            attachTo: document.body,
+        })
+        await flushPromises()
+    })
+    afterEach(() => showModal.mockRestore())
+
+    it('opens once, with the cursor in the url field', () => {
+        expect(showModal).toHaveBeenCalledOnce()
+        expect(wrapper.find('dialog').attributes('open')).toBeDefined()
+        expect(document.activeElement?.id).toBe('new-application-url')
+    })
+
+    it('starts from a blank form, which Escape closes without asking', () => {
+        expect(titleValue()).toBe('')
+        const escape = new KeyboardEvent('keydown', {
+            key: 'Escape',
+            bubbles: true,
+            cancelable: true,
+        })
+        wrapper.find('#new-application-title').element.dispatchEvent(escape)
+        expect(escape.defaultPrevented).toBe(false)
     })
 })

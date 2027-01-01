@@ -148,7 +148,6 @@
                 v-if="size === 'large' && !board && applicationTracker.statuses.length"
                 :statuses="applicationTracker.statuses"
                 :auto-complete="userStore.autoCompleteStatuses"
-                :now="now"
             />
         </div>
     </div>
@@ -166,6 +165,7 @@ import type { CardSize } from './cardSize'
 import FavoriteToggle from './FavoriteToggle.vue'
 import IconBuilding from '../../assets/icons/building.svg?component'
 import type { ListSlide } from '../../composables/collapsibleList'
+import { useNow } from '../../composables/now'
 import { endDrag, startTabDrag } from '../../composables/tabDrag'
 import { formatNumber, t, type MessageKey } from '../../i18n'
 import {
@@ -174,6 +174,7 @@ import {
     type CompensationSource,
 } from '../../shared/compensation'
 import { proConCounts, proConScore, signedScore } from '../../shared/prosCons'
+import { sameValue } from '../../shared/sameValue'
 import { useUserStore } from '../../store/user'
 import { useApplicationStore } from '../../store/applications'
 import { useCompanyStore } from '../../store/companies'
@@ -183,8 +184,6 @@ import type { ApplicationTracker } from '../../models'
 const props = withDefaults(
     defineProps<{
         applicationTracker: ApplicationTracker
-        /** Shared down from the list so every card places "now" identically. */
-        now?: Date
         /** Deeper when the cards sit under group headings, so each group's cards nest under it. */
         headingLevel?: 3 | 4
         /** The applications page's list can show less: `compact` stops at the pay, `logo` is only that. */
@@ -194,7 +193,7 @@ const props = withDefaults(
         /** On the board: no timeline, since its column is its status, and no tab to be open in or dragged to. */
         board?: boolean
     }>(),
-    { now: undefined, headingLevel: 3, size: 'large', slide: undefined, board: false },
+    { headingLevel: 3, size: 'large', slide: undefined, board: false },
 )
 
 const emit = defineEmits<{ select: [trackerId: string, pin: boolean] }>()
@@ -246,10 +245,20 @@ const collapsedLabel = computed(() =>
 )
 const hirerName = computed(() => listing.value.hirer?.name.trim() ?? '')
 
-const proCon = computed(() => {
-    const entries = applicationStore.prosConsOf(props.applicationTracker, props.now ?? new Date())
-    if (!entries.length) return null
-    return { ...proConCounts(entries), score: proConScore(entries) }
+// The shared clock rather than a prop, which redrew every card on each tick; only these two read it.
+const now = useNow()
+
+/** The old value when a recompute came out the same, as a tick's nearly always does, so the card isn't redrawn. */
+const kept = <T,>(was: T | undefined, next: T) => (sameValue(was, next) ? (was as T) : next)
+
+type ProConLine = { pros: number; cons: number; score: number }
+
+const proCon = computed((was?: ProConLine | null) => {
+    const entries = applicationStore.prosConsWeighedOf(props.applicationTracker, now.value)
+    return kept(
+        was,
+        entries.length ? { ...proConCounts(entries), score: proConScore(entries) } : null,
+    )
 })
 
 const PAY_TAGS: Record<CompensationSource, MessageKey | null> = {
@@ -257,18 +266,20 @@ const PAY_TAGS: Record<CompensationSource, MessageKey | null> = {
     listing: null,
 }
 
-const pay = computed(() => {
+const pay = computed((was?: ReturnType<typeof payLine>) => kept(was, payLine()))
+
+function payLine() {
     const summary = summaryCompensation(
         props.applicationTracker,
         userStore.autoCompleteStatuses,
-        props.now ?? new Date(),
+        now.value,
     )
     if (!summary) return null
     const { base, total } = payHeadline(summary.compensation)
     if (!base && !total) return null
     const tag = PAY_TAGS[summary.source]
     return { base, total, tag: tag && t(tag) }
-})
+}
 </script>
 
 <style scoped>

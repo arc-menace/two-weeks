@@ -81,7 +81,7 @@ onBeforeUnmount(() => {
 })
 
 function tracker(id: string) {
-    return applicationStore.applicationTrackers.find((tr) => tr.id === id)
+    return applicationStore.trackerById.get(id)
 }
 
 function title(id: string) {

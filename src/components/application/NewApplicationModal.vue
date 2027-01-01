@@ -220,7 +220,16 @@
 // found that the user hasn't changed. "Read with AI" reads it again with the
 // model's answer layered in, under the same rule. Changing the url, Add or
 // closing cancels either.
-import { computed, nextTick, onScopeDispose, ref, useId, useTemplateRef, watch } from 'vue'
+import {
+    computed,
+    nextTick,
+    onMounted,
+    onScopeDispose,
+    ref,
+    useId,
+    useTemplateRef,
+    watch,
+} from 'vue'
 
 import CompensationEditor from './CompensationEditor.vue'
 import CompensationTotals from './CompensationTotals.vue'
@@ -617,17 +626,22 @@ function switchToImport() {
     emit('import')
 }
 
-watch(open, async (isOpen) => {
-    if (isOpen) {
-        reset()
-        openedForm = formState()
-        dialog.value?.showModal()
-        // Ready for a paste, the usual way an application starts.
-        await nextTick()
-        dialog.value?.querySelector<HTMLInputElement>('#new-application-url')?.focus()
-    } else if (dialog.value?.open) {
-        dialog.value.close()
-    }
+async function show() {
+    reset()
+    openedForm = formState()
+    dialog.value?.showModal()
+    // Ready for a paste, the usual way an application starts.
+    await nextTick()
+    dialog.value?.querySelector<HTMLInputElement>('#new-application-url')?.focus()
+}
+
+watch(open, (isOpen) => {
+    if (isOpen) void show()
+    else if (dialog.value?.open) dialog.value.close()
+})
+// The applications page mounts this when it is first opened, which the watch doesn't see.
+onMounted(() => {
+    if (open.value) void show()
 })
 
 async function submit() {

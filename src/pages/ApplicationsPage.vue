@@ -20,12 +20,14 @@
             />
         </Transition>
 
+        <!-- Built when first opened, not with the page, and kept after, so each is built once. -->
         <NewApplicationModal
+            v-if="addOpened"
             v-model="adding"
             @created="(id: string) => shown?.open(id, true)"
             @import="importing = true"
         />
-        <ImportApplicationsModal v-model="importing" />
+        <ImportApplicationsModal v-if="importOpened" v-model="importing" />
         <FinishedSearchDialog ref="finishedSearch" />
     </div>
 </template>
@@ -34,7 +36,7 @@
 // The applications of the current job search, as a list beside their details or as a board.
 // Only one of the two is mounted, so an application's details never exist twice with one draft
 // each; what both need (adding, importing, leaving) lives here.
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch, type Ref } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
 import ApplicationBoardView from '../components/application/ApplicationBoardView.vue'
 import ApplicationListView from '../components/application/ApplicationListView.vue'
@@ -52,6 +54,21 @@ const applicationStore = useApplicationStore()
 const tabStore = useTabStore()
 const adding = ref(false)
 const importing = ref(false)
+
+/** True from the first time `open` is. Set as it changes, so the dialog mounts already open. */
+function everOpen(open: Ref<boolean>) {
+    const ever = ref(open.value)
+    watch(
+        open,
+        (isOpen) => {
+            if (isOpen) ever.value = true
+        },
+        { flush: 'sync' },
+    )
+    return ever
+}
+const addOpened = everOpen(adding)
+const importOpened = everOpen(importing)
 
 /** What either view exposes, spelled out since typed lint can't read a .vue's types. */
 type View = {

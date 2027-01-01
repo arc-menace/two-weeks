@@ -432,7 +432,7 @@
 // only renders the wizard's state (useImportWizard, sc-359) and sends the user's
 // choices as actions. With AI on (sc-164), main can also suggest the mapping or
 // rewrite the rows, which then go through the same statuses and review.
-import { computed, ref, useId, useTemplateRef, watch } from 'vue'
+import { computed, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
 
 import ImportRowsTable from './ImportRowsTable.vue'
 import SelectField from '../ui/SelectField.vue'
@@ -680,16 +680,21 @@ function onClose() {
     afterFade(dialog.value, wizard.close)
 }
 
+function show() {
+    // Opened again before it had faded, it still holds the last file.
+    wizard.close()
+    wizard.reset(jobSearchStore.activeJobSearchId ?? searchOptions.value[0]?.value ?? '')
+    dragging.value = false
+    dragDepth = 0
+    dialog.value?.showModal()
+}
+
 watch(open, (isOpen) => {
-    if (isOpen) {
-        // Opened again before it had faded, it still holds the last file.
-        wizard.close()
-        wizard.reset(jobSearchStore.activeJobSearchId ?? searchOptions.value[0]?.value ?? '')
-        dragging.value = false
-        dragDepth = 0
-        dialog.value?.showModal()
-    } else if (dialog.value?.open) {
-        dialog.value.close()
-    }
+    if (isOpen) show()
+    else if (dialog.value?.open) dialog.value.close()
+})
+// The applications page mounts this when it is first opened, which the watch doesn't see.
+onMounted(() => {
+    if (open.value) show()
 })
 </script>

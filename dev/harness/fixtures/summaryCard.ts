@@ -138,6 +138,6 @@ export default defineComponent(
         h(
             'div',
             { class: 'flex max-w-96 flex-col gap-3' },
-            cards.map((t) => h(ApplicationSummaryCard, { applicationTracker: t, now })),
+            cards.map((t) => h(ApplicationSummaryCard, { applicationTracker: t })),
         ),
 )

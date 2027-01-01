@@ -340,9 +340,7 @@ const drafting = computed(() => {
     const e = editor.value
     return e.mode === 'edit' || e.mode === 'add' ? e : null
 })
-const tracker = computed(() =>
-    applicationStore.applicationTrackers.find((tr) => tr.id === props.trackerId),
-)
+const tracker = computed(() => applicationStore.trackerById.get(props.trackerId))
 
 // An edit follows a change from outside to its step; a new step has no row to change.
 const editDraft = computed<StatusDraft | null>({

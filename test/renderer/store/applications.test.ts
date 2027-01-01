@@ -2112,6 +2112,24 @@ describe('prosConsOf', () => {
         expect(keys).toEqual(['rule:r'])
     })
 
+    it('weighs for the cards and the sort what it lists for the details', () => {
+        const company = buildCompany({ reviewsRating: 45 })
+        const tracker = buildApplicationTracker({
+            jobListing: buildJobListing({ company }),
+            prosCons: [buildApplicationProCon({ side: 'con', weight: 1 })],
+        })
+        useSettingsStore().proConRules = [rule]
+        useCompanyStore().companies = [company]
+        const store = useApplicationStore()
+        const sides = (entries: readonly { side: string; weight: number }[]) =>
+            entries.map((e) => [e.side, e.weight]).sort()
+
+        expect(sides(store.prosConsWeighedOf(tracker, NOW))).toEqual(
+            sides(store.prosConsOf(tracker, NOW)),
+        )
+        expect(store.prosConsWeighedOf(tracker, NOW)).toHaveLength(2)
+    })
+
     it('matches no rating rule when the company is not loaded', () => {
         const company = buildCompany({ reviewsRating: 45 })
         const tracker = buildApplicationTracker({ jobListing: buildJobListing({ company }) })

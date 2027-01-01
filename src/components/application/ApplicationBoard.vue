@@ -93,7 +93,6 @@
                         >
                             <ApplicationSummaryCard
                                 :application-tracker="tracker"
-                                :now="now"
                                 board
                                 @select="(id: string) => emit('select', id)"
                             />
@@ -138,6 +137,7 @@ import {
     currentStatusOptions,
     moveKey,
     orderStatuses,
+    sameColumns,
     type BoardColumn,
 } from '../../composables/applicationFilter'
 import { stepBoardZoom } from '../../composables/applicationsView'
@@ -193,7 +193,6 @@ const id = useId()
 /** Keys the column of applications with no status; a status's own key is never empty. */
 const NO_STATUS = ''
 
-// One clock for the whole board, so two cards never land on opposite sides of a step's date.
 const now = useNow()
 const shown = useShownApplications(now, { savedOnly: false })
 
@@ -210,15 +209,17 @@ const statuses = computed(() =>
     ),
 )
 
-const columns = computed(() =>
-    boardColumns(
+const columns = computed((drawn?: BoardColumn[]) => {
+    const next = boardColumns(
         statuses.value,
         shown.value,
         applicationStore.applicationFilter.statuses,
         userStore.autoCompleteStatuses,
         now.value,
-    ),
-)
+    )
+    // The clock's tick reruns this and rarely moves a card; the same columns back redraw nothing.
+    return drawn && sameColumns(drawn, next) ? drawn : next
+})
 
 const keyOf = (column: BoardColumn) => column.status?.key ?? NO_STATUS
 

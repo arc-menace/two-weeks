@@ -36,21 +36,18 @@ import { computed } from 'vue'
 
 import TimelineMarker from './TimelineMarker.vue'
 import { formatEventDate } from '../../composables/eventDate'
+import { useNow } from '../../composables/now'
 import { compareStatuses, isStatusComplete } from '../../shared/applicationStatus'
 import type { ApplicationTrackerStatus } from '../../models'
 
-const props = withDefaults(
-    defineProps<{
-        statuses: ApplicationTrackerStatus[]
-        /** The user's auto-complete setting, passed down rather than read off
-         *  the store so this stays a pure function of its props. */
-        autoComplete: boolean
-        /** Shared from the page so every timeline on screen places "now"
-         *  identically — two cards must not land on opposite sides of a date. */
-        now?: Date
-    }>(),
-    { now: undefined },
-)
+const props = defineProps<{
+    statuses: ApplicationTrackerStatus[]
+    /** The user's auto-complete setting, passed down rather than read off the store. */
+    autoComplete: boolean
+}>()
+
+// The shared clock, so every timeline places "now" identically; as a prop it redrew the card around it too.
+const now = useNow()
 
 /** Always four columns, so a short timeline's steps stay left-anchored; the
  *  line's fade ends at the centre of the outermost one. */
@@ -59,7 +56,7 @@ const SLOTS = 4
 const ordered = computed(() => [...props.statuses].sort(compareStatuses))
 
 function isComplete(status: ApplicationTrackerStatus) {
-    return isStatusComplete(status, props.autoComplete, props.now)
+    return isStatusComplete(status, props.autoComplete, now.value)
 }
 
 /**
@@ -77,14 +74,31 @@ const visible = computed(() => {
     return ordered.value.filter((s) => picked.has(s))
 })
 
-const steps = computed(() => {
-    const now = props.now ?? new Date()
-    return visible.value.map((status) => ({
+type Step = { status: ApplicationTrackerStatus; complete: boolean; subtitle: string }
+
+const steps = computed((was?: Step[]) => {
+    const next = visible.value.map((status) => ({
         status,
         complete: isComplete(status),
-        subtitle: status.eventDate ? formatEventDate(status.eventDate, now) : '',
+        subtitle: status.eventDate ? formatEventDate(status.eventDate, now.value) : '',
     }))
+    // A tick rarely changes a date's wording or what is done; the same steps back redraw nothing.
+    return was && sameSteps(was, next) ? was : next
 })
+
+function sameSteps(a: Step[], b: Step[]) {
+    return (
+        a.length === b.length &&
+        a.every((step, i) => {
+            const other = b[i]
+            return (
+                step.status === other.status &&
+                step.complete === other.complete &&
+                step.subtitle === other.subtitle
+            )
+        })
+    )
+}
 </script>
 
 <style scoped>

@@ -358,11 +358,13 @@ export function slotKeepsDateOrder(
 export function currentStatus<
     T extends CompletableStatus & Positioned & { kind: StatusKind | null },
 >(statuses: readonly T[], autoComplete: boolean, now: Date): T | null {
-    const ordered = [...statuses].sort(compareStatuses)
-    return (
-        ordered.findLast((s) => canBeCurrent(s.kind) && isStatusComplete(s, autoComplete, now)) ??
-        null
-    )
+    // One pass for the latest, not a sorted copy: the list and board ask this of every application on each change.
+    let current: T | null = null
+    for (const s of statuses) {
+        if (current && compareStatuses(s, current) < 0) continue
+        if (canBeCurrent(s.kind) && isStatusComplete(s, autoComplete, now)) current = s
+    }
+    return current
 }
 
 /** Open until the current step is one that ends it. */

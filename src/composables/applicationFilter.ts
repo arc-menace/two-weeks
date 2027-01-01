@@ -16,6 +16,7 @@ import {
 } from '../shared/applicationStatus'
 import { annualPay, annualPayIn } from '../shared/compensation'
 import { proConScore, type ProConEntry } from '../shared/prosCons'
+import { sameValue } from '../shared/sameValue'
 import { t, type MessageKey } from '../i18n'
 
 export type ApplicationSort = 'updated' | 'pay' | 'upcoming' | 'prosCons'
@@ -283,7 +284,9 @@ export function boardColumns(
     for (const tracker of shown) {
         const current = currentStatus(tracker, autoComplete, now)
         const key = current ? statusKey(current.status) : null
-        byKey.set(key, [...(byKey.get(key) ?? []), tracker])
+        const column = byKey.get(key)
+        if (column) column.push(tracker)
+        else byKey.set(key, [tracker])
     }
     const columns: BoardColumn[] = []
     const unplaced = byKey.get(null)
@@ -294,6 +297,28 @@ export function boardColumns(
             columns.push({ status, trackers })
     }
     return columns
+}
+
+/** Whether two lists hold the same applications in the same order, so a recompute that changed nothing can keep the old list. */
+export function sameTrackers(
+    a: readonly ApplicationTracker[],
+    b: readonly ApplicationTracker[],
+): boolean {
+    return a.length === b.length && a.every((tracker, i) => tracker === b[i])
+}
+
+/** Whether two boards would draw alike: the same statuses holding the same applications. */
+export function sameColumns(a: readonly BoardColumn[], b: readonly BoardColumn[]): boolean {
+    return (
+        a.length === b.length &&
+        a.every((column, i) => {
+            const other = b[i]
+            return (
+                sameValue(column.status, other.status) &&
+                sameTrackers(column.trackers, other.trackers)
+            )
+        })
+    )
 }
 
 export function isSavedOnly(tracker: ApplicationTracker): boolean {

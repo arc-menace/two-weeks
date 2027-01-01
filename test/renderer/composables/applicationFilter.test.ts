@@ -17,6 +17,8 @@ import {
     moveKey,
     orderStatuses,
     nextEventDate,
+    sameColumns,
+    sameTrackers,
     sortDirection,
     sortTitle,
     type ApplicationFilter,
@@ -638,6 +640,43 @@ describe('boardColumns', () => {
             tracker({ title, created, statuses: [step({ status: 'Applied', completed: true })] })
         const list = [applied('Older', day(-3)), applied('Newer', day(-1))]
         expect(board(list)).toContainEqual(['Applied', ['Newer', 'Older']])
+    })
+})
+
+describe('telling a recompute that changed nothing', () => {
+    const a = at('A', 'Applied', 'applied')
+    const b = at('B', 'Applied', 'applied')
+    const columns = (trackers: ApplicationTracker[]) =>
+        boardColumns(
+            currentStatusOptions(OPTIONS, trackers, true, now),
+            trackers,
+            defaultStatusFilter(),
+            true,
+            now,
+        )
+
+    it('reads two lists as the same only with the same applications in the same order', () => {
+        expect(sameTrackers([a, b], [a, b])).toBe(true)
+        expect(sameTrackers([a, b], [b, a])).toBe(false)
+        expect(sameTrackers([a, b], [a])).toBe(false)
+        // A changed application is a new object in the store, so a copy is a change.
+        expect(sameTrackers([a], [{ ...a }])).toBe(false)
+    })
+
+    it('reads columns built again from the same applications as the same board', () => {
+        expect(sameColumns(columns([a, b]), columns([a, b]))).toBe(true)
+    })
+
+    it('reads a moved card, a reordered column or a restyled status as a change', () => {
+        const board = columns([a, b])
+        expect(sameColumns(board, columns([b, a]))).toBe(false)
+        expect(sameColumns(board, columns([a, at('B', 'Saved', 'saved')]))).toBe(false)
+        expect(sameColumns(board, columns([a]))).toBe(false)
+        const recolored = board.map((c) => ({
+            ...c,
+            status: c.status && { ...c.status, color: '#123456' },
+        }))
+        expect(sameColumns(board, recolored)).toBe(false)
     })
 })
 
