@@ -2,7 +2,7 @@
 // whole section. It lives until Save changes or Discard, on disk too, so an unfinished
 // one comes back after leaving the page or a crash. A new item's Save changes only fills
 // the card, so its conversation stays open on disk until the card's Save or Cancel.
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 
 import { t } from '../i18n'
 import {
@@ -15,7 +15,7 @@ import {
 import { experienceLabel } from '../shared/journal'
 import { useDeviceSettingsStore } from '../store/deviceSettings'
 import { useJournalStore } from '../store/journal'
-import { useInterview } from './interview'
+import { useInterview, type Interview } from './interview'
 import { ipcErrorMessage } from './ipcError'
 import { trackOpenEdit } from './openEdits'
 
@@ -111,6 +111,29 @@ export function useJournalInterview(
     return { aiEnabled, interview, open, started, answered, end, finish, discard }
 }
 
+/**
+ * A new item's form is kept on disk as it was when a message was sent, once the reply to it lands, so
+ * leaving the page loses only what was typed since. `kept` gets that form.
+ */
+export function watchKeptForm<D>(
+    interview: Interview,
+    form: () => D | null,
+    kept: (form: D) => void,
+) {
+    let sent: D | null = null
+    watch(
+        interview.status,
+        (status) => {
+            // A JSON copy is exact: drafts are plain data.
+            if (status === 'replying') sent = JSON.parse(JSON.stringify(form())) as D | null
+            else if (status === 'waiting' && sent !== null && form() !== null) kept(sent)
+            if (status !== 'replying') sent = null
+        },
+        // Sync, so the form is taken as it was sent.
+        { flush: 'sync' },
+    )
+}
+
 /** The kinds whose draft is the item's own fields and nothing else. */
 type FieldsKind = 'education' | 'award'
 
@@ -150,25 +173,31 @@ export function useSavedItemInterview<K extends FieldsKind>(
  * A new education or award card's interview. It belongs to the card: Cancel drops it, and
  * an unfinished one reopens the card with the form as the transcript kept it.
  */
-export function useNewItemInterview<K extends FieldsKind>(
+export function useNewItemInterview<K extends FieldsKind, D>(
     kind: K,
     card: {
-        isOpen: () => boolean
+        /** The card's form, null while it is shut. */
+        form: () => D | null
         open: () => void
         /** Puts the interview's fields in the form; Save writes them. */
         fill: (fields: InterviewSubjects[K]) => void
         cancel: () => void
+        /** The form as the transcript has it, which leaving the page doesn't lose. */
+        kept: (form: D) => void
     },
 ) {
     const base = useJournalInterview(
         () => ({ kind, id: null }),
         (saved) => {
-            if (card.isOpen()) return false
+            if (card.form() !== null) return false
             card.open()
             if (saved.draft) card.fill(saved.draft as InterviewSubjects[K])
+            const form = card.form()
+            if (form !== null) card.kept(form)
             return true
         },
     )
+    watchKeptForm(base.interview, card.form, card.kept)
 
     function cancelNew() {
         card.cancel()
@@ -180,5 +209,12 @@ export function useNewItemInterview<K extends FieldsKind>(
         void base.end()
     }
 
-    return { ...base, cancelNew, applyInterview }
+    /** An interview still going stays on disk; only the card's Cancel or the interview's Discard drops it. */
+    const leaving = {
+        discard: () => (base.started.value ? card.cancel() : cancelNew()),
+        // Saving the item would end the interview.
+        alwaysAsk: () => base.started.value,
+    }
+
+    return { ...base, cancelNew, applyInterview, leaving }
 }

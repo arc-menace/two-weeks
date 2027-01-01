@@ -6,6 +6,7 @@ import { useBusy } from './busy'
 import { removeRow } from './deleteFocus'
 import { trackOpenEdit } from './openEdits'
 import { useOutsideChange } from './outsideChange'
+import { trackUnsavedEdit, type UnsavedEdit } from './unsavedEdits'
 
 export function useDraftEditor<D>(options: {
     draftOf: () => D
@@ -17,6 +18,10 @@ export function useDraftEditor<D>(options: {
     row?: () => Element | null | undefined
     /** A draft for a new item: saving it can't overwrite another write, so it isn't an open edit. */
     newItem?: boolean
+    /** Why the draft can't be saved yet, as its form says it. */
+    problem?: (draft: D) => string | null
+    /** What leaving the page does differently for this form (unsavedEdits.ts). */
+    leaving?: Partial<Pick<UnsavedEdit, 'discard' | 'alwaysAsk'>>
 }) {
     const draft = ref(null) as Ref<D | null>
     if (!options.newItem) trackOpenEdit(draft)
@@ -66,6 +71,19 @@ export function useDraftEditor<D>(options: {
         return ok
     }
 
+    const problem = () => (draft.value === null ? null : (options.problem?.(draft.value) ?? null))
+    trackUnsavedEdit({
+        dirty: () => outside.edited.value,
+        async save() {
+            if (problem() !== null) return false
+            await save()
+            return draft.value === null
+        },
+        discard: cancel,
+        problem: () => problem() ?? error.value,
+        ...options.leaving,
+    })
+
     return {
         draft,
         saving,
@@ -73,6 +91,8 @@ export function useDraftEditor<D>(options: {
         error,
         changedOutside: outside.changedOutside,
         reload: outside.reload,
+        /** Counts `at` as kept elsewhere, so only typing past it is unsaved. */
+        keptAt: outside.opened,
         edit,
         cancel,
         save,

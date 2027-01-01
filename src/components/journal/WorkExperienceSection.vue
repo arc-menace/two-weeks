@@ -148,14 +148,17 @@ import CollapseToggle from '../ui/CollapseToggle.vue'
 import CompanyLogo from '../company/CompanyLogo.vue'
 import IconBriefcase from '../../assets/icons/briefcase.svg?component'
 import { ipcErrorMessage } from '../../composables/ipcError'
-import { useJournalInterview } from '../../composables/journalInterview'
+import { useJournalInterview, watchKeptForm } from '../../composables/journalInterview'
+import { trackUnsavedEdit } from '../../composables/unsavedEdits'
 import {
     entryDraftFromInterview,
     experienceDraftFromInterview,
     experienceDraftOf,
+    experienceDraftProblem,
     experienceFromDraft,
     interviewContextOf,
     ownEntryFromDraft,
+    sameDraft,
     type EntryDraft,
     type ExperienceDraft,
 } from '../../drafts/journalDraft'
@@ -234,6 +237,8 @@ function collapsedSummary(group: Group) {
 
 // "Add experience" opens a draft card; nothing is written until Save.
 const newDraft = ref<ExperienceDraft | null>(null)
+/** The form as it opened, or as the interview's transcript has it: what leaving the page doesn't lose. */
+let keptDraft = experienceDraftOf(null)
 const saving = ref(false)
 const error = ref<string | null>(null)
 /** From an interview; written with the experience in one transaction. */
@@ -262,9 +267,15 @@ const {
         if (newDraft.value) return false
         startAdding()
         if (saved.draft)
-            newDraft.value = experienceDraftFromContext(saved.draft as InterviewDraftContext)
+            keptDraft = experienceDraftFromContext(saved.draft as InterviewDraftContext)
+        newDraft.value = { ...keptDraft, tags: [...keptDraft.tags] }
         return true
     },
+)
+watchKeptForm(
+    interview,
+    () => newDraft.value,
+    (form) => (keptDraft = form),
 )
 
 /** The form as the transcript kept it. A company is matched by name, else made on save. */
@@ -291,6 +302,7 @@ const interviewContext = computed(() => {
 })
 
 function startAdding() {
+    keptDraft = experienceDraftOf(null)
     newDraft.value = experienceDraftOf(null)
     pendingEntries.value = []
     error.value = null
@@ -345,6 +357,25 @@ async function saveNew() {
         saving.value = false
     }
 }
+
+const problem = () =>
+    entryEditBlocks.value ?? (newDraft.value && experienceDraftProblem(newDraft.value))
+// The interview's highlights count: filling the form ended the interview.
+trackUnsavedEdit({
+    dirty: () =>
+        newDraft.value !== null &&
+        (pendingEntries.value.length > 0 || !sameDraft(newDraft.value, keptDraft)),
+    async save() {
+        if (problem() !== null) return false
+        await saveNew()
+        return newDraft.value === null
+    },
+    // An interview still going stays on disk; only Cancel or its own Discard drops it.
+    discard: () => (started.value ? closeDraft() : cancelNew()),
+    problem: () => problem() ?? error.value,
+    // Saving the job would end the interview.
+    alwaysAsk: () => started.value,
+})
 
 // One modal for the whole section; a person can be on several jobs.
 const contactModalOpen = ref(false)

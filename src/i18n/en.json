@@ -889,6 +889,9 @@
         }
     },
     "composables": {
+        "unsavedEdits": {
+            "checkForm": "Check the form you have open and try again."
+        },
         "eventDate": {
             "since": "Since {date}",
             "noStartDate": "No start date",
@@ -1922,6 +1925,9 @@
         }
     },
     "layout": {
+        "failureNotice": {
+            "notSaved": "Your change wasn't saved: {error}"
+        },
         "appLogo": {
             "wordmark": "two weeks"
         },
@@ -4175,6 +4181,7 @@
         },
         "unsavedChangesDialog": {
             "title": "Save your changes?",
+            "page": "This page has edits that have not been saved.",
             "always": "Don't ask again, always save"
         },
         "weightPicker": {

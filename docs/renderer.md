@@ -300,9 +300,20 @@ silently; a Save choice would have to validate and create an item that doesn't e
 close at once. It handles the Escape key rather than the dialog's `cancel`: Chromium lets a page refuse
 a close request only once per user activation, so a second Escape after "Keep editing" would close it.
 
+**A page's open forms register themselves, and the page asks once about all of them**
+(`composables/unsavedEdits.ts`, sc-185). The Journal has a dozen independent forms, so the page passing refs
+down, or a prompt per form, would grow with each one. `useDraftEditor` registers its users; `useListEditor`'s
+call `askBeforeLeaving`, since only they know how their form saves. Only Company, Journal and Settings ask;
+the applications page has its own rule per tab. An interview that is still going doesn't count, since its
+transcript brings it back, and a new item's form counts only what was typed after the last reply
+(`watchKeptForm`). Once it has filled the form it counts, because edits to the form from there are on no disk.
+A failed save on the way out is shown by `FailureNotice.vue`, as the form may be in a collapsed section.
+Closing the window asks only about documents: an application's edits aren't covered there either.
+
 **Changes from outside a page go through `composables/leaveGuard.ts`.** The page on screen registers one
 guard (the applications page registers its prompt over every dirty tab), and the sidebar's job search switch awaits it.
-Route changes still use `onBeforeRouteLeave`. The sidebar's collapsed state is per machine, in localStorage.
+Route changes still use `onBeforeRouteLeave`. Company, Journal and Settings register only the route guard: a job
+search switch leaves their forms as they are. The sidebar's collapsed state is per machine, in localStorage.
 
 **A page's list collapses to a rail, by itself in a narrow window** (`composables/collapsibleList.ts`, sc-783:
 the application cards, the documents panel). At the 720px minimum the cards' 400px left the details about 80px,

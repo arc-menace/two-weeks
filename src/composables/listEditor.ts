@@ -4,7 +4,8 @@
 import { computed, ref, type Ref } from 'vue'
 
 import { useBusy } from './busy'
-import { useOutsideChange } from './outsideChange'
+import { sameDraftFields, useOutsideChange } from './outsideChange'
+import { trackUnsavedEdit } from './unsavedEdits'
 
 export type ListEditorMode<Add, Edit = Add> =
     { kind: 'idle' } | { kind: 'adding'; draft: Add } | { kind: 'editing'; id: string; draft: Edit }
@@ -48,9 +49,13 @@ export function useListEditor<Add, Edit = Add>(
         saving: () => busy.value,
     })
 
+    /** The add form as it opened. */
+    let blank: Add | null = null
+
     function startAdding(draft: Add) {
         error.value = null
         outside.closed()
+        blank = JSON.parse(JSON.stringify(draft)) as Add
         mode.value = { kind: 'adding', draft }
     }
 
@@ -89,6 +94,23 @@ export function useListEditor<Add, Edit = Add>(
         return submit(() => save(draft, open.id))
     }
 
+    /**
+     * Has the page ask before it is left with the open form changed (unsavedEdits.ts). `save` is what
+     * the form's own button does, and `problem` why it can't yet. Call during setup.
+     */
+    function askBeforeLeaving(save: () => Promise<unknown>, problem?: () => string | null) {
+        trackUnsavedEdit({
+            dirty: () =>
+                adding.value ? !sameDraftFields(addDraft.value, blank) : outside.edited.value,
+            async save() {
+                await save()
+                return mode.value.kind === 'idle'
+            },
+            discard: cancel,
+            problem: () => problem?.() ?? error.value,
+        })
+    }
+
     return {
         mode,
         adding,
@@ -107,5 +129,6 @@ export function useListEditor<Add, Edit = Add>(
         cancel,
         submitAdd,
         submitEdit,
+        askBeforeLeaving,
     }
 }

@@ -69,8 +69,10 @@ import { useNewItemInterview } from '../../composables/journalInterview'
 import {
     awardDraftFromInterview,
     awardDraftOf,
+    awardDraftProblem,
     awardFromDraft,
     interviewAwardOf,
+    type AwardDraft,
 } from '../../drafts/journalDraft'
 import { compareAwards } from '../../shared/journal'
 import { useJournalStore } from '../../store/journal'
@@ -92,21 +94,29 @@ const {
     finish,
     cancelNew,
     applyInterview,
+    leaving,
 } = useNewItemInterview('award', {
-    isOpen: () => draft.value !== null,
+    form: (): AwardDraft | null => draft.value,
     open: startAdding,
     fill: (fields) =>
         (draft.value = awardDraftFromInterview(fields, draft.value?.workExperienceId || null)),
-    cancel: () => cancel(),
+    cancel() {
+        cancel()
+    },
+    kept(form) {
+        keptAt({ ...form, workExperienceId: '' })
+    },
 })
 
-const { draft, saving, error, edit, cancel, save } = useDraftEditor({
+const { draft, saving, error, keptAt, edit, cancel, save } = useDraftEditor({
     draftOf: () => awardDraftOf(null),
     async save(d) {
         const id = await journalStore.createAward(awardFromDraft(d))
         void finish(id)
     },
+    problem: awardDraftProblem,
     newItem: true,
+    leaving,
 })
 
 function startAdding() {

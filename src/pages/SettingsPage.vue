@@ -415,6 +415,7 @@
                 </div>
             </div>
         </div>
+        <UnsavedChangesDialog ref="unsaved" />
     </div>
 </template>
 
@@ -452,9 +453,11 @@ import AiProvidersMissing from '../components/ui/AiProvidersMissing.vue'
 import AiSignIn from '../components/ui/AiSignIn.vue'
 import SelectField from '../components/ui/SelectField.vue'
 import ToggleSwitch from '../components/ui/ToggleSwitch.vue'
+import UnsavedChangesDialog from '../components/ui/UnsavedChangesDialog.vue'
 import IconWarning from '../assets/icons/triangle-exclamation.svg?component'
 import { devFeaturesEnabled } from '../composables/devFeatures'
 import { useScrollSpy } from '../composables/scrollSpy'
+import { useUnsavedEditsGuard } from '../composables/unsavedEdits'
 import { useSaveStatusStore } from '../store/saveStatus'
 import { useUserStore } from '../store/user'
 import { useDeviceSettingsStore } from '../store/deviceSettings'
@@ -469,6 +472,7 @@ const userStore = useUserStore()
 const deviceStore = useDeviceSettingsStore()
 const route = useRoute()
 const tour = useAppTour(useRouter())
+useUnsavedEditsGuard()
 
 // Ids double as `/settings#<id>` links from elsewhere in the app.
 const ALL_GROUPS = [

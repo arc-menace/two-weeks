@@ -76,6 +76,7 @@ import { useJournalInterview } from '../../composables/journalInterview'
 import {
     entryChangesFromInterview,
     entryDraftOf,
+    entryDraftProblem,
     entryFromDraft,
     entrySaveOf,
 } from '../../drafts/journalDraft'
@@ -94,6 +95,7 @@ const journalStore = useJournalStore()
 const { draft, saving, error, edit, cancel, save } = useDraftEditor({
     draftOf: () => entryDraftOf(null),
     save: (d) => journalStore.createJournalEntry(entryFromDraft(d, null)),
+    problem: entryDraftProblem,
     newItem: true,
 })
 

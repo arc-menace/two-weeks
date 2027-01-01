@@ -889,6 +889,9 @@
         }
     },
     "composables": {
+        "unsavedEdits": {
+            "checkForm": "Revisa el formulario que tienes abierto e inténtalo de nuevo."
+        },
         "eventDate": {
             "since": "Desde el {date}",
             "noStartDate": "Sin fecha de inicio",
@@ -1922,6 +1925,9 @@
         }
     },
     "layout": {
+        "failureNotice": {
+            "notSaved": "Tu cambio no se guardó: {error}"
+        },
         "appLogo": {
             "wordmark": "two weeks"
         },
@@ -4175,6 +4181,7 @@
         },
         "unsavedChangesDialog": {
             "title": "¿Guardar tus cambios?",
+            "page": "Esta página tiene cambios que no se han guardado.",
             "always": "No volver a preguntar, guardar siempre"
         },
         "weightPicker": {

@@ -132,11 +132,14 @@ import { useJournalInterview } from '../../composables/journalInterview'
 import {
     entryChangesFromInterview,
     entryDraftOf,
+    entryDraftProblem,
     entryFromDraft,
     entrySaveOf,
     experienceDraftFromInterview,
     experienceDraftOf,
+    experienceDraftProblem,
     experienceFromDraft,
+    sameDraft,
     type EntryDraft,
     type ExperienceDraft,
 } from '../../drafts/journalDraft'
@@ -151,6 +154,7 @@ import { skillKey } from '../../shared/skills'
 import { useCompanyStore } from '../../store/companies'
 import { trackOpenEdit } from '../../composables/openEdits'
 import { useOutsideChange } from '../../composables/outsideChange'
+import { trackUnsavedEdit } from '../../composables/unsavedEdits'
 import { useJournalStore } from '../../store/journal'
 import AppButton from '../ui/AppButton.vue'
 
@@ -173,7 +177,7 @@ trackOpenEdit(draft)
 const saving = ref(false)
 const deleting = ref(false)
 const error = ref<string | null>(null)
-const { changedOutside, opened, closed, reload, rebased } = useOutsideChange({
+const { changedOutside, edited, opened, closed, reload, rebased } = useOutsideChange({
     draft,
     current: () => experienceDraftOf(props.experience),
     saving: () => saving.value,
@@ -193,14 +197,14 @@ function cancel() {
 
 async function save() {
     if (!draft.value || saving.value) return
-    const { draft: edited } = rebased(draft.value)
+    const { draft: saved } = rebased(draft.value)
     saving.value = true
     error.value = null
     try {
         await journalStore.updateWorkExperience({
             id: props.experience.id,
-            ...experienceFromDraft(edited),
-            ...companyStore.pickedCompanyLink(edited.companyId, edited.newCompanyName),
+            ...experienceFromDraft(saved),
+            ...companyStore.pickedCompanyLink(saved.companyId, saved.newCompanyName),
         })
         draft.value = null
         closed()
@@ -210,6 +214,18 @@ async function save() {
         saving.value = false
     }
 }
+
+const problem = () => draft.value && experienceDraftProblem(draft.value)
+trackUnsavedEdit({
+    dirty: () => edited.value,
+    async save() {
+        if (problem() !== null) return false
+        await save()
+        return draft.value === null
+    },
+    discard: cancel,
+    problem: () => problem() ?? error.value,
+})
 
 const root = useTemplateRef<HTMLElement>('root')
 
@@ -251,6 +267,18 @@ async function saveEntry() {
         savingEntry.value = false
     }
 }
+
+const entryProblem = () => newEntry.value && entryDraftProblem(newEntry.value)
+trackUnsavedEdit({
+    dirty: () => newEntry.value !== null && !sameDraft(newEntry.value, entryDraftOf(null)),
+    async save() {
+        if (entryProblem() !== null) return false
+        await saveEntry()
+        return newEntry.value === null
+    },
+    discard: () => (newEntry.value = null),
+    problem: () => entryProblem() ?? entryError.value,
+})
 
 const {
     aiEnabled,

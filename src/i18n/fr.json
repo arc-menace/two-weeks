@@ -889,6 +889,9 @@
         }
     },
     "composables": {
+        "unsavedEdits": {
+            "checkForm": "Vérifiez le formulaire ouvert et réessayez."
+        },
         "eventDate": {
             "since": "Depuis le {date}",
             "noStartDate": "Pas de date de début",
@@ -1922,6 +1925,9 @@
         }
     },
     "layout": {
+        "failureNotice": {
+            "notSaved": "Votre modification n’a pas été enregistrée : {error}"
+        },
         "appLogo": {
             "wordmark": "two weeks"
         },
@@ -4175,6 +4181,7 @@
         },
         "unsavedChangesDialog": {
             "title": "Enregistrer vos modifications ?",
+            "page": "Cette page contient des modifications qui n’ont pas été enregistrées.",
             "always": "Ne plus demander, toujours enregistrer"
         },
         "weightPicker": {

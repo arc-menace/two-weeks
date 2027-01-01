@@ -170,6 +170,7 @@ const {
     cancel,
     submitAdd,
     submitEdit,
+    askBeforeLeaving,
 } = useListEditor<{ contactId: string | null; relationship: string }, string>({
     editDraftOf: (id) => {
         const link = props.experience.references.find((r) => r.id === id)
@@ -225,6 +226,8 @@ async function saveRelationship() {
         }),
     )
 }
+
+askBeforeLeaving(() => (addDraft.value ? add() : saveRelationship()))
 
 const root = useTemplateRef<HTMLElement>('root')
 

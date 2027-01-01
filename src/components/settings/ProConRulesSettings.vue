@@ -130,6 +130,7 @@ const {
     cancel,
     submitAdd,
     submitEdit,
+    askBeforeLeaving,
 } = useListEditor<ProConRuleDraft>({
     editDraftOf: (id) => {
         const rule = settingsStore.proConRules.find((r) => r.id === id)
@@ -166,6 +167,14 @@ async function saveEdit() {
         await settingsStore.updateProConRule({ ...rule, id })
     })
 }
+
+askBeforeLeaving(
+    () => (adding.value ? add() : saveEdit()),
+    () => {
+        const open = addDraft.value ?? editDraft.value
+        return open && proConRuleDraftProblem(open)
+    },
+)
 
 const root = useTemplateRef<HTMLElement>('root')
 

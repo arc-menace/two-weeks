@@ -1683,6 +1683,11 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   it; Reload drops them." with "Reload", which drops the edits. Save writes only the fields the user
   changed. The location modal and the contact modal ("Edit location", an existing contact) do the same;
   a new one isn't affected.
+- CO-44: (sc-185) Leaving the company's page with unsaved edits, for another page, another company or one of its
+  applications, asks "Save your changes?" ("“<name>” has edits that have not been saved.") with Cancel,
+  Discard, Save and "Don't ask again, always save", as APPS-TAB-20. Cancel stays with the edits. A save
+  that fails, or can't go (no name, a bad rating), stays too, and a notice at the bottom of the window
+  reads "Your change wasn't saved: <why>". Switching the job search in the sidebar doesn't ask.
 
 ## Journal
 
@@ -1704,6 +1709,13 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   A profile link row and a key metric row are removed with a red trash button. "Edit profile" and
   "Edit notes" in the section headers are pencil buttons named by those labels.
 - JRN-5: The page heading is "Career Journal", with no subtitle under it.
+- JRN-6: (sc-185) Leaving the page with a form changed (any section's, in an edit or a new item) asks "Save your
+  changes?" ("This page has edits that have not been saved."), once for all of them, as CO-44. Save saves
+  each and stops at the first that can't be saved, whose reason the notice gives. A form opened but not
+  changed doesn't ask. A new experience, education or award an interview filled counts as changed, with
+  its highlights; Discard drops it with its conversation, as Cancel does. An interview not yet saved to
+  its form doesn't ask, since it comes back (JRN-AI-19). If the card was typed in since the interview's
+  last reply it asks even with SET-5 on, as Save would end the interview; Discard drops only the typing.
 
 ### Profile
 
@@ -3444,12 +3456,14 @@ All controls write immediately unless they have their own Save.
 - SET-4: "Complete timeline events automatically": a step counts as happened once its date passes.
   Steps the user marked keep their marking.
 - SET-5: "Save edits without asking": leaving or closing an application with unsaved edits
-  saves them.
+  saves them. So does leaving a company, the Journal or Settings (sc-185).
 - SET-6: "AI features" heads the AI group, with its switch on the heading line. Off hides every AI tool.
   The group's settings slide open and shut with the switch, like SET-29.
 - SET-7: Application statuses: each row shows color/icon, name and what it counts as, with Edit
   (name, Counts as, icon, color) and Remove (no confirm). "Add status" adds a row (default color).
   Save/Add is disabled without a name.
+- SET-136: (sc-185) Leaving Settings with a job search, a status or a pros and cons rule being added or edited and
+  changed asks "Save your changes?", as JRN-6.
 - SET-8: While typing a status name, "Counts as" follows a guess from the name until the user picks
   one.
 - SET-9: "Reset to defaults" asks "Replace all statuses with the defaults?". Defaults: Saved, Applied,
