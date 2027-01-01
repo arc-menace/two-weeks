@@ -14,6 +14,7 @@ import { useSettingsStore } from '../../../src/store/settings'
 import { useApplicationStore } from '../../../src/store/applications'
 import { useCompanyStore } from '../../../src/store/companies'
 import { useTabStore } from '../../../src/store/tabs'
+import { newCompanyNamed } from '../../../src/shared/companyName'
 import { fakeApi, type FakeApi } from '../helpers/api'
 import {
     buildApplicationContact,
@@ -449,6 +450,35 @@ describe('new application', () => {
             listing,
         ])
         expect(tabStore.tabLayout.recent).toEqual([existing.id])
+    })
+
+    it('create with a new company reads that company alone, so the trackers held stay as they were', async () => {
+        const made = buildCompany({ name: 'Made Co' })
+        const created = buildApplicationTracker({
+            jobSearchId: search.id,
+            jobListing: buildJobListing({ company: made }),
+        })
+        api.createApplication.mockResolvedValue(created.id)
+        api.getApplicationTracker.mockResolvedValue(created)
+        api.getCompany.mockResolvedValue(made)
+        const applicationStore = useApplicationStore()
+        useJobSearchStore().jobSearches = [search]
+        const existing = buildApplicationTracker({
+            jobSearchId: search.id,
+            jobListing: buildJobListing({ company: buildCompany() }),
+        })
+        seedApplicationTrackers([existing])
+        const shown = applicationStore.applicationTrackers[0]
+
+        await applicationStore.createApplication(listingInput, null, {
+            newCompany: newCompanyNamed('Made Co'),
+        })
+
+        expect(api.getCompany).toHaveBeenCalledExactlyOnceWith(made.id)
+        expect(api.getAllCompanies).not.toHaveBeenCalled()
+        expect(useCompanyStore().companies.map((c) => c.id)).toContain(made.id)
+        expect(applicationStore.applicationTrackers[0]).toBe(shown)
+        expect(applicationStore.applicationTrackers[1].jobListing.company?.name).toBe('Made Co')
     })
 
     it('create refuses without an active search', async () => {

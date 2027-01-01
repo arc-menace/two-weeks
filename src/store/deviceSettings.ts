@@ -27,6 +27,9 @@ import { patchedDeviceSettings } from '../shared/settingsPatch'
 import { reconcile } from './reconcile'
 import { rowFromMain, writePatch } from './singletonWrites'
 
+/** The provider check in flight, per store: main runs every provider's CLI for one. */
+const providerLoads = new WeakMap<object, Promise<void>>()
+
 export const useDeviceSettingsStore = defineStore('deviceSettings', {
     state: () => ({
         /** Null only until initStore() loads it, as the user store's row. */
@@ -113,17 +116,25 @@ export const useDeviceSettingsStore = defineStore('deviceSettings', {
             this.settings = this.settings ? reconcile(this.settings, next) : next
         },
 
-        async loadAiProviders() {
-            const providers = await window.api.listAiProviders()
-            this.aiProviders =
-                devFeaturesEnabled.value && pretendNoAiProviders.value
-                    ? providers.map((p) => ({
-                          ...p,
-                          installed: false,
-                          version: null,
-                          signedIn: null,
-                      }))
-                    : providers
+        /** Joins a check already running: callers guard on an empty list, which it still is
+         *  until the first check lands, and a late reply could land over a newer one. */
+        loadAiProviders(): Promise<void> {
+            const running = providerLoads.get(this)
+            if (running) return running
+            const load = (async () => {
+                const providers = await window.api.listAiProviders()
+                this.aiProviders =
+                    devFeaturesEnabled.value && pretendNoAiProviders.value
+                        ? providers.map((p) => ({
+                              ...p,
+                              installed: false,
+                              version: null,
+                              signedIn: null,
+                          }))
+                        : providers
+            })().finally(() => providerLoads.delete(this))
+            providerLoads.set(this, load)
+            return load
         },
 
         /** A pick saved at once is applied here; one that needs a yes comes back for the caller to ask. */

@@ -1596,7 +1596,6 @@ describe('adding an application with a new company', () => {
         tracker.jobListing = { ...tracker.jobListing, company }
         api.createApplication.mockResolvedValue('n')
         api.getApplicationTracker.mockImplementation(() => Promise.resolve({ ...tracker }))
-        api.getAllCompanies.mockResolvedValue([company])
         api.resolveCompanyLogo.mockResolvedValue(company)
         api.deleteApplicationTracker.mockResolvedValue(true)
         api.deleteCompany.mockResolvedValue({

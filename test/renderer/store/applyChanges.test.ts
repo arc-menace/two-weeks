@@ -361,6 +361,107 @@ describe('a contact id', () => {
     })
 })
 
+// As trackers past 25: a push naming that many rows of a list reads the list once instead.
+describe('more than 25 ids of one list', () => {
+    const many = <T>(build: () => T) => Array.from({ length: 26 }, build)
+    const idsOf = (rows: { id: string }[]) => rows.map((r) => r.id)
+
+    it('reads every company once, keeping the unchanged ones and dropping those gone', async () => {
+        const companies = many(() => buildCompany())
+        const [renamed, gone, ...rest] = companies
+        const store = useCompanyStore()
+        store.companies = companies
+        const held = store.companies[2]
+        api.getAllCompanies.mockResolvedValue(
+            structuredClone([{ ...renamed, name: 'Renamed' }, ...rest]),
+        )
+
+        await apply({ company: idsOf(companies) })
+
+        expect(api.getCompany).not.toHaveBeenCalled()
+        expect(api.getAllCompanies).toHaveBeenCalledOnce()
+        expect(idsOf(store.companies)).toEqual(idsOf([renamed, ...rest]))
+        expect(store.companies.some((c) => c.id === gone.id)).toBe(false)
+        expect(store.companies[0].name).toBe('Renamed')
+        expect(store.companies[1]).toBe(held)
+    })
+
+    it('reads every job search once', async () => {
+        const searches = many(() => buildJobSearch())
+        const store = useJobSearchStore()
+        store.jobSearches = searches.slice(1)
+        const held = store.jobSearches[0]
+        api.getAllJobSearches.mockResolvedValue(structuredClone(searches))
+
+        await apply({ jobSearch: idsOf(searches) })
+
+        expect(api.getJobSearch).not.toHaveBeenCalled()
+        expect(api.getAllJobSearches).toHaveBeenCalledOnce()
+        expect(idsOf(store.jobSearches)).toEqual(idsOf(searches))
+        expect(store.jobSearches[1]).toBe(held)
+    })
+
+    it('reads every experience once, and an entry moved onto one leaves the stand-alone list', async () => {
+        const moved = buildJournalEntry({ workExperienceId: null })
+        const stays = buildJournalEntry({ workExperienceId: null })
+        const experiences = many(() => buildWorkExperience())
+        const store = holdJournal(experiences)
+        store.standaloneEntries = [moved, stays]
+        const held = store.workExperiences[1]
+        const [joined, ...rest] = experiences
+        api.getJournalEntryTypes.mockResolvedValue([])
+        api.getAllWorkExperiences.mockResolvedValue(
+            structuredClone([
+                { ...joined, entries: [{ ...moved, workExperienceId: joined.id }] },
+                ...rest,
+            ]),
+        )
+
+        await apply({ workExperience: idsOf(experiences) })
+
+        expect(api.getWorkExperience).not.toHaveBeenCalled()
+        expect(api.getAllWorkExperiences).toHaveBeenCalledOnce()
+        expect(idsOf(store.workExperiences[0].entries)).toEqual([moved.id])
+        expect(idsOf(store.standaloneEntries)).toEqual([stays.id])
+        expect(store.workExperiences[1]).toBe(held)
+    })
+
+    it("reads every contact once, and a deleted contact's application links go with it", async () => {
+        const contacts = many(() => buildContact())
+        const [gone, ...rest] = contacts
+        const trackerId = crypto.randomUUID()
+        const link = buildApplicationContact({
+            applicationTrackerId: trackerId,
+            contactId: gone.id,
+        })
+        const trackers = holdTrackers([
+            buildApplicationTracker({ id: trackerId, contacts: [link] }),
+        ])
+        const store = holdJournal([], contacts)
+        const held = store.contacts[1]
+        api.getAllContacts.mockResolvedValue(structuredClone(rest))
+
+        await apply({ contact: idsOf(contacts) })
+
+        expect(api.getContact).not.toHaveBeenCalled()
+        expect(api.getAllContacts).toHaveBeenCalledOnce()
+        expect(idsOf(store.contacts)).toEqual(idsOf(rest))
+        expect(store.contacts[0]).toBe(held)
+        expect(trackers.applicationTrackers[0].contacts).toEqual([])
+    })
+
+    it('still reads one row each at 25', async () => {
+        const companies = Array.from({ length: 25 }, () => buildCompany())
+        useCompanyStore().companies = companies
+        api.getCompany.mockImplementation(readsFrom(companies))
+
+        await apply({ company: idsOf(companies) })
+
+        expect(api.getCompany).toHaveBeenCalledTimes(25)
+        expect(api.getAllCompanies).not.toHaveBeenCalled()
+    })
+})
+
 describe('a journal entry moved by another writer (sc-376)', () => {
     beforeEach(() => {
         api.getJournalEntryTypes.mockResolvedValue([])

@@ -58,6 +58,7 @@ import {
     tablesOf,
     TABLE_NAMES,
 } from './applicationTables'
+import { MAX_SINGLE_READS } from './reconcile'
 import { recordCreate, recordDelete, revealing } from './undoable'
 import { useUserStore } from './user'
 import { t } from '../i18n'
@@ -121,9 +122,6 @@ interface LoadedDescription {
 
 const noDescriptions = (): Record<string, LoadedDescription> => ({})
 const noStamps = (): Record<string, number> => ({})
-
-/** Past this many, one read of every tracker beats a read each (an import). */
-const MAX_SINGLE_READS = 25
 
 /** Push names differ from tracker field names, which `getParts` takes. */
 const PART_KIND_OF = [
@@ -315,7 +313,7 @@ export const useApplicationStore = defineStore('applications', {
             const createdCompany = options.newCompany ? tracker.jobListing.company?.id : undefined
             if (createdCompany) {
                 const companyStore = useCompanyStore()
-                await companyStore.loadCompanies()
+                await companyStore.refreshCompany(createdCompany)
                 // As NewCompanyModal: nothing else would look the logo up before the next launch.
                 if (options.newCompany?.url)
                     void companyStore.resolveCompanyLogo(createdCompany).catch(() => {})

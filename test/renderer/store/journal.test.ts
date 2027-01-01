@@ -12,6 +12,7 @@ import { seedApplicationTrackers } from '../helpers/applications'
 import {
     buildApplicationContact,
     buildApplicationTracker,
+    buildAward,
     buildCertification,
     buildContact,
     buildEducation,
@@ -530,6 +531,40 @@ describe('journal entries', () => {
         ).rejects.toThrow('db down')
 
         expect(journalStore.workExperiences[0].entries).toEqual([entry])
+    })
+
+    // The push reloads the suggestions after any entry write, so a save asks only for a type they lack.
+    it('a save under a type already suggested leaves the suggestions unread', async () => {
+        const entry = buildJournalEntry({ type: 'kudos' })
+        const experience = buildWorkExperience({ entries: [entry] })
+        api.updateJournalEntry.mockResolvedValue({ ...entry, workExperienceId: experience.id })
+        api.createJournalEntry.mockResolvedValue(entry.id)
+        api.getWorkExperience.mockResolvedValue(experience)
+        const journalStore = useJournalStore()
+        journalStore.workExperiences = [experience]
+        journalStore.journalEntryTypes = ['kudos', 'project']
+
+        await journalStore.updateJournalEntry({ ...newEntry({ type: 'kudos' }), id: entry.id })
+        await journalStore.createJournalEntry(
+            newEntry({ workExperienceId: experience.id, type: 'project' }),
+        )
+
+        expect(api.getJournalEntryTypes).not.toHaveBeenCalled()
+        expect(journalStore.journalEntryTypes).toEqual(['kudos', 'project'])
+    })
+
+    it('a save under a new type reloads the suggestions', async () => {
+        const entry = buildJournalEntry({ type: 'talk' })
+        const experience = buildWorkExperience({ entries: [entry] })
+        api.updateJournalEntry.mockResolvedValue({ ...entry, workExperienceId: experience.id })
+        api.getJournalEntryTypes.mockResolvedValue(['project', 'talk'])
+        const journalStore = useJournalStore()
+        journalStore.workExperiences = [experience]
+        journalStore.journalEntryTypes = ['project']
+
+        await journalStore.updateJournalEntry({ ...newEntry({ type: 'talk' }), id: entry.id })
+
+        expect(journalStore.journalEntryTypes).toEqual(['project', 'talk'])
     })
 
     it('loadJournalEntryTypes replaces the suggestions', async () => {
@@ -1263,6 +1298,75 @@ describe('skill rows', () => {
         journalStore.skills = [buildSkill({ name: 'Go', yearsOfExperience: 4 })]
 
         expect(journalStore.skillYears.get('go')).toBe(4)
+    })
+})
+
+// A create or an undone delete re-reads its whole list; the rows it didn't touch must stay
+// the objects the page already shows, as they do when the push re-reads the same list.
+describe('a list re-read after a create or a restore', () => {
+    const LISTS = [
+        ['skills', 'getAllSkills', 'restoreSkill', buildSkill],
+        ['education', 'getAllEducation', 'restoreEducation', buildEducation],
+        ['certifications', 'getAllCertifications', 'restoreCertification', buildCertification],
+        ['awards', 'getAllAwards', 'restoreAward', buildAward],
+        ['contacts', 'getAllContacts', 'restoreContact', buildContact],
+    ] as const
+
+    it.each(LISTS)(
+        '%s: a restore keeps the rows already held',
+        async (list, read, restore, build) => {
+            const [kept, back] = [build(), build()]
+            const journalStore = useJournalStore()
+            journalStore.$patch({ [list]: [kept] })
+            const held = journalStore[list][0]
+            api[restore].mockResolvedValue(true)
+            api[read].mockResolvedValue(structuredClone([kept, back]) as never)
+
+            await expect(journalStore[restore](back.id)).resolves.toBe(true)
+
+            expect(journalStore[list].map((row) => row.id)).toEqual([kept.id, back.id])
+            expect(journalStore[list][0]).toBe(held)
+        },
+    )
+
+    it('a created skill, and years set on one, keep the other skills', async () => {
+        const [kept, made] = [buildSkill({ name: 'Go' }), buildSkill({ name: 'Rust' })]
+        const journalStore = useJournalStore()
+        journalStore.skills = [kept]
+        const held = journalStore.skills[0]
+        api.createSkill.mockResolvedValue(made.id)
+        api.getAllSkills.mockResolvedValue(structuredClone([kept, made]))
+
+        await journalStore.createSkill({ name: 'Rust', yearsOfExperience: null, note: null })
+        expect(journalStore.skills[0]).toBe(held)
+
+        api.getAllSkills.mockResolvedValue(
+            structuredClone([kept, { ...made, yearsOfExperience: 3 }]),
+        )
+        await journalStore.setSkillYears('Rust', 3)
+
+        expect(journalStore.skills[0]).toBe(held)
+        expect(journalStore.skills[1].yearsOfExperience).toBe(3)
+    })
+
+    it.each([
+        ['education', 'getAllEducation', 'createEducation', buildEducation],
+        ['certifications', 'getAllCertifications', 'createCertification', buildCertification],
+        ['awards', 'getAllAwards', 'createAward', buildAward],
+        ['contacts', 'getAllContacts', 'createContact', buildContact],
+    ] as const)('%s: a create keeps the rows already held', async (list, read, create, build) => {
+        const [kept, made] = [build(), build()]
+        const journalStore = useJournalStore()
+        journalStore.$patch({ [list]: [kept] })
+        const held = journalStore[list][0]
+        api[create].mockResolvedValue(made.id)
+        api[read].mockResolvedValue(structuredClone([kept, made]) as never)
+
+        // The input's fields don't matter here: the fake api answers whatever it is given.
+        await journalStore[create](made as never)
+
+        expect(journalStore[list].map((row) => row.id)).toEqual([kept.id, made.id])
+        expect(journalStore[list][0]).toBe(held)
     })
 })
 

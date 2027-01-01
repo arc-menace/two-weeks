@@ -33,7 +33,7 @@ import { journalSkills, skillKey, skillYearsByKey, type JournalSkill } from '../
 import type { DataChanges } from '../shared/dataChanges'
 import { recordUndo, undoBatch, type RecordUndo, type UndoEntry } from '../composables/undo'
 import { useApplicationStore } from './applications'
-import { placeRow, reconcile } from './reconcile'
+import { MAX_SINGLE_READS, placeRow, reconcile } from './reconcile'
 import { recordCreate, recordDelete } from './undoable'
 
 /** What a journal entry's delete and restore need. */
@@ -131,15 +131,20 @@ export const useJournalStore = defineStore('journal', {
                 )
                 if (shows || (e.company && companies.has(e.company.id))) experienceIds.add(e.id)
             }
-            const loads: Promise<unknown>[] = [
-                ...[...experienceIds].map((id) => this.refreshWorkExperience(id)),
-                ...[...contactIds].map(async (id) => {
-                    const contact = await window.api.getContact(id)
-                    // With it, so no link is left on screen naming nobody before the parts' own re-read lands.
-                    if (!contact) useApplicationStore().dropContactLinks(id)
-                    placeRow(this.contacts, id, contact)
-                }),
-            ]
+            const loads: Promise<unknown>[] =
+                experienceIds.size > MAX_SINGLE_READS
+                    ? [this.loadWorkExperiences()]
+                    : [...experienceIds].map((id) => this.refreshWorkExperience(id))
+            if (contactIds.size > MAX_SINGLE_READS) loads.push(this.loadContacts())
+            else
+                loads.push(
+                    ...[...contactIds].map(async (id) => {
+                        const contact = await window.api.getContact(id)
+                        // With it, so no link is left on screen naming nobody before the parts' own re-read lands.
+                        if (!contact) useApplicationStore().dropContactLinks(id)
+                        placeRow(this.contacts, id, contact)
+                    }),
+                )
             if (changes.workExperience?.length || changes.journalEntry?.length)
                 loads.push(this.loadJournalEntryTypes())
             if (changes.journalEntry?.length) loads.push(this.loadStandaloneEntries())
@@ -209,13 +214,13 @@ export const useJournalStore = defineStore('journal', {
                     ...patch,
                 })
             }
-            this.skills = await window.api.getAllSkills()
+            this.skills = reconcile(this.skills, await window.api.getAllSkills())
         },
 
         /** A skill from the Skills section, not tied to any tag. */
         async createSkill(input: NewSkill, record = recordUndo, imported?: true) {
             const id = await window.api.createSkill(input, imported)
-            this.skills = await window.api.getAllSkills()
+            this.skills = reconcile(this.skills, await window.api.getAllSkills())
             recordCreate(
                 record,
                 (r) => this.deleteSkill(id, r),
@@ -238,8 +243,28 @@ export const useJournalStore = defineStore('journal', {
 
         async restoreSkill(id: string): Promise<boolean> {
             if (!(await window.api.restoreSkill(id))) return false
-            this.skills = await window.api.getAllSkills()
+            this.skills = reconcile(this.skills, await window.api.getAllSkills())
             return true
+        },
+
+        /** Every experience in one read, for a push naming too many to read singly. */
+        async loadWorkExperiences() {
+            const experiences = await window.api.getAllWorkExperiences()
+            this.workExperiences = reconcile(this.workExperiences, experiences)
+            // As claimEntries: an entry moved onto a job is named only by that job.
+            const onJobs = new Set(experiences.flatMap((e) => e.entries.map((n) => n.id)))
+            if (this.standaloneEntries.some((n) => onJobs.has(n.id)))
+                this.standaloneEntries = this.standaloneEntries.filter((n) => !onJobs.has(n.id))
+        },
+
+        /** Every contact in one read, for a push naming too many to read singly. */
+        async loadContacts() {
+            const contacts = await window.api.getAllContacts()
+            const live = new Set(contacts.map((c) => c.id))
+            // As the single read: a deleted contact's application links go with it.
+            for (const c of this.contacts)
+                if (!live.has(c.id)) useApplicationStore().dropContactLinks(c.id)
+            this.contacts = reconcile(this.contacts, contacts)
         },
 
         /** Re-reads one experience and swaps it in, or appends it if new. Its
@@ -359,6 +384,12 @@ export const useJournalStore = defineStore('journal', {
             this.journalEntryTypes = await window.api.getJournalEntryTypes()
         },
 
+        /** After an entry save: reloads the suggestions only for a type they lack. A type
+         *  the save left unused goes with the push, which reloads them on any entry write. */
+        async loadNewEntryType(type: string) {
+            if (!this.journalEntryTypes.includes(type)) await this.loadJournalEntryTypes()
+        },
+
         // A short list, so it reloads whole like skills.
         async loadStandaloneEntries() {
             const entries = await window.api.getStandaloneJournalEntries()
@@ -402,7 +433,7 @@ export const useJournalStore = defineStore('journal', {
             const id = await window.api.createJournalEntry(input, imported)
             await Promise.all([
                 this.refreshEntryOwner(input.workExperienceId),
-                this.loadJournalEntryTypes(),
+                this.loadNewEntryType(input.type),
             ])
             const entry = { id, workExperienceId: input.workExperienceId }
             recordCreate(
@@ -418,7 +449,7 @@ export const useJournalStore = defineStore('journal', {
             const updated = await window.api.updateJournalEntry(input)
             const entries = this.entriesOf(updated.workExperienceId)
             const index = entries?.findIndex((n) => n.id === updated.id) ?? -1
-            const loads = [this.loadJournalEntryTypes()]
+            const loads = [this.loadNewEntryType(updated.type)]
             if (entries && index !== -1) entries[index] = updated
             // Not in its list (moved, or not held yet): the re-read takes it from the list it left.
             else loads.push(this.refreshEntryOwner(updated.workExperienceId))
@@ -451,7 +482,7 @@ export const useJournalStore = defineStore('journal', {
 
         async createEducation(input: NewEducation, record = recordUndo, imported?: true) {
             const id = await window.api.createEducation(input, imported)
-            this.education = await window.api.getAllEducation()
+            this.education = reconcile(this.education, await window.api.getAllEducation())
             recordCreate(
                 record,
                 (r) => this.deleteEducation(id, r),
@@ -481,13 +512,16 @@ export const useJournalStore = defineStore('journal', {
 
         async restoreEducation(id: string): Promise<boolean> {
             if (!(await window.api.restoreEducation(id))) return false
-            this.education = await window.api.getAllEducation()
+            this.education = reconcile(this.education, await window.api.getAllEducation())
             return true
         },
 
         async createCertification(input: NewCertification, record = recordUndo, imported?: true) {
             const id = await window.api.createCertification(input, imported)
-            this.certifications = await window.api.getAllCertifications()
+            this.certifications = reconcile(
+                this.certifications,
+                await window.api.getAllCertifications(),
+            )
             recordCreate(
                 record,
                 (r) => this.deleteCertification(id, r),
@@ -517,13 +551,16 @@ export const useJournalStore = defineStore('journal', {
 
         async restoreCertification(id: string): Promise<boolean> {
             if (!(await window.api.restoreCertification(id))) return false
-            this.certifications = await window.api.getAllCertifications()
+            this.certifications = reconcile(
+                this.certifications,
+                await window.api.getAllCertifications(),
+            )
             return true
         },
 
         async createAward(input: NewAward, record = recordUndo, imported?: true) {
             const id = await window.api.createAward(input, imported)
-            this.awards = await window.api.getAllAwards()
+            this.awards = reconcile(this.awards, await window.api.getAllAwards())
             recordCreate(
                 record,
                 (r) => this.deleteAward(id, r),
@@ -553,7 +590,7 @@ export const useJournalStore = defineStore('journal', {
 
         async restoreAward(id: string): Promise<boolean> {
             if (!(await window.api.restoreAward(id))) return false
-            this.awards = await window.api.getAllAwards()
+            this.awards = reconcile(this.awards, await window.api.getAllAwards())
             return true
         },
 
@@ -561,7 +598,7 @@ export const useJournalStore = defineStore('journal', {
          *  that is recorded. */
         async createContact(input: NewContact, record = recordUndo) {
             const id = await window.api.createContact(input)
-            this.contacts = await window.api.getAllContacts()
+            this.contacts = reconcile(this.contacts, await window.api.getAllContacts())
             // Redo is the delete's own undo, so references added since come back too.
             let deletion: UndoEntry | null = null
             record({
@@ -615,7 +652,7 @@ export const useJournalStore = defineStore('journal', {
                 window.api.getAllContacts(),
                 ...experienceIds.map((e) => this.refreshWorkExperience(e)),
             ])
-            this.contacts = contacts
+            this.contacts = reconcile(this.contacts, contacts)
             return true
         },
 

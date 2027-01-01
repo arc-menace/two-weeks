@@ -5,6 +5,7 @@
 import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { UndoEntry } from '../../../src/composables/undo'
+import type { AiProviderInfo } from '../../../src/shared/ai'
 import { useUserStore } from '../../../src/store/user'
 import { useDeviceSettingsStore } from '../../../src/store/deviceSettings'
 import { useJobSearchStore } from '../../../src/store/jobSearches'
@@ -16,6 +17,7 @@ import { useTabStore } from '../../../src/store/tabs'
 import { useAppStore } from '../../../src/store/app'
 import { fakeApi, type FakeApi, savedUserPatch } from '../helpers/api'
 import {
+    buildAiProvider,
     buildApplicationStatusOption,
     buildApplicationTracker,
     buildCompany,
@@ -219,6 +221,39 @@ describe('initStore', () => {
 
             expect(appStore.initialized).toBe(true)
             expect(api.listAiProviders).toHaveBeenCalledOnce()
+        })
+
+        // Main runs every provider's CLI per check, and callers guard on a list still empty while one runs.
+        it('checks started while one is running join it', async () => {
+            let land: (providers: AiProviderInfo[]) => void = () => {}
+            api.listAiProviders.mockReturnValue(
+                new Promise<AiProviderInfo[]>((resolve) => (land = resolve)),
+            )
+            const deviceStore = useDeviceSettingsStore()
+
+            const checks = [deviceStore.loadAiProviders(), deviceStore.loadAiProviders()]
+            const provider = buildAiProvider()
+            land([provider])
+            await Promise.all(checks)
+
+            expect(api.listAiProviders).toHaveBeenCalledOnce()
+            expect(deviceStore.aiProviders).toEqual([provider])
+        })
+
+        it('a check after one has landed, or failed, asks again', async () => {
+            const provider = buildAiProvider()
+            api.listAiProviders
+                .mockRejectedValueOnce(new Error('no reply'))
+                .mockResolvedValueOnce([])
+                .mockResolvedValueOnce([provider])
+            const deviceStore = useDeviceSettingsStore()
+
+            await expect(deviceStore.loadAiProviders()).rejects.toThrow('no reply')
+            await deviceStore.loadAiProviders()
+            await deviceStore.loadAiProviders()
+
+            expect(api.listAiProviders).toHaveBeenCalledTimes(3)
+            expect(deviceStore.aiProviders).toEqual([provider])
         })
 
         it('leaves them unchecked when AI is off', async () => {

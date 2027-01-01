@@ -81,7 +81,16 @@ with the watcher's folder changes into one `data:changed` (`main/app/changes.ts`
   from a whole read. Deleted rows still name their tracker, which is how it learns to drop them. The store
   swaps in those rows and lists only (`placeTrackerParts`), skipping trackers the same push re-reads whole, so
   the tracker row (but for a new `stepsUpdated`) and its other lists keep their identity. A listing is re-read with `jobListing:get`.
-- More than 25 trackers in one push (an import) reload the whole list instead of one read each.
+- More than 25 trackers in one push (an import) reload the whole list instead of one read each; so do companies,
+  searches, experiences and contacts, each through its own `getAll` and `reconcile`. Listings keep a read each:
+  their only whole read is every tracker hydrated, which costs more than that many single rows.
+- A create reads back its own row where a `get` exists (a company), so the rest of the list keeps its identity and
+  the trackers joined to it aren't rebuilt; the small lists re-read whole through `reconcile`. A new company goes
+  last, where the unordered `company:getAll` puts a new row too.
+- An entry save reloads the type suggestions only for a type they lack; a type it left unused goes with the
+  push, which reloads them after any entry write.
+- `loadAiProviders` joins a check already running, a Settings refresh included: main runs every provider's CLI
+  per check, and a second one started mid-check could land before the first and be overwritten by it.
 
 **A restore is the delete in reverse.** `restoreDeleted` clears the row's stamp and every owned row carrying
 the same moment, so a row deleted on its own earlier stays deleted. It refuses when an owner is deleted.

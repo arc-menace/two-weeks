@@ -6,6 +6,9 @@ import { isPlainObject, sameValue } from '../shared/sameValue'
 
 type Row = { id: string }
 
+/** Past this many ids in one push, one read of the whole list beats a read each (an import). */
+export const MAX_SINGLE_READS = 25
+
 const isRows = (value: unknown[]): value is Row[] =>
     value.every((v) => isPlainObject(v) && typeof v.id === 'string')
 
