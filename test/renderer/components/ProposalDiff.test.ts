@@ -4,6 +4,7 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { markRaw } from 'vue'
 import type * as Monaco from 'monaco-editor/editor/editor.api'
+import type { CheckedClaims } from '../../../src/composables/claimCheck'
 import { usePiniaPerTest } from '../helpers/pinia'
 
 usePiniaPerTest()
@@ -24,11 +25,19 @@ afterEach(() => {
     model.dispose()
 })
 
-async function mountDiff(stale: { start: number; end: number }[] = []) {
+async function mountDiff(
+    stale: { start: number; end: number }[] = [],
+    claims: CheckedClaims | null = null,
+) {
     model = markRaw(monaco.editor.createModel(BUFFER, 'markdown'))
     wrapper = mount(ProposalDiff, {
         attachTo: document.body,
-        props: { model, proposed: { base: BUFFER, text: PROPOSAL, stale }, sideBySide: false },
+        props: {
+            model,
+            proposed: { base: BUFFER, text: PROPOSAL, stale },
+            sideBySide: false,
+            claims,
+        },
     })
     await vi.waitFor(
         () => {
@@ -69,5 +78,48 @@ describe('ProposalDiff', () => {
             true,
         ])
         expect(wrapper.text()).toContain('You changed this text since')
+    })
+
+    describe('with flagged claims', () => {
+        const flag = (quote: string, line: number): CheckedClaims['claims'][number] => ({
+            quote,
+            line,
+            verdict: 'unsupported',
+            reason: 'Not in the journal.',
+            question: null,
+        })
+        const checked = { text: PROPOSAL, claims: [flag('TWO', 2), flag('NINE', 9)] }
+        const marked = () => {
+            const scratch = monaco.editor.getModels().find((m) => m !== model)!
+            return monaco.editor
+                .getModelMarkers({ resource: scratch.uri, owner: 'claim-check' })
+                .map((m) => scratch.getValueInRange(m))
+        }
+
+        it('marks them on the proposed text, drawn though it is read-only', async () => {
+            await mountDiff([], checked)
+            await vi.waitFor(() => expect(marked()).toEqual(['TWO', 'NINE']))
+            // What the editor draws: the squiggles Monaco leaves out of a read-only editor by default.
+            const side = monaco.editor.getDiffEditors()[0].getModifiedEditor()
+            expect(side.getOption(monaco.editor.EditorOption.renderValidationDecorations)).toBe(
+                'on',
+            )
+        })
+
+        it('marks a check that ends while the diff shows, and clears with it', async () => {
+            await mountDiff()
+            await wrapper.setProps({ claims: checked })
+            await vi.waitFor(() => expect(marked()).toEqual(['TWO', 'NINE']))
+            await wrapper.setProps({ claims: null })
+            await vi.waitFor(() => expect(marked()).toEqual([]))
+        })
+
+        it("drops a rejected edit's mark and keeps the others on their text", async () => {
+            await mountDiff([], checked)
+            await vi.waitFor(() => expect(marked()).toEqual(['TWO', 'NINE']))
+            const text = PROPOSAL.replace('TWO', 'two')
+            await wrapper.setProps({ proposed: { base: BUFFER, text, stale: [] } })
+            await vi.waitFor(() => expect(marked()).toEqual(['NINE']))
+        })
     })
 })

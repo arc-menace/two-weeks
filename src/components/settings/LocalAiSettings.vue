@@ -4,7 +4,7 @@
             <h3 class="text-base font-semibold">{{ $t('settings.localAi.title') }}</h3>
             <p class="text-ink-soft mt-0.5 text-sm">{{ $t('settings.localAi.hint') }}</p>
         </div>
-        <form class="flex flex-wrap items-start gap-2" @submit.prevent="connect">
+        <form class="flex flex-wrap items-start gap-2" @submit.prevent="showIfFailed(connect())">
             <TextField
                 id="settings-local-ai-url"
                 v-model="url"
@@ -106,6 +106,7 @@ import SelectField from '../ui/SelectField.vue'
 import TextField from '../ui/TextField.vue'
 import { formatNumber, t } from '../../i18n'
 import { CLEARED_AI_MODELS } from '../../shared/aiTaskSettings'
+import { showIfFailed } from '../../composables/failureNotice'
 import { useDeviceSettingsStore } from '../../store/deviceSettings'
 import {
     DEFAULT_LOCAL_AI_CONTEXT,
@@ -186,7 +187,7 @@ const contextChoice = computed({
         }
         const n = Number(value)
         if (isLocalAiContextSize(n) && n !== savedContext.value)
-            void deviceStore.updateDeviceSettings({ localAiContextTokens: n })
+            showIfFailed(deviceStore.updateDeviceSettings({ localAiContextTokens: n }))
     },
 })
 
@@ -205,7 +206,7 @@ const customError = computed(() =>
 )
 watch(customK, () => {
     if (customPicked.value && !customError.value && customTokens.value !== savedContext.value)
-        void deviceStore.updateDeviceSettings({ localAiContextTokens: customTokens.value })
+        showIfFailed(deviceStore.updateDeviceSettings({ localAiContextTokens: customTokens.value }))
 })
 
 const stallOptions = computed(() => {
@@ -221,7 +222,7 @@ const stallMinutes = computed({
     set: (value: string) => {
         const n = Number(value)
         if (isLocalAiStallMinutes(n))
-            void deviceStore.updateDeviceSettings({ localAiStallMinutes: n })
+            showIfFailed(deviceStore.updateDeviceSettings({ localAiStallMinutes: n }))
     },
 })
 </script>

@@ -38,6 +38,7 @@
                     @group-over="overGroup"
                     @group-drop="dropGroup"
                     @edge-covered="edgeCovered[c] = $event"
+                    @focus-lost="refocus"
                 >
                     <template #tab-icon="{ id }">
                         <slot :id="id" name="tab-icon" />
@@ -159,6 +160,7 @@ import {
     canSplitRight,
     focusedTab,
     groupCount,
+    groupStepSlot,
     groupTabs,
     isGroupNoop,
     locateTab,
@@ -167,6 +169,7 @@ import {
     stepRecentWalk,
     tabAtIndex,
     tabColumns,
+    tabStepPosition,
     type RecentWalk,
     type TabLayout,
 } from '../../composables/tabLayout'
@@ -278,6 +281,64 @@ const stripDomId = (id: string, part: 'tab' | 'panel') =>
 
 const menu = useTemplateRef<InstanceType<typeof ContextMenu>>('menu')
 
+function focusTabElement(id: string) {
+    const tab = root.value?.querySelector(`[data-tab-id="${CSS.escape(id)}"]`)
+    tab?.querySelector<HTMLElement>('[role="tab"]')?.focus()
+}
+
+/** Keeps the focus on `id`'s tab through a move, which redraws it when it changes group. */
+async function keepFocus(id: string, move: () => void) {
+    move()
+    await nextTick()
+    focusTabElement(id)
+}
+
+/** A column's last tab closed: its strip is gone, so the focus goes to the open tab of another. */
+async function refocus() {
+    await nextTick()
+    const active = document.activeElement
+    if (focusedId.value && (!active || active === document.body)) focusTabElement(focusedId.value)
+}
+
+/** The thumbtack's two actions. A pinned tab with unsaved edits can't be unpinned. */
+function pinItems(id: string): ContextMenuItem[] {
+    const { actions } = props
+    if (!actions.pin) return []
+    if (layout.value.preview === id) {
+        return [{ label: t('ui.tabStrip.keepOpen'), run: () => actions.pin?.(id) }]
+    }
+    return [
+        {
+            label: t('ui.tabStrip.unpin'),
+            disabled: props.dirtyIds.has(id),
+            run: () => actions.unpin?.(id),
+        },
+    ]
+}
+
+/** What a drag does, a step at a time, for the keyboard. */
+function moveItems(id: string): ContextMenuItem[] {
+    const tabItem = (label: string, step: 1 | -1) => {
+        const to = tabStepPosition(layout.value, id, step)
+        const run = () => void (to && keepFocus(id, () => props.actions.move(id, to)))
+        return { label, disabled: !to, run }
+    }
+    const items = [tabItem(t('ui.tabArea.moveLeft'), -1), tabItem(t('ui.tabArea.moveRight'), 1)]
+    const group = locateTab(layout.value, id)
+    if (!group || groupCount(layout.value) < 2) return items
+    const groupItem = (label: string, step: 1 | -1) => {
+        const to = groupStepSlot(layout.value, group, step)
+        const run = () =>
+            void (to && keepFocus(id, () => props.actions.moveGroup(group, to.pane, to.index)))
+        return { label, disabled: !to, run }
+    }
+    return [
+        ...items,
+        groupItem(t('ui.tabArea.moveGroupLeft'), -1),
+        groupItem(t('ui.tabArea.moveGroupRight'), 1),
+    ]
+}
+
 /** Closes act within the tab's own group. */
 function openMenu(event: MouseEvent, id: string) {
     const at = locateTab(layout.value, id)
@@ -288,6 +349,7 @@ function openMenu(event: MouseEvent, id: string) {
     const others = tabs.filter((t) => t !== id)
     const { actions } = props
     const items: ContextMenuItem[] = [
+        ...pinItems(id),
         {
             label: t('ui.tabArea.closeRight'),
             disabled: !right.length,
@@ -304,26 +366,23 @@ function openMenu(event: MouseEvent, id: string) {
             run: () => void actions.closeMany(others),
         },
         { label: t('ui.tabArea.closeGroup'), run: () => void actions.closeMany(tabs) },
-    ]
-    if (actions.splitRight) {
-        items.push({
+        ...moveItems(id),
+        {
             label: t('ui.tabArea.splitRight'),
             disabled: !canSplitRight(layout.value, id),
-            run: () => actions.splitRight?.(id),
-        })
-    }
-    items.push(
+            run: () => void keepFocus(id, () => actions.splitRight(id)),
+        },
         {
             label: t('ui.tabArea.createGroup'),
             disabled: tabs.length < 2,
-            run: () => actions.createGroup(id),
+            run: () => void keepFocus(id, () => actions.createGroup(id)),
         },
         {
             label: t('ui.tabArea.unsplit'),
             disabled: layout.value.panes.length < 2,
-            run: () => actions.unsplit(),
+            run: () => void keepFocus(id, () => actions.unsplit()),
         },
-    )
+    ]
     void menu.value?.open(event, items)
 }
 
@@ -445,7 +504,20 @@ function hidden() {
     return typeof el?.checkVisibility === 'function' && !el.checkVisibility()
 }
 
-const shortcuts: Record<string, () => void> = {
+/** Moves the tab the key was pressed on, which needn't be the open one, else the focused one. */
+function stepTab(event: KeyboardEvent, step: 1 | -1) {
+    const target = event.target instanceof Element ? event.target : null
+    const pressed = target?.closest<HTMLElement>('[data-tab-id]')?.dataset.tabId
+    const id = pressed ?? focusedId.value
+    const to = id && tabStepPosition(layout.value, id, step)
+    if (!id || !to) return
+    const move = () => props.actions.move(id, to)
+    // From inside the tab's body, the caret stays where it is.
+    if (pressed) void keepFocus(id, move)
+    else move()
+}
+
+const shortcuts: Record<string, (event: KeyboardEvent) => void> = {
     'tabs.close': () => {
         if (focusedId.value) void props.actions.close(focusedId.value)
     },
@@ -453,6 +525,8 @@ const shortcuts: Record<string, () => void> = {
     'tabs.previous': () => void activate(adjacentTab(layout.value, -1)),
     'tabs.recent': () => stepRecent(1),
     'tabs.recentBack': () => stepRecent(-1),
+    'tabs.moveLeft': (event) => stepTab(event, -1),
+    'tabs.moveRight': (event) => stepTab(event, 1),
     'tabs.goToLast': () => void activate(tabAtIndex(layout.value, 'last')),
 }
 for (let n = 1; n <= 9; n++) {
@@ -463,7 +537,10 @@ for (let n = 1; n <= MAX_TAB_PANES; n++) {
 }
 useShortcuts(
     Object.fromEntries(
-        Object.entries(shortcuts).map(([action, run]) => [action, () => void (hidden() || run())]),
+        Object.entries(shortcuts).map(([action, run]) => [
+            action,
+            (event: KeyboardEvent) => void (hidden() || run(event)),
+        ]),
     ),
 )
 

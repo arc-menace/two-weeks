@@ -6,7 +6,7 @@
 // and `data-focus-fallback` on the add button. An add button that can move out of its list (pros and
 // cons put theirs in the header once empty) names itself, `data-focus-fallback="<name>"`, for the
 // caller's `fallback` to find; a list that's found from outside it names itself too.
-import { nextTick } from 'vue'
+import { nextTick, watch, type WatchSource } from 'vue'
 
 type Focusable = HTMLElement | null | undefined
 
@@ -94,4 +94,18 @@ export async function removeRow(
     const ok = await remove()
     if (ok) await focusNext()
     return ok
+}
+
+/**
+ * Keeps focus on a row that `order` moves: the browser drops it when an element is moved in the DOM,
+ * and focusRescue only sees elements that left. Call in the setup of what renders the rows.
+ */
+export function keepFocusOnMove(order: WatchSource<unknown>[]) {
+    // Before the render, while the row still has its focus.
+    watch(order, async () => {
+        const focused = document.activeElement
+        await nextTick()
+        if (document.activeElement !== document.body || !focused?.isConnected) return
+        if (focused instanceof HTMLElement) focused.focus()
+    })
 }

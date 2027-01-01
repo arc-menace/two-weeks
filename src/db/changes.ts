@@ -2,7 +2,7 @@
 // log every insert and update into change_log, so no handler has to report its
 // own writes; writeTransaction drains the log before it commits and names each
 // row by the record the renderer holds (`CHANGE_TABLES`).
-import { getTableName, inArray, is, sql } from 'drizzle-orm'
+import { getTableName, inArray, is, sql, type SQL } from 'drizzle-orm'
 import { SQLiteTable, type SQLiteColumn } from 'drizzle-orm/sqlite-core'
 import type { Client } from '@libsql/client'
 import { CHANGE_TABLES, type ChangeTable, type DataChanges } from '../shared/dataChanges'
@@ -44,6 +44,8 @@ const UNOWNED_CHANGE_TABLE_OF = new Map<SQLiteTable, ChangeTable>([
     [schema.journalEntryTable, 'journalEntry'],
 ] satisfies [SQLiteTable, ChangeTable][])
 
+type IdTable = SQLiteTable & { id: SQLiteColumn }
+
 const TABLE_BY_NAME = new Map(ALL_TABLES.map((table) => [getTableName(table), table]))
 
 /**
@@ -69,6 +71,15 @@ export async function installChangeLog(client: Client) {
     await client.batch(statements, 'write')
 }
 
+/** Logs rows that a write makes read differently without touching them, which no trigger sees. */
+export async function logUntouched(tx: Tx, table: IdTable, where: SQL | undefined) {
+    const rows = tx
+        .select({ name: sql`${getTableName(table)}`.as('name'), id: table.id })
+        .from(table)
+        .where(where)
+    await tx.run(sql`INSERT INTO change_log (tableName, rowId) ${rows.getSQL()}`)
+}
+
 /** Empties the log into the records its rows belong to. In the writing transaction,
  *  so a rollback takes its rows with it. */
 export async function drainChanges(tx: Tx): Promise<DataChanges> {
@@ -82,8 +93,6 @@ export async function drainChanges(tx: Tx): Promise<DataChanges> {
     }
     return resolveOwners(tx, written)
 }
-
-type IdTable = SQLiteTable & { id: SQLiteColumn }
 
 /** Walks each row up `OWNERSHIP` to the change table that owns it. A row with no
  *  owner yet (a package not linked to anything) is dropped: the link is a write too. */

@@ -157,12 +157,14 @@ import AppButton from '../ui/AppButton.vue'
 import { EXPORT_TABLES, type DataExportCounts } from '../../shared/dataExport'
 import { formatDate, formatList, formatNumber, t } from '../../i18n'
 import ToggleSwitch from '../ui/ToggleSwitch.vue'
+import { showIfFailed } from '../../composables/failureNotice'
 import { useDeviceSettingsStore } from '../../store/deviceSettings'
 
 const deviceStore = useDeviceSettingsStore()
 const telemetryEnabled = computed({
     get: () => deviceStore.settings?.telemetryEnabled ?? false,
-    set: (value: boolean) => void deviceStore.updateDeviceSettings({ telemetryEnabled: value }),
+    set: (value: boolean) =>
+        showIfFailed(deviceStore.updateDeviceSettings({ telemetryEnabled: value })),
 })
 
 const importing = ref(false)

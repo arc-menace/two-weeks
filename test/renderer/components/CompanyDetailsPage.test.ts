@@ -15,6 +15,7 @@ vi.mock('vue-router', () => ({
     useRoute: () => route,
     useRouter: () => ({ push: vi.fn() }),
     onBeforeRouteLeave: vi.fn(),
+    onBeforeRouteUpdate: vi.fn(),
 }))
 
 usePiniaPerTest()

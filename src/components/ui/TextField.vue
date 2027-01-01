@@ -29,8 +29,16 @@
                  beside the whole field instead means an error message appearing
                  below the input drags it down with the field's growing box. -->
             <slot name="trailing" />
+            <span
+                v-if="error && inlineError"
+                :id="`${id}-error`"
+                class="text-danger flex-none text-xs"
+                >{{ error }}</span
+            >
         </div>
-        <p v-if="error" :id="`${id}-error`" class="text-danger mt-1 text-xs">{{ error }}</p>
+        <p v-if="error && !inlineError" :id="`${id}-error`" class="text-danger mt-1 text-xs">
+            {{ error }}
+        </p>
     </div>
 </template>
 
@@ -54,6 +62,8 @@ const props = withDefaults(
         placeholder?: string
         suffix?: string
         error?: string
+        /** Puts the error beside the input, where a line under it would make the row taller. */
+        inlineError?: boolean
         min?: string | number
         max?: string | number
         maxlength?: number
@@ -73,6 +83,7 @@ const props = withDefaults(
         placeholder: undefined,
         suffix: undefined,
         error: undefined,
+        inlineError: false,
         min: undefined,
         max: undefined,
         maxlength: undefined,

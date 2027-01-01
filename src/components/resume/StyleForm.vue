@@ -74,7 +74,7 @@
                             <template v-if="setting.type === 'color'" #trailing>
                                 <input
                                     type="color"
-                                    class="h-11 w-11 flex-none cursor-pointer rounded-lg border-0 bg-transparent p-0"
+                                    class="tw-color h-9 w-9 flex-none cursor-pointer rounded-full border-0 bg-transparent p-0"
                                     :aria-label="
                                         $t('resume.styleForm.pickColor', {
                                             setting: setting.label.toLowerCase(),
@@ -403,3 +403,15 @@ function pick(setting: StyleSetting, event: Event) {
     write(setting, drafts[setting.key])
 }
 </script>
+
+<style scoped>
+/* Chromium draws the color as a square inside the input, which the input's own radius doesn't reach. */
+.tw-color::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+
+.tw-color::-webkit-color-swatch {
+    border: 1px solid var(--color-line-strong);
+    border-radius: 9999px;
+}
+</style>

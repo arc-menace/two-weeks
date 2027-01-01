@@ -36,6 +36,8 @@ export type AiModelInfo = {
     id: string
     label: string
     supportsEffort: boolean
+    /** Ids folded into this one; a setting saved while one was listed on its own still means this model. */
+    variantIds?: string[]
     /** A small or auto-picked model that may be too slow or miss the reply format some tasks need; pickers warn. */
     limited?: true
 }
@@ -83,12 +85,15 @@ export function isAiEffort(value: unknown): value is AiEffort {
 }
 
 /**
- * `model` if the provider offers it, else `fallback`, else the provider's first model.
- * A provider whose listing changes (agy's ids move with each Gemini release) may not offer
- * its own hardcoded fallback, and a task with no picker (claim check) would otherwise be stuck.
+ * `model` if the provider offers it, or the model it was folded into, else `fallback`, else
+ * the provider's first model: a provider may not list its own hardcoded fallback, and a task
+ * with no picker (claim check) would otherwise be stuck.
  */
 export function modelOrDefault(models: readonly AiModelInfo[], model: unknown, fallback: string) {
-    if (models.some((m) => m.id === model)) return model as string
+    const saved =
+        models.find((m) => m.id === model) ??
+        models.find((m) => m.variantIds?.some((id) => id === model))
+    if (saved) return saved.id
     if (models.some((m) => m.id === fallback)) return fallback
     return models[0]?.id ?? fallback
 }
@@ -180,6 +185,8 @@ export type SavedInterview = {
     messages: InterviewTranscriptMessage[]
     /** Null only before the first session has started. */
     workingCopy: InterviewWorkingCopy | null
+    /** A saved item or section as the interview read it, to tell its changes by (interviewRebase.ts); null for a new item. */
+    startCopy: InterviewWorkingCopy | null
     /** Tokens over every session of this interview; null until a provider reports any. */
     usage: AiUsage | null
 }

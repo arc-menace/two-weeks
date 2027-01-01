@@ -47,7 +47,11 @@ import CertificationForm from './CertificationForm.vue'
 import CertificationItem from './CertificationItem.vue'
 import JournalSection from './JournalSection.vue'
 import { useDraftEditor } from '../../composables/draftEditor'
-import { certificationDraftOf, certificationFromDraft } from '../../drafts/journalDraft'
+import {
+    certificationDraftOf,
+    certificationDraftProblem,
+    certificationFromDraft,
+} from '../../drafts/journalDraft'
 import { compareCertifications } from '../../shared/journal'
 import { useJournalStore } from '../../store/journal'
 import AddButton from '../ui/AddButton.vue'
@@ -59,6 +63,7 @@ const sorted = computed(() => [...journalStore.certifications].sort(compareCerti
 const { draft, saving, error, edit, cancel, save } = useDraftEditor({
     draftOf: () => certificationDraftOf(null),
     save: (d) => journalStore.createCertification(certificationFromDraft(d)),
+    problem: certificationDraftProblem,
     newItem: true,
 })
 

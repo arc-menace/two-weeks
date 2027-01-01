@@ -32,6 +32,8 @@ Un atajo solo funciona en su propia página, y nunca mientras hay una ventana de
 | Agregar postulación | Ctrl+N | Cmd+N |
 | Buscar postulaciones | Ctrl+F | Cmd+F |
 | Guardar postulación | Ctrl+S | Cmd+S |
+| Mover evento antes en la línea de tiempo (con un evento enfocado) | Ctrl+Shift+← | Cmd+Shift+← |
+| Mover evento después en la línea de tiempo (con un evento enfocado) | Ctrl+Shift+→ | Cmd+Shift+→ |
 
 **Documentos**
 
@@ -51,6 +53,8 @@ Un atajo solo funciona en su propia página, y nunca mientras hay una ventana de
 | Pestaña anterior | Ctrl+Re Pág | Ctrl+Re Pág |
 | Última pestaña usada del grupo | Ctrl+Tab | Ctrl+Tab |
 | Pestaña del grupo con más tiempo sin usar | Ctrl+Shift+Tab | Ctrl+Shift+Tab |
+| Mover pestaña a la izquierda | Ctrl+Shift+Re Pág | Ctrl+Shift+Re Pág |
+| Mover pestaña a la derecha | Ctrl+Shift+Av Pág | Ctrl+Shift+Av Pág |
 | Ir a la pestaña 1 a 9 | Alt+1 a Alt+9 | Ctrl+1 a Ctrl+9 |
 | Ir a la última pestaña | Alt+0 | Ctrl+0 |
 | Enfocar panel 1 a 3 | Ctrl+1 a Ctrl+3 | Cmd+1 a Cmd+3 |

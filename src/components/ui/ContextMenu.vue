@@ -3,8 +3,8 @@
         ref="menu"
         popover="auto"
         role="menu"
-        class="tw-context-menu bg-raised text-ink border-line rounded-lg border-[1px] border-solid p-1"
-        :style="{ top: `${y}px`, left: `${x}px` }"
+        class="tw-pop tw-context-menu bg-raised text-ink border-line rounded-lg border-[1px] border-solid p-1"
+        :style="{ top: `${y}px`, left: `${x}px`, transformOrigin: origin }"
         @keydown="onKeydown"
         @toggle="onToggle"
     >
@@ -42,6 +42,8 @@ const menu = useTemplateRef<HTMLElement>('menu')
 const items = shallowRef<ContextMenuItem[]>([])
 const x = ref(0)
 const y = ref(0)
+/** The corner at the pointer, which it grows out of. */
+const origin = ref('top left')
 
 const { rememberOpener, restoreFocus, menuItems, onMenuKeydown } = usePopoverFocus(() => menu.value)
 
@@ -77,9 +79,13 @@ async function open(event: MouseEvent, next: ContextMenuItem[]) {
     if (!el) return
     if (!el.matches(':popover-open')) el.showPopover()
     await nextTick()
-    const box = el.getBoundingClientRect()
-    if (box.right > window.innerWidth) x.value = Math.max(0, point.x - box.width)
-    if (box.bottom > window.innerHeight) y.value = Math.max(0, point.y - box.height)
+    // Not getBoundingClientRect, which is still scaled down as it opens.
+    const { offsetWidth: width, offsetHeight: height } = el
+    const left = point.x + width > window.innerWidth
+    const up = point.y + height > window.innerHeight
+    if (left) x.value = Math.max(0, point.x - width)
+    if (up) y.value = Math.max(0, point.y - height)
+    origin.value = `${up ? 'bottom' : 'top'} ${left ? 'right' : 'left'}`
     menuItems()[0]?.focus()
 }
 
@@ -108,6 +114,8 @@ defineExpose({ open })
 
 <style scoped>
 .tw-context-menu {
+    /* Only grows: which way it opens isn't known until it is measured. */
+    --tw-pop-y: 0px;
     position: fixed;
     inset: auto;
     margin: 0;

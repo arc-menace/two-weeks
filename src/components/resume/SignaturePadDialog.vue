@@ -5,7 +5,7 @@
         class="bg-raised text-ink m-auto w-[min(40rem,90vw)] border-0 p-0 backdrop:bg-black/40"
         style="border-radius: var(--radius-card); box-shadow: var(--shadow-card)"
         :aria-labelledby="titleId"
-        @close="reset"
+        @close="onClose"
     >
         <form class="flex flex-col gap-4 p-5" @submit.prevent="use">
             <h2 :id="titleId" class="text-lg font-semibold">
@@ -58,6 +58,7 @@
 // finger and pen alike. `save` keeps the drawing's PNG and gives its file name, for
 // `saved`; the dialog stays open if it fails.
 import { shallowRef, useId, useTemplateRef } from 'vue'
+import { afterFade } from '../../composables/afterFade'
 import { useBusy } from '../../composables/busy'
 import {
     drawStrokes,
@@ -130,9 +131,18 @@ function clear() {
 }
 
 function reset() {
-    closes++
     clear()
     error.value = null
+}
+
+function onClose() {
+    closes++
+    afterFade(dialog.value, reset)
+}
+
+function open() {
+    reset()
+    dialog.value?.showModal()
 }
 
 async function use() {
@@ -150,5 +160,5 @@ async function use() {
     }
 }
 
-defineExpose({ open: () => dialog.value?.showModal() })
+defineExpose({ open })
 </script>

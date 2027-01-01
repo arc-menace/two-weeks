@@ -49,9 +49,23 @@
     `.e2e-results/`, which CI uploads.
   - Find things by role, label or text, as a user would. The kit's checkboxes are hidden inside their label, so
     click the label's text. No retries and no sleeps: wait with `expect(locator)`.
+    A closed dialog stays in the page, so a `getByLabel` its fields share finds two; `getByRole` skips hidden ones.
+  - Starting data not under test comes from `app.cli()`; what the test is about goes through the window. A preview's page
+    is a picture, so read typed text back from a link in it, which the preview lays over the page from the PDF.
+  - Never the real clipboard, which the user and the test alongside share: send the paste's input event instead.
+  - Windows open off screen and out of the taskbar, so a run doesn't cover what you are doing. To watch one, set
+    `TWOWEEKS_E2E_SHOW=1`. The launcher is copied by the build, so a change to it needs `npm run test:e2e`.
   - Two run at once. With five apps open during a mutation run, some windows never loaded and quits crashed, so
     don't trust a failure from a machine under that load.
   - Each test names the IDs it covers (`// covers NAV-1`), and its flow in `manual-testing.md` lists the spec.
+- Packaged build (sc-355): `npm run test:packaged`, after `npm run make`, starts the app in `out/` on a throwaway
+  profile, finishes onboarding, quits it and fails on any error in `main.log` (`test/packaged/`). It covers what
+  only packaging can break (asar, the database's native module, preload, fuses), not yet pandoc, typst or canvas; what the app does is the end-to-end tests' job.
+  - It connects over Chromium's own debugging port, which no fuse turns off, and not through `launcher.cjs`, so main's
+    own requests aren't blocked. It quits well before the first update check, 30s in.
+  - Running it on your own machine leaves the installed app alone: `TWOWEEKS_USER_DATA` gives it its own lock and data,
+    and a build outside an installer's folder changes neither PATH nor the browsers' connections.
+  - CI's `package` job runs both on Linux, on every PR. The other systems' packages are only made by the release workflow.
 - `test/shared/helpers/resumeText.ts` — PDF text items built from rows of cells, for the resume parser and
   checks (sc-368), so those suites need no pandoc, typst or pdf.js. `test/main/render/resumeChecks.test.ts`
   is the one that reads real renders, with pdf.js's legacy build as node needs. To see what a render reads
@@ -113,7 +127,8 @@
   each), AI flows, rendering/documents (typst, pandoc, watcher), lifecycle/journal/company handlers (9-19s
   each), migrations (verify checks drift), the CLI and the Claude/agy/Copilot wrappers. A new suite joins smoke only
   if it is fast and guards something most changes could break.
-- CI (`.github/workflows/ci.yml`) runs `verify --ci`, typecheck, lint, format:check and test on PRs and pushes to main/dev.
+- CI (`.github/workflows/ci.yml`) runs `verify --ci`, typecheck, lint, format:check and test on PRs and pushes to main/dev,
+  with the end-to-end tests (`e2e`) and the packaged build (`package`) as jobs of their own.
   Only PR runs cancel an older run in progress: on main/dev each push is a separate commit that needs its own result.
   It runs `npm run tools:fetch` before the tests, with `vendor/` cached on `scripts/fetch-tools.ts` (which pins
   the versions and checksums), so the real pandoc and typst suites run there (sc-679). With `CI` set,

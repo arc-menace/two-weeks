@@ -5,23 +5,24 @@
             <p class="text-ink-soft mt-0.5 text-sm">{{ hint }}</p>
             <LimitedModelNote class="mt-0.5" :model="taskModel" />
         </div>
-        <div class="mt-1 flex flex-none gap-2">
-            <SelectField
-                :id="`${idPrefix}-model`"
-                v-model="model"
-                :aria-label="$t('pages.settings.ai.taskModel', { task: title })"
-                :options="modelOptions"
-                class="w-40"
-            />
-            <SelectField
-                v-if="supportsEffort"
-                :id="`${idPrefix}-effort`"
-                v-model="effort"
-                :aria-label="$t('pages.settings.ai.taskEffort', { task: title })"
-                :options="effortOptions"
-                class="w-28"
-            />
-        </div>
+        <TaskModelControls :supports-effort="supportsEffort">
+            <template #model>
+                <SelectField
+                    :id="`${idPrefix}-model`"
+                    v-model="model"
+                    :aria-label="$t('pages.settings.ai.taskModel', { task: title })"
+                    :options="modelOptions"
+                />
+            </template>
+            <template #effort>
+                <SelectField
+                    :id="`${idPrefix}-effort`"
+                    v-model="effort"
+                    :aria-label="$t('pages.settings.ai.taskEffort', { task: title })"
+                    :options="effortOptions"
+                />
+            </template>
+        </TaskModelControls>
     </section>
 </template>
 
@@ -31,6 +32,7 @@ import { computed } from 'vue'
 
 import LimitedModelNote from '../ui/LimitedModelNote.vue'
 import SelectField from '../ui/SelectField.vue'
+import TaskModelControls from './TaskModelControls.vue'
 import { t } from '../../i18n'
 import { AI_EFFORTS } from '../../shared/ai'
 import type { AiPromptTaskId } from '../../shared/aiPrompts'

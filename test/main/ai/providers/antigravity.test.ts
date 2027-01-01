@@ -16,7 +16,9 @@ import type {
     AiSessionHandlers,
     AiSessionOptions,
 } from '../../../../src/main/ai/provider'
+import type { DeviceSettings } from '../../../../src/models'
 import type { AiEffort } from '../../../../src/shared/ai'
+import { taskModelId } from '../../../../src/shared/aiTaskSettings'
 import { t, tm } from '../../../../src/i18n'
 
 type FakeSession = { command: AgyCommand; options: AgySessionOptions; handlers: AgySessionHandlers }
@@ -75,6 +77,15 @@ const LISTING = [
     '',
 ].join('\r\n')
 
+// A later list, which no longer has the app's preferred default.
+const NEW_LISTING = [
+    'gemini-4-hydrogen-high\tGemini 4 Hydrogen (High)',
+    'gemini-4-hydrogen-xhigh\tGemini 4 Hydrogen (XHigh)',
+    'gemini-4-hydrogen-medium\tGemini 4 Hydrogen (Medium)',
+    'gemini-4-hydrogen-low\tGemini 4 Hydrogen (Low)',
+    '',
+].join('\r\n')
+
 let scratch: string
 
 /** The provider fresh, so its once-per-run model cache starts empty. */
@@ -127,7 +138,16 @@ describe('models', () => {
     it('folds the thinking levels of a model into one, and keeps the rest as listed', async () => {
         const { antigravityProvider } = await load()
         expect(await antigravityProvider.models()).toEqual([
-            { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash', supportsEffort: true },
+            {
+                id: 'gemini-3.8-flash',
+                label: 'Gemini 3.8 Flash',
+                supportsEffort: true,
+                variantIds: [
+                    'gemini-3.8-flash-high',
+                    'gemini-3.8-flash-medium',
+                    'gemini-3.8-flash-low',
+                ],
+            },
             {
                 id: 'claude-sonnet-4-6',
                 label: 'Claude Sonnet 4.6 (Thinking)',
@@ -137,6 +157,18 @@ describe('models', () => {
             { id: 'gpt-oss-120b-medium', label: 'GPT-OSS 120B (Medium)', supportsEffort: false },
         ])
         expect(fake.calls).toEqual([{ command: '/fake/agy', args: ['models'] }])
+    })
+
+    it('folds XHigh in with the other levels', async () => {
+        fake.out.set('models', { stdout: NEW_LISTING })
+        const { antigravityProvider } = await load()
+        const models = await antigravityProvider.models()
+        expect(models).toHaveLength(1)
+        expect(models[0]).toMatchObject({
+            id: 'gemini-4-hydrogen',
+            label: 'Gemini 4 Hydrogen',
+            supportsEffort: true,
+        })
     })
 
     it('asks agy once per run', async () => {
@@ -174,6 +206,54 @@ describe('models', () => {
     })
 })
 
+describe('default models', () => {
+    type Provider = Awaited<ReturnType<typeof load>>['antigravityProvider']
+    const tiers = (p: Provider) => [p.defaultModel, p.smallModel, p.writingModel]
+    const all = (id: string) => [id, id, id]
+
+    it('keeps the preferred model while agy lists it, wherever it is in the list', async () => {
+        fake.out.set('models', { stdout: NEW_LISTING + LISTING })
+        const { antigravityProvider } = await load()
+        await antigravityProvider.models()
+        expect(tiers(antigravityProvider)).toEqual(all('gemini-3.8-flash'))
+    })
+
+    it("takes agy's first model when the preferred one is gone", async () => {
+        fake.out.set('models', { stdout: NEW_LISTING })
+        const { antigravityProvider } = await load()
+        await antigravityProvider.models()
+        expect(tiers(antigravityProvider)).toEqual(all('gemini-4-hydrogen'))
+    })
+
+    it('names the preferred model when the list cannot be read', async () => {
+        fake.out.set('models', new Error('timed out'))
+        const { antigravityProvider } = await load()
+        await expect(antigravityProvider.models()).rejects.toThrow()
+        expect(tiers(antigravityProvider)).toEqual(all('gemini-3.8-flash'))
+    })
+
+    // Nothing saved is both a fresh setup and a provider switch, which clears every model.
+    it.each([
+        ['nothing saved', null, 'low', 'gemini-5-other-low'],
+        ['the old default saved', 'gemini-3.8-flash', 'high', 'gemini-5-other-high'],
+        ['XHigh saved as its own model', 'gemini-4-hydrogen-xhigh', 'low', 'gemini-4-hydrogen-low'],
+    ] as const)('runs a listed model with %s', async (_name, saved, effort, ran) => {
+        const first = 'gemini-5-other-high\tOther (High)\r\ngemini-5-other-low\tOther (Low)\r\n'
+        fake.out.set('models', { stdout: first + NEW_LISTING })
+        const { antigravityProvider } = await load()
+        const models = await antigravityProvider.models()
+        const device = { aiModel: saved } as DeviceSettings
+        const model = taskModelId('resume-import', device, models, antigravityProvider)
+        const session = await antigravityProvider.startSession(
+            { model, effort, systemPrompt: 'x', feature: 'test' },
+            handlers(),
+        )
+        expect(fake.sessions.at(-1)!.options.model).toBe(ran)
+        session.stop()
+        await session.closed
+    })
+})
+
 describe('concreteModel', () => {
     const levels = (variants: Record<string, string>) => ({
         id: 'g',
@@ -181,13 +261,13 @@ describe('concreteModel', () => {
         supportsEffort: true,
         variants,
     })
-    const all = levels({ low: 'g-low', medium: 'g-medium', high: 'g-high' })
+    const all = levels({ low: 'g-low', medium: 'g-medium', high: 'g-high', xhigh: 'g-xhigh' })
 
     it.each([
         ['low', 'g-low'],
         ['medium', 'g-medium'],
         ['high', 'g-high'],
-        ['max', 'g-high'],
+        ['max', 'g-xhigh'],
     ] as [AiEffort, string][])('runs %s thinking as %s', async (effort, id) => {
         const { concreteModel } = await load()
         expect(concreteModel(all, effort)).toBe(id)
@@ -198,6 +278,7 @@ describe('concreteModel', () => {
         const ends = levels({ low: 'g-low', high: 'g-high' })
         expect(concreteModel(ends, 'medium')).toBe('g-low')
         expect(concreteModel(levels({ low: 'g-low', medium: 'g-medium' }), 'max')).toBe('g-medium')
+        expect(concreteModel(levels({ medium: 'g-medium', high: 'g-high' }), 'max')).toBe('g-high')
         expect(concreteModel(levels({ medium: 'g-medium', high: 'g-high' }), 'low')).toBe(
             'g-medium',
         )

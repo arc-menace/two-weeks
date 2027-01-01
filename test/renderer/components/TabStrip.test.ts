@@ -15,7 +15,7 @@ let wrapper: VueWrapper
 function mountStrip({
     slots,
     ...props
-}: { pinnable?: boolean; slots?: Record<string, () => null> } = {}) {
+}: { pinnable?: boolean; movableGroups?: boolean; slots?: Record<string, () => null> } = {}) {
     wrapper = mount(TabStrip, {
         slots,
         props: {
@@ -38,14 +38,16 @@ function mountStrip({
 
 afterEach(() => wrapper.unmount())
 
-const tab = (id: string) => wrapper.get(`[data-tab-id="${id}"]`)
-const closeButton = (id: string) => tab(id).get('button[aria-label^="Close"]')
-const pinButton = (id: string) => tab(id).get('button[aria-pressed]')
+/** The tab with its buttons beside it. */
+const box = (id: string) => wrapper.get(`[data-tab-id="${id}"]`)
+const tab = (id: string) => box(id).get('[role="tab"]')
+const closeButton = (id: string) => box(id).get('button[aria-label^="Close"]')
+const pinButton = (id: string) => box(id).get('button[aria-pressed]')
 const emitted = (event: string) => wrapper.emitted(event) ?? []
 
 /** Dispatches the key and says whether a handler prevented its default. */
-async function press(target: ReturnType<typeof tab>, key: string) {
-    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+async function press(target: ReturnType<typeof tab>, key: string, init: KeyboardEventInit = {}) {
+    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init })
     target.element.dispatchEvent(event)
     await wrapper.vm.$nextTick()
     return event.defaultPrevented
@@ -133,6 +135,43 @@ describe('a tab', () => {
         expect(emitted('pin')).toEqual([['c']])
         expect(emitted('close')).toEqual([['b']])
     })
+
+    it('is closed by Delete while it has the focus, once per press', async () => {
+        mountStrip()
+
+        expect(await press(tab('b'), 'Delete')).toBe(true)
+        await press(tab('b'), 'Delete', { repeat: true })
+        await press(tab('b'), 'Delete', { ctrlKey: true })
+        await press(tab('b'), 'Backspace')
+
+        expect(emitted('close')).toEqual([['b']])
+    })
+})
+
+// What axe's aria-required-children and nested-interactive check (sc-661).
+describe('the strip for a screen reader', () => {
+    it('is a tablist of exactly its tabs, with nothing to press inside either', () => {
+        mountStrip({ movableGroups: true })
+
+        const list = wrapper.get('[role="tablist"]')
+        expect(list.attributes('aria-owns')).toBe('tab-a tab-b tab-c')
+        expect(list.element.childElementCount).toBe(0)
+        const tabs = wrapper.findAll('[role="tab"]')
+        expect(tabs.map((t) => t.attributes('id'))).toEqual(['tab-a', 'tab-b', 'tab-c'])
+        for (const t of tabs) expect(t.find('button, a, input, [tabindex]').exists()).toBe(false)
+    })
+
+    it('has one Tab stop, grips and buttons included', () => {
+        mountStrip({ movableGroups: true })
+
+        const stops = wrapper
+            .findAll<HTMLElement>('button, a, input, [tabindex]')
+            .filter((el) => el.element.tabIndex >= 0)
+        expect(stops.map((el) => el.attributes('id'))).toEqual(['tab-a'])
+        expect(wrapper.get('[title="Drag to move this group"]').attributes('aria-hidden')).toBe(
+            'true',
+        )
+    })
 })
 
 describe('the close button', () => {
@@ -217,6 +256,6 @@ describe('the pin button', () => {
     it('is not there for a layout with no preview tab', () => {
         mountStrip({ pinnable: false })
 
-        expect(tab('a').find('button[aria-pressed]').exists()).toBe(false)
+        expect(box('a').find('button[aria-pressed]').exists()).toBe(false)
     })
 })

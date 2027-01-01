@@ -29,6 +29,16 @@ describe('modelOrDefault', () => {
         expect(modelOrDefault(MODELS, value, 'big')).toBe('big')
     })
 
+    it('takes the model a saved id has since been folded into', () => {
+        const folded = {
+            id: 'g',
+            label: 'G',
+            supportsEffort: true,
+            variantIds: ['g-low', 'g-xhigh'],
+        }
+        expect(modelOrDefault([...MODELS, folded], 'g-xhigh', 'big')).toBe('g')
+    })
+
     it('takes the first offered model when the fallback is not offered either', () => {
         expect(modelOrDefault(MODELS, null, 'gone')).toBe('big')
     })

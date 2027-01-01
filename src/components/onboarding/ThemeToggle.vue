@@ -17,6 +17,7 @@
 <script setup lang="ts">
 // One click on the welcome step; Settings' ThemeSetting adds System to go back to the OS.
 import { useEffectiveDark } from '../../composables/theme'
+import { showIfFailed } from '../../composables/failureNotice'
 import { useDeviceSettingsStore } from '../../store/deviceSettings'
 import IconSun from '../../assets/icons/sun.svg?component'
 import IconMoon from '../../assets/icons/moon.svg?component'
@@ -24,7 +25,7 @@ import IconMoon from '../../assets/icons/moon.svg?component'
 const deviceStore = useDeviceSettingsStore()
 const isDark = useEffectiveDark()
 
-async function toggle() {
-    await deviceStore.updateDeviceSettings({ theme: isDark.value ? 'light' : 'dark' })
+function toggle() {
+    showIfFailed(deviceStore.updateDeviceSettings({ theme: isDark.value ? 'light' : 'dark' }))
 }
 </script>

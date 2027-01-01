@@ -55,7 +55,10 @@ so a tracker create, delete or restore names only the tracker. A journal
 entry with no job is the one owned row that may have no owner, so it is announced as `journalEntry`
 (`UNOWNED_CHANGE_TABLE_OF`) and the renderer keeps those in a list of their own (sc-376). A moved entry
 is announced only by the list it joins, so re-reading a list drops its entries from every other one
-(`claimEntries`). The log and
+(`claimEntries`). Restoring a company also names the contacts, jobs and listings that point at it (`logUntouched`,
+sc-832): while it was deleted they read no company, so the renderer can't match them to it. Restoring an office
+names its listings for the same reason; a listing left reading none would write that on its next save. A delete needs none,
+since what it holds still shows the company or office. The log and
 triggers are recreated after the migrations on every start, not in a migration, because a migration that
 rebuilds a table drops its triggers. No delete triggers: deletes are soft. Main batches announcements for 50ms
 with the watcher's folder changes into one `data:changed` (`main/app/changes.ts`).
@@ -382,6 +385,11 @@ a NOT NULL key (a live tracker's listing) is kept. Hard deletes announce nothing
   device settings come along, since most restores are on the same machine.
 - **A backup is too new when it has a migration this version doesn't**, not by comparing versions: that is what
   makes it unreadable, and most releases change no schema.
+- **A start refuses a database by the same rule** (`refuseNewerDatabase`, sc-788), before a waiting restore or
+  anything else touches the data. By name, never by hash, which a checkout's line endings change. It reads through
+  `node:sqlite`, since libsql would hold the file and fail the restore's rename on Windows, and as `immutable`
+  when there is no WAL, so not even a `-wal` appears. In dev this also stops a profile that ran another branch's
+  migration: use a profile per branch (`npm start <name>`), or delete that one.
 - fflate checks no CRCs, so the manifest carries its own, and it lists every file, so a missing one is caught too.
 - Writing streams, but restore reads the zip whole: fflate's streaming reader finds an entry's end by its signature, which
   an attached .docx (itself a zip) contains. Hence the 1.9 GB cap, under Node's 2 GiB read limit.

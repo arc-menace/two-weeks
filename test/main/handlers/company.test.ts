@@ -882,6 +882,13 @@ describe('usage events', () => {
             ])
         })
 
+        it('sends nothing for an undo or redo, which still deletes (sc-752)', async () => {
+            const company = await makeCompany()
+            const usage = recordUsage()
+            expect(await DeleteCompany(company.id, null, true)).not.toBeNull()
+            expect(usage.named('company deleted')).toEqual([])
+        })
+
         it('says none when moving a company with no listings, and nothing for one already gone', async () => {
             const [from, to] = [await makeCompany(), await makeCompany()]
             const gone = await makeCompany({ objectDeleted: isoDaysFromNow(-1) })

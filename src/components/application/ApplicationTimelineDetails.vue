@@ -10,7 +10,10 @@
             @select="select"
             @add="startAdd()"
             @move="dropStep"
+            @keydown="onRailKey"
+            @contextmenu="openStepMenu"
         />
+        <ContextMenu ref="stepMenu" />
 
         <div
             v-if="editor.mode === 'view' && nextEvents.length"
@@ -219,12 +222,13 @@
 <script setup lang="ts">
 // The details page's timeline: a rail of every event and a panel for the
 // selected one. Owns the mode and the drafts, and writes through the store.
-import { computed, ref, useId, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
 
 import AddToCalendarButton from './AddToCalendarButton.vue'
 import ChangedOutsideBar from '../ui/ChangedOutsideBar.vue'
 import ConfirmButton from '../ui/ConfirmButton.vue'
 import ConfirmDialog from '../ui/ConfirmDialog.vue'
+import ContextMenu from '../ui/ContextMenu.vue'
 import EarlierEventsPopover from './EarlierEventsPopover.vue'
 import StatusEventEditor from './StatusEventEditor.vue'
 import StatusPayForm from './StatusPayForm.vue'
@@ -239,6 +243,7 @@ import IconTrash from '../../assets/icons/trash.svg?component'
 import type { compensationFromDraft } from '../../drafts/compensationDraft'
 import { removeRowById } from '../../composables/deleteFocus'
 import { ipcErrorMessage } from '../../composables/ipcError'
+import { bindingFromEvent } from '../../composables/shortcuts'
 import { useOutsideChange } from '../../composables/outsideChange'
 import { statusText } from '../../composables/statusColor'
 import { t, type MessageKey } from '../../i18n'
@@ -263,6 +268,7 @@ import {
 import { nextEventOptions } from '../../shared/nextEvents'
 import { payHeadline } from '../../shared/compensation'
 import { toSiteUrl } from '../../shared/externalLink'
+import { useDeviceSettingsStore } from '../../store/deviceSettings'
 import { useUserStore } from '../../store/user'
 import { useSettingsStore } from '../../store/settings'
 import { useApplicationStore } from '../../store/applications'
@@ -770,6 +776,55 @@ function dropStep(id: string, at: RailDrop) {
     const slot = others.findIndex((s) => s.id === at.id) + (at.after ? 1 : 0)
     if (slot === from) return
     return move(moving, others, slot)
+}
+
+const deviceStore = useDeviceSettingsStore()
+const stepMenu = useTemplateRef<InstanceType<typeof ContextMenu>>('stepMenu')
+
+/** The saved step an event on the rail is for; none while a form is open, when nothing moves. */
+function stepOf(event: Event): string | null {
+    if (editor.value.mode !== 'view' || busy.value) return null
+    const step = (event.target as Element).closest<HTMLElement>('[data-step-id]')
+    return step?.dataset.stepId ?? null
+}
+
+/** The step one place along the rail, to move past. */
+function neighborOf(id: string, by: 1 | -1) {
+    return ordered.value[ordered.value.findIndex((s) => s.id === id) + by]
+}
+
+/** The keyboard's drag: one place along the rail, the focus staying on the step. */
+async function nudgeStep(id: string, by: 1 | -1) {
+    const neighbor = neighborOf(id, by)
+    if (!neighbor) return
+    await dropStep(id, { id: neighbor.id, after: by === 1 })
+    await nextTick()
+    root.value?.querySelector<HTMLElement>(`[data-step-id="${CSS.escape(id)}"]`)?.focus()
+}
+
+function onRailKey(event: KeyboardEvent) {
+    const id = stepOf(event)
+    const binding = bindingFromEvent(event)
+    if (!id || !binding) return
+    const bindings = deviceStore.shortcutBindings
+    const earlier = binding === bindings['applications.stepEarlier']
+    if (!earlier && binding !== bindings['applications.stepLater']) return
+    event.preventDefault()
+    void nudgeStep(id, earlier ? -1 : 1)
+}
+
+function openStepMenu(event: MouseEvent) {
+    const id = stepOf(event)
+    if (!id) return
+    const item = (label: string, by: 1 | -1) => ({
+        label,
+        disabled: !neighborOf(id, by),
+        run: () => void nudgeStep(id, by),
+    })
+    void stepMenu.value?.open(event, [
+        item(t('application.timelineRail.moveEarlier'), -1),
+        item(t('application.timelineRail.moveLater'), 1),
+    ])
 }
 
 /** A dated step dropped out of date order loses its date, after asking. */

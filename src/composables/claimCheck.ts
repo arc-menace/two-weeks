@@ -5,6 +5,7 @@
 import { computed, ref, shallowRef } from 'vue'
 import type * as Monaco from 'monaco-editor/editor/editor.api'
 import { ipcErrorMessage } from './ipcError'
+import { lineHunks, type LineSpan } from './editProposal'
 import { recordUndo, undoBatch, type RecordUndo } from './undo'
 import { entryChangesFromInterview, entryFromDraft, type EntryChange } from '../drafts/journalDraft'
 import type { JournalEntryUpdate, NewJournalEntry } from '../models'
@@ -36,13 +37,16 @@ export type ProposedChange = {
     checked: boolean
 }
 
+/** What a check flagged, with the text it read, which the claims' lines are in. */
+export type CheckedClaims = { text: string; claims: FlaggedClaim[] }
+
 export type ClaimCheckOptions = {
     api?: ClaimCheckApi
     /** The document now: its path and its text with `\n` line ends. */
     read: () => { path: string; text: string }
     journal?: () => ClaimCheckJournal
-    /** Shows the flagged claims on the document's lines; called with none to clear them. */
-    mark?: (claims: FlaggedClaim[]) => void
+    /** Shows the flagged claims on the document's lines; called with null to clear them. */
+    mark?: (checked: CheckedClaims | null) => void
 }
 
 const storeJournal = (): ClaimCheckJournal => {
@@ -86,6 +90,8 @@ export function createClaimCheck({
 }: ClaimCheckOptions) {
     /** Null until a check has run, and again once cleared. */
     const claims = ref<ClaimRow[] | null>(null)
+    /** The last check's claims as it gave them, to mark on a text; null with `claims`. */
+    const flagged = shallowRef<CheckedClaims | null>(null)
     const checked = ref(0)
     const changes = ref<ProposedChange[]>([])
     const busy = ref<'checking' | 'answering' | 'saving' | null>(null)
@@ -129,7 +135,8 @@ export function createClaimCheck({
         checked.value = result.checked
         changes.value = []
         usage.value = result.usage
-        mark(result.claims)
+        flagged.value = { text: doc.text, claims: result.claims }
+        mark(flagged.value)
     }
 
     async function sendAnswers() {
@@ -201,12 +208,14 @@ export function createClaimCheck({
         error.value = null
         notice.value = null
         usage.value = null
-        mark([])
+        flagged.value = null
+        mark(null)
     }
 
     return {
         shown,
         claims,
+        flagged,
         checked,
         changes,
         busy,
@@ -262,35 +271,125 @@ export const VERDICT_LABELS = labelMap<FlaggedClaim['verdict']>({
     overstated: 'composables.claimCheck.verdict.overstated',
 })
 
-/** Marks each placed claim on `model` as a warning, over the quote when the line holds it. */
-export function claimMarker(model: Monaco.editor.ITextModel) {
-    // The check doesn't wait on its markers, so a failed editor load is logged here rather than left unhandled
-    return (claims: FlaggedClaim[]) =>
-        void setClaimMarkers(model, claims).catch((err) =>
-            console.error('[claimCheck] could not mark the claims:', err),
-        )
+/** Where a claim is in a text, as a 1-based line and columns. */
+export type PlacedClaim = {
+    claim: FlaggedClaim
+    line: number
+    startColumn: number
+    endColumn: number
 }
 
-async function setClaimMarkers(model: Monaco.editor.ITextModel, claims: FlaggedClaim[]) {
+/**
+ * Where each claim is in `text`, which may have moved on from the text that was checked or be
+ * the other side of a review. A claim counts as the same only at its own place, so equal words
+ * elsewhere are never taken for it; one whose words were changed or are gone is left out.
+ */
+export function placeClaims(
+    { text: checkedText, claims }: CheckedClaims,
+    text: string,
+): PlacedClaim[] {
+    const before = checkedText.split('\n')
+    const after = text.split('\n')
+    const hunks = checkedText === text ? [] : lineHunks(checkedText, text)
+    return claims.flatMap((claim) => {
+        if (claim.line === null || claim.line > before.length) return []
+        const start = claim.line - 1
+        const was = before[start]
+        const column = was.indexOf(claim.quote)
+        // A quote over several lines is marked on its first, but every one of them has to be there.
+        const end = start + (column === -1 ? claim.quote.split('\n').length : 1)
+        const hunk = hunks.find((h) => h.from.start < end && h.from.end > start)
+        if (!hunk) {
+            // With a copy of the line added or gone, the diff may have paired this one with another job's.
+            if (timesIn(before, was) !== timesIn(after, was)) return []
+            const moved = hunks
+                .filter((h) => h.from.end <= start)
+                .reduce((by, { from, to }) => by + to.end - to.start - (from.end - from.start), 0)
+            const line = start + moved
+            return [
+                column === -1
+                    ? placed(claim, line, 0, after[line].length)
+                    : placed(claim, line, column, claim.quote.length),
+            ]
+        }
+        // Changed lines pair up from the top, so a line typed under this one doesn't lose it.
+        const line = hunk.to.start + start - hunk.from.start
+        if (column === -1 || line >= hunk.to.end) return []
+        const only = ({ start, end }: LineSpan, lines: string[]) =>
+            lines.slice(start, end).join('\n').split(claim.quote).length === 2
+        if (!only(hunk.from, before) || !only(hunk.to, after)) return []
+        const at = keptAt(was, after[line], column, claim.quote.length)
+        return at === null ? [] : [placed(claim, line, at, claim.quote.length)]
+    })
+}
+
+const timesIn = (lines: string[], line: string) => lines.filter((l) => l === line).length
+
+const placed = (claim: FlaggedClaim, line: number, at: number, length: number): PlacedClaim => ({
+    claim,
+    line: line + 1,
+    startColumn: at + 1,
+    endColumn: at + 1 + length,
+})
+
+/** Where the words at `at` are once their line reads `now`; null when the change touched them. */
+function keptAt(was: string, now: string, at: number, length: number): number | null {
+    const shortest = Math.min(was.length, now.length)
+    let head = 0
+    while (head < shortest && was[head] === now[head]) head++
+    let tail = 0
+    while (tail < shortest - head && was.at(-1 - tail) === now.at(-1 - tail)) tail++
+    const end = at + length
+    let nowAt: number
+    if (end <= head) nowAt = at
+    else if (at >= was.length - tail) nowAt = at + now.length - was.length
+    else return null
+    // "a team of 12" is not the claim once it reads "a team of 120" or "12.5".
+    const nowEnd = nowAt + length
+    const startKept = nowAt === 0 || now[nowAt - 1] === was[at - 1] || /\s/.test(now[nowAt - 1])
+    const endKept = now[nowEnd] === was[end] || /^[,.;:!?)]*(\s|$)/.test(now.slice(nowEnd))
+    return startKept && endKept ? nowAt : null
+}
+
+/**
+ * Marks a check's claims on `model` as warnings, null for none, and keeps them on their own text
+ * as it changes: an accepted edit, an undo and typing all move or remove what was flagged.
+ */
+export function claimMarker(model: Monaco.editor.ITextModel) {
+    let shown: CheckedClaims | null = null
+    // Nothing waits on the markers, so a failed editor load is logged here rather than left unhandled
+    const update = () =>
+        void setClaimMarkers(model, () => shown).catch((err) =>
+            console.error('[claimCheck] could not mark the claims:', err),
+        )
+    model.onDidChangeContent(() => {
+        if (shown) update()
+    })
+    return (checked: CheckedClaims | null) => {
+        shown = checked
+        update()
+    }
+}
+
+async function setClaimMarkers(model: Monaco.editor.ITextModel, shown: () => CheckedClaims | null) {
     const { monaco } = await import('./monaco')
     if (model.isDisposed()) return
-    const markers = claims.flatMap((c) => {
-        if (c.line === null || c.line > model.getLineCount()) return []
-        const column = model.getLineContent(c.line).indexOf(c.quote)
-        return [
-            {
-                severity: monaco.MarkerSeverity.Warning,
-                message: t('composables.claimCheck.marker', {
-                    verdict: VERDICT_LABELS[c.verdict],
-                    reason: c.reason,
-                }),
-                startLineNumber: c.line,
-                startColumn: column === -1 ? 1 : column + 1,
-                endLineNumber: c.line,
-                endColumn:
-                    column === -1 ? model.getLineMaxColumn(c.line) : column + 1 + c.quote.length,
-            },
-        ]
-    })
-    monaco.editor.setModelMarkers(model, CLAIM_MARKERS, markers)
+    const checked = shown()
+    // Lines rather than getValue: the check's text has `\n` line ends whatever the file's are.
+    const places = checked ? placeClaims(checked, model.getLinesContent().join('\n')) : []
+    monaco.editor.setModelMarkers(
+        model,
+        CLAIM_MARKERS,
+        places.map(({ claim, line, startColumn, endColumn }) => ({
+            severity: monaco.MarkerSeverity.Warning,
+            message: t('composables.claimCheck.marker', {
+                verdict: VERDICT_LABELS[claim.verdict],
+                reason: claim.reason,
+            }),
+            startLineNumber: line,
+            startColumn,
+            endLineNumber: line,
+            endColumn,
+        })),
+    )
 }

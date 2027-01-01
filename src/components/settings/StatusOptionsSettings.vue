@@ -4,142 +4,143 @@
             {{ $t('settings.statusOptionsSettings.intro') }}
         </p>
 
-        <ul class="flex list-none flex-col gap-1 p-0">
-            <li
-                v-for="option in settingsStore.applicationStatusOptions"
-                :key="option.id"
-                :data-focus-row="option.id"
-                class="border-line flex flex-wrap items-center gap-3 rounded-lg border-[1px] border-solid px-3 py-2"
-            >
-                <ChangedOutsideBar
-                    v-if="editingId === option.id && changedOutside"
-                    class="basis-full"
-                    @reload="reload"
-                />
-                <span
-                    class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full"
-                    :style="{
-                        background: option.color
-                            ? statusShade(option.color)
-                            : 'var(--color-line-strong)',
-                    }"
+        <!-- One box, so the form's margin is the only gap it brings and shrinks away with it. -->
+        <div>
+            <ul class="flex list-none flex-col gap-1 p-0">
+                <li
+                    v-for="option in settingsStore.applicationStatusOptions"
+                    :key="option.id"
+                    :data-focus-row="option.id"
+                    class="border-line rounded-lg border-[1px] border-solid px-3 py-2"
                 >
-                    <component
-                        :is="iconComponent(option.icon)"
-                        v-if="iconComponent(option.icon)"
-                        class="h-3 w-3"
-                        :style="{ color: option.color ? statusIcon(option.color) : '#ffffff' }"
-                        aria-hidden="true"
-                    />
-                </span>
-
-                <template v-if="editingId === option.id && editDraft">
-                    <TextField
-                        :id="`status-option-${option.id}`"
-                        v-model="editDraft.status"
-                        :aria-label="$t('settings.statusOptionsSettings.status')"
-                        input-class="w-full"
-                        class="min-w-[8rem] flex-1"
-                    />
-                    <SelectField
-                        :id="`status-option-kind-${option.id}`"
-                        v-model="editDraft.kind"
-                        :aria-label="$t('settings.statusOptionsSettings.countsAs')"
-                        :options="KIND_SELECT_OPTIONS"
-                        class="w-32"
-                    />
-                    <IconPicker v-model="editDraft.icon" />
-                    <ColorSwatches v-model="editDraft.color" />
-                    <!-- Grouped so that on a narrow window the pair wraps
-                         together rather than stranding Cancel on its own line. -->
-                    <div class="ms-auto flex items-center gap-2">
-                        <AppButton
-                            variant="flat"
-                            color="primary"
-                            size="small"
-                            :loading="busy"
-                            :disabled="!editDraft.status.trim()"
-                            @click="saveEdit(option)"
+                    <SwapTransition>
+                        <div
+                            v-if="editingId === option.id && editDraft"
+                            class="flex flex-wrap items-center gap-3"
                         >
-                            {{ $t('common.save') }}
-                        </AppButton>
-                        <AppButton variant="text" size="small" :disabled="busy" @click="cancel">
-                            {{ $t('common.cancel') }}
-                        </AppButton>
-                    </div>
-                </template>
+                            <ChangedOutsideBar
+                                v-if="changedOutside"
+                                class="basis-full"
+                                @reload="reload"
+                            />
+                            <StatusOptionIcon :option="option" />
+                            <TextField
+                                :id="`status-option-${option.id}`"
+                                v-model="editDraft.status"
+                                :aria-label="$t('settings.statusOptionsSettings.status')"
+                                input-class="w-full"
+                                class="min-w-[8rem] flex-1"
+                            />
+                            <SelectField
+                                :id="`status-option-kind-${option.id}`"
+                                v-model="editDraft.kind"
+                                :aria-label="$t('settings.statusOptionsSettings.countsAs')"
+                                :options="KIND_SELECT_OPTIONS"
+                                class="w-32"
+                            />
+                            <IconPicker v-model="editDraft.icon" />
+                            <ColorSwatches v-model="editDraft.color" />
+                            <!-- Grouped so that on a narrow window the pair wraps
+                             together rather than stranding Cancel on its own line. -->
+                            <div class="ms-auto flex items-center gap-2">
+                                <AppButton
+                                    variant="flat"
+                                    color="primary"
+                                    size="small"
+                                    :loading="busy"
+                                    :disabled="!editDraft.status.trim()"
+                                    @click="saveEdit(option)"
+                                >
+                                    {{ $t('common.save') }}
+                                </AppButton>
+                                <AppButton
+                                    variant="text"
+                                    size="small"
+                                    :disabled="busy"
+                                    @click="cancel"
+                                >
+                                    {{ $t('common.cancel') }}
+                                </AppButton>
+                            </div>
+                        </div>
 
-                <template v-else>
-                    <span class="min-w-0 flex-1 truncate text-sm">{{ option.status }}</span>
-                    <span v-if="option.kind" class="text-ink-faint text-xs">
-                        {{ STATUS_KIND_LABELS[option.kind] }}
-                    </span>
-                    <AppButton
-                        variant="tonal"
-                        size="small"
-                        :disabled="busy"
-                        @click="startEditing(option)"
-                    >
-                        {{ $t('common.edit') }}
-                    </AppButton>
-                    <AppButton
-                        variant="tonal"
-                        size="small"
-                        color="error"
-                        :disabled="busy"
-                        @click="remove(option.id)"
-                    >
-                        {{ $t('common.remove') }}
-                    </AppButton>
-                </template>
-            </li>
-        </ul>
+                        <div v-else class="flex flex-wrap items-center gap-3">
+                            <StatusOptionIcon :option="option" />
+                            <span class="min-w-0 flex-1 truncate text-sm">{{ option.status }}</span>
+                            <span v-if="option.kind" class="text-ink-faint text-xs">
+                                {{ STATUS_KIND_LABELS[option.kind] }}
+                            </span>
+                            <AppButton
+                                variant="tonal"
+                                size="small"
+                                :disabled="busy"
+                                @click="startEditing(option)"
+                            >
+                                {{ $t('common.edit') }}
+                            </AppButton>
+                            <AppButton
+                                variant="tonal"
+                                size="small"
+                                color="error"
+                                :disabled="busy"
+                                @click="remove(option.id)"
+                            >
+                                {{ $t('common.remove') }}
+                            </AppButton>
+                        </div>
+                    </SwapTransition>
+                </li>
+            </ul>
 
-        <p
-            v-if="settingsStore.applicationStatusOptions.length === 0"
-            class="text-ink-soft text-sm italic"
-        >
-            {{ $t('settings.statusOptionsSettings.empty') }}
-        </p>
+            <p
+                v-if="settingsStore.applicationStatusOptions.length === 0"
+                class="text-ink-soft mt-3 text-sm italic"
+            >
+                {{ $t('settings.statusOptionsSettings.empty') }}
+            </p>
 
-        <!-- Adding reuses the same row shape as editing, so the form and the
+            <!-- Adding reuses the same row shape as editing, so the form and the
              list read as one thing rather than a list plus a dialog. -->
-        <div
-            v-if="addDraft"
-            class="border-line flex flex-wrap items-center gap-3 rounded-lg border-[1px] border-dashed px-3 py-2"
-        >
-            <TextField
-                id="new-status-option"
-                v-model="addDraft.status"
-                :aria-label="$t('settings.statusOptionsSettings.status')"
-                input-class="w-full"
-                class="min-w-[8rem] flex-1"
-                :placeholder="$t('settings.statusOptionsSettings.statusPlaceholder')"
-            />
-            <SelectField
-                id="new-status-option-kind"
-                v-model="addDraft.kind"
-                :aria-label="$t('settings.statusOptionsSettings.countsAs')"
-                :options="KIND_SELECT_OPTIONS"
-                class="w-32"
-            />
-            <IconPicker v-model="addDraft.icon" />
-            <ColorSwatches v-model="addDraft.color" />
-            <div class="ms-auto flex items-center gap-2">
-                <AppButton
-                    variant="flat"
-                    color="primary"
-                    size="small"
-                    :loading="busy"
-                    :disabled="!addDraft.status.trim()"
-                    @click="add"
-                >
-                    {{ $t('common.add') }}
-                </AppButton>
-                <AppButton variant="text" size="small" :disabled="busy" @click="cancel">
-                    {{ $t('common.cancel') }}
-                </AppButton>
-            </div>
+            <Transition name="tw-reveal">
+                <div v-if="addDraft" class="mt-3">
+                    <div
+                        class="border-line flex flex-wrap items-center gap-3 rounded-lg border-[1px] border-dashed px-3 py-2"
+                    >
+                        <TextField
+                            id="new-status-option"
+                            v-model="addDraft.status"
+                            :aria-label="$t('settings.statusOptionsSettings.status')"
+                            input-class="w-full"
+                            class="min-w-[8rem] flex-1"
+                            :placeholder="$t('settings.statusOptionsSettings.statusPlaceholder')"
+                        />
+                        <SelectField
+                            id="new-status-option-kind"
+                            v-model="addDraft.kind"
+                            :aria-label="$t('settings.statusOptionsSettings.countsAs')"
+                            :options="KIND_SELECT_OPTIONS"
+                            class="w-32"
+                        />
+                        <IconPicker v-model="addDraft.icon" />
+                        <ColorSwatches v-model="addDraft.color" />
+                        <div class="ms-auto flex items-center gap-2">
+                            <AppButton
+                                variant="flat"
+                                color="primary"
+                                size="small"
+                                :loading="busy"
+                                :disabled="!addDraft.status.trim()"
+                                @click="add"
+                            >
+                                {{ $t('common.add') }}
+                            </AppButton>
+                            <AppButton variant="text" size="small" :disabled="busy" @click="cancel">
+                                {{ $t('common.cancel') }}
+                            </AppButton>
+                        </div>
+                    </div>
+                </div>
+            </Transition>
         </div>
 
         <div class="flex items-center gap-2">
@@ -207,16 +208,17 @@ import ChangedOutsideBar from '../ui/ChangedOutsideBar.vue'
 import ColorSwatches from '../ui/ColorSwatches.vue'
 import IconPicker from '../ui/IconPicker.vue'
 import SelectField from '../ui/SelectField.vue'
+import StatusOptionIcon from './StatusOptionIcon.vue'
+import SwapTransition from '../ui/SwapTransition.vue'
 import TextField from '../ui/TextField.vue'
 import IconPlus from '../../assets/icons/plus.svg?component'
 import { removeRowById } from '../../composables/deleteFocus'
-import { iconComponent } from '../../composables/icons'
 import { useListEditor } from '../../composables/listEditor'
 import { KIND_SELECT_OPTIONS, followNameKind, kindFromSelect } from '../../drafts/statusDraft'
-import { statusIcon, statusShade } from '../../composables/statusColor'
 import { DEFAULT_STATUS_COLOR, STATUS_KIND_LABELS } from '../../shared/applicationStatus'
 import { useSettingsStore } from '../../store/settings'
 import type { ApplicationStatusOption } from '../../models'
+import { t } from '../../i18n'
 import AppButton from '../ui/AppButton.vue'
 
 const settingsStore = useSettingsStore()
@@ -239,6 +241,7 @@ const {
     cancel,
     submitAdd,
     submitEdit,
+    askBeforeLeaving,
 } = useListEditor<OptionDraft>({
     editDraftOf: (id) => {
         const option = settingsStore.applicationStatusOptions.find((o) => o.id === id)
@@ -297,6 +300,18 @@ async function add() {
         }),
     )
 }
+
+askBeforeLeaving(
+    async () => {
+        if (adding.value) return add()
+        const option = settingsStore.applicationStatusOptions.find((o) => o.id === editingId.value)
+        if (option) await saveEdit(option)
+    },
+    () =>
+        openDraft.value?.status.trim() === ''
+            ? t('settings.statusOptionsSettings.nameRequired')
+            : null,
+)
 
 const root = useTemplateRef<HTMLElement>('root')
 

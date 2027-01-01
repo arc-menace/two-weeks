@@ -70,6 +70,10 @@ accepted AI edit, and `app launched` (Aptabase already counts daily users, versi
 - **Usage-only flags come from the renderer where main can't tell cases apart**: a contact made in the add
   flow (`createdContact`), "Tailor with AI"'s resume (`via: 'tailor'`), the Applied step's sent mark, whose
   edits a document's save holds. Each is optional and absent means the plain case, so the CLI is unchanged.
+- **Undo and redo replay through the action's own channels**, so stores pass `replay` and the handler skips its event:
+  deleting an application or a company, and saving the user (sc-752; no user field undone today is a tracked
+  setting, but one could be). The rest need no flag: restores aren't tracked, favorites and step edits aren't undoable, and redoing a
+  pay removal attaches nothing. An undo added for a tracked channel passes the flag too.
 - **`document edited` goes at quit**, one per document a launch, as `hand`, `ai` or `both`. Sent on the first
   save it could never say `both`, and on a tab's close it would miss tabs open at quit and repeat for one
   reopened. Main holds each document's kinds in memory, by document id, and `will-quit` waits up to 2 seconds
@@ -148,8 +152,3 @@ the issue, copies or saves it, so it needs no consent. It still holds to the sam
   them instead, and the user attaches it.
 - It files against `REPO_URL`, like the Star link, so it follows the public repo; until that repo exists the
   link 404s.
-
-## Known gaps
-
-- Undo and redo replay through the same channels as the action, so they send its event again (undoing an
-  add sends `application deleted`), though the list leaves them out (sc-752).

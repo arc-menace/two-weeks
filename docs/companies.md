@@ -106,7 +106,10 @@ SmartRecruiters, Recruitee, Workday; others are only named), Wikidata, SEC EDGAR
   version) or slow SEC down (`minGapMs`, never under a second or over a minute), so a complaint is answered
   without a release. Edit it and push to `main`, or run the Site workflow by hand. The packaged app reads it
   at most every 6 hours and keeps the last good copy; never fetched, or in dev, every source is on. A
-  malformed entry is ignored, so a typo can't turn a source off. A source turned off is `skipped`. The
+  malformed entry is ignored, so a typo can't turn a source off. A source turned off is `skipped`.
+  `disabledBelow` orders versions as semver does (sc-533), but 1.0.0-beta.9 and older don't: they count
+  a beta as its release, so "1.0.0" leaves them on, and ignore an entry whose `disabledBelow` is itself a beta.
+  Only "1.0.1" or `enabled: false` reaches them, and both turn off 1.0.0 too. The
   format is in `src/shared/sourceSwitch.ts`; bump the path's version for a change old installs can't read.
 - Stored as one JSON column, written only by `ResolveCompanyProfile`. A version mismatch reads as null and is
   looked up again. Every source failing still stores a profile (outcomes in `sources`), so nothing retries
