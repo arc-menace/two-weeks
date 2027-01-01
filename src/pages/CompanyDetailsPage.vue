@@ -431,6 +431,7 @@ async function save() {
 
 trackUnsavedEdit({
     dirty: () => dirty.value,
+    open: () => draft.value !== null,
     async save() {
         await save()
         return !dirty.value

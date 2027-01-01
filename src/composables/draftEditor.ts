@@ -74,6 +74,7 @@ export function useDraftEditor<D>(options: {
     const problem = () => (draft.value === null ? null : (options.problem?.(draft.value) ?? null))
     trackUnsavedEdit({
         dirty: () => outside.edited.value,
+        open: () => draft.value !== null,
         async save() {
             await save()
             return draft.value === null

@@ -1730,9 +1730,10 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   last reply it asks even with SET-5 on, without "Don't ask again", adding "Saving ends the interview, and
   answers it hasn't put in the form yet stay only in its history."; Discard drops only the typing. After
   "Discard interview" the card's text counts as unsaved again.
-- JRN-7: (sc-185) While any form on the page has unsaved typing, a saved job stays on the card it was on, even with
-  a new company or dates, and a new job gets its own card at the top. They regroup once nothing is unsaved,
-  so a half-typed highlight survives its job's Save.
+- JRN-7: (sc-185) While a form is open on any job card (a job, a highlight, a reference), a job saved with a new
+  company or dates stays on the card it was on, with its new company beside its title if the card has
+  another job, and a new job gets its own card at the top. They regroup once those forms are closed, so a
+  half-typed highlight survives its job's Save.
 
 ### Profile
 

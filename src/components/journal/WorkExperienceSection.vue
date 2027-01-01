@@ -108,6 +108,12 @@
                         v-for="(experience, index) in group.experiences"
                         :key="experience.id"
                         :experience="experience"
+                        :moved-to="
+                            experience.company?.id === group.company?.id
+                                ? undefined
+                                : (experience.company?.name ??
+                                  $t('journal.workExperienceSection.noCompany'))
+                        "
                         :class="
                             index > 0
                                 ? 'border-line mt-5 border-x-0 border-b-0 border-t-[1px] border-solid pt-5'
@@ -149,7 +155,7 @@ import CompanyLogo from '../company/CompanyLogo.vue'
 import IconBriefcase from '../../assets/icons/briefcase.svg?component'
 import { ipcErrorMessage } from '../../composables/ipcError'
 import { useJournalInterview, watchKeptForm } from '../../composables/journalInterview'
-import { hasUnsavedEdits, trackUnsavedEdit } from '../../composables/unsavedEdits'
+import { trackUnsavedEdit, useOpenFormsInside } from '../../composables/unsavedEdits'
 import {
     entryDraftFromInterview,
     experienceDraftFromInterview,
@@ -217,9 +223,11 @@ function heldGroups(shown: Group[], next: Group[]): Group[] {
     const held = shown.flatMap((group) => {
         const experiences = group.experiences.flatMap(({ id }) => jobs.get(id) ?? [])
         experiences.forEach(({ id }) => jobs.delete(id))
-        return experiences.length
-            ? [{ ...group, company: experiences[0]!.company, experiences }]
-            : []
+        if (!experiences.length) return []
+        // The card's company while any of its jobs is there, else the one they moved to.
+        const companies = experiences.map((e) => e.company)
+        const company = companies.find((c) => c?.id === group.company?.id) ?? companies[0] ?? null
+        return [{ ...group, company, experiences }]
     })
     const added = [...jobs.values()].map((e) => ({
         key: `new-${e.id}`,
@@ -230,10 +238,10 @@ function heldGroups(shown: Group[], next: Group[]): Group[] {
 }
 
 // Moving a job to another card mounts its forms again, which loses what is typed in them, so the
-// cards stay as they are until nothing is unsaved.
+// cards stay as they are until no form in them is open.
 const groups = shallowRef(grouped.value)
-watch([grouped, hasUnsavedEdits], ([next, unsaved]) => {
-    groups.value = unsaved ? heldGroups(groups.value, next) : next
+watch([grouped, useOpenFormsInside()], ([next, open]) => {
+    groups.value = open ? heldGroups(groups.value, next) : next
 })
 
 // Collapse state is in the store, so it survives leaving the page.
@@ -245,7 +253,8 @@ function setCollapsed(group: Group, collapsed: boolean) {
 
 /** What a shut card still says: how many roles, and the span they cover. */
 function collapsedSummary(group: Group) {
-    const roles = group.experiences
+    // Held cards keep their order, so a date changed since isn't in place yet.
+    const roles = group.experiences.toSorted(compareWorkExperiences)
     const newest = roles[0]
     const oldest = roles.at(-1)!
     // A null end only means "current" on a role that has a start; see compareWorkExperiences.
@@ -394,6 +403,7 @@ const problem = () =>
     entryEditBlocks.value ?? (newDraft.value && experienceDraftProblem(newDraft.value))
 // The interview's highlights count: filling the form ended the interview.
 trackUnsavedEdit({
+    open: () => newDraft.value !== null,
     dirty: () =>
         newDraft.value !== null &&
         (pendingEntries.value.length > 0 || !sameDraft(newDraft.value, keptDraft.value)),

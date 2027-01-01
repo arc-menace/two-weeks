@@ -227,6 +227,14 @@ describe('useListEditor with a change from outside (sc-454)', () => {
         return { rows, editor }
     }
 
+    it('ends an edit whose row is gone, which has no form left to close', async () => {
+        const { rows, editor } = setup()
+        editor.editDraft.value = { ...rows.value.a!, title: 'Edited' }
+        rows.value = {}
+        await nextTick()
+        expect(editor.mode.value).toEqual({ kind: 'idle' })
+    })
+
     it('follows into an untouched row draft', async () => {
         const { rows, editor } = rowList()
         rows.value = { a: { title: 'New', notes: '' } }

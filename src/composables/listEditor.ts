@@ -1,7 +1,7 @@
 // A list whose rows edit in place and which adds through an inline form. One
 // mode means at most one form is open, so adding and editing can't share a draft
 // or an error, and every write goes through one busy flag.
-import { computed, ref, type Ref } from 'vue'
+import { computed, ref, watch, type Ref } from 'vue'
 
 import { useBusy } from './busy'
 import { sameDraftFields, useOutsideChange } from './outsideChange'
@@ -71,6 +71,14 @@ export function useListEditor<Add, Edit = Add>(
         mode.value = { kind: 'idle' }
     }
 
+    // A row deleted elsewhere takes its form off the screen, so its edit ends with it.
+    watch(
+        () => editingId.value !== null && options.editDraftOf?.(editingId.value) === null,
+        (gone) => {
+            if (gone) cancel()
+        },
+    )
+
     /** Runs `action` and closes the form on success, unless another opened meanwhile. */
     async function submit(action: () => Promise<unknown>) {
         const opened = mode.value
@@ -102,6 +110,7 @@ export function useListEditor<Add, Edit = Add>(
         trackUnsavedEdit({
             dirty: () =>
                 adding.value ? !sameDraftFields(addDraft.value, blank) : outside.edited.value,
+            open: () => mode.value.kind !== 'idle',
             async save() {
                 await save()
                 return mode.value.kind === 'idle'

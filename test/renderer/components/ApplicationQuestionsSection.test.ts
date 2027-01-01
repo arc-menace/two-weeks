@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ApplicationQuestionsSection from '../../../src/components/application/ApplicationQuestionsSection.vue'
 import QuestionEditor from '../../../src/components/application/QuestionEditor.vue'
 import { failureNotice } from '../../../src/composables/failureNotice'
+import type { QuestionDraft } from '../../../src/composables/questionDraft'
 import { useApplicationStore } from '../../../src/store/applications'
 import { useDeviceSettingsStore } from '../../../src/store/deviceSettings'
 import { fakeApi, type FakeApi } from '../helpers/api'
@@ -74,7 +75,8 @@ describe('"Answer with AI" on an open question', () => {
 describe('deleting an open question', () => {
     async function emptyAndDelete() {
         await openQuestion(true)
-        wrapper.findComponent(QuestionEditor).props('draft').fields.value!.question = ''
+        const draft = wrapper.findComponent(QuestionEditor).props('draft') as QuestionDraft
+        draft.fields.value!.question = ''
         await flushPromises()
         await wrapper.find('[aria-label="Delete question"]').trigger('click')
         await flushPromises()

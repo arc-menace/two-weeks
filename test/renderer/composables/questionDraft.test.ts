@@ -236,3 +236,42 @@ it('says an answer is lost when the editor closes with no question to keep it un
         text: expect.stringContaining("Your change wasn't saved") as unknown,
     })
 })
+
+describe('closing an emptied question that changed elsewhere', () => {
+    beforeEach(async () => {
+        failureNotice.value = null
+        await type({ question: '' })
+        await vi.advanceTimersByTimeAsync(QUESTION_SAVE_DELAY_MS)
+        changeOutside({ answer: 'Theirs.' })
+        await nextTick()
+        expect(draft.changedOutside.value).toBe(true)
+    })
+
+    // covers APP-29
+    it('saves a question typed since, on top of that change', async () => {
+        await type({ question: 'Why now?' })
+        draft.dispose()
+        await vi.advanceTimersByTimeAsync(0)
+        expect(stored()).toMatchObject({ question: 'Why now?', answer: 'Theirs.' })
+        expect(failureNotice.value).toBeNull()
+    })
+
+    // covers APP-29
+    it('says nothing once its text is back', async () => {
+        await type({ question: 'Why us?' })
+        draft.dispose()
+        await vi.advanceTimersByTimeAsync(0)
+        expect(failureNotice.value).toBeNull()
+    })
+
+    // covers APP-29
+    it('says nothing when the question is gone', async () => {
+        const store = useApplicationStore()
+        const tracker = store.trackerById.get(TRACKER)!
+        store.placeApplicationTracker(TRACKER, { ...tracker, questions: [] })
+        await nextTick()
+        draft.dispose()
+        await vi.advanceTimersByTimeAsync(0)
+        expect(failureNotice.value).toBeNull()
+    })
+})

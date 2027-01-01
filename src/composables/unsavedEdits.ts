@@ -1,6 +1,15 @@
 // The open forms on the page on screen whose typing a route change would lose (sc-185). Each form
 // registers itself, so the page asks once about all of them without knowing its sections.
-import { computed, onScopeDispose, shallowReactive, useTemplateRef } from 'vue'
+import {
+    computed,
+    hasInjectionContext,
+    inject,
+    onScopeDispose,
+    provide,
+    shallowReactive,
+    useTemplateRef,
+    type InjectionKey,
+} from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
 
 import { t } from '../i18n'
@@ -9,6 +18,8 @@ import { settleEdits, type Asker } from './settleEdits'
 
 export type UnsavedEdit = {
     dirty: () => boolean
+    /** On screen, changed or not. */
+    open: () => boolean
     /** Resolves false when nothing was saved and the form stays open. */
     save: () => Promise<boolean>
     discard: () => void
@@ -20,15 +31,25 @@ export type UnsavedEdit = {
     alwaysAsk?: () => boolean
 }
 
-const edits = shallowReactive(new Set<UnsavedEdit>())
+const edits = new Set<UnsavedEdit>()
+const FORMS_INSIDE: InjectionKey<Set<UnsavedEdit>> = Symbol('formsInside')
 
-/** Whether any form on the page has typing a remount would lose. */
-export const hasUnsavedEdits = computed(() => [...edits].some((edit) => edit.dirty()))
+/** Whether a form is open in a component below this one, whose remount would close it. Call during setup. */
+export function useOpenFormsInside() {
+    const inside = shallowReactive(new Set<UnsavedEdit>())
+    provide(FORMS_INSIDE, inside)
+    return computed(() => [...inside].some((edit) => edit.open()))
+}
 
 /** Call during setup. */
 export function trackUnsavedEdit(edit: UnsavedEdit) {
+    const inside = hasInjectionContext() ? inject(FORMS_INSIDE, null) : null
     edits.add(edit)
-    onScopeDispose(() => edits.delete(edit))
+    inside?.add(edit)
+    onScopeDispose(() => {
+        edits.delete(edit)
+        inside?.delete(edit)
+    })
 }
 
 /**

@@ -290,6 +290,37 @@ describe('the Journal', () => {
             expect(api.updateWorkExperience).toHaveBeenCalledOnce()
             expect(wrapper.text()).toContain('Globex')
             expect(highlight().element.value).toBe('Half typed')
+
+            // Emptied to start over, the form is still open.
+            await highlight().setValue('')
+            await flushPromises()
+            expect(highlight().exists()).toBe(true)
+        })
+
+        // covers JRN-7
+        it('names the new company of a job held on a shared card', async () => {
+            const acme = buildCompany({ id: 'acme', name: 'Acme' })
+            await visit('/journal')
+            useJournalStore().workExperiences = ['2022-01', '2020-01'].map((startMonth, i) =>
+                buildWorkExperience({
+                    id: `job-${i}`,
+                    company: acme,
+                    startMonth,
+                    endMonth: startMonth,
+                }),
+            )
+            await flushPromises()
+            await button('Add highlight').trigger('click')
+            const journal = useJournalStore()
+            journal.workExperiences = journal.workExperiences.map((e) =>
+                e.id === 'job-0' ? { ...e, company: globex } : e,
+            )
+            await flushPromises()
+            const headers = wrapper.findAll('article > header').map((h) => h.text())
+            expect(headers).toEqual([expect.stringContaining('Acme')])
+            expect(
+                wrapper.find('[data-focus-row="job-0"]').element.parentElement!.textContent,
+            ).toContain('Globex')
         })
 
         // covers JRN-7
@@ -324,8 +355,8 @@ describe('the Journal', () => {
             expect(wrapper.find('[data-focus-row="between"]').exists()).toBe(true)
             expect(field('experience-job-title').element.value).toBe('Lead')
 
-            // With nothing unsaved the cards are the real ones again: three, with two for Acme.
-            await wrapper.findAllComponents(WorkExperienceForm).at(-1)!.vm.$emit('cancel')
+            // With no form open the cards are the real ones again: three, with two for Acme.
+            wrapper.findAllComponents(WorkExperienceForm).at(-1)!.vm.$emit('cancel')
             await flushPromises()
             const order = wrapper
                 .findAll('[data-focus-row]')

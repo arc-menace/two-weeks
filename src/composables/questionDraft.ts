@@ -139,18 +139,19 @@ export function createQuestionDraft(trackerId: string, questionId: string) {
         error.value = null
     }
 
-    /** Saves now rather than after the pause. */
+    /** Typing whose save failed, over a question changed elsewhere since: saving would write over that. */
+    const stuck = () => changedOutside.value && timer === undefined
+
+    /** Saves now rather than after the pause, and again what failed to save. */
     function flush() {
-        if (timer !== undefined) return save()
-        return Promise.resolve()
+        return stuck() ? Promise.resolve() : save()
     }
 
     function dispose() {
         disposed = true
-        // Not flush(): typing whose save failed has no timer, and gets its last try here, unless
-        // that would write over a change made elsewhere since.
-        if (changedOutside.value && error.value !== null) showFailure(error.value)
-        else void save()
+        const unsaved = stored.value && fields.value && saved && !same(fields.value, saved)
+        if (stuck() && unsaved && error.value !== null) showFailure(error.value)
+        else void flush()
         scope.stop()
     }
 

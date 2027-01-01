@@ -9,6 +9,7 @@
                 class="bg-card after:bg-line sticky top-0 z-10 -mx-5 -my-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 px-5 py-2 after:absolute after:inset-x-5 after:bottom-0 after:h-px after:content-['']"
             >
                 <h3 class="text-brand-600 text-lg font-semibold">{{ experience.title }}</h3>
+                <span v-if="movedTo" class="text-ink-soft text-sm">{{ movedTo }}</span>
                 <span class="text-ink-soft text-sm">{{ dates }}</span>
                 <span class="ms-auto flex items-center">
                     <!-- Every role has one; the tour lights the first. -->
@@ -159,7 +160,11 @@ import { trackUnsavedEdit } from '../../composables/unsavedEdits'
 import { useJournalStore } from '../../store/journal'
 import AppButton from '../ui/AppButton.vue'
 
-const props = defineProps<{ experience: WorkExperience }>()
+const props = defineProps<{
+    experience: WorkExperience
+    /** Its company, while it waits on another company's card (WorkExperienceSection). */
+    movedTo?: string
+}>()
 const emit = defineEmits<{
     editContact: [contactId: string]
     /** The interview opened, maybe from outside the card: a collapsed one would hide its dialog. */
@@ -219,6 +224,7 @@ async function save() {
 const problem = () => draft.value && experienceDraftProblem(draft.value)
 trackUnsavedEdit({
     dirty: () => edited.value,
+    open: () => draft.value !== null,
     async save() {
         await save()
         return draft.value === null
@@ -271,6 +277,7 @@ async function saveEntry() {
 
 const entryProblem = () => newEntry.value && entryDraftProblem(newEntry.value)
 trackUnsavedEdit({
+    open: () => newEntry.value !== null,
     dirty: () => newEntry.value !== null && !sameDraft(newEntry.value, entryDraftOf(null)),
     async save() {
         await saveEntry()
