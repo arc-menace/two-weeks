@@ -52,6 +52,8 @@
   - Starting data not under test comes from `app.cli()`; what the test is about goes through the window. A preview's page
     is a picture, so read typed text back from a link in it, which the preview lays over the page from the PDF.
   - Never the real clipboard, which the user and the test alongside share: send the paste's input event instead.
+  - Windows open off screen and out of the taskbar, so a run doesn't cover what you are doing. To watch one, set
+    `TWOWEEKS_E2E_SHOW=1`. The launcher is copied by the build, so a change to it needs `npm run test:e2e`.
   - Two run at once. With five apps open during a mutation run, some windows never loaded and quits crashed, so
     don't trust a failure from a machine under that load.
   - Each test names the IDs it covers (`// covers NAV-1`), and its flow in `manual-testing.md` lists the spec.
