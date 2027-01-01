@@ -163,10 +163,15 @@ agent file, which would then sit in the user's resume folder.
 `tools: []` (or the web list below) and the prompt as its body, picked with `--agent`. Turns go in as
 `{"event":"user","message":{"content":…}}`; `AgySession` reads `step_update` text deltas and the per-turn
 `result`. `-p` takes the prompt as its value, so it's passed as `--print=`. Effort is part of the Gemini
-model ids (`-low|medium|high`) and `--effort` is rejected for the others, so `agy models` is folded into
-one model per base and the effort picks the id; the listing is cached per run. A failed listing is
+model ids (`-low|medium|high|xhigh`) and `--effort` is rejected for the others, so `agy models` is folded into
+one model per base and the effort picks the id (`max` asks for `xhigh`, as on Codex, or the nearest level
+the model has); the listing is cached per run. A failed listing is
 reported as `modelsError` with no models, never a guessed list, so no one picks a model the CLI no
-longer has (sc-527); it isn't cached, so Settings' "Try again" asks again.
+longer has (sc-527); it isn't cached, so Settings' "Try again" asks again. The list moves with each Gemini
+release, so the defaults are read from it (sc-735): Gemini 3.8 Flash while it is listed, else agy's first
+model, rather than an id to bump each time. A saved model agy dropped runs on that default but stays
+saved, in case it comes back. One saved as a single level before its levels were folded (`…-xhigh`) runs
+on the folded model at the task's saved thinking level (`variantIds`).
 A `tools: 'web'` session's agent lists only `search_web` (sc-422), which also answers for a URL; agy
 has no separate fetch tool (`read_url_content` is accepted but not offered). Tried with agy 1.5.25 and
 `--dangerously-skip-permissions`, asked to search, run a shell command and write a file: only the
