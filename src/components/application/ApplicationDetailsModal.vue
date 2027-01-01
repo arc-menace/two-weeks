@@ -36,7 +36,7 @@
 <script setup lang="ts">
 // The board's way into an application: the details pane the tabs show, in a modal. Closing it
 // treats unsaved edits as closing a tab does.
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 
 import IconClose from '../../assets/icons/xmark.svg?component'
 import { afterFade } from '../../composables/afterFade'
@@ -47,12 +47,14 @@ import { redo, undo } from '../../composables/undo'
 import { t } from '../../i18n'
 import { useApplicationStore } from '../../store/applications'
 import { useDeviceSettingsStore } from '../../store/deviceSettings'
+import { useTabStore } from '../../store/tabs'
 import AppButton from '../ui/AppButton.vue'
 import UnsavedChangesDialog from '../ui/UnsavedChangesDialog.vue'
 import ApplicationTrackerDetails from './ApplicationTrackerDetails.vue'
 
 const applicationStore = useApplicationStore()
 const deviceStore = useDeviceSettingsStore()
+const tabStore = useTabStore()
 
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const details = useTemplateRef<InstanceType<typeof ApplicationTrackerDetails>>('details')
@@ -70,6 +72,19 @@ const title = computed(
 // Deleted, here or outside the window: there is nothing left to show.
 watch(tracker, (found) => {
     if (trackerId.value && !found) dialog.value?.close()
+})
+
+// So an undo can't delete the application under its draft, as with the tabs.
+watch(
+    () => (details.value?.dirty ? trackerId.value : null),
+    (id) => {
+        tabStore.dirtyApplicationTabs = new Set(id ? [id] : [])
+    },
+)
+
+// Not onUnmounted, which can run after the view replacing this one has set its own marks.
+onBeforeUnmount(() => {
+    tabStore.dirtyApplicationTabs = new Set()
 })
 
 /** A second ask while the prompt is up would drop the first one's answer. */

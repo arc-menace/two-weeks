@@ -269,7 +269,8 @@ packaged builds from the Dev page, since that is where a slow machine really mat
 record `{ undo, redo }` after a change through a `record` argument (the page's history by default), and an
 entry replays through the same actions passing `noUndo`. A recorder is passed, not a global flag, so a change
 made elsewhere while an undo or batch is awaiting never lands in the wrong place. Undoing a create deletes it and redo restores it, so later entries keep valid ids. An entry
-that finds the row gone or changed resolves false and is dropped; the toast then shakes greyed. A
+that finds the row gone or changed resolves false and is dropped; the toast then shakes greyed. So does one that
+would delete an application with unsaved edits (sc-187): refusing loses an undo, asking first is sc-177's. A
 multi-step change (`undoBatch`: Add with a new company, a saved job's interview save, a multi-tab close) is one
 entry, all or nothing: a step that fails puts back the ones already reversed. Not recorded: a company or contact made from a picker inside a form (undoing it would strand the
 draft) and the automatic pin on an edit. A company delete is recorded on the companies grid's history, where

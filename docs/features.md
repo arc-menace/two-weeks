@@ -1706,6 +1706,8 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
   company, as company or as agency; an agency that would equal the application's own company is cleared.
   Left applications show no company. Undo on the grid brings the company back and moves its applications
   back.
+- CO-44: Undoing a company delete, or restoring the company with the CLI, shows it again at once on its contacts,
+  the work experiences there, references who work there and the applications left without it. (sc-832)
 - CO-36: A moved application's Office reads "Not specified" (LIST-10); undoing the delete moves it back
   with the office it had.
 - CO-26: With AI on (as COMP-LIST-11), the profile column starts with "Research with AI" ("Research
@@ -1745,6 +1747,9 @@ Used for listing pay (Add modal and details pane) and for pay attached to a time
 - CO-34: "Edit location" has a trashcan ("Delete location") asking "Delete this location? Applications at
   it will have none." Undo brings it back, and the applications at it show it again. Deleting the
   company deletes its locations; undoing that brings them back.
+- CO-47: Undoing a location delete, or restoring the location with the CLI, sets Office back to it at once on
+  the applications at it, even after a step was added to one meanwhile. Saving one then keeps it. One whose
+  details were saved while the location was deleted stays at "Not specified". (sc-832)
 - CO-30: Notes are markdown. With text they show rendered, with "Edit" to switch to the textarea and
   "Preview" back; empty, they are the textarea. Opening a company, Save and Revert show them rendered
   again.
@@ -4218,6 +4223,8 @@ text field has focus; the ones marked "typing" run anyway.
 - UNDO-9: On Settings, deleting a status option or an "Auto pros and cons" rule is undoable, and it comes back in
   its old place. "Reset to defaults" (SET-9) is undoable too: undo brings back the old statuses and
   removes the defaults, and redo resets again. A failed undo or redo leaves the list as it was.
+- UNDO-10: Undoing an application's create, or redoing its delete, fails (UNDO-6) while the application has unsaved
+  edits, in a tab or in the board's modal: it and the edits stay, and so does a company added with it. (sc-187)
 
 ## CLI and headless
 

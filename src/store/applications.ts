@@ -322,14 +322,14 @@ export const useApplicationStore = defineStore('applications', {
                 // Recorded first, so an undo takes the application before its company.
                 recordCreate(
                     record,
-                    () => companyStore.deleteCompany(createdCompany),
+                    () => companyStore.replayCompanyDelete(createdCompany),
                     () => companyStore.restoreCompany(createdCompany),
                 )
             }
             this.placeApplicationTracker(id, tracker)
             recordCreate(
                 record,
-                (r) => this.deleteApplicationTracker(id, r),
+                () => this.replayApplicationTrackerDelete(id),
                 () => this.restoreApplicationTracker(id),
             )
             return id
@@ -342,21 +342,32 @@ export const useApplicationStore = defineStore('applications', {
         },
 
         /** Takes its listing with it. */
-        async deleteApplicationTracker(id: string, record = recordUndo): Promise<boolean> {
+        async deleteApplicationTracker(
+            id: string,
+            record = recordUndo,
+            replay?: true,
+        ): Promise<boolean> {
             const tabs = useTabStore()
             const row = this.trackers[id]
             const layout = row && tabs.applicationTabs[row.jobSearchId]
             const tab = layout ? closedTabOf(layout, id) : null
-            const deleted = await window.api.deleteApplicationTracker(id)
+            const deleted = await window.api.deleteApplicationTracker(id, replay)
             this.placeApplicationTracker(id, null)
             tabs.removeDeletedTracker(id, deleted ? tab : null)
             recordDelete(
                 record,
                 deleted,
                 () => this.restoreApplicationTracker(id),
-                (r) => this.deleteApplicationTracker(id, r),
+                () => this.replayApplicationTrackerDelete(id),
             )
             return deleted
+        },
+
+        /** An undo's or redo's delete: refused while the application has unsaved edits, which
+         *  nothing could bring back (sc-187). */
+        async replayApplicationTrackerDelete(id: string): Promise<boolean> {
+            if (useTabStore().dirtyApplicationTabs.has(id)) return false
+            return this.deleteApplicationTracker(id, noUndo, true)
         },
 
         /** Back in the lists, and in its tab if the delete closed one. */

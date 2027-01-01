@@ -5,13 +5,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { restore } from '../../../src/cli/commands/restore'
 import { deleteStatus } from '../../../src/cli/commands/settings'
 import { CliError, connect, type Connection } from '../../../src/cli/connection'
+import { onDataChanges } from '../../../src/db/changes'
 import { startRpcServer, type RpcServer } from '../../../src/rpc/server'
+import type { DataChanges } from '../../../src/shared/dataChanges'
 import { setupTestDb, testDir } from '../helpers/db'
 import {
     makeApplicationStatusOption,
     makeApplicationTracker,
     makeApplicationTrackerStatus,
     makeCompany,
+    makeCompanyLocation,
+    makeJobListing,
     makeJobSearch,
 } from '../helpers/factories'
 import { compareStatuses } from '../../../src/shared/applicationStatus'
@@ -86,6 +90,23 @@ describe('restore', () => {
         const out = await restore(app, 'company', company.id, {})
         expect(out.text).toBe(`Restored company ${company.id.slice(0, 8)}`)
         expect(await app.call('company:get', company.id)).not.toBeNull()
+    })
+
+    it('tells the window to re-read the listings at a location it brings back (sc-832)', async () => {
+        const office = await makeCompanyLocation()
+        const listing = await makeJobListing({
+            companyId: office.companyId,
+            companyLocationId: office.id,
+        })
+        await app.call('companyLocation:delete', office.id)
+        const pushed: DataChanges[] = []
+        const stop = onDataChanges((c) => pushed.push(c))
+        try {
+            await restore(app, 'location', office.id, {})
+        } finally {
+            stop()
+        }
+        expect(pushed).toEqual([{ companyLocation: [office.id], jobListing: [listing.id] }])
     })
 
     it('puts a step back after --after, and first without it', async () => {

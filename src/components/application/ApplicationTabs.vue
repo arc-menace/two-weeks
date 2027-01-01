@@ -37,7 +37,7 @@
 <script setup lang="ts">
 // The applications page's tabs: the shared tab area with a tracker's details in
 // each, the layout in the store.
-import { computed, shallowReactive, useTemplateRef, watch } from 'vue'
+import { computed, onBeforeUnmount, shallowReactive, useTemplateRef, watch } from 'vue'
 import IconBuilding from '../../assets/icons/building.svg?component'
 import ApplicationTrackerDetails from './ApplicationTrackerDetails.vue'
 import CompanyLogo from '../company/CompanyLogo.vue'
@@ -73,6 +73,11 @@ watch(dirtyIds, (ids) => {
     tabStore.dirtyApplicationTabs = ids
     const preview = layout.value.preview
     if (preview && ids.has(preview)) tabStore.pinApplicationTab(preview)
+})
+
+// Not onUnmounted, which can run after the view replacing this one has set its own marks.
+onBeforeUnmount(() => {
+    tabStore.dirtyApplicationTabs = new Set()
 })
 
 function tracker(id: string) {

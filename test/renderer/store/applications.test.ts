@@ -488,7 +488,7 @@ describe('new application', () => {
 
         await applicationStore.deleteApplicationTracker(doomed.id)
 
-        expect(api.deleteApplicationTracker).toHaveBeenCalledExactlyOnceWith(doomed.id)
+        expect(api.deleteApplicationTracker.mock.calls.map(([id]) => id)).toEqual([doomed.id])
         expect(applicationStore.applicationTrackers).toEqual([kept])
         expect(applicationStore.applicationTrackers.map((t) => t.jobListing)).toEqual([keptListing])
         expect(tabStore.applicationTabs.s?.recent).toEqual([kept.id])

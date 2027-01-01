@@ -81,7 +81,9 @@ describe('a write that fails', () => {
         mountWithNotice(CalendarSettings)
         wrapper.getComponent(SelectField).vm.$emit('update:modelValue', 'google')
         await flushPromises()
-        expect(api.updateUser).toHaveBeenCalledWith({ calendarTarget: 'google' })
+        expect(api.updateUser.mock.calls.map(([patch]) => patch)).toEqual([
+            { calendarTarget: 'google' },
+        ])
         expect(notice().text()).toBe(SAID)
     })
 

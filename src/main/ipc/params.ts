@@ -157,6 +157,7 @@ const nullableDate = nullable(date)
 const tags = array(str)
 const id: Param<string> = ['id', str]
 const imported: Param<true | undefined> = ['imported', optional(oneOf(true))]
+const replay: Param<true | undefined> = ['replay', optional(oneOf(true))]
 
 const documentKey = handlerChecked<DocumentKey>((v, p) =>
     typeof v === 'string' && (v.startsWith('id:') || v.startsWith('path:'))
@@ -658,7 +659,7 @@ const devThrottle = object<DevThrottle>({
 
 export const PARAMS: { [K in keyof IpcContract]: ParamChecks<Parameters<IpcContract[K]>> } = {
     'user:get': [],
-    'user:update': [['patch', userPatch]],
+    'user:update': [['patch', userPatch], replay],
     'user:linkIcon': [['url', str]],
     'deviceSettings:get': [],
     'deviceSettings:update': [['patch', deviceSettingsPatch]],
@@ -667,7 +668,7 @@ export const PARAMS: { [K in keyof IpcContract]: ParamChecks<Parameters<IpcContr
     'company:get': [id],
     'company:create': [['input', object<NewCompany>(newCompany)], imported],
     'company:update': [['input', object<CompanyUpdate>({ ...newCompany, id: str })]],
-    'company:delete': [id, ['moveTo', optional(nullableText)]],
+    'company:delete': [id, ['moveTo', optional(nullableText)], replay],
     'company:restore': [id, ['deletion', optional(nullable(companyDeletion))]],
     'company:resolveLogo': [id],
     'company:draftLogoFromSite': [id],
@@ -766,7 +767,7 @@ export const PARAMS: { [K in keyof IpcContract]: ParamChecks<Parameters<IpcContr
     ],
     'applicationTracker:setFavorite': [id, ['favorite', bool]],
     'applicationTracker:markCelebrated': [id],
-    'applicationTracker:delete': [id],
+    'applicationTracker:delete': [id, replay],
     'applicationTracker:restore': [id],
 
     'applicationTrackerStatus:getForTracker': [['applicationTrackerId', str]],

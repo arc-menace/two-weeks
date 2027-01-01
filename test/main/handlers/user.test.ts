@@ -815,6 +815,14 @@ describe('usage events', () => {
         onboardingCompletedAt: new Date('2026-09-01T12:00:00.000Z').toISOString(),
     }
 
+    it('sends nothing for an undo or redo, which still saves (sc-752)', async () => {
+        await makeUser(later)
+        const usage = recordUsage()
+        const saved = await UpdateUser({ ghostedAfterDays: 31 }, true)
+        expect(saved.ghostedAfterDays).toBe(31)
+        expect(usage.named('setting changed')).toEqual([])
+    })
+
     it('sends one setting changed per tracked setting the save moved, with its value as sent', async () => {
         await makeUser({ ...later, theme: 'light', aiProvider: 'claude', aiFeaturesEnabled: true })
         const usage = recordUsage()
