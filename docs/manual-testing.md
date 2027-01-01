@@ -2383,7 +2383,7 @@ covers AI off, signed out and a provider that can't list its models.
 ### T-RES-33: Claim check
 
 **Manual:** [ ] · **Automated UI:** Partial — ClaimCheckView.test.ts
-**Covers:** RES-227–231
+**Covers:** RES-227–231, 402
 
 - [ ] "Check claims" (tooltip "Check the document's claims against your journal") after "Tailor Resume" on any markdown document; disabled while the chat replies or models can't be listed.
 - [ ] Add "Led a team of 50 engineers" (not in the journal), click → "Claim check" card: "Checking claims against your journal…", spinner, "Stop". Stop → card shows nothing.
@@ -2392,10 +2392,12 @@ covers AI off, signed out and a provider that can't list its models.
 - [ ] A question shows as an answer box ("Your answer, or leave it blank"); "Send answers" disabled until typed; send → "Turning your answers into journal changes…" with "Stop". An answer with no new facts → "Your answers add nothing new to the journal."
 - [ ] Useful answer → "Proposed journal changes" with "New entry under <job>" / "Changes an entry under <job>", ticked, "Edit" (form with "Done"), word diff for a rewrite. Untick all → "Save to journal" disabled.
 - [ ] "Save to journal" → "Saved <n> change(s) to your journal."; Journal shows them; one Undo removes the whole save. "Discard" on another run drops them.
+- [ ] Type elsewhere on the underlined line → the underline stays on the claim; change a word of the claim → it goes; Mod+Z → it is back.
+- [ ] With review on, ask the chat for two edits, one adding an unbacked claim, then "Check claims" → the claim is underlined in the diff, with the reason on hover. "Accept" it → underlined in the editor once the review ends; "Reject" on another run → no underline.
 - [ ] Close ("Close the claim check") → card and underlines gone. Go offline and run → error in red on the card.
 - [ ] Question tab chat has no "Check claims".
 
-**Not automated:** editor underlines, the AI round trip, journal save and undo.
+**Not automated:** how the underlines look, the AI round trip, journal save and undo.
 
 ### T-RES-34: Chat persistence, leaving the page, many chats
 

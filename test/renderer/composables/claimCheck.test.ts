@@ -5,7 +5,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
     createClaimCheck,
+    placeClaims,
     proposedChanges,
+    type CheckedClaims,
     type ClaimCheck,
     type ClaimCheckJournal,
 } from '../../../src/composables/claimCheck'
@@ -56,7 +58,7 @@ const added: ClaimJournalChange = {
 let api: FakeApi
 let check: ClaimCheck
 let writes: { [K in keyof ClaimCheckJournal]: ReturnType<typeof vi.fn> }
-let marked: FlaggedClaim[][]
+let marked: (CheckedClaims | null)[]
 let release: () => void
 
 beforeEach(() => {
@@ -71,7 +73,7 @@ beforeEach(() => {
         api,
         read: () => ({ path: 'jobs/Acme/Resume', text: DOC }),
         journal: () => writes as unknown as ClaimCheckJournal,
-        mark: (claims) => void marked.push(claims),
+        mark: (checked) => void marked.push(checked),
     })
     release = setUndoScope(() => 'resume')
 })
@@ -97,7 +99,8 @@ describe('run', () => {
         expect(check.claims.value).toEqual([{ ...claim(), answer: '' }])
         expect(check.checked.value).toBe(5)
         expect(check.busy.value).toBeNull()
-        expect(marked).toEqual([[claim()]])
+        expect(marked).toEqual([{ text: DOC, claims: [claim()] }])
+        expect(check.flagged.value).toEqual(marked[0])
     })
 
     it('shows the error and keeps nothing on a failed check', async () => {
@@ -133,7 +136,72 @@ describe('run', () => {
         finish({ claims: [claim()], checked: 1, usage: null })
         await running
         expect(check.claims.value).toBeNull()
-        expect(marked).toEqual([[]])
+        expect(marked).toEqual([null])
+        expect(check.flagged.value).toBeNull()
+    })
+})
+
+describe('placeClaims', () => {
+    const TEAM = '- Led a team of 12 at Acme'
+    const text = `# Jane\n\n${TEAM}\n- Cut costs\n\n## Other\n\n${TEAM}\n`
+    /** The line and words marked, for one claim of `text` laid on `now`. */
+    const marks = (now: string, overrides: Partial<FlaggedClaim> = {}) =>
+        placeClaims({ text, claims: [claim(overrides)] }, now).map((p) => [
+            p.line,
+            now.split('\n')[p.line - 1].slice(p.startColumn - 1, p.endColumn - 1),
+        ])
+
+    it('marks the words, or the whole line when it words them differently', () => {
+        expect(marks(text)).toEqual([[3, 'Led a team of 12']])
+        expect(marks(text, { quote: 'led a  team' })).toEqual([[3, TEAM]])
+    })
+
+    it('leaves out a claim the check could not place', () => {
+        expect(marks(text, { line: null })).toEqual([])
+        expect(marks(text, { line: 99 })).toEqual([])
+    })
+
+    it('follows its line past lines added and removed above it', () => {
+        expect(marks(`Intro\nMore\n${text}`)).toEqual([[5, 'Led a team of 12']])
+        expect(marks(text.replace('# Jane\n', ''))).toEqual([[2, 'Led a team of 12']])
+    })
+
+    it('never moves to the same words elsewhere once its own are gone', () => {
+        expect(marks(text.replace(`${TEAM}\n- Cut`, '- Cut'))).toEqual([])
+        expect(marks(text.replace(TEAM, '- Mentored two engineers'))).toEqual([])
+    })
+
+    it("doesn't take another job's identical line for its own", () => {
+        const two =
+            '# Jane\n\n## Acme\n\n- Led a team of 12\n\n## Globex Corp\n\n- Led a team of 12\n'
+        const now = '# Jane\n\n## Globex\n\n- Led a team of 12\n'
+        expect(placeClaims({ text: two, claims: [claim({ line: 5 })] }, now)).toEqual([])
+    })
+
+    it('keeps its mark when a line is typed under its edited line', () => {
+        expect(marks(text.replace(TEAM, `${TEAM}, Ohio\n- Hired`))).toEqual([
+            [3, 'Led a team of 12'],
+        ])
+    })
+
+    it.each([
+        ['after', '- Led a team of 12 at Globex', true],
+        ['before', '- In 2020: Led a team of 12 at Acme', true],
+        ['with a comma after', '- Led a team of 12, at Acme', true],
+        ['with a copy before', '- Led a team of 12 at Acme. Led a team of 12 at Acme', false],
+        ['into a decimal after', '- Led a team of 12.5 at Acme', false],
+        ['inside', '- Led a big team of 12 at Acme', false],
+        ['onto the end of', '- Led a team of 120 at Acme', false],
+        ['onto the start of', '- CoLed a team of 12 at Acme', false],
+    ])('on a line changed %s the words, marks only the same words', (_, line, kept) => {
+        expect(marks(text.replace(TEAM, line))).toEqual(kept ? [[3, 'Led a team of 12']] : [])
+    })
+
+    it('needs every line of a quote that runs over several', () => {
+        const over = { quote: `${TEAM}\n- Cut costs` }
+        expect(marks(text, over)).toEqual([[3, TEAM]])
+        expect(marks(text.replace('Cut costs', 'Cut waste'), over)).toEqual([])
+        expect(marks(text.replace('- Cut', '- New\n- Cut'), over)).toEqual([])
     })
 })
 

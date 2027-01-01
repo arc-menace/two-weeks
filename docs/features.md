@@ -3032,7 +3032,7 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   the master resume to the AI provider's small model (Haiku for Claude Code) at low thinking, in a
   session of its own that the chat doesn't see; it changes neither the conversation nor the document.
   While edits wait for review (RES-352) it checks the document as it would read with them all
-  accepted, and its claims get no marks in the editor, only the card's list.
+  accepted, and its claims are marked in the diff (RES-402). (sc-725)
 - RES-228: The check shows as a "Claim check" card under the conversation, with "Checking
   claims against your journal…", a spinner and "Stop" while it runs (Stop ends it and shows nothing),
   and a close button ("Close the claim check") that ends it and takes the card away. When nothing is
@@ -3055,8 +3055,15 @@ Needs AI features on (SET-6) and the chosen AI provider (SET-26) installed.
   change that fails to save stays listed, with "Some changes were not saved." and the reason. The next
   check or chat message reads the saved entries.
 - RES-231: Flagged claims found in the document are underlined as warnings in the editor,
-  over the claim's text (or the whole line), with the label and reason on hover. Closing the check or
-  running it again replaces them.
+  over the claim's text (or the whole line), with the label and reason on hover. The underline
+  follows the claim as text around it changes, goes once the claim's own words are changed, moved or
+  removed (or the app can't tell which text is the claim's), and comes back when that is undone. Closing the check removes them and running it again
+  replaces them. (sc-725)
+- RES-402: While edits wait for review (RES-352), flagged claims are underlined the same way in the
+  diff, on the text with the edits in, whether the check ran before or after the edits were made. A
+  claim inside an accepted edit is then underlined in the editor, also when only part of the edits
+  is accepted; one inside a rejected edit is underlined in neither, unless the editor's text has the
+  same words in the same place. The card's list stays as the check left it. (sc-725)
 - RES-177: The AI also gets the document's look file (`style.typ` or `pandoc-template.typ`, its Style
   tab's unsaved text when that is open) and can edit it. With review off (RES-351), a style edit opens the document's Style tab
   beside the markdown, if it isn't open, and changes its text there, unsaved, without saving the
