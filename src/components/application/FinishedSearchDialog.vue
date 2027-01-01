@@ -8,7 +8,7 @@
         style="border-radius: var(--radius-card); box-shadow: var(--shadow-card)"
         @close="settle(false)"
     >
-        <div v-if="!jobSearchStore.activeJobSearch" class="flex flex-col gap-4 p-5">
+        <div v-if="!asked.active" class="flex flex-col gap-4 p-5">
             <h2 :id="titleId" class="text-lg font-semibold">
                 {{ $t('application.finishedSearchDialog.noSearchTitle') }}
             </h2>
@@ -76,7 +76,7 @@
 <script setup lang="ts">
 // Asked before Add when there is no search or the current one has an end date.
 // Resolves true when Add should open, in whichever search is current by then.
-import { computed, ref, useId, useTemplateRef } from 'vue'
+import { computed, ref, shallowRef, useId, useTemplateRef } from 'vue'
 
 import { formatEventDate } from '../../composables/eventDate'
 import { ipcErrorMessage } from '../../composables/ipcError'
@@ -93,13 +93,14 @@ const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const busy = ref(false)
 const error = ref<string | null>(null)
 
-const finished = computed(() => {
-    const active = jobSearchStore.activeJobSearch
-    return active?.endDate ? active : null
+const searches = () => ({
+    active: jobSearchStore.activeJobSearch,
+    open: sortJobSearches(jobSearchStore.jobSearches).find((s) => !s.endDate) ?? null,
 })
-const open = computed(
-    () => sortJobSearches(jobSearchStore.jobSearches).find((s) => !s.endDate) ?? null,
-)
+/** As they were when asked: switching changes them while this is still fading out. */
+const asked = shallowRef(searches())
+const finished = computed(() => (asked.value.active?.endDate ? asked.value.active : null))
+const open = computed(() => asked.value.open)
 const endedLabel = computed(() =>
     finished.value?.endDate ? formatEventDate(finished.value.endDate, new Date()) : '',
 )
@@ -135,7 +136,8 @@ async function switchSearch() {
 
 /** True straight away when the current search is open. */
 function ask(): Promise<boolean> {
-    if (jobSearchStore.activeJobSearch && !finished.value) return Promise.resolve(true)
+    asked.value = searches()
+    if (asked.value.active && !finished.value) return Promise.resolve(true)
     settle(false)
     error.value = null
     dialog.value?.showModal()

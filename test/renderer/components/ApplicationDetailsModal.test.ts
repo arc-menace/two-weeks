@@ -215,6 +215,38 @@ describe('closing', () => {
         expect(isOpen()).toBe(true)
     })
 
+    describe('on a click outside', () => {
+        const mouse = (type: string, target: Element, at: number) =>
+            target.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: at, clientY: at }))
+        const INSIDE = 50
+        const OUTSIDE = 500
+
+        beforeEach(async () => {
+            await openModal()
+            vi.spyOn(modal().element, 'getBoundingClientRect').mockReturnValue(
+                new DOMRect(0, 0, 100, 100),
+            )
+        })
+
+        it('closes, asking about unsaved edits first', async () => {
+            draft.dirty = true
+            mouse('pointerdown', modal().element, OUTSIDE)
+            mouse('click', modal().element, OUTSIDE)
+            await flushPromises()
+            expect(isOpen()).toBe(true)
+            await answer('Discard')
+            expect(isOpen()).toBe(false)
+        })
+
+        it('stays open for a press that began inside', async () => {
+            // A drag's click lands on what both ends share, the dialog.
+            mouse('pointerdown', wrapper.find('[data-field]').element, INSIDE)
+            mouse('click', modal().element, OUTSIDE)
+            await flushPromises()
+            expect(isOpen()).toBe(true)
+        })
+    })
+
     it('closes when its application is deleted', async () => {
         await openModal()
         api.deleteApplicationTracker.mockResolvedValue(true)
