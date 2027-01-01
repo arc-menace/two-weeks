@@ -67,6 +67,7 @@
             />
             <RouterView v-else />
         </div>
+        <FailureNotice />
         <DevToolsPanel v-if="DevToolsPanel && startup === 'ready'" />
     </div>
 </template>
@@ -82,6 +83,7 @@ import { useUserStore } from './store/user'
 import { useAppStore } from './store/app'
 import { prefetchPages, router } from './router'
 import BuildTag from './components/layout/BuildTag.vue'
+import FailureNotice from './components/layout/FailureNotice.vue'
 import SplashScreen from './components/layout/SplashScreen.vue'
 import LogoLight from './assets/logo/logo-light.svg?component'
 import LogoDark from './assets/logo/logo-dark.svg?component'

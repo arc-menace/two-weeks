@@ -80,6 +80,12 @@ IPC write inside each user, settings and job search store action, so a new secti
 no wiring. Writes from other pages count too; harmless, since only Settings shows the line. It is the one setup
 store, for the timer rule in `docs/testing.md` (sc-728).
 
+**A write with no error line of its own goes through `showIfFailed`** (`composables/failureNotice.ts`, sc-184),
+and `FailureNotice.vue` in `App.vue` shows why it failed. A form or dialog keeps its own error beside the button
+(`useBusy`). Settings has some thirty controls that write as they change, so a line per control was the
+alternative. Showing every unhandled rejection was another, but most are background reads nobody asked for;
+those stay in `crashReports.ts`.
+
 **`updateUser` and `updateDeviceSettings` send only the fields they change, and show them at once**
 (`store/singletonWrites.ts`, sc-537). Main sets only those columns, so a CLI or other-window write landing
 between this window's read and its send survives, which no queue of one window's own writes could promise; a
@@ -126,6 +132,9 @@ destroy the layout. Details are one flat list placed by grid column, so moving a
 loses its draft. Layouts are per job search, in localStorage (per machine, like the sidebar); a search with no
 stored layout opens its first application. The tab menu's closes act on the tab's own group and ask about each
 dirty tab in turn. With more than one group, each has a handle to drag it between groups or panes.
+- Every drag has a keyboard way, one step at a time (`tabStepPosition`, `groupStepSlot`, sc-660), rather than a
+  "Move to…" picker: groups and panes have no names to list, and a step crosses into the next one. Tabs have keys
+  (VS Code's Ctrl+Shift+PageUp/PageDown); groups only the tab menu, as they move rarely.
 - The model is `tabLayout.ts`, not named for either page (sc-462): the resume page's tabs use it too, each
   owner keeping its own storage key.
 - A local delete closes the tab itself and remembers where it was for the undo. A tracker that a pushed
@@ -133,8 +142,10 @@ dirty tab in turn. With more than one group, each has a handle to drag it betwee
   remembers nothing: there is no undo here to reopen it.
 - The Ctrl+Tab walk is `stepRecentWalk`, which starts over whenever the focused tab isn't the one it last
   put there or one of its tabs closed, so the tab area never has to notice closes and clicks mid-walk.
-- A tab's Enter and Space handlers are `.self`: its pin and close buttons sit inside it, and preventing a
-  key that bubbled up from one swallowed that button's click.
+- A tab's pin and close buttons are siblings of its `role="tab"`, and the `tablist` is an empty element that
+  names the tabs with `aria-owns` (sc-661): a tab may hold nothing to press and a tablist only tabs, but the
+  buttons have to be drawn between the tabs. Hiding them from screen readers instead would have left voice
+  control nothing to click.
 
 **Pages mount on click behind a skeleton, never after their chunk** (`composables/lazyPage.ts`). A plain
 `() => import()` route makes vue-router keep the old page until the chunk downloads and runs, which felt like
@@ -177,7 +188,7 @@ goes back to the company page last open, unless the user returned to the grid.
 **Keyboard shortcuts are actions in a registry, not keys in components** (`shared/shortcuts.ts`). Pages
 register handlers by action id (`useShortcuts`); one window listener in `AppLayout` runs the handler for the
 pressed binding, skipping while a `<dialog>` is open and, unless the action is `whileTyping`, while a text field
-has focus. The applications board's modal reads `applications.save`, `edit.undo` and `edit.redo` off its own keydown (`applications.md`, Board). Only overrides are stored (`deviceSettings.keyboardShortcuts`, JSON, null unbinds), so new defaults reach
+has focus. The applications board's modal reads `applications.save`, `edit.undo` and `edit.redo` off its own keydown (`applications.md`, Board), and the timeline its two step moves, which need a focused step. Only overrides are stored (`deviceSettings.keyboardShortcuts`, JSON, null unbinds), so new defaults reach
 existing users; a default that collides with a user's binding reads as unbound. Keys are read by `code` for
 letters, digits and punctuation, so Shift and macOS Alt don't change them. Tab defaults follow VS Code
 (Mod+W, Ctrl+PageUp/Down, Ctrl+Tab walks the group's recent tabs while held, Alt+1..9/0, Mod+1..3 panes). Reset only drops the override, never taking the key back.
@@ -306,9 +317,26 @@ silently; a Save choice would have to validate and create an item that doesn't e
 close at once. It handles the Escape key rather than the dialog's `cancel`: Chromium lets a page refuse
 a close request only once per user activation, so a second Escape after "Keep editing" would close it.
 
+**A page's open forms register themselves, and the page asks once about all of them**
+(`composables/unsavedEdits.ts`, sc-185). The Journal has a dozen independent forms, so the page passing refs
+down, or a prompt per form, would grow with each one. `useDraftEditor` registers its users; `useListEditor`'s
+call `askBeforeLeaving`, since only they know how their form saves. Only Company, Journal and Settings ask;
+the applications page has its own rule per tab. An interview that is still going doesn't count, since its
+transcript brings it back, but an unsent answer and an open draft edit do. Save refuses an unsent answer:
+sending it would start an AI turn the page is about to stop, and the transcript has no place to keep it. A
+draft edit saves before the other forms, as a new item's Save ends the interview it goes to. A new item's form
+counts only what was typed after the last reply (`watchKeptForm`). Once it has filled the form it counts,
+because edits to the form from there are on no disk.
+Every form is checked before any is saved. The Journal's job cards hold their layout while a form in them is open
+(`useOpenFormsInside`): moving a job to another card mounts its forms again and would lose what is typed in them.
+A failed save on the way out is shown by `FailureNotice.vue`, as the form may be in a collapsed section.
+Closing the window asks only about documents: an application's edits aren't covered there either.
+
 **Changes from outside a page go through `composables/leaveGuard.ts`.** The page on screen registers one
 guard (the applications page registers its prompt over every dirty tab), and the sidebar's job search switch awaits it.
-Route changes still use `onBeforeRouteLeave`. The sidebar's collapsed state is per machine, in localStorage.
+Route changes still use `onBeforeRouteLeave`. Company, Journal and Settings register only the route guard: a job
+search switch leaves their forms as they are. A language pick reloads the window, which skips the route guard, so
+Settings hands `LanguageSetting` its question. The sidebar's collapsed state is per machine, in localStorage.
 
 **Popovers share one motion, `.tw-pop` in `index.css`.** It is CSS on the native popover (`@starting-style`,
 `transition-behavior: allow-discrete`), so openers and light dismiss need no script. A closing popover stays drawn for

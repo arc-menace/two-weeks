@@ -78,7 +78,7 @@ import IconTrash from '../../assets/icons/trash.svg?component'
 import IconTrophy from '../../assets/icons/trophy.svg?component'
 import { useDraftEditor } from '../../composables/draftEditor'
 import { useSavedItemInterview } from '../../composables/journalInterview'
-import { awardDraftOf, awardFromDraft } from '../../drafts/journalDraft'
+import { awardDraftOf, awardDraftProblem, awardFromDraft } from '../../drafts/journalDraft'
 import type { Award } from '../../models'
 import { experienceLabel, formatMonth } from '../../shared/journal'
 import { skillKey } from '../../shared/skills'
@@ -110,12 +110,14 @@ const { draft, saving, deleting, error, changedOutside, reload, edit, cancel, sa
             workExperienceId: experience.value?.id ?? '',
         }),
         save: (d) => journalStore.updateAward({ id: props.award.id, ...awardFromDraft(d) }),
+        problem: awardDraftProblem,
         remove: () => journalStore.deleteAward(props.award.id),
     })
 
 // The interview doesn't see the award's job, so its Save keeps the one it has.
 const { aiEnabled, interview, open, started, answered, discard, interviewError, saveInterview } =
     useSavedItemInterview('award', () => props.award.id, {
+        row: () => props.award,
         write: (fields) =>
             journalStore.updateAward({
                 id: props.award.id,

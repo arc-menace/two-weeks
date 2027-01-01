@@ -106,6 +106,7 @@ import { confirmLeave } from '../../composables/leaveGuard'
 import { formatNumber, t } from '../../i18n'
 import type { JobSearch } from '../../models'
 import { DEFAULT_JOB_SEARCH_ICON, sortJobSearches } from '../../shared/jobSearch'
+import { showIfFailed } from '../../composables/failureNotice'
 import { useJobSearchStore } from '../../store/jobSearches'
 import { useApplicationStore } from '../../store/applications'
 
@@ -153,7 +154,7 @@ function hide() {
 async function choose(id: string) {
     hide()
     if (id === jobSearchStore.activeJobSearchId) return
-    if (await confirmLeave()) await jobSearchStore.setActiveJobSearch(id)
+    if (await confirmLeave()) showIfFailed(jobSearchStore.setActiveJobSearch(id))
 }
 </script>
 

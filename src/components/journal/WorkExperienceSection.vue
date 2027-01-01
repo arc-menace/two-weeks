@@ -29,7 +29,7 @@
                             :started="started"
                             :answered="answered"
                             @open="interviewOpen = true"
-                            @discard="discardInterview"
+                            @discard="discardConversation"
                         />
                     </div>
                     <WorkExperienceForm
@@ -108,6 +108,12 @@
                         v-for="(experience, index) in group.experiences"
                         :key="experience.id"
                         :experience="experience"
+                        :moved-to="
+                            experience.company?.id === group.company?.id
+                                ? undefined
+                                : (experience.company?.name ??
+                                  $t('journal.workExperienceSection.noCompany'))
+                        "
                         :class="
                             index > 0
                                 ? 'border-line mt-5 border-x-0 border-b-0 border-t-[1px] border-solid pt-5'
@@ -135,7 +141,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 
 import ContactModal from '../company/ContactModal.vue'
 import InterviewButtons from './InterviewButtons.vue'
@@ -148,14 +154,17 @@ import CollapseToggle from '../ui/CollapseToggle.vue'
 import CompanyLogo from '../company/CompanyLogo.vue'
 import IconBriefcase from '../../assets/icons/briefcase.svg?component'
 import { ipcErrorMessage } from '../../composables/ipcError'
-import { useJournalInterview } from '../../composables/journalInterview'
+import { useJournalInterview, watchKeptForm } from '../../composables/journalInterview'
+import { trackUnsavedEdit, useOpenFormsInside } from '../../composables/unsavedEdits'
 import {
     entryDraftFromInterview,
     experienceDraftFromInterview,
     experienceDraftOf,
+    experienceDraftProblem,
     experienceFromDraft,
     interviewContextOf,
     ownEntryFromDraft,
+    sameDraft,
     type EntryDraft,
     type ExperienceDraft,
 } from '../../drafts/journalDraft'
@@ -183,7 +192,7 @@ type Group = { key: string; company: Company | null; experiences: WorkExperience
  * old employer after a job elsewhere is a separate stint. No company is
  * never grouped, since "unknown" is not a shared employer.
  */
-const groups = computed<Group[]>(() => {
+const grouped = computed<Group[]>(() => {
     const sorted = [...journalStore.workExperiences].sort(compareWorkExperiences)
     const result: Group[] = []
     for (const experience of sorted) {
@@ -208,6 +217,33 @@ const groups = computed<Group[]>(() => {
     return result
 })
 
+/** `shown` with its jobs as they are now: a gone one dropped, a new one on a card of its own. */
+function heldGroups(shown: Group[], next: Group[]): Group[] {
+    const jobs = new Map(next.flatMap((g) => g.experiences).map((e) => [e.id, e]))
+    const held = shown.flatMap((group) => {
+        const experiences = group.experiences.flatMap(({ id }) => jobs.get(id) ?? [])
+        experiences.forEach(({ id }) => jobs.delete(id))
+        if (!experiences.length) return []
+        // The card's company while any of its jobs is there, else the one they moved to.
+        const companies = experiences.map((e) => e.company)
+        const company = companies.find((c) => c?.id === group.company?.id) ?? companies[0] ?? null
+        return [{ ...group, company, experiences }]
+    })
+    const added = [...jobs.values()].map((e) => ({
+        key: `new-${e.id}`,
+        company: e.company,
+        experiences: [e],
+    }))
+    return [...added, ...held]
+}
+
+// Moving a job to another card mounts its forms again, which loses what is typed in them, so the
+// cards stay as they are until no form in them is open.
+const groups = shallowRef(grouped.value)
+watch([grouped, useOpenFormsInside()], ([next, open]) => {
+    groups.value = open ? heldGroups(groups.value, next) : next
+})
+
 // Collapse state is in the store, so it survives leaving the page.
 const isCollapsed = (group: Group) => journalStore.journalCollapsed.has(`group:${group.key}`)
 
@@ -217,7 +253,8 @@ function setCollapsed(group: Group, collapsed: boolean) {
 
 /** What a shut card still says: how many roles, and the span they cover. */
 function collapsedSummary(group: Group) {
-    const roles = group.experiences
+    // Held cards keep their order, so a date changed since isn't in place yet.
+    const roles = group.experiences.toSorted(compareWorkExperiences)
     const newest = roles[0]
     const oldest = roles.at(-1)!
     // A null end only means "current" on a role that has a start; see compareWorkExperiences.
@@ -234,6 +271,8 @@ function collapsedSummary(group: Group) {
 
 // "Add experience" opens a draft card; nothing is written until Save.
 const newDraft = ref<ExperienceDraft | null>(null)
+/** The form as it opened, or as the interview's transcript has it: what leaving the page doesn't lose. */
+const keptDraft = shallowRef(experienceDraftOf(null))
 const saving = ref(false)
 const error = ref<string | null>(null)
 /** From an interview; written with the experience in one transaction. */
@@ -262,9 +301,15 @@ const {
         if (newDraft.value) return false
         startAdding()
         if (saved.draft)
-            newDraft.value = experienceDraftFromContext(saved.draft as InterviewDraftContext)
+            keptDraft.value = experienceDraftFromContext(saved.draft as InterviewDraftContext)
+        newDraft.value = { ...keptDraft.value, tags: [...keptDraft.value.tags] }
         return true
     },
+)
+watchKeptForm(
+    interview,
+    () => newDraft.value,
+    (form) => (keptDraft.value = form),
 )
 
 /** The form as the transcript kept it. A company is matched by name, else made on save. */
@@ -291,6 +336,7 @@ const interviewContext = computed(() => {
 })
 
 function startAdding() {
+    keptDraft.value = experienceDraftOf(null)
     newDraft.value = experienceDraftOf(null)
     pendingEntries.value = []
     error.value = null
@@ -303,6 +349,12 @@ function closeDraft() {
     pendingEntries.value = []
     editingEntry.value = false
     interviewOpen.value = false
+}
+
+/** The card stays open with what was typed, which is now nowhere else. */
+function discardConversation() {
+    keptDraft.value = experienceDraftOf(null)
+    void discardInterview()
 }
 
 function cancelNew() {
@@ -319,6 +371,7 @@ function applyInterview(copy: InterviewWorkingCopy) {
     // A company it names that doesn't exist yet is made by Save, so Cancel leaves none behind.
     const company = companyStore.companyLinkFor(result.experience.companyName, picked ?? null)
     newDraft.value = experienceDraftFromInterview(result, company)
+    keptDraft.value = experienceDraftOf(null)
     pendingEntries.value = result.entries.map(entryDraftFromInterview)
     void endInterview()
 }
@@ -345,6 +398,26 @@ async function saveNew() {
         saving.value = false
     }
 }
+
+const problem = () =>
+    entryEditBlocks.value ?? (newDraft.value && experienceDraftProblem(newDraft.value))
+// The interview's highlights count: filling the form ended the interview.
+trackUnsavedEdit({
+    open: () => newDraft.value !== null,
+    dirty: () =>
+        newDraft.value !== null &&
+        (pendingEntries.value.length > 0 || !sameDraft(newDraft.value, keptDraft.value)),
+    async save() {
+        await saveNew()
+        return newDraft.value === null
+    },
+    // An interview still going stays on disk; only Cancel or its own Discard drops it.
+    discard: () => (started.value ? closeDraft() : cancelNew()),
+    problem,
+    error: () => error.value,
+    // Saving the job would end the interview.
+    alwaysAsk: () => started.value,
+})
 
 // One modal for the whole section; a person can be on several jobs.
 const contactModalOpen = ref(false)

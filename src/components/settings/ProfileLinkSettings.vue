@@ -35,6 +35,7 @@ import {
     SOCIAL_NETWORKS,
     type SocialNetwork,
 } from '../../shared/companyProfile'
+import { showIfFailed } from '../../composables/failureNotice'
 import { useUserStore } from '../../store/user'
 
 const userStore = useUserStore()
@@ -43,6 +44,6 @@ const hidden = computed(() => userStore.user?.hiddenProfileLinks ?? [])
 
 function setShown(network: SocialNetwork, shown: boolean) {
     const rest = hidden.value.filter((n) => n !== network)
-    void userStore.updateUser({ hiddenProfileLinks: shown ? rest : [...rest, network] })
+    showIfFailed(userStore.updateUser({ hiddenProfileLinks: shown ? rest : [...rest, network] }))
 }
 </script>

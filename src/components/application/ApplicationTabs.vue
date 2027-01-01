@@ -123,6 +123,7 @@ const actions: TabActions = {
     moveGroup: (from, pane, index) => tabStore.moveApplicationTabGroup(from, pane, index),
     createGroup: (id) => tabStore.createApplicationTabGroup(id),
     unsplit: () => tabStore.unsplitApplicationTabPanes(),
+    splitRight: (id) => tabStore.splitApplicationTabRight(id),
 }
 
 /** Asks about each dirty tab in turn, stopping at the first the user stays on. */

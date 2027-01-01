@@ -2,6 +2,7 @@
 import { computed, effectScope, ref, watch } from 'vue'
 import type { ApplicationQuestion } from '../models'
 import { useApplicationStore } from '../store/applications'
+import { showFailure } from './failureNotice'
 import { ipcErrorMessage } from './ipcError'
 import { rebaseDraft } from './outsideChange'
 import { t } from '../i18n'
@@ -48,6 +49,7 @@ export function createQuestionDraft(trackerId: string, questionId: string) {
     const changedOutside = ref(false)
     let timer: ReturnType<typeof setTimeout> | undefined
     let queued = false
+    let disposed = false
 
     const pending = () => timer !== undefined || saving.value || queued
 
@@ -60,6 +62,7 @@ export function createQuestionDraft(trackerId: string, questionId: string) {
         // An empty question can't be stored; it waits until there is text.
         if (!next.question.trim()) {
             error.value = t('composables.questionDraft.questionRequired')
+            if (disposed) showFailure(error.value)
             return
         }
         if (saving.value) {
@@ -78,6 +81,8 @@ export function createQuestionDraft(trackerId: string, questionId: string) {
             if (fields.value && same(fields.value, typed)) fields.value = { ...sent }
         } catch (err) {
             error.value = ipcErrorMessage(err)
+            // The editor and its error line are gone. One queued behind it tries again first.
+            if (disposed && !queued) showFailure(error.value)
         } finally {
             saving.value = false
         }
@@ -134,14 +139,24 @@ export function createQuestionDraft(trackerId: string, questionId: string) {
         error.value = null
     }
 
-    /** Saves now rather than after the pause. */
+    /** Typing whose save failed, over a question changed elsewhere since: saving would write over that. */
+    const stuck = () => changedOutside.value && timer === undefined && error.value !== null
+
+    /** Saves now rather than after the pause, and again what failed to save. */
     function flush() {
-        if (timer !== undefined) return save()
-        return Promise.resolve()
+        return stuck() ? Promise.resolve() : save()
     }
 
     function dispose() {
-        void flush()
+        disposed = true
+        const question = stored.value
+        const unsaved =
+            question &&
+            fields.value &&
+            ![saved, fieldsOf(question)].some((kept) => kept && same(fields.value!, kept))
+        if (stuck()) {
+            if (unsaved && error.value !== null) showFailure(error.value)
+        } else void save()
         scope.stop()
     }
 

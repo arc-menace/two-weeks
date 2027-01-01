@@ -16,6 +16,7 @@ import {
     pinTab,
     reopenTab,
     retainTabs,
+    splitRightTab,
     unpinTab,
     unsplitPanes,
     type ClosedTab,
@@ -260,6 +261,10 @@ export const useTabStore = defineStore('tabs', {
 
         createApplicationTabGroup(trackerId: string) {
             this.setTabLayout(createTabGroup(this.tabLayout, trackerId))
+        },
+
+        splitApplicationTabRight(trackerId: string) {
+            this.setTabLayout(splitRightTab(this.tabLayout, trackerId))
         },
 
         unsplitApplicationTabPanes() {

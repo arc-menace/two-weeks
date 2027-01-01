@@ -485,7 +485,9 @@
             "removePayPrompt": "Remove this event's pay?"
         },
         "timelineRail": {
-            "addEvent": "Add event"
+            "addEvent": "Add event",
+            "moveEarlier": "Move earlier",
+            "moveLater": "Move later"
         },
         "jobListingFields": {
             "listing": "Listing",
@@ -890,6 +892,9 @@
         }
     },
     "composables": {
+        "unsavedEdits": {
+            "checkForm": "Check the form you have open and try again."
+        },
         "eventDate": {
             "since": "Since {date}",
             "noStartDate": "No start date",
@@ -1856,6 +1861,7 @@
             "thinkingStatus": "Thinking…",
             "yourAnswer": "Your answer",
             "finishEditFirst": "Save or cancel your edit to the draft first.",
+            "unsentAnswer": "“{interview}” has an answer you haven't sent. Send it or clear it first.",
             "characterCount": "{count} / {max}",
             "send": "Send",
             "applyHint": {
@@ -1923,6 +1929,10 @@
         }
     },
     "layout": {
+        "failureNotice": {
+            "notOpened": "The application didn't open: {error}",
+            "notSaved": "Your change wasn't saved: {error}"
+        },
         "appLogo": {
             "wordmark": "two weeks"
         },
@@ -1988,6 +1998,13 @@
             },
             "history": {
                 "resetNotice": "The resume folder's version history couldn't be read, so it started over. Your documents weren't changed."
+            }
+        },
+        "listing": {
+            "payNotes": {
+                "labelled": "{label}: {range}",
+                "others": "Other pay ranges in the listing: {ranges}",
+                "labelAndOthers": "{label}. Other pay ranges in the listing: {ranges}"
             }
         },
         "render": {
@@ -2165,6 +2182,7 @@
             }
         },
         "companyDetails": {
+            "nameRequired": "Add a name.",
             "back": "← Back",
             "deleteCompany": "Delete company",
             "findLogoAgain": "Find logo again",
@@ -3296,6 +3314,7 @@
             "fixed": "Fixed"
         },
         "statusOptionsSettings": {
+            "nameRequired": "Add a name.",
             "intro": "Changes do not affect past events. “Counts as” is the category used by the app, separate from a custom title.",
             "status": "Status",
             "countsAs": "Counts as",
@@ -3844,7 +3863,9 @@
                 "applications": {
                     "add": "Add application",
                     "search": "Search applications",
-                    "save": "Save application"
+                    "save": "Save application",
+                    "stepEarlier": "Move timeline event earlier",
+                    "stepLater": "Move timeline event later"
                 },
                 "documents": {
                     "save": "Save document",
@@ -3860,7 +3881,9 @@
                     "recentBack": "Least recently used tab in group",
                     "goToLast": "Go to last tab",
                     "goTo": "Go to tab {n}",
-                    "focusPane": "Focus pane {n}"
+                    "focusPane": "Focus pane {n}",
+                    "moveLeft": "Move tab left",
+                    "moveRight": "Move tab right"
                 }
             }
         },
@@ -4155,11 +4178,14 @@
             "closeGroup": "Close group",
             "splitRight": "Split right",
             "createGroup": "Create tab group",
-            "unsplit": "Unsplit panes"
+            "unsplit": "Unsplit panes",
+            "moveLeft": "Move left",
+            "moveRight": "Move right",
+            "moveGroupLeft": "Move group left",
+            "moveGroupRight": "Move group right"
         },
         "tabStrip": {
             "moveGroupTitle": "Drag to move this group",
-            "moveGroup": "Move group",
             "newPane": "New pane",
             "closeUnsaved": "Close (unsaved edits)",
             "keepOpen": "Keep open",
@@ -4175,7 +4201,9 @@
             "keepEditing": "Keep editing"
         },
         "unsavedChangesDialog": {
+            "endsInterview": "Saving ends the interview, and answers it hasn't put in the form yet stay only in its history.",
             "title": "Save your changes?",
+            "page": "This page has edits that have not been saved.",
             "always": "Don't ask again, always save"
         },
         "weightPicker": {

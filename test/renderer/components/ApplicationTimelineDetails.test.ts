@@ -601,3 +601,132 @@ describe('offering the earlier steps (sc-555)', () => {
         expect(shown).not.toHaveBeenCalled()
     })
 })
+
+// covers TL-52, TL-53
+describe('moving a step from the keyboard', () => {
+    const ask = vi.fn<() => Promise<boolean>>()
+
+    function mountSteps(dates: Record<string, Date | null>) {
+        vi.stubGlobal('CSS', { escape: (value: string) => value })
+        vi.stubGlobal(
+            'ResizeObserver',
+            class {
+                observe() {}
+                disconnect() {}
+            },
+        )
+        // jsdom has no popover API.
+        HTMLElement.prototype.showPopover = () => {}
+        HTMLElement.prototype.hidePopover = () => {}
+        const statuses = Object.entries(dates).map(([id, eventDate], i) =>
+            buildApplicationTrackerStatus({ id, status: id, eventDate, position: `a${i}` }),
+        )
+        tracker = buildApplicationTracker({ id: 'tracker', statuses })
+        seedApplicationTrackers([tracker])
+        wrapper = mount(ApplicationTimelineDetails, {
+            props: { trackerId: 'tracker', statuses, now: new Date() },
+            global: {
+                stubs: {
+                    ...STUBS,
+                    TimelineRail: false,
+                    ConfirmDialog: defineComponent({
+                        setup: (_, { expose }) => (expose({ ask }), () => null),
+                    }),
+                },
+            },
+            attachTo: document.body,
+        })
+    }
+
+    const move = vi.fn(() => Promise.resolve())
+    beforeEach(() => {
+        ask.mockReset()
+        move.mockClear()
+        vi.spyOn(useApplicationStore(), 'moveApplicationTrackerStatus').mockImplementation(move)
+    })
+    afterEach(() => vi.unstubAllGlobals())
+
+    const step = (id: string) => wrapper.get<HTMLElement>(`[data-step-id="${id}"]`)
+
+    async function arrow(
+        id: string,
+        key: 'ArrowLeft' | 'ArrowRight',
+        init: KeyboardEventInit = {},
+    ) {
+        step(id).element.focus()
+        const event = new KeyboardEvent('keydown', {
+            key,
+            code: key,
+            ctrlKey: true,
+            shiftKey: true,
+            bubbles: true,
+            cancelable: true,
+            ...init,
+        })
+        step(id).element.dispatchEvent(event)
+        await flushPromises()
+        return event.defaultPrevented
+    }
+
+    it('takes it one place each way, keeping the focus', async () => {
+        mountSteps({ a: null, b: null, c: null })
+
+        expect(await arrow('b', 'ArrowLeft')).toBe(true)
+        expect(move).toHaveBeenLastCalledWith('tracker', 'b', 'a', false)
+        await arrow('b', 'ArrowRight')
+        expect(move).toHaveBeenLastCalledWith('tracker', 'b', null, false)
+        expect(document.activeElement).toBe(step('b').element)
+    })
+
+    it('leaves the ends, and Alt with an arrow, alone', async () => {
+        mountSteps({ a: null, b: null })
+
+        await arrow('a', 'ArrowLeft')
+        await arrow('b', 'ArrowRight')
+        expect(
+            await arrow('a', 'ArrowRight', { ctrlKey: false, shiftKey: false, altKey: true }),
+        ).toBe(false)
+
+        expect(move).not.toHaveBeenCalled()
+    })
+
+    it('asks before clearing a date it would put out of order, as a drag does', async () => {
+        mountSteps({ a: new Date(2026, 0, 1), b: new Date(2026, 0, 2) })
+
+        ask.mockResolvedValueOnce(false)
+        await arrow('b', 'ArrowLeft')
+        expect(move).not.toHaveBeenCalled()
+
+        ask.mockResolvedValueOnce(true)
+        await arrow('b', 'ArrowLeft')
+        expect(move).toHaveBeenCalledWith('tracker', 'b', 'a', true)
+    })
+
+    it('is off while the editor is open', async () => {
+        mountSteps({ a: null, b: null })
+        await step('a').trigger('click')
+        await openEditor()
+
+        await arrow('a', 'ArrowRight')
+        await step('a').trigger('contextmenu')
+
+        expect(move).not.toHaveBeenCalled()
+        expect(wrapper.findAll('[role="menuitem"]')).toHaveLength(0)
+    })
+
+    it("offers the same moves in a step's menu", async () => {
+        mountSteps({ a: null, b: null })
+
+        await step('a').trigger('contextmenu')
+        await flushPromises()
+        const items = wrapper.findAll<HTMLButtonElement>('[role="menuitem"]')
+        expect(items.map((b) => [b.text(), b.element.disabled])).toEqual([
+            ['Move earlier', true],
+            ['Move later', false],
+        ])
+        await items[1].trigger('click')
+        await flushPromises()
+
+        expect(move).toHaveBeenCalledWith('tracker', 'a', null, false)
+    })
+})

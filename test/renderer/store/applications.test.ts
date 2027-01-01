@@ -1139,6 +1139,14 @@ describe('application trackers', () => {
                 expect(tabStore.tabLayout.panes).toEqual([[['a'], ['b']]])
             })
 
+            it('splitting right puts the tab in a pane of its own', () => {
+                const { tabStore } = tabsWith(layoutOf([[['a', 'b']]], ['b', 'a']))
+
+                tabStore.splitApplicationTabRight('b')
+
+                expect(tabStore.tabLayout.panes).toEqual([[['a']], [['b']]])
+            })
+
             it('unsplitting puts every group in one pane', () => {
                 const { tabStore } = tabsWith(layoutOf([[['a']], [['b']]], ['b', 'a']))
 

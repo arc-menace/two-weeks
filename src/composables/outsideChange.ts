@@ -1,5 +1,6 @@
 // A draft whose row changes outside the window (the CLI): untouched it follows, edited it raises a bar.
 import { computed, ref, shallowRef, watch, type Ref, type ShallowRef } from 'vue'
+import { showIfFailed } from './failureNotice'
 
 /** Primitives by text, since a number input hands back a number for a typed string. */
 const fieldText = (value: unknown) =>
@@ -111,7 +112,7 @@ export function useWrittenFields<V>(options: {
     local: () => V | undefined
     /** Puts the stored values in the fields. */
     apply: (row: V) => void
-    write: (value: V) => unknown
+    write: (value: V) => Promise<unknown>
 }) {
     const changedOutside = ref(false)
 
@@ -137,7 +138,7 @@ export function useWrittenFields<V>(options: {
             const local = options.local()
             if (local === undefined) return
             changedOutside.value = false
-            if (!sameDraftFields(local, options.row())) void options.write(local)
+            if (!sameDraftFields(local, options.row())) showIfFailed(options.write(local))
         },
     )
 

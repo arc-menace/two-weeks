@@ -38,7 +38,7 @@ search this file for its ID to find the flow to rerun. Before a release, walk al
 | Area | Flows | Auto: Yes | Auto: Partial | Auto: None |
 | --- | ---: | ---: | ---: | ---: |
 | [App shell](#app-shell) | 8 | 1 | 4 | 3 |
-| [Onboarding](#onboarding) | 6 | 1 | 3 | 2 |
+| [Onboarding](#onboarding) | 6 | 1 | 4 | 1 |
 | [Home](#home) | 7 | 3 | 4 | 0 |
 | [Applications page: List header (search, sort, filter) and Cards](#applications-page-list-header-search-sort-filter-and-cards) | 4 | 0 | 1 | 3 |
 | [Applications page: Cards (empty states)](#applications-page-cards-empty-states) | 1 | 0 | 1 | 0 |
@@ -48,20 +48,20 @@ search this file for its ID to find the flow to rerun. Before a release, walk al
 | [Applications page: Listing form](#applications-page-listing-form) | 4 | 0 | 1 | 3 |
 | [Applications page: Compensation editor](#applications-page-compensation-editor) | 2 | 0 | 0 | 2 |
 | [Applications page: Tabs and panes](#applications-page-tabs-and-panes) | 4 | 0 | 2 | 2 |
-| [Application details](#application-details) | 5 | 0 | 3 | 2 |
+| [Application details](#application-details) | 5 | 0 | 4 | 1 |
 | [Timeline and pay over time](#timeline-and-pay-over-time) | 9 | 1 | 5 | 3 |
 | [People](#people) | 1 | 0 | 0 | 1 |
 | [Pros and cons](#pros-and-cons) | 2 | 0 | 1 | 1 |
 | [Documents](#documents) | 3 | 1 | 0 | 2 |
 | [Application questions](#application-questions) | 2 | 1 | 0 | 1 |
 | [Companies](#companies) | 4 | 1 | 2 | 1 |
-| [Company page](#company-page) | 6 | 0 | 2 | 4 |
+| [Company page](#company-page) | 6 | 0 | 4 | 2 |
 | [Journal](#journal) | 24 | 0 | 13 | 11 |
 | [Resumes](#resumes) | 41 | 2 | 34 | 5 |
-| [Settings](#settings) | 16 | 0 | 7 | 9 |
+| [Settings](#settings) | 16 | 0 | 8 | 8 |
 | [Keyboard shortcuts](#keyboard-shortcuts) | 3 | 0 | 2 | 1 |
 | [Accessibility](#accessibility) | 3 | 0 | 2 | 1 |
-| [Undo and redo](#undo-and-redo) | 2 | 0 | 0 | 2 |
+| [Undo and redo](#undo-and-redo) | 2 | 0 | 1 | 1 |
 | [Background behavior](#background-behavior) | 5 | 0 | 0 | 5 |
 | [Developer features](#developer-features) | 4 | 0 | 1 | 3 |
 | [Known gaps](#known-gaps) | 1 | 0 | 0 | 1 |
@@ -197,7 +197,7 @@ them after the per-page flows.
 
 ### T-ONB-1: First run through onboarding
 
-**Manual:** [ ] · **Automated UI:** None — none
+**Manual:** [ ] · **Automated UI:** Partial — onboarding.spec.ts
 **Covers:** APP-3, ONB-1–3, ONB-5–9, ONB-12, ONB-16, NAV-10
 **Setup:** A fresh named profile (`npm start onb1`; delete `profiles/onb1/` to redo). AI features left off here (T-ONB-3 covers them).
 
@@ -213,6 +213,8 @@ them after the per-page flows.
 - [ ] Next → step 4 shows "Use AI features" off, button reads "Finish". No step asked for name or email.
 - [ ] Finish → Home; switcher shows "<Mon YYYY> search" with the picked start date; goal shows 5/week. Settings shows the ghost days 14, usage data as chosen, and "Terms accepted on <date>.".
 - [ ] Press Alt+Left → does not return to onboarding.
+
+**Not automated:** theme toggle, terms text and usage switch, Back and the slides, the ghosted step, keyboard back.
 
 ### T-ONB-2: AI features step
 
@@ -337,7 +339,7 @@ them after the per-page flows.
 
 ### T-HOME-4: After this week and calendar export
 
-**Manual:** [ ] · **Automated UI:** Partial — HomePage.test.ts
+**Manual:** [ ] · **Automated UI:** Partial — HomePage.test.ts, timeline.spec.ts
 **Covers:** HOME-10–12, HOME-23, HOME-29–31
 **Setup:** Demo profile with dated, not-happened steps from next Monday on (6+), one undated step, one with a time. A calendar app for the .ics check.
 
@@ -536,7 +538,7 @@ them after the per-page flows.
 
 ### T-ADD-1: Add an application by hand
 
-**Manual:** [ ] · **Automated UI:** Partial — NewApplicationModal.test.ts
+**Manual:** [ ] · **Automated UI:** Partial — NewApplicationModal.test.ts, addApplication.spec.ts
 **Covers:** APPS-ADD-1, APPS-ADD-7–13, APPS-ADD-26–28, PICK-1, LIST-1, LIST-3, LIST-15
 **Setup:** Demo profile, an open (unfinished) current search.
 
@@ -553,11 +555,11 @@ them after the per-page flows.
 - [ ] Press Mod+Z → the last application disappears (and any company Add created for it).
 - [ ] (Hard to provoke) Make Add fail, e.g. delete the picked company from another window/CLI between picking and Add → error in the footer; a company Add created is gone.
 
-**Not automated:** focus and placeholder, Mod+N, opening pinned, the steps' option look, Cancel/Escape writing nothing, Create-company staying, undo, two-column layout.
+**Not automated:** focus and placeholder, Mod+N, the steps' option look, Cancel/Escape writing nothing, Create-company staying, undo, two-column layout.
 
 ### T-ADD-2: Add from a listing url
 
-**Manual:** [ ] · **Automated UI:** Partial — NewApplicationModal.test.ts
+**Manual:** [ ] · **Automated UI:** Partial — NewApplicationModal.test.ts, addApplication.spec.ts
 **Covers:** APPS-ADD-2–6, APPS-ADD-14–15, APPS-ADD-23–25, APPS-ADD-30–32, PICK-4, COMP-17
 **Setup:** Dev build, network on. Settings currency set (SET-45). For the parser checks, a listing page you control (any static host) with the texts below.
 
@@ -774,7 +776,7 @@ them after the per-page flows.
 ### T-TABS-1: Preview and pinned tabs
 
 **Manual:** [ ] · **Automated UI:** Partial — TabStrip.test.ts, ApplicationSummaryCard.test.ts
-**Covers:** APPS-TAB-1–6, APPS-TAB-16, APPS-TAB-23–25, APPS-CARD-8–9, APPS-CARD-11
+**Covers:** APPS-TAB-1–6, APPS-TAB-16, APPS-TAB-23–25, APPS-TAB-29, APPS-CARD-8–9, APPS-CARD-11
 **Setup:** Demo profile; close all tabs.
 
 - [ ] Nothing open → "Nothing is open" centered.
@@ -785,35 +787,36 @@ them after the per-page flows.
 - [ ] Ctrl/Cmd+click, middle-click and double-click cards → each opens pinned just after the active tab.
 - [ ] Edit the preview tab's listing → it pins; its thumbtack is disabled ("Kept open while it has unsaved edits"); a dot replaces the close button until hovered.
 - [ ] Cards: focused tab's card has a solid border, other open tabs' cards faint, rest none. Focus a tab whose card is off-screen → list scrolls it into view.
-- [ ] Keyboard: Tab to a tab, Enter/Space activates it; focus its thumbtack or close button, Enter/Space presses that only.
+- [ ] Keyboard: Tab to a tab, Enter/Space activates it; Tab again → past the strip, not to its thumbtack or close button. Shift+F10 → "Keep open"/"Unpin" first in the menu; pick it → pinned/unpinned. Delete → the tab closes.
 - [ ] Click into a second pane's body (see T-TABS-3) → its tab focuses; card clicks now open there.
 
 **Not automated:** card borders, scroll into view, logo/tooltip, Ctrl/middle-click on cards, Enter/Space on tab buttons, pane focus.
 
 ### T-TABS-2: Close tabs and the unsaved prompt
 
-**Manual:** [ ] · **Automated UI:** Partial — TabStrip.test.ts
+**Manual:** [ ] · **Automated UI:** Partial — TabStrip.test.ts, editApplication.spec.ts
 **Covers:** APPS-TAB-7–8, APPS-TAB-20–21
 **Setup:** Five pinned tabs; edit two of them without saving. SET-5 off.
 
 - [ ] x closes a clean tab; middle-click another; Mod+W the focused one.
 - [ ] Close a dirty tab → "Save your changes?" with Cancel, Discard, Save; Escape → Cancel, tab stays.
 - [ ] Discard → closes without saving. Save on a draft with a problem (e.g. travel 200) → tab stays open with the error.
-- [ ] Right-click a middle tab → "Close all to the right", "Close all to the left", "Close all others", "Close group", "Create tab group", "Unsplit panes"; on the last tab "Close all to the right" is disabled; "Unsplit panes" disabled with one pane.
+- [ ] Right-click a middle tab → "Keep open" or "Unpin", "Close all to the right", "Close all to the left", "Close all others", "Close group", "Move left", "Move right", "Split right", "Create tab group", "Unsplit panes"; on the last tab "Close all to the right" is disabled; "Unsplit panes" disabled with one pane.
 - [ ] "Close all others" with two dirty tabs → asked about each in turn; Cancel on the first stops, nothing more closes.
 - [ ] Prompt again → check "Don't ask again, always save" → Discard disables; Save → SET-5 is on in Settings. Edit and close → saves silently. Make the save fail → prompt shows.
 - [ ] Turn SET-5 back off.
 
-**Not automated:** the prompt dialog, context menu, Mod+W, the SET-5 path.
+**Not automated:** context menu, Mod+W, the SET-5 path.
 
 ### T-TABS-3: Groups, panes and dragging
 
 **Manual:** [ ] · **Automated UI:** None — none
-**Covers:** APPS-TAB-9–15, APPS-TAB-17, APPS-TAB-19, APPS-TAB-22, APPS-CARD-10
+**Covers:** APPS-TAB-9–15, APPS-TAB-17, APPS-TAB-19, APPS-TAB-22, APPS-CARD-10, APPS-TAB-27–28
 **Setup:** Wide window (1500px+), eight pinned tabs, one with unsaved edits.
 
 - [ ] Right-click a tab → "Create tab group" → it moves to a new group after its own; the pane shows one group at a time; grips ("Drag to move this group") appear on each group.
 - [ ] Drag a group grip to another spot → a bar shows where it lands.
+- [ ] Tab menu with two groups → "Move group left"/"Move group right" move the group past the other, then into the next pane or a new one. "Move left"/"Move right", and Ctrl+Shift+PageUp/PageDown on a focused tab, walk the tab through groups and panes; focus ring stays on it. In a field of its pane the keys move it too and the caret stays.
 - [ ] Drag a tab along the strip → insertion bar, drops there; the moved tab is pinned and focused.
 - [ ] Drag a card onto the strip → opens there; onto a details pane body → added at the end of that group.
 - [ ] While dragging, "Drop to open side by side" appears at the right; drop → new pane. Repeat to three panes; a fourth drag shows "New pane" on the last strip instead.
@@ -856,7 +859,7 @@ them after the per-page flows.
 
 ### T-DET-2: Edit title, details, notes and description; Save and Revert
 
-**Manual:** [ ] · **Automated UI:** Partial — ApplicationTrackerDetails.test
+**Manual:** [ ] · **Automated UI:** Partial — ApplicationTrackerDetails.test, editApplication.spec.ts
 **Covers:** APPS-DET-1, APPS-DET-2, APPS-DET-4, APPS-DET-8, APPS-DET-10, APPS-DET-14, APPS-DET-15, APPS-DET-16, APPS-DET-17, APPS-DET-18, LIST-1
 
 - [ ] Click the pen → title becomes a focused "Job title" field with "Done" as the star, title and "View listing" fade out, and the header stays the same height; clear it → "Add a job title." shows beside it and Save is disabled; type a new title, press Enter → title shows again, Revert and Save enabled.
@@ -873,7 +876,7 @@ them after the per-page flows.
 - [ ] Edit the Description and Save; close and reopen the tab → the edited description shows once loaded.
 - [ ] Change only Notes and Save → Description is unchanged (not rewritten).
 
-**Not automated:** title editing, details form open/close, overview reflecting the draft, Mod+S.
+**Not automated:** Origin, a bad value disabling Done, Mod+S, the description.
 
 ### T-DET-3: Unsaved timeline and pro/con forms
 
@@ -907,13 +910,15 @@ them after the per-page flows.
 
 ### T-DET-5: Delete an application
 
-**Manual:** [ ] · **Automated UI:** None — none
+**Manual:** [ ] · **Automated UI:** Partial — deleteUndo.spec.ts
 **Covers:** APPS-DET-3
 **Setup:** An application with steps, pay, pros/cons, a person and an attached file.
 
 - [ ] Click the trash button → popover "Delete this application, its job listing and its timeline? Linked files stay where they are."; click the left button → nothing happens.
 - [ ] Click trash, confirm with the red button → the tab closes and the application is gone from the list.
 - [ ] Journal references / company page → the person still exists as a contact; the attached file's original is still on disk.
+
+**Not automated:** the popover's left button, the attached file staying on disk.
 
 ## Timeline and pay over time
 
@@ -937,7 +942,7 @@ them after the per-page flows.
 
 ### T-TL-2: Add and edit events
 
-**Manual:** [ ] · **Automated UI:** Partial — ApplicationTimelineDetails.test
+**Manual:** [ ] · **Automated UI:** Partial — ApplicationTimelineDetails.test, timeline.spec.ts
 **Covers:** TL-8, TL-9, TL-10, TL-11, TL-12, TL-13, TL-14, TL-29, TL-30, TL-31, TL-42, TL-45, TL-47, TL-49, TL-50, TL-51
 
 - [ ] On an application whose only step is Saved, click "Add event" → "New event" heading with Cancel and "Add event" on its right; Status prefilled with the first Applied status (its icon and color); Cancel closes without a prompt.
@@ -953,11 +958,11 @@ them after the per-page flows.
 - [ ] Select a timed step, Edit → heading "Edit event"; clear the time and save → duration dropped, step reads as all-day.
 - [ ] Delete every status in Settings, open "Add event" → "You have no statuses to pick from. Add some in Settings." (Undo in Settings after).
 
-**Not automated:** status copying, typed-status creation, kind guessing, ordering, time/duration/location fields.
+**Not automated:** status copying, typed-status creation, kind guessing, ordering, duration and location fields.
 
 ### T-TL-3: Marking happened and deleting steps
 
-**Manual:** [ ] · **Automated UI:** Partial — ApplicationTimelineDetails.test
+**Manual:** [ ] · **Automated UI:** Partial — ApplicationTimelineDetails.test, timeline.spec.ts
 **Covers:** TL-3, TL-5, TL-6, TL-7, TL-44
 
 - [ ] Select a future step, click "Mark as happened" → marker fills, panel reads "Happened (marked by you)".
@@ -968,17 +973,18 @@ them after the per-page flows.
 - [ ] Select a Saved step → no "Mark as happened" and no "Add to calendar"; Edit still offers "Happened?".
 - [ ] Trash button → "Delete this event? It comes off the timeline for good."; left button cancels; red button removes the step.
 
-**Not automated:** the earlier-events popover's list and buttons, marking from Edit; delete.
+**Not automated:** the earlier-events popover's list and buttons, marking from Edit.
 
-### T-TL-4: Reordering steps by dragging
+### T-TL-4: Reordering steps by dragging and by keyboard
 
 **Manual:** [ ] · **Automated UI:** None — none
-**Covers:** TL-14, TL-15
+**Covers:** TL-14, TL-15, TL-52
 
 - [ ] Drag an undated step between two others → it moves, no prompt.
 - [ ] Drag a step past another on the same day → it moves freely.
 - [ ] Drag a dated step past one on another day → "Clear the date?"; Cancel → stays put; repeat and "Clear date and move" → it moves and reads "No date".
 - [ ] Open the editor and try to drag → nothing moves.
+- [ ] Focus a step, Mod+Shift+Left/Right → it moves one place and keeps the focus ring; a dated step past another day → "Clear the date?". Shift+F10 (or right-click) → "Move earlier", "Move later", disabled at the ends. Alt+Left still goes back a page.
 - [ ] Redate a step to a later day via Edit → it jumps before the first step on a later day.
 
 ### T-TL-5: Pay on steps and pay over time
@@ -1214,7 +1220,7 @@ them after the per-page flows.
 
 ### T-COS-3: Add a company
 
-**Manual:** [ ] · **Automated UI:** Yes — NewCompanyModal.test
+**Manual:** [ ] · **Automated UI:** Yes — NewCompanyModal.test, companies.spec.ts
 **Covers:** COMP-LIST-3, COMP-LIST-5, COMP-LIST-6, COMP-LIST-7, COMP-LIST-8
 
 - [ ] + ("Add company") → "Add a company" with Website and Name; Create disabled.
@@ -1243,7 +1249,7 @@ them after the per-page flows.
 
 ### T-CO-1: Company details form
 
-**Manual:** [ ] · **Automated UI:** None — none
+**Manual:** [ ] · **Automated UI:** Partial — companies.spec.ts
 **Covers:** CO-1, CO-6, CO-17, CO-18, CO-20, CO-22, CO-30, CO-31, CO-39, CO-42
 
 - [ ] Open a company → "← Back", logo, then name with Save (primary), Revert and a red trash in a row under it, bottoms level with the logo; a thin line under the header; Save disabled.
@@ -1257,6 +1263,8 @@ them after the per-page flows.
 - [ ] Hover the logo → it fades and shows a pencil (also on Tab focus); click → "Logo" modal: logo with status and refresh / "Select" / trash to its right, "Drop an image here" under it, "Cancel" and "Done"; "Done" or Escape closes it.
 - [ ] Narrow window below 800px → "Details" and "Profile" tabs (pinned), no horizontal scroll; edit a field, widen and narrow → edit kept.
 - [ ] "← Back" → companies grid. Open a company page, run `npm run cli -- companies delete <name> --yes` → page reads "Company not found".
+
+**Not automated:** rating, notes, the links that open, Revert, the logo dialog, a narrow window, a company that is gone.
 
 ### T-CO-2: Logos and monograms
 
@@ -1308,7 +1316,7 @@ them after the per-page flows.
 
 ### T-CO-5: Delete a company
 
-**Manual:** [ ] · **Automated UI:** None — none
+**Manual:** [ ] · **Automated UI:** Partial — deleteUndo.spec.ts
 **Covers:** CO-23, CO-24, CO-25, CO-34
 **Setup:** Company A with open and closed applications (one as agency), contacts and a location; company B; company C with none.
 
@@ -1318,6 +1326,8 @@ them after the per-page flows.
 - [ ] Applications now show B (as company or agency); one whose agency would equal its company has the agency cleared.
 - [ ] Mod+Z on the grid → A is back with its applications and its location.
 - [ ] Repeat without picking → applications show "No company".
+
+**Not automated:** a company with no applications, moving to another company, agencies, contacts and locations coming back (sc-832).
 
 ### T-CO-6: AI research from the company page
 
@@ -1560,7 +1570,7 @@ covers AI off, signed out and a provider that can't list its models.
 - [ ] Model lists Haiku, Sonnet (default), Opus; Thinking lists Low (default), Medium, High, Max; pick Haiku → Thinking hides.
 - [ ] Pick Opus / High, close, quit, relaunch, reopen → Opus / High kept.
 - [ ] Open "Import from resume" → same Model and Thinking as the interview; change to Sonnet / Medium there → the interview dialog shows Sonnet / Medium.
-- [ ] Switch AI provider to Antigravity (SET-26) → intro names "Antigravity"; Model shows `agy models`' list with Gemini 3.8 Flash as default.
+- [ ] Switch AI provider to Antigravity (SET-26) → intro names "Antigravity"; Model shows `agy models`' list, each Gemini once (no separate "(XHigh)"), with Gemini 3.8 Flash as default, or the first listed if it's gone.
 - [ ] Make `agy models` fail (e.g. offline / signed out of agy) and relaunch → interview shows "Couldn't list Antigravity's models." with "Try again" in place of Model and Thinking; "Start interview" disabled.
 - [ ] Same in "Import from resume" → "Read resume" disabled even with a file read.
 - [ ] Fix it, click "Try again" → pickers return, start and read enabled. Switch back to Claude Code.
@@ -1725,7 +1735,7 @@ covers AI off, signed out and a provider that can't list its models.
 
 ### T-RES-1: First visit in a fresh profile
 
-**Manual:** [ ] · **Automated UI:** Partial — DocumentNavigator.test.ts, ResizeHandle.test.ts, ResumeWorkspace.test.ts
+**Manual:** [ ] · **Automated UI:** Partial — DocumentNavigator.test.ts, ResizeHandle.test.ts, ResumeWorkspace.test.ts, documents.spec.ts
 **Covers:** RES-1, RES-3, RES-6, RES-27, RES-36, RES-69, RES-263, RES-327, RES-379–382
 **Setup:** `npm start restest` (new named profile, empty resume folder, empty journal profile); finish onboarding without filling your details.
 
@@ -1743,7 +1753,7 @@ covers AI off, signed out and a provider that can't list its models.
 - [ ] `npm start restest2`, fill name, email, phone, location and a link in Journal profile first, then open Resumes → starters carry those details.
 - [ ] Quit, empty the primary resume folder except one `notes.txt`, start, open Resumes → no starters are written.
 
-**Not automated:** starter writing, restore of tabs and panes, persistence across restarts.
+**Not automated:** the placeholder header of an empty profile, collapse and the rail, "No documents open".
 
 **Documents panel**
 
@@ -1876,7 +1886,7 @@ covers AI off, signed out and a provider that can't list its models.
 
 ### T-RES-8: New documents from an application
 
-**Manual:** [ ] · **Automated UI:** Partial — NewApplicationDocumentDialog.test.ts
+**Manual:** [ ] · **Automated UI:** Partial — NewApplicationDocumentDialog.test.ts, documents.spec.ts
 **Covers:** RES-39, RES-49, RES-66–68, RES-217
 **Setup:** demo profile; two applications with company and job title; AI features off.
 
@@ -1891,7 +1901,7 @@ covers AI off, signed out and a provider that can't list its models.
 - [ ] "Attach resume…" → OS file dialog; the pick is attached as a resume.
 - [ ] On the Applications page, click the linked resume in the app's Documents section → Resumes opens it in a tab after the restored ones and the url has no `?open=`.
 
-**Not automated:** files written, cover letter front matter, attach dialog, `?open=` navigation.
+**Not automated:** cover letters, name clashes, attach dialog, `?open=` navigation.
 
 ### T-RES-9: Job description tabs and linked PDFs
 
@@ -1915,7 +1925,7 @@ covers AI off, signed out and a provider that can't list its models.
 
 ### T-RES-10: Editing and saving
 
-**Manual:** [ ] · **Automated UI:** Partial — TabStrip.test.ts, ResumesPage.test.ts
+**Manual:** [ ] · **Automated UI:** Partial — TabStrip.test.ts, ResumesPage.test.ts, documents.spec.ts
 **Covers:** RES-7–11, RES-242, RES-399
 
 - [ ] Open a document → long lines wrap; front matter starts folded.
@@ -2286,7 +2296,7 @@ covers AI off, signed out and a provider that can't list its models.
 
 ### T-RES-28: Save PDF, drag the PDF, mark as sent
 
-**Manual:** [ ] · **Automated UI:** Partial — DocumentNavigator.test.ts, PdfDragHandle.test.ts
+**Manual:** [ ] · **Automated UI:** Partial — DocumentNavigator.test.ts, PdfDragHandle.test.ts, documents.spec.ts
 **Covers:** RES-121–124, RES-341, RES-342, RES-400
 **Setup:** your name in the Journal profile; a resume and a cover letter linked to an app with a company; a linked file.
 
@@ -2300,7 +2310,7 @@ covers AI off, signed out and a provider that can't list its models.
 - [ ] Attach a second, different file with the same name → both rows show "Attached <date>" on a line under the name, and the sent one "Sent <date>" on a line below that, with nothing cut off at the panel's narrowest (RES-400).
 - [ ] Edit and save after sending, "Open sent version" → "<name> as sent" tab, "Sent <date>", "Read-only", showing the old text. Restart → tab back. "Unlink" → tab closes.
 
-**Not automated:** the save dialog, file names, OS drag out, the cleared `pdf-exports/` copy, sent PDFs.
+**Not automated:** OS drag out, the cleared `pdf-exports/` copy, the last-used folder, name parts left out, sent linked files.
 
 **Resume checks**
 
@@ -2381,7 +2391,7 @@ covers AI off, signed out and a provider that can't list its models.
 ### T-RES-33: Claim check
 
 **Manual:** [ ] · **Automated UI:** Partial — ClaimCheckView.test.ts
-**Covers:** RES-227–231
+**Covers:** RES-227–231, 402
 
 - [ ] "Check claims" (tooltip "Check the document's claims against your journal") after "Tailor Resume" on any markdown document; disabled while the chat replies or models can't be listed.
 - [ ] Add "Led a team of 50 engineers" (not in the journal), click → "Claim check" card: "Checking claims against your journal…", spinner, "Stop". Stop → card shows nothing.
@@ -2390,10 +2400,12 @@ covers AI off, signed out and a provider that can't list its models.
 - [ ] A question shows as an answer box ("Your answer, or leave it blank"); "Send answers" disabled until typed; send → "Turning your answers into journal changes…" with "Stop". An answer with no new facts → "Your answers add nothing new to the journal."
 - [ ] Useful answer → "Proposed journal changes" with "New entry under <job>" / "Changes an entry under <job>", ticked, "Edit" (form with "Done"), word diff for a rewrite. Untick all → "Save to journal" disabled.
 - [ ] "Save to journal" → "Saved <n> change(s) to your journal."; Journal shows them; one Undo removes the whole save. "Discard" on another run drops them.
+- [ ] Type elsewhere on the underlined line → the underline stays on the claim; change a word of the claim → it goes; Mod+Z → it is back.
+- [ ] With review on, ask the chat for two edits, one adding an unbacked claim, then "Check claims" → the claim is underlined in the diff, with the reason on hover. "Accept" it → underlined in the editor once the review ends; "Reject" on another run → no underline.
 - [ ] Close ("Close the claim check") → card and underlines gone. Go offline and run → error in red on the card.
 - [ ] Question tab chat has no "Check claims".
 
-**Not automated:** editor underlines, the AI round trip, journal save and undo.
+**Not automated:** how the underlines look, the AI round trip, journal save and undo.
 
 ### T-RES-34: Chat persistence, leaving the page, many chats
 
@@ -2659,7 +2671,7 @@ says so.
 
 ### T-SET-15: Data: import, export, backup, old AI conversations, usage data
 
-**Manual:** [ ] · **Automated UI:** Partial — DataSettings.test.ts (backup and restore only), DataExportDialog.test.ts
+**Manual:** [ ] · **Automated UI:** Partial — DataSettings.test.ts (backup and restore only), DataExportDialog.test.ts, backup.spec.ts
 **Covers:** SET-24, SET-47, SET-80–82, SET-105–109, SET-115–119, SET-137
 **Setup:** some AI interviews / kept AI chats, one untouched for 30+ days (back-date the system clock or edit `updatedAt` in `npm run db:studio`).
 
@@ -2745,7 +2757,7 @@ says so.
 ### T-A11Y-1: Keyboard-only pass over every page
 
 **Manual:** [ ] · **Automated UI:** Partial — SegmentedControl.test.ts, TemplatePicker.test.ts, TabStrip.test.ts, ApplicationSummaryCard.test.ts, CompaniesPage.test.ts
-**Covers:** A11Y-3–16, A11Y-33
+**Covers:** A11Y-3–16, A11Y-33, TL-53, A11Y-34
 **Setup:** Demo profile. Mouse put away; walk Home, Applications, Companies, a company, Journal, Resumes, Settings.
 
 - [ ] Tab through each page → every focusable control shows a visible focus ring.
@@ -2800,7 +2812,7 @@ says so.
 
 ### T-UNDO-1: Undo and redo across pages
 
-**Manual:** [ ] · **Automated UI:** None — none
+**Manual:** [ ] · **Automated UI:** Partial — deleteUndo.spec.ts
 **Covers:** UNDO-1–7, UNDO-10, CO-44, CO-47
 **Setup:** Demo profile.
 
@@ -2816,6 +2828,8 @@ says so.
 - [ ] Inside a text field, Mod+Z → the field's own undo, no toast.
 - [ ] Delete a step, delete its application via CLI, back in the app Mod+Z on the step → grey shaking toast; press again → the next entry below runs.
 - [ ] Restart → history is empty (Mod+Z shows the grey toast).
+
+**Not automated:** every step but undo and redo of a deleted application and undo of a deleted company.
 
 ### T-UNDO-2: Pay and Settings undo
 

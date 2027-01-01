@@ -210,12 +210,13 @@
         <CompanyLogoDialog v-if="company" ref="logoDialog" :company="company" />
         <DeleteCompanyDialog ref="deleteDialog" @deleted="onDeleted" />
         <ResearchReviewModal ref="reviewModal" @saved="resetDraft" />
+        <UnsavedChangesDialog ref="unsaved" />
     </div>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, useTemplateRef, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router'
 
 import ApplicationSummaryCard from '../components/application/ApplicationSummaryCard.vue'
 import CompanyContacts from '../components/company/CompanyContacts.vue'
@@ -231,11 +232,14 @@ import ChangedOutsideBar from '../components/ui/ChangedOutsideBar.vue'
 import ProgressRing from '../components/ui/ProgressRing.vue'
 import MarkdownField from '../components/ui/MarkdownField.vue'
 import TextField from '../components/ui/TextField.vue'
+import UnsavedChangesDialog from '../components/ui/UnsavedChangesDialog.vue'
 import IconPen from '../assets/icons/pen.svg?component'
 import IconTrash from '../assets/icons/trash.svg?component'
 import { ipcErrorMessage } from '../composables/ipcError'
 import { useOutsideChange } from '../composables/outsideChange'
 import { useNow } from '../composables/now'
+import { trackUnsavedEdit, useUnsavedEditsGuard } from '../composables/unsavedEdits'
+import { showIfNotOpened } from '../composables/failureNotice'
 import { formatDate, t } from '../i18n'
 import { recordUndo, type UndoEntry } from '../composables/undo'
 import { companyLogoNeedsLookup } from '../shared/companyLogo'
@@ -295,8 +299,13 @@ async function onDeleted(undo: UndoEntry | null) {
 }
 
 async function openApplication(trackerId: string, pin: boolean) {
-    await tabStore.revealApplicationTracker(trackerId, pin, true)
-    await router.push('/applications')
+    // First, so staying here opens no tab and switches no search.
+    if (!(await confirmLeave())) return
+    showIfNotOpened(
+        tabStore
+            .revealApplicationTracker(trackerId, pin, true)
+            .then(() => router.push('/applications')),
+    )
 }
 
 // The editable fields, held apart from the store row so an in-progress edit is
@@ -419,6 +428,24 @@ async function save() {
         saving.value = false
     }
 }
+
+trackUnsavedEdit({
+    dirty: () => dirty.value,
+    open: () => draft.value !== null,
+    async save() {
+        await save()
+        return !dirty.value
+    },
+    discard: resetDraft,
+    problem: () => {
+        if (draft.value && !draft.value.name.trim()) return t('pages.companyDetails.nameRequired')
+        return ratingProblem.value ?? null
+    },
+    error: () => saveError.value,
+})
+const confirmLeave = useUnsavedEditsGuard(() => company.value?.name ?? null)
+// Back and forward can go from one company to another, which keeps this page mounted.
+onBeforeRouteUpdate((to) => to.params.id === route.params.id || confirmLeave())
 
 /** A website saved here looks its logo up; the logo shows a spinner meanwhile. */
 const logoLooking = ref(false)
